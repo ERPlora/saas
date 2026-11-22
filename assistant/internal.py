@@ -182,6 +182,7 @@ async def chat(call: Call) -> HttpResponse:
     try:
         async for _frame in turn.run(started, outcome):
             pass
+        outcome.whole = outcome.error is None
     except Exception:
         logger.exception("assistant.turn.failed")
         outcome.error = turn.INTERNAL_ERROR

@@ -22,12 +22,14 @@ conversation): the Hub gets a code and a plain sentence, the log the status.
 
 When the model asks for tools of the Hub, the turn ends there with a ``continuation`` token
 (``assistant.continuation``): the Hub runs them and sends the conversation back with their results and that token, and
-that turn costs no message (it answers the same request of the person).
+that turn costs no message (it answers the same request of the person). The token carries the month of the question's
+message, so a failure in any of its rounds still gives it back.
 
 The turn as a door serves it (``start``, ``stream``, ``settle``, ``spend``) is the same for the Hub's doors
 (``assistant.internal``, signed) and for the assistant of erplora.com's own panel (``base.assistant``, in process, for
 the signed-in account): the checks before the model, each a ``Refused`` that counts nothing; the frames; and, whatever
-ends it, the message given back if nothing was answered and what it spent recorded.
+ends it, what it spent recorded and the question's message given back unless its answer went out whole (a failure,
+or the caller hanging up half way, leaves the person without an answer).
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ import math
 from collections.abc import AsyncIterator, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -48,10 +51,10 @@ from django_ratelimit.core import get_usage
 from live.errors import OperationError
 
 from assistant import queries, routing, services
-from assistant.continuation import caller_key, continuation_token, is_continuation, tool_budget
+from assistant.continuation import caller_key, continuation_of, continuation_token, tool_budget
 from assistant.models import estimate_cost
 from assistant.providers.base import ToolSpec, TurnRequest
-from assistant.schemas import Caller, ClaimOut, MessageReleaseIn, RouteCandidate, RouteIn, UsageRecordIn
+from assistant.schemas import Caller, MessageReleaseIn, RouteCandidate, RouteIn, UsageRecordIn
 from assistant.services.platform_actor import platform_context
 
 logger = logging.getLogger(__name__)
@@ -176,6 +179,8 @@ class Outcome:
     tokens_output: int = 0
     cost: Decimal = Decimal("0")
     answered: bool = False
+    #: Whether the answer went out to its end: no failure, and the caller did not hang up before it.
+    whole: bool = False
     web: bool = False
     error: dict | None = None
 
@@ -339,13 +344,14 @@ ROUTE_REFUSALS = frozenset({"assistant.no_model", "assistant.provider_not_config
 
 @dataclass
 class Turn:
-    """A turn that may go to the model: its conversation, its tools, its route and the message it took."""
+    """A turn that may go to the model: its conversation, its tools, its route and the month of its question's message
+    (the one this turn took, or the one its continuation carries)."""
 
     caller: Caller
     messages: list[dict]
     tools: list
     candidates: list
-    claim: ClaimOut | None
+    month: date | None
     #: Whether the caller keeps what this turn answers (``server_tools``: what may not be kept is not used).
     answer_kept: bool
 
@@ -369,28 +375,35 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
             raise
         logger.warning("assistant.turn.no_route code=%s", refused.code)
         raise Refused(503, refused.code, refused.message, retriable=False) from None
-    claim = None
-    if not is_continuation(caller, data.continuation, messages):
-        claim = await sync_to_async(services.turn_usage.message_claim)(platform_context(), caller)
-        if not claim.claimed:
-            raise Refused(
-                429,
-                "assistant.quota_exceeded",
-                "The assistant's messages of this period are spent.",
-                retriable=False,
-                upgrade_required=True,
-                used=claim.used,
-                limit=claim.limit,
-                resets_at=claim.resets_at.isoformat() if claim.resets_at else None,
-                demo=claim.demo,
-            )
-    return Turn(caller, messages, hub_tools(data.tools), list(route.candidates), claim, answer_kept)
+    went_on = continuation_of(caller, data.continuation, messages)
+    month = went_on.month if went_on is not None else await claimed_month(caller)
+    return Turn(caller, messages, hub_tools(data.tools), list(route.candidates), month, answer_kept)
+
+
+async def claimed_month(caller: Caller) -> date:
+    """A message of the caller's allowance taken for a new question: the month it counts in, or 429
+    ``assistant.quota_exceeded`` when none is left."""
+    claim = await sync_to_async(services.turn_usage.message_claim)(platform_context(), caller)
+    if not claim.claimed:
+        raise Refused(
+            429,
+            "assistant.quota_exceeded",
+            "The assistant's messages of this period are spent.",
+            retriable=False,
+            upgrade_required=True,
+            used=claim.used,
+            limit=claim.limit,
+            resets_at=claim.resets_at.isoformat() if claim.resets_at else None,
+            demo=claim.demo,
+        )
+    return claim.month
 
 
 def settle(started: Turn, outcome: Outcome) -> dict:
-    """After the turn: its message given back if nothing was answered, what it spent recorded; the usage after it."""
-    if started.claim is not None and not outcome.answered:
-        services.turn_usage.message_release(platform_context(), MessageReleaseIn(caller=started.caller, month=started.claim.month))
+    """After the turn: its question's message given back unless the answer went out whole, what it spent recorded; the
+    usage after it."""
+    if started.month is not None and not (outcome.answered and outcome.whole):
+        services.turn_usage.message_release(platform_context(), MessageReleaseIn(caller=started.caller, month=started.month))
     if outcome.tokens_input or outcome.tokens_output:
         services.turn_usage.usage_record(
             platform_context(),
@@ -405,7 +418,8 @@ def settle(started: Turn, outcome: Outcome) -> dict:
 
 
 def response_frame(started: Turn, outcome: Outcome) -> dict:
-    token = continuation_token(started.caller, [call["call_id"] for call in outcome.calls]) if outcome.calls else None
+    calls = [call["call_id"] for call in outcome.calls]
+    token = continuation_token(started.caller, calls, started.month) if calls else None
     return {
         "type": "response",
         "output": outcome.output(),
@@ -435,6 +449,7 @@ async def frames(started: Turn) -> AsyncIterator[dict | str]:
             yield frame
         if outcome.error is None:
             yield response_frame(started, outcome)
+            outcome.whole = True
     except Exception:
         logger.exception("assistant.turn.failed")
         outcome.error = INTERNAL_ERROR

@@ -869,6 +869,16 @@ class TestWhatStopsATurn:
         assert got[-1] == {"type": "done", "append": [], "pending": [], "continuation": None, "web": False}
         assert used_by(account) == 0
 
+    def test_a_failure_after_the_answer_started_gives_the_message_back(self, signed_in, account, answering, fake_provider):
+        from assistant.tests.fake_provider import openai_chunk
+
+        fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk("Half an "), {"error": {"message": "server error"}}])
+
+        got = frames(post_turn(signed_in, {"messages": [ask("Hello")]}))
+
+        assert {"type": "text", "text": "Half an "} in got
+        assert used_by(account) == 0
+
     def test_too_many_rounds_of_tools_stop_before_the_model(self, signed_in, account, answering, fake_provider):
         got = frames(post_turn(signed_in, {"messages": [ask("Loop"), *tool_rounds(assistant.MAX_ROUNDS)]}))
 

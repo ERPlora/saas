@@ -1,12 +1,15 @@
 """The token of a continuation: when the model asks for tools of the Hub, the turn ends there with it
 (``assistant.turn``), and the Hub sends it back with their results so that turn costs no message. The token is signed,
-names the business and the calls, lasts ``CONTINUATION_SECONDS`` and serves once.
+names the business, the calls and the month of the message the question took, lasts ``CONTINUATION_SECONDS`` and
+serves once.
 """
 
 from __future__ import annotations
 
 import hashlib
 from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date
 
 from django.core import signing
 from django.core.cache import cache
@@ -33,9 +36,13 @@ def tool_budget(caller: Caller) -> str:
     return "demo" if caller.demo else caller_key(caller)
 
 
-def continuation_token(caller: Caller, call_ids: Sequence[str]) -> str:
-    """The token the Hub sends back with the results of ``call_ids``, for that turn to cost no message."""
-    return signing.dumps({"c": caller_key(caller), "t": sorted(call_ids)}, salt=CONTINUATION_SALT, compress=True)
+def continuation_token(caller: Caller, call_ids: Sequence[str], month: date | None) -> str:
+    """The token the Hub sends back with the results of ``call_ids``, for that turn to cost no message; ``month``, that
+    of the message its question took, for that turn to give it back if it fails."""
+    content: dict = {"c": caller_key(caller), "t": sorted(call_ids)}
+    if month is not None:
+        content["m"] = month.isoformat()
+    return signing.dumps(content, salt=CONTINUATION_SALT, compress=True)
 
 
 def answered_calls(messages: list[dict]) -> set[str]:
@@ -48,17 +55,29 @@ def answered_calls(messages: list[dict]) -> set[str]:
     return ids
 
 
-def is_continuation(caller: Caller, token: str | None, messages: list[dict]) -> bool:
-    """Whether this turn answers the tools ``token`` asked for, of this caller, in time and for the first time."""
+@dataclass(frozen=True)
+class Continuation:
+    """A turn that answers the tools a token asked for: ``month``, that of the message its question took (none in a
+    token that does not say it)."""
+
+    month: date | None
+
+
+def continuation_of(caller: Caller, token: str | None, messages: list[dict]) -> Continuation | None:
+    """The question this turn goes on with, when it answers the tools ``token`` asked for, of this caller, in time and
+    for the first time; ``None`` when it does not."""
     if not token:
-        return False
+        return None
     try:
         claimed = signing.loads(token, salt=CONTINUATION_SALT, max_age=CONTINUATION_SECONDS)
     except signing.BadSignature:
-        return False
+        return None
     if not isinstance(claimed, dict) or claimed.get("c") != caller_key(caller):
-        return False
+        return None
     if set(claimed.get("t") or []) != answered_calls(messages) or not claimed.get("t"):
-        return False
+        return None
     used = f"assistant:continuation:{hashlib.sha256(token.encode()).hexdigest()}"
-    return cache.add(used, 1, CONTINUATION_SECONDS)
+    if not cache.add(used, 1, CONTINUATION_SECONDS):
+        return None
+    month = claimed.get("m")
+    return Continuation(date.fromisoformat(month) if month else None)

@@ -7,7 +7,8 @@ is the Hub's (the person's browser owns it): erplora.com puts the Hub's ``instru
 message, keeps the last 100 messages, offers the Hub's tools and sends the turn to the model of the routing policy
 (ASSISTANT-F06), passing to its fallback if the provider fails before answering. What can be decided before the model
 is called is an HTTP status (quota, size, no model); a failure of the provider once the answer started is an ``error``
-frame. The provider is the local fake (``fake_provider``), never a real one.
+frame. A question spends its message only when its answer reaches the Hub whole: a failure, or the Hub hanging up, in
+any of its rounds gives it back. The provider is the local fake (``fake_provider``), never a real one.
 """
 
 import logging
@@ -256,6 +257,50 @@ class TestTheHubsTools:
 
         assert usage_row(business).messages == 2
 
+    def test_a_failure_answering_the_tools_gives_the_questions_message_back(self, client, internal, business, answering, fake_provider):
+        """The question was asked in the first round; the round with the tools' results is where it fails, unanswered."""
+        conversation, token = self._asked(client, business, fake_provider)
+        assert usage_row(business).messages == 1
+        fake_provider.reply("POST", COMPLETIONS, status=503, json={"error": {"message": "overloaded"}})
+
+        got = frames(door(client, STREAM, turn(business, *conversation, continuation=token)))
+
+        assert got[0]["type"] == "error"
+        assert got[-2]["type"] == "usage" and got[-2]["used"] == 0
+        assert usage_row(business).messages == 0
+
+    def test_a_hub_that_hangs_up_answering_the_tools_gives_the_questions_message_back(
+        self, client, internal, business, answering, fake_provider
+    ):
+        from assistant.tests.fake_provider import openai_chunk
+
+        conversation, token = self._asked(client, business, fake_provider)
+        fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk("You have "), *openai_answer("2 open orders.")], delay=1.0)
+        response = door(client, STREAM, turn(business, *conversation, continuation=token))
+
+        hang_up(response, after=0.3)
+
+        assert usage_row(business).messages == 0
+
+    def test_the_question_keeps_one_message_through_its_rounds_of_tools_until_one_fails(
+        self, client, internal, business, answering, fake_provider
+    ):
+        tools = [{"type": "function", "name": "sale_order_list"}, {"type": "function", "name": "sale_order_get"}]
+        conversation, token = self._asked(client, business, fake_provider)
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("sale_order_get", '{"id":1}', call_id="call_9"))
+        got = frames(door(client, STREAM, turn(business, *conversation, continuation=token, tools=tools)))
+        again = next(frame for frame in got if isinstance(frame, dict) and frame["type"] == "response")["continuation"]
+        conversation += [
+            {"role": "assistant", "content": "", "tool_calls": [{"id": "call_9", "type": "function", "function": {"name": "sale_order_get", "arguments": '{"id":1}'}}]},
+            {"role": "tool", "tool_call_id": "call_9", "content": '{"total": 12}'},
+        ]
+        assert usage_row(business).messages == 1
+        fake_provider.reply("POST", COMPLETIONS, status=503, json={"error": {"message": "overloaded"}})
+
+        frames(door(client, STREAM, turn(business, *conversation, continuation=again, tools=tools)))
+
+        assert usage_row(business).messages == 0
+
 
 class TestRefusalsBeforeTheModel:
     def test_a_spent_allowance_is_refused_without_calling_the_model(self, client, internal, business, answering, fake_provider):
@@ -363,7 +408,20 @@ class TestFailuresOfTheProvider:
 
         assert usage_row(business).messages == 0
 
-    def test_a_failure_after_the_answer_started_keeps_the_message_and_the_text(self, client, internal, business, answering, fake_provider):
+    def test_a_hub_that_hangs_up_once_the_answer_started_gets_its_message_back(self, client, internal, business, answering, fake_provider):
+        """The Hub going away half way (its server killed, the person stopping) leaves the question unanswered."""
+        from assistant.tests.fake_provider import openai_chunk
+
+        fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk("Half an "), *openai_answer("answer.")], delay=1.0)
+        response = door(client, STREAM, turn(business))
+
+        hang_up(response, after=0.3)
+
+        assert usage_row(business).messages == 0
+
+    def test_a_failure_after_the_answer_started_keeps_the_text_and_gives_the_message_back(
+        self, client, internal, business, answering, fake_provider
+    ):
         from assistant.tests.fake_provider import openai_chunk
 
         fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk("Half an "), {"error": {"message": "server error"}}])
@@ -372,7 +430,8 @@ class TestFailuresOfTheProvider:
 
         assert got[0] == {"type": "text_delta", "text": "Half an "}
         assert got[1]["type"] == "error"
-        assert usage_row(business).messages == 1
+        assert got[-2]["type"] == "usage" and got[-2]["used"] == 0
+        assert usage_row(business).messages == 0
 
     def test_a_server_without_its_trusted_certificates_ends_the_turn_for_good(self, client, internal, business, answering, fake_provider, unreadable_ca):
         """``SSL_CERT_FILE`` naming a file that is not there, or one that holds no certificate: no attempt nor fallback clears it (the server's
@@ -416,6 +475,18 @@ class TestTheJsonDoor:
 
         assert response.status_code == 502
         assert (response.json()["error"]["code"], response.json()["error"]["retriable"]) == (code, retriable)
+        assert usage_row(business).messages == 0
+
+    def test_a_failure_after_the_answer_started_is_a_502_that_gives_the_message_back(
+        self, client, internal, business, answering, fake_provider
+    ):
+        from assistant.tests.fake_provider import openai_chunk
+
+        fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk("Half an "), {"error": {"message": "server error"}}])
+
+        response = door(client, JSON, turn(business))
+
+        assert response.status_code == 502
         assert usage_row(business).messages == 0
 
     def test_a_server_without_its_trusted_certificates_is_a_final_502_the_log_explains(self, client, internal, business, answering, fake_provider, unreadable_ca, caplog):

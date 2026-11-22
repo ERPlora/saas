@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:8502ec14f353f6db73ed5b198eb649d9ab3b14aabc6ef86e042cef01901ee40f -->
+<!-- generated from WORKBOOK.md sha256:dd1741cb20f933b58e5e522eb8c6871ccc6053fe965b71b9f3be971dc83ad64c -->
 
 ## What it is for and who uses it
 
@@ -336,7 +336,7 @@ Steps:
 5. If the model asked for tools of the business, the turn ends there with a continuation pass: the Hub runs them and sends the conversation back with their results and that pass, and that return spends no other message.
 In: the business, the conversation, the instructions, the business's tools and, when answering some tools, its continuation pass.
 Out: the text as it arrives, the tools the business has to run, the turn's consumption and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`).
-If it fails: what is known before calling the model is a refusal and spends no message (see ASSISTANT-F15); if the provider fails after starting, the turn ends with a failure notice that says whether it is worth repeating; if the turn did not answer anything, its message goes back to the allowance, also if the Hub cuts the connection halfway. A continuation pass already used, expired (15 minutes), of another business or of other tools is not valid: that return spends a message.
+If it fails: what is known before calling the model is a refusal and spends no message (see ASSISTANT-F15); if the provider fails after starting, the turn ends with a failure notice that says whether it is worth repeating; a question that does not get its whole answer spends no message: it goes back to the allowance if the provider fails, even if something was already written, or if the Hub cuts the connection halfway, also in the return that brings the results of its tools. A continuation pass already used, expired (15 minutes), of another business or of other tools is not valid: that return spends a message.
 Involved: ASSISTANT-F06, ASSISTANT-F13, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F19
 
 ### ASSISTANT-F13 Answer the same turn at once
@@ -349,7 +349,7 @@ Steps:
 3. It sends back at once the whole answer, the tools the business has to run with their continuation pass, the consumption and the allowance left.
 In: the same as the live turn.
 Out: the whole answer with its consumption, its continuation pass and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`).
-If it fails: the refusals before the model, the same as live; if the provider fails, a gateway error with its reason, whether it is worth repeating and the allowance left, and the message goes back to the allowance if nothing was answered. An automation's step spends the same as the chat: its first turn, one message; the turns that answer all its tools (also those that were not made) with their continuation pass, none; if they answer after the pass's 15 minutes (a change that waited for a person's yes), one. If the model asks to search the web although it is not offered, nothing is searched: it gets the reason to say so, the Hub sees nothing and nothing of what each business has for searching is spent.
+If it fails: the refusals before the model, the same as live; if the provider fails, a gateway error with its reason, whether it is worth repeating and the allowance left, and the message goes back to the allowance, even if something was already written. An automation's step spends the same as the chat: its first turn, one message; the turns that answer all its tools (also those that were not made) with their continuation pass, none; if they answer after the pass's 15 minutes (a change that waited for a person's yes), one. If the model asks to search the web although it is not offered, nothing is searched: it gets the reason to say so, the Hub sees nothing and nothing of what each business has for searching is spent.
 Involved: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F18 and, in the Hub, FLOW-F39
 
 ### ASSISTANT-F14 Use erplora.com's tools and the business's
@@ -413,7 +413,7 @@ Screen: none
 Steps:
 1. A business's allowance is that of the plan it has now ("AI assistant messages a month"); 0 is none, never unlimited. A demo has 10 messages in its whole life.
 2. Each message the person writes spends one when the turn starts, before calling the model; if two turns arrive at once with a single message free, only one passes.
-3. If the turn does not answer anything (the provider fails, the Hub cuts), the message goes back to the month it was taken from.
+3. A question that does not get its whole answer gives its message back to the month it was taken from: if the provider fails or the Hub cuts, even if something was already written, and in any of its returns (also the one that brings the results of its tools).
 4. Each turn adds its tokens and its cost to the business's month; the tools, the fingerprints, the dictations and the voice are measured but spend no messages.
 5. The Hub asks how much is left (how many were used, out of how many and when they come back) and shows it; the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC; a demo's does not come back.
 In: the business (or the demo) and its plan.
@@ -527,7 +527,7 @@ Screen: none
 Steps:
 1. Each account has 30 messages a month with the panel's assistant, whatever businesses it has and whatever their plans; each business's allowance is apart, its plan's in its Hub (see ASSISTANT-F18).
 2. Each message the person writes spends one when the turn starts, before calling the model; the return with the results of the tools the model asked for spends no other, nor does a dictation, which is only measured (see ASSISTANT-F21).
-3. If the turn does not answer anything (the provider fails, the person cuts), the message goes back to the month it was taken from.
+3. A question that does not get its whole answer gives its message back to the month it was taken from: if the provider fails or the person cuts, even if something was already written, and in any of its returns (also the one that brings the results of its tools).
 4. The panel asks how much is left (how many were used, out of how many and when they come back); the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC.
 In: the session's account.
 Out: the message taken or given back and what was spent in the account's month (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`, with the account).
