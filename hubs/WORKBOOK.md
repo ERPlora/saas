@@ -320,9 +320,9 @@ Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Negocios
 Pasos:
 1. En el menú, «Negocios» abre la lista de los negocios de la cuenta, el último abierto primero; las direcciones viejas del panel de negocios llevan aquí.
-2. Cada fila enseña el negocio (enlace a su página), su dirección web, su «Estado» («Activo», «Preparando», «Pago pendiente», «Suspendido», «En eliminación»), con el porqué y la fecha cuando importa («Eliminado. Puedes recuperarlo hasta el …»), su «Plan», el «Rol» de la persona y su «Último uso».
+2. Cada fila enseña el negocio (enlace a su página), su dirección web, su «Estado» («Activo», «Preparando», «Pago pendiente», «Suspendido», «En eliminación»), con el porqué y la fecha cuando importa («Eliminado. Puedes recuperarlo hasta el …»; un negocio activo con un mantenimiento programado para su madrugada, «Mantenimiento programado: el negocio no estará disponible mientras dure, a partir del …», con el día y la hora en la zona horaria del negocio), su «Plan», el «Rol» de la persona y su «Último uso».
 3. Busca por nombre o dirección web y abre la acción de la fila: «Abrir», «Gestionar» (propietario y administradores) o «Recuperar» (el propietario, un negocio eliminado dentro de sus 90 días).
-4. La lista cambia sola cuando un negocio pasa a estar listo, cambia de plan o de personas, sin recargar.
+4. La lista cambia sola cuando un negocio pasa a estar listo, cambia de plan o de personas, sin recargar. El aviso del mantenimiento programado llega como mucho un cuarto de hora después de que el equipo de ERPlora lo programe, y se va cuando empieza o cuando lo cancela.
 Entra: los negocios de los que la persona es miembro con la invitación aceptada.
 Sale: nada; la lista se mantiene al día sola.
 Si falla: sin negocios, «Crea tu primer negocio» con el formulario del alta; una búsqueda sin resultados, «Nada coincide con la búsqueda» con «Mostrar todo»; sin conexión, el error con «Reintentar», nunca una lista vacía. Un negocio purgado ya no sale.
@@ -445,9 +445,9 @@ Pasos:
 3. La página dice «Se eliminará para siempre el …», que una vez borrado solo se guardan sus documentos fiscales, durante 6 años, y «Recuperar negocio»; debajo, «Descargar los datos»: cada copia completa de sus datos con su fecha, «Al eliminarlo» y su tamaño, y «Descargar». Al propietario le llega el correo con esa fecha, que dice lo mismo de sus documentos fiscales, y «Descarga una copia completa de sus datos: …», que lleva a esa página; cuando la copia está lista, otro correo: «La copia de los datos de … está lista».
 4. Una integración con la sesión de la cuenta hace lo mismo, con el nombre escrito; una clave de API no elimina.
 Entra: el nombre escrito otra vez; la sesión del propietario.
-Sale: el negocio eliminado, que deja de abrirse al momento para todos y a los 90 días se borra para siempre, salvo sus documentos fiscales, que el negocio guarda 6 años en su archivo fiscal (BASE-F109); su plan vuelve a Gratis y lo que se cobraba en Stripe se cancela en la pasada siguiente; el negocio recibe la baja tras guardar. Anota `hubs.business.deleted`.
+Sale: el negocio eliminado, que deja de abrirse al momento para todos y a los 90 días se borra para siempre, salvo sus documentos fiscales, que el negocio guarda 6 años en su archivo fiscal (BASE-F109); su plan vuelve a Gratis y lo que se cobraba en Stripe se cancela en la pasada siguiente, sin factura final; hasta entonces, Facturación › Suscripciones lo enseña «En eliminación», sin próxima factura (BILLING-F23); el negocio recibe la baja tras guardar. Anota `hubs.business.deleted`.
 Si falla: un nombre que no coincide no elimina nada (da igual en mayúsculas o con espacios alrededor); eliminarlo dos veces, «Este negocio se ha eliminado.». Solo el propietario lo elimina y descarga sus datos. Sin copia todavía, «La copia todavía no está lista. Te avisaremos por correo cuando lo esté.»; un negocio que nunca tuvo base de datos propia, «Este negocio no tiene copia de datos.», sin aviso, y su correo de la baja no lleva a la copia; una copia que ya no se guarda, «Esta copia de los datos ya no se conserva.»; si ahora no se puede bajar, «La copia no se puede descargar ahora mismo. Vuelve a intentarlo en un momento.». Para dejar de pagar sin eliminarlo, se cancela el plan desde Facturación (BILLING-F13).
-Implicados: billing (cancela lo que se cobraba), el negocio (deja de abrirse, lo guarda 90 días y después lo borra, salvo sus documentos fiscales: BASE-F109)
+Implicados: billing (cancela lo que se cobraba; BILLING-F23 lo enseña en eliminación), el negocio (deja de abrirse, lo guarda 90 días y después lo borra, salvo sus documentos fiscales: BASE-F109)
 
 ### HUBS-F19 Recuperar un negocio eliminado
 Estado: hecho
@@ -457,7 +457,7 @@ Pasos:
 1. En **Negocios** (la fila dice hasta cuándo se puede recuperar) o en la página del negocio eliminado, el propietario pulsa «Recuperar negocio».
 2. Sale «Negocio recuperado: …» y el negocio vuelve a abrirse como estaba, en el plan Gratis; para volver a un plan de pago, se cambia en la Tienda (BILLING-F08).
 Entra: el negocio eliminado hace menos de 90 días; la sesión del propietario.
-Sale: el negocio activo otra vez (o preparándose, si nunca llegó a estar listo), en Gratis, y el negocio avisado tras guardar. Anota `hubs.business.restored`.
+Sale: el negocio activo otra vez (o preparándose, si nunca llegó a estar listo), en Gratis, y el negocio avisado tras guardar; Facturación › Suscripciones deja de enseñarlo, porque en Gratis no se le cobra nada (BILLING-F23). Anota `hubs.business.restored`.
 Si falla: pasados los 90 días, «Este negocio se borró para siempre y no se puede recuperar.»; un negocio que no está eliminado, «Este negocio no está eliminado.». Si la cuenta ya tiene su negocio gratuito, no vuelve: primero el otro pasa a un plan de pago. Solo el propietario lo recupera.
 Implicados: el negocio (lo vuelve a abrir)
 
@@ -480,7 +480,7 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Resumen del negocio
 Pasos:
-1. En la página del negocio, la cabecera dice su estado («Activo», «Preparando», «Pago pendiente», «Suspendido» o eliminado) y el Resumen, su plan con los dispositivos, las apps que puede tener activadas a la vez y las personas frente a las plazas. Es lo que cubre el plan que tiene el negocio, también un plan interno que no está a la venta, como «Prueba de pago (interno)» (BILLING-F27).
+1. En la página del negocio, la cabecera dice su estado («Activo», «Preparando», «Pago pendiente», «Suspendido» o eliminado), con el aviso del mantenimiento programado para su madrugada mientras no ha empezado (HUBS-F09), y el Resumen, su plan con los dispositivos, las apps que puede tener activadas a la vez y las personas frente a las plazas. Es lo que cubre el plan que tiene el negocio, también un plan interno que no está a la venta, como «Prueba de pago (interno)» (BILLING-F27).
 2. La tarjeta «Uso» («Cómo va tu negocio en ERPlora») enseña el «Almacenamiento» usado del espacio de su plan, con aviso al acercarse al tope, y las personas «Activos ayer» y de los «Últimos 30 días», con «Datos de ayer: se actualizan cada noche.».
 3. Esta tarjeta no enseña las peticiones de cada día, el pico de conexiones ni las peticiones sin hueco: son para el equipo de ERPlora, en su admin (HUBS-F22), y para quien lleva el negocio, en Sistema · Recursos de su hub (BASE-F40).
 Entra: el negocio y lo que midió la última noche.
@@ -714,6 +714,16 @@ Implicados: public (las páginas de cada sector), accounts (el alta del negocio 
   conexión o rechazado escribe la línea ERROR `saas.worker.pass_failed task=reconcile_hub_states left work owed: …`,
   que es lo que avisa la alarma. En el worker la pasada tiene 50 s y oye la
   parada entre dos negocios (`go_on`): lo que no entra queda pendiente para la pasada siguiente (`cut_short=1`).
+- El mantenimiento programado (F09, F21) es el traslado del negocio a otro servidor que el personal de ERPlora pide
+  en el admin del Hub para su madrugada. El Hub no avisa: en cada vuelta del `saas-worker` (cada 15 minutos, con su
+  propio cerrojo y sus 50 s), `services.scheduled_moves.check_scheduled_moves_exclusively` pregunta por cada negocio
+  activo, con el pago pendiente o suspendido (`GET /internal/hubs/{id}`, el mismo sondeo firmado del alta) y guarda
+  `move_scheduled_for` en `Hub.move_scheduled_for` con `hubs.business.record_scheduled_move`, que emite
+  `hubs.business.move_scheduled_changed` en el canal del propietario sin tocar `state_version`. Nunca se pregunta al
+  Hub por la petición de una persona. La lista y la página solo lo dicen mientras ese instante está por llegar
+  (`access_control.scheduled_move_of`); la frase sale de `reasonKey` (`hubs.reason.moveScheduled`), en la zona
+  horaria del negocio. Un Hub que aún no manda el campo cuenta como sin mantenimiento; uno que no contesta deja lo
+  guardado y la línea `saas.worker.pass_failed task=check_scheduled_moves`.
 - Alta (F01–F03): `hubs.business.create` (una transacción: `BillingProfile`, `Hub`, `HubMember` propietario y
   `Subscription` Gratis) y el empuje tras el COMMIT (`services.hub_push.sync_hub`). El pago es de `billing`
   (`billing.checkout.start`). El país sugerido sale de `navigator.languages` (`regions.suggestedCountry`, con

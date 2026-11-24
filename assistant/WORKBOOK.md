@@ -110,7 +110,9 @@ La lista de modelos de conversación que da la API del proveedor, con una casill
 tiene), su nombre y su contexto, y los botones «Guardar la elección» y «Volver al proveedor».
 
 ### Admin: Modelos de IA
-Todos los modelos de todos los proveedores, con su precio, su contexto y si están disponibles, para corregirlos.
+Todos los modelos de todos los proveedores, con su precio, su contexto y si están disponibles, para corregirlos. La
+ficha de cada uno tiene, además del «Precio de entrada» y el «Precio de salida», el «Precio de lectura de la caché» y el
+«Precio de escritura en la caché» del proveedor (vacíos: el de entrada).
 
 ### Admin: Modelo que contesta
 Una sola página (su lista la abre): «Modelo que contesta» y «Modelo de reserva», cada uno con los modelos que pueden
@@ -126,7 +128,8 @@ entrada», «Tokens de salida», «Tiempo» y «Coste» (en dólares).
 Una fila por negocio, mes y modelo (una demo, una por modelo en toda su vida; una cuenta, una por mes y modelo con el
 asistente del panel) con «Negocio, demo o cuenta» (de una cuenta, su correo), «Mes», «Modelo» (el nombre que le da su
 proveedor; «Sin registrar» en las filas de antes de que se guardara), «Mensajes», «Coste (USD)», «Tokens de entrada»,
-«Tokens de salida», «Tokens de huellas», «Dictados» y «Caracteres leídos en voz alta». Arriba, el buscador (por nombre
+«Tokens leídos de la caché», «Tokens escritos en la caché», «Tokens de salida», «Tokens de huellas», «Dictados» y
+«Caracteres leídos en voz alta». Arriba, el buscador (por nombre
 o dirección del negocio, por la dirección de la demo, por el correo de la cuenta o por el modelo) y los meses; a la
 derecha, el filtro «Por tipo» («Negocios», «Demos» o «Cuentas»), el del mes y el del modelo. Cada fila se abre para
 verla entera, sin poder cambiarla.
@@ -223,8 +226,8 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. Cuando hay que llamar a un modelo (un turno del asistente, una prueba del admin o la lista de modelos de un proveedor), erplora.com prepara la llamada en la forma que pide la API del proveedor: OpenAI (y los compatibles con ella), Anthropic, Google Gemini o DeepSeek, con la clave del proveedor y su dirección.
-2. Manda la conversación con sus instrucciones, sus imágenes, las herramientas que se ofrecen (una sola por respuesta) y el máximo de salida, y recibe la respuesta en directo, trozo a trozo.
-3. Traduce lo que contesta cada proveedor a lo mismo para todos: el texto según llega, cada herramienta que el modelo pide con sus datos completos, el consumo de entrada y de salida y cómo terminó (normal, porque pidió una herramienta, por largo o por el filtro de contenido).
+2. Manda la conversación con sus instrucciones, sus imágenes, las herramientas que se ofrecen (una sola por respuesta) y el máximo de salida, y recibe la respuesta en directo, trozo a trozo. A Anthropic le pide que guarde en su caché lo que manda, en el orden en que lo lee: las herramientas, las instrucciones y la conversación hasta su último mensaje. La siguiente llamada de la misma petición empieza igual y Anthropic lee de su caché ese principio en vez de procesarlo otra vez; si solo cambian las instrucciones, sigue leyendo las herramientas. OpenAI, Gemini y DeepSeek guardan solos lo que se repite al principio.
+3. Traduce lo que contesta cada proveedor a lo mismo para todos: el texto según llega, cada herramienta que el modelo pide con sus datos completos, el consumo de entrada (toda, y de ella lo que la caché del proveedor leyó y escribió, si lo dice) y de salida y cómo terminó (normal, porque pidió una herramienta, por largo o por el filtro de contenido).
 4. Para la lista de modelos, pide al proveedor sus modelos de conversación, página a página, y deja fuera los que no conversan (voz, imágenes, huellas de texto).
 Entra: la API, la dirección y la clave del proveedor (la de su variable del entorno); el modelo, la conversación, las instrucciones y las herramientas.
 Sale: el texto, las herramientas pedidas, el consumo y el final del turno, iguales sea cual sea el proveedor; o la lista de modelos de conversación.
@@ -280,7 +283,7 @@ Pasos:
 1. En «Modelo que contesta», pulsa «Probar un modelo».
 2. Elige el «Modelo», escribe el «Mensaje» y, si quiere ver cómo pide herramientas, escribe en «Herramientas» una lista de herramientas con su nombre, como en el ejemplo.
 3. Pulsa «Enviar»: sale «Enviando…», el modelo que contesta y su respuesta según llega, con las herramientas que pide.
-4. Al acabar, «Hecho.» y la tabla con «Tokens de entrada», «Tokens de salida», «Tiempo» y «Coste» (con los precios del modelo).
+4. Al acabar, «Hecho.» y la tabla con «Tokens de entrada» (toda la entrada, también la que la caché del proveedor leyó o escribió), «Tokens de salida», «Tiempo» y «Coste» (con los precios del modelo, también los de la caché).
 Entra: el modelo, el mensaje y las herramientas.
 Sale: la respuesta del modelo con su consumo, su tiempo y su coste; la prueba queda en el registro de auditoría con quién la hizo, cuánto medía el mensaje y cuántas herramientas llevaba, nunca el mensaje (`assistant.model.tried`). No toca ningún negocio, cupo ni conversación.
 Si falla: sin modelo de la lista, «Elige de la lista el modelo que quieres probar.»; sin mensaje, «Escribe el mensaje que quieres enviar.»; unas herramientas mal escritas, «Las herramientas no están bien escritas: escribe una lista de herramientas como la del ejemplo, cada una con su nombre.»; un modelo apagado o de un proveedor apagado, «Este modelo está apagado o lo está su proveedor: enciéndelos para usarlo.»; un proveedor sin clave en el entorno, «Ningún modelo puede contestar: los proveedores de los modelos elegidos no tienen ninguna clave activa.»; si el proveedor falla, «El modelo no ha contestado: …» con su motivo, nunca la clave; más de 10 pruebas en un minuto, «Demasiadas pruebas en un minuto: espera un momento y vuelve a intentarlo.»; sin red, «No se ha podido enviar la prueba: revisa la conexión y vuelve a intentarlo.». Solo prueba quien puede cambiar el modelo que contesta (cada prueba gasta la clave de ERPlora); sin ese permiso, el admin no deja entrar.
@@ -346,12 +349,12 @@ Actor: el asistente del Hub de un negocio
 Pantalla: ninguna
 Pasos:
 1. La persona escribe al asistente del Hub; el Hub manda a erplora.com la conversación entera (es suya: vive en el navegador de la persona), sus instrucciones y las herramientas que ofrece el negocio.
-2. erplora.com prepara la conversación: sus instrucciones son las únicas del sistema, se quedan los últimos 100 mensajes, se quita la respuesta de una herramienta que nadie pidió y los adjuntos se convierten en lo que el modelo puede leer.
+2. erplora.com prepara la conversación: sus instrucciones son las únicas del sistema; la petición en curso y la anterior (cada mensaje de la persona con lo que lo contestó) van enteras; de las más antiguas, lo que devolvieron sus herramientas va como una nota corta, que el modelo sabe que puede volver a pedir, y solo van las más recientes que caben en unos 16.000 tokens; se quita la respuesta de una herramienta que nadie pidió y los adjuntos se convierten en lo que el modelo puede leer.
 3. Toma un mensaje del cupo del negocio y manda el turno al modelo que contesta (o a su reserva, si su proveedor falla antes de contestar nada).
 4. Devuelve la respuesta en directo, trozo a trozo, y cada herramienta del negocio que el modelo pide; al final, la respuesta entera con su consumo, lo que le queda al negocio del cupo y el cierre.
 5. Si el modelo pidió herramientas del negocio, el turno acaba ahí con un pase de continuación: el Hub las ejecuta y vuelve a mandar la conversación con sus resultados y ese pase, y esa vuelta no gasta otro mensaje.
 Entra: el negocio, la conversación, las instrucciones, las herramientas del negocio y, si contesta a unas herramientas, su pase de continuación.
-Sale: el texto según llega, las herramientas que el negocio tiene que ejecutar, el consumo del turno y el cupo que queda (`assistant.message.claimed`; lo gastado, `assistant.usage.recorded`).
+Sale: el texto según llega, las herramientas que el negocio tiene que ejecutar, el consumo del turno y el cupo que queda (`assistant.message.claimed`; lo gastado, `assistant.usage.recorded`). En el registro de erplora.com queda una línea por cada llamada al modelo (`assistant.turn.model_call`) con quién la pidió, el proveedor y el modelo que contestó, cuántas herramientas llevaba, los caracteres de sus especificaciones, de las instrucciones, de la conversación y de los resultados de las herramientas, y los tokens de entrada (toda la entrada), los leídos y escritos en la caché del proveedor y los de salida; sirve para medir lo que ahorra cada cambio en lo que se le manda al modelo.
 Si falla: lo que se sabe antes de llamar al modelo es un rechazo y no gasta ningún mensaje (ver ASSISTANT-F15); si el proveedor falla después de empezar, el turno acaba con un aviso de fallo que dice si vale la pena repetir; si el turno no llegó a contestar nada, su mensaje se devuelve al cupo, también si el Hub corta la conexión a medias. Un pase de continuación usado, caducado (15 minutos), de otro negocio o de otras herramientas no vale: esa vuelta gasta un mensaje.
 Implicados: ASSISTANT-F06, ASSISTANT-F13, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F19
 
@@ -377,7 +380,7 @@ Pasos:
 2. Si el modelo pide una herramienta de erplora.com, erplora.com la ejecuta y le devuelve el resultado sin que el Hub vea nada.
 3. Si pide una del negocio, el turno se la pasa al Hub para que la ejecute (ver ASSISTANT-F12).
 4. El modelo se vuelve a llamar como mucho cinco veces en un turno; en la última ya no se le ofrecen las herramientas de erplora.com y tiene que contestar.
-5. Una respuesta con lo que dieron el tipo de cambio o la búsqueda dice de dónde sale: si el modelo no nombra la fuente, erplora.com escribe su dirección debajo de la respuesta.
+5. Una respuesta con lo que dieron el tipo de cambio o la búsqueda dice de dónde sale: si el modelo no nombra la fuente, erplora.com escribe su dirección debajo de la respuesta. El modelo solo da las direcciones web que una herramienta devolvió en el turno, y erplora.com le dice al Hub y a su panel cuáles consultaron sus herramientas, para que el chat avise de una dirección que no salga de ahí.
 Entra: las herramientas del negocio y las preguntas del modelo.
 Sale: el resultado de cada herramienta de erplora.com para el modelo; su consumo se suma al del turno y no gasta otro mensaje.
 Si falla: una herramienta de erplora.com que falla da al modelo el motivo para que conteste con él, nunca un turno fallido; un servicio caído, que tarda demasiado o que responde algo inservible, una moneda sin tipo publicado, una búsqueda sin resultados o demasiadas consultas de un negocio: el modelo recibe el motivo y ninguna cifra, para decirlo sin inventarla; una herramienta del negocio con el nombre de una de erplora.com la ejecuta erplora.com; sin la clave del buscador, la búsqueda no se ofrece y lo demás funciona igual; en una automatización tampoco, y si el modelo la pide no se hace. El tipo de cambio es una referencia para informar: no cambia el importe de ningún cobro ni factura.
@@ -415,7 +418,7 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. La conversación de cada turno llega con la petición, se usa para llamar al modelo y se olvida al terminar.
-2. erplora.com solo apunta lo que se gastó: los mensajes, los tokens y el coste del negocio en el mes.
+2. erplora.com solo apunta lo que se gastó: los mensajes, los tokens y el coste del negocio en el mes y, en su registro, las cifras de cada llamada al modelo (cuántas herramientas, cuántos caracteres de cada parte y cuántos tokens), sin una palabra de lo que se le mandó.
 3. Si el proveedor falla, el registro de erplora.com solo apunta el estado de la respuesta del proveedor, nunca sus palabras (pueden citar la conversación).
 Entra: la conversación del turno.
 Sale: la respuesta para el Hub y lo gastado; ni la base de datos, ni los registros, ni el registro de auditoría guardan una palabra de la conversación, de sus adjuntos, de sus dictados, de lo leído en voz alta ni de lo buscado en la web; lo que devuelve una búsqueda solo llega al modelo, en ese turno, y no se guarda ni su título ni su dirección.
@@ -512,7 +515,7 @@ Pantalla: Admin: Registros de uso del asistente
 Pasos:
 1. En el admin de erplora.com, abre «Registros de uso del asistente».
 2. Busca el negocio por su nombre o su dirección (la demo por su dirección, la cuenta por su correo), o filtra «Por tipo» («Negocios», «Demos» o «Cuentas»), por mes y por modelo.
-3. Lee sus filas del mes, una por modelo: «Modelo», los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo), «Tokens de entrada», «Tokens de salida», «Tokens de huellas», «Dictados» y «Caracteres leídos en voz alta». El cupo del mes cuenta los mensajes de todos sus modelos; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
+3. Lee sus filas del mes, una por modelo: «Modelo», los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo: lo leído de la caché del proveedor y lo escrito en ella, a los suyos, y lo demás de la entrada, al de entrada), «Tokens de entrada» (toda la entrada), «Tokens leídos de la caché» y «Tokens escritos en la caché» (de la entrada, lo que el proveedor leyó de su caché y lo que escribió en ella), «Tokens de salida», «Tokens de huellas», «Dictados» y «Caracteres leídos en voz alta». El cupo del mes cuenta los mensajes de todos sus modelos; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
 4. Abre la fila para verla entera, con cuándo se creó y cuándo se cambió.
 Entra: el negocio, la demo o la cuenta y el mes.
 Sale: lo gastado por el negocio (o la cuenta) en el mes con cada modelo, sin poder cambiarlo.
@@ -619,15 +622,20 @@ Implicados: ASSISTANT-F25, ASSISTANT-F26, ACCOUNTS-F23
   `ROTATED_FIELD_CLASSES` (`services.encryption.encrypted_columns`, derivada de los modelos: hoy el token y el PIN de
   WhatsApp): rota cada token tal cual (`crypto.rotate`, por `UPDATE` sin pasar por `save`) y nunca
   escribe uno ilegible. Un test falla si aparece un campo cifrado que la rotación no conoce. Los documentos fiscales usan su propia clave (`FISCAL_DOCUMENTS_KEY`) y no entran aquí.
-- Clientes (`assistant/providers/`): `httpx` contra cada API (sin SDK ni LiteLLM), sin caché, uno por llamada;
+- Clientes (`assistant/providers/`): `httpx` contra cada API (sin SDK ni LiteLLM), un cliente HTTP por llamada; el de
+  Anthropic marca la caché del proveedor con `cache_control` tras la última herramienta, en las instrucciones (un bloque
+  de `system`) y en la petición entera (la caché automática, que avanza hasta el último mensaje), y su uso suma a
+  `input_tokens` lo que la caché leyó (`cache_read_input_tokens`) y escribió (`cache_creation_input_tokens`), que da
+  aparte (`test_prompt_cache.py`: la segunda llamada de una petición empieza byte a byte como la primera);
   todos terminan con un solo `finish` y un fallo es un `error` con `retriable`, nunca una excepción. Se prueban contra
   `assistant/tests/fake_provider.py` (servidor HTTP en `127.0.0.1` que habla el formato de cada proveedor).
 - Trampas cubiertas por tests: una clave guardada en una tabla (`test_models.py`), una clave de verdad del entorno de
   quien corre la suite (`config/tests/test_settings.py`) y el nombre de la app sin traducir en el admin (`test_apps.py`).
 
 - El turno pide su ruta con `assistant.route.resolve` como la plataforma (`services.platform_actor.platform_context()`)
-  y la recorre con `assistant.routing.stream`; el coste sale de `models.estimate_cost` con los precios del modelo que
-  contestó. No hay siembra de proveedores: los da el admin. La migración `0010_haiku_answers` puso, donde ya contestaba un
+  y la recorre con `assistant.routing.stream`; el coste sale de `usage_cost.cost` con los precios del modelo que
+  contestó (los de su caché, si los tiene; si no, el de entrada). La migración `0012_prompt_cache` puso a Claude Haiku 5.5
+  de Anthropic los precios de su caché (leer 0,01 y escribir 0,125 USD por millón). No hay siembra de proveedores: los da el admin. La migración `0010_haiku_answers` puso, donde ya contestaba un
   modelo, Claude Haiku 5.5 a contestar con Qwen 3.7 Plus de reserva; en una base de datos nueva no crea nada.
 
 ### Las puertas del Hub (`assistant/internal.py`, ASSISTANT-F11…F23, F28)
@@ -654,7 +662,9 @@ propio texto por `code`.
 
 - **Frames del turno en directo** (`data: <json>`): `text_delta {text}`, `function_call {name, call_id, arguments}`
   (una herramienta del Hub), `web` (una vez, en cuanto una búsqueda trae páginas, aunque el turno falle después: el
-  llamante lo guarda con la respuesta y lo devuelve en su denuncia; el panel lo cierra en `done.web`), `response
+  llamante lo guarda con la respuesta y lo devuelve en su denuncia; el panel lo cierra en `done.web`), `sources {sources}` (las direcciones web que consultó una herramienta de
+  erplora.com, en cuanto responde; una que falla no lo manda; el Hub y el panel las juntan en `done.sources`, contra
+  las que el chat comprueba las direcciones de la respuesta), `response
   {output, usage, continuation}` (si no falló), `error {code, message, retriable}` (fallo del proveedor tras
   empezar), `usage {used, limit, resets_at, demo}` y `[DONE]`. Lo que se
   decide antes del modelo es un estado HTTP sin stream: 413/422, 503 `assistant.no_model` o
@@ -696,7 +706,8 @@ propio texto por `code`.
   `turn.prepare` añade `server_tools.rules()` a las instrucciones del llamante, que
   rechazan lo que no sea su tema: solo la pasarela sabe qué se ofrece, y así ni el Hub ni el panel cambian. `turn.run`
   escribe la fuente con `source_line` si el modelo no la nombró, en texto: el Markdown del chat quita la dirección de un
-  enlace a otro sitio, y es a propósito. Los avisos de la burbuja no ven estos resultados.
+  enlace a otro sitio, y es a propósito. Los avisos de la burbuja no ven estos resultados, solo las direcciones que consultaron (`sources`); las reglas
+  piden además no escribir una dirección web que ninguna herramienta haya devuelto en el turno.
 - **Adjuntos** (`assistant/attachments.py`): `image_url` con `data:` de imagen, `input_file` con `filename`,
   `mime_type` y `data`; `MAX_ATTACHMENT_BYTES` (12 MB de base64) por adjunto, `MAX_ATTACHMENTS` (20) por
   conversación, `MAX_EXTRACTED_CHARS` por documento, zip comprobado antes de abrirlo; nada a disco (un test lo vigila
@@ -716,7 +727,9 @@ propio texto por `code`.
   Un motor que entre ocupa ese sitio:
   `(texto, idioma, voz)` a un mp3, con la voz vacía para la suya del idioma, y `MediaFailed` si falla.
 - **Privacidad**: ni la conversación, ni los adjuntos, ni el audio, ni el texto leído van a la BD, a un log o al
-  auditlog; del fallo de un proveedor el log solo lleva el estado (`test_privacy.py`). Ninguna variable `key`,
+  auditlog; del fallo de un proveedor el log solo lleva el estado (`test_privacy.py`). La línea de cada llamada al modelo
+  (`assistant/call_log.py`) solo lleva cifras y nombra el modelo por su id de erplora.com, porque el formateador del log
+  tapa un nombre largo con fecha como si fuera una credencial (`test_call_log.py`). Ninguna variable `key`,
   `token` ni `api_key` en una llamada al logger (`test_guardrails.py`).
 - **Ajustes nuevos** (`config/settings/assistant.py`, con valor seguro por defecto): `ASSISTANT_*_RATELIMIT`,
   `ASSISTANT_DEMO_MESSAGES` y `ASSISTANT_SERVICE_PROVIDER`.

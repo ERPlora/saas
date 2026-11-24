@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:a863af2ba2b119506a6a129d8cf72b880586c00473dc6e597219602c55d2a2ab -->
+<!-- generated from WORKBOOK.md sha256:4f5413f18649215baba70f93d4bb2f2827df94c12baf4f3adf230a51a7e05a54 -->
 
 ## What it is for and who uses it
 
@@ -97,7 +97,9 @@ The list of conversation models the provider's API gives, with a "Keep" checkbox
 their name and context, and the "Save the choice" and "Back to the provider" buttons.
 
 ### Admin: AI models
-Every model of every provider, with its price, its context and whether it is available, to correct them.
+Every model of every provider, with its price, its context and whether it is available, to correct them. Each one's
+page has, besides the "Input price" and the "Output price", the provider's "Cache read price" and "Cache write price"
+(empty: the input price).
 
 ### Admin: Model that answers
 One page (its list opens it): "Model that answers" and "Fallback model", each with the models that can answer
@@ -113,7 +115,8 @@ and "Cost" (in dollars).
 One row per business, month and model (a demo, one per model in its whole life; an account, one per month and model
 with the panel's assistant) with "Business, demo or account" (an account's, its email), "Month", "Model" (the name its
 provider gives it; "Not recorded" in the rows from before it was kept), "Messages", "Cost (USD)", "Input tokens",
-"Output tokens", "Embedding tokens", "Dictations" and "Characters read aloud". On top, the search box (by the
+"Cache read tokens", "Cache write tokens", "Output tokens", "Embedding tokens", "Dictations" and "Characters read
+aloud". On top, the search box (by the
 business's name or address, by the demo's address, by the account's email or by the model) and the months; on the
 right, the "By kind" filter ("Businesses", "Demos" or "Accounts"), the month's and the model's. Each row opens to see
 it whole, without being able to change it.
@@ -208,8 +211,8 @@ Actor: system
 Screen: none
 Steps:
 1. When a model has to be called (an assistant turn, an admin trial or a provider's list of models), erplora.com prepares the call in the shape the provider's API asks: OpenAI (and those compatible with it), Anthropic, Google Gemini or DeepSeek, with the provider's key and address.
-2. It sends the conversation with its instructions, its images, the tools offered (only one per answer) and the output maximum, and receives the answer live, piece by piece.
-3. It translates what each provider answers into the same for all: the text as it arrives, each tool the model asks for with its complete data, the input and output consumption and how it ended (normally, because it asked for a tool, for length or by the content filter).
+2. It sends the conversation with its instructions, its images, the tools offered (only one per answer) and the output maximum, and receives the answer live, piece by piece. It asks Anthropic to keep what it sends in its cache, in the order Anthropic reads it: the tools, the instructions and the conversation up to its last message. The next call of the same request starts the same way and Anthropic reads that start from its cache instead of processing it again; if only the instructions change, it still reads the tools. OpenAI, Gemini and DeepSeek keep by themselves what repeats at the start.
+3. It translates what each provider answers into the same for all: the text as it arrives, each tool the model asks for with its complete data, the input consumption (all of it, and of it what the provider's cache read and wrote, when it says so) and the output consumption, and how it ended (normally, because it asked for a tool, for length or by the content filter).
 4. For the list of models, it asks the provider for its conversation models, page by page, and leaves out those that do not converse (voice, images, text fingerprints).
 In: the provider's API, address and key (the one of its variable of the environment); the model, the conversation, the instructions and the tools.
 Out: the text, the tools asked for, the consumption and the end of the turn, the same whatever the provider; or the list of conversation models.
@@ -265,7 +268,7 @@ Steps:
 1. On "Model that answers", click "Try a model".
 2. Choose the "Model", write the "Message" and, to see how it asks for tools, write in "Tools" a list of tools with their name, as in the example.
 3. Click "Send": "Sending…" shows, then the model that answers and its answer as it arrives, with the tools it asks for.
-4. At the end, "Done." and the table with "Input tokens", "Output tokens", "Time" and "Cost" (with the model's prices).
+4. At the end, "Done." and the table with "Input tokens" (all of the input, also what the provider's cache read or wrote), "Output tokens", "Time" and "Cost" (with the model's prices, the cache's too).
 In: the model, the message and the tools.
 Out: the model's answer with its usage, its time and its cost; the try stays in the audit trail with who made it, how long the message was and how many tools it had, never the message (`assistant.model.tried`). No business, quota nor conversation is touched.
 If it fails: without a model of the list, "Choose the model to try from the list."; without a message, "Write the message to send."; badly written tools, "The tools are not well written: write a list of tools as in the example, each with its name."; a model that is off or of a provider that is off, "This model is off or its provider is: turn them on to use it."; a provider without its key in the environment, "No model can answer: the providers of the chosen models have no active key."; if the provider fails, "The model did not answer: …" with its reason, never the key; more than 10 tries in a minute, "Too many tries in a minute: wait a moment and try again."; without network, "The try could not be sent: check the connection and try again.". Only whoever may change the model that answers tries one (each try spends ERPlora's key); without that permission, the admin does not let in.
@@ -331,12 +334,12 @@ Actor: the Hub's assistant of a business
 Screen: none
 Steps:
 1. The person writes to the Hub's assistant; the Hub sends erplora.com the whole conversation (it is its own: it lives in the person's browser), its instructions and the tools the business offers.
-2. erplora.com prepares the conversation: its instructions are the only system ones, the last 100 messages stay, the answer of a tool nobody asked for goes and the attachments become what the model can read.
+2. erplora.com prepares the conversation: its instructions are the only system ones; the request in progress and the one before (each message of the person with what answered it) go whole; of the older ones, what their tools returned goes as a short note, which the model knows it can ask for again, and only the newest that fit in about 16,000 tokens go; the answer of a tool nobody asked for goes and the attachments become what the model can read.
 3. It takes a message from the business's allowance and sends the turn to the model that answers (or to its fallback, if its provider fails before answering anything).
 4. It sends the answer back live, piece by piece, and each tool of the business the model asks for; at the end, the whole answer with its consumption, what the business has left of its allowance and the close.
 5. If the model asked for tools of the business, the turn ends there with a continuation pass: the Hub runs them and sends the conversation back with their results and that pass, and that return spends no other message.
 In: the business, the conversation, the instructions, the business's tools and, when answering some tools, its continuation pass.
-Out: the text as it arrives, the tools the business has to run, the turn's consumption and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`).
+Out: the text as it arrives, the tools the business has to run, the turn's consumption and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`). erplora.com's log keeps one line for each call to the model (`assistant.turn.model_call`) with who asked for it, the provider and the model that answered, how many tools it carried, the characters of their specifications, of the instructions, of the conversation and of the tools' results, and the input tokens (all the input), those read from and written to the provider's cache and the output ones; it serves to measure what each change to what the model is sent saves.
 If it fails: what is known before calling the model is a refusal and spends no message (see ASSISTANT-F15); if the provider fails after starting, the turn ends with a failure notice that says whether it is worth repeating; if the turn did not answer anything, its message goes back to the allowance, also if the Hub cuts the connection halfway. A continuation pass already used, expired (15 minutes), of another business or of other tools is not valid: that return spends a message.
 Involved: ASSISTANT-F06, ASSISTANT-F13, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F19
 
@@ -362,7 +365,7 @@ Steps:
 2. If the model asks for a tool of erplora.com, erplora.com runs it and gives it the result without the Hub seeing anything.
 3. If it asks for one of the business, the turn passes it to the Hub to run it (see ASSISTANT-F12).
 4. The model is asked again at most five times in a turn; in the last one erplora.com's tools are no longer offered and it has to answer.
-5. An answer with what the exchange rate or the search gave says where it comes from: if the model names no source, erplora.com writes its address below the answer.
+5. An answer with what the exchange rate or the search gave says where it comes from: if the model names no source, erplora.com writes its address below the answer. The model only gives the web addresses a tool returned in the turn, and erplora.com tells the Hub and its panel which ones its tools looked up, so that the chat flags an address that does not come from there.
 In: the business's tools and the model's questions.
 Out: the result of each tool of erplora.com for the model; its consumption adds up to the turn's and spends no other message.
 If it fails: a tool of erplora.com that fails gives the model the reason to answer with, never a failed turn; a service that is down, takes too long or answers something unusable, a currency with no published rate, a search with no results or too many requests from a business: the model gets the reason and no figure, to say so without inventing one; a tool of the business named as one of erplora.com's is run by erplora.com; without the search engine's key, the search is not offered and the rest works the same; in an automation it is not offered either, and if the model asks for it, it is not done. The exchange rate is a reference to inform: it changes the amount of no charge or invoice.
@@ -400,7 +403,7 @@ Actor: system
 Screen: none
 Steps:
 1. Each turn's conversation arrives with the request, is used to call the model and is forgotten at the end.
-2. erplora.com only notes what was spent: the business's messages, tokens and cost in the month.
+2. erplora.com only notes what was spent: the business's messages, tokens and cost in the month and, in its log, the figures of each call to the model (how many tools, how many characters of each part and how many tokens), without a word of what it was sent.
 3. If the provider fails, erplora.com's log only notes the status of the provider's answer, never its words (they may quote the conversation).
 In: the turn's conversation.
 Out: the answer for the Hub and what was spent; neither the database, nor the logs, nor the audit log keep a word of the conversation, its attachments, its dictations nor what is read aloud or what was searched on the web; what a search returns only reaches the model, in that turn, and neither its title nor its address is kept.
@@ -497,7 +500,7 @@ Screen: Admin: Assistant usage records
 Steps:
 1. In erplora.com's admin, open "Assistant usage records".
 2. Search the business by its name or its address (the demo by its address, the account by its email), or filter "By kind" ("Businesses", "Demos" or "Accounts"), by month and by model.
-3. Read its rows of the month, one per model: "Model", the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices), "Input tokens", "Output tokens", "Embedding tokens", "Dictations" and "Characters read aloud". The month's allowance counts the messages of all its models; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
+3. Read its rows of the month, one per model: "Model", the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices: what was read from the provider's cache and written to it, at its own, and the rest of the input at the input's), "Input tokens" (all of the input), "Cache read tokens" and "Cache write tokens" (of the input, what the provider read from its cache and what it wrote to it), "Output tokens", "Embedding tokens", "Dictations" and "Characters read aloud". The month's allowance counts the messages of all its models; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
 4. Open the row to see it whole, with when it was created and when it changed.
 In: the business, the demo or the account and the month.
 Out: what the business (or the account) spent in the month with each model, without being able to change it.

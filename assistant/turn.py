@@ -3,14 +3,16 @@ model, the tools offered, the answer streamed as the Hub's frames, and what it s
 
 The conversation is the Hub's (the person's browser owns it): erplora.com uses it for
 the call and forgets it. ``prepare`` refuses what is too big (never cuts it), drops the client's system messages for
-the Hub's ``instructions``, drops a tool result whose call is not there and keeps the last ``MAX_MESSAGES``. ``run``
-streams the turn through its route (``assistant.routing.stream``: the model that answers, then its fallback if the
-provider fails before answering) and yields the frames the Hub reads:
+the Hub's ``instructions``, drops a tool result whose call is not there and lightens the earlier requests
+(``assistant.history``: what their tools gave as a note, as many as fit its budget). ``run`` streams the turn
+through its route (``assistant.routing.stream``: the model that answers, then its fallback if the provider fails
+before answering) and yields the frames the Hub reads:
 
     {"type": "text_delta", "text": str}
     {"type": "function_call", "name": str, "call_id": str, "arguments": str}     # a tool of the Hub, for it to run
     {"type": "error", "code": str, "message": str, "retriable": bool}
     {"type": "web"}     # once, when a search brought pages: the caller keeps the mark with the answer (saas#287)
+    {"type": "sources", "sources": [str]}     # the web addresses one of erplora.com's tools consulted
 
 The mark goes back with a report of the answer, whose text is then not mailed: section 3(b)(i) of Brave Search's
 terms forbids keeping its results, and a mailbox keeps.
@@ -46,17 +48,16 @@ from django.http import HttpRequest, JsonResponse
 from django_ratelimit.core import get_usage
 from live.errors import OperationError
 
-from assistant import queries, routing, services
+from assistant import call_log, history, queries, routing, services
 from assistant.continuation import caller_key, continuation_token, is_continuation, tool_budget
 from assistant.providers.base import ToolSpec, TurnRequest
 from assistant.schemas import Caller, ClaimIn, ClaimOut, MessageReleaseIn, RouteCandidate, RouteIn, UsageRecordIn
 from assistant.services.platform_actor import platform_context
 from assistant.turn_outcome import Outcome
+from assistant.usage_cost import Tokens
 
 logger = logging.getLogger(__name__)
 
-#: The messages of a conversation the model sees: the last ones (the system message apart).
-MAX_MESSAGES = 100
 #: The text of a conversation (its attachments apart, ``attachments``): over it the turn is refused, never cut.
 MAX_TEXT_BYTES = 1_000_000
 #: The longest answer of one call to the model, in tokens.
@@ -133,9 +134,7 @@ def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = Fals
     if text_bytes(messages) > MAX_TEXT_BYTES:
         raise TurnRefused(413, "payload_too_large", f"The conversation's text exceeds {MAX_TEXT_BYTES} bytes.")
     client = [message for message in messages if message["role"] != "system"]
-    conversation = sanitized(client)[-(MAX_MESSAGES - 1) :]
-    while conversation and conversation[0]["role"] == "tool":
-        conversation = conversation[1:]
+    conversation = history.window(sanitized(client))
     system = "\n\n".join(part for part in (instructions, server_tools.rules(answer_kept=answer_kept)) if part)
     return [{"role": "system", "content": system}, *attachments.expand(conversation)]
 
@@ -184,11 +183,14 @@ def assistant_message(text: str, calls: list[dict]) -> dict:
 
 @dataclass
 class Round:
-    """One call to the model in a turn: the candidate that answered it, its text, its tools asked for and its failure."""
+    """One call to the model in a turn: the candidate that answered it, the size of what it was sent, its text, its
+    tools asked for, what it spent and its failure."""
 
     answering: RouteCandidate
+    sizes: call_log.Sizes = call_log.Sizes()
     text: str = ""
     calls: list[dict] = field(default_factory=list)
+    tokens: Tokens | None = None
     failed: dict | None = None
 
 
@@ -208,14 +210,16 @@ async def ask(asked: Round, remaining: list, build, outcome: Outcome) -> AsyncIt
         elif event.type == "tool_call":
             asked.calls.append({"name": payload["name"], "call_id": payload["call_id"], "arguments": payload["arguments"]})
         elif event.type == "usage":
-            outcome.add_usage(asked.answering, int(payload["input_tokens"]), int(payload["output_tokens"]))
+            asked.tokens = Tokens.of(payload)
+            outcome.add_usage(asked.answering, asked.tokens)
         elif event.type == "error":
             asked.failed = payload
 
 
 async def run_ours(started: Turn, conversation: list, asked: Round, mine: list, outcome: Outcome) -> AsyncIterator[dict]:
     """Run erplora.com's own tools the round asked for, on the caller's budget, and add their results to the
-    conversation; the ``web`` frame once, when one brought pages that may not be kept."""
+    conversation; the ``web`` frame once, when one brought pages that may not be kept, and the ``sources`` of each that
+    consulted any, for the caller to check the answer's addresses against."""
     from assistant import server_tools
 
     conversation.append(assistant_message(asked.text, mine))
@@ -223,10 +227,13 @@ async def run_ours(started: Turn, conversation: list, asked: Round, mine: list, 
         result = await server_tools.run(
             call["name"], call["arguments"], tool_budget(started.caller), answer_kept=started.answer_kept
         )
-        outcome.sources += server_tools.sources_of(result)
+        consulted = server_tools.sources_of(result)
+        outcome.sources += consulted
         if not outcome.web and server_tools.not_to_keep(call["name"], result):
             outcome.web = True
             yield {"type": "web"}
+        if consulted:
+            yield {"type": "sources", "sources": consulted}
         conversation.append({"role": "tool", "tool_call_id": call["call_id"], "content": result})
 
 
@@ -269,9 +276,10 @@ async def run(started: Turn, outcome: Outcome) -> AsyncIterator[dict]:
                 max_tokens=MAX_OUTPUT_TOKENS,
             )
 
-        asked = Round(remaining[0])
+        asked = Round(remaining[0], call_log.Sizes.of(conversation, offered))
         async for frame in ask(asked, remaining, build, outcome):
             yield frame
+        call_log.record(caller_key(started.caller), asked.answering, asked.sizes, asked.tokens)
         if asked.failed is not None:
             # The status only: the provider's words may quote what the person wrote.
             logger.warning("assistant.turn.provider_failed status=%s retriable=%s", asked.failed.get("status"), asked.failed.get("retriable"))
@@ -403,14 +411,16 @@ def settle(started: Turn, outcome: Outcome) -> dict:
         given_back = MessageReleaseIn(caller=started.caller, month=claim.month, model=claim.model)
         services.turn_usage.message_release(platform_context(), given_back)
     for model, spent in outcome.spent.items():
-        if spent.tokens_input or spent.tokens_output:
+        if spent.tokens.input or spent.tokens.output:
             services.turn_usage.usage_record(
                 platform_context(),
                 UsageRecordIn(
                     caller=started.caller,
                     model=model,
-                    tokens_input=spent.tokens_input,
-                    tokens_output=spent.tokens_output,
+                    tokens_input=spent.tokens.input,
+                    tokens_output=spent.tokens.output,
+                    tokens_cache_read=spent.tokens.cache_read,
+                    tokens_cache_write=spent.tokens.cache_write,
                     cost_usd=spent.cost,
                 ),
             )
