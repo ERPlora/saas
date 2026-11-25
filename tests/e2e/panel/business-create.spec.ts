@@ -12,7 +12,7 @@ import { businessIdOf, seedPanel } from './businesses';
 import { expect, test } from './fixtures';
 import { internalSecret, reportBusinessReady } from './hub';
 import { watchPageErrors } from './page-events';
-import { catalogueText, sidewaysScroll, VIEWPORTS } from './screen';
+import { catalogueText, settled, shot, sidewaysScroll, VIEWPORTS } from './screen';
 import { signIn } from './session';
 
 /** The accounts of the address-wrapping test (saas#293), removed after the run. */
@@ -109,6 +109,50 @@ for (const language of ['en', 'es'] as const) {
         expect(hostBox!.x + hostBox!.width, `${where}: inside the hint`).toBeLessThanOrEqual(hintBox!.x + hintBox!.width + 0.5);
         expect(await sidewaysScroll(page), where).toEqual([]);
       }
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+/** The text a select shows (none while hidden) and how many pixels of it sit under its label (run in the page). */
+function textUnderLabel(select: HTMLElement): { text: string; overlap: number } {
+  const root = select.shadowRoot!;
+  const label = root.querySelector<HTMLElement>('[part~="label"]')!.getBoundingClientRect();
+  const text = root.querySelector<HTMLElement>('.select-text')!;
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const painted = range.getBoundingClientRect();
+  if (Number(getComputedStyle(text).opacity) === 0 || painted.width === 0) return { text: '', overlap: 0 };
+  const high = Math.min(label.bottom, painted.bottom) - Math.max(label.top, painted.top);
+  const wide = Math.min(label.right, painted.right) - Math.max(label.left, painted.left);
+  return { text: text.textContent!.trim(), overlap: high > 0 && wide > 0 ? Math.ceil(high) : 0 };
+}
+
+// With the type field focused and nothing chosen, Ionic showed «I don't know yet» as the placeholder while the label
+// stayed inside the field, so both were painted in the same place. It is a value: the label rises above it.
+for (const language of ['en', 'es'] as const) {
+  test(`HUBS-F01 (${language}): «I don't know yet» is never painted over the type's label`, async ({ page }) => {
+    const errors = watchPageErrors(page);
+    const email = `${PREFIX}type-${language}-${Date.now()}@example.com`;
+    provenAccount(email, PASSWORD, language);
+    await signIn(page.request, { email, password: PASSWORD });
+    await page.goto('/launch');
+    await expect(page.getByRole('heading', { name: catalogueText('hubs', language, 'hubs.launch.first.title') })).toBeVisible();
+    const unknown = catalogueText('hubs', language, 'hubs.create.typeUnknown');
+    const type = page.getByTestId('create-type');
+
+    for (const size of VIEWPORTS) {
+      await page.setViewportSize(size);
+      await type.locator('button').focus();
+      await settled(page);
+      expect(await type.evaluate(textUnderLabel), `focused at ${size.width} px`).toEqual({ text: unknown, overlap: 0 });
+
+      await type.click();
+      await page.locator('ion-select-popover ion-radio', { hasText: unknown }).click();
+      await expect(page.locator('ion-select-popover')).toHaveCount(0);
+      await settled(page);
+      expect(await type.evaluate(textUnderLabel), `chosen at ${size.width} px`).toEqual({ text: unknown, overlap: 0 });
+      await page.screenshot({ path: shot(`HUBS-F01-TYPE-LABEL-${language}-${size.width}`) });
     }
     expect(errors).toEqual([]);
   });
