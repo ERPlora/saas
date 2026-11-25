@@ -5,7 +5,7 @@
 // The panel's Django (project.ts) sends its calls to the Hub nowhere: a Hub running locally never
 // provisions this throwaway business (no orphan database), and the SaaS keeps the registry pending as
 // when the Hub is away.
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { panelAccount, provenAccount, removeAccountsOf } from './accounts';
 import { businessIdOf, seedPanel } from './businesses';
@@ -80,14 +80,19 @@ const NAMES = [
   { name: 'Peluquería y Estética Hermanas Fernández', host: /^peluqueria-y-estetica-hermanas(-\d+)?\./, oneLineOnPhone: false },
 ] as const;
 
+/** A fresh account speaking `language`, signed in on the launcher's «Create your business». */
+async function signedInAtLaunch(page: Page, language: 'en' | 'es', tag: string): Promise<void> {
+  const email = `${PREFIX}${tag}-${language}-${Date.now()}@example.com`;
+  provenAccount(email, PASSWORD, language);
+  await signIn(page.request, { email, password: PASSWORD });
+  await page.goto('/launch');
+  await expect(page.getByRole('heading', { name: catalogueText('hubs', language, 'hubs.launch.first.title') })).toBeVisible();
+}
+
 for (const language of ['en', 'es'] as const) {
   test(`HUBS-F01 (${language}): the proposed address breaks only after a dot, on one line on a phone`, async ({ page }) => {
     const errors = watchPageErrors(page);
-    const email = `${PREFIX}${language}-${Date.now()}@example.com`;
-    provenAccount(email, PASSWORD, language);
-    await signIn(page.request, { email, password: PASSWORD });
-    await page.goto('/launch');
-    await expect(page.getByRole('heading', { name: catalogueText('hubs', language, 'hubs.launch.first.title') })).toBeVisible();
+    await signedInAtLaunch(page, language, 'host');
     const hint = page.getByTestId('create-address');
     const host = hint.locator('.mono');
 
@@ -133,11 +138,7 @@ function textUnderLabel(select: HTMLElement): { text: string; overlap: number } 
 for (const language of ['en', 'es'] as const) {
   test(`HUBS-F01 (${language}): «I don't know yet» is never painted over the type's label`, async ({ page }) => {
     const errors = watchPageErrors(page);
-    const email = `${PREFIX}type-${language}-${Date.now()}@example.com`;
-    provenAccount(email, PASSWORD, language);
-    await signIn(page.request, { email, password: PASSWORD });
-    await page.goto('/launch');
-    await expect(page.getByRole('heading', { name: catalogueText('hubs', language, 'hubs.launch.first.title') })).toBeVisible();
+    await signedInAtLaunch(page, language, 'type');
     const unknown = catalogueText('hubs', language, 'hubs.create.typeUnknown');
     const type = page.getByTestId('create-type');
 

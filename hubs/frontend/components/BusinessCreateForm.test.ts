@@ -212,20 +212,13 @@ describe('BusinessCreateForm: creating', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Business created: Pastelería Dulce');
   });
 
-  it('sends no type when the person does not know it', async () => {
+  it.each([
+    ['the person does not know it', []],
+    ["the person goes back to \"I don't know yet\" after a type", ['bakery', '']],
+  ])('sends no type when %s, with "I don\'t know yet" still chosen', async (_, picks: string[]) => {
     const s = await setup({ api: (c) => (c.path === '/api/hubs/businesses' ? Response.json(DETAIL, { status: 201 }) : undefined) });
     await s.type('create-name', 'Bar');
-    await s.get('create-submit').trigger('click');
-    await flush();
-    expect(s.calls().find((c) => c.path === '/api/hubs/businesses')?.body).toEqual({ name: 'Bar', country: 'ES', business_type: null });
-    expect(s.created).toHaveBeenCalledWith(DETAIL, { typeName: null });
-  });
-
-  it("going back to \"I don't know yet\" keeps it chosen and sends no type", async () => {
-    const s = await setup({ api: (c) => (c.path === '/api/hubs/businesses' ? Response.json(DETAIL, { status: 201 }) : undefined) });
-    await s.type('create-name', 'Bar');
-    await s.pick('create-type', 'bakery');
-    await s.pick('create-type', '');
+    for (const code of picks) await s.pick('create-type', code);
     expect(props(s.get('create-type'), 'value')).toEqual({ value: '' });
     await s.get('create-submit').trigger('click');
     await flush();
