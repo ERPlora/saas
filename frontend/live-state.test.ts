@@ -49,6 +49,14 @@ function byHand() {
   return { ...harness, live, scope, state };
 }
 
+/** Still loading `ms` - 1 later, and an error at `ms`. */
+async function timesOutIn(t: { clock: { advance(ms: number): Promise<void> }; state: { view: { value: string } } }, ms: number) {
+  await t.clock.advance(ms - 1);
+  expect(t.state.view.value).toBe('loading');
+  await t.clock.advance(1);
+  expect(t.state.view.value).toBe('error');
+}
+
 describe('useLiveState', () => {
   it('is loading until the first result, then ready with rows', async () => {
     const t = setup({ isEmpty: (data) => data.rows.length === 0 });
@@ -124,11 +132,7 @@ describe('useLiveState', () => {
   });
 
   it('never spins for ever: no result in time is an error', async () => {
-    const t = setup();
-    await t.clock.advance(LIVE_TIMEOUT_MS - 1);
-    expect(t.state.view.value).toBe('loading');
-    await t.clock.advance(1);
-    expect(t.state.view.value).toBe('error');
+    await timesOutIn(setup(), LIVE_TIMEOUT_MS);
   });
 
   it('shows a result that arrives after the error (the stream came back by itself)', async () => {
@@ -191,10 +195,7 @@ describe('useLiveState', () => {
     const t = byHand();
     await t.clock.advance(LIVE_TIMEOUT_MS - 1_000);
     t.state.retry();
-    await t.clock.advance(LIVE_TIMEOUT_MS - 1);
-    expect(t.state.view.value).toBe('loading');
-    await t.clock.advance(1);
-    expect(t.state.view.value).toBe('error');
+    await timesOutIn(t, LIVE_TIMEOUT_MS);
   });
 
   it('a «Retry» that gets nothing in time is an error again', async () => {
