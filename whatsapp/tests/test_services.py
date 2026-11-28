@@ -1,6 +1,7 @@
 """The operations behind Meta's webhook and the deliveries to the Hub.
 
-- ``whatsapp.webhook.ingest`` parks what Meta reported for each active number, once per message;
+- ``whatsapp.webhook.ingest`` parks what Meta reported for each active number, once per message, and writes Meta's
+  verdicts on the templates the mirror has;
 - ``whatsapp.delivery.claim`` leases what is due, so two processes (the webhook's COMMIT and ``whatsapp_deliver``)
   never push the same thing at once;
 - ``whatsapp.delivery.record`` writes how the push ended: taken, retried with a growing wait, refused for good
@@ -13,10 +14,11 @@ import pytest
 from django.utils import timezone
 from live.context import Scope, system_context
 
-from whatsapp.models import Delivery, PhoneNumber
+from hubs.models import Hub
+from whatsapp.models import Delivery, PhoneNumber, Template
 from whatsapp.schemas import ClaimIn, IngestIn, RecordIn
 from whatsapp.services import delivery_queue, meta_webhook
-from whatsapp.tests.test_parse import PHONE_NUMBER_ID, WABA, messages, text
+from whatsapp.tests.test_parse import PHONE_NUMBER_ID, WABA, messages, text, webhook
 
 pytestmark = pytest.mark.django_db
 CTX = system_context(Scope("platform", "whatsapp"))
@@ -150,3 +152,110 @@ def test_writing_for_business_b_never_touches_business_a(number, other_business)
     assert out.hub_ids == [other_business.id]
     assert claim(hub_ids=[number.hub_id]) == []
     assert [d.body["hub"] for d in claim()] == ["bar-pepe"]
+
+
+def verdict(event: str = "APPROVED", **value) -> dict:
+    return webhook(
+        "message_template_status_update",
+        {"event": event, "message_template_id": 55, "message_template_name": "recordatorio",
+         "message_template_language": "es", "reason": "NONE", **value},
+    )
+
+
+def mirrored(hub, **fields) -> Template:
+    values = {"name": "recordatorio", "language": "es", "status": "PENDING", "meta_id": "55", **fields}
+    return Template.objects.create(hub=hub, **values)
+
+
+def state_version(hub) -> int:
+    return Hub.objects.get(pk=hub.pk).state_version
+
+
+def test_metas_approval_is_written_on_the_mirrored_template_and_the_hub_learns_it(number, business):
+    template = mirrored(business, rejected_reason="INVALID_FORMAT")
+    before = state_version(business)
+
+    out = ingest(verdict("APPROVED"))
+
+    template.refresh_from_db()
+    assert (template.status, template.rejected_reason) == ("APPROVED", "")
+    assert out.template_hubs == []
+    assert state_version(business) == before + 1
+
+
+def test_a_rejection_keeps_metas_reason(number, business):
+    template = mirrored(business)
+
+    ingest(verdict("REJECTED", reason="INVALID_FORMAT"))
+
+    template.refresh_from_db()
+    assert (template.status, template.rejected_reason) == ("REJECTED", "INVALID_FORMAT")
+
+
+def test_a_reason_is_kept_only_for_a_rejection(number, business):
+    template = mirrored(business)
+
+    ingest(verdict("PAUSED", reason="SCAM"))
+
+    template.refresh_from_db()
+    assert (template.status, template.rejected_reason) == ("PAUSED", "")
+
+
+def test_a_template_meta_deleted_leaves_the_mirror_and_the_hub_learns_it(number, business):
+    mirrored(business, status="APPROVED")
+    before = state_version(business)
+
+    out = ingest(verdict("DELETED"))
+
+    assert not Template.objects.exists()
+    assert out.template_hubs == []
+    assert state_version(business) == before + 1
+
+
+def test_a_new_category_changes_only_the_category(number, business):
+    template = mirrored(business, status="REJECTED", rejected_reason="INVALID_FORMAT", category="UTILITY")
+    before = state_version(business)
+
+    ingest(webhook("template_category_update", {"message_template_id": 55, "message_template_name": "recordatorio",
+                                                "message_template_language": "es", "new_category": "MARKETING"}))
+
+    template.refresh_from_db()
+    assert (template.category, template.status, template.rejected_reason) == ("MARKETING", "REJECTED", "INVALID_FORMAT")
+    assert state_version(business) == before + 1
+
+
+def test_a_verdict_without_metas_id_finds_the_template_by_its_name_and_language(number, business):
+    spanish = mirrored(business, meta_id="")
+    english = mirrored(business, meta_id="", language="en")
+
+    ingest(verdict("APPROVED", message_template_id=None))
+
+    spanish.refresh_from_db()
+    english.refresh_from_db()
+    assert (spanish.status, english.status) == ("APPROVED", "PENDING")
+
+
+def test_a_verdict_on_a_template_the_mirror_lacks_names_its_business_and_bumps_nothing(number, business):
+    mirrored(business, meta_id="66")
+    before = state_version(business)
+
+    out = ingest(verdict("APPROVED"))
+
+    assert out.template_hubs == [business.id]
+    assert Template.objects.get().status == "PENDING"
+    assert state_version(business) == before
+
+
+def test_a_verdict_reaches_only_the_businesses_whose_number_is_active_on_that_account(number, business, other_business):
+    PhoneNumber.objects.create(hub=other_business, phone_number_id="2", display_phone="+34 2", waba_id=WABA,
+                               access_token="t", is_active=False)
+    PhoneNumber.objects.create(hub=other_business, phone_number_id="3", display_phone="+34 3", waba_id="W3",
+                               access_token="t")
+    mine, theirs = mirrored(business), mirrored(other_business)
+
+    out = ingest(verdict("APPROVED"))
+
+    mine.refresh_from_db()
+    theirs.refresh_from_db()
+    assert (mine.status, theirs.status) == ("APPROVED", "PENDING")
+    assert out.template_hubs == []

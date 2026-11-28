@@ -74,54 +74,6 @@
     ]
   },
   {
-    "path": "whatsapp/templates.py",
-    "file_name": "templates.py",
-    "functions": [
-      {
-        "name": "from_meta",
-        "complexity": 17
-      },
-      {
-        "name": "_buttons",
-        "complexity": 24
-      },
-      {
-        "name": "check",
-        "complexity": 26
-      }
-    ]
-  },
-  {
-    "path": "whatsapp/tests/test_guardrails.py",
-    "file_name": "test_guardrails.py",
-    "functions": [
-      {
-        "name": "logged_secrets",
-        "complexity": 22
-      }
-    ]
-  },
-  {
-    "path": "whatsapp/services/message_sends.py",
-    "file_name": "message_sends.py",
-    "functions": [
-      {
-        "name": "message_claim",
-        "complexity": 17
-      }
-    ]
-  },
-  {
-    "path": "whatsapp/services/meta_webhook.py",
-    "file_name": "meta_webhook.py",
-    "functions": [
-      {
-        "name": "_apply_verdicts",
-        "complexity": 23
-      }
-    ]
-  },
-  {
     "path": "scripts/build_ionic_utilities_utility_engine.py",
     "file_name": "build_ionic_utilities_utility_engine.py",
     "functions": [

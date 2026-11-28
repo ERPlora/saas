@@ -89,9 +89,34 @@ class Clean:
     sample: Sample | None = None
 
 
-def check(template: TemplateIn) -> Clean:  # noqa: C901, PLR0912, PLR0915
+def check(template: TemplateIn) -> Clean:
     """Refuse here everything Meta would refuse there, cheap identity checks first, so a template that breaks two
     rules is reported by the one the business can act on first."""
+    name, category, language = _identity(template)
+    body = _body(template.body)
+    header_format, header, sample = _header(template)
+    footer = _fixed_text(template.footer, "footer", MAX_FOOTER)
+    count, param_names = _variables(body)
+    examples = _one_example_each(template.body_examples, count)
+    return Clean(
+        name=name,
+        language=language,
+        category=category,
+        header=header,
+        body=body,
+        examples=examples,
+        footer=footer,
+        buttons=_buttons(template.buttons),
+        variables=count,
+        named=bool(param_names),
+        param_names=param_names,
+        header_format=header_format,
+        sample=sample,
+    )
+
+
+def _identity(template: TemplateIn) -> tuple[str, str, str]:
+    """The template's name, category and language, as Meta keys it."""
     name = template.name.strip()
     if not NAME_RE.match(name):
         raise Invalid("The template's name takes lowercase letters, digits and underscores only.")
@@ -103,33 +128,45 @@ def check(template: TemplateIn) -> Clean:  # noqa: C901, PLR0912, PLR0915
     language = template.language.strip()
     if not LANGUAGE_RE.match(language):
         raise Invalid("The language is one of Meta's codes (es, en_US…).")
+    return name, category, language
 
-    body = template.body.strip()
+
+def _body(raw: str) -> str:
+    body = raw.strip()
     if not body:
         raise Invalid("The template needs its text.")
     if len(body) > MAX_BODY:
         raise Invalid(f"The text is at most {MAX_BODY} characters.")
+    return body
+
+
+def _header(template: TemplateIn) -> tuple[str, str, Sample | None]:
+    """The header's format, its text and its file: a header with a file has no text; ``""`` is no header."""
     header = template.header.strip()
     header_format = template.header_format.strip().upper()
-    sample = None
     if header_format in FILE_HEADERS:
         if header:
             raise Invalid("A header with a photo, a video or a document has no text.")
-        sample = _sample(template.header_sample, header_format)
-    elif header_format in ("", "TEXT"):
-        if len(header) > MAX_HEADER:
-            raise Invalid(f"The header is at most {MAX_HEADER} characters.")
-        if PLACEHOLDER_RE.search(header):
-            raise Invalid("The header takes no variables.")
-        header_format = "TEXT" if header else ""
-    else:
+        return header_format, header, _sample(template.header_sample, header_format)
+    if header_format not in ("", "TEXT"):
         raise Invalid("The header is a text, a photo, a video or a document.")
-    footer = template.footer.strip()
-    if len(footer) > MAX_FOOTER:
-        raise Invalid(f"The footer is at most {MAX_FOOTER} characters.")
-    if PLACEHOLDER_RE.search(footer):
-        raise Invalid("The footer takes no variables.")
+    header = _fixed_text(header, "header", MAX_HEADER)
+    return ("TEXT" if header else ""), header, None
 
+
+def _fixed_text(raw: str, part: str, limit: int) -> str:
+    """A header's or a footer's text: Meta takes neither longer than its limit nor with variables."""
+    text = raw.strip()
+    if len(text) > limit:
+        raise Invalid(f"The {part} is at most {limit} characters.")
+    if PLACEHOLDER_RE.search(text):
+        raise Invalid(f"The {part} takes no variables.")
+    return text
+
+
+def _variables(body: str) -> tuple[int, list[str]]:
+    """How many distinct variables the body has, and their names in the order it first uses them (none for a body
+    numbered ``{{1}}…{{n}}``)."""
     tokens = [token.strip() for token in PLACEHOLDER_RE.findall(body)]
     numbers = [int(token) for token in tokens if token.isdigit()]
     names = [token for token in tokens if not token.isdigit()]
@@ -141,26 +178,14 @@ def check(template: TemplateIn) -> Clean:  # noqa: C901, PLR0912, PLR0915
     if distinct != list(range(1, len(distinct) + 1)):
         raise Invalid("Variables are numbered {{1}}, {{2}}… without gaps.")
     param_names = list(dict.fromkeys(names))
-    count = len(param_names) if names else len(distinct)
-    examples = [example.strip() for example in template.body_examples]
+    return (len(param_names) if names else len(distinct)), param_names
+
+
+def _one_example_each(raw: list[str], count: int) -> list[str]:
+    examples = [example.strip() for example in raw]
     if len(examples) != count or not all(examples):
         raise Invalid("Meta needs one example per variable, and no more.")
-
-    return Clean(
-        name=name,
-        language=language,
-        category=category,
-        header=header,
-        body=body,
-        examples=examples,
-        footer=footer,
-        buttons=_buttons(template.buttons),
-        variables=count,
-        named=bool(names),
-        param_names=param_names,
-        header_format=header_format,
-        sample=sample,
-    )
+    return examples
 
 
 def sniff(head: bytes) -> tuple[str, str] | None:
@@ -211,33 +236,11 @@ def _file_name(name: str) -> str:
     return "".join(ch for ch in base if ch.isprintable())[:200] or "sample"
 
 
-def _buttons(raw: list[dict]) -> list[dict]:  # noqa: C901
+def _buttons(raw: list[dict]) -> list[dict]:
+    """Each button as Meta reads it, in order; then how many of each kind and how they are grouped."""
     if len(raw) > MAX_BUTTONS:
         raise Invalid(f"At most {MAX_BUTTONS} buttons.")
-    buttons: list[dict] = []
-    for item in raw:
-        kind = str(item.get("type") or "").strip().upper()
-        if kind not in ("QUICK_REPLY", *CALL_TO_ACTION):
-            raise Invalid("Buttons are QUICK_REPLY, URL or PHONE_NUMBER.")
-        text = str(item.get("text") or "").strip()
-        if not text or len(text) > MAX_BUTTON_TEXT:
-            raise Invalid(f"A button's label is 1 to {MAX_BUTTON_TEXT} characters.")
-        button = {"type": kind, "text": text}
-        if kind == "URL":
-            url = str(item.get("url") or "").strip()
-            if (
-                not url.lower().startswith(("https://", "http://"))
-                or len(url) > MAX_BUTTON_URL
-                or PLACEHOLDER_RE.search(url)
-            ):
-                raise Invalid(f"A link button takes a fixed http(s) address of up to {MAX_BUTTON_URL} characters.")
-            button["url"] = url
-        elif kind == "PHONE_NUMBER":
-            phone = re.sub(r"[\s().-]", "", str(item.get("phone_number") or ""))
-            if not PHONE_RE.match(phone):
-                raise Invalid("A call button's number starts with its country code (+34…).")
-            button["phone_number"] = phone
-        buttons.append(button)
+    buttons = [_button(item) for item in raw]
     if sum(button["type"] == "URL" for button in buttons) > MAX_URL_BUTTONS:
         raise Invalid(f"At most {MAX_URL_BUTTONS} link buttons.")
     if sum(button["type"] == "PHONE_NUMBER" for button in buttons) > MAX_PHONE_BUTTONS:
@@ -246,6 +249,35 @@ def _buttons(raw: list[dict]) -> list[dict]:  # noqa: C901
     if sum(a != b for a, b in pairwise(groups)) > 1:
         raise Invalid("Quick replies go together, and links and calls together.")
     return buttons
+
+
+def _button(item: dict) -> dict:
+    """A quick reply, link or call button with only what Meta reads of it."""
+    kind = str(item.get("type") or "").strip().upper()
+    if kind not in ("QUICK_REPLY", *CALL_TO_ACTION):
+        raise Invalid("Buttons are QUICK_REPLY, URL or PHONE_NUMBER.")
+    text = str(item.get("text") or "").strip()
+    if not text or len(text) > MAX_BUTTON_TEXT:
+        raise Invalid(f"A button's label is 1 to {MAX_BUTTON_TEXT} characters.")
+    if kind == "URL":
+        return {"type": kind, "text": text, "url": _button_url(item)}
+    if kind == "PHONE_NUMBER":
+        return {"type": kind, "text": text, "phone_number": _button_phone(item)}
+    return {"type": kind, "text": text}
+
+
+def _button_url(item: dict) -> str:
+    url = str(item.get("url") or "").strip()
+    if not url.lower().startswith(("https://", "http://")) or len(url) > MAX_BUTTON_URL or PLACEHOLDER_RE.search(url):
+        raise Invalid(f"A link button takes a fixed http(s) address of up to {MAX_BUTTON_URL} characters.")
+    return url
+
+
+def _button_phone(item: dict) -> str:
+    phone = re.sub(r"[\s().-]", "", str(item.get("phone_number") or ""))
+    if not PHONE_RE.match(phone):
+        raise Invalid("A call button's number starts with its country code (+34…).")
+    return phone
 
 
 def components(clean: Clean, header_handle: str = "") -> list[dict]:
@@ -302,11 +334,7 @@ def from_meta(item: dict) -> dict | None:
     status = parse.hub_verdict(str(item.get("status") or ""))
     if not name or not language or status is None:
         return None
-    parts = {
-        str(component.get("type") or "").upper(): component
-        for component in item.get("components") or []
-        if isinstance(component, dict)
-    }
+    parts = _components(item)
     header, body = parts.get("HEADER", {}), parts.get("BODY", {})
     header_format = str(header.get("format") or "").upper()
     text = str(body.get("text") or "")
@@ -324,13 +352,27 @@ def from_meta(item: dict) -> dict | None:
         "body": text,
         "body_examples": _examples(body.get("example")),
         "footer": str(parts.get("FOOTER", {}).get("text") or ""),
-        "buttons": [
-            {key: str(button[key]) for key in ("type", "text", "url", "phone_number") if key in button}
-            for button in parts.get("BUTTONS", {}).get("buttons") or []
-            if isinstance(button, dict)
-        ],
+        "buttons": _listed_buttons(parts.get("BUTTONS", {})),
         "variables": len(set(tokens)),
     }
+
+
+def _components(item: dict) -> dict[str, dict]:
+    """The parts of one of Meta's templates by their type (``HEADER``, ``BODY``, ``FOOTER``, ``BUTTONS``)."""
+    return {
+        str(component.get("type") or "").upper(): component
+        for component in item.get("components") or []
+        if isinstance(component, dict)
+    }
+
+
+def _listed_buttons(component: dict) -> list[dict]:
+    """The buttons of Meta's ``BUTTONS`` part, with only what the mirror keeps of each."""
+    return [
+        {key: str(button[key]) for key in ("type", "text", "url", "phone_number") if key in button}
+        for button in component.get("buttons") or []
+        if isinstance(button, dict)
+    ]
 
 
 def _examples(example) -> list[str]:
