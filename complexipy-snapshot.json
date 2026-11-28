@@ -74,16 +74,6 @@
     ]
   },
   {
-    "path": "whatsapp/tests/test_guardrails.py",
-    "file_name": "test_guardrails.py",
-    "functions": [
-      {
-        "name": "logged_secrets",
-        "complexity": 22
-      }
-    ]
-  },
-  {
     "path": "scripts/build_ionic_utilities_utility_engine.py",
     "file_name": "build_ionic_utilities_utility_engine.py",
     "functions": [
