@@ -1,5 +1,6 @@
 """``/demo/enter/``: the jump into a demo with a one-time code (public/demo.py)."""
 
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 
@@ -143,21 +144,34 @@ def test_a_demo_that_ended_at_the_hub_clears_the_browser_and_says_so(client, hub
 
 
 @pytest.mark.django_db
-def test_a_demo_the_hub_does_not_know_has_ended_too(client, hub_double):
+def test_a_demo_the_hub_does_not_know_has_ended_too(client, hub_double, caplog):
+    caplog.set_level(logging.INFO, logger="public.demo")
     slug = start(client, hub_double)
     hub_double.answer("POST", r"/codes$", 404, {"error": {"code": "not_found", "message": "?"}})
 
     assert enter(client, slug)["Location"] == f"{DOOR}?state=expired"
     assert "demo" not in client.session
+    assert f"demo.enter.ended hub={slug} status=404" in caplog.text
 
 
 @pytest.mark.django_db
-def test_a_demo_the_hub_says_is_not_this_browsers_is_forgotten(client, hub_double):
+def test_a_demo_the_hub_says_is_not_this_browsers_is_forgotten(client, hub_double, caplog):
     slug = start(client, hub_double)
     hub_double.answer("POST", r"/codes$", 403, {"error": {"code": "base.demo_not_owner", "message": "?"}})
 
     assert enter(client, slug)["Location"] == DOOR
     assert "demo" not in client.session
+    assert f"demo.enter.not_owner hub={slug}" in caplog.text
+
+
+@pytest.mark.django_db
+def test_any_other_refusal_while_entering_keeps_the_demo_and_says_it_is_not_available(client, hub_double, caplog):
+    slug = start(client, hub_double)
+    hub_double.answer("POST", r"/codes$", 422, {"error": {"code": "invalid_payload", "message": "?"}})
+
+    assert enter(client, slug)["Location"] == f"{DOOR}?state=unavailable"
+    assert client.session["demo"]["slug"] == slug
+    assert "demo.enter.hub_refused" in caplog.text
 
 
 @pytest.mark.django_db

@@ -182,6 +182,8 @@ def test_a_button_a_script_or_a_test_finds_keeps_its_attributes():
         '{% button href="/launch" %}',
         '{% button href="/launch" label="Go" sise="large" %}',
         '{% button "/launch" "Go" %}',
+        '{% button href="/launch" label="Go" size="large" size="small" %}',
+        '{% button href="/launch" label="Go" "outline" %}',
     ],
 )
 def test_a_call_that_is_wrong_does_not_compile(call):
