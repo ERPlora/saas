@@ -1,9 +1,4 @@
 {
-  "tests/e2e/assistant-probes.ts": {
-    "complexity": {
-      "count": 3
-    }
-  },
   "tests/e2e/assistant-provider.ts": {
     "complexity": {
       "count": 2

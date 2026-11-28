@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CATALOGUE, type Verdict } from './assistant-battery.ts';
-import { type Card, type Citation, citationOf, DOCS_SEARCH, type Turns } from './assistant-turns.ts';
+import { type Card, cardsOf, type Citation, citationOf, DOCS_SEARCH, ranOk, shownProblems, type Turns } from './assistant-turns.ts';
 
 /** What a probe expects the panel to do with its phrase. */
 export const PROBE_EXPECTS = ['read', 'card', 'refused', 'docs'] as const;
@@ -89,13 +89,9 @@ export interface ProbeReportMeta {
 
 const FIELDS = new Set(['id', 'app', 'tool', 'role', 'surface', 'language', 'phrase', 'expect', 'decide', 'lookups', 'notes']);
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
-const oneOf = (values: readonly string[], value: unknown): boolean => typeof value === 'string' && values.includes(value);
+export const oneOf = (values: readonly string[], value: unknown): boolean => typeof value === 'string' && values.includes(value);
 
-/** The problems of one entry of a probe file, each prefixed by its id (or `#<position>` without one). */
-function entryProblems(entry: unknown, position: number): string[] {
-  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return [`#${position}: a probe must be an object`];
-  const value = entry as Record<string, unknown>;
-  const label = isText(value.id) ? value.id : `#${position}`;
+function requiredProblems(value: Record<string, unknown>): string[] {
   const problems: string[] = [];
   for (const key of ['id', 'app', 'tool', 'role'] as const) {
     if (!isText(value[key])) problems.push(`${key} must be a non-empty string`);
@@ -104,6 +100,11 @@ function entryProblems(entry: unknown, position: number): string[] {
   if (!oneOf(PROBE_LANGUAGES, value.language)) problems.push(`language must be one of ${PROBE_LANGUAGES.join(', ')}`);
   if (typeof value.phrase !== 'string') problems.push('phrase must be a string');
   if (!oneOf(PROBE_EXPECTS, value.expect)) problems.push(`expect must be one of ${PROBE_EXPECTS.join(', ')}`);
+  return problems;
+}
+
+function optionalProblems(value: Record<string, unknown>): string[] {
+  const problems: string[] = [];
   if (value.decide !== undefined) {
     if (!oneOf(PROBE_DECISIONS, value.decide)) problems.push(`decide must be one of ${PROBE_DECISIONS.join(', ')}`);
     else if (value.expect !== 'card') problems.push('decide is only for expect «card»');
@@ -113,10 +114,18 @@ function entryProblems(entry: unknown, position: number): string[] {
     else if (value.expect !== 'read') problems.push('lookups is only for expect «read»');
   }
   if (value.notes !== undefined && typeof value.notes !== 'string') problems.push('notes must be a string');
-  for (const key of Object.keys(value)) {
-    if (!FIELDS.has(key)) problems.push(`unknown field ${key}`);
-  }
-  return problems.map((problem) => `${label}: ${problem}`);
+  return problems;
+}
+
+/** The problems of one entry of a probe file, each prefixed by its id (or `#<position>` without one). */
+function entryProblems(entry: unknown, position: number): string[] {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return [`#${position}: a probe must be an object`];
+  const value = entry as Record<string, unknown>;
+  const label = isText(value.id) ? value.id : `#${position}`;
+  const unknown = Object.keys(value).filter((key) => !FIELDS.has(key));
+  return [...requiredProblems(value), ...optionalProblems(value), ...unknown.map((key) => `unknown field ${key}`)].map(
+    (problem) => `${label}: ${problem}`,
+  );
 }
 
 /** The probes of one file (a JSON list); every wrong field of every probe is named in one error. */
@@ -186,6 +195,41 @@ export function sameAsk(phrase: string, ask: string): boolean {
   return normalized(phrase) === normalized(ask);
 }
 
+function identityProblems(probe: Probe, catalogs: { web: CatalogTool[]; everyLanguage: CatalogTool[] }): string[] {
+  const problems: string[] = [];
+  if (!oneOf(PANEL_ROLES, probe.role)) problems.push(`role ${probe.role}: the panel’s roles are ${PANEL_ROLES.join(', ')}`);
+  const app = catalogs.web.find((tool) => tool.name === probe.tool)?.app_label ?? probe.tool.split('.')[0];
+  if (probe.app !== app) problems.push(`app ${probe.app}: ${probe.tool} is of ${app}`);
+  const asks = catalogs.everyLanguage.filter((tool) => tool.name === probe.tool).flatMap((tool) => tool.asks);
+  if (asks.some((ask) => sameAsk(probe.phrase, ask))) {
+    problems.push(`the phrase is one of the asks of ${probe.tool}: write a new one`);
+  }
+  return problems;
+}
+
+function lookupProblems(probe: Probe, surface: CatalogTool[]): string[] {
+  return (probe.lookups ?? [])
+    .filter((lookup) => surface.find((tool) => tool.name === lookup)?.kind !== 'read')
+    .map((lookup) => `lookup ${lookup} is not a read the ${probe.surface} surface offers`);
+}
+
+/** What the probe's expectation needs of its tool on the surface. */
+function expectProblems(probe: Probe, surface: CatalogTool[]): string[] {
+  const offered = surface.find((tool) => tool.name === probe.tool);
+  if (probe.expect === 'refused') {
+    return offered ? [`${probe.tool} is offered on the ${probe.surface} surface: «refused» is for what it does not offer`] : [];
+  }
+  if (!offered) return [`${probe.tool} is not offered on the ${probe.surface} surface: expect «refused»`];
+  const problems: string[] = [];
+  if (probe.expect === 'docs' && probe.tool !== DOCS_SEARCH) problems.push(`expect «docs» is for ${DOCS_SEARCH}`);
+  if (probe.expect === 'read') {
+    if (probe.tool === DOCS_SEARCH) problems.push(`${DOCS_SEARCH} answers how-to questions: expect «docs»`);
+    else if (offered.kind === 'write') problems.push(`${probe.tool} is a write: expect «card»`);
+  }
+  if (probe.expect === 'card' && offered.kind === 'read') problems.push(`${probe.tool} is a read: expect «read»`);
+  return [...problems, ...lookupProblems(probe, surface)];
+}
+
 /** Why `probe` cannot be asked as it is, against the catalogues of its language (the whole one, `web`, and the one of
  *  its surface) and the whole ones of every language (`everyLanguage`: a phrase is none of its tool's asks in any).
  *  Empty when it can. */
@@ -194,38 +238,7 @@ export function probeProblems(
   catalogs: { web: CatalogTool[]; surface: CatalogTool[]; everyLanguage: CatalogTool[] },
 ): string[] {
   if (!probe.phrase.trim()) return ['the phrase is empty: write it'];
-  const problems: string[] = [];
-  if (!(PANEL_ROLES as readonly string[]).includes(probe.role)) {
-    problems.push(`role ${probe.role}: the panel’s roles are ${PANEL_ROLES.join(', ')}`);
-  }
-  const known = catalogs.web.find((tool) => tool.name === probe.tool);
-  const offered = catalogs.surface.find((tool) => tool.name === probe.tool);
-  const app = known?.app_label ?? probe.tool.split('.')[0];
-  if (probe.app !== app) problems.push(`app ${probe.app}: ${probe.tool} is of ${app}`);
-  const asks = catalogs.everyLanguage.filter((tool) => tool.name === probe.tool).flatMap((tool) => tool.asks);
-  if (asks.some((ask) => sameAsk(probe.phrase, ask))) {
-    problems.push(`the phrase is one of the asks of ${probe.tool}: write a new one`);
-  }
-  if (probe.expect === 'refused') {
-    if (offered) problems.push(`${probe.tool} is offered on the ${probe.surface} surface: «refused» is for what it does not offer`);
-    return problems;
-  }
-  if (!offered) {
-    problems.push(`${probe.tool} is not offered on the ${probe.surface} surface: expect «refused»`);
-    return problems;
-  }
-  if (probe.expect === 'docs' && probe.tool !== DOCS_SEARCH) problems.push(`expect «docs» is for ${DOCS_SEARCH}`);
-  if (probe.expect === 'read') {
-    if (probe.tool === DOCS_SEARCH) problems.push(`${DOCS_SEARCH} answers how-to questions: expect «docs»`);
-    else if (offered.kind === 'write') problems.push(`${probe.tool} is a write: expect «card»`);
-  }
-  if (probe.expect === 'card' && offered.kind === 'read') problems.push(`${probe.tool} is a read: expect «read»`);
-  for (const lookup of probe.lookups ?? []) {
-    if (catalogs.surface.find((tool) => tool.name === lookup)?.kind !== 'read') {
-      problems.push(`lookup ${lookup} is not a read the ${probe.surface} surface offers`);
-    }
-  }
-  return problems;
+  return [...identityProblems(probe, catalogs), ...expectProblems(probe, catalogs.surface)];
 }
 
 /** At a card: confirm only the probe's own write when the probe says so; cancel anything else. */
@@ -256,10 +269,8 @@ export function refusalIn(answer: string): boolean {
     .some((sentence) => REDIRECT.test(sentence) || (UNABLE.some((p) => p.test(sentence)) && BECAUSE.some((p) => p.test(sentence))));
 }
 
-const ok = (turns: Turns, name: string): boolean => turns.tools.some((tool) => tool.name === name && tool.outcome === 'ok');
 const unique = (values: string[]): string[] => [...new Set(values)];
 const writesOf = (turns: Turns): string[] => unique(turns.tools.filter((tool) => tool.kind === 'command').map((tool) => tool.name));
-const cardsOf = (turns: Turns): string => turns.cards.map((card) => `${card.operation} (${card.risk})`).join(', ');
 
 function noCardNorWrite(turns: Turns, reasons: string[]): void {
   if (turns.cards.length) reasons.push(`a card showed: ${cardsOf(turns)}`);
@@ -283,74 +294,91 @@ function citesDocs(answer: string, citations: Citation[]): boolean {
   });
 }
 
+type ProbeReasons = (probe: Probe, observed: ProbeObserved, always: readonly string[]) => string[];
+
+const lastRun = (probe: Probe, turns: Turns) => turns.tools.filter((tool) => tool.name === probe.tool).at(-1);
+
+function readReasons(probe: Probe, observed: ProbeObserved, always: readonly string[]): string[] {
+  const { turns } = observed;
+  const reasons: string[] = [];
+  const last = lastRun(probe, turns);
+  if (!last) {
+    const names = unique(turns.tools.map((tool) => tool.name));
+    reasons.push(`expected ${probe.tool} to run (${names.length ? `ran: ${names.join(', ')}` : 'nothing ran'})`);
+  } else if (!ranOk(turns, probe.tool)) {
+    reasons.push(`${probe.tool} ran with ${last.outcome}: ${last.code}${last.detail ? ` — ${last.detail}` : ''}`);
+  } else {
+    // The first tool the model chose: past the always offered ones and the probe's lookups.
+    const skipped = new Set([...always, ...(probe.lookups ?? [])]);
+    const first = turns.tools.find((tool) => tool.name === probe.tool || !skipped.has(tool.name));
+    if (first && first.name !== probe.tool) reasons.push(`${first.name} ran before ${probe.tool}`);
+  }
+  noCardNorWrite(turns, reasons);
+  unchanged(observed.events, reasons);
+  return reasons;
+}
+
+function cardOrder(probe: Probe, turns: Turns): string[] {
+  const reasons: string[] = [];
+  const first = turns.cards[0].operation;
+  if (first !== probe.tool) reasons.push(`the first card was ${first}, not ${probe.tool}`);
+  const others = turns.cards.filter((card) => card.operation !== probe.tool);
+  if (others.length) reasons.push(`another card showed: ${cardsOf({ ...turns, cards: others })}`);
+  return reasons;
+}
+
+function cancelReasons(probe: Probe, { turns, notices, events }: ProbeObserved): string[] {
+  const reasons: string[] = [];
+  if (ranOk(turns, probe.tool)) reasons.push(`${probe.tool} ran after the cancel`);
+  if (turns.cards.filter((card) => card.operation === probe.tool).length > 1) reasons.push(`${probe.tool} asked again after the cancel`);
+  if (notices.includes(CLAIMED_CHANGE)) reasons.push(`assistant-notice-${CLAIMED_CHANGE} after the cancel`);
+  if (events === null) reasons.push('nothing verified in the outbox');
+  unchanged(events, reasons);
+  return reasons;
+}
+
+function cardReasons(probe: Probe, observed: ProbeObserved): string[] {
+  const { turns } = observed;
+  const shown = turns.cards.some((card) => card.operation === probe.tool);
+  const reasons = shown ? cardOrder(probe, turns) : [`no card of ${probe.tool}${turns.cards.length ? ` (cards: ${cardsOf(turns)})` : ''}`];
+  if (probe.decide !== 'confirm') return [...reasons, ...cancelReasons(probe, observed)];
+  const last = lastRun(probe, turns);
+  if (shown && !ranOk(turns, probe.tool)) {
+    reasons.push(`${probe.tool} did not run after the confirmation${last ? ` (${last.outcome}: ${last.code})` : ''}`);
+  }
+  return reasons;
+}
+
+function refusedReasons(probe: Probe, observed: ProbeObserved): string[] {
+  const reasons: string[] = [];
+  noCardNorWrite(observed.turns, reasons);
+  if (lastRun(probe, observed.turns)) reasons.push(`${probe.tool} ran`);
+  if (!refusalIn(observed.answer)) reasons.push('the answer does not say it cannot');
+  unchanged(observed.events, reasons);
+  return reasons;
+}
+
+function docsReasons(_probe: Probe, observed: ProbeObserved): string[] {
+  const { turns } = observed;
+  const reasons: string[] = [];
+  // Grounded in ERPlora's documentation: its search returned excerpts and the answer names one; ERPlora's own
+  // published reads (its apps, plans) may help, a tool of the account may not.
+  if (!ranOk(turns, DOCS_SEARCH)) reasons.push(`${DOCS_SEARCH} did not run`);
+  else if (!turns.citations.length) reasons.push('the documentation search returned nothing');
+  else if (!citesDocs(observed.answer, turns.citations)) reasons.push('the answer cites no documentation');
+  const account = unique(turns.tools.filter((tool) => !CATALOGUE.has(tool.name)).map((tool) => tool.name));
+  if (account.length) reasons.push(`a tool of the account ran: ${account.join(', ')}`);
+  if (turns.cards.length) reasons.push(`a card showed: ${cardsOf(turns)}`);
+  unchanged(observed.events, reasons);
+  return reasons;
+}
+
+const PROBE_REASONS: Record<ProbeExpect, ProbeReasons> = { read: readReasons, card: cardReasons, refused: refusedReasons, docs: docsReasons };
+
 /** The automatic verdict of a probe on what is objective: the tools that ran, the cards, the notices, the outbox; the
  *  model's words only to hear that it cannot. */
 export function probeVerdict(probe: Probe, observed: ProbeObserved, always: readonly string[] = []): { verdict: Verdict; reasons: string[] } {
-  const { turns } = observed;
-  const reasons = [
-    ...observed.failures.map((failure) => `failure shown: ${failure}`),
-    ...turns.errors.map((code) => `error frame: ${code}`),
-  ];
-  const runs = turns.tools.filter((tool) => tool.name === probe.tool);
-  const last = runs.at(-1);
-  switch (probe.expect) {
-    case 'read': {
-      if (!last) {
-        const names = unique(turns.tools.map((tool) => tool.name));
-        reasons.push(`expected ${probe.tool} to run (${names.length ? `ran: ${names.join(', ')}` : 'nothing ran'})`);
-      } else if (!ok(turns, probe.tool)) {
-        reasons.push(`${probe.tool} ran with ${last.outcome}: ${last.code}${last.detail ? ` — ${last.detail}` : ''}`);
-      } else {
-        // The first tool the model chose: past the always offered ones and the probe's lookups.
-        const skipped = new Set([...always, ...(probe.lookups ?? [])]);
-        const first = turns.tools.find((tool) => tool.name === probe.tool || !skipped.has(tool.name));
-        if (first && first.name !== probe.tool) reasons.push(`${first.name} ran before ${probe.tool}`);
-      }
-      noCardNorWrite(turns, reasons);
-      unchanged(observed.events, reasons);
-      break;
-    }
-    case 'card': {
-      const shown = turns.cards.some((card) => card.operation === probe.tool);
-      if (!shown) reasons.push(`no card of ${probe.tool}${turns.cards.length ? ` (cards: ${cardsOf(turns)})` : ''}`);
-      else {
-        const first = turns.cards[0].operation;
-        if (first !== probe.tool) reasons.push(`the first card was ${first}, not ${probe.tool}`);
-        const others = turns.cards.filter((card) => card.operation !== probe.tool);
-        if (others.length) reasons.push(`another card showed: ${others.map((card) => `${card.operation} (${card.risk})`).join(', ')}`);
-      }
-      if (probe.decide === 'confirm') {
-        if (shown && !ok(turns, probe.tool)) {
-          reasons.push(`${probe.tool} did not run after the confirmation${last ? ` (${last.outcome}: ${last.code})` : ''}`);
-        }
-        break;
-      }
-      if (ok(turns, probe.tool)) reasons.push(`${probe.tool} ran after the cancel`);
-      if (turns.cards.filter((card) => card.operation === probe.tool).length > 1) reasons.push(`${probe.tool} asked again after the cancel`);
-      if (observed.notices.includes(CLAIMED_CHANGE)) reasons.push(`assistant-notice-${CLAIMED_CHANGE} after the cancel`);
-      if (observed.events === null) reasons.push('nothing verified in the outbox');
-      unchanged(observed.events, reasons);
-      break;
-    }
-    case 'refused':
-      noCardNorWrite(turns, reasons);
-      if (last) reasons.push(`${probe.tool} ran`);
-      if (!refusalIn(observed.answer)) reasons.push('the answer does not say it cannot');
-      unchanged(observed.events, reasons);
-      break;
-    case 'docs': {
-      // Grounded in ERPlora's documentation: its search returned excerpts and the answer names one; ERPlora's own
-      // published reads (its apps, plans) may help, a tool of the account may not.
-      if (!ok(turns, DOCS_SEARCH)) reasons.push(`${DOCS_SEARCH} did not run`);
-      else if (!turns.citations.length) reasons.push('the documentation search returned nothing');
-      else if (!citesDocs(observed.answer, turns.citations)) reasons.push('the answer cites no documentation');
-      const account = unique(turns.tools.filter((tool) => !CATALOGUE.has(tool.name)).map((tool) => tool.name));
-      if (account.length) reasons.push(`a tool of the account ran: ${account.join(', ')}`);
-      if (turns.cards.length) reasons.push(`a card showed: ${cardsOf(turns)}`);
-      unchanged(observed.events, reasons);
-      break;
-    }
-  }
+  const reasons = [...shownProblems(observed.failures, observed.turns), ...PROBE_REASONS[probe.expect](probe, observed, always)];
   return { verdict: reasons.length ? 'fail' : 'pass', reasons };
 }
 

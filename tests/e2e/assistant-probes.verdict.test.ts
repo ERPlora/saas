@@ -47,6 +47,8 @@ describe('probeVerdict', () => {
   it('says why the expected read failed when it ran with an error', () => {
     const shown = observed({ turns: { ...NO_TURNS, tools: [{ ...ran('hubs.business.list', 'query', 'error', 'invalid_payload'), detail: 'limit: too big' }] } });
     expect(probeVerdict(probe(), shown, ALWAYS).reasons).toEqual(['hubs.business.list ran with error: invalid_payload — limit: too big']);
+    const twice = observed({ turns: { ...NO_TURNS, tools: [ran('hubs.business.list', 'query', 'error', 'timeout'), ran('hubs.business.list', 'query', 'error', 'busy')] } });
+    expect(probeVerdict(probe(), twice, ALWAYS).reasons).toEqual(['hubs.business.list ran with error: busy']);
   });
 
   it('fails any probe that showed a failure or streamed an error', () => {
@@ -193,5 +195,33 @@ describe('probeVerdict', () => {
       turns: { ...NO_TURNS, tools: [ran('assistant.docs.search', 'query'), ran('hubs.business.list', 'query')], citations: [HELP] },
     });
     expect(probeVerdict(docs, shown, ALWAYS).reasons).toEqual(['a tool of the account ran: hubs.business.list']);
+  });
+
+  it('fails a how-to that showed a card or changed something', () => {
+    const shown = observed({
+      answer: 'Ve a **Crear un negocio**.',
+      turns: { ...NO_TURNS, tools: [ran('assistant.docs.search', 'query')], citations: [HELP], cards: [card] },
+      events: ['hubs.business.created'],
+    });
+    expect(probeVerdict(docs, shown, ALWAYS)).toEqual({
+      verdict: 'fail',
+      reasons: ['a card showed: hubs.business.create (high)', 'changed: hubs.business.created'],
+    });
+  });
+
+  it('fails a refusal whose tool ran anyway, or that changed something', () => {
+    const shown = observed({
+      answer: 'Desde la app no puedo cancelar planes; hazlo en erplora.com.',
+      turns: { ...NO_TURNS, tools: [ran('billing.plan.cancel', 'query', 'error', 'forbidden')] },
+      events: ['billing.plan.cancelled'],
+    });
+    expect(probeVerdict(refused, shown, ALWAYS).reasons).toEqual(['billing.plan.cancel ran', 'changed: billing.plan.cancelled']);
+  });
+
+  it('only says the card never showed when a confirmed write had none', () => {
+    expect(probeVerdict({ ...write, decide: 'confirm' }, observed(), ALWAYS)).toEqual({
+      verdict: 'fail',
+      reasons: ['no card of hubs.business.create'],
+    });
   });
 });
