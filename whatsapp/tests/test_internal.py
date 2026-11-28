@@ -22,9 +22,14 @@ from django.db import connection
 from django.test import Client
 from django.utils import timezone
 
+from live.context import Scope, system_context
+from live.errors import OperationError
+
 from accounts.signing import sign
 from hubs.models import Hub, Plan, Subscription
 from whatsapp.models import Delivery, PhoneNumber, Send, Template, Usage
+from whatsapp.schemas import SendClaimIn
+from whatsapp.services import message_sends
 from whatsapp.tests.conftest import GRAPH
 
 SECRET = "test-internal-secret"
@@ -328,6 +333,20 @@ class TestTheSameKeyNeverSendsTwice:
         assert (soon.status_code, error_code(soon)) == (503, "whatsapp.send_in_progress")
         assert later.status_code == 200
         assert meta.call_count == 2 and used(business) == 1
+
+    def test_a_key_that_takes_its_place_again_makes_a_second_call_meanwhile_wait(self, number, business):
+        """Sending a key again starts its wait anew, as a first send does."""
+        Send.objects.create(hub=business, idempotency_key=KEY, month=timezone.now().strftime("%Y-%m"))
+        Send.objects.update(updated_at=timezone.now() - timedelta(minutes=3))
+        ctx = system_context(Scope("platform", "whatsapp"))
+        data = SendClaimIn(hub=business.slug, key=KEY)
+
+        first = message_sends.message_claim(ctx, data)
+        with pytest.raises(OperationError) as again:
+            message_sends.message_claim(ctx, data)
+
+        assert first.outcome == "claimed"
+        assert (again.value.status, again.value.code) == (503, "whatsapp.send_in_progress")
 
 
 @pytest.mark.django_db

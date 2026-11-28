@@ -116,6 +116,7 @@ def test_each_rule_of_meta_says_what_is_wrong(fields, says):
         ({"body": "", "header": "x" * 61}, "needs its text"),
         ({"body": "x" * 1025, "body_examples": [], "header": "x" * 61}, "1024"),
         ({"header": "x" * 61, "footer": "x" * 61}, "header"),
+        ({"header": "x" * 61, "body": "Hola {{1}} y {{3}}", "body_examples": ["a", "b"]}, "header"),
         ({"header_format": "LOCATION", "footer": "x" * 61}, "The header is a text"),
         ({"footer": "x" * 61, "body": "Hola {{1}} y {{3}}", "body_examples": ["a", "b"]}, "footer"),
         ({"body": "Hola {{1}} y {{nombre}}", "body_examples": [], "buttons": [{"type": "COPY_CODE"}]}, "both"),
@@ -123,6 +124,11 @@ def test_each_rule_of_meta_says_what_is_wrong(fields, says):
         ({"buttons": [{"type": "COPY_CODE"}, {"type": "QUICK_REPLY", "text": ""}]}, "QUICK_REPLY"),
         ({"buttons": [{"type": "URL", "text": "", "url": "ftp://x"}]}, "label"),
         ({"buttons": [{"type": "URL", "text": "W", "url": "ftp://x"}, {"type": "COPY_CODE"}]}, "http"),
+        (
+            {"buttons": [{"type": "URL", "text": f"W{n}", "url": "https://x.example"} for n in range(2)]
+             + [{"type": "URL", "text": "W", "url": "ftp://x"}]},
+            "http",
+        ),
         (
             {"buttons": [{"type": "URL", "text": f"W{n}", "url": "https://x.example"} for n in range(3)]
              + [{"type": "PHONE_NUMBER", "text": f"L{n}", "phone_number": "+34600111222"} for n in range(2)]},
@@ -154,12 +160,14 @@ def test_a_call_buttons_number_is_kept_without_its_spaces_dots_dashes_and_bracke
 def test_the_buttons_keep_only_what_meta_reads():
     clean = templates.check(
         template(buttons=[{"type": "URL", "text": "Web", "url": "https://x.example", "extra": "x"},
-                          {"type": "PHONE_NUMBER", "text": "Llamar", "phone_number": "+34600111222"}])
+                          {"type": "PHONE_NUMBER", "text": "Llamar", "phone_number": "+34600111222", "url": "x"},
+                          {"type": "QUICK_REPLY", "text": "Sí", "url": "https://x.example"}])
     )
 
     assert clean.buttons == [
         {"type": "URL", "text": "Web", "url": "https://x.example"},
         {"type": "PHONE_NUMBER", "text": "Llamar", "phone_number": "+34600111222"},
+        {"type": "QUICK_REPLY", "text": "Sí"},
     ]
 
 
@@ -210,14 +218,17 @@ def test_what_meta_leaves_out_or_writes_in_another_shape_reads_as_empty():
             "x",
             {"type": "body", "text": "Hola {{1}}, {{ 1 }}", "example": {"body_text": []}},
             {"type": "HEADER", "format": "image", "text": "ignored"},
-            {"type": "BUTTONS", "buttons": ["x", {"type": "QUICK_REPLY", "text": "Sí", "extra": 1}]},
+            {"type": "BUTTONS", "buttons": ["x", {"type": "QUICK_REPLY", "text": "Sí", "extra": 1},
+                                            {"type": "PHONE_NUMBER", "text": "Llamar", "phone_number": "+34600111222"}]},
         ],
     }
 
     assert templates.from_meta(item) == {
         "name": "a", "language": "es", "category": "UTILITY", "status": "APPROVED", "rejected_reason": "",
         "meta_id": "7", "header_format": "IMAGE", "header": "", "body": "Hola {{1}}, {{ 1 }}", "body_examples": [],
-        "footer": "", "buttons": [{"type": "QUICK_REPLY", "text": "Sí"}], "variables": 1,
+        "footer": "",
+        "buttons": [{"type": "QUICK_REPLY", "text": "Sí"}, {"type": "PHONE_NUMBER", "text": "Llamar", "phone_number": "+34600111222"}],
+        "variables": 1,
     }
 
 
