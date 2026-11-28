@@ -154,21 +154,31 @@ def _apply_verdicts(verdicts: list[parse.Verdict]) -> set[UUID]:
     for verdict in verdicts:
         hub_ids = PhoneNumber.objects.filter(waba_id=verdict.waba_id, is_active=True).values_list("hub_id", flat=True)
         for hub_id in hub_ids:
-            named = Q(meta_id=verdict.meta_id) if verdict.meta_id else Q(name=verdict.name, language=verdict.language)
-            template = Template.objects.select_for_update().filter(named, hub_id=hub_id).first()
-            if template is None:
+            if not _apply_verdict(verdict, hub_id):
                 unknown.add(hub_id)
-                continue
-            if verdict.status:
-                status = parse.hub_verdict(verdict.status)
-                if status is None:
-                    template.delete()
-                    announce_channel(hub_id)
-                    continue
-                template.status = status
-                template.rejected_reason = verdict.reason if status == Template.Status.REJECTED else ""
-            if verdict.category:
-                template.category = verdict.category
-            template.save()
-            announce_channel(hub_id)
     return unknown
+
+
+def _apply_verdict(verdict: parse.Verdict, hub_id: UUID) -> bool:
+    """Write one verdict on the business's template, which Meta names by its id or else by its name and language;
+    ``False`` when the mirror does not have it yet. A template Meta no longer has leaves the mirror."""
+    named = Q(meta_id=verdict.meta_id) if verdict.meta_id else Q(name=verdict.name, language=verdict.language)
+    template = Template.objects.select_for_update().filter(named, hub_id=hub_id).first()
+    if template is None:
+        return False
+    if verdict.status and parse.hub_verdict(verdict.status) is None:
+        template.delete()
+    else:
+        _write_verdict(template, verdict)
+    announce_channel(hub_id)
+    return True
+
+
+def _write_verdict(template: Template, verdict: parse.Verdict) -> None:
+    """Meta's state of the template, with its reason only for a rejection, and the category Meta settled on."""
+    if verdict.status:
+        template.status = parse.hub_verdict(verdict.status)
+        template.rejected_reason = verdict.reason if template.status == Template.Status.REJECTED else ""
+    if verdict.category:
+        template.category = verdict.category
+    template.save()

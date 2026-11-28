@@ -32,6 +32,7 @@ import json
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import TypedDict, Unpack
 from urllib.parse import urlsplit
 
 import httpx
@@ -113,16 +114,8 @@ def get(path: str, *, token: str, params: dict | None = None) -> dict:
     return _request("GET", path, token=token, params=params)
 
 
-def post(  # noqa: PLR0913
-    path: str,
-    *,
-    token: str,
-    json: dict | None = None,
-    data: dict | None = None,
-    files: dict | None = None,
-    timeout: httpx.Timeout = TIMEOUT,
-) -> dict:
-    return _request("POST", path, token=token, json=json, data=data, files=files, timeout=timeout)
+def post(path: str, *, token: str, json: dict | None = None, timeout: httpx.Timeout = TIMEOUT) -> dict:
+    return _request("POST", path, token=token, json=json, timeout=timeout)
 
 
 def delete(path: str, *, token: str, params: dict | None = None) -> dict:
@@ -215,33 +208,31 @@ def token_expiry(token: str) -> datetime | None:
     return datetime.fromtimestamp(seconds, tz=UTC) if seconds and seconds > 0 else None
 
 
-def _request(  # noqa: PLR0913
+class _Parts(TypedDict, total=False):
+    """What a call to Graph carries besides its address and its token, as httpx takes it; the token joins the
+    headers."""
+
+    params: dict | None
+    json: dict | None
+    data: dict
+    files: dict
+    content: bytes
+    headers: dict
+
+
+def _request(
     method: str,
     path: str,
     *,
     token: str | None,
-    params: dict | None = None,
-    json: dict | None = None,
-    data: dict | None = None,
-    files: dict | None = None,
-    content: bytes | None = None,
-    headers: dict | None = None,
     scheme: str = "Bearer",
     timeout: httpx.Timeout = TIMEOUT,
+    **parts: Unpack[_Parts],
 ) -> dict:
-    sent = {**(headers or {}), **({"Authorization": f"{scheme} {token}"} if token else {})}
+    sent = {**parts.pop("headers", {}), **({"Authorization": f"{scheme} {token}"} if token else {})}
     try:
         with _client(timeout) as client:
-            response = client.request(
-                method,
-                graph_url(path),
-                params=params,
-                json=json,
-                data=data,
-                files=files,
-                content=content,
-                headers=sent,
-            )
+            response = client.request(method, graph_url(path), headers=sent, **parts)
     except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as error:
         raise MetaUnreachable(f"Meta could not be reached: {type(error).__name__}.", sent=False) from None
     except httpx.HTTPError as error:
