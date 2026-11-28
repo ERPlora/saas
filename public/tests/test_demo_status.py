@@ -150,6 +150,16 @@ def test_the_status_of_a_demo_that_ended_forgets_it(client, hub_double, ended):
 
 
 @pytest.mark.django_db
+def test_the_status_of_a_demo_the_hub_ended_before_its_hour_forgets_it(client, hub_double):
+    """«Expire now» in the Hub's admin ends a demo the browser still holds as live."""
+    slug = start(client, hub_double, ready=False)
+    hub_double.demos[slug]["expires_at"] = datetime.now(UTC) - timedelta(seconds=1)
+
+    assert status(client) == {"state": "expired", "url": f"{DOOR}?state=expired"}
+    assert "demo" not in client.session
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("refusal", [404, 410])
 def test_the_status_of_a_demo_the_hub_no_longer_has_forgets_it(client, hub_double, refusal):
     start(client, hub_double, ready=False)
