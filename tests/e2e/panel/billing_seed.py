@@ -164,10 +164,9 @@ class Payer:
 
 
 def seed() -> None:
-    from allauth.account.models import EmailAddress
-    from django.contrib.auth import get_user_model
     from django.utils import timezone
 
+    from accounts.tests.factories import make_proven_account
     from apps.models import Module
     from apps.tests.factories import make_app
     from billing.models import Invoice, PaymentFailure
@@ -175,11 +174,7 @@ def seed() -> None:
 
     now = timezone.now()
     today = timezone.localdate()
-    user = get_user_model().objects.create_user(email=EMAIL, password=PASSWORD)
-    user.first_name, user.last_name, user.language = "Laura", "Martín", "en"
-    user.save(update_fields=["first_name", "last_name", "language"])
-    # Proven address: every account proves it before its first session (the code a sign-up mails).
-    EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
+    user = make_proven_account(EMAIL, PASSWORD, first_name="Laura", last_name="Martín", language="en")
     free = Plan.objects.get(slug="free")
     starter = Plan.objects.get(slug="starter")
 
