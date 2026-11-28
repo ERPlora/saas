@@ -505,6 +505,34 @@ def test_a_patch_comment_that_cites_an_issue_of_another_repo_is_caught(tmp_path)
     ]
 
 
+def test_a_patch_reads_its_hunks_but_not_their_headers(tmp_path):
+    """A hunk's header is the diff's, not the dependency's prose, and it closes a block comment the hunk before left
+    open. A comment of the patch cannot cite one of this repository's issues either."""
+    (tmp_path / "patches").mkdir()
+    (tmp_path / "patches" / "some-lib@1.0.0.patch").write_text(
+        "--- a/lib/card.js\n"
+        "+++ b/lib/card.js\n"
+        "@@ -1,2 +1,3 @@ the cards of W11b\n"
+        "+/* an opener the hunk leaves open\n"
+        "@@ -20,2 +21,2 @@\n"
+        "+const card = 'W11b';\n"
+        "+// fixed for saas#12\n",
+        encoding="utf-8",
+    )
+    found = internal_references(["patches/some-lib@1.0.0.patch"], root=tmp_path)
+    assert found_lines(found) == [7]
+
+
+def test_a_block_comment_is_read_on_every_line_it_spans(tmp_path):
+    (tmp_path / "card.ts").write_text(
+        "const a = 1; /* the opener\n"
+        "   one page at a time (hub#2242)\n"
+        "*/ const b = 'hub#2242';\n",
+        encoding="utf-8",
+    )
+    assert found_lines(internal_references(["card.ts"], root=tmp_path)) == [2]
+
+
 def test_an_end_to_end_spec_keeps_its_capture_keys_but_not_its_comments(tmp_path):
     spec = tmp_path / "tests" / "e2e" / "panel" / "some.spec.ts"
     spec.parent.mkdir(parents=True)

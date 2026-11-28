@@ -115,6 +115,47 @@ def test_the_scan_reads_djangos_catalogues():
     assert all(path.exists() for path, _ in CATALOGUES.values())
 
 
+def test_the_parser_reads_every_shape_of_entry(tmp_path):
+    """Context, fuzzy flag, text over several lines and plurals; the header is not an entry."""
+    path = tmp_path / "django.po"
+    path.write_text(
+        'msgid ""\n'
+        'msgstr ""\n'
+        '"Content-Type: text/plain; charset=UTF-8\\n"\n'
+        "\n"
+        "#: contrib/admin/actions.py:1\n"
+        'msgctxt "verb"\n'
+        'msgid "Run"\n'
+        'msgstr "Ejecutar"\n'
+        "\n"
+        "#, fuzzy, python-format\n"
+        'msgid "Select %(name)s"\n'
+        'msgstr "Elija %(name)s"\n'
+        "\n"
+        'msgid ""\n'
+        '"A message written "\n'
+        '"over \\"three\\" lines"\n'
+        'msgstr ""\n'
+        '"Un mensaje escrito "\n'
+        '"en tres líneas"\n'
+        "\n"
+        'msgid "One item"\n'
+        'msgid_plural "%(count)s items"\n'
+        'msgstr[0] "Un elemento"\n'
+        'msgstr[1] "%(count)s elementos"\n',
+        encoding="utf-8",
+    )
+    blank = {"context": None, "plural": None, "fuzzy": False}
+
+    assert entries(path) == [
+        {**blank, "context": "verb", "msgid": "Run", "msgstr": {"0": "Ejecutar"}},
+        {**blank, "msgid": "Select %(name)s", "msgstr": {"0": "Elija %(name)s"}, "fuzzy": True},
+        {**blank, "msgid": 'A message written over "three" lines', "msgstr": {"0": "Un mensaje escrito en tres líneas"}},
+        {**blank, "msgid": "One item", "plural": "%(count)s items", "msgstr": {"0": "Un elemento", "1": "%(count)s elementos"}},
+    ]
+    assert [entry["msgid"] for entry in holes(path)] == ["Select %(name)s"]
+
+
 @pytest.mark.parametrize("name", CATALOGUES)
 def test_every_hole_of_djangos_spanish_is_translated_by_ours(name):
     path, domain = CATALOGUES[name]

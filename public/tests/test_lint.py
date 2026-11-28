@@ -201,6 +201,7 @@ def test_what_is_not_the_orm_passes(source):
         "from django.db import transaction",
         "from django.db import connection",
         "from django.db import connections, transaction",
+        "from django.db.utils import connections",
         "from django.db.models import Q",
         "import django.db",
         "Plan.objects.all()",
