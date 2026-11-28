@@ -161,6 +161,16 @@ def test_a_demo_the_hub_says_is_not_this_browsers_is_forgotten(client, hub_doubl
 
 
 @pytest.mark.django_db
+def test_any_other_refusal_while_entering_keeps_the_demo_and_says_it_is_not_available(client, hub_double, caplog):
+    slug = start(client, hub_double)
+    hub_double.answer("POST", r"/codes$", 422, {"error": {"code": "invalid_payload", "message": "?"}})
+
+    assert enter(client, slug)["Location"] == f"{DOOR}?state=unavailable"
+    assert client.session["demo"]["slug"] == slug
+    assert "demo.enter.hub_refused" in caplog.text
+
+
+@pytest.mark.django_db
 def test_the_hub_away_while_entering_keeps_the_demo(client, hub_double, settings, caplog):
     slug = start(client, hub_double)
     settings.HUB_INTERNAL_URL = "http://127.0.0.1:9"
