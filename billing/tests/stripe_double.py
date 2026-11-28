@@ -120,43 +120,18 @@ class StripeDouble:
             value = self._default(call)
         return value
 
-    def _default(self, call: Call) -> Any:  # noqa: PLR0911
+    def _default(self, call: Call) -> Any:
         number = next(self._ids)
         params = call.params
         match call.path:
-            case "tax_rates.list":
-                return listing(self.tax_rates)
-            case "tax_rates.create":
-                rate = {
-                    "id": f"txr_{number}",
-                    "object": "tax_rate",
-                    "active": True,
-                    **params,
-                }
-                self.tax_rates.append(rate)
-                return rate
-            case "customers.search":
-                return {"object": "search_result", "data": [], "has_more": False}
-            case "customers.create":
-                return {"id": "cus_new", "object": "customer", **params}
-            case "customers.update":
-                return {"id": call.args[0], "object": "customer", **params}
+            case "tax_rates.list" | "tax_rates.create":
+                return self._tax_rates(call, number)
+            case "customers.search" | "customers.create" | "customers.update":
+                return self._customers(call)
             case "customers.tax_ids.list" | "customers.tax_ids.create" | "customers.tax_ids.delete":
                 return self._tax_ids(call, number)
-            case "checkout.sessions.create":
-                return {
-                    "id": f"cs_test_{number}",
-                    "object": "checkout.session",
-                    "client_secret": f"cs_test_{number}_secret_abc",
-                    "status": "open",
-                    **{
-                        key: params[key]
-                        for key in ("mode", "metadata", "customer")
-                        if key in params
-                    },
-                }
-            case "checkout.sessions.expire":
-                return {"id": call.args[0], "object": "checkout.session", "status": "expired"}
+            case "checkout.sessions.create" | "checkout.sessions.expire":
+                return self._checkout_sessions(call, number)
             case "billing_portal.sessions.create":
                 return {
                     "id": f"bps_{number}",
@@ -167,6 +142,42 @@ class StripeDouble:
         raise AssertionError(
             f"Stripe {call.path} was called without an answer (params {params})"
         )
+
+    def _tax_rates(self, call: Call, number: int) -> Any:
+        if call.path.endswith(".list"):
+            return listing(self.tax_rates)
+        rate = {
+            "id": f"txr_{number}",
+            "object": "tax_rate",
+            "active": True,
+            **call.params,
+        }
+        self.tax_rates.append(rate)
+        return rate
+
+    @staticmethod
+    def _customers(call: Call) -> dict:
+        if call.path.endswith(".search"):
+            return {"object": "search_result", "data": [], "has_more": False}
+        if call.path.endswith(".create"):
+            return {"id": "cus_new", "object": "customer", **call.params}
+        return {"id": call.args[0], "object": "customer", **call.params}
+
+    @staticmethod
+    def _checkout_sessions(call: Call, number: int) -> dict:
+        if call.path.endswith(".expire"):
+            return {"id": call.args[0], "object": "checkout.session", "status": "expired"}
+        return {
+            "id": f"cs_test_{number}",
+            "object": "checkout.session",
+            "client_secret": f"cs_test_{number}_secret_abc",
+            "status": "open",
+            **{
+                key: call.params[key]
+                for key in ("mode", "metadata", "customer")
+                if key in call.params
+            },
+        }
 
     def _tax_ids(self, call: Call, number: int) -> Any:
         customer = call.args[0]

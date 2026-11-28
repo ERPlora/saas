@@ -260,61 +260,83 @@ def python_prose(text):
     return prose
 
 
-def marked_prose(suffix, text):  # noqa: C901, PLR0912
+def marked_prose(suffix, text):
     """The comments of a file whose comments are marked (``//``, ``/* */``, ``<!-- -->``, ``#``…) and, in a
     script, the titles of its tests; every other string literal is left out."""
-    quotes = "'\"`" if suffix in SCRIPT_SUFFIXES else "'\""
-    blocks = BLOCK_COMMENTS.get(suffix, {})
-    tokens = re.compile(
-        "|".join(
-            [re.escape(marker) + ".*" for marker in LINE_COMMENTS.get(suffix, ())]
-            + [re.escape(opener) for opener in blocks]
-            + [rf"{q}(?:[^{q}\\]|\\.)*{q}" for q in quotes]
-        )
-    )
-    script = suffix in SCRIPT_SUFFIXES
-    patch = suffix == PATCH_SUFFIX
+    reader = MarkedProseReader(suffix)
     prose = {}
-    closer = None
-    title_next = False
     for number, line in enumerate(text.splitlines(), 1):
-        if patch:
-            if line.startswith(PATCH_HEADERS):
-                closer, title_next = None, False
-                continue
-            line = line[1:]
-            # A hunk can start inside a doc comment, after its opener.
-            if closer is None and line.lstrip().startswith("*"):
-                prose[number] = line
-                continue
-        pieces = []
-        position = 0
-        while position < len(line):
-            if closer:
-                end = line.find(closer, position)
-                if end < 0:
-                    pieces.append(line[position:])
-                    break
-                pieces.append(line[position:end])
-                position, closer = end + len(closer), None
-                continue
-            match = tokens.search(line, position)
-            if not match:
-                break
-            token = match.group(0)
-            if token in blocks:
-                closer = blocks[token]
-            elif token[0] not in quotes:
-                pieces.append(token)
-            elif script:
-                before = line[: match.start()]
-                if TEST_TITLE_OPENER.search(before) or (title_next and not before.strip()):
-                    pieces.append(token)
-            position = match.end()
-        title_next = script and closer is None and bool(TEST_TITLE_OPENER.search(line))
+        pieces = reader.read(line)
         if pieces:
             prose[number] = " ".join(pieces)
     return prose
+
+
+class MarkedProseReader:
+    """Reads a marked file line by line. A block comment left open and a test whose title starts on the next line
+    carry over from one line to the next."""
+
+    def __init__(self, suffix):
+        self.script = suffix in SCRIPT_SUFFIXES
+        self.patch = suffix == PATCH_SUFFIX
+        self.quotes = "'\"`" if self.script else "'\""
+        self.blocks = BLOCK_COMMENTS.get(suffix, {})
+        self.tokens = re.compile(
+            "|".join(
+                [re.escape(marker) + ".*" for marker in LINE_COMMENTS.get(suffix, ())]
+                + [re.escape(opener) for opener in self.blocks]
+                + [rf"{q}(?:[^{q}\\]|\\.)*{q}" for q in self.quotes]
+            )
+        )
+        self.closer = None
+        self.title_next = False
+
+    def read(self, line):
+        """The pieces of prose on ``line``, in order."""
+        if self.patch:
+            if line.startswith(PATCH_HEADERS):
+                self.closer, self.title_next = None, False
+                return []
+            line = line[1:]
+            # A hunk can start inside a doc comment, after its opener.
+            if self.closer is None and line.lstrip().startswith("*"):
+                return [line]
+        pieces = []
+        position = 0
+        while position < len(line):
+            if self.closer:
+                position = self._inside_block(line, position, pieces)
+                continue
+            match = self.tokens.search(line, position)
+            if not match:
+                break
+            self._take(match, line, pieces)
+            position = match.end()
+        self.title_next = self.script and self.closer is None and bool(TEST_TITLE_OPENER.search(line))
+        return pieces
+
+    def _inside_block(self, line, position, pieces):
+        """Takes the open block comment's text from ``position`` on, and where reading goes on after it."""
+        end = line.find(self.closer, position)
+        if end < 0:
+            pieces.append(line[position:])
+            return len(line)
+        pieces.append(line[position:end])
+        position, self.closer = end + len(self.closer), None
+        return position
+
+    def _take(self, match, line, pieces):
+        """Takes a line comment, opens a block comment, or keeps a string literal that is a test's title."""
+        token = match.group(0)
+        if token in self.blocks:
+            self.closer = self.blocks[token]
+        elif token[0] not in self.quotes:
+            pieces.append(token)
+        elif self.script and self._is_title(line[: match.start()]):
+            pieces.append(token)
+
+    def _is_title(self, before):
+        return bool(TEST_TITLE_OPENER.search(before)) or (self.title_next and not before.strip())
 
 
 def old_tracker_issue(prose):
@@ -328,32 +350,46 @@ def old_tracker_issue(prose):
 def internal_references(paths, root=REPO):
     found = []
     for path in paths:
-        if path in FROZEN_FILES:
-            continue
-        e2e_script = path.startswith(E2E_DIR) and Path(path).suffix in E2E_SCRIPT_SUFFIXES
-        text = (root / path).read_text(encoding="utf-8", errors="replace")
-        patch = Path(path).suffix == PATCH_SUFFIX
-        prose = prose_lines(path, text)
-        for number, line in enumerate(text.splitlines(), 1):
-            unquoted = without_string_literals(line) if e2e_script else line
-            for clause in QUOTED_CLAUSES:
-                unquoted = unquoted.replace(clause, "")
-            line_prose = "" if path in GENERATED_FILES else prose.get(number, "")
-            reference = (
-                INTERNAL_REFERENCE.search(unquoted)
-                or AUTHORSHIP.search(unquoted)
-                or AUDIT_CODE.search(line_prose)
-                or OTHER_REPO_ISSUE.search(line_prose)
-                or WORK_LABEL.search(line_prose)
-                or REGISTRY_ID.search(line_prose)
-                or old_tracker_issue(line_prose)
-                or OLD_PRODUCT_SOURCE.search(line_prose)
-                or OLD_PRODUCT_RECORD.search(line_prose)
-                or DATED_NOTE.search(line_prose)
-            )
-            if reference or (patch and OUR_REPO_ISSUE.search(line)):
-                found.append(f"{path}:{number}: {line.strip()}")
+        if path not in FROZEN_FILES:
+            found += file_references(path, (root / path).read_text(encoding="utf-8", errors="replace"))
     return found
+
+
+def file_references(path, text):
+    """The lines of one file that point at something its reader cannot see, as ``path:line: text``."""
+    e2e_script = path.startswith(E2E_DIR) and Path(path).suffix in E2E_SCRIPT_SUFFIXES
+    patch = Path(path).suffix == PATCH_SUFFIX
+    prose = prose_lines(path, text)
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        unquoted = without_quoted_clauses(without_string_literals(line) if e2e_script else line)
+        line_prose = "" if path in GENERATED_FILES else prose.get(number, "")
+        if reference_in(unquoted, line_prose) or (patch and OUR_REPO_ISSUE.search(line)):
+            found.append(f"{path}:{number}: {line.strip()}")
+    return found
+
+
+def without_quoted_clauses(line):
+    for clause in QUOTED_CLAUSES:
+        line = line.replace(clause, "")
+    return line
+
+
+def reference_in(unquoted, prose):
+    """The first reference on a line: a plan or a signature anywhere in it (``unquoted``), the rest only in its
+    ``prose``."""
+    return (
+        INTERNAL_REFERENCE.search(unquoted)
+        or AUTHORSHIP.search(unquoted)
+        or AUDIT_CODE.search(prose)
+        or OTHER_REPO_ISSUE.search(prose)
+        or WORK_LABEL.search(prose)
+        or REGISTRY_ID.search(prose)
+        or old_tracker_issue(prose)
+        or OLD_PRODUCT_SOURCE.search(prose)
+        or OLD_PRODUCT_RECORD.search(prose)
+        or DATED_NOTE.search(prose)
+    )
 
 
 def test_code_never_points_at_internal_plans():
@@ -467,6 +503,34 @@ def test_a_patch_comment_that_cites_an_issue_of_another_repo_is_caught(tmp_path)
         "patches/some-lib@1.0.0.patch:2: + * one page at a time (hub#2242)",
         "patches/some-lib@1.0.0.patch:3: + * see PLAN " + SECTION_SIGN + "3",
     ]
+
+
+def test_a_patch_reads_its_hunks_but_not_their_headers(tmp_path):
+    """A hunk's header is the diff's, not the dependency's prose, and it closes a block comment the hunk before left
+    open. A comment of the patch cannot cite one of this repository's issues either."""
+    (tmp_path / "patches").mkdir()
+    (tmp_path / "patches" / "some-lib@1.0.0.patch").write_text(
+        "--- a/lib/card.js\n"
+        "+++ b/lib/card.js\n"
+        "@@ -1,2 +1,3 @@ the cards of W11b\n"
+        "+/* an opener the hunk leaves open\n"
+        "@@ -20,2 +21,2 @@\n"
+        "+const card = 'W11b';\n"
+        "+// fixed for saas#12\n",
+        encoding="utf-8",
+    )
+    found = internal_references(["patches/some-lib@1.0.0.patch"], root=tmp_path)
+    assert found_lines(found) == [7]
+
+
+def test_a_block_comment_is_read_on_every_line_it_spans(tmp_path):
+    (tmp_path / "card.ts").write_text(
+        "const a = 1; /* the opener\n"
+        "   one page at a time (hub#2242)\n"
+        "*/ const b = 'hub#2242';\n",
+        encoding="utf-8",
+    )
+    assert found_lines(internal_references(["card.ts"], root=tmp_path)) == [2]
 
 
 def test_an_end_to_end_spec_keeps_its_capture_keys_but_not_its_comments(tmp_path):

@@ -60,30 +60,39 @@ def orm_uses(source: str, *, django_db_names: frozenset[str] = frozenset()) -> l
     """
     found = []
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.ImportFrom):
-            module = node.module or ""
-            names = [alias.name for alias in node.names]
-            if _is_models_module(module) or "models" in names:
-                found.append(f"{node.lineno}: from {module} import {', '.join(names)}")
-            elif module.split(".")[:2] == ["django", "db"] and (
-                module != "django.db" or not set(names) <= django_db_names
-            ):
-                found.append(f"{node.lineno}: from {module} import {', '.join(names)}")
-        elif isinstance(node, ast.Import):
-            for alias in node.names:
-                if _is_models_module(alias.name) or alias.name.split(".")[:2] == [
-                    "django",
-                    "db",
-                ]:
-                    found.append(f"{node.lineno}: import {alias.name}")
-        elif isinstance(node, ast.Attribute) and node.attr == "objects":
-            found.append(f"{node.lineno}: {ast.unparse(node)}")
-        elif (
-            isinstance(node, ast.Call)
-            and getattr(node.func, "attr", getattr(node.func, "id", "")) == "get_model"
-        ):
-            found.append(f"{node.lineno}: {ast.unparse(node.func)}(…)")
+        found += _orm_use(node, django_db_names)
     return found
+
+
+def _is_django_db(module: str) -> bool:
+    return module.split(".")[:2] == ["django", "db"]
+
+
+def _orm_use(node: ast.AST, django_db_names: frozenset[str]) -> list[str]:
+    """What ``node`` reaches of a model or the database, as ``line: what``, or nothing."""
+    if isinstance(node, ast.ImportFrom):
+        return _from_import_use(node, django_db_names)
+    if isinstance(node, ast.Import):
+        return [
+            f"{node.lineno}: import {alias.name}"
+            for alias in node.names
+            if _is_models_module(alias.name) or _is_django_db(alias.name)
+        ]
+    if isinstance(node, ast.Attribute) and node.attr == "objects":
+        return [f"{node.lineno}: {ast.unparse(node)}"]
+    if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) == "get_model":
+        return [f"{node.lineno}: {ast.unparse(node.func)}(…)"]
+    return []
+
+
+def _from_import_use(node: ast.ImportFrom, django_db_names: frozenset[str]) -> list[str]:
+    """A ``from … import …`` of a models module, of ``models``, or of ``django.db`` beyond ``django_db_names``."""
+    module = node.module or ""
+    names = [alias.name for alias in node.names]
+    reaches = _is_models_module(module) or "models" in names or (
+        _is_django_db(module) and (module != "django.db" or not set(names) <= django_db_names)
+    )
+    return [f"{node.lineno}: from {module} import {', '.join(names)}"] if reaches else []
 
 
 def offenders(root: Path = PUBLIC) -> dict[str, list[str]]:
@@ -192,6 +201,7 @@ def test_what_is_not_the_orm_passes(source):
         "from django.db import transaction",
         "from django.db import connection",
         "from django.db import connections, transaction",
+        "from django.db.utils import connections",
         "from django.db.models import Q",
         "import django.db",
         "Plan.objects.all()",

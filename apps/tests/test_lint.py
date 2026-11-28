@@ -58,43 +58,15 @@ def python_files() -> list[str]:
     return sorted(found)
 
 
-def catalog_references(source: str) -> list[str]:  # noqa: C901
+def catalog_references(source: str) -> list[str]:
     """Each place ``source`` names ``App`` or ``AppDoc`` of ``apps.models`` (by import, attribute or
     ``get_model``), as ``line: what``."""
     tree = ast.parse(source)
     module_aliases: set[str] = set()
     found = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "apps.models":
-            for alias in node.names:
-                if alias.name in CATALOG_MODELS or alias.name == "*":
-                    found.append(f"{node.lineno}: from apps.models import {alias.name}")
-        elif isinstance(node, ast.ImportFrom) and node.module == "apps":
-            module_aliases |= {
-                alias.asname or alias.name
-                for alias in node.names
-                if alias.name == "models"
-            }
-        elif isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name == "apps.models":
-                    module_aliases.add(alias.asname or "apps.models")
-        elif (
-            isinstance(node, ast.Call)
-            and getattr(node.func, "attr", getattr(node.func, "id", "")) == "get_model"
-        ):
-            labels = [
-                arg.value
-                for arg in node.args
-                if isinstance(arg, ast.Constant) and isinstance(arg.value, str)
-            ]
-            if labels[:2] in (["apps", "App"], ["apps", "AppDoc"]) or labels[:1] in (
-                ["apps.App"],
-                ["apps.AppDoc"],
-            ):
-                found.append(
-                    f"{node.lineno}: get_model({', '.join(map(repr, labels))})"
-                )
+        module_aliases |= models_module_names(node)
+        found += catalog_imports(node) + catalog_lookups(node)
     for node in ast.walk(tree):
         if (
             isinstance(node, ast.Attribute)
@@ -103,6 +75,36 @@ def catalog_references(source: str) -> list[str]:  # noqa: C901
         ):
             found.append(f"{node.lineno}: {ast.unparse(node)}")
     return found
+
+
+def models_module_names(node: ast.AST) -> set[str]:
+    """The names under which ``node`` imports the module ``apps.models`` itself."""
+    if isinstance(node, ast.ImportFrom) and node.module == "apps":
+        return {alias.asname or alias.name for alias in node.names if alias.name == "models"}
+    if isinstance(node, ast.Import):
+        return {alias.asname or "apps.models" for alias in node.names if alias.name == "apps.models"}
+    return set()
+
+
+def catalog_imports(node: ast.AST) -> list[str]:
+    """``App``, ``AppDoc`` or everything imported by ``node`` from ``apps.models``."""
+    if not (isinstance(node, ast.ImportFrom) and node.module == "apps.models"):
+        return []
+    return [
+        f"{node.lineno}: from apps.models import {alias.name}"
+        for alias in node.names
+        if alias.name in CATALOG_MODELS or alias.name == "*"
+    ]
+
+
+def catalog_lookups(node: ast.AST) -> list[str]:
+    """``node`` looking ``App`` or ``AppDoc`` up with ``get_model``."""
+    if not (isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) == "get_model"):
+        return []
+    labels = [arg.value for arg in node.args if isinstance(arg, ast.Constant) and isinstance(arg.value, str)]
+    if labels[:2] in (["apps", "App"], ["apps", "AppDoc"]) or labels[:1] in (["apps.App"], ["apps.AppDoc"]):
+        return [f"{node.lineno}: get_model({', '.join(map(repr, labels))})"]
+    return []
 
 
 def catalog_writes(source: str) -> list[str]:

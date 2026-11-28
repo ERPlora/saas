@@ -33,8 +33,8 @@ def _text(quoted: str) -> str:
     return re.sub(r"\\(.)", lambda match: ESCAPES.get(match.group(1), match.group(1)), quoted)
 
 
-def entries(path: Path) -> list[dict]:  # noqa: C901
-    """The live entries of a ``.po``: ``context``, ``msgid``, ``plural``, ``msgstr`` (a list) and ``fuzzy``."""
+def entries(path: Path) -> list[dict]:
+    """The live entries of a ``.po``: ``context``, ``msgid``, ``plural``, ``msgstr`` (by plural index) and ``fuzzy``."""
     found, entry, field = [], None, None
     for line in [*path.read_text(encoding="utf-8").splitlines(), ""]:
         line = line.strip()
@@ -44,25 +44,39 @@ def entries(path: Path) -> list[dict]:  # noqa: C901
             entry, field = None, None
             continue
         entry = entry or {"context": None, "msgid": "", "plural": None, "msgstr": {}, "fuzzy": False}
-        if line.startswith("#~"):
-            entry["obsolete"] = True
-        elif line.startswith("#,"):
-            entry["fuzzy"] = entry["fuzzy"] or "fuzzy" in line
-        elif line.startswith("#"):
-            continue
-        elif match := re.fullmatch(r'(msgctxt|msgid_plural|msgid|msgstr(?:\[(\d+)\])?) "(.*)"', line):
-            keyword, index, text = match.groups()
-            field = {"msgctxt": "context", "msgid_plural": "plural", "msgid": "msgid"}.get(keyword, ("msgstr", index or "0"))
-            if isinstance(field, tuple):
-                entry["msgstr"][field[1]] = _text(text)
-            else:
-                entry[field] = _text(text)
-        elif line.startswith('"') and field is not None:
-            if isinstance(field, tuple):
-                entry["msgstr"][field[1]] += _text(line[1:-1])
-            else:
-                entry[field] = (entry[field] or "") + _text(line[1:-1])
+        field = _read_line(entry, field, line)
     return [entry for entry in found if not entry.get("obsolete")]
+
+
+def _read_line(entry: dict, field: str | tuple | None, line: str) -> str | tuple | None:
+    """Reads one line of ``entry`` into it, and returns the field a following ``"…"`` line goes on writing."""
+    if line.startswith("#"):
+        _read_comment(entry, line)
+        return field
+    if match := re.fullmatch(r'(msgctxt|msgid_plural|msgid|msgstr(?:\[(\d+)\])?) "(.*)"', line):
+        keyword, index, text = match.groups()
+        field = {"msgctxt": "context", "msgid_plural": "plural", "msgid": "msgid"}.get(keyword, ("msgstr", index or "0"))
+        holder, key = _where(entry, field)
+        holder[key] = _text(text)
+    elif line.startswith('"') and field is not None:
+        holder, key = _where(entry, field)
+        holder[key] = (holder[key] or "") + _text(line[1:-1])
+    return field
+
+
+def _read_comment(entry: dict, line: str) -> None:
+    """An obsolete entry (``#~``) is left out at the end; a fuzzy one (``#, fuzzy``) is not compiled."""
+    if line.startswith("#~"):
+        entry["obsolete"] = True
+    elif line.startswith("#,"):
+        entry["fuzzy"] = entry["fuzzy"] or "fuzzy" in line
+
+
+def _where(entry: dict, field: str | tuple) -> tuple[dict, str]:
+    """The dict and key ``field`` is written to: the entry itself, or its ``msgstr`` for a translation's index."""
+    if isinstance(field, tuple):
+        return entry["msgstr"], field[1]
+    return entry, field
 
 
 def holes(path: Path) -> list[dict]:
@@ -99,6 +113,47 @@ def test_the_scan_reads_djangos_catalogues():
 
     assert log_out["msgstr"] == {"0": "Cerrar sesión"}
     assert all(path.exists() for path, _ in CATALOGUES.values())
+
+
+def test_the_parser_reads_every_shape_of_entry(tmp_path):
+    """Context, fuzzy flag, text over several lines and plurals; the header is not an entry."""
+    path = tmp_path / "django.po"
+    path.write_text(
+        'msgid ""\n'
+        'msgstr ""\n'
+        '"Content-Type: text/plain; charset=UTF-8\\n"\n'
+        "\n"
+        "#: contrib/admin/actions.py:1\n"
+        'msgctxt "verb"\n'
+        'msgid "Run"\n'
+        'msgstr "Ejecutar"\n'
+        "\n"
+        "#, fuzzy, python-format\n"
+        'msgid "Select %(name)s"\n'
+        'msgstr "Elija %(name)s"\n'
+        "\n"
+        'msgid ""\n'
+        '"A message written "\n'
+        '"over \\"three\\" lines"\n'
+        'msgstr ""\n'
+        '"Un mensaje escrito "\n'
+        '"en tres líneas"\n'
+        "\n"
+        'msgid "One item"\n'
+        'msgid_plural "%(count)s items"\n'
+        'msgstr[0] "Un elemento"\n'
+        'msgstr[1] "%(count)s elementos"\n',
+        encoding="utf-8",
+    )
+    blank = {"context": None, "plural": None, "fuzzy": False}
+
+    assert entries(path) == [
+        {**blank, "context": "verb", "msgid": "Run", "msgstr": {"0": "Ejecutar"}},
+        {**blank, "msgid": "Select %(name)s", "msgstr": {"0": "Elija %(name)s"}, "fuzzy": True},
+        {**blank, "msgid": 'A message written over "three" lines', "msgstr": {"0": "Un mensaje escrito en tres líneas"}},
+        {**blank, "msgid": "One item", "plural": "%(count)s items", "msgstr": {"0": "Un elemento", "1": "%(count)s elementos"}},
+    ]
+    assert [entry["msgid"] for entry in holes(path)] == ["Select %(name)s"]
 
 
 @pytest.mark.parametrize("name", CATALOGUES)

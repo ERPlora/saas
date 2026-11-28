@@ -162,6 +162,26 @@ def test_an_older_snapshot_never_overwrites_a_newer_one_at_the_hub(panel, hub_do
     assert hub_client.put_state(created["id"], older).body["applied"] is False
 
 
+def test_the_same_snapshot_twice_changes_nothing_the_second_time(panel, hub_double):
+    """Only a newer version is applied, and the Hub answers with the version it keeps."""
+    created = panel("POST", "/hubs/businesses", {"name": "Bar Manolo", "country": "ES"}).json()
+    snapshot = {**hub_sync.hub_snapshot(created["id"]), "version": 5}
+
+    assert hub_client.put_state(created["id"], snapshot).body == {"applied": True, "version": 5}
+    assert hub_client.put_state(created["id"], snapshot).body == {"applied": False, "version": 5}
+    assert hub_client.put_state(created["id"], {**snapshot, "version": 4}).body == {"applied": False, "version": 5}
+
+
+def test_a_business_sent_again_keeps_the_status_the_hub_gave_it(panel, hub_double):
+    created = panel("POST", "/hubs/businesses", {"name": "Bar Manolo", "country": "ES"}).json()
+    (sent,) = hub_double.calls_to("PUT", created["id"])
+    hub_double.registry[created["id"]]["status"] = "ready"
+
+    answer = hub_client.put_hub(sent.body)
+
+    assert (answer.status, answer.body) == (200, {"status": "ready"})
+
+
 def test_delete_then_restore_then_purged(panel, hub_double):
     created = panel(
         "POST", "/hubs/businesses", {"name": "Bar Manolo", "country": "ES"}
