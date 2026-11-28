@@ -40,16 +40,6 @@
     ]
   },
   {
-    "path": "scripts/build_ionic_utilities.py",
-    "file_name": "build_ionic_utilities.py",
-    "functions": [
-      {
-        "name": "render",
-        "complexity": 27
-      }
-    ]
-  },
-  {
     "path": "tests/e2e/panel/billing_seed.py",
     "file_name": "billing_seed.py",
     "functions": [
@@ -70,16 +60,6 @@
       {
         "name": "marked_prose",
         "complexity": 37
-      }
-    ]
-  },
-  {
-    "path": "scripts/build_ionic_utilities_utility_engine.py",
-    "file_name": "build_ionic_utilities_utility_engine.py",
-    "functions": [
-      {
-        "name": "utility_declarations",
-        "complexity": 103
       }
     ]
   },

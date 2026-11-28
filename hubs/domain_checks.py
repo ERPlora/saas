@@ -94,24 +94,37 @@ def points_at(domain: str, target: str) -> bool:
     return False
 
 
-def probe(domain: str, target: str, hub_id: UUID) -> Probe:  # noqa: PLR0911
+def probe(domain: str, target: str, hub_id: UUID) -> Probe:
     """What the ALB answers for ``domain``: ``target`` gives its address, and ``hub_id`` is who should be behind it."""
-    try:
-        addresses = _lookup(target, "A")
-    except DnsUnavailable as error:
-        logger.warning("hubs.custom_domain.probe target=%s unread: %s", target, error)
-        return Probe.UNREACHABLE
-    if not addresses:
-        logger.error("hubs.custom_domain.probe target=%s resolves to no address", target)
+    address = _alb_address(target)
+    if address is None:
         return Probe.UNREACHABLE
     try:
-        status, body = _fetch(min(addresses), domain)
+        status, body = _fetch(address, domain)
     except ssl.SSLCertVerificationError as error:
         logger.info("hubs.custom_domain.probe domain=%s certificate: %s", domain, error)
         return Probe.NOT_SERVED
     except (OSError, http.client.HTTPException) as error:
         logger.warning("hubs.custom_domain.probe domain=%s no answer: %s", domain, error)
         return Probe.UNREACHABLE
+    return _verdict(domain, hub_id, status, body)
+
+
+def _alb_address(target: str) -> str | None:
+    """The one address of ``target`` every probe dials; ``None`` when there is none to dial."""
+    try:
+        addresses = _lookup(target, "A")
+    except DnsUnavailable as error:
+        logger.warning("hubs.custom_domain.probe target=%s unread: %s", target, error)
+        return None
+    if not addresses:
+        logger.error("hubs.custom_domain.probe target=%s resolves to no address", target)
+        return None
+    return min(addresses)
+
+
+def _verdict(domain: str, hub_id: UUID, status: int, body: bytes) -> Probe:
+    """What the ALB's answer for ``domain`` says: served only when it names ``hub_id``."""
     if status >= 500:
         logger.warning("hubs.custom_domain.probe domain=%s answered %s", domain, status)
         return Probe.UNREACHABLE

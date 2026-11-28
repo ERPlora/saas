@@ -234,6 +234,14 @@ def test_the_probe_is_served_when_the_alb_answers_for_this_business(edge):
     assert assert_edge.dialled == [OUR_ADDRESS]
 
 
+@pytest.mark.parametrize("addresses", [["203.0.113.20", "203.0.113.7"], ["203.0.113.7", "203.0.113.20"]])
+def test_the_probe_dials_the_same_one_of_our_addresses_whatever_order_the_dns_gives(edge, dns_world, addresses):
+    the_edge = edge(_hub_answers())
+    dns_world[(TARGET, "A")] = addresses
+    domain_checks.probe(DOMAIN, TARGET, HUB_ID)
+    assert the_edge.dialled == ["203.0.113.20"]
+
+
 def test_the_probe_dials_our_address_never_the_one_the_customers_dns_gives(edge):
     """Their DNS must not be able to aim our servers anywhere else."""
     the_edge = edge(_hub_answers())

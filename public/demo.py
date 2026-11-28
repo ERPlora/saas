@@ -213,7 +213,7 @@ def index(request: HttpRequest) -> HttpResponse:
 
 @require_POST
 @ratelimit(key=landing.visitor_address, rate=_spawn_rate, method="POST", block=False)
-def start(request: HttpRequest) -> HttpResponse:  # noqa: PLR0911
+def start(request: HttpRequest) -> HttpResponse:
     """A demo of this browser (the same one while it lasts), then the jump into it."""
     if not settings.DEMO_ENABLED:
         return _door()
@@ -225,6 +225,11 @@ def start(request: HttpRequest) -> HttpResponse:  # noqa: PLR0911
     except recaptcha.RecaptchaFailed:
         logger.info("demo.start.unverified")
         return _door("unverified")
+    return _start_asked(request)
+
+
+def _start_asked(request: HttpRequest) -> HttpResponse:
+    """The Hub asked for this browser's demo: the jump into it once ready, else the door that waits for it."""
     try:
         answer = hub_client.create_demo(_owner(request), vertical=None, language=_language())
     except HubRefused as refused:
@@ -350,7 +355,7 @@ def status(request: HttpRequest) -> JsonResponse:
 
 @require_safe
 @never_cache
-def enter(request: HttpRequest) -> HttpResponse:  # noqa: C901, PLR0911
+def enter(request: HttpRequest) -> HttpResponse:
     """``?hub&next&state`` from the demo's ``/auth/login``: its one-time code, posted to its callback."""
     if not settings.DEMO_ENABLED:
         return _door()
@@ -372,19 +377,29 @@ def enter(request: HttpRequest) -> HttpResponse:  # noqa: C901, PLR0911
     if len(state) > STATE_MAX_LENGTH:
         logger.warning("demo.enter.invalid_state hub=%s", slug)
         return _door("failed")
+    return _enter_asked(request, slug, next_path, state)
+
+
+def _enter_refused(request: HttpRequest, slug: str, refused: HubRefused) -> HttpResponseRedirect:
+    """The door, after the Hub refused the demo's code: a demo that ended or is not this browser's is forgotten."""
+    if refused.status in (404, 410):
+        del request.session[SESSION_DEMO]
+        logger.info("demo.enter.ended hub=%s status=%s", slug, refused.status)
+        return _door("expired")
+    if refused.status == 403:
+        del request.session[SESSION_DEMO]
+        logger.warning("demo.enter.not_owner hub=%s", slug)
+        return _door()
+    logger.error("demo.enter.hub_refused hub=%s status=%s code=%s", slug, refused.status, refused.code)
+    return _door("unavailable")
+
+
+def _enter_asked(request: HttpRequest, slug: str, next_path: str, state: str) -> HttpResponse:
+    """The demo's one-time code, asked to the Hub and answered as the form the browser posts to its callback."""
     try:
         answer = hub_client.create_demo_code(slug, _owner(request), language=_language())
     except HubRefused as refused:
-        if refused.status in (404, 410):
-            del request.session[SESSION_DEMO]
-            logger.info("demo.enter.ended hub=%s status=%s", slug, refused.status)
-            return _door("expired")
-        if refused.status == 403:
-            del request.session[SESSION_DEMO]
-            logger.warning("demo.enter.not_owner hub=%s", slug)
-            return _door()
-        logger.error("demo.enter.hub_refused hub=%s status=%s code=%s", slug, refused.status, refused.code)
-        return _door("unavailable")
+        return _enter_refused(request, slug, refused)
     except HubUnavailable as away:
         logger.warning("demo.enter.hub_unavailable hub=%s %s", slug, away)
         return _door("unavailable")
