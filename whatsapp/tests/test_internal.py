@@ -256,6 +256,22 @@ class TestTheSameKeyNeverSendsTwice:
         assert (response.status_code, error_code(response)) == (503, "whatsapp.send_in_progress")
         assert not meta.called
 
+    def test_a_key_another_call_claimed_a_moment_ago_answers_5xx_without_a_charge(self, client, number, business, monkeypatch):
+        """Two calls with one key, both past the lookup: the second insert breaks the key's uniqueness."""
+        create = Send.objects.create
+
+        def after_another_call(**fields):
+            create(**fields)
+            return create(**fields)
+
+        monkeypatch.setattr(Send.objects, "create", after_another_call)
+        with respx.mock:
+            meta = respx.post(SEND)
+            response = send(client)
+
+        assert (response.status_code, error_code(response)) == (503, "whatsapp.send_in_progress")
+        assert not meta.called and used(business) == 0
+
     @respx.mock
     def test_the_same_key_of_another_business_is_another_message(self, client, number, other_business):
         PhoneNumber.objects.create(hub=other_business, phone_number_id="2", display_phone="+34 2", waba_id="W2", access_token="t")
