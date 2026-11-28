@@ -2,9 +2,9 @@
 // (no result yet), error (the query or the stream failed, or nothing came in time) and, only with a real
 // result from the server, empty or ready. Never «empty» on a failure, never a spinner for ever; a «Retry»
 // reopens the stream, and a result that arrives later (the stream came back by itself) shows at once.
-import { useLive } from '@erplora/ui/sdk';
+import { type ApiError, type LiveStatus, useLive } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
-import { effectScope } from 'vue';
+import { effectScope, shallowRef } from 'vue';
 
 import {
   BYE,
@@ -33,6 +33,28 @@ function setup(options: { overrides?: Overrides; isEmpty?: (data: typeof PAGE) =
   })!;
   const subId = () => harness.client.stream.subscriptions(OP)[0].id;
   return { ...harness, scope, state, subId };
+}
+
+/** `useLiveState` over a `useLive` the test sets by hand, with no stream: the clock only holds its time limit. */
+function byHand() {
+  const harness = createTestClient({ routes: OPERATION_ROUTES });
+  const live = {
+    data: shallowRef<typeof PAGE | undefined>(undefined),
+    status: shallowRef<LiveStatus>('loading'),
+    error: shallowRef<ApiError | null>(null),
+    refresh: () => {},
+  };
+  const scope = effectScope();
+  const state = scope.run(() => useLiveState(live, { client: harness.client }))!;
+  return { ...harness, live, scope, state };
+}
+
+/** Still loading `ms` - 1 later, and an error at `ms`. */
+async function timesOutIn(t: { clock: { advance(ms: number): Promise<void> }; state: { view: { value: string } } }, ms: number) {
+  await t.clock.advance(ms - 1);
+  expect(t.state.view.value).toBe('loading');
+  await t.clock.advance(1);
+  expect(t.state.view.value).toBe('error');
 }
 
 describe('useLiveState', () => {
@@ -95,6 +117,7 @@ describe('useLiveState', () => {
     expect(harnessNet.live).toBe(1);
     expect(t.state.live.status.value).toBe('reconnecting');
     expect(t.state.view.value).toBe('error');
+    expect(t.state.reconnecting.value).toBe(false);
   });
 
   it('says error when the stream dies without an answer (no network), after the time limit', async () => {
@@ -109,11 +132,7 @@ describe('useLiveState', () => {
   });
 
   it('never spins for ever: no result in time is an error', async () => {
-    const t = setup();
-    await t.clock.advance(LIVE_TIMEOUT_MS - 1);
-    expect(t.state.view.value).toBe('loading');
-    await t.clock.advance(1);
-    expect(t.state.view.value).toBe('error');
+    await timesOutIn(setup(), LIVE_TIMEOUT_MS);
   });
 
   it('shows a result that arrives after the error (the stream came back by itself)', async () => {
@@ -170,5 +189,58 @@ describe('useLiveState', () => {
     expect(t.state.live.status.value).toBe('reconnecting');
     expect(t.state.view.value).toBe('ready');
     expect(t.state.reconnecting.value).toBe(true);
+  });
+
+  it('«Retry» just before the time limit gets a whole limit of its own', async () => {
+    const t = byHand();
+    await t.clock.advance(LIVE_TIMEOUT_MS - 1_000);
+    t.state.retry();
+    await timesOutIn(t, LIVE_TIMEOUT_MS);
+  });
+
+  it('a «Retry» that gets nothing in time is an error again', async () => {
+    const t = byHand();
+    await t.clock.advance(LIVE_TIMEOUT_MS);
+    t.state.retry();
+    await t.clock.advance(LIVE_TIMEOUT_MS);
+    expect(t.state.view.value).toBe('error');
+  });
+
+  it('a result ends the wait: no time limit is left running', async () => {
+    const t = byHand();
+    expect(t.clock.pending()).toBe(1);
+    t.live.data.value = PAGE;
+    await flush();
+    expect(t.clock.pending()).toBe(0);
+    expect(t.state.view.value).toBe('ready');
+  });
+
+  it('waits again, with a fresh limit, when the data it had goes away', async () => {
+    const t = byHand();
+    await t.clock.advance(LIVE_TIMEOUT_MS);
+    t.live.data.value = PAGE;
+    await flush();
+    t.live.data.value = undefined;
+    await flush();
+    expect(t.state.view.value).toBe('loading');
+    await t.clock.advance(LIVE_TIMEOUT_MS);
+    expect(t.state.view.value).toBe('error');
+  });
+
+  it('a result also ends a «Retry»: a failure after losing that data is an error at once', async () => {
+    const t = byHand();
+    t.state.retry();
+    t.live.data.value = PAGE;
+    await flush();
+    t.live.status.value = 'error';
+    t.live.data.value = undefined;
+    await flush();
+    expect(t.state.view.value).toBe('error');
+  });
+
+  it('stops its time limit with the page', () => {
+    const t = byHand();
+    t.scope.stop();
+    expect(t.clock.pending()).toBe(0);
   });
 });

@@ -4,6 +4,7 @@
 // `…/static/spa/frontend/main.ts` (Vite applies `base` in dev too); in production Django reads
 // `frontend/dist/.vite/manifest.json` and links `/static/spa/assets/…` (WhiteNoise).
 // `manage.py runserver` starts this dev server (`LIVE["vite"]`); `--novite` skips it.
+import { realpathSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -58,6 +59,9 @@ export default defineConfig({
     origin: `http://${DEV_HOST}:${DEV_PORT}`,
     hmr: { host: DEV_HOST, port: DEV_PORT },
     headers: { [ROOT_HEADER]: encodeURIComponent(ROOT) },
+    // Vite only reads files under the checkout. The pre-push's temporary tree borrows this checkout's node_modules
+    // by links, so the pnpm store it really reads from is elsewhere; in a plain checkout it is inside ROOT already.
+    fs: { allow: [ROOT, realpathSync(`${ROOT}/node_modules/.pnpm`)] },
   },
   test: {
     environment: 'happy-dom',

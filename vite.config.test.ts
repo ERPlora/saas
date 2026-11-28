@@ -2,7 +2,7 @@
 // The Vite config is a contract with Django (`packages/live/live/spa.py` and `LIVE["spa"]` in
 // `config/settings/web.py`): the dev server URLs and the manifest Django reads come from here. Node's
 // environment: it loads the e2e's Playwright config (see «the tests that load Playwright» below).
-import { existsSync, globSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, globSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,6 +137,12 @@ describe('vite.config', () => {
 
   it('says on every dev response which checkout it serves, so the e2e never tests another tree (tests/e2e/panel/project.ts)', () => {
     expect(config.server?.headers).toEqual({ [VITE_ROOT_HEADER]: encodeURIComponent(SAAS_DIR) });
+  });
+
+  it('reads the dependencies where pnpm really keeps them, also from a tree whose node_modules links to another checkout', () => {
+    // The pre-push checks the pushed commit in a temporary tree that borrows this checkout's node_modules by links:
+    // a dependency Vitest transforms (ionicons, in Node's environment) is then outside the tree.
+    expect(config.server?.fs?.allow).toEqual([SAAS_DIR, realpathSync(join(SAAS_DIR, 'node_modules', '.pnpm'))]);
   });
 
   it("lists the apps with a frontend: accounts, hubs, billing, fiscal and the panel's assistant (no marketplace; apps and public have none)", () => {

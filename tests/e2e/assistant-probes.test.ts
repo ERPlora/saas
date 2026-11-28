@@ -94,6 +94,24 @@ describe('parseProbes', () => {
   it('allows a decision only on a card', () => {
     expect(() => parseProbes([probe({ decide: 'cancel' })], 'a.json')).toThrow('decide is only for expect «card»');
   });
+
+  it('names a probe that is not an object, and a wrong role, language, phrase or notes, in that order', () => {
+    const refusal = (raw: unknown[]): string[] => {
+      try {
+        parseProbes(raw, 'a.json');
+        return [];
+      } catch (error) {
+        return (error as Error).message.split('\n- ').slice(1);
+      }
+    };
+    expect(refusal([[]])).toEqual(['#1: a probe must be an object']);
+    expect(refusal([{ ...probe(), role: '', language: 'fr', phrase: 3, notes: 4 }])).toEqual([
+      'es-web-hubs.business.list-1: role must be a non-empty string',
+      'es-web-hubs.business.list-1: language must be one of en, es',
+      'es-web-hubs.business.list-1: phrase must be a string',
+      'es-web-hubs.business.list-1: notes must be a string',
+    ]);
+  });
 });
 
 describe('duplicateIds', () => {
@@ -200,6 +218,10 @@ describe('probeProblems', () => {
     expect(probeProblems(probe({ surface: 'app', lookups: ['hubs.business.create', 'billing.plan.cancel'] }), onApp)).toEqual([
       'lookup hubs.business.create is not a read the app surface offers',
       'lookup billing.plan.cancel is not a read the app surface offers',
+    ]);
+    const invoices = tool('billing.invoice.list', 'read', []);
+    expect(probeProblems(probe({ surface: 'app', lookups: [invoices.name] }), { ...onApp, web: [...WEB, invoices] })).toEqual([
+      'lookup billing.invoice.list is not a read the app surface offers',
     ]);
   });
 });

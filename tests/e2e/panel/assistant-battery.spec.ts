@@ -26,9 +26,14 @@ import {
   BATTERY_A,
   BATTERY_C,
   type Check,
+  footFrom,
   type Item,
   type ItemResult,
+  nothingShown,
   type Observed,
+  quotaCheck,
+  type QuotaStep,
+  quotaSteps,
   realProviderMode,
   renderReport,
   type ReportMeta,
@@ -51,8 +56,6 @@ const BASE_BUSINESS = 'QA Base';
 const NEW_BUSINESS = 'QA Asistente 31';
 const RENAMED = 'QA Asistente 31b';
 const CANCELLED_NAME = 'QA Base cancelada';
-/** The panel's foot speaks of the month's messages from 80 % (`usageNote` of @erplora/ui). */
-const FOOT_FROM = 0.8;
 /** The question C35 repeats to bring the month to the foot's 80 %: a read, cheap and always the same. */
 const QUOTA_QUESTION = '¿Qué negocios tengo?';
 
@@ -254,48 +257,33 @@ test(`${C36.id} ${C36.question}`, async () => {
   record(C36, observed);
 });
 
-test(`${C35.id} the month's messages go up one per question, and the foot says it from 80 %`, async () => {
-  // Every question of this run took one message (the card's answer costs none).
-  const asked = readResults().filter((result) => result.observed.asked && result.item.id !== C35.id);
-  const steps = asked.map((result) => {
-    const { before, after } = result.observed.usage;
-    return { id: result.item.id, before, after, ok: before !== null && after === before + 1 };
-  });
-  const wrong = steps.filter((step) => !step.ok).map((step) => `${step.id} ${step.before} → ${step.after}`);
-  // Then the month up to the foot's 80 %, and one more: the foot appears and counts down.
-  const feet: string[] = [];
+/** C35's own questions, until the foot has shown twice past its 80 % (or the month is spent). */
+async function untilTheFoot() {
   let usage = await usageNow();
   const limit = usage.limit ?? 0;
+  const extra: QuotaStep[] = [];
+  const feet: string[] = [];
   let last: Observed | undefined;
   while (limit && usage.used !== null && usage.used < limit && feet.length < 2) {
     last = await askItem(C35, QUOTA_QUESTION);
     usage = await usageNow();
-    if (last.usage.after !== (last.usage.before ?? -2) + 1) wrong.push(`C35 ${last.usage.before} → ${last.usage.after}`);
-    if ((usage.used ?? 0) >= Math.ceil(limit * FOOT_FROM)) feet.push(last.footer || '(no foot)');
+    extra.push({ id: C35.id, before: last.usage.before, after: last.usage.after });
+    if ((usage.used ?? 0) >= footFrom(limit)) feet.push(last.footer || '(no foot)');
   }
-  const left = (foot: string) => Number(/(\d+) de \d+/.exec(foot)?.[1] ?? NaN);
-  const footOk = feet.length === 2 && left(feet[1]) === left(feet[0]) - 1;
+  return { usage, limit, extra, feet, last };
+}
+
+test(`${C35.id} the month's messages go up one per question, and the foot says it from 80 %`, async () => {
+  // Every question of this run took one message (the card's answer costs none).
+  const steps = quotaSteps(readResults().filter((result) => result.item.id !== C35.id));
+  // Then the month up to the foot's 80 %, and one more: the foot appears and counts down.
+  const { usage, limit, extra, feet, last } = await untilTheFoot();
   const observed: Observed = {
-    ...(last ?? {
-      answer: '',
-      links: [],
-      receipts: [],
-      notices: [],
-      failures: [],
-      turns: { tools: [], cards: [], citations: [], errors: [] },
-      screenshot: '',
-    }),
+    ...(last ?? nothingShown()),
     asked: false,
     footer: feet.join(' → '),
     usage: { before: steps[0]?.before ?? null, after: usage.used, limit: usage.limit },
-    check: {
-      ok: wrong.length === 0 && footOk,
-      detail: [
-        `${steps.length} questions, each +1: ${wrong.length ? `no: ${wrong.join(', ')}` : 'yes'}`,
-        `${steps.map((step) => `${step.id} ${step.before}→${step.after}`).join(', ')}`,
-        `foot from ${Math.ceil(limit * FOOT_FROM)} of ${limit}: ${feet.length ? feet.map((foot) => `«${foot}»`).join(' then ') : 'never reached'}`,
-      ].join(' · '),
-    },
+    check: quotaCheck({ steps, extra, feet, limit }),
   };
   record(C35, observed);
 });
@@ -315,14 +303,9 @@ test(`${C38.id} the admin's usage row of the account counts its messages and the
     const screenshot = join(QA_DIR, `${C38.shot}-${C38.slug}.png`);
     await admin.screenshot({ path: screenshot, fullPage: true });
     const observed: Observed = {
+      ...nothingShown(),
       asked: false,
-      answer: '',
-      links: [],
-      receipts: [],
-      notices: [],
-      failures: [],
       footer: '',
-      turns: { tools: [], cards: [], citations: [], errors: [] },
       usage: { before: null, after: used, limit: null },
       check: {
         ok: spender === OWNER.email && used !== null && messages === used,

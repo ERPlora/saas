@@ -53,6 +53,7 @@ describe('parseArgs', () => {
       out: 'x.json',
     });
     expect(parseArgs(['--language', 'es', '--all']).sample).toBe('all');
+    expect(parseArgs(['--language', 'es', '--apps', ' ,hubs,,']).apps).toEqual(['hubs']);
   });
 
   it('refuses what it does not know, a missing language, a bad sample and --all with --sample', () => {
@@ -60,6 +61,9 @@ describe('parseArgs', () => {
     expect(() => parseArgs(['--language', 'fr'])).toThrow('--language en|es is required');
     expect(() => parseArgs(['--language', 'es', '--surface', 'tablet'])).toThrow('--surface must be web or app');
     expect(() => parseArgs(['--language', 'es', '--sample', '0'])).toThrow('--sample must be a whole number from 1');
+    expect(() => parseArgs(['--language', 'es', '--sample', '1.5'])).toThrow('--sample must be a whole number from 1');
+    // A flag with no value says so: it does not fall back to its default.
+    expect(() => parseArgs(['--language', 'es', '--surface'])).toThrow('--surface must be web or app');
     expect(() => parseArgs(['--language', 'es', '--sample', '2', '--all'])).toThrow('--all or --sample, not both');
     expect(() => parseArgs(['--language', 'es', '--role', 'owner'])).toThrow('--role must be account');
     expect(() => parseArgs(['--language', 'es', '--fast'])).toThrow('unknown argument --fast');

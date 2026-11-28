@@ -4,15 +4,8 @@
 // automatic verdict and the report a reviewer reads.
 import { describe, expect, it } from 'vitest';
 
-import {
-  BATTERY_A,
-  BATTERY_C,
-  type Item,
-  type Observed,
-  realProviderMode,
-  renderReport,
-  verdictOf,
-} from './assistant-battery';
+import { item, observed } from './__tests__/assistant-battery';
+import { BATTERY_A, realProviderMode, renderReport, verdictOf } from './assistant-battery';
 import { citationOf, parseFrames, summarizeTurns } from './assistant-turns';
 
 /** One server-sent event of the turn, as `assistant.turn.sse` writes it. */
@@ -63,29 +56,6 @@ const SEARCHED = [
       continuation: null,
     }),
 ];
-
-function observed(overrides: Partial<Observed> = {}): Observed {
-  return {
-    asked: true,
-    answer: '',
-    links: [],
-    receipts: [],
-    notices: [],
-    failures: [],
-    footer: '',
-    turns: { tools: [], cards: [], citations: [], errors: [] },
-    usage: { before: 0, after: 1, limit: 30 },
-    check: null,
-    screenshot: '/tmp/x.png',
-    ...overrides,
-  };
-}
-
-const item = (id: string): Item => {
-  const found = [...BATTERY_A, ...BATTERY_C].find((entry) => entry.id === id);
-  if (!found) throw new Error(`no item ${id}`);
-  return found;
-};
 
 const DOCS = { name: 'assistant.docs.search', kind: 'query', outcome: 'ok', code: '' };
 
