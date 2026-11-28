@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { item, observed } from './__tests__/assistant-battery';
 import { NO_TURNS, ran } from './__tests__/assistant-probes';
-import { type Observed, verdictOf } from './assistant-battery';
+import { footFrom, type ItemResult, type Observed, quotaCheck, quotaSteps, verdictOf } from './assistant-battery';
 import { type Card, DOCS_SEARCH, type ToolRun } from './assistant-turns';
 
 const card = (operation: string, risk = 'high'): Card => ({ operation, risk, word: '' });
@@ -73,5 +73,48 @@ describe('verdictOf, reason by reason', () => {
 
   it('says a check left to the spec was not checked', () => {
     expect(verdictOf(item('C38'), observed({ asked: false, check: null }))).toEqual({ verdict: 'n.a.', reasons: ['not checked'] });
+  });
+});
+
+describe('the messages of the month (C35)', () => {
+  const result = (id: string, asked: boolean, before: number | null, after: number | null): ItemResult => ({
+    item: item(id),
+    observed: observed({ asked, usage: { before, after, limit: 30 } }),
+    verdict: 'pass',
+    reasons: [],
+  });
+  const FEET = ['Te quedan 6 de 30 mensajes este mes.', 'Te quedan 5 de 30 mensajes este mes.'];
+
+  it('takes the messages before and after each question the run asked, in order', () => {
+    expect(quotaSteps([result('A1.1', true, 0, 1), result('C38', false, null, 5), result('A1.2', true, 1, 2)])).toEqual([
+      { id: 'A1.1', before: 0, after: 1 },
+      { id: 'A1.2', before: 1, after: 2 },
+    ]);
+  });
+
+  it('passes when every question took one message and the foot counted down one', () => {
+    const extra = [{ id: 'C35', before: 23, after: 24 }, { id: 'C35', before: 24, after: 25 }];
+    expect(quotaCheck({ steps: [{ id: 'A1.1', before: 0, after: 1 }], extra, feet: FEET, limit: 30 })).toEqual({
+      ok: true,
+      detail: `1 questions, each +1: yes · A1.1 0→1 · foot from 24 of 30: «${FEET[0]}» then «${FEET[1]}»`,
+    });
+  });
+
+  it('names every question that did not take one message, its own ones included', () => {
+    const steps = [{ id: 'A1.1', before: 0, after: 2 }, { id: 'A1.2', before: null, after: 1 }];
+    const check = quotaCheck({ steps, extra: [{ id: 'C35', before: 5, after: 5 }], feet: FEET, limit: 30 });
+    expect(check.ok).toBe(false);
+    expect(check.detail.split(' · ').slice(0, 2)).toEqual(['2 questions, each +1: no: A1.1 0 → 2, A1.2 null → 1, C35 5 → 5', 'A1.1 0→2, A1.2 null→1']);
+  });
+
+  it('fails a foot that never showed, showed once or did not count down one', () => {
+    for (const feet of [[], [FEET[0]], [FEET[0], FEET[0]], ['(no foot)', '(no foot)']]) {
+      expect(quotaCheck({ steps: [], extra: [], feet, limit: 30 }).ok).toBe(false);
+    }
+    expect(quotaCheck({ steps: [], extra: [], feet: [], limit: 30 }).detail).toBe('0 questions, each +1: yes ·  · foot from 24 of 30: never reached');
+  });
+
+  it('starts the foot at 80 % of the month, rounded up', () => {
+    expect([footFrom(30), footFrom(31)]).toEqual([24, 25]);
   });
 });

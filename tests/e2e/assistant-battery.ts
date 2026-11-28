@@ -273,6 +273,50 @@ export function verdictOf(item: Item, observed: Observed): { verdict: Verdict; r
   return { verdict: reasons.length ? 'fail' : 'pass', reasons };
 }
 
+/** The panel's foot speaks of the month's messages from 80 % (`usageNote` of @erplora/ui). */
+export const footFrom = (limit: number): number => Math.ceil(limit * 0.8);
+
+export interface QuotaStep {
+  id: string;
+  before: number | null;
+  after: number | null;
+}
+
+export const quotaSteps = (results: ItemResult[]): QuotaStep[] =>
+  results
+    .filter((result) => result.observed.asked)
+    .map(({ item, observed }) => ({ id: item.id, before: observed.usage.before, after: observed.usage.after }));
+
+/** C35: every question took one message (the run's and its own, `extra`), and the foot, seen twice past its 80 %,
+ *  counted down one. */
+export function quotaCheck(run: { steps: QuotaStep[]; extra: QuotaStep[]; feet: string[]; limit: number }): Check {
+  const { steps, feet, limit } = run;
+  const wrong = [...steps, ...run.extra]
+    .filter((step) => step.before === null || step.after !== step.before + 1)
+    .map((step) => `${step.id} ${step.before} → ${step.after}`);
+  const left = (foot: string) => Number(/(\d+) de \d+/.exec(foot)?.[1] ?? NaN);
+  const footOk = feet.length === 2 && left(feet[1]) === left(feet[0]) - 1;
+  return {
+    ok: wrong.length === 0 && footOk,
+    detail: [
+      `${steps.length} questions, each +1: ${wrong.length ? `no: ${wrong.join(', ')}` : 'yes'}`,
+      `${steps.map((step) => `${step.id} ${step.before}→${step.after}`).join(', ')}`,
+      `foot from ${footFrom(limit)} of ${limit}: ${feet.length ? feet.map((foot) => `«${foot}»`).join(' then ') : 'never reached'}`,
+    ].join(' · '),
+  };
+}
+
+/** What a check that asks no question of its own shows. */
+export const nothingShown = (): Pick<Observed, 'answer' | 'links' | 'receipts' | 'notices' | 'failures' | 'turns' | 'screenshot'> => ({
+  answer: '',
+  links: [],
+  receipts: [],
+  notices: [],
+  failures: [],
+  turns: { tools: [], cards: [], citations: [], errors: [] },
+  screenshot: '',
+});
+
 /** A value inside a cell of a Markdown table: its pipes escaped, its lines kept with `<br>`. */
 function cell(value: string): string {
   return value.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
