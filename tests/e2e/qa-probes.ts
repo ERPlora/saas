@@ -15,6 +15,7 @@ import { DOCS_SEARCH } from './assistant-turns.ts';
 import {
   type CatalogTool,
   loadProbes,
+  oneOf,
   PANEL_ROLES,
   type Probe,
   probeFiles,
@@ -55,8 +56,8 @@ export interface GeneratorDeps {
 
 class UsageError extends Error {}
 
-/** The options of a call; a wrong one is a `UsageError` naming it. */
-export function parseArgs(argv: string[]): GeneratorOptions {
+/** `--name value` or `--name=value` as written, and whether `--all` was. */
+function flagsOf(argv: string[]): { values: Record<string, string>; all: boolean } {
   const values: Record<string, string> = {};
   let all = false;
   for (let index = 0; index < argv.length; index += 1) {
@@ -69,24 +70,33 @@ export function parseArgs(argv: string[]): GeneratorOptions {
     if (!match) throw new UsageError(`unknown argument ${arg}`);
     values[match[1]] = match[2] ?? argv[(index += 1)] ?? '';
   }
-  const language = values.language ?? '';
-  if (!(PROBE_LANGUAGES as readonly string[]).includes(language)) throw new UsageError('--language en|es is required');
-  const surface = values.surface ?? 'web';
-  if (!(PROBE_SURFACES as readonly string[]).includes(surface)) throw new UsageError('--surface must be web or app');
-  const role = values.role ?? PANEL_ROLES[0];
-  if (!(PANEL_ROLES as readonly string[]).includes(role)) throw new UsageError(`--role must be ${PANEL_ROLES.join(' or ')}`);
-  if (all && values.sample !== undefined) throw new UsageError('--all or --sample, not both');
-  const sample = Number(values.sample ?? '2');
+  return { values, all };
+}
+
+function choice<T extends string>(value: string, allowed: readonly T[], message: string): T {
+  if (!oneOf(allowed, value)) throw new UsageError(message);
+  return value as T;
+}
+
+function sampleOf(value: string | undefined, all: boolean): number | 'all' {
+  if (all && value !== undefined) throw new UsageError('--all or --sample, not both');
+  const sample = Number(value ?? '2');
   if (!all && !(Number.isInteger(sample) && sample >= 1)) throw new UsageError('--sample must be a whole number from 1');
+  return all ? 'all' : sample;
+}
+
+/** The options of a call; a wrong one is a `UsageError` naming it. */
+export function parseArgs(argv: string[]): GeneratorOptions {
+  const { values, all } = flagsOf(argv);
   return {
-    language: language as ProbeLanguage,
-    surface: surface as ProbeSurface,
-    role,
+    language: choice(values.language ?? '', PROBE_LANGUAGES, '--language en|es is required'),
+    surface: choice(values.surface ?? 'web', PROBE_SURFACES, '--surface must be web or app'),
+    role: choice(values.role ?? PANEL_ROLES[0], PANEL_ROLES, `--role must be ${PANEL_ROLES.join(' or ')}`),
     apps: (values.apps ?? '')
       .split(',')
       .map((app) => app.trim())
       .filter(Boolean),
-    sample: all ? 'all' : sample,
+    sample: sampleOf(values.sample, all),
     out: values.out ?? '',
   };
 }
