@@ -1,9 +1,4 @@
 {
-  "frontend/live-state.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "scripts/gen-public-icons.mjs": {
     "max-params": {
       "count": 1
