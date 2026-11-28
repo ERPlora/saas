@@ -1,9 +1,4 @@
 {
-  "scripts/gen-public-icons.mjs": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "tests/e2e/assistant-battery.ts": {
     "complexity": {
       "count": 1

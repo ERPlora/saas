@@ -92,25 +92,29 @@ const IONICON_CLASS_ATTRIBUTES = {
   'ionicon-stroke-width': ['stroke-width', '32'],
 };
 
+const CLASSED_ELEMENT = /<([a-z]+)([^>]*?) class='([^']*)'([^>]*)>/g;
+
+function inlinedElement(key, [, tag, before, classes, after]) {
+  let attributes = `${before}${after.replace(/\/$/, '')}`;
+  for (const name of classes.split(/\s+/).filter(Boolean)) {
+    const attribute = IONICON_CLASS_ATTRIBUTES[name];
+    if (!attribute) throw new Error(`Icon ${key}: ionicons class ${name} has no known attribute.`);
+    const [prop, value] = attribute;
+    const existing = new RegExp(` ${prop}='[^']*'`);
+    attributes = existing.test(attributes)
+      ? attributes.replace(existing, ` ${prop}='${value}'`)
+      : `${attributes} ${prop}='${value}'`;
+  }
+  return `<${tag}${attributes}${after.endsWith('/') ? '/' : ''}>`;
+}
+
 /**
  * An Ionicon's body without ion-icon's CSS: each class becomes its attribute (replacing one the
  * element sets itself, as the CSS rule beat it) and the whole is wrapped in the stroke colour the
  * `.ionicon` root rule gave. Inline, those classes would mean nothing.
  */
-function selfContainedIonicon(key, body) {
-  const inlined = body.replace(/<([a-z]+)([^>]*?) class='([^']*)'([^>]*)>/g, (_, tag, before, classes, after) => {
-    let attributes = `${before}${after.replace(/\/$/, '')}`;
-    for (const name of classes.split(/\s+/).filter(Boolean)) {
-      const attribute = IONICON_CLASS_ATTRIBUTES[name];
-      if (!attribute) throw new Error(`Icon ${key}: ionicons class ${name} has no known attribute.`);
-      const [prop, value] = attribute;
-      const existing = new RegExp(` ${prop}='[^']*'`);
-      attributes = existing.test(attributes)
-        ? attributes.replace(existing, ` ${prop}='${value}'`)
-        : `${attributes} ${prop}='${value}'`;
-    }
-    return `<${tag}${attributes}${after.endsWith('/') ? '/' : ''}>`;
-  });
+export function selfContainedIonicon(key, body) {
+  const inlined = body.replace(CLASSED_ELEMENT, (...match) => inlinedElement(key, match));
   return `<g stroke='currentColor'>${inlined}</g>`;
 }
 
