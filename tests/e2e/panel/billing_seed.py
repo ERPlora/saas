@@ -16,9 +16,11 @@ pages and the platform hub at their boundaries.
 
 import os
 import sys
-from datetime import timedelta
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 SAAS_DIR = Path(__file__).resolve().parents[3]
 # The QA user of the root .env (README «Usuarios QA»), with its value there as the default.
@@ -56,6 +58,111 @@ def clear() -> None:
     App.objects.filter(pk=APP[0]).delete()
 
 
+@dataclass
+class Payer:
+    """The account that owns and pays every business: one card, one set of billing details (mockups «Paga: …»)."""
+
+    user: Any
+    profile: Any
+    now: datetime
+    today: date
+
+    def business(self, slug, name, *, plan, paying=True, hub_status=None, **subscription):
+        from hubs.models import Hub, HubMember, Subscription
+
+        hub = Hub.objects.create(
+            slug=f"{SLUG_PREFIX}{slug}",
+            name=name,
+            country="ES",
+            timezone="Europe/Madrid",
+            language="es",
+            billing_profile=self.profile,
+            status=hub_status or Hub.Status.ACTIVE,
+            ready_at=self.now - timedelta(days=200),
+        )
+        made = Subscription.objects.create(
+            hub=hub,
+            plan=plan,
+            current_period_start=self.now - timedelta(days=12),
+            current_period_end=self.now + timedelta(days=18) if paying else None,
+            stripe_customer_id="cus_e2e_billing" if paying else "",
+            stripe_subscription_id=f"sub_e2e_billing_{slug}" if paying else "",
+            **subscription,
+        )
+        HubMember.objects.create(
+            hub=hub,
+            user=self.user,
+            role=HubMember.Role.OWNER,
+            joined_at=self.now - timedelta(days=200),
+            accepted_at=self.now - timedelta(days=200),
+        )
+        return hub, made
+
+    def invoice(self, hub, key, *, number="", days_ago, total=3629, fiscal="", open_url="", **extra):
+        from billing.models import Invoice
+
+        net = round(total / Decimal("1.21")) if total else 0
+        paid = bool(number)
+        return Invoice.objects.create(
+            hub=hub,
+            business_name=hub.name,
+            billing_profile=self.profile,
+            payer_account=self.user,
+            stripe_invoice_id=f"{STRIPE_PREFIX}{key}",
+            stripe_number=f"E2E{key.upper()}-0001",
+            hosted_invoice_url=open_url,
+            billed_at=self.now - timedelta(days=days_ago),
+            payment_status=Invoice.PaymentStatus.PAID if paid else Invoice.PaymentStatus.OPEN,
+            paid_at=self.now - timedelta(days=days_ago) if paid else None,
+            series="ERP" if paid else "",
+            sequence=int(number[-5:]) if paid else None,
+            number=number,
+            issued_on=self.today - timedelta(days=days_ago) if paid else None,
+            net_cents=net,
+            tax_cents=total - net,
+            total_cents=total,
+            tax_rate=Decimal("21.00"),
+            tax_country="ES",
+            tax_treatment="domestic",
+            payer_name=self.profile.billing_name,
+            payer_tax_id=self.profile.tax_id,
+            payer_country="ES",
+            fiscal_status=fiscal,
+            **extra,
+        )
+
+    def past_due(self, slug, name, *, plan, unpaid_reason, failure_reason, decline_code, days_ago):
+        """A business whose last payment failed ``days_ago`` days ago, with its open invoice and Stripe's failure."""
+        from billing.models import PaymentFailure
+        from hubs.models import Hub, Subscription
+
+        since = self.now - timedelta(days=days_ago)
+        # What Stripe's `invoice.payment_failed` webhook writes: the page to pay it (the panel's «Pay»).
+        pay_url = f"https://invoice.stripe.com/i/e2e-billing-{slug}"
+        hub, _ = self.business(
+            slug,
+            name,
+            plan=plan,
+            hub_status=Hub.Status.PAST_DUE,
+            status=Subscription.Status.PAST_DUE,
+            unpaid_reason=unpaid_reason,
+            unpaid_since=since,
+            unpaid_invoice_url=pay_url,
+        )
+        self.invoice(hub, slug, days_ago=days_ago, open_url=pay_url)
+        PaymentFailure.objects.create(
+            hub=hub,
+            stripe_invoice_id=f"{STRIPE_PREFIX}{slug}",
+            stripe_subscription_id=f"sub_e2e_billing_{slug}",
+            stripe_customer_id="cus_e2e_billing",
+            reason=failure_reason,
+            decline_code=decline_code,
+            hosted_invoice_url=pay_url,
+            invoice_created_at=since,
+            failed_at=since,
+        )
+
+
 def seed() -> None:
     from allauth.account.models import EmailAddress
     from django.contrib.auth import get_user_model
@@ -64,7 +171,7 @@ def seed() -> None:
     from apps.models import Module
     from apps.tests.factories import make_app
     from billing.models import Invoice, PaymentFailure
-    from hubs.models import BillingProfile, Hub, HubMember, Plan, Subscription, SubscriptionItem
+    from hubs.models import BillingProfile, Plan, Subscription, SubscriptionItem
 
     now = timezone.now()
     today = timezone.localdate()
@@ -86,7 +193,6 @@ def seed() -> None:
         stripe_price_id_monthly=f"price_{app_id}_month",
         stripe_price_id_annual=f"price_{app_id}_year",
     )
-    # One payer for every business: one card, one set of billing details (mockups «Paga: …»).
     profile = BillingProfile.objects.create(
         owner=user,
         billing_name="Panadería López S.L.",
@@ -98,124 +204,37 @@ def seed() -> None:
         billing_country="ES",
         stripe_customer_id="cus_e2e_billing",
     )
+    payer = Payer(user, profile, now, today)
 
-    def business(slug, name, *, plan, paying=True, hub_status=Hub.Status.ACTIVE, **subscription):
-        hub = Hub.objects.create(
-            slug=f"{SLUG_PREFIX}{slug}",
-            name=name,
-            country="ES",
-            timezone="Europe/Madrid",
-            language="es",
-            billing_profile=profile,
-            status=hub_status,
-            ready_at=now - timedelta(days=200),
-        )
-        made = Subscription.objects.create(
-            hub=hub,
-            plan=plan,
-            current_period_start=now - timedelta(days=12),
-            current_period_end=now + timedelta(days=18) if paying else None,
-            stripe_customer_id="cus_e2e_billing" if paying else "",
-            stripe_subscription_id=f"sub_e2e_billing_{slug}" if paying else "",
-            **subscription,
-        )
-        HubMember.objects.create(
-            hub=hub,
-            user=user,
-            role=HubMember.Role.OWNER,
-            joined_at=now - timedelta(days=200),
-            accepted_at=now - timedelta(days=200),
-        )
-        return hub, made
-
-    def invoice(hub, key, *, number="", days_ago, total=3629, fiscal="", open_url="", **extra):
-        net = round(total / Decimal("1.21")) if total else 0
-        paid = bool(number)
-        return Invoice.objects.create(
-            hub=hub,
-            business_name=hub.name,
-            billing_profile=profile,
-            payer_account=user,
-            stripe_invoice_id=f"{STRIPE_PREFIX}{key}",
-            stripe_number=f"E2E{key.upper()}-0001",
-            hosted_invoice_url=open_url,
-            billed_at=now - timedelta(days=days_ago),
-            payment_status=Invoice.PaymentStatus.PAID if paid else Invoice.PaymentStatus.OPEN,
-            paid_at=now - timedelta(days=days_ago) if paid else None,
-            series="ERP" if paid else "",
-            sequence=int(number[-5:]) if paid else None,
-            number=number,
-            issued_on=today - timedelta(days=days_ago) if paid else None,
-            net_cents=net,
-            tax_cents=total - net,
-            total_cents=total,
-            tax_rate=Decimal("21.00"),
-            tax_country="ES",
-            tax_treatment="domestic",
-            payer_name=profile.billing_name,
-            payer_tax_id=profile.tax_id,
-            payer_country="ES",
-            fiscal_status=fiscal,
-            **extra,
-        )
-
-    bakery, bakery_sub = business("panaderia", "Panadería López", plan=starter)
+    bakery, bakery_sub = payer.business("panaderia", "Panadería López", plan=starter)
     SubscriptionItem.objects.create(
         subscription=bakery_sub, module_slug=app_id, source=SubscriptionItem.Source.PURCHASE, stripe_item_id="si_e2e_bill"
     )
-    invoice(bakery, "bakery_aug", number="ERP-2026-90071", days_ago=60, fiscal=Invoice.FiscalStatus.ACCEPTED, qr="https://e2e/qr")
-    invoice(bakery, "bakery_sep", number="ERP-2026-90098", days_ago=30, fiscal=Invoice.FiscalStatus.ISSUING)
+    payer.invoice(
+        bakery, "bakery_aug", number="ERP-2026-90071", days_ago=60, fiscal=Invoice.FiscalStatus.ACCEPTED, qr="https://e2e/qr"
+    )
+    payer.invoice(bakery, "bakery_sep", number="ERP-2026-90098", days_ago=30, fiscal=Invoice.FiscalStatus.ISSUING)
 
-    declined_since = now - timedelta(days=4)
-    plaza, _ = business(
+    payer.past_due(
         "plaza",
         "Bar La Plaza",
         plan=starter,
-        hub_status=Hub.Status.PAST_DUE,
-        status=Subscription.Status.PAST_DUE,
         unpaid_reason=Subscription.UnpaidReason.CARD_DECLINED,
-        unpaid_since=declined_since,
-        # What Stripe's `invoice.payment_failed` webhook writes: the page to pay it (the panel's «Pay»).
-        unpaid_invoice_url="https://invoice.stripe.com/i/e2e-billing-plaza",
-    )
-    invoice(plaza, "plaza", days_ago=4, open_url="https://invoice.stripe.com/i/e2e-billing-plaza")
-    PaymentFailure.objects.create(
-        hub=plaza,
-        stripe_invoice_id=f"{STRIPE_PREFIX}plaza",
-        stripe_subscription_id="sub_e2e_billing_plaza",
-        stripe_customer_id="cus_e2e_billing",
-        reason=PaymentFailure.Reason.CARD_DECLINED,
+        failure_reason=PaymentFailure.Reason.CARD_DECLINED,
         decline_code="generic_decline",
-        hosted_invoice_url="https://invoice.stripe.com/i/e2e-billing-plaza",
-        invoice_created_at=declined_since,
-        failed_at=declined_since,
+        days_ago=4,
     )
-
-    soft_since = now - timedelta(days=2)
-    norte, _ = business(
+    payer.past_due(
         "norte",
         "Bar Norte",
         plan=starter,
-        hub_status=Hub.Status.PAST_DUE,
-        status=Subscription.Status.PAST_DUE,
         unpaid_reason=Subscription.UnpaidReason.PAYMENT_FAILED,
-        unpaid_since=soft_since,
-        unpaid_invoice_url="https://invoice.stripe.com/i/e2e-billing-norte",
-    )
-    invoice(norte, "norte", days_ago=2, open_url="https://invoice.stripe.com/i/e2e-billing-norte")
-    PaymentFailure.objects.create(
-        hub=norte,
-        stripe_invoice_id=f"{STRIPE_PREFIX}norte",
-        stripe_subscription_id="sub_e2e_billing_norte",
-        stripe_customer_id="cus_e2e_billing",
-        reason=PaymentFailure.Reason.PAYMENT_FAILED,
+        failure_reason=PaymentFailure.Reason.PAYMENT_FAILED,
         decline_code="insufficient_funds",
-        hosted_invoice_url="https://invoice.stripe.com/i/e2e-billing-norte",
-        invoice_created_at=soft_since,
-        failed_at=soft_since,
+        days_ago=2,
     )
 
-    business("cafe", "Café Central", plan=free, paying=False)
+    payer.business("cafe", "Café Central", plan=free, paying=False)
 
 
 def main(action: str) -> None:
