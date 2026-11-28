@@ -171,3 +171,12 @@ export function citationOf(answer: string, links: string[], citations: Citation[
   }
   return { cited: matched.size > 0, matched: [...matched] };
 }
+
+export const ranOk = (turns: Turns, name: string): boolean => turns.tools.some((tool) => tool.name === name && tool.outcome === 'ok');
+/** «hubs.business.create (high), …» */
+export const cardsOf = (turns: Turns): string => turns.cards.map((card) => `${card.operation} (${card.risk})`).join(', ');
+
+/** What fails any question: a failure the panel showed, an error frame the turn streamed. */
+export function shownProblems(failures: string[], turns: Turns): string[] {
+  return [...failures.map((failure) => `failure shown: ${failure}`), ...turns.errors.map((code) => `error frame: ${code}`)];
+}

@@ -1,9 +1,4 @@
 {
-  "tests/e2e/assistant-battery.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "tests/e2e/assistant-probes.ts": {
     "complexity": {
       "count": 3
