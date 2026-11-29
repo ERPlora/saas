@@ -297,7 +297,7 @@ def red(night: Night, found: str) -> None:
         return
     opening = ISSUE_OPENING.format(day=night.day, run_url=night.run_url, commit=night.commit)
     body = opening + found + ISSUE_CLOSING.format(run_url=night.run_url)
-    gh_with_body(["issue", "create", "--title", TITLE, "--label", "prio:P1"], body)
+    gh_with_body(["issue", "create", "--title", TITLE, "--type", "Bug", "--label", "prio:P1"], body)
 
 
 def main() -> int:
