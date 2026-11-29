@@ -23,6 +23,7 @@ SCRIPT = Path(__file__).resolve().with_name("e2e_report.py")
 TITLE = "Pruebas de navegador del SaaS en rojo en la pasada nocturna"
 RUN = "https://github.com/ERPlora/saas/actions/runs/123"
 SEARCH = f'gh issue list --state open --search "{TITLE}" in:title --limit 50 --json number,title'
+CREATE = f"gh issue create --title {TITLE} --type Bug --label prio:P1 --body-file <body>"
 SETTINGS = ("RESULT", "REPORT", "RUN_URL", "SHA")
 
 FAKE_GH = """\
@@ -201,7 +202,7 @@ class NightCase(unittest.TestCase):
 class RedNightTest(NightCase):
     def test_with_no_open_issue_it_opens_one_with_what_came_out_red(self):
         self.assertEqual(0, self.report())
-        self.assertEqual([SEARCH, f"gh issue create --title {TITLE} --label prio:P1 --body-file <body>"], self.calls)
+        self.assertEqual([SEARCH, CREATE], self.calls)
         self.assertEqual(ISSUE_BODY, self.bodies)
         self.assertNotIn("\x1b", self.bodies)
         self.assertNotIn("passes", self.bodies)
@@ -222,7 +223,7 @@ class RedNightTest(NightCase):
 
     def test_a_gh_that_answers_nothing_has_no_open_issue(self):
         self.assertEqual(0, self.report(OPEN_ISSUES=""))
-        self.assertEqual([SEARCH, f"gh issue create --title {TITLE} --label prio:P1 --body-file <body>"], self.calls)
+        self.assertEqual([SEARCH, CREATE], self.calls)
 
     def test_without_a_report_it_says_so_and_how_the_run_ended(self):
         self.assertEqual(0, self.report(REPORT=self.path("missing.json"), RESULT="cancelled"))
@@ -231,7 +232,7 @@ class RedNightTest(NightCase):
             " fuera de las specs (preparación, servidores, tiempo agotado). El log del run lo dice.\n",
             self.summary,
         )
-        self.assertEqual([SEARCH, f"gh issue create --title {TITLE} --label prio:P1 --body-file <body>"], self.calls)
+        self.assertEqual([SEARCH, CREATE], self.calls)
 
     def test_a_run_stopped_in_global_setup_lists_its_own_error(self):
         self.assertEqual(0, self.report(REPORT=self.write("setup.json", SETUP)))
@@ -291,8 +292,7 @@ class FailureTest(NightCase):
             ({"GH_FAILS": "1"}, 1, [SEARCH]),
             ({"GH_FAILS": "4"}, 4, [SEARCH]),
             ({"GH_FAILS": "3", "RESULT": "success", "OPEN_ISSUES": OPEN}, 3, [SEARCH]),
-            ({"GH_FAILS": "7", "GH_FAILS_ON": "issue create"}, 7, [SEARCH, f"gh issue create --title {TITLE} --label"
-                                                                           " prio:P1 --body-file <body>"]),
+            ({"GH_FAILS": "7", "GH_FAILS_ON": "issue create"}, 7, [SEARCH, CREATE]),
             ({"GH_FAILS": "8", "GH_FAILS_ON": "issue comment", "OPEN_ISSUES": OPEN}, 8,
              [SEARCH, "gh issue comment 42 --body-file <body>"]),
             ({"GH_FAILS": "6", "GH_FAILS_ON": "issue close", "OPEN_ISSUES": OPEN, "RESULT": "success"}, 6, None),
