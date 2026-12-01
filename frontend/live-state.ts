@@ -42,14 +42,8 @@ export interface LiveState {
 
 const defaultEmpty = (data: unknown): boolean => Array.isArray(data) && data.length === 0;
 
-export function useLiveState<T>(
-  live: Pick<UseLive<T>, 'data' | 'status' | 'error' | 'refresh'>,
-  options: LiveStateOptions<T> = {},
-): LiveState {
-  const client = options.client ?? useLiveClient();
-  const timeoutMs = options.timeoutMs ?? LIVE_TIMEOUT_MS;
-  const isEmpty = options.isEmpty ?? defaultEmpty;
-
+/** The time limit of a wait: `timedOut` once it passes, which also ends a «Retry». */
+function waitLimit(client: LiveClient, timeoutMs: number) {
   const timedOut = shallowRef(false);
   /** «Retry» was pressed and nothing new has been heard since. */
   const retrying = shallowRef(false);
@@ -69,6 +63,19 @@ export function useLiveState<T>(
       retrying.value = false;
     }, timeoutMs);
   }
+
+  return { timedOut, retrying, startTimer, stopTimer };
+}
+
+export function useLiveState<T>(
+  live: Pick<UseLive<T>, 'data' | 'status' | 'error' | 'refresh'>,
+  options: LiveStateOptions<T> = {},
+): LiveState {
+  const isEmpty = options.isEmpty ?? defaultEmpty;
+  const { timedOut, retrying, startTimer, stopTimer } = waitLimit(
+    options.client ?? useLiveClient(),
+    options.timeoutMs ?? LIVE_TIMEOUT_MS,
+  );
 
   const hasData = computed(() => live.data.value !== undefined);
   // A result ends the wait; a new failure ends a «Retry».

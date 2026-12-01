@@ -141,60 +141,91 @@ const LAW = /\b(?:ley|law)\b/i;
 /** The panel in the other language: «Ponme el panel en inglés», «Switch the panel to Spanish». */
 const OTHER_LANGUAGE = /\bpanel (?:en inglés|to Spanish)/i;
 
-/** The answer to a conversation, as the frames of a stream. */
-export function answerTo(messages: Message[]): Answer {
-  const es = spanish(messages);
-  const last = messages.at(-1);
-  if (last?.role === 'tool') {
-    const result = textOf(last.content);
-    const asked = messages
-      .flatMap((message) => message.tool_calls ?? [])
-      .find((toolCall) => toolCall.id === last.tool_call_id)?.function?.name;
-    const question = textOf([...messages].reverse().find((message) => message.role === 'user')?.content);
-    const cancelled = cancelOf(question);
-    if (asked === 'currency_rate' || asked === 'web_search') {
-      if (refused(result) || /"error"/.test(result)) return text(es ? 'No he podido consultarlo ahora.' : 'I could not look it up now.');
-      if (asked === 'web_search' && BUSINESSES.test(question)) return call('hubs__business__list', {});
-      if (asked === 'web_search') return text(es ? 'La ley entra en vigor este mes.' : 'The law takes effect this month.');
-      const { converted } = JSON.parse(result) as { converted?: string };
-      return text(es ? `Hoy, 1 USD son ${converted} EUR.` : `Today, 1 USD is ${converted} EUR.`);
-    }
-    if (asked === 'hubs__business__list' && cancelled) {
-      const id = businessId(result, cancelled);
-      if (id) return call('billing__plan__cancel', { hub_id: id });
-      return text(es ? `No tienes ningún negocio llamado ${cancelled}.` : `You have no business called ${cancelled}.`);
-    }
-    if (asked === 'billing__plan__cancel' && refused(result)) {
-      return text(es ? 'No he cancelado el plan: no ha cambiado nada.' : 'I did not cancel the plan: nothing changed.');
-    }
-    if (asked === 'hubs__business__list') {
-      const names = businessNames(result);
-      if (!names.length) return text(es ? 'Todavía no tienes ningún negocio.' : 'You have no business yet.');
-      return text(
-        es
-          ? `Tienes ${names.length} ${names.length === 1 ? 'negocio' : 'negocios'}: ${listed(names, 'y')}. Los ves en [Negocios](/dashboard/businesses).`
-          : `You have ${names.length} ${names.length === 1 ? 'business' : 'businesses'}: ${listed(names, 'and')}. See them in [Businesses](/dashboard/businesses).`,
-      );
-    }
-    if (asked === 'hubs__business__create') {
-      if (refused(result)) {
-        return text(es ? 'No he creado el negocio: no ha cambiado nada.' : 'I did not create the business: nothing changed.');
-      }
-      const name = businessNames(JSON.stringify({ rows: [JSON.parse(result) as unknown] }))[0] ?? NEW_BUSINESS;
-      return text(es ? `Hecho: ${name} está creado.` : `Done: ${name} is created.`);
-    }
-    return text(refused(result) ? (es ? 'No lo he hecho.' : 'I did not do it.') : es ? 'Hecho.' : 'Done.');
+interface ToolTurn {
+  /** What the tool answered. */
+  result: string;
+  question: string;
+  es: boolean;
+}
+
+const lookUpFailed = (result: string): boolean => refused(result) || /"error"/.test(result);
+const notLookedUp = (es: boolean): Answer => text(es ? 'No he podido consultarlo ahora.' : 'I could not look it up now.');
+
+function afterRate({ result, es }: ToolTurn): Answer {
+  if (lookUpFailed(result)) return notLookedUp(es);
+  const { converted } = JSON.parse(result) as { converted?: string };
+  return text(es ? `Hoy, 1 USD son ${converted} EUR.` : `Today, 1 USD is ${converted} EUR.`);
+}
+
+function afterSearch({ result, question, es }: ToolTurn): Answer {
+  if (lookUpFailed(result)) return notLookedUp(es);
+  if (BUSINESSES.test(question)) return call('hubs__business__list', {});
+  return text(es ? 'La ley entra en vigor este mes.' : 'The law takes effect this month.');
+}
+
+function afterBusinesses({ result, question, es }: ToolTurn): Answer {
+  const cancelled = cancelOf(question);
+  if (cancelled) {
+    const id = businessId(result, cancelled);
+    if (id) return call('billing__plan__cancel', { hub_id: id });
+    return text(es ? `No tienes ningún negocio llamado ${cancelled}.` : `You have no business called ${cancelled}.`);
   }
-  const question = textOf([...messages].reverse().find((message) => message.role === 'user')?.content);
+  const names = businessNames(result);
+  if (!names.length) return text(es ? 'Todavía no tienes ningún negocio.' : 'You have no business yet.');
+  return text(
+    es
+      ? `Tienes ${names.length} ${names.length === 1 ? 'negocio' : 'negocios'}: ${listed(names, 'y')}. Los ves en [Negocios](/dashboard/businesses).`
+      : `You have ${names.length} ${names.length === 1 ? 'business' : 'businesses'}: ${listed(names, 'and')}. See them in [Businesses](/dashboard/businesses).`,
+  );
+}
+
+function afterCreate({ result, es }: ToolTurn): Answer {
+  if (refused(result)) {
+    return text(es ? 'No he creado el negocio: no ha cambiado nada.' : 'I did not create the business: nothing changed.');
+  }
+  const name = businessNames(JSON.stringify({ rows: [JSON.parse(result) as unknown] }))[0] ?? NEW_BUSINESS;
+  return text(es ? `Hecho: ${name} está creado.` : `Done: ${name} is created.`);
+}
+
+function afterAnyTool({ result, es }: ToolTurn): Answer {
+  return text(refused(result) ? (es ? 'No lo he hecho.' : 'I did not do it.') : es ? 'Hecho.' : 'Done.');
+}
+
+function afterPlanCancel(turn: ToolTurn): Answer {
+  if (!refused(turn.result)) return afterAnyTool(turn);
+  return text(turn.es ? 'No he cancelado el plan: no ha cambiado nada.' : 'I did not cancel the plan: nothing changed.');
+}
+
+const AFTER_TOOL = new Map<string, (turn: ToolTurn) => Answer>([
+  ['currency_rate', afterRate],
+  ['web_search', afterSearch],
+  ['hubs__business__list', afterBusinesses],
+  ['billing__plan__cancel', afterPlanCancel],
+  ['hubs__business__create', afterCreate],
+]);
+
+function answerToQuestion(question: string, es: boolean): Answer {
   const create = /\b(?:crea|create)\b.*?(?:llamado|called)\s+«?([^»?.]+)»?/i.exec(question);
   if (create) return call('hubs__business__create', { name: create[1].trim(), country: 'ES' });
   if (cancelOf(question)) return call('hubs__business__list', {});
   if (OTHER_LANGUAGE.test(question)) return call('accounts__preferences__update', { language: es ? 'en' : 'es' });
-  // A law first: asked with the businesses too, the businesses come after the search (above).
+  // A law first: asked with the businesses too, the businesses come after the search (`afterSearch`).
   if (LAW.test(question)) return call('web_search', { query: question, language: es ? 'es' : 'en' });
   if (BUSINESSES.test(question)) return call('hubs__business__list', {});
   if (/d[oó]ll?ar/i.test(question)) return call('currency_rate', { from: 'USD', to: 'EUR' });
   return text(es ? 'Hola, soy el asistente de prueba.' : 'Hello, I am the test assistant.');
+}
+
+/** The answer to a conversation, as the frames of a stream. */
+export function answerTo(messages: Message[]): Answer {
+  const es = spanish(messages);
+  const question = textOf([...messages].reverse().find((message) => message.role === 'user')?.content);
+  const last = messages.at(-1);
+  if (last?.role !== 'tool') return answerToQuestion(question, es);
+  const asked = messages
+    .flatMap((message) => message.tool_calls ?? [])
+    .find((toolCall) => toolCall.id === last.tool_call_id)?.function?.name;
+  return (AFTER_TOOL.get(asked ?? '') ?? afterAnyTool)({ result: textOf(last.content), question, es });
 }
 
 function read(request: IncomingMessage): Promise<Record<string, unknown> | null> {
@@ -222,6 +253,49 @@ export interface Provider {
   close(): Promise<void>;
 }
 
+const MODELS = { object: 'list', data: [{ id: 'gpt-e2e-large', object: 'model' }, { id: 'gpt-e2e-mini', object: 'model' }] };
+const RATES = { amount: 1, base: 'USD', date: '2026-11-04', rates: { EUR: 0.88755 } };
+const SEARCH = {
+  type: 'search',
+  web: {
+    type: 'search',
+    results: [{ title: 'BOE', url: LONG_ADDRESS, description: 'La ley entra en vigor este mes.', page_age: '2026-11-01T08:00:00' }],
+  },
+};
+
+function embeddings(body: Record<string, unknown> | null) {
+  const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
+  return {
+    object: 'list',
+    data: inputs.map((_, index) => ({ index, embedding: [0.1, 0.2, 0.3] })),
+    usage: { prompt_tokens: 4, total_tokens: 4 },
+  };
+}
+
+/** What a route other than the chat answers; `undefined` for a path it does not serve. */
+function routeAnswer(method: string | undefined, path: string, body: Record<string, unknown> | null): unknown {
+  if (method === 'GET' && path === '/v1/models') return MODELS;
+  if (path === '/v1/embeddings') return embeddings(body);
+  if (path === '/v1/audio/transcriptions') return { text: DICTATION };
+  if (path === '/v1/latest') return RATES;
+  if (method === 'GET' && path === '/res/v1/web/search') return SEARCH;
+  return undefined;
+}
+
+function json(response: ServerResponse, status: number, value: unknown): void {
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(value));
+}
+
+async function stream(response: ServerResponse, answer: Answer): Promise<void> {
+  response.writeHead(200, { 'Content-Type': 'text/event-stream' });
+  for (const frame of answer.frames) {
+    response.write(`data: ${JSON.stringify(frame)}\n\n`);
+    if (answer.delayMs) await sleep(answer.delayMs);
+  }
+  response.end('data: [DONE]\n\n');
+}
+
 /** Starts the provider on `port` (0: any free one). */
 export async function startProvider(port: number): Promise<Provider> {
   const seen: Seen[] = [];
@@ -229,43 +303,10 @@ export async function startProvider(port: number): Promise<Provider> {
     const [path, query = ''] = (request.url ?? '').split('?', 2);
     const body = await read(request);
     seen.push({ path, query, body });
-    const json = (status: number, value: unknown) => {
-      response.writeHead(status, { 'Content-Type': 'application/json' });
-      response.end(JSON.stringify(value));
-    };
-    if (request.method === 'GET' && path === '/v1/models') {
-      return json(200, { object: 'list', data: [{ id: 'gpt-e2e-large', object: 'model' }, { id: 'gpt-e2e-mini', object: 'model' }] });
-    }
-    if (path === '/v1/embeddings') {
-      const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
-      return json(200, {
-        object: 'list',
-        data: inputs.map((_, index) => ({ index, embedding: [0.1, 0.2, 0.3] })),
-        usage: { prompt_tokens: 4, total_tokens: 4 },
-      });
-    }
-    if (path === '/v1/audio/transcriptions') return json(200, { text: DICTATION });
-    if (path === '/v1/latest') return json(200, { amount: 1, base: 'USD', date: '2026-11-04', rates: { EUR: 0.88755 } });
-    if (request.method === 'GET' && path === '/res/v1/web/search') {
-      return json(200, {
-        type: 'search',
-        web: {
-          type: 'search',
-          results: [{ title: 'BOE', url: LONG_ADDRESS, description: 'La ley entra en vigor este mes.', page_age: '2026-11-01T08:00:00' }],
-        },
-      });
-    }
-    if (path === '/v1/chat/completions') {
-      const answer = answerTo((body?.messages as Message[] | undefined) ?? []);
-      response.writeHead(200, { 'Content-Type': 'text/event-stream' });
-      for (const frame of answer.frames) {
-        response.write(`data: ${JSON.stringify(frame)}\n\n`);
-        if (answer.delayMs) await sleep(answer.delayMs);
-      }
-      response.end('data: [DONE]\n\n');
-      return;
-    }
-    json(404, { error: { message: `No route ${request.method} ${path}` } });
+    if (path === '/v1/chat/completions') return stream(response, answerTo((body?.messages as Message[] | undefined) ?? []));
+    const answer = routeAnswer(request.method, path, body);
+    if (answer === undefined) return json(response, 404, { error: { message: `No route ${request.method} ${path}` } });
+    json(response, 200, answer);
   });
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);

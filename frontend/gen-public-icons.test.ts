@@ -17,6 +17,7 @@ import {
   PUBLIC_ICONS_PATH,
   renderPublicIcons,
   resolveIcon,
+  selfContainedIonicon,
   taxonomyIcons,
 } from '../scripts/gen-public-icons.mjs';
 
@@ -141,6 +142,17 @@ describe('gen-public-icons', () => {
     expect(body.startsWith("<g stroke='currentColor'>")).toBe(true);
     expect(body).toContain("fill='none' stroke-width='32'");
     expect(resolveIcon('ion:arrow-forward-outline').body).toContain("stroke-width='48px' fill='none'");
+  });
+
+  it('writes an ionicons class over the attribute the element sets itself, whatever the spaces between classes', () => {
+    const body = "<path d='M1' stroke-width='16' class='ionicon-fill-none   ionicon-stroke-width'/>";
+    expect(selfContainedIonicon('ion:x', body)).toBe("<g stroke='currentColor'><path d='M1' stroke-width='32' fill='none'/></g>");
+  });
+
+  it('fails naming the icon and the class when ionicons uses a class it does not know', () => {
+    expect(() => selfContainedIonicon('ion:x', "<path class='ionicon-new'/>")).toThrow(
+      'Icon ion:x: ionicons class ionicon-new has no known attribute.',
+    );
   });
 
   it('resolves the Iconify sets of the shell, aliases included', () => {

@@ -55,6 +55,8 @@ HUB_PATH = re.compile(
 DEMO_CODES_PATH = re.compile(r"^/internal/demos/(?P<slug>[a-z0-9-]+)/codes$")
 #: How long a demo of the double lives, as the Hub's ``DEMO_TTL_MINUTES``.
 DEMO_MINUTES = 60
+#: The calls on a hub that only move its status: (method, what follows the hub's path) → (HTTP status, new status).
+STATUS_MOVES = {("DELETE", None): (202, "cancelled"), ("POST", "/restore"): (200, "ready")}
 
 
 def _hub_takes_this_domain(domain: Any) -> bool:
@@ -199,7 +201,7 @@ class HubDouble:
                     return status, answer_body
             return self._default(method, path, body)
 
-    def _default(self, method: str, path: str, body: Any) -> tuple[int, Any]:  # noqa: C901, PLR0911, PLR0912
+    def _default(self, method: str, path: str, body: Any) -> tuple[int, Any]:
         if method == "POST" and path == "/internal/sessions/revoke":
             return 200, {"revoked": 1}
         if method == "GET" and urlsplit(path).path == "/internal/usage":
@@ -212,51 +214,66 @@ class HubDouble:
         match = HUB_PATH.match(path)
         if match is None:
             return 404, {"error": {"code": "not_found", "message": "No such route."}}
-        hub_id, rest = match["id"], match["rest"]
+        return self._hub_call(method, match["id"], match["rest"], body or {})
+
+    def _hub_call(self, method: str, hub_id: str, rest: str | None, body: dict) -> tuple[int, Any]:
+        """A call on one hub, ``/internal/hubs/{id}`` and what follows it (``rest``)."""
+        route = (method, rest)
+        if route in STATUS_MOVES:
+            return self._move_status(hub_id, *STATUS_MOVES[route])
+        if route == ("GET", None):
+            return self._read_hub(hub_id)
+        if route == ("GET", "/dumps"):
+            return self._dumps(hub_id)
+        if route == ("PUT", None):
+            return self._register_hub(hub_id, body)
+        if route == ("PUT", "/state"):
+            return self._apply_state(hub_id, body)
+        return 405, {"error": {"code": "method_not_allowed", "message": "Not here."}}
+
+    def _read_hub(self, hub_id: str) -> tuple[int, Any]:
+        """A demo's status as the demos know it, else the registry's row."""
         demo = self._demo_by_id(hub_id)
-        if method == "GET" and rest is None and demo is not None:
+        if demo is not None:
             ended = demo["expires_at"] <= datetime.now(UTC)
             return 200, {
                 "status": "expired" if ended else demo["status"],
                 "maintenance": demo.get("maintenance"),
                 "move_scheduled_for": None,
             }
-        if method == "GET" and rest == "/dumps":
-            return self._dumps(hub_id)
-        if method == "PUT" and rest is None:
-            known = hub_id in self.registry
-            self.registry[hub_id] = {
-                **(body or {}),
-                "status": self.registry.get(hub_id, {}).get("status", "requested"),
-            }
-            return (200 if known else 202), {"status": self.registry[hub_id]["status"]}
-        if method == "GET" and rest is None:
-            if hub_id not in self.registry:
-                return 404, {"error": {"code": "not_found", "message": "Unknown hub."}}
-            row = self.registry[hub_id]
-            return 200, {
-                "id": hub_id,
-                "slug": row.get("slug"),
-                "is_demo": row.get("is_demo", False),
-                "status": row["status"],
-                "maintenance": row.get("maintenance"),
-                "move_scheduled_for": row.get("move_scheduled_for"),
-            }
-        if method == "PUT" and rest == "/state":
-            if not _hub_takes_this_domain((body or {}).get("custom_domain")):
-                return 422, {"error": {"code": "internal.payload_invalid", "message": "Not a domain."}}
-            version = int((body or {}).get("version", 0))
-            applied = version > self.versions.get(hub_id, 0)
-            if applied:
-                self.versions[hub_id] = version
-            return 200, {"applied": applied, "version": self.versions.get(hub_id, 0)}
-        if method == "DELETE" and rest is None:
-            self.registry.setdefault(hub_id, {})["status"] = "cancelled"
-            return 202, {"status": "cancelled"}
-        if method == "POST" and rest == "/restore":
-            self.registry.setdefault(hub_id, {})["status"] = "ready"
-            return 200, {"status": "ready"}
-        return 405, {"error": {"code": "method_not_allowed", "message": "Not here."}}
+        if hub_id not in self.registry:
+            return 404, {"error": {"code": "not_found", "message": "Unknown hub."}}
+        row = self.registry[hub_id]
+        return 200, {
+            "id": hub_id,
+            "slug": row.get("slug"),
+            "is_demo": row.get("is_demo", False),
+            "status": row["status"],
+            "maintenance": row.get("maintenance"),
+            "move_scheduled_for": row.get("move_scheduled_for"),
+        }
+
+    def _register_hub(self, hub_id: str, body: dict) -> tuple[int, Any]:
+        """202 for a hub it did not know yet, 200 once known; the status stays the one it had."""
+        known = hub_id in self.registry
+        self.registry[hub_id] = {
+            **body,
+            "status": self.registry.get(hub_id, {}).get("status", "requested"),
+        }
+        return (200 if known else 202), {"status": self.registry[hub_id]["status"]}
+
+    def _apply_state(self, hub_id: str, body: dict) -> tuple[int, Any]:
+        if not _hub_takes_this_domain(body.get("custom_domain")):
+            return 422, {"error": {"code": "internal.payload_invalid", "message": "Not a domain."}}
+        version = int(body.get("version", 0))
+        applied = version > self.versions.get(hub_id, 0)
+        if applied:
+            self.versions[hub_id] = version
+        return 200, {"applied": applied, "version": self.versions.get(hub_id, 0)}
+
+    def _move_status(self, hub_id: str, http_status: int, status: str) -> tuple[int, Any]:
+        self.registry.setdefault(hub_id, {})["status"] = status
+        return http_status, {"status": status}
 
     def _usage(self, query: dict[str, list[str]]) -> tuple[int, Any]:
         """One page of a day's usage; the cursor is the offset of the next page."""

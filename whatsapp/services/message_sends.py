@@ -13,6 +13,7 @@ from live.errors import Conflict, OperationError
 from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
+from hubs.models import Hub
 from hubs.queries import plan_catalog
 from whatsapp import events, queries
 from whatsapp.models import PhoneNumber, Send, Template, Usage
@@ -54,37 +55,16 @@ def message_claim(ctx: OperationContext, data: SendClaimIn) -> SendClaimOut:
     number = PhoneNumber.objects.filter(hub=hub, is_active=True).first()
     if number is None or not number.access_token:
         raise queries.not_connected()
-    if data.template_name:
-        template = Template.objects.filter(hub=hub, name=data.template_name, language=data.template_language).first()
-        if template is not None and template.status != Template.Status.APPROVED:
-            raise Conflict(
-                f"Meta has not approved the template «{template.name}» ({template.status}).",
-                code="whatsapp.template_not_approved",
-            )
-    if existing is not None:
-        # An earlier call with this key died or got no answer from Meta: it sends again in the place it took.
-        existing.state = Send.State.PENDING
-        existing.save(update_fields=["state", "updated_at"])
-        send = existing
-    else:
-        month = now.strftime("%Y-%m")
-        try:
-            with transaction.atomic():
-                send = Send.objects.create(hub=hub, idempotency_key=data.key, month=month)
-        except IntegrityError:
-            # Another call with the same key claimed it a moment ago.
-            raise in_progress() from None
-        if not _reserve(hub.id, month, now):
-            # Nothing leaves and the key stays free (a later month, or a bigger plan, sends it).
-            send.delete()
-            _announce_cap(hub.id, month)
-            return SendClaimOut(
-                outcome="refused",
-                status=409,
-                code="whatsapp.cap_reached",
-                message="The plan's WhatsApp messages of this month are spent.",
-                hub_id=hub.id,
-            )
+    _check_template(hub, data)
+    send = _send_again(existing) if existing is not None else _new_send(hub, data.key, now)
+    if send is None:
+        return SendClaimOut(
+            outcome="refused",
+            status=409,
+            code="whatsapp.cap_reached",
+            message="The plan's WhatsApp messages of this month are spent.",
+            hub_id=hub.id,
+        )
     return SendClaimOut(
         outcome="claimed",
         send_id=send.id,
@@ -92,6 +72,42 @@ def message_claim(ctx: OperationContext, data: SendClaimIn) -> SendClaimOut:
         phone_number_id=number.phone_number_id,
         token=number.access_token,
     )
+
+
+def _check_template(hub: Hub, data: SendClaimIn) -> None:
+    """A template the mirror has leaves only once Meta approved it; one it does not have yet is Meta's to judge."""
+    if not data.template_name:
+        return
+    template = Template.objects.filter(hub=hub, name=data.template_name, language=data.template_language).first()
+    if template is not None and template.status != Template.Status.APPROVED:
+        raise Conflict(
+            f"Meta has not approved the template «{template.name}» ({template.status}).",
+            code="whatsapp.template_not_approved",
+        )
+
+
+def _send_again(send: Send) -> Send:
+    """An earlier call with this key died or got no answer from Meta: it sends again in the place it took."""
+    send.state = Send.State.PENDING
+    send.save(update_fields=["state", "updated_at"])
+    return send
+
+
+def _new_send(hub: Hub, key: str, now) -> Send | None:
+    """A new send in this month's allowance, or ``None`` when the plan's messages of the month are spent: then
+    nothing leaves and the key stays free (a later month, or a bigger plan, sends it)."""
+    month = now.strftime("%Y-%m")
+    try:
+        with transaction.atomic():
+            send = Send.objects.create(hub=hub, idempotency_key=key, month=month)
+    except IntegrityError:
+        # Another call with the same key claimed it a moment ago.
+        raise in_progress() from None
+    if _reserve(hub.id, month, now):
+        return send
+    send.delete()
+    _announce_cap(hub.id, month)
+    return None
 
 
 def _reserve(hub_id: UUID, month: str, now) -> bool:

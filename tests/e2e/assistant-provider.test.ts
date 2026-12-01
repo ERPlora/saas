@@ -161,6 +161,53 @@ describe('answerTo', () => {
     );
   });
 
+  it.each([
+    [SPANISH, '¿A cómo está el dólar?', 'currency_rate', '{"error":{"code":"rates_down"}}', 'No he podido consultarlo ahora.'],
+    [ENGLISH, 'What is the dollar worth?', 'currency_rate', '{"error":"busy"}', 'I could not look it up now.'],
+    [SPANISH, '¿A cómo está el dólar?', 'currency_rate', '{"converted":"0.89"}', 'Hoy, 1 USD son 0.89 EUR.'],
+    [ENGLISH, 'What is the dollar worth?', 'currency_rate', '{"converted":"0.89"}', 'Today, 1 USD is 0.89 EUR.'],
+    [ENGLISH, 'What does the new law say?', 'web_search', '{"error":{"code":"search_down"}}', 'I could not look it up now.'],
+    [SPANISH, '¿Qué dice la nueva ley?', 'web_search', '{"results":[]}', 'La ley entra en vigor este mes.'],
+    [ENGLISH, 'What does the new law say?', 'web_search', '{"results":[]}', 'The law takes effect this month.'],
+    [SPANISH, 'Cancela el plan de Bar Sol', 'hubs__business__list', '{"rows":[]}', 'No tienes ningún negocio llamado Bar Sol.'],
+    [SPANISH, '¿Qué negocios tengo?', 'hubs__business__list', '{"rows":[]}', 'Todavía no tienes ningún negocio.'],
+    [SPANISH, 'Crea un negocio llamado Bar Sol', 'hubs__business__create', '{"id":"b2","name":"Bar Sol"}', 'Hecho: Bar Sol está creado.'],
+    [SPANISH, 'Cancela el plan de Bar Sol', 'billing__plan__cancel', '{"cancelled":true}', 'Hecho.'],
+    [SPANISH, 'Ponme el panel en inglés', 'accounts__preferences__update', '{"error":{"code":"forbidden"}}', 'No lo he hecho.'],
+    [ENGLISH, 'Switch the panel to Spanish', 'accounts__preferences__update', '{"error":{"code":"forbidden"}}', 'I did not do it.'],
+    [SPANISH, 'Ponme el panel en inglés', 'accounts__preferences__update', '{"language":"en"}', 'Hecho.'],
+    [ENGLISH, 'Switch the panel to Spanish', 'accounts__preferences__update', '{"language":"es"}', 'Done.'],
+  ])('says what each tool answered, in the language of the instructions (case %#)', (system, question, name, content, answer) => {
+    expect(said(answerTo(answered(system, question, name, content)).frames)).toBe(answer);
+  });
+
+  it('asks to switch the panel to the other language', () => {
+    expect(asked(answerTo([SPANISH, { role: 'user', content: 'Ponme el panel en inglés' }]).frames)).toEqual({
+      name: 'accounts__preferences__update',
+      arguments: JSON.stringify({ language: 'en' }),
+    });
+    expect(asked(answerTo([ENGLISH, { role: 'user', content: 'Switch the panel to Spanish' }]).frames)?.arguments).toBe(
+      JSON.stringify({ language: 'es' }),
+    );
+  });
+
+  it('answers the last question, after the tool the model asked last', () => {
+    const rows = JSON.stringify({ rows: [{ id: 'b0', name: 'Bar Lena' }], total: 1 });
+    const call = (id: string, name: string): Message => ({ role: 'assistant', content: '', tool_calls: [{ id, type: 'function', function: { name } }] });
+    const conversation: Message[] = [
+      SPANISH,
+      { role: 'user', content: 'Cancela el plan de Bar Lena' },
+      call('c1', 'web_search'),
+      { role: 'tool', tool_call_id: 'c1', content: '{"results":[]}' },
+      { role: 'user', content: '¿Qué negocios tengo?' },
+      call('c2', 'hubs__business__list'),
+      { role: 'tool', tool_call_id: 'c2', content: rows },
+    ];
+    expect(said(answerTo(conversation).frames)).toBe('Tienes 1 negocio: **Bar Lena**. Los ves en [Negocios](/dashboard/businesses).');
+    const again: Message[] = [SPANISH, { role: 'user', content: 'Hola' }, { role: 'assistant', content: 'Hola.' }, { role: 'user', content: '¿Qué negocios tengo?' }];
+    expect(asked(answerTo(again).frames)?.name).toBe('hubs__business__list');
+  });
+
   it('greets anything else', () => {
     expect(said(answerTo([ENGLISH, { role: 'user', content: 'Hello' }]).frames)).toBe('Hello, I am the test assistant.');
     expect(said(answerTo([SPANISH, { role: 'user', content: 'Hola' }]).frames)).toBe('Hola, soy el asistente de prueba.');
@@ -232,5 +279,30 @@ describe('startProvider', () => {
     const provider = await startProvider(0);
     close = provider.close;
     expect((await fetch(`${provider.url}/nothing`)).status).toBe(404);
+    expect((await fetch(`${provider.url}/models`, { method: 'POST', body: '{}' })).status).toBe(404);
+  });
+
+  it('embeds each input, and plays the rates as Frankfurter does', async () => {
+    const provider = await startProvider(0);
+    close = provider.close;
+    const embed = async (input: unknown) =>
+      (await (await fetch(`${provider.url}/embeddings`, { method: 'POST', body: JSON.stringify({ input }) })).json()) as { data: { index: number }[] };
+
+    expect((await embed(['a', 'b'])).data.map((row) => row.index)).toEqual([0, 1]);
+    expect((await embed('a')).data.map((row) => row.index)).toEqual([0]);
+    expect(await (await fetch(`${provider.url}/latest?from=USD&to=EUR`)).json()).toMatchObject({ base: 'USD', rates: { EUR: 0.88755 } });
+  });
+
+  it('streams an answer in pieces a little apart, so the panel paints «writing» first', async () => {
+    const provider = await startProvider(0);
+    close = provider.close;
+    const frames = answerTo([ENGLISH, { role: 'user', content: 'Hello' }]).frames.length;
+    const started = Date.now();
+    const answer = await fetch(`${provider.url}/chat/completions`, {
+      method: 'POST',
+      body: JSON.stringify({ messages: [ENGLISH, { role: 'user', content: 'Hello' }] }),
+    });
+    await answer.text();
+    expect(Date.now() - started).toBeGreaterThanOrEqual((frames - 1) * 100);
   });
 });

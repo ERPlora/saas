@@ -22,9 +22,14 @@ from django.db import connection
 from django.test import Client
 from django.utils import timezone
 
+from live.context import Scope, system_context
+from live.errors import OperationError
+
 from accounts.signing import sign
 from hubs.models import Hub, Plan, Subscription
 from whatsapp.models import Delivery, PhoneNumber, Send, Template, Usage
+from whatsapp.schemas import SendClaimIn
+from whatsapp.services import message_sends
 from whatsapp.tests.conftest import GRAPH
 
 SECRET = "test-internal-secret"
@@ -256,6 +261,22 @@ class TestTheSameKeyNeverSendsTwice:
         assert (response.status_code, error_code(response)) == (503, "whatsapp.send_in_progress")
         assert not meta.called
 
+    def test_a_key_another_call_claimed_a_moment_ago_answers_5xx_without_a_charge(self, client, number, business, monkeypatch):
+        """Two calls with one key, both past the lookup: the second insert breaks the key's uniqueness."""
+        create = Send.objects.create
+
+        def after_another_call(**fields):
+            create(**fields)
+            return create(**fields)
+
+        monkeypatch.setattr(Send.objects, "create", after_another_call)
+        with respx.mock:
+            meta = respx.post(SEND)
+            response = send(client)
+
+        assert (response.status_code, error_code(response)) == (503, "whatsapp.send_in_progress")
+        assert not meta.called and used(business) == 0
+
     @respx.mock
     def test_the_same_key_of_another_business_is_another_message(self, client, number, other_business):
         PhoneNumber.objects.create(hub=other_business, phone_number_id="2", display_phone="+34 2", waba_id="W2", access_token="t")
@@ -312,6 +333,20 @@ class TestTheSameKeyNeverSendsTwice:
         assert (soon.status_code, error_code(soon)) == (503, "whatsapp.send_in_progress")
         assert later.status_code == 200
         assert meta.call_count == 2 and used(business) == 1
+
+    def test_a_key_that_takes_its_place_again_makes_a_second_call_meanwhile_wait(self, number, business):
+        """Sending a key again starts its wait anew, as a first send does."""
+        Send.objects.create(hub=business, idempotency_key=KEY, month=timezone.now().strftime("%Y-%m"))
+        Send.objects.update(updated_at=timezone.now() - timedelta(minutes=3))
+        ctx = system_context(Scope("platform", "whatsapp"))
+        data = SendClaimIn(hub=business.slug, key=KEY)
+
+        first = message_sends.message_claim(ctx, data)
+        with pytest.raises(OperationError) as again:
+            message_sends.message_claim(ctx, data)
+
+        assert first.outcome == "claimed"
+        assert (again.value.status, again.value.code) == (503, "whatsapp.send_in_progress")
 
 
 @pytest.mark.django_db

@@ -9,18 +9,17 @@
 Each scan is shown to catch its positive (rule 10 of the working rules: the control catches it).
 """
 
-import ast
 from pathlib import Path
 
 from django.conf import settings
 
+from base.tests.log_scan import logged_secrets
 from hubs.tests.test_guardrails import database_touches, other_databases
 
 WHATSAPP = Path(settings.BASE_DIR) / "whatsapp"
 DATABASE_FILES = {"services.py", "queries.py", "models.py", "admin.py"}
 DATABASE_PACKAGES = {"services", "queries", "models", "admin"}
 SECRETS = {"access_token", "registration_pin", "WHATSAPP_APP_SECRET", "app_secret", "token", "pin"}
-LOG_CALLS = {"debug", "info", "warning", "error", "exception", "critical"}
 
 
 def code_files() -> list[Path]:
@@ -36,20 +35,6 @@ def may_touch_the_database(relative: str) -> bool:
     """A door file or a module of a door package one level deep (``services/__init__.py``)."""
     parts = relative.split("/")
     return relative in DATABASE_FILES or (len(parts) == 2 and parts[0] in DATABASE_PACKAGES)
-
-
-def logged_secrets(source: str) -> list[str]:
-    """Every logging call that passes a name or attribute that is a Meta credential."""
-    found = []
-    for node in ast.walk(ast.parse(source)):
-        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in LOG_CALLS):
-            continue
-        for argument in [*node.args, *(keyword.value for keyword in node.keywords)]:
-            for inner in ast.walk(argument):
-                name = inner.id if isinstance(inner, ast.Name) else inner.attr if isinstance(inner, ast.Attribute) else None
-                if name in SECRETS:
-                    found.append(f"line {node.lineno}: logs {name}")
-    return found
 
 
 def test_only_services_and_queries_touch_the_database():
@@ -77,16 +62,16 @@ def test_no_log_names_a_meta_credential():
     offenders = {
         path.relative_to(WHATSAPP).as_posix(): found
         for path in code_files()
-        if (found := logged_secrets(path.read_text()))
+        if (found := logged_secrets(path.read_text(), SECRETS))
     }
 
     assert offenders == {}
 
 
 def test_the_log_scan_catches_its_positive():
-    assert logged_secrets("logger.info('x %s', number.access_token)") == ["line 1: logs access_token"]
-    assert logged_secrets("logger.error('x', extra={'t': token})") == ["line 1: logs token"]
-    assert logged_secrets("logger.info('x %s', number.display_phone)") == []
+    assert logged_secrets("logger.info('x %s', number.access_token)", SECRETS) == ["line 1: logs access_token"]
+    assert logged_secrets("logger.error('x', extra={'t': token})", SECRETS) == ["line 1: logs token"]
+    assert logged_secrets("logger.info('x %s', number.display_phone)", SECRETS) == []
 
 
 def test_a_module_of_a_packaged_door_may_touch_the_database():

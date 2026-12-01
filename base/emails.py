@@ -10,6 +10,8 @@ stays the sender's, with its own ``try``/``except`` and log: a failure here is r
 allauth's mails get the same HTML through ``accounts.adapters.AccountAdapter.render_mail``.
 """
 
+from typing import TypedDict, Unpack
+
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
@@ -49,25 +51,24 @@ def branded_html(lines: list[str], *, language: str, subject: str = "", code: st
         return render_to_string(TEMPLATE, {"subject": subject, "paragraphs": _paragraphs(lines, code), **brand()})
 
 
-def branded_message(  # noqa: PLR0913
+class Envelope(TypedDict, total=False):
+    """What a sender may add to the mail's envelope, handed as it is to ``EmailMultiAlternatives``."""
+
+    reply_to: list[str]
+    headers: dict[str, str]
+
+
+def branded_message(
     subject: str,
     lines: list[str],
     to: list[str],
     *,
     language: str,
-    from_email: str | None = None,
-    reply_to: list[str] | None = None,
-    headers: dict[str, str] | None = None,
     code: str | None = None,
+    **envelope: Unpack[Envelope],
 ) -> EmailMultiAlternatives:
-    """A mail of ``lines`` to ``to``: its text, and its HTML on the common template, in ``language``."""
-    message = EmailMultiAlternatives(
-        subject,
-        "\n".join(lines) + "\n",
-        from_email,
-        to,
-        reply_to=reply_to,
-        headers=headers,
-    )
+    """A mail of ``lines`` to ``to``, from ``DEFAULT_FROM_EMAIL``: its text, and its HTML on the common template, in
+    ``language``."""
+    message = EmailMultiAlternatives(subject, "\n".join(lines) + "\n", to=to, **envelope)
     message.attach_alternative(branded_html(lines, language=language, subject=subject, code=code), "text/html")
     return message

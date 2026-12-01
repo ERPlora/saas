@@ -239,28 +239,27 @@ def _length(raw: str, *, axis: str = "") -> str | None:
     }[keyword]
 
 
-def utility_declarations(base: str) -> dict[str, str] | None:  # noqa: C901, PLR0911, PLR0912, PLR0915 - one grammar
-    """Declarations of a utility class WITHOUT a variant. None = not one we know."""
-    if base in STATIC:
-        return dict(STATIC[base])
+def _text(base: str) -> dict[str, str] | None:
+    """``text-*``: a size of the scale, an alignment, an arbitrary size, ``inherit`` or the literal colour."""
+    if not base.startswith("text-"):
+        return None
+    key = base[5:]
+    if key in FONT_SIZE:
+        size, leading = FONT_SIZE[key]
+        # `leading-*` must beat the line of `text-*` wherever it sits in the sheet, so `text-*`
+        # READS `--tw-leading` and `leading-*` sets it (as Tailwind does): `.leading-*` comes
+        # first alphabetically and a literal here would win.
+        return {"font-size": size, "line-height": f"var(--tw-leading, {leading})"}
+    if key in ("left", "center", "right", "justify"):
+        return {"text-align": key}
+    if key.startswith("[") and key.endswith("]"):
+        return {"font-size": key[1:-1].replace("_", " ")}
+    color = "inherit" if key == "inherit" else LITERAL_COLOR.get(key)
+    return {"color": color} if color else None
 
-    # typography
-    if base.startswith("text-"):
-        key = base[5:]
-        if key in FONT_SIZE:
-            size, leading = FONT_SIZE[key]
-            # `leading-*` must beat the line of `text-*` wherever it sits in the sheet, so `text-*`
-            # READS `--tw-leading` and `leading-*` sets it (as Tailwind does): `.leading-*` comes
-            # first alphabetically and a literal here would win.
-            return {"font-size": size, "line-height": f"var(--tw-leading, {leading})"}
-        if key in ("left", "center", "right", "justify"):
-            return {"text-align": key}
-        if key == "inherit":
-            return {"color": "inherit"}
-        if key in LITERAL_COLOR:
-            return {"color": LITERAL_COLOR[key]}
-        if key.startswith("[") and key.endswith("]"):
-            return {"font-size": key[1:-1].replace("_", " ")}
+
+def _type(base: str) -> dict[str, str] | None:
+    """``font-*``, ``leading-*`` and ``tracking-*``: the weight, the line height and the letter spacing."""
     if base.startswith("font-") and base[5:] in WEIGHT:
         return {"font-weight": WEIGHT[base[5:]]}
     if base.startswith("leading-") and base[8:] in LEADING:
@@ -269,52 +268,60 @@ def utility_declarations(base: str) -> dict[str, str] | None:  # noqa: C901, PLR
         return {"--tw-leading": LEADING[base[8:]], "line-height": LEADING[base[8:]]}
     if base.startswith("tracking-") and base[9:] in TRACKING:
         return {"letter-spacing": TRACKING[base[9:]]}
+    return None
 
-    # literal colour (see LITERAL_COLOR)
+
+def _literal_color(base: str) -> dict[str, str] | None:
+    """The literal colour (see LITERAL_COLOR) as a background, with its alpha, or as a border."""
     if base.startswith("bg-"):
         key, _, alpha = base[3:].partition("/")
         if key in LITERAL_COLOR:
             return {"background-color": _with_alpha(LITERAL_COLOR[key], alpha)}
     if base.startswith("border-") and base[7:] in LITERAL_COLOR:
         return {"border-color": LITERAL_COLOR[base[7:]]}
+    return None
 
-    # spacing
+
+#: What the side of `p-*`/`m-*` adds to the property: nothing for every side, an axis, or one side.
+_SPACING_SIDE = {"": "", "x": "-inline", "y": "-block", **{side: f"-{name}" for side, name in SIDE.items()}}
+
+
+def _spacing(base: str) -> dict[str, str] | None:
+    """``p-*`` and ``m-*`` (``-m-*`` negative), on every side, on one axis or on one side."""
     m = re.fullmatch(r"(-?)(p|m)([trblxy]?)-(.+)", base)
-    if m:
-        sign, kind, side, raw = m.groups()
-        length = _length(raw)
-        if length is None:
-            return None
-        if sign and length != "0":
-            length = "-" + length
-        prop = "padding" if kind == "p" else "margin"
-        if side == "":
-            return {prop: length}
-        if side == "x":
-            return {f"{prop}-inline": length}
-        if side == "y":
-            return {f"{prop}-block": length}
-        return {f"{prop}-{SIDE[side]}": length}
+    if not m:
+        return None
+    sign, kind, side, raw = m.groups()
+    length = _length(raw)
+    if length is None:
+        return None
+    if sign and length != "0":
+        length = "-" + length
+    prop = "padding" if kind == "p" else "margin"
+    return {prop + _SPACING_SIDE[side]: length}
 
-    # sizes: the named widths (max-w-lg…) BEFORE the numeric engine, which would return None
+
+def _size(base: str) -> dict[str, str] | None:
+    """``w-*``, ``h-*`` and their ``max-``/``min-``."""
+    # the named widths (max-w-lg…) BEFORE the numeric engine, which would return None
     m = re.fullmatch(r"max-w-(.+)", base)
     if m and m.group(1) in CONTAINER:
         return {"max-width": CONTAINER[m.group(1)]}
     m = re.fullmatch(r"(max-|min-)?([wh])-(.+)", base)
-    if m:
-        bound, axis, raw = m.groups()
-        length = _length(raw, axis=axis)
-        if length is None:
-            return None
-        prop = ("max-" if bound == "max-" else "min-" if bound == "min-" else "") + (
-            "width" if axis == "w" else "height"
-        )
-        return {prop: length}
+    if not m:
+        return None
+    bound, axis, raw = m.groups()
+    length = _length(raw, axis=axis)
+    if length is None:
+        return None
+    prop = ("max-" if bound == "max-" else "min-" if bound == "min-" else "") + (
+        "width" if axis == "w" else "height"
+    )
+    return {prop: length}
 
-    # layout
-    if base.startswith("gap-"):
-        length = _length(base[4:])
-        return {"gap": length} if length else None
+
+def _grid(base: str) -> dict[str, str] | None:
+    """``grid-cols-<n>``, ``grid-cols-[…]``, ``col-span-<n>`` and ``col-span-full``."""
     if base.startswith("grid-cols-"):
         arg = base[10:]
         if arg.isdigit():
@@ -327,27 +334,45 @@ def utility_declarations(base: str) -> dict[str, str] | None:  # noqa: C901, PLR
             return {"grid-column": "1 / -1"}
         if arg.isdigit():
             return {"grid-column": f"span {arg}/span {arg}"}
-    if base.startswith("items-") and base[6:] in ALIGN:
-        return {"align-items": ALIGN[base[6:]]}
-    if base.startswith("justify-") and base[8:] in ALIGN:
-        return {"justify-content": ALIGN[base[8:]]}
-    if base.startswith("self-") and base[5:] in ALIGN:
-        return {"align-self": ALIGN[base[5:]]}
+    return None
 
-    # borders / radii
+
+#: The alignments of a flex or grid box: class prefix -> property, both over ALIGN.
+_ALIGNMENTS = (("items-", "align-items"), ("justify-", "justify-content"), ("self-", "align-self"))
+
+
+def _layout(base: str) -> dict[str, str] | None:
+    """``gap-*``, the grid's columns and spans, and the alignments."""
+    if base.startswith("gap-"):
+        length = _length(base[4:])
+        return {"gap": length} if length else None
+    grid = _grid(base)
+    if grid:
+        return grid
+    for prefix, prop in _ALIGNMENTS:
+        if base.startswith(prefix) and base[len(prefix):] in ALIGN:
+            return {prop: ALIGN[base[len(prefix):]]}
+    return None
+
+
+def _border(base: str) -> dict[str, str] | None:
+    """``rounded*`` (RADIUS), and ``border`` with an optional side and width."""
     m = re.fullmatch(r"rounded(-[a-z0-9]+)?", base)
     if m and (m.group(1) or "") in RADIUS:
         return {"border-radius": RADIUS[m.group(1) or ""]}
     m = re.fullmatch(r"border(-[trbl])?(?:-(\d+))?", base)
-    if m:
-        side, width = m.groups()
-        width = f"{width}px" if width is not None else "1px"
-        if side:
-            name = SIDE[side[1:]]
-            return {f"border-{name}-style": "solid", f"border-{name}-width": width}
-        return {"border-style": "solid", "border-width": width}
+    if not m:
+        return None
+    side, width = m.groups()
+    width = f"{width}px" if width is not None else "1px"
+    if side:
+        name = SIDE[side[1:]]
+        return {f"border-{name}-style": "solid", f"border-{name}-width": width}
+    return {"border-style": "solid", "border-width": width}
 
-    # position / layers
+
+def _position(base: str) -> dict[str, str] | None:
+    """``top-*``, ``right-*``, ``bottom-*``, ``left-*``, ``inset-*``, ``z-<n>`` and ``opacity-<n>``."""
     m = re.fullmatch(r"(top|right|bottom|left|inset)-(.+)", base)
     if m:
         prop, raw = m.groups()
@@ -358,8 +383,11 @@ def utility_declarations(base: str) -> dict[str, str] | None:  # noqa: C901, PLR
     if base.startswith("opacity-") and base[8:].isdigit():
         value = f"{int(base[8:]) / 100:.2f}".rstrip("0").rstrip(".")
         return {"opacity": value[1:] if value.startswith("0.") else value}
+    return None
 
-    # shadows / transitions
+
+def _effect(base: str) -> dict[str, str] | None:
+    """``shadow*`` (SHADOW), ``transition*``, ``ring-<n>`` and ``translate-x-*``/``translate-y-*``."""
     m = re.fullmatch(r"shadow(-[a-z]+)?", base)
     if m and (m.group(1) or "-sm") in SHADOW:
         return {"box-shadow": SHADOW[m.group(1) or "-sm"]}
@@ -380,6 +408,21 @@ def utility_declarations(base: str) -> dict[str, str] | None:  # noqa: C901, PLR
         length = _length(raw)
         if length:
             return {"translate": f"{length} 0" if axis == "x" else f"0 {length}"}
+    return None
+
+
+#: The families of utilities, asked in this order: the first that knows a class declares it.
+_FAMILIES = (_text, _type, _literal_color, _spacing, _size, _layout, _border, _position, _effect)
+
+
+def utility_declarations(base: str) -> dict[str, str] | None:
+    """Declarations of a utility class WITHOUT a variant. None = not one we know."""
+    if base in STATIC:
+        return dict(STATIC[base])
+    for family in _FAMILIES:
+        declarations = family(base)
+        if declarations is not None:
+            return declarations
     return None
 
 
