@@ -4,10 +4,11 @@
 
 Proposed doors, signed as every ``/internal`` call: the Hub's contract (doors 1–9) has none for connecting, and
 erplora.com has no WhatsApp screen, so the Hub opens Meta's window (Embedded Signup) with door 10 and hands its
-one-time code to door 11. Meta is replaced at the HTTP border only (``respx``), with bodies of Meta's
-documentation. A number the window chose that is not in the account is refused, never swapped for another; a
-subscription or a registration Meta refused saves nothing; disconnecting forgets the permission and unsubscribes
-the app.
+one-time code to door 11. Opened without Facebook's SDK, Meta's window never says which account and number were
+chosen: door 11 asks Meta, as Meta documents it for that case (the account the permission names first, its number
+onboarded last). Meta is replaced at the HTTP border only (``respx``), with bodies of Meta's documentation. A
+subscription or a registration Meta refused saves nothing; disconnecting forgets the permission and unsubscribes the
+app.
 """
 
 import json
@@ -26,6 +27,7 @@ from whatsapp.tests.test_internal import SECRET, door, error_code
 pytestmark = pytest.mark.django_db
 
 WABA = "102290129340398"
+OLDER_WABA = "101569239400667"
 PHONE_ID = "106540352242922"
 OTHER_PHONE_ID = "106540352242923"
 NUMBERS = {
@@ -39,6 +41,17 @@ NUMBERS = {
 CODE = "AQBx-one-time-code"
 TOKEN = "EAAG-business-token"
 EXPIRES_AT = 1_800_000_000
+#: Meta's ``debug_token`` of the window's permission: the accounts shared with the app, the newest first.
+GRANT = {
+    "data": {
+        "app_id": "1234567890", "type": "SYSTEM_USER", "is_valid": True, "expires_at": EXPIRES_AT,
+        "scopes": ["whatsapp_business_management", "whatsapp_business_messaging"],
+        "granular_scopes": [
+            {"scope": "whatsapp_business_management", "target_ids": [WABA, OLDER_WABA]},
+            {"scope": "whatsapp_business_messaging", "target_ids": [WABA, OLDER_WABA]},
+        ],
+    }
+}
 OAUTH_ERROR = {"error": {"message": "This authorization code has expired.", "type": "OAuthException", "code": 100,
                          "error_subcode": 36007, "fbtrace_id": "A1"}}
 PIN_MISMATCH = {"error": {"message": "(#133005) Two step verification PIN Mismatch", "type": "OAuthException",
@@ -57,25 +70,27 @@ def config(client, hub="bar-manolo", **kwargs):
 
 
 def connect(client, **fields):
-    payload = {"hub": "bar-manolo", "code": CODE, "event": "FINISH", "waba_id": WABA, "phone_number_id": PHONE_ID,
-               "business_id": "5550001", **fields}
-    return door(client, "/internal/whatsapp/connect", payload, key=None)
+    return door(client, "/internal/whatsapp/connect", {"hub": "bar-manolo", "code": CODE, **fields}, key=None)
 
 
 def disconnect(client, hub="bar-manolo"):
     return door(client, "/internal/whatsapp/disconnect", {"hub": hub}, key=None)
 
 
-def meta_happy(numbers=NUMBERS):
-    """Meta answering every step of a connection as its documentation shows."""
+def meta_happy(numbers=NUMBERS, grant=GRANT, on_biz_app=False):
+    """Meta answering every step of a connection as its documentation shows; ``numbers`` as Meta sorts them, the
+    number onboarded last first; ``on_biz_app``: the number is on the WhatsApp Business app (coexistence)."""
     routes = {
         "exchange": respx.get(f"{GRAPH}/oauth/access_token").mock(
             return_value=httpx.Response(200, json={"access_token": TOKEN, "token_type": "bearer"})
         ),
-        "debug": respx.get(f"{GRAPH}/debug_token").mock(
-            return_value=httpx.Response(200, json={"data": {"is_valid": True, "expires_at": EXPIRES_AT}})
-        ),
+        "debug": respx.get(f"{GRAPH}/debug_token").mock(return_value=httpx.Response(200, json=grant)),
         "numbers": respx.get(f"{GRAPH}/{WABA}/phone_numbers").mock(return_value=httpx.Response(200, json=numbers)),
+        "number": respx.get(f"{GRAPH}/{PHONE_ID}").mock(
+            return_value=httpx.Response(
+                200, json={"is_on_biz_app": on_biz_app, "platform_type": "CLOUD_API", "id": PHONE_ID}
+            )
+        ),
         "subscribe": respx.post(f"{GRAPH}/{WABA}/subscribed_apps").mock(
             return_value=httpx.Response(200, json={"success": True})
         ),
@@ -172,6 +187,10 @@ class TestDoor11Connect:
         assert (exchange["code"], exchange["client_id"], exchange["client_secret"]) == (CODE, APP_ID, APP_SECRET)
         # Meta exchanges a code only with the redirect_uri the window was opened with (error 100/36008).
         assert exchange["redirect_uri"] == REDIRECT_URI == config(client).json()["redirect_uri"]
+        debug = meta["debug"].calls.last.request.url.params
+        assert (debug["input_token"], debug["access_token"]) == (TOKEN, f"{APP_ID}|{APP_SECRET}")
+        assert meta["numbers"].calls.last.request.url.params["sort"] == "last_onboarded_time.desc"
+        assert meta["number"].calls.last.request.url.params["fields"] == "is_on_biz_app"
         assert meta["subscribe"].calls.last.request.headers["Authorization"] == f"Bearer {TOKEN}"
         register = meta["register"].calls.last.request
         assert str(register.url) == f"{GRAPH}/{PHONE_ID}/register"
@@ -179,9 +198,7 @@ class TestDoor11Connect:
         assert json.loads(register.content)["messaging_product"] == "whatsapp" and re.fullmatch(r"\d{6}", pin)
         assert not meta["sync"].called
         number = PhoneNumber.objects.get()
-        assert (number.hub, number.phone_number_id, number.waba_id, number.business_id) == (
-            business, PHONE_ID, WABA, "5550001"
-        )
+        assert (number.hub, number.phone_number_id, number.waba_id) == (business, PHONE_ID, WABA)
         assert (number.access_token, number.registration_pin, number.is_on_biz_app) == (TOKEN, pin, False)
         assert number.token_expires_at.timestamp() == EXPIRES_AT
         assert (number.display_phone, number.display_name, number.is_active) == ("+34 910 00 00 00", "Bar Manolo", True)
@@ -226,9 +243,9 @@ class TestDoor11Connect:
     def test_a_number_from_the_business_app_is_never_registered_and_its_history_is_asked(
         self, client, internal, business
     ):
-        meta = meta_happy()
+        meta = meta_happy(on_biz_app=True)
 
-        response = connect(client, event="FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING")
+        response = connect(client)
 
         assert response.status_code == 200 and response.json()["history_requested"] is True
         assert not meta["register"].called
@@ -239,41 +256,53 @@ class TestDoor11Connect:
 
     @respx.mock
     def test_a_history_meta_does_not_take_keeps_the_connection_and_says_so(self, client, internal, business, caplog):
-        meta = meta_happy()
+        meta = meta_happy(on_biz_app=True)
         meta["sync"].mock(return_value=httpx.Response(500, json={}))
 
-        response = connect(client, event="FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING")
+        response = connect(client)
 
         assert response.status_code == 200 and response.json()["history_requested"] is False
         assert PhoneNumber.objects.get().is_active
         assert "whatsapp.connect.history_not_requested" in caplog.text
 
     @respx.mock
-    def test_without_a_number_named_the_only_one_of_the_account_is_taken(self, client, internal, business):
-        meta_happy({"data": NUMBERS["data"][:1]})
+    def test_the_account_meta_lists_first_is_the_one_the_window_just_shared(self, client, internal, business):
+        meta = meta_happy()
 
-        response = connect(client, phone_number_id="")
+        assert connect(client).status_code == 200
 
-        assert response.status_code == 200
+        assert meta["numbers"].called and meta["subscribe"].called
+        assert PhoneNumber.objects.get().waba_id == WABA
+
+    @respx.mock
+    def test_the_accounts_number_onboarded_last_is_the_one_connected(self, client, internal, business):
+        meta_happy()
+
+        assert connect(client).status_code == 200
+
         assert PhoneNumber.objects.get().phone_number_id == PHONE_ID
 
     @respx.mock
-    def test_without_a_number_named_and_several_in_the_account_nothing_is_guessed(self, client, internal, business):
-        meta = meta_happy()
+    def test_a_permission_naming_no_whatsapp_account_connects_nothing(self, client, internal, business):
+        grant = {"data": {"is_valid": True, "expires_at": EXPIRES_AT, "granular_scopes": [
+            {"scope": "business_management", "target_ids": ["5550001"]},
+        ]}}
+        meta = meta_happy(grant=grant)
 
-        response = connect(client, phone_number_id="")
-
-        assert (response.status_code, error_code(response)) == (409, "whatsapp.number_not_chosen")
-        assert not meta["subscribe"].called and not PhoneNumber.objects.exists()
-
-    @respx.mock
-    def test_a_number_the_account_does_not_have_is_refused_never_swapped(self, client, internal, business):
-        meta = meta_happy()
-
-        response = connect(client, phone_number_id="999999999")
+        response = connect(client)
 
         assert (response.status_code, error_code(response)) == (409, "whatsapp.number_not_in_account")
-        assert not meta["subscribe"].called and not PhoneNumber.objects.exists()
+        assert not meta["numbers"].called and not meta["subscribe"].called and not PhoneNumber.objects.exists()
+
+    @respx.mock
+    def test_a_permission_meta_will_not_describe_connects_nothing(self, client, internal, business):
+        meta = meta_happy()
+        meta["debug"].mock(return_value=httpx.Response(400, json=OAUTH_ERROR))
+
+        response = connect(client)
+
+        assert (response.status_code, error_code(response)) == (409, "whatsapp.meta_rejected")
+        assert not meta["numbers"].called and not PhoneNumber.objects.exists()
 
     @respx.mock
     def test_an_account_without_numbers_is_refused(self, client, internal, business):

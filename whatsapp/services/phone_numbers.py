@@ -154,7 +154,6 @@ def number_connect(ctx: OperationContext, data: NumberConnectIn) -> NumberConnec
     number.display_phone = data.display_phone[:32]
     number.display_name = data.display_name[:200]
     number.waba_id = data.waba_id
-    number.business_id = data.business_id
     number.access_token = data.token.get_secret_value()
     number.registration_pin = data.pin.get_secret_value()
     number.is_on_biz_app = data.is_on_biz_app

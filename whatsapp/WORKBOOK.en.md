@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:aeb6c7dd0bf183c96be4464146fb0f6c4e3276657b7ad792347e23b4baf3dfa1 -->
+<!-- generated from WORKBOOK.md sha256:25b5dfbdf091534e62b30ea782c3abfd2788ed97f3c045eb898d746c37ef352d -->
 
 ## What it is for and who it is for
 
@@ -115,11 +115,11 @@ Screen: WhatsApp inbox › Settings (in the Hub); Meta's window coming back
 Steps:
 1. In the inbox settings, tap "Connect WhatsApp": Meta's window opens, you sign in with Facebook, choose or type the number and, if the WhatsApp Business app on the phone is already in use, scan the code with the phone.
 2. When it ends, the window goes through erplora.com, which hands Meta's one-time code (or its reason for not giving one) back to the Hub and closes itself.
-3. The Hub passes erplora.com what Meta gave it; erplora.com gets the business's permission, checks that the chosen number is in that account, subscribes ERPlora's app to the account (in an environment with its own notices address, such as the test one, it asks Meta to send that account's notices to that address) and registers the number (or, if it comes from the phone app, asks Meta for the contacts and the history without registering it).
+3. The Hub passes erplora.com the code; erplora.com gets the business's permission and asks Meta which WhatsApp Business account the window just shared (the first one the permission names: Meta puts the newest first), which number of that account was just onboarded (the last one, by the onboarding date Meta gives) and whether that number is on the WhatsApp Business app on the phone; it subscribes ERPlora's app to the account (in an environment with its own notices address, such as the test one, it asks Meta to send that account's notices to that address) and registers the number (or, if it comes from the phone app, asks Meta for the contacts and the history without registering it).
 4. "Your number" turns "Connected" with the number and the business's name on WhatsApp.
-In: what Meta's window gives the Hub: a one-time code, the WhatsApp Business account, the chosen number and the portfolio.
+In: the one-time code Meta's window brings back to the Hub. The window opens without Facebook's SDK and Meta does not tell the Hub which account or number was chosen: Meta's API gives them, as Meta documents for that case.
 Out: the business's active number with its permission and PIN encrypted; the Hub learns it through its state snapshot (`whatsapp.number.connected`).
-If it fails: if Meta gives no code, the Hub receives its reason and nothing is connected; the code only goes back to the business that opened the window: if the window comes with another one, or with none, nothing is handed back and the window says "This window can be closed now.". If Meta refuses a step (the code expired, the PIN does not match, the subscription is not accepted) nothing is saved and Meta's reason is shown; if the chosen number is not in the account, or the account has several and none was chosen, no other one is connected: it asks to choose; if Meta does not answer, it asks to try again; without Meta's app configured, WhatsApp is not available. A demo cannot connect any number. If Meta does not give the history, the number stays connected anyway.
+If it fails: if Meta gives no code, the Hub receives its reason and nothing is connected; the code only goes back to the business that opened the window: if the window comes with another one, or with none, nothing is handed back and the window says "This window can be closed now.". If Meta refuses a step (the code expired, the PIN does not match, the subscription is not accepted) nothing is saved and Meta's reason is shown; if the permission names no WhatsApp Business account or the account has no number, nothing is connected and it asks to try again; if Meta does not answer, it asks to try again; without Meta's app configured, WhatsApp is not available. A demo cannot connect any number. If Meta does not give the history, the number stays connected anyway.
 Involved: the Hub's WhatsApp inbox (settings)
 
 ### WHATSAPP-F02 Disconnect the number
