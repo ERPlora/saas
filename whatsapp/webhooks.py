@@ -1,7 +1,7 @@
-"""Meta's webhook, ``/webhooks/whatsapp/``: Meta's only address for every business.
+"""Meta's webhook, ``/webhooks/whatsapp/``: Meta's only address for every business of this environment.
 
 - ``GET``: Meta proves the address is ours (``hub.mode=subscribe``, ``hub.verify_token``, ``hub.challenge``) when it
-  is set in Meta's app. The token is compared in constant time; without ``WHATSAPP_VERIFY_TOKEN`` the answer is 503
+  is set in Meta's app, or as an account's override (``WHATSAPP_WEBHOOK_OVERRIDE_URL``). The token is compared in constant time; without ``WHATSAPP_VERIFY_TOKEN`` the answer is 503
   ``whatsapp.not_configured`` (an empty token never matches); another token or mode, 403.
 - ``POST``: a notice, signed by Meta with the app's secret (``X-Hub-Signature-256: sha256=<hex HMAC-SHA256 of the
   raw body>``). Without ``WHATSAPP_APP_SECRET``, 503 ``whatsapp.not_configured``; unsigned or badly signed, 403;
