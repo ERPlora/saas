@@ -189,7 +189,8 @@ class TestDoor11Connect:
         assert exchange["redirect_uri"] == REDIRECT_URI == config(client).json()["redirect_uri"]
         debug = meta["debug"].calls.last.request.url.params
         assert (debug["input_token"], debug["access_token"]) == (TOKEN, f"{APP_ID}|{APP_SECRET}")
-        assert meta["numbers"].calls.last.request.url.params["sort"] == "last_onboarded_time.desc"
+        # Meta's own syntax, ``<field>_descending``: it refuses ``last_onboarded_time.desc`` (error 100).
+        assert meta["numbers"].calls.last.request.url.params["sort"] == "last_onboarded_time_descending"
         assert meta["number"].calls.last.request.url.params["fields"] == "is_on_biz_app"
         assert meta["subscribe"].calls.last.request.headers["Authorization"] == f"Bearer {TOKEN}"
         register = meta["register"].calls.last.request
