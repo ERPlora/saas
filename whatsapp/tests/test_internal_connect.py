@@ -189,6 +189,28 @@ class TestDoor11Connect:
         assert version(business) == before + 1
 
     @respx.mock
+    def test_without_an_own_webhook_address_the_app_is_subscribed_with_no_body(self, client, internal, business):
+        internal.WHATSAPP_WEBHOOK_OVERRIDE_URL = ""
+        meta = meta_happy()
+
+        assert connect(client).status_code == 200
+
+        # Meta reads a subscription without a body as «use the app's own callback», and drops any earlier override.
+        assert meta["subscribe"].calls.last.request.content == b""
+
+    @respx.mock
+    def test_an_own_webhook_address_is_sent_with_its_verify_token_when_subscribing(self, client, internal, business):
+        internal.WHATSAPP_WEBHOOK_OVERRIDE_URL = "https://pre.erplora.com/webhooks/whatsapp/"
+        meta = meta_happy()
+
+        assert connect(client).status_code == 200
+
+        assert json.loads(meta["subscribe"].calls.last.request.content) == {
+            "override_callback_uri": "https://pre.erplora.com/webhooks/whatsapp/",
+            "verify_token": VERIFY_TOKEN,
+        }
+
+    @respx.mock
     def test_the_token_and_the_pin_are_encrypted_in_the_column(self, client, internal, business):
         from django.db import connection
 

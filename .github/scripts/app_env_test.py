@@ -27,6 +27,7 @@ POLICIES_PRE = {
     "PUBLIC_INDEXING_ENABLED": "false",
     "STRIPE_EXPECTED_MODE": "test",
 }
+PRE_WEBHOOK = "https://pre.erplora.com/webhooks/whatsapp/"
 SETTINGS = {
     "prod": {
         "saas": {**POLICIES_PROD, "GA_MEASUREMENT_ID": "G-CHB9NM1C74", "MICROSOFT_STORE_APP_ID": "9P5C0XP1GS69"},
@@ -35,7 +36,11 @@ SETTINGS = {
         "saas-worker": dict(POLICIES_PROD),
     },
     "pre": {
-        "saas": {**POLICIES_PRE, "MICROSOFT_STORE_APP_ID": "9P5C0XP1GS69"},
+        "saas": {
+            **POLICIES_PRE,
+            "MICROSOFT_STORE_APP_ID": "9P5C0XP1GS69",
+            "WHATSAPP_WEBHOOK_OVERRIDE_URL": PRE_WEBHOOK,
+        },
         "saas-migrate": dict(POLICIES_PRE),
         "saas-worker": dict(POLICIES_PRE),
     },
@@ -208,11 +213,17 @@ class TheVariables(FileTestCase):
         value["prod"]["saas"]["MICROSOFT_STORE_APP_ID"] = "https://apps.microsoft.com/detail/9P5C0XP1GS69"
         self.assertRefused(value, "prod.saas.MICROSOFT_STORE_APP_ID")
 
+    def test_the_whatsapp_webhook_address_is_an_https_address(self):
+        value = settings()
+        value["pre"]["saas"]["WHATSAPP_WEBHOOK_OVERRIDE_URL"] = "http://pre.erplora.com/webhooks/whatsapp/"
+        self.assertRefused(value, "pre.saas.WHATSAPP_WEBHOOK_OVERRIDE_URL")
+
     def test_the_web_settings_are_optional(self):
         value = settings()
         del value["prod"]["saas"]["GA_MEASUREMENT_ID"]
         del value["prod"]["saas"]["MICROSOFT_STORE_APP_ID"]
         del value["pre"]["saas"]["MICROSOFT_STORE_APP_ID"]
+        del value["pre"]["saas"]["WHATSAPP_WEBHOOK_OVERRIDE_URL"]
         self.assertEqual(app_env.file_errors(value), [])
 
 
@@ -256,6 +267,13 @@ class TheSafetyRules(FileTestCase):
         value = settings()
         value["prod"]["saas-migrate"]["MICROSOFT_STORE_APP_ID"] = "9P5C0XP1GS69"
         self.assertRefused(value, "prod.saas-migrate.MICROSOFT_STORE_APP_ID")
+
+    def test_the_whatsapp_webhook_address_only_in_the_web_which_connects_the_numbers(self):
+        for environment, family in (("pre", "saas-worker"), ("prod", "saas-cron")):
+            with self.subTest(environment=environment, family=family):
+                value = settings()
+                value[environment][family]["WHATSAPP_WEBHOOK_OVERRIDE_URL"] = PRE_WEBHOOK
+                self.assertRefused(value, f"{environment}.{family}.WHATSAPP_WEBHOOK_OVERRIDE_URL")
 
 
 class TheConfirmation(unittest.TestCase):

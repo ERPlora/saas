@@ -126,7 +126,7 @@ Pantalla: Bandeja de WhatsApp › Ajustes (en el Hub); Vuelta de la ventana de M
 Pasos:
 1. En los ajustes de la bandeja, pulsa «Conectar WhatsApp»: se abre la ventana de Meta, se entra con Facebook, se elige o se escribe el número y, si ya se usa la app WhatsApp Business del móvil, se escanea el código con el móvil.
 2. Al terminar, la ventana pasa por erplora.com, que devuelve al Hub el código de un solo uso de Meta (o su motivo para no darlo) y se cierra sola.
-3. El Hub pasa a erplora.com lo que Meta le dio; erplora.com consigue el permiso del negocio, comprueba que el número elegido está en esa cuenta, suscribe la app de ERPlora a la cuenta y registra el número (o, si viene de la app del móvil, pide a Meta los contactos y el historial sin registrarlo).
+3. El Hub pasa a erplora.com lo que Meta le dio; erplora.com consigue el permiso del negocio, comprueba que el número elegido está en esa cuenta, suscribe la app de ERPlora a la cuenta (en un entorno con su propia dirección de avisos, como el de pruebas, pide a Meta que los avisos de esa cuenta vayan a esa dirección) y registra el número (o, si viene de la app del móvil, pide a Meta los contactos y el historial sin registrarlo).
 4. «Tu número» pasa a «Conectado» con el número y el nombre del negocio en WhatsApp.
 Entra: lo que la ventana de Meta da al Hub: un código de un solo uso, la cuenta de WhatsApp Business, el número elegido y el portfolio.
 Sale: el número activo del negocio con su permiso y su PIN cifrados; el Hub lo sabe por su foto de estado (`whatsapp.number.connected`).
@@ -284,7 +284,7 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Al dar de alta la dirección de los avisos en la app de Meta, Meta llama a erplora.com con el token de verificación y un reto.
+1. Al dar de alta la dirección de los avisos en la app de Meta, o al conectar un número en un entorno con su propia dirección de avisos, Meta llama a esa dirección con el token de verificación y un reto.
 2. Si el token coincide con el del entorno, erplora.com devuelve el reto y Meta da la dirección por buena.
 3. Desde entonces, cada aviso de Meta llega firmado con el secreto de la app y erplora.com comprueba la firma antes de leerlo.
 Entra: el token de verificación y el reto de Meta.

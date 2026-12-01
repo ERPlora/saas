@@ -47,6 +47,7 @@ SETTINGS = {
     "STRIPE_EXPECTED_MODE": (re.compile(r"live|test"), "live or test"),
     "GA_MEASUREMENT_ID": (re.compile(r"G-[0-9A-Z]{4,16}"), "a measurement ID of Google Analytics (G-...)"),
     "MICROSOFT_STORE_APP_ID": (re.compile(r"[0-9A-Z]{12}"), "the 12-character product ID of the Store listing"),
+    "WHATSAPP_WEBHOOK_OVERRIDE_URL": (re.compile(r"https://\S+"), "an https address"),
 }
 # Explicit in every family, with one value per environment.
 POLICIES = ("AEAT_PRODUCTION_ENABLED", "PLATFORM_INVOICING_ENABLED", "PUBLIC_INDEXING_ENABLED", "STRIPE_EXPECTED_MODE")
@@ -54,6 +55,8 @@ POLICIES = ("AEAT_PRODUCTION_ENABLED", "PLATFORM_INVOICING_ENABLED", "PUBLIC_IND
 ONLY_IN = {
     "GA_MEASUREMENT_ID": {("prod", "saas")},
     "MICROSOFT_STORE_APP_ID": {("prod", "saas"), ("pre", "saas")},
+    # The web connects the numbers, so it alone subscribes Meta's app with an own webhook address.
+    "WHATSAPP_WEBHOOK_OVERRIDE_URL": {("prod", "saas"), ("pre", "saas")},
 }
 # pre never charges real money, never files in the AEAT's production and stays out of the search engines.
 PRE_POLICIES = {

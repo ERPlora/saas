@@ -62,7 +62,7 @@ def connect(data: ConnectIn) -> tuple[int, dict]:
     try:
         token, expires_at = _business_token(data.code)
         chosen = _chosen_number(data.waba_id, token, data.phone_number_id)
-        meta.post(f"{data.waba_id}/subscribed_apps", token=token)
+        meta.post(f"{data.waba_id}/subscribed_apps", token=token, json=_webhook_override())
         pin = queries.number_connecting(ctx, ConnectingIn(hub=data.hub, phone_number_id=chosen["id"])).pin
         pin = pin.get_secret_value()
         if not coexistence:
@@ -95,6 +95,15 @@ def connect(data: ConnectIn) -> tuple[int, dict]:
         "display_name": str(chosen.get("verified_name") or "")[:200],
         "history_requested": history,
     }
+
+
+def _webhook_override() -> dict | None:
+    """The account's own webhook address, when this environment has one; None subscribes with no body, which Meta reads
+    as the app's address (and clears an earlier override)."""
+    url = settings.WHATSAPP_WEBHOOK_OVERRIDE_URL.strip()
+    if not url:
+        return None
+    return {"override_callback_uri": url, "verify_token": str(settings.WHATSAPP_VERIFY_TOKEN or "")}
 
 
 def _business_token(code: str):
