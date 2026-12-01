@@ -6,11 +6,13 @@
 //   only by what does not fit; before, the box stopped after the third row and left a band where the fourth one was;
 // - in cards, an invitation's card has the invited address as its title, and a long one, with a hyphen and a long run
 //   of characters with nowhere to break, used to spill past the right side of the title and hide there. It now breaks
-//   at the card's edge and reads whole, on the phone, on the tablet and in the cards a person picks on a computer.
+//   at the card's edge and reads whole, on the phone, on the tablet and in the cards a person picks on a computer;
+// - the «You» mark beside a person's own name stays in one piece when the name takes two lines of its card.
 import type { Page } from '@playwright/test';
 
 import { panelAccount } from './accounts';
 import { businessIdOf, seedPanel } from './businesses';
+import { djangoPrintWarm } from './django';
 import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
 import { settled, shot, VIEWPORTS } from './screen';
@@ -104,5 +106,30 @@ test('a long invited address reads whole in its card title, at the three sizes',
     expect(scroll[1], `${size.width} px: the end of the address is hidden under its title`).toBeLessThanOrEqual(client[1]);
     await page.screenshot({ path: shot(`members-card-long-email-${size.width}`) });
   }
+  expect(errors).toEqual([]);
+});
+
+test('the «You» mark stays on one line beside a long name in its card, on the phone', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  const owner = panelAccount('free');
+  await djangoPrintWarm(
+    [
+      'from django.contrib.auth import get_user_model',
+      `get_user_model().objects.filter(email=${JSON.stringify(owner.email)}).update(first_name="María del Carmen", last_name="Fernández Rodríguez")`,
+    ].join('\n'),
+  );
+  const id = await inviteToFruteria(page, []);
+
+  await page.setViewportSize(VIEWPORTS[0]);
+  await page.goto(`/dashboard/businesses/${id}/members`);
+  const mark = page.locator('ion-card[data-testid="members-row"]').getByTestId('member-you');
+  await expect(mark).toBeVisible();
+  await settled(page);
+  const { height, lineHeight } = await mark.evaluate((tag) => ({
+    height: tag.getBoundingClientRect().height,
+    lineHeight: Number.parseFloat(getComputedStyle(tag).lineHeight) || Number.parseFloat(getComputedStyle(tag).fontSize) * 1.5,
+  }));
+  expect(height, 'the mark is broken into two lines, a letter on each').toBeLessThan(lineHeight * 1.5);
+  await page.screenshot({ path: shot('members-card-long-name-you-390') });
   expect(errors).toEqual([]);
 });

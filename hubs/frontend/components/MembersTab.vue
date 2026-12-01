@@ -326,7 +326,9 @@ async function withdrawOffer(id: string): Promise<void> {
   gap: 8px;
   min-width: 0;
 }
+/* Never narrower than its word: beside a name that takes two lines it would break a letter per line. */
 .member-you {
+  flex: none;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.7rem;
   text-transform: uppercase;
