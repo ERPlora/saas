@@ -126,11 +126,11 @@ Pantalla: Bandeja de WhatsApp › Ajustes (en el Hub); Vuelta de la ventana de M
 Pasos:
 1. En los ajustes de la bandeja, pulsa «Conectar WhatsApp»: se abre la ventana de Meta, se entra con Facebook, se elige o se escribe el número y, si ya se usa la app WhatsApp Business del móvil, se escanea el código con el móvil.
 2. Al terminar, la ventana pasa por erplora.com, que devuelve al Hub el código de un solo uso de Meta (o su motivo para no darlo) y se cierra sola.
-3. El Hub pasa a erplora.com lo que Meta le dio; erplora.com consigue el permiso del negocio, comprueba que el número elegido está en esa cuenta, suscribe la app de ERPlora a la cuenta (en un entorno con su propia dirección de avisos, como el de pruebas, pide a Meta que los avisos de esa cuenta vayan a esa dirección) y registra el número (o, si viene de la app del móvil, pide a Meta los contactos y el historial sin registrarlo).
+3. El Hub pasa a erplora.com el código; erplora.com consigue el permiso del negocio y pregunta a Meta qué cuenta de WhatsApp Business acaba de compartir la ventana (la primera que nombra el permiso: Meta pone la más reciente delante), qué número de esa cuenta se acaba de dar de alta (el último, por la fecha de alta que da Meta) y si ese número está en la app WhatsApp Business del móvil; suscribe la app de ERPlora a la cuenta (en un entorno con su propia dirección de avisos, como el de pruebas, pide a Meta que los avisos de esa cuenta vayan a esa dirección) y registra el número (o, si viene de la app del móvil, pide a Meta los contactos y el historial sin registrarlo).
 4. «Tu número» pasa a «Conectado» con el número y el nombre del negocio en WhatsApp.
-Entra: lo que la ventana de Meta da al Hub: un código de un solo uso, la cuenta de WhatsApp Business, el número elegido y el portfolio.
+Entra: el código de un solo uso que la ventana de Meta devuelve al Hub. La ventana se abre sin el SDK de Facebook y Meta no le dice al Hub qué cuenta ni qué número se eligió: los da la API de Meta, como Meta documenta para ese caso.
 Sale: el número activo del negocio con su permiso y su PIN cifrados; el Hub lo sabe por su foto de estado (`whatsapp.number.connected`).
-Si falla: si Meta no da el código, el Hub recibe su motivo y no se conecta nada; el código solo vuelve al negocio que abrió la ventana: si la ventana llega con otro, o sin ninguno, no se devuelve nada y la ventana dice «Esta ventana ya se puede cerrar.». Si Meta rechaza un paso (el código caducó, el PIN no coincide, la suscripción no se acepta) no se guarda nada y se dice el motivo de Meta; si el número elegido no está en la cuenta, o la cuenta tiene varios y no se eligió ninguno, no se conecta otro: se dice que se elija; si Meta no contesta, se pide intentarlo de nuevo; sin la app de Meta configurada, WhatsApp no está disponible. Una demo no puede conectar ningún número. Si Meta no da el historial, el número queda conectado igual.
+Si falla: si Meta no da el código, el Hub recibe su motivo y no se conecta nada; el código solo vuelve al negocio que abrió la ventana: si la ventana llega con otro, o sin ninguno, no se devuelve nada y la ventana dice «Esta ventana ya se puede cerrar.». Si Meta rechaza un paso (el código caducó, el PIN no coincide, la suscripción no se acepta) no se guarda nada y se dice el motivo de Meta; si el permiso no nombra ninguna cuenta de WhatsApp Business o la cuenta no tiene ningún número, no se conecta nada y se pide intentarlo de nuevo; si Meta no contesta, se pide intentarlo de nuevo; sin la app de Meta configurada, WhatsApp no está disponible. Una demo no puede conectar ningún número. Si Meta no da el historial, el número queda conectado igual.
 Implicados: bandeja de WhatsApp del Hub (ajustes)
 
 ### WHATSAPP-F02 Desconectar el número
@@ -374,9 +374,12 @@ Implicados: ninguno
     `https://<PUBLIC_HOST>/whatsapp/return`; en desarrollo `http://localhost:8001/whatsapp/return`), absoluta, https
     fuera de `DEBUG` y sin consulta: si no lo es, `configured: false` y `whatsapp.I001` la nombra. La puerta 11 canjea
     el código con ese mismo valor (Meta rechaza otro: error 100/36008).
-  - **11** `POST /internal/whatsapp/connect` `{"hub", "code", "event", "waba_id", "phone_number_id", "business_id"}`
-    → 200 `{"connected": true, "phone_number", "display_name", "history_requested"}` (WHATSAPP-F01, F09); 409
-    `whatsapp.meta_rejected | number_not_in_account | number_not_chosen`, 429 `whatsapp.meta_rate_limited`, 502
+  - **11** `POST /internal/whatsapp/connect` `{"hub", "code"}` → 200 `{"connected": true, "phone_number",
+    "display_name", "history_requested"}` (WHATSAPP-F01, F09). La cuenta, el número y la coexistencia los dice Meta
+    (`gateway/number_connection.py`): `GET /debug_token` del permiso → primer `target_ids` de
+    `whatsapp_business_management` en `granular_scopes`; `GET /<cuenta>/phone_numbers?sort=last_onboarded_time.desc` →
+    el primero; `GET /<número>?fields=is_on_biz_app` → `true` no se registra y se pide el historial. 409
+    `whatsapp.meta_rejected | number_not_in_account` (sin cuenta en el permiso o cuenta sin número), 429 `whatsapp.meta_rate_limited`, 502
     `whatsapp.meta_no_token`, 503 `whatsapp.meta_unreachable | not_configured`, 404 `hub_unknown`, 422. Nada se
     guarda hasta que Meta aceptó todos los pasos.
   - **12** `POST /internal/whatsapp/disconnect` `{"hub"}` → 200 `{"disconnected": true|false}` (WHATSAPP-F02).

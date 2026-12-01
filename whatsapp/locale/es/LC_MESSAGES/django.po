@@ -112,10 +112,6 @@ msgstr "nombre en WhatsApp"
 msgid "WhatsApp Business account"
 msgstr "cuenta de WhatsApp Business"
 
-#: models.py:34
-msgid "Meta business portfolio"
-msgstr "portfolio comercial de Meta"
-
 #: models.py:35
 msgid "business token"
 msgstr "permiso del negocio"
