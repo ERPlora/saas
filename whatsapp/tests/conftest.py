@@ -40,6 +40,7 @@ def whatsapp_on(settings):
     settings.WHATSAPP_CONFIG_ID = CONFIG_ID
     settings.WHATSAPP_GRAPH_VERSION = "v25.0"
     settings.WHATSAPP_REDIRECT_URI = REDIRECT_URI
+    settings.WHATSAPP_WEBHOOK_OVERRIDE_URL = ""
     settings.FERNET_KEY = FERNET_KEY
     settings.FERNET_KEY_PREVIOUS = ""
     return settings

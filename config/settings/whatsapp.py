@@ -28,3 +28,7 @@ WHATSAPP_MEDIA_BASE_URL = config(
 # of Meta's app. Door 10 hands it to the Hub, which opens the window with it, and door 11 exchanges the code with this
 # very value (Meta refuses another: error 100/36008). Not https outside development = WhatsApp off (whatsapp.I001).
 WHATSAPP_REDIRECT_URI = config("WHATSAPP_REDIRECT_URI", default=f"{WHATSAPP_MEDIA_BASE_URL}/whatsapp/return")
+# Meta's app has a single webhook address (erplora.com's). An environment sharing that app, like `pre`, names its own
+# here: connecting a number then asks Meta to send that account's messages to it, proven with WHATSAPP_VERIFY_TOKEN
+# (Meta's «webhook override»). Empty, as in production, the account uses the app's address.
+WHATSAPP_WEBHOOK_OVERRIDE_URL = config("WHATSAPP_WEBHOOK_OVERRIDE_URL", default="")
