@@ -377,7 +377,7 @@ Implicados: ninguno
   - **11** `POST /internal/whatsapp/connect` `{"hub", "code"}` → 200 `{"connected": true, "phone_number",
     "display_name", "history_requested"}` (WHATSAPP-F01, F09). La cuenta, el número y la coexistencia los dice Meta
     (`gateway/number_connection.py`): `GET /debug_token` del permiso → primer `target_ids` de
-    `whatsapp_business_management` en `granular_scopes`; `GET /<cuenta>/phone_numbers?sort=last_onboarded_time.desc` →
+    `whatsapp_business_management` en `granular_scopes`; `GET /<cuenta>/phone_numbers?sort=last_onboarded_time_descending` →
     el primero; `GET /<número>?fields=is_on_biz_app` → `true` no se registra y se pide el historial. 409
     `whatsapp.meta_rejected | number_not_in_account` (sin cuenta en el permiso o cuenta sin número), 429 `whatsapp.meta_rate_limited`, 502
     `whatsapp.meta_no_token`, 503 `whatsapp.meta_unreachable | not_configured`, 404 `hub_unknown`, 422. Nada se

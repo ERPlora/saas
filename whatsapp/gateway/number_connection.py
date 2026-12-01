@@ -135,7 +135,7 @@ def _onboarded_number(waba_id: str, token: str) -> dict:
     answer = meta.get(
         f"{waba_id}/phone_numbers",
         token=token,
-        params={"fields": "id,display_phone_number,verified_name", "sort": "last_onboarded_time.desc"},
+        params={"fields": "id,display_phone_number,verified_name", "sort": "last_onboarded_time_descending"},
     )
     numbers = [item for item in answer.get("data") or [] if isinstance(item, dict) and item.get("id")]
     if not numbers:
