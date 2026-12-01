@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:05f5c74c4812353c433ac2bf47e04733c6e039edb279ff6aed5b091729e15ed9 -->
+<!-- generated from WORKBOOK.md sha256:aeb6c7dd0bf183c96be4464146fb0f6c4e3276657b7ad792347e23b4baf3dfa1 -->
 
 ## What it is for and who it is for
 
@@ -115,7 +115,7 @@ Screen: WhatsApp inbox › Settings (in the Hub); Meta's window coming back
 Steps:
 1. In the inbox settings, tap "Connect WhatsApp": Meta's window opens, you sign in with Facebook, choose or type the number and, if the WhatsApp Business app on the phone is already in use, scan the code with the phone.
 2. When it ends, the window goes through erplora.com, which hands Meta's one-time code (or its reason for not giving one) back to the Hub and closes itself.
-3. The Hub passes erplora.com what Meta gave it; erplora.com gets the business's permission, checks that the chosen number is in that account, subscribes ERPlora's app to the account and registers the number (or, if it comes from the phone app, asks Meta for the contacts and the history without registering it).
+3. The Hub passes erplora.com what Meta gave it; erplora.com gets the business's permission, checks that the chosen number is in that account, subscribes ERPlora's app to the account (in an environment with its own notices address, such as the test one, it asks Meta to send that account's notices to that address) and registers the number (or, if it comes from the phone app, asks Meta for the contacts and the history without registering it).
 4. "Your number" turns "Connected" with the number and the business's name on WhatsApp.
 In: what Meta's window gives the Hub: a one-time code, the WhatsApp Business account, the chosen number and the portfolio.
 Out: the business's active number with its permission and PIN encrypted; the Hub learns it through its state snapshot (`whatsapp.number.connected`).
@@ -273,7 +273,7 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. When the notices address is set up in Meta's app, Meta calls erplora.com with the verification token and a challenge.
+1. When the notices address is set up in Meta's app, or when a number is connected in an environment with its own notices address, Meta calls that address with the verification token and a challenge.
 2. If the token matches the environment's, erplora.com returns the challenge and Meta accepts the address.
 3. From then on, every Meta notice arrives signed with the app's secret and erplora.com checks the signature before reading it.
 In: Meta's verification token and challenge.
