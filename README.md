@@ -368,8 +368,8 @@ sin `CACHE_KEY_PREFIX` o sin una de las otras tres, en `environment` o en `secre
 **Los ajustes viajan con el código** (`deploy/app-env.json`). Los ajustes del SaaS que no son secretos van en
 ese fichero, por entorno y por familia de tareas (`saas`, `saas-cron`, `saas-migrate` y `saas-worker`; `pre` no
 tiene `saas-cron`): `STRIPE_EXPECTED_MODE`, `PUBLIC_INDEXING_ENABLED`, `AEAT_PRODUCTION_ENABLED` y
-`PLATFORM_INVOICING_ENABLED` en todas, y en la web (`saas`) `MICROSOFT_STORE_APP_ID` y, solo en prod,
-`GA_MEASUREMENT_ID`. Cambiar uno es cambiar el fichero y desplegar. `CACHE_KEY_PREFIX`, las direcciones y los
+`PLATFORM_INVOICING_ENABLED` en todas, y en la web (`saas`) `MICROSOFT_STORE_APP_ID`, `WHATSAPP_WEBHOOK_OVERRIDE_URL`
+(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar uno es cambiar el fichero y desplegar. `CACHE_KEY_PREFIX`, las direcciones y los
 secretos siguen en `ERPlora/aws`. El despliegue (`ecs_deploy.py`, con `.github/scripts/app_env.py`) lee el
 fichero **del commit que despliega** y, antes de registrar nada, rechaza:
 

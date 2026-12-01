@@ -125,7 +125,8 @@ Las programa el repo de infraestructura (`aws`, `stacks/prod/scheduler.tf`), que
 `/whatsapp/return`; https fuera de `DEBUG`; tiene que estar entre las «Valid OAuth Redirect URIs» de la app de Meta),
 `WHATSAPP_WEBHOOK_OVERRIDE_URL` (vacío en producción; en un entorno que comparte la app de Meta, como `pre`, su propio
 `/webhooks/whatsapp/`: al conectar un número la suscripción la pasa a Meta con `WHATSAPP_VERIFY_TOKEN`, y los avisos de
-esa cuenta llegan ahí salvo los de plantillas y de la cuenta, que Meta manda siempre a la dirección de la app),
+esa cuenta llegan ahí salvo los de plantillas y de la cuenta, que Meta manda siempre a la dirección de la app; el
+valor de `pre` está en `deploy/app-env.json`),
 `FERNET_KEY` (en desarrollo, una fija; en producción nace vacía y el check la exige) y `FERNET_KEY_PREVIOUS`.
 
 ## Tests
