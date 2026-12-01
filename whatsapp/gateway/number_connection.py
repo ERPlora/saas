@@ -63,7 +63,7 @@ def connect(data: ConnectIn) -> tuple[int, dict]:
         token, expires_at = _business_token(data.code)
         chosen = _chosen_number(data.waba_id, token, data.phone_number_id)
         meta.post(f"{data.waba_id}/subscribed_apps", token=token, json=_webhook_override())
-        pin =queries.number_connecting(ctx, ConnectingIn(hub=data.hub, phone_number_id=chosen["id"])).pin
+        pin = queries.number_connecting(ctx, ConnectingIn(hub=data.hub, phone_number_id=chosen["id"])).pin
         pin = pin.get_secret_value()
         if not coexistence:
             pin = pin or f"{secrets.randbelow(10**6):06d}"
