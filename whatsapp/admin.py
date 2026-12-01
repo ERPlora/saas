@@ -64,7 +64,6 @@ class PhoneNumberAdmin(PlatformActions):
         "display_name",
         "phone_number_id",
         "waba_id",
-        "business_id",
         "is_on_biz_app",
         "token_state",
         "token_expires_at",

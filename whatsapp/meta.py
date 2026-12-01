@@ -198,13 +198,23 @@ def exchange_code(code: str) -> dict:
     return _request("GET", "oauth/access_token", token=None, params=params)
 
 
-def token_expiry(token: str) -> datetime | None:
-    """When ``token`` expires, as Meta's ``debug_token`` says it (``None``: it never does, Meta's ``0``)."""
+def debug_token(token: str) -> dict:
+    """What Meta's ``debug_token`` says of ``token`` (its ``data``: ``expires_at``, ``granular_scopes``…; ``{}``
+    without one)."""
     app_id, secret = app_credentials()
     params = {"input_token": token, "access_token": f"{app_id}|{secret}"}
     answer = _request("GET", "debug_token", token=None, params=params)
-    data = answer.get("data") if isinstance(answer.get("data"), dict) else {}
-    seconds = _int(data.get("expires_at"))
+    return answer.get("data") if isinstance(answer.get("data"), dict) else {}
+
+
+def token_expiry(token: str) -> datetime | None:
+    """When ``token`` expires, as Meta's ``debug_token`` says it (``None``: it never does, Meta's ``0``)."""
+    return expiry(debug_token(token))
+
+
+def expiry(described: dict) -> datetime | None:
+    """The expiry in what ``debug_token`` said of a token (``None``: it never expires, Meta's ``0``)."""
+    seconds = _int(described.get("expires_at"))
     return datetime.fromtimestamp(seconds, tz=UTC) if seconds and seconds > 0 else None
 
 

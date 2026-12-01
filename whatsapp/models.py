@@ -31,7 +31,6 @@ class PhoneNumber(models.Model):
     display_phone = models.CharField(_("number"), max_length=32)
     display_name = models.CharField(_("name on WhatsApp"), max_length=200, blank=True, default="")
     waba_id = models.CharField(_("WhatsApp Business account"), max_length=50)
-    business_id = models.CharField(_("Meta business portfolio"), max_length=50, blank=True, default="")
     access_token = EncryptedTextField(_("business token"), blank=True, default="")
     registration_pin = EncryptedTextField(_("registration PIN"), blank=True, default="")
     is_on_biz_app = models.BooleanField(
