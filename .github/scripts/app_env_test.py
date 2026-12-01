@@ -27,6 +27,7 @@ POLICIES_PRE = {
     "PUBLIC_INDEXING_ENABLED": "false",
     "STRIPE_EXPECTED_MODE": "test",
 }
+PRE_WEBHOOK = "https://pre.erplora.com/webhooks/whatsapp/"
 SETTINGS = {
     "prod": {
         "saas": {**POLICIES_PROD, "GA_MEASUREMENT_ID": "G-CHB9NM1C74", "MICROSOFT_STORE_APP_ID": "9P5C0XP1GS69"},
@@ -38,7 +39,7 @@ SETTINGS = {
         "saas": {
             **POLICIES_PRE,
             "MICROSOFT_STORE_APP_ID": "9P5C0XP1GS69",
-            "WHATSAPP_WEBHOOK_OVERRIDE_URL": "https://pre.erplora.com/webhooks/whatsapp/",
+            "WHATSAPP_WEBHOOK_OVERRIDE_URL": PRE_WEBHOOK,
         },
         "saas-migrate": dict(POLICIES_PRE),
         "saas-worker": dict(POLICIES_PRE),
@@ -271,7 +272,7 @@ class TheSafetyRules(FileTestCase):
         for environment, family in (("pre", "saas-worker"), ("prod", "saas-cron")):
             with self.subTest(environment=environment, family=family):
                 value = settings()
-                value[environment][family]["WHATSAPP_WEBHOOK_OVERRIDE_URL"] = "https://pre.erplora.com/webhooks/whatsapp/"
+                value[environment][family]["WHATSAPP_WEBHOOK_OVERRIDE_URL"] = PRE_WEBHOOK
                 self.assertRefused(value, f"{environment}.{family}.WHATSAPP_WEBHOOK_OVERRIDE_URL")
 
 
