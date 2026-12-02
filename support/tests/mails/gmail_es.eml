@@ -1,0 +1,81 @@
+MIME-Version: 1.0
+References: <team-7f3a@chat.example>
+In-Reply-To: <team-7f3a@chat.example>
+From: =?UTF-8?Q?Ana_Garc=C3=ADa?= <ana@equipo.example>
+Date: Wed, 2 Dec 2026 15:21:07 +0100
+Message-ID: <CAGmailEs001@mail.gmail.com>
+Subject: Re: [Support] marta@bar.example
+To: ERPlora <chat@chat.example>
+Content-Type: multipart/related; boundary="000000000000d4e5f6"
+
+--000000000000d4e5f6
+Content-Type: multipart/alternative; boundary="000000000000a1b2c3"
+
+--000000000000a1b2c3
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hola Marta,
+
+Gracias por la captura. Ya hemos cambiado la impresora de cocina y los tiqu=
+es
+vuelven a salir, tambi=C3=A9n los que se quedaron en cola.
+
+Los pasos est=C3=A1n en la gu=C3=ADa <https://erplora.example/ayuda/cocina>.
+
+[image: captura.png]
+
+--=20
+Ana Garc=C3=ADa
+
+
+El mi=C3=A9, 2 dic 2026 a las 15:03, Marta L=C3=B3pez (<chat@chat.example>)
+escribi=C3=B3:
+
+> La cocina no imprime desde ayer.
+>
+> ---
+> Cuenta: marta@bar.example
+
+--000000000000a1b2c3
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr"><div>Hola Marta,</div><div><br></div><div>Gracias por la c=
+aptura. Ya hemos cambiado la impresora de cocina y los tiques vuelven a sal=
+ir, tambi=C3=A9n los que se quedaron en cola.</div><div><br></div><div>Los =
+pasos est=C3=A1n en <a href=3D"https://erplora.example/ayuda/cocina">la gu=
+=C3=ADa</a>.</div><div><br></div><div><img src=3D"cid:ii_shot_gmail_es" alt=
+=3D"captura.png" width=3D"320" height=3D"200"></div><div><br></div><span cl=
+ass=3D"gmail_signature_prefix">-- </span><br><div dir=3D"ltr" class=3D"gmai=
+l_signature" data-smartmail=3D"gmail_signature"><div dir=3D"ltr">Ana Garc=
+=C3=ADa<br><img src=3D"cid:ii_logo_gmail_es" width=3D"96" height=3D"30"></d=
+iv></div></div><br><div class=3D"gmail_quote gmail_quote_container"><div di=
+r=3D"ltr" class=3D"gmail_attr">El mi=C3=A9, 2 dic 2026 a las 15:03, Marta L=
+=C3=B3pez (&lt;<a href=3D"mailto:chat@chat.example">chat@chat.example</a>&g=
+t;) escribi=C3=B3:<br></div><blockquote class=3D"gmail_quote" style=3D"marg=
+in:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:1e=
+x"><u></u><p>La cocina no imprime desde ayer.</p><p>---</p><p>Cuenta: marta=
+@bar.example</p></blockquote></div>
+
+--000000000000a1b2c3--
+
+--000000000000d4e5f6
+Content-Type: image/png; name="captura.png"
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename="captura.png"
+Content-ID: <ii_shot_gmail_es>
+X-Attachment-Id: ii_shot_gmail_es
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4IScHAAK2AQU0pnWq
+AAAAAElFTkSuQmCC
+--000000000000d4e5f6
+Content-Type: image/png; name="logo.png"
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename="logo.png"
+Content-ID: <ii_logo_gmail_es>
+X-Attachment-Id: ii_logo_gmail_es
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQCbgDAAG8AUHLnseA
+AAAAAElFTkSuQmCC
+--000000000000d4e5f6--

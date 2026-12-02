@@ -1,0 +1,66 @@
+From: Tom Baker <tom@salon.example>
+Message-Id: <A1B2C3D4-0001-4E5F-8A9B-000000000002@salon.example>
+Content-Type: multipart/alternative;
+	boundary="Apple-Mail=_1A"
+Mime-Version: 1.0 (Mac OS X Mail 16.0 \(3864.200.81.1.6\))
+Subject: Re: Your chat with ERPlora support
+Date: Wed, 2 Dec 2026 16:02:45 +0100
+In-Reply-To: <customer-91bc@chat.example>
+To: ERPlora <chat@chat.example>
+References: <customer-91bc@chat.example>
+X-Mailer: Apple Mail (2.3864.200.81.1.6)
+
+
+--Apple-Mail=_1A
+Content-Type: text/plain;
+	charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Still the same, here is a photo of the screen.
+
+
+
+> On 2 Dec 2026, at 15:40, Ana Garcia (ERPlora) <chat@chat.example> wrote:
+>=20
+> Download it again and tell us whether it is right.
+
+
+--Apple-Mail=_1A
+Content-Type: multipart/mixed;
+	boundary="Apple-Mail=_2B"
+
+
+--Apple-Mail=_2B
+Content-Type: text/html;
+	charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><meta http-equiv=3D"content-type" content=3D"text/html; charset=
+=3Dutf-8"></head><body style=3D"overflow-wrap: break-word; -webkit-nbsp-mod=
+e: space; line-break: after-white-space;"><div>Still the same, here is a ph=
+oto of the screen.</div><div><br></div></body></html>
+--Apple-Mail=_2B
+Content-Disposition: inline;
+	filename="photo.png"
+Content-Type: image/png;
+	x-unix-mode=0644;
+	name="photo.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4IScHAAK2AQU0pnWq
+AAAAAElFTkSuQmCC
+--Apple-Mail=_2B
+Content-Type: text/html;
+	charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><meta http-equiv=3D"content-type" content=3D"text/html; charset=
+=3Dutf-8"></head><body style=3D"overflow-wrap: break-word; -webkit-nbsp-mod=
+e: space; line-break: after-white-space;"><br id=3D"lineBreakAtBeginningOfM=
+essage"><div><br><blockquote type=3D"cite"><div>On 2 Dec 2026, at 15:40, An=
+a Garcia (ERPlora) &lt;chat@chat.example&gt; wrote:</div><br class=3D"Apple=
+-interchange-newline"><div><div>Download it again and tell us whether it is=
+ right.</div></div></blockquote></div><br></body></html>
+--Apple-Mail=_2B--
+
+--Apple-Mail=_1A--

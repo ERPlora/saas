@@ -1,0 +1,72 @@
+From: =?utf-8?Q?Marta_L=C3=B3pez?= <marta@bar.example>
+Message-Id: <A1B2C3D4-0001-4E5F-8A9B-000000000001@bar.example>
+Content-Type: multipart/alternative;
+	boundary="Apple-Mail=_1A"
+Mime-Version: 1.0 (Mac OS X Mail 16.0 \(3864.200.81.1.6\))
+Subject: Re: Tu chat con el soporte de ERPlora
+Date: Wed, 2 Dec 2026 16:02:45 +0100
+In-Reply-To: <customer-91bc@chat.example>
+To: ERPlora <chat@chat.example>
+References: <customer-91bc@chat.example>
+X-Mailer: Apple Mail (2.3864.200.81.1.6)
+
+
+--Apple-Mail=_1A
+Content-Type: text/plain;
+	charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Sigue igual, os mando una foto de la pantalla.
+
+Pasa en dos sitios:
+- Caja
+- Cocina
+
+
+
+> El 2 dic 2026, a las 15:40, Ana Garc=C3=ADa (ERPlora) <chat@chat.example>=
+ escribi=C3=B3:
+>=20
+> Vuelve a descargarla y dinos si sale bien.
+
+
+--Apple-Mail=_1A
+Content-Type: multipart/mixed;
+	boundary="Apple-Mail=_2B"
+
+
+--Apple-Mail=_2B
+Content-Type: text/html;
+	charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><meta http-equiv=3D"content-type" content=3D"text/html; charset=
+=3Dutf-8"></head><body style=3D"overflow-wrap: break-word; -webkit-nbsp-mod=
+e: space; line-break: after-white-space;"><div>Sigue igual, os mando una fo=
+to de la pantalla.</div><div><br></div><div>Pasa en dos sitios:</div><div>-=
+ Caja</div><div>- Cocina</div><div><br></div></body></html>
+--Apple-Mail=_2B
+Content-Disposition: inline;
+	filename="foto.png"
+Content-Type: image/png;
+	x-unix-mode=0644;
+	name="foto.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4IScHAAK2AQU0pnWq
+AAAAAElFTkSuQmCC
+--Apple-Mail=_2B
+Content-Type: text/html;
+	charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><meta http-equiv=3D"content-type" content=3D"text/html; charset=
+=3Dutf-8"></head><body style=3D"overflow-wrap: break-word; -webkit-nbsp-mod=
+e: space; line-break: after-white-space;"><br id=3D"lineBreakAtBeginningOfM=
+essage"><div><br><blockquote type=3D"cite"><div>El 2 dic 2026, a las 15:40,=
+ Ana Garc=C3=ADa (ERPlora) &lt;chat@chat.example&gt; escribi=C3=B3:</div><b=
+r class=3D"Apple-interchange-newline"><div><div>Vuelve a descargarla y dino=
+s si sale bien.</div></div></blockquote></div><br></body></html>
+--Apple-Mail=_2B--
+
+--Apple-Mail=_1A--

@@ -28,4 +28,9 @@ os.environ["AWS_STORAGE_BUCKET_NAME"] = ""
 for _name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY"):
     os.environ[_name] = ""
 
+# The support chat's mailbox off, whatever the shell or `.env` holds: no test writes from it nor reads it. A test that
+# needs one sets it on `settings` (support/tests/conftest.py, `chat_account`).
+os.environ["SUPPORT_CHAT_EMAIL"] = ""
+os.environ["SUPPORT_CHAT_EMAIL_PASSWORD"] = ""
+
 from config.settings import *  # noqa: E402, F403

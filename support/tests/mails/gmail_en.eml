@@ -1,0 +1,76 @@
+MIME-Version: 1.0
+References: <team-7f3a@chat.example>
+In-Reply-To: <team-7f3a@chat.example>
+From: Ana Garcia <ana@equipo.example>
+Date: Wed, 2 Dec 2026 15:21:07 +0100
+Message-ID: <CAGmailEn001@mail.gmail.com>
+Subject: Re: [Support] tom@salon.example
+To: ERPlora <chat@chat.example>
+Content-Type: multipart/related; boundary="000000000000d4e5f6"
+
+--000000000000d4e5f6
+Content-Type: multipart/alternative; boundary="000000000000a1b2c3"
+
+--000000000000a1b2c3
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Tom,
+
+Thanks, the booking is back. The calendar had the wrong time zone, so the
+appointments of the afternoon were shown one hour early.
+
+[image: captura.png]
+
+--=20
+Ana Garcia
+
+
+On Wed, Dec 2, 2026 at 3:03=E2=80=AFPM Tom Baker <chat@chat.example>
+wrote:
+
+> A booking is missing.
+>
+> ---
+> Account: tom@salon.example
+
+--000000000000a1b2c3
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr"><div>Hi Tom,</div><div><br></div><div>Thanks, the booking =
+is back. The calendar had the wrong time zone, so the appointments of the a=
+fternoon were shown one hour early.</div><div><br></div><div><img src=3D"ci=
+d:ii_shot_gmail_en" alt=3D"captura.png" width=3D"320" height=3D"200"></div>=
+<div><br></div><span class=3D"gmail_signature_prefix">-- </span><br><div di=
+r=3D"ltr" class=3D"gmail_signature" data-smartmail=3D"gmail_signature"><div=
+ dir=3D"ltr">Ana Garcia<br><img src=3D"cid:ii_logo_gmail_en" width=3D"96" h=
+eight=3D"30"></div></div></div><br><div class=3D"gmail_quote gmail_quote_co=
+ntainer"><div dir=3D"ltr" class=3D"gmail_attr">On Wed, Dec 2, 2026 at 3:03=
+=E2=80=AFPM Tom Baker &lt;<a href=3D"mailto:chat@chat.example">chat@chat.ex=
+ample</a>&gt; wrote:<br></div><blockquote class=3D"gmail_quote" style=3D"ma=
+rgin:0px 0px 0px 0.8ex;border-left:1px solid rgb(204,204,204);padding-left:=
+1ex"><u></u><p>A booking is missing.</p><p>---</p><p>Account: tom@salon.exa=
+mple</p></blockquote></div>
+
+--000000000000a1b2c3--
+
+--000000000000d4e5f6
+Content-Type: image/png; name="captura.png"
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename="captura.png"
+Content-ID: <ii_shot_gmail_en>
+X-Attachment-Id: ii_shot_gmail_en
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4IScHAAK2AQU0pnWq
+AAAAAElFTkSuQmCC
+--000000000000d4e5f6
+Content-Type: image/png; name="logo.png"
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename="logo.png"
+Content-ID: <ii_logo_gmail_en>
+X-Attachment-Id: ii_logo_gmail_en
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQCbgDAAG8AUHLnseA
+AAAAAElFTkSuQmCC
+--000000000000d4e5f6--
