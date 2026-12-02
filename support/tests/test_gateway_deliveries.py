@@ -12,7 +12,7 @@ from django.core.mail.backends.locmem import EmailBackend
 from django.db import OperationalError
 from django.utils import timezone
 
-from hubs.tests.conftest import hub_double, offline_hub  # noqa: F401 - the Hub played on a port
+from hubs.tests import conftest as hubs_fixtures
 from support.gateway import deliveries
 from support.mail import MAILER
 from support.models import Message
@@ -20,6 +20,8 @@ from support.services import messages
 from support.tests.conftest import PNG
 
 pytestmark = pytest.mark.django_db
+#: The Hub played on a port, and none at all.
+hub_double, offline_hub = hubs_fixtures.hub_double, hubs_fixtures.offline_hub
 DOOR = "^/internal/support/message$"
 
 
@@ -182,7 +184,7 @@ def told(owner, business):
     return message
 
 
-def test_the_hub_is_told_of_an_answer(told, business, hub_double):  # noqa: F811
+def test_the_hub_is_told_of_an_answer(told, business, hub_double):
     hub_double.answer("POST", DOOR, 200, {"created": True})
 
     counts = deliveries.deliver_pass()
@@ -193,7 +195,7 @@ def test_the_hub_is_told_of_an_answer(told, business, hub_double):  # noqa: F811
     assert +counts == {"told": 1}
 
 
-def test_a_person_the_business_does_not_know_is_told_nothing_more(told, hub_double):  # noqa: F811
+def test_a_person_the_business_does_not_know_is_told_nothing_more(told, hub_double):
     hub_double.answer("POST", DOOR, 404, {"error": {"code": "support.unknown_person"}})
 
     deliveries.deliver_pass()
@@ -201,7 +203,7 @@ def test_a_person_the_business_does_not_know_is_told_nothing_more(told, hub_doub
     assert states(told)[1] == "delivered"
 
 
-def test_a_notice_the_hub_refuses_is_not_repeated(told, hub_double, caplog):  # noqa: F811
+def test_a_notice_the_hub_refuses_is_not_repeated(told, hub_double, caplog):
     hub_double.answer("POST", DOOR, 422, {"error": {"code": "internal.payload_invalid"}})
 
     with caplog.at_level(logging.WARNING, logger="support.gateway"):
@@ -213,14 +215,14 @@ def test_a_notice_the_hub_refuses_is_not_repeated(told, hub_double, caplog):  # 
 
 
 @pytest.mark.parametrize("status", [404, 409, 500, 503])
-def test_any_other_answer_is_tried_again(told, hub_double, status):  # noqa: F811
+def test_any_other_answer_is_tried_again(told, hub_double, status):
     hub_double.answer("POST", DOOR, status, {"error": {"code": "whatever"}})
 
     assert +deliveries.deliver_pass() == {"hub_retried": 1}
     assert states(told)[1] == "pending"
 
 
-def test_a_hub_that_does_not_answer_is_tried_again_and_does_not_hold_the_mail(owner, business, offline_hub):  # noqa: F811
+def test_a_hub_that_does_not_answer_is_tried_again_and_does_not_hold_the_mail(owner, business, offline_hub):
     message = answer(customer(owner, origin="hub", hub=business).conversation)
 
     counts = deliveries.deliver_pass()
@@ -232,7 +234,7 @@ def test_a_hub_that_does_not_answer_is_tried_again_and_does_not_hold_the_mail(ow
     assert +counts == {"mailed": 2, "hub_retried": 1}
 
 
-def test_a_business_that_went_is_told_nothing(told, business, hub_double):  # noqa: F811
+def test_a_business_that_went_is_told_nothing(told, business, hub_double):
     business.delete()
 
     deliveries.deliver_pass()

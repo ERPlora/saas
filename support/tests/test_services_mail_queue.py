@@ -9,7 +9,7 @@ import pytest
 from django.db import transaction
 from django.utils import timezone
 
-from base.tests.conftest import other_session  # noqa: F401 - a second database session
+from base.tests import conftest as base_fixtures
 from support.models import Conversation, Message
 from support.queries.mail_queue import queue_next_due
 from support.schemas import QueueClaimIn, QueueNextDueIn, QueueRecordIn
@@ -17,6 +17,8 @@ from support.services import mail_queue, messages
 from support.services.mail_queue import GIVE_UP_AFTER, HELD, platform_context
 
 pytestmark = pytest.mark.django_db
+#: A second database session.
+other_session = base_fixtures.other_session
 
 
 def customer(user, text="No imprime", **fields) -> Message:
@@ -79,7 +81,7 @@ def test_the_hub_s_notice_is_a_queue_of_its_own(owner, business):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_one_another_worker_is_taking_is_skipped(make_user, other_session):  # noqa: F811
+def test_one_another_worker_is_taking_is_skipped(make_user, other_session):
     first, second = customer(make_user("a@bar.example")), customer(make_user("b@bar.example"))
     other_session.execute("BEGIN")
     other_session.execute("SELECT id FROM support_message WHERE id = %s FOR UPDATE", [first.pk])

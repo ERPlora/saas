@@ -15,14 +15,9 @@ from django.utils import timezone
 
 from base import worker
 from base.listener import Listener
-from base.tests.test_worker import (  # noqa: F401 - the loop's fixtures and doubles
-    NOTHING,
-    TEN_O_SEVEN,
-    Clock,
-    Ear,
-    keep_the_connection,
-)
-from hubs.tests.conftest import make_user, owner  # noqa: F401 - an account
+from base.tests import test_worker as the_loop
+from base.tests.test_worker import NOTHING, TEN_O_SEVEN, Clock, Ear
+from hubs.tests import conftest as hubs_fixtures
 from support.gateway import deliveries as chat
 from support.gateway import replies
 from support.mail import MAILER
@@ -33,6 +28,8 @@ from support.services import messages
 from whatsapp import queries as whatsapp_queries
 from whatsapp.gateway import deliveries as whatsapp
 from whatsapp.schemas import NextDueOut
+
+make_user, keep_the_connection = hubs_fixtures.make_user, the_loop.keep_the_connection
 
 
 @pytest.fixture(autouse=True)
@@ -197,7 +194,7 @@ def test_looking_at_an_empty_mailbox_asks_the_database_nothing(mailbox, monkeypa
 
 
 @pytest.mark.django_db(transaction=True)
-def test_a_message_is_mailed_as_soon_as_it_is_written(make_user):  # noqa: F811
+def test_a_message_is_mailed_as_soon_as_it_is_written(make_user):
     stop, sleeping = threading.Event(), threading.Event()
     ear = worker.make_listener()
     errors: list[BaseException] = []
