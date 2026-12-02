@@ -36,7 +36,6 @@ def test_an_account_takes_its_conversation_and_its_files(
 
     assert not Conversation.objects.filter(user_id=owner_id).exists()
     assert (Message.objects.count(), Attachment.objects.count()) == (1, 2)
-    assert files.listdir("support") == ([other_owner.pk.hex], []) or folder(files, other_owner)
     assert files.listdir(f"support/{owner_id.hex}")[1] == []
     assert len(folder(files, other_owner)) == 2
 
