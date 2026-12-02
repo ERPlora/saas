@@ -16,6 +16,8 @@ cualquier chat, con imágenes, vídeos y otros archivos, y la respuesta aparece 
 - Cada mensaje es también un correo: al equipo le llega a su buzón y contesta con «Responder»; a la persona le llega
   copia de cada respuesta y puede contestar desde su correo.
 - La conversación se borra con la cuenta.
+- Es para resolver dudas, pedir ayuda o preguntar antes de contratar. Para avisar de un fallo está «Reportar un problema»
+  (ACCOUNTS-F38), a su lado en el menú de usuario: ERPlora lo analiza y contesta por correo.
 
 Quién la usa:
 
@@ -33,7 +35,8 @@ Quién la usa:
 - Hace falta una cuenta de erplora.com. Quien entra en un negocio con un PIN no tiene cuenta con la que escribir.
 - En un mensaje caben hasta 10.000 caracteres y 5 archivos de cualquier tipo, con 20 MB como mucho entre todos. Un
   mensaje lleva texto, archivos o las dos cosas.
-- Cada cuenta puede enviar hasta 30 mensajes por hora, contando juntos los de erplora.com y los de sus negocios.
+- Cada cuenta puede enviar hasta 30 mensajes por hora, contando juntos los de erplora.com, los de sus negocios y
+  los informes de «Reportar un problema».
 
 ## Pantallas
 
@@ -193,7 +196,7 @@ Implicados: ninguno
   `…/messages/list`, `…/messages/read` y `/internal/support/attachments/get`, firmadas, con la cuenta de la sesión del
   Hub (`account`) y el negocio (`hub`). Corren las mismas operaciones en nombre de esa cuenta: 404
   `accounts.unknown_account`, 403 `accounts.not_a_member` si no entra en ese negocio.
-- **Límite**: `SUPPORT_MESSAGE_RATELIMIT` (30 por hora y cuenta), común al panel y al Hub; 429
+- **Límite**: `SUPPORT_REPORT_RATELIMIT` (30 por hora y cuenta), común al panel, al Hub y a «Reportar un problema»; 429
   `accounts.too_many_attempts`. Se cuenta antes de guardar nada.
 - **Identificadores de correo**: `mail_id` es el `Message-ID` con el que sale nuestro correo (al equipo si el mensaje
   es del cliente, al cliente si es del agente) y lleva 122 bits al azar; `received_id`, el del correo por el que
@@ -240,8 +243,7 @@ Implicados: ninguno
 - **La pantalla** (`frontend/pages/SupportPage.vue`, `/dashboard/support`) pinta `SupportChat` de `@erplora/ui`, el mismo
   componente que el hub; `frontend/conversation.ts` lleva la conversación: la página más reciente llega en vivo y las
   anteriores se piden con `before`. Marca la lectura cuando una respuesta está a la vista: en una pestaña tapada, o con
-  otra pantalla del panel encima (esta se queda montada debajo), espera a que se mire. `/report-a-problem` y
-  `/dashboard/report-a-problem`, el formulario al que sustituyó, llevan aquí (301).
+  otra pantalla del panel encima (esta se queda montada debajo), espera a que se mire.
 - **Pruebas**: las del servidor en `tests/`, las de la pantalla junto a su código y el recorrido entero (un mensaje con un
   archivo, su correo, la respuesta por correo y su llegada en vivo) en `tests/e2e/panel/support.spec.ts`.
 - El asistente del panel responde con este manual (`assistant.knowledge.WORKBOOK_APPS`), hasta este apartado.

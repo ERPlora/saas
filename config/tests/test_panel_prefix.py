@@ -1,7 +1,7 @@
-"""The panel lives under ``/dashboard/`` (HUBS-F10): Businesses, Store, Billing, Account and Support. Its
-old addresses at the root lead there for good (301), with the page under them and the query (``?business=``,
-``?surface=account``): bookmarks, the Hub's links and the mails already sent. The sign-in's pages, the invitations and
-the launcher stay at the root.
+"""The panel lives under ``/dashboard/`` (HUBS-F10): Businesses, Store, Billing, Account, Support and «Report a
+problem». Its old addresses at the root lead there for good (301), with the page under them and the query
+(``?business=``, ``?surface=account``): bookmarks, the Hub's links and the mails already sent. The sign-in's pages, the
+invitations and the launcher stay at the root.
 """
 
 import uuid
@@ -35,20 +35,13 @@ def is_shell(response) -> bool:
         ("/store", "/dashboard/store"),
         (f"/store/plans?business={BUSINESS}", f"/dashboard/store/plans?business={BUSINESS}"),
         (f"/store/modules?business={BUSINESS}&app=sales", f"/dashboard/store/modules?business={BUSINESS}&app=sales"),
+        ("/report-a-problem", "/dashboard/report-a-problem"),
     ],
 )
 def test_an_address_of_the_panel_at_the_root_leads_under_dashboard_for_good(client, old, new):
     response = client.get(old, HTTP_HOST=HOST)
 
     assert (response.status_code, response["Location"]) == (301, new)
-
-
-@pytest.mark.parametrize("old", ["/report-a-problem", "/dashboard/report-a-problem"])
-def test_the_old_addresses_of_report_a_problem_lead_to_the_support_chat_for_good(client, old):
-    response = client.get(f"{old}?surface=account", follow=True, HTTP_HOST=HOST)
-
-    assert response.redirect_chain == [("/dashboard/support?surface=account", 301)]
-    assert is_shell(response)
 
 
 def test_the_moved_page_is_the_panel_in_one_hop(client):
@@ -82,6 +75,7 @@ def test_the_dashboard_itself_is_businesses_in_one_hop(client, bare):
         "/dashboard/billing/invoices",
         "/dashboard/store/plans",
         "/dashboard/support",
+        "/dashboard/report-a-problem",
     ],
 )
 def test_the_panel_under_dashboard_is_the_spa(client, path):

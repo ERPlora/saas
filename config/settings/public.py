@@ -24,9 +24,9 @@ COOKIE_CONSENT_SECURE = not DEBUG
 
 # Messages of the contact form per address (django-ratelimit, over the default cache).
 CONTACT_FORM_RATELIMIT = config("CONTACT_FORM_RATELIMIT", default="10/h")
-# Messages of the support chat per account (django-ratelimit, over the default cache), from the panel and from its
-# businesses' Hubs all together.
-SUPPORT_MESSAGE_RATELIMIT = config("SUPPORT_MESSAGE_RATELIMIT", default="30/h")
+# Messages to support per account (django-ratelimit, over the default cache): the chat and «Report a problem», from the
+# panel and from a business's Hub, all together.
+SUPPORT_REPORT_RATELIMIT = config("SUPPORT_REPORT_RATELIMIT", default="30/h")
 # The browsers' CSP reports per address (/csp-report/, base/csp_report.py).
 CSP_REPORT_RATELIMIT = config("CSP_REPORT_RATELIMIT", default="60/h")
 

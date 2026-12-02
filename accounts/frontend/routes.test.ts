@@ -18,6 +18,7 @@ vi.mock('./pages/TwoFactorAuthenticatePage.vue', () => ({ default: { name: 'TwoF
 vi.mock('./pages/TwoFactorSettingsPage.vue', () => ({ default: { name: 'TwoFactorSettingsPage' } }));
 vi.mock('./pages/ReauthenticatePage.vue', () => ({ default: { name: 'ReauthenticatePage' } }));
 vi.mock('./pages/AccountPage.vue', () => ({ default: { name: 'AccountPage' } }));
+vi.mock('./pages/ReportProblemPage.vue', () => ({ default: { name: 'ReportProblemPage' } }));
 vi.mock('./pages/SignOutPage.vue', () => ({ default: { name: 'SignOutPage' } }));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -47,6 +48,8 @@ describe('accounts routes.ts', () => {
       // Account: one address per section, the footer tabbar follows the route.
       ['/dashboard/account', { auth: true }],
       ['/dashboard/account/:tab(profile|security|preferences|api-keys)', { auth: true }],
+      // «Report a problem» of the user menu: the account goes with the report.
+      ['/dashboard/report-a-problem', { auth: true }],
       // Where the Hub's «Sign out» lands (`hub/base/auth_views.py` SAAS_LOGOUT_PATH): erplora.com asks before
       // closing its own session, in the auth card; open to a visitor, whom it sends to the launcher.
       ['/logout', { auth: false, chrome: false }],
@@ -85,6 +88,7 @@ describe('accounts routes.ts', () => {
       '/2fa': 'TwoFactorSettingsPage',
       '/reauthenticate': 'ReauthenticatePage',
       '/dashboard/account/:tab(profile|security|preferences|api-keys)': 'AccountPage',
+      '/dashboard/report-a-problem': 'ReportProblemPage',
       '/logout': 'SignOutPage',
     };
     for (const route of routes.filter((r) => !r.redirect)) {

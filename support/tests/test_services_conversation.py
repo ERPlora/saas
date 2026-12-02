@@ -145,7 +145,7 @@ def test_what_is_written_in_a_business_goes_to_the_same_conversation_with_its_bu
 # --- How many -----------------------------------------------------------------------------------------------------
 
 
-@override_settings(SUPPORT_MESSAGE_RATELIMIT="2/h")
+@override_settings(SUPPORT_REPORT_RATELIMIT="2/h")
 def test_the_limit_is_one_per_account_for_the_panel_and_its_businesses(owner, other_owner, business, files):
     from_panel(owner)
     from_hub(owner, business)
@@ -158,6 +158,24 @@ def test_the_limit_is_one_per_account_for_the_panel_and_its_businesses(owner, ot
     assert Message.objects.count() == 2
     assert kept(files, owner) == []
     from_panel(other_owner)
+
+
+@override_settings(SUPPORT_REPORT_RATELIMIT="2/h")
+def test_a_report_of_a_problem_counts_as_a_message_and_a_message_as_a_report(owner):
+    from accounts.schemas import SupportReportIn
+    from accounts.services.problem_reports import support_report
+
+    def report():
+        return support_report(ctx_for(owner), SupportReportIn(subject="No imprime", description="Desde ayer."))
+
+    report()
+    from_panel(owner)
+
+    for write in (report, lambda: from_panel(owner)):
+        with pytest.raises(OperationError) as refused:
+            write()
+        assert (refused.value.status, refused.value.code) == (429, "accounts.too_many_attempts")
+    assert Message.objects.count() == 1
 
 
 # --- Read ---------------------------------------------------------------------------------------------------------

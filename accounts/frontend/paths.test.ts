@@ -14,7 +14,7 @@ import billingRoutes from '../../billing/frontend/routes';
 import hubRoutes from '../../hubs/frontend/routes';
 import supportRoutes from '../../support/frontend/routes';
 import accountRoutes from './routes';
-import { ACCOUNT, BILLING, BUSINESSES, LAUNCHER, letGoPage, PANEL, STORE, SUPPORT } from './paths';
+import { ACCOUNT, BILLING, BUSINESSES, LAUNCHER, letGoPage, PANEL, REPORT_PROBLEM, STORE, SUPPORT } from './paths';
 
 // The real `readdirSync` and `readFileSync`, watched: the guardrails search the frontends read once (see `beforeAll`).
 vi.mock('node:fs', async (importOriginal) => {
@@ -29,7 +29,7 @@ const DIRS = ['accounts/frontend', 'hubs/frontend', 'billing/frontend', 'fiscal/
 const SPELLED = /['"]\/launch(?=['"?#])/;
 /** A page of the panel spelled as a literal in code, under `/dashboard` or at the root where it lived before
  *  (`'/businesses'`, `"/store/plans"`, `` `/billing/invoices/${id}` ``, `router-link="/account"`). */
-const PANEL_SPELLED = /['"`]\/(?:dashboard|businesses|account|billing|store|support)(?=[/'"`?#])/;
+const PANEL_SPELLED = /['"`]\/(?:dashboard|businesses|account|billing|store|support|report-a-problem)(?=[/'"`?#])/;
 const ROUTES: RouteRecordRaw[] = [...hubRoutes, ...accountRoutes, ...billingRoutes, ...supportRoutes];
 
 function sources(dir: string): string[] {
@@ -105,15 +105,16 @@ describe('LAUNCHER', () => {
 describe('PANEL', () => {
   it('is /dashboard, and each page of the panel is a route under it', () => {
     expect(PANEL).toBe('/dashboard');
-    expect([BUSINESSES, STORE, BILLING, ACCOUNT, SUPPORT]).toEqual([
+    expect([BUSINESSES, STORE, BILLING, ACCOUNT, SUPPORT, REPORT_PROBLEM]).toEqual([
       '/dashboard/businesses',
       '/dashboard/store',
       '/dashboard/billing',
       '/dashboard/account',
       '/dashboard/support',
+      '/dashboard/report-a-problem',
     ]);
     const paths = ROUTES.map((route) => route.path);
-    for (const page of [BUSINESSES, STORE, BILLING, ACCOUNT, SUPPORT]) expect(paths, page).toContain(page);
+    for (const page of [BUSINESSES, STORE, BILLING, ACCOUNT, SUPPORT, REPORT_PROBLEM]) expect(paths, page).toContain(page);
   });
 
   it('holds every page shown with the panel\'s menu, and none of the sign-in, the launcher or the invitations', () => {

@@ -1,4 +1,4 @@
-// accounts (accounts/schemas.py): Account → Profile · Preferences, and the account's hubs.
+// accounts (accounts/schemas.py): Account → Profile · Preferences, the account's hubs and «Report a problem».
 
 /** `accounts.HubListIn`: no parameters (the account is the session's). */
 export type HubListIn = Record<string, never>;
@@ -169,6 +169,19 @@ export interface PhotoUploadIn {
   image: string;
 }
 
+/** `accounts.SupportReportIn`: «Report a problem» (ACCOUNTS-F38). */
+export interface SupportReportIn {
+  subject: string;
+  description: string;
+  /** The panel's page the person came from. */
+  page?: string | null;
+}
+
+/** `accounts.SupportReportOut`: where support answers. */
+export interface SupportReportOut {
+  reply_to: string;
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'accounts.hub.list': { input: HubListIn; output: HubListOut };
@@ -182,5 +195,6 @@ declare module '@erplora/ui/sdk' {
     'accounts.photo.remove': { input: Record<string, never> | undefined; output: ProfileOut };
     'accounts.preferences.get': { input: Record<string, never> | undefined; output: PreferencesOut };
     'accounts.preferences.update': { input: PreferencesUpdateIn; output: PreferencesOut };
+    'accounts.support.report': { input: SupportReportIn; output: SupportReportOut };
   }
 }

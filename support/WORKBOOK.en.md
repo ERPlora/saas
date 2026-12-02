@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:45f81b998f6bed4396727dcfe8e397636a286bf16fa45cb145abdc50e1f1c6a6 -->
+<!-- generated from WORKBOOK.md sha256:7a0bfbfdbb5641f6e2f57b23c227acbaaec4db276d7eef5d02cee08e35aed1c0 -->
 
 ## What it is for and who it is for
 
@@ -9,6 +9,8 @@ images, videos and other files, and the answer appears in the same conversation.
 - Each message is also an email: the team gets it in its mailbox and answers with "Reply"; the person gets a copy of
   each answer and can reply from their email.
 - The conversation is deleted with the account.
+- It is for questions, for help or to ask before buying. To report a failure there is "Report a problem" (ACCOUNTS-F38),
+  next to it in the user menu: ERPlora looks into it and answers by email.
 
 Who uses it:
 
@@ -26,7 +28,8 @@ Who uses it:
 - An erplora.com account is needed. Whoever signs in to a business with a PIN has no account to write with.
 - A message takes up to 10,000 characters and 5 files of any type, 20 MB at most all together. A message carries text,
   files or both.
-- Each account can send up to 30 messages an hour, counting together those from erplora.com and from its businesses.
+- Each account can send up to 30 messages an hour, counting together those from erplora.com, those from its
+  businesses and the reports of "Report a problem".
 
 ## Screens
 

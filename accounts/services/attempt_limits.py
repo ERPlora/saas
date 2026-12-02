@@ -44,6 +44,6 @@ def too_many_attempts() -> OperationError:
 
 def count_support_message(user, request) -> None:
     """Count a message ``user`` writes to support, from the panel or from a business's Hub (the same
-    ``SUPPORT_MESSAGE_RATELIMIT`` for both), and refuse the one past the limit."""
-    if _spent(request, settings.SUPPORT_MESSAGE_RATELIMIT, "support.message", f"user:{user.pk}"):
+    ``SUPPORT_REPORT_RATELIMIT`` for both), and refuse the one past the limit."""
+    if _spent(request, settings.SUPPORT_REPORT_RATELIMIT, "accounts.support.report", f"user:{user.pk}"):
         raise too_many_attempts()

@@ -119,7 +119,7 @@ class TestWriting:
         assert refused(hub(SEND, message(**changes))) == (422, code)
         assert not Message.objects.exists()
 
-    @override_settings(SUPPORT_MESSAGE_RATELIMIT="2/h")
+    @override_settings(SUPPORT_REPORT_RATELIMIT="2/h")
     def test_the_limit_is_one_per_account_with_the_panel(self, hub, client, owner):
         client.force_login(owner)
         assert api_post(client, "/api/support/messages/send", {"text": "Hola"}).status_code == 200

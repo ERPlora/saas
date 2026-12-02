@@ -17,6 +17,8 @@ export const BILLING = `${PANEL}/billing`;
 export const ACCOUNT = `${PANEL}/account`;
 /** «Support» of the user menu: the support chat. */
 export const SUPPORT = `${PANEL}/support`;
+/** «Report a problem» of the user menu. */
+export const REPORT_PROBLEM = `${PANEL}/report-a-problem`;
 
 /** Where a business lets its owner's account go: its Settings, to transfer or delete it, or its Members for ERPlora's
  *  own, which is only transferred. */

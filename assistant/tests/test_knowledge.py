@@ -267,6 +267,23 @@ class TestTheWorkbooks:
         }
         assert not [chunk for chunk in chunks if "Para quien lo mantiene" in chunk.heading]
 
+    @pytest.mark.parametrize(
+        ("lang", "questions"),
+        [
+            ("en", ("How do I report a problem?", "How do I talk to support?")),
+            ("es", ("¿Cómo informo de un problema?", "¿Cómo hablo con soporte?")),
+        ],
+    )
+    def test_the_two_ways_to_write_to_support_are_both_indexed(self, settings, lang, questions):
+        """A failure is reported and answered by email; a conversation is the chat. The assistant answers with either."""
+        root = Path(settings.BASE_DIR)
+        headings = [
+            chunk.heading for chunk in (*knowledge.help_chunks(root), *knowledge.workbook_chunks(root)) if chunk.lang == lang
+        ]
+
+        for way in (*questions, "ACCOUNTS-F38", "SUPPORT-F01"):
+            assert [heading for heading in headings if way in heading], way
+
 
 #: A Spanish WORKBOOK with all its header leaves out: the process above its first ``##``, the comments on a line of
 #: their own, the blank line one of them would double and the maintainers' part. The two blank lines it wrote itself

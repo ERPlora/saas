@@ -47,14 +47,16 @@ There is a single installable **ERPlora app** for desktop and Android: it is the
 
 Each business has its own database, in the cloud managed by ERPlora.
 
-### How do I talk to support?
+### How do I report a problem?
 
-In "Support", in the user menu, both on erplora.com and inside the Hub. It is a chat with a person on our team: you write, attach photos, videos or other files (up to five per message and 20 MB in all), and the answer reaches you right there and in your email, which you can also reply from. The conversation is the same on erplora.com and in all your businesses. In the Hub it shows if you signed in with your account, not in a session opened with a PIN.
-
-Your message already carries your account, the business, the page you came from and your browser. If something fails, you tell us:
+If something fails, use "Report a problem", in the user menu, both on erplora.com and inside the Hub, where it opens a form without leaving the business. We look into what failed and answer to your account's email. In the Hub it shows if you signed in with your account, not in a session opened with a PIN. The report already carries your account, your businesses, the page you were on and your browser; you tell us:
 
 - The user action you were performing.
 - The exact error message.
 - Whether the issue affects one user or everyone.
+
+### How do I talk to support?
+
+For a question, for help or to ask before you buy a plan, open "Support", in the same menu. It is a chat with a person on our team: you write, attach photos, videos or other files (up to five per message and 20 MB in all), and the answer reaches you right there and in your email, which you can also reply from. The conversation is the same on erplora.com and in all your businesses. In the Hub it shows, as "Report a problem" does, if you signed in with your account.
 
 If you cannot sign in to your account, write to us from the [Support](/support/) page. Never include passwords, PINs, verification codes or certificates or private signing keys in a support message.

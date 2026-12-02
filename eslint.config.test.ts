@@ -113,7 +113,7 @@ describe('eslint config', () => {
     'forbids readMails from %s in an e2e: it stops Playwright reading the whole mail folder (saas#363)',
     async (entry) => {
       const code = `import { readMails } from '${entry}';\nexport const mails = readMails('.mail');\n`;
-      for (const spec of ['tests/e2e/panel/support.spec.ts', 'tests/e2e/recaptcha.spec.ts', 'tests/e2e/panel/fixtures.ts']) {
+      for (const spec of ['tests/e2e/panel/accounts-report.spec.ts', 'tests/e2e/recaptcha.spec.ts', 'tests/e2e/panel/fixtures.ts']) {
         expect(await forbiddenImports(code, spec), spec).toEqual([
           expect.stringContaining('readMailsSince'),
         ]);

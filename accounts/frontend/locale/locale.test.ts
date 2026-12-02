@@ -87,6 +87,9 @@ const NEW_IN_THE_VUE_PAGES = new Set([
  */
 const ACCOUNT_PAGE = 'accounts.account.';
 
+/** «Report a problem» (`/dashboard/report-a-problem`) had no template either: its texts are new. */
+const REPORT_PAGE = 'accounts.report.';
+
 /** «Sign out of erplora.com?» (`/logout`), where the Hub's «Sign out» lands, asks in words of its own: the old
  *  allauth page («Are you sure you want to sign out?») came after nothing, this one after the Hub's own sign-out. */
 const SIGN_OUT_PAGE = 'accounts.signOut.';
@@ -99,7 +102,7 @@ const SIGN_OUT_PAGE = 'accounts.signOut.';
  */
 const UNPORTED_TEMPLATE_PAGES = ['accounts.verifyEmail.', 'accounts.passwordReset.'];
 const newPage = (key: string) =>
-  key.startsWith(ACCOUNT_PAGE) || key.startsWith(SIGN_OUT_PAGE) || UNPORTED_TEMPLATE_PAGES.some((page) => key.startsWith(page));
+  key.startsWith(ACCOUNT_PAGE) || key.startsWith(REPORT_PAGE) || key.startsWith(SIGN_OUT_PAGE) || UNPORTED_TEMPLATE_PAGES.some((page) => key.startsWith(page));
 
 /** vue-i18n's separator of plural forms (`singular | plural`). */
 const PLURAL = ' | ';

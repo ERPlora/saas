@@ -650,7 +650,8 @@ def test_development_takes_the_apps_images_from_the_local_hub():
 def test_the_public_web_defaults():
     assert (settings.GA_MEASUREMENT_ID, settings.CLARITY_PROJECT_ID) == ("", "")
     assert settings.CONTACT_FORM_RATELIMIT == "10/h"
-    assert settings.SUPPORT_MESSAGE_RATELIMIT == "30/h"
+    # A conversation takes many more messages than a report did.
+    assert settings.SUPPORT_REPORT_RATELIMIT == "30/h"
     assert settings.PUBLIC_HOST == "erplora.com"
     assert settings.INDEXNOW_KEY == "1e00b99c5f72af2baaba3e383f91725b"
     assert (settings.COOKIE_CONSENT_NAME, settings.COOKIE_CONSENT_MAX_AGE) == (

@@ -47,14 +47,16 @@ Existe una única **aplicación de ERPlora** instalable, para escritorio y Andro
 
 Cada negocio tiene su propia base de datos, en la nube que gestiona ERPlora.
 
-### ¿Cómo hablo con soporte?
+### ¿Cómo informo de un problema?
 
-En «Soporte», en el menú de usuario, tanto en erplora.com como dentro del Hub. Es un chat con una persona de nuestro equipo: escribes, adjuntas fotos, vídeos u otros archivos (hasta cinco por mensaje y 20 MB entre todos) y la respuesta te llega ahí mismo y a tu correo, desde el que también puedes contestar. La conversación es la misma en erplora.com y en todos tus negocios. En el Hub sale si entraste con tu cuenta, no en una sesión abierta con PIN.
-
-Con tu mensaje ya van tu cuenta, el negocio, la página de la que vienes y tu navegador. Si algo falla, cuenta tú:
+Si algo falla, usa «Reportar un problema», en el menú de usuario, tanto en erplora.com como dentro del Hub, donde abre un formulario sin salir del negocio. Miramos qué ha fallado y te contestamos al correo de tu cuenta. En el Hub sale si entraste con tu cuenta, no en una sesión abierta con PIN. El informe ya lleva tu cuenta, tus negocios, la página en la que estabas y tu navegador; cuenta tú:
 
 - La acción que estabas realizando.
 - El mensaje de error exacto.
 - Si el problema afecta a un usuario o a todos.
+
+### ¿Cómo hablo con soporte?
+
+Para una duda, para pedir ayuda o para preguntar antes de contratar un plan, abre «Soporte», en el mismo menú. Es un chat con una persona de nuestro equipo: escribes, adjuntas fotos, vídeos u otros archivos (hasta cinco por mensaje y 20 MB entre todos) y la respuesta te llega ahí mismo y a tu correo, desde el que también puedes contestar. La conversación es la misma en erplora.com y en todos tus negocios. En el Hub sale, igual que «Reportar un problema», si entraste con tu cuenta.
 
 Si no puedes entrar en tu cuenta, escríbenos desde la página de [Soporte](/support/). Nunca incluyas contraseñas, PIN, códigos de verificación ni certificados o claves privadas de firma en un mensaje de soporte.

@@ -273,7 +273,7 @@ test("ACCOUNTS-F24: the theme of the user menu is painted at once and kept in th
   expect(errors).toEqual([]);
 });
 
-test("ACCOUNTS-F25: the user menu has «Account», «Support», «Help», the theme and «Sign out»; «Account» opens the profile", async ({
+test("ACCOUNTS-F25: the user menu has «Account», «Support», «Report a problem», «Help», the theme and «Sign out»; «Account» opens the profile", async ({
   page,
 }) => {
   const errors = watchPageErrors(page);
@@ -290,6 +290,7 @@ test("ACCOUNTS-F25: the user menu has «Account», «Support», «Help», the th
       await expect(menu.locator("ion-item")).toHaveText([
         "Account",
         "Support",
+        "Report a problem",
         "Help",
         "Theme",
         "Sign out",

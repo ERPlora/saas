@@ -246,6 +246,16 @@ def test_a_mail_to_a_person_is_branded_in_their_language(family, language, monke
 # The team's mails, in the language the team reads.
 
 
+def test_the_support_report_is_branded():
+    account_emails.send_support_report(
+        SimpleNamespace(email=ADDRESS), subject="The till froze", description="It froze.", context=[("Page", "/")]
+    )
+
+    [message] = mail.outbox
+    assert message.reply_to == [ADDRESS]
+    assert_branded(message, "en")
+
+
 def test_the_oss_notice_is_branded():
     billing_emails.send_oss_notice(oss_notice())
 

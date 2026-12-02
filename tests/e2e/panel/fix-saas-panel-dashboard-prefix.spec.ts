@@ -78,12 +78,12 @@ test('HUBS-F10 · /dashboard is Businesses, and an address of the panel at the r
     [`/businesses/${cafe}/members`, new RegExp(`/dashboard/businesses/${cafe}/members$`)],
     ['/account/security', /\/dashboard\/account\/security$/],
     ['/billing', /\/dashboard\/billing\/invoices$/],
-    ['/report-a-problem', /\/dashboard\/support$/],
+    ['/report-a-problem', /\/dashboard\/report-a-problem$/],
   ] as const) {
     await page.goto(from);
     await expect(page, from).toHaveURL(to);
   }
   // The page itself, not the shell's «not found».
-  await expect(page.getByTestId('support-chat')).toBeVisible();
+  await expect(page.getByTestId('report-subject')).toBeVisible();
   expect(errors).toEqual([]);
 });

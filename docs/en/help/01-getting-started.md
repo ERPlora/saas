@@ -48,7 +48,7 @@ The side menu (on a phone, from the button in the bar) has the platform's entrie
 
 At the foot of the menu are the QR code to open the business on your phone, "Upgrade plan" and "Manage on erplora.com". The plan and its payments are managed on erplora.com; in the Hub, **System › Usage and plan** shows how much of your plan you are using.
 
-At the top right, "My apps" opens any app of the business, the sparkles open the **Assistant** and the bell shows the "Notifications"; on a phone, the Assistant and the bell are inside "More options". Tapping your name, at the top of the side menu, opens the user menu: "Profile", "Switch user" (on a shared till that asks for a PIN), "My account", "Support", "Theme" and "Sign out". Inside an app, its sections show in its own tab bar.
+At the top right, "My apps" opens any app of the business, the sparkles open the **Assistant** and the bell shows the "Notifications"; on a phone, the Assistant and the bell are inside "More options". Tapping your name, at the top of the side menu, opens the user menu: "Profile", "Switch user" (on a shared till that asks for a PIN), "My account", "Support", "Report a problem", "Theme" and "Sign out". Inside an app, its sections show in its own tab bar.
 
 ## Recommended first checks
 

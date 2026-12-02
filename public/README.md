@@ -51,7 +51,8 @@ sin SSR y sin prefijo `/es/`; ronda 16 y spec `knowledge/raw/superpowers/specs/2
   `CommandError` con el estado HTTP o el tipo de error. La clave nunca va al log ni al mensaje, aunque la respuesta o la
   librería la devuelvan. Sin `PUBLIC_INDEXING_ENABLED` (en `pre` y en desarrollo) se niega con ≠ 0 (PLAN-SAAS §43).
 - **Ayuda y documentación (PUBLIC-F15, APP-PUBLIC-2):** `/documentation/` deja de ser «Muy pronto» y es un 301 a
-  `/help/`, como `/company/` → `/about/`: la documentación que existe son las guías y la pestaña de cada app.
+  `/help/`, como `/company/` → `/about/`: la documentación que existe son las guías y la pestaña de cada app. Soporte
+  ya no manda a «Ayuda y soporte › Reportar un problema» del Hub, que no existe.
 - **Contacto (PUBLIC-F16–F18, APP-PUBLIC-2):** el correo al buzón de soporte lleva «Reply-To» la persona; un mensaje
   rechazado o que falla vuelve con lo escrito (borrador en la sesión, se enseña una vez); `?subject=<tema>` de
   `CONTACT_TOPICS` (`collaborate`, `security`) viaja al asunto y cualquier otro se ignora. El correo, el chat y el

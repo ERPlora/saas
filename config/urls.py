@@ -26,7 +26,7 @@ from accounts.admin.sign_in import admin_has_permission, admin_login
 from assistant import internal as assistant_internal
 from base.csp_report import csp_report
 from base.health import readyz
-from base.navigation import PANEL, SUPPORT
+from base.navigation import PANEL
 from base.spa import spa, spa_route
 from billing import webhooks as billing_webhooks
 from config.api import api
@@ -64,7 +64,7 @@ SPA_SIGN_UP = f"{SPA_LOGIN}?tab=signup"
 
 #: The panel's pages at the root before it moved under `PANEL`, each with the
 #: pages under it. Not `accounts`: allauth's old prefix, matched whole above.
-MOVED_PANEL_PAGES = r"^(?:businesses|account|billing|store)(?:/.*)?$"
+MOVED_PANEL_PAGES = r"^(?:businesses|account|billing|store|report-a-problem)(?:/.*)?$"
 
 
 class SignUpRedirect(RedirectView):
@@ -141,11 +141,10 @@ urlpatterns = [
     path("", include("accounts.redirects")),
     # The panel's old addresses at the root, before the SPA's catch-all would answer them.
     re_path(MOVED_PANEL_PAGES, MovedToPanel.as_view()),
-    # «Report a problem», the form the support chat took the place of, at its two addresses.
-    re_path(r"^(?:dashboard/)?report-a-problem$", RedirectView.as_view(url=SUPPORT, query_string=True, permanent=True)),
     # ReDoc for /api/docs without its one outside address, before ninja's /api/.
     path("", include("accounts.api_docs")),
     path("internal/auth/redeem", internal.redeem, name="internal_auth_redeem"),
+    path("internal/support/report", internal.support_report, name="internal_support_report"),
     # The support chat (support/internal.py): the conversation of an account, from the Hub of one of its businesses.
     path("internal/support/messages/send", support_internal.send, name="internal_support_send"),
     path("internal/support/messages/list", support_internal.messages, name="internal_support_list"),

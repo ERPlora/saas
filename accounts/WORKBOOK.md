@@ -3,17 +3,17 @@ Prefijo: ACCOUNTS
 Alcance MVP: fase 1 (la cuenta de erplora.com: crearla, entrar y salir, su contraseña y lo que acepta)
 Estado de la app: completa (2026-11-03)
 
-> Manual de uso y especificación de la app `accounts` del SaaS (erplora.com). Cuenta cómo se crea una cuenta,
-> cómo se confirma el correo, cómo se entra y se sale, cómo se recupera y se cambia la contraseña, qué se
-> acepta al continuar, cómo se frena a quien prueba contraseñas, cómo se pide la app autenticadora después de
-> la contraseña, en qué navegadores se confía, cómo se ven y se cierran las sesiones abiertas, cómo se cambian
-> el perfil, el idioma, el tema y los avisos por correo, cómo se descargan los datos y se elimina la cuenta,
-> cómo se salta a un negocio y se vuelve, cómo se crean, se usan y se revocan las claves de API y se consulta
-> su documentación, y cuánto se guardan las cuentas sin uso y el registro de auditoría. También cuenta la
-> plataforma de erplora.com: qué deja cargar cada página, qué guarda el registro, cómo arranca, qué página ve
-> quien llega a un error, cómo se pone en mantenimiento, qué se limpia cada día, qué se frena, cómo salen los
-> correos, cómo se mueve uno por el panel y qué comprueba la QA maestra. Este manual no se publica en la
-> tienda: es la referencia del equipo y de la QA.
+> Manual de uso y especificación de la app `accounts` del SaaS (erplora.com). Cuenta cómo se crea una
+> cuenta, cómo se confirma el correo, cómo se entra y se sale, cómo se recupera y se cambia la contraseña,
+> qué se acepta al continuar, cómo se frena a quien prueba contraseñas, cómo se pide la app autenticadora
+> después de la contraseña, en qué navegadores se confía, cómo se ven y se cierran las sesiones abiertas, cómo
+> se cambian el perfil, el idioma, el tema y los avisos por correo, cómo se descargan los datos y se elimina la
+> cuenta, cómo se salta a un negocio y se vuelve, cómo se crean, se usan y se revocan las claves de API y se consulta
+> su documentación, cuánto se guardan las cuentas sin uso y el registro de auditoría, y cómo se reporta un problema
+> a soporte. También cuenta la plataforma de erplora.com: qué deja cargar cada página, qué guarda el registro, cómo
+> arranca, qué página ve quien llega a un error, cómo se pone en mantenimiento, qué se limpia cada día, qué se frena,
+> cómo salen los correos, cómo se mueve uno por el panel y qué comprueba la QA maestra. Este manual no se publica en
+> la tienda: es la referencia del equipo y de la QA.
 
 ## Para qué sirve y para quién
 
@@ -198,7 +198,7 @@ Tres tarjetas que se guardan solas: «Apariencia» («Sistema», «Claro», «Os
 
 ### Menú de usuario
 El nombre y el correo arriba del menú lateral (en el móvil, dentro del menú): «Cuenta», «Soporte»,
-«Ayuda», el tema y «Cerrar sesión».
+«Reportar un problema», «Ayuda», el tema y «Cerrar sesión».
 
 ### Cerrar la sesión de erplora.com
 Adonde lleva «Cerrar sesión» de un negocio abierto en un dispositivo sin teclado de PIN, con el logo y «ERPlora
@@ -278,6 +278,7 @@ inglés» y el «mensaje en español» (vacío, quien visita en español lee el 
 | ACCOUNTS-F35 | Borrar las cuentas sin uso en dos años | hecho |
 | ACCOUNTS-F36 | Ver quién cambió una cuenta | hecho |
 | ACCOUNTS-F37 | Borrar el registro de auditoría de más de 90 días | hecho |
+| ACCOUNTS-F38 | Reportar un problema a soporte | hecho |
 | ACCOUNTS-F39 | Dejar cargar en cada página solo lo de erplora.com | hecho |
 | ACCOUNTS-F40 | Guardar en el registro lo que pasa, sin datos personales ni secretos | hecho |
 | ACCOUNTS-F41 | Arrancar erplora.com y atender cada petición | hecho |
@@ -627,8 +628,8 @@ Actor: cualquier persona con cuenta
 Pantalla: Menú de usuario
 Pasos:
 1. Arriba del menú lateral (en el móvil, dentro del menú) está la tarjeta de la persona: sus iniciales, su nombre y su correo.
-2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Soporte», «Ayuda», «Tema» y «Cerrar sesión».
-3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
+2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Soporte», «Reportar un problema», «Ayuda», «Tema» y «Cerrar sesión».
+3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Reportar un problema», a ACCOUNTS-F38; «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
 Entra: la sesión.
 Sale: nada guardado.
 Si falla: sin sesión no hay menú: el panel lleva a la **Entrada**.
@@ -797,6 +798,20 @@ Sale: el registro con solo los últimos 90 días; nada más cambia, salvo ese ti
 Si falla: si una tanda no se puede borrar, la tarea termina con error para que el equipo lo vea; lo borrado antes se queda borrado y la pasada siguiente sigue desde ahí. Si ya hay una pasada en marcha, la segunda no hace nada. El equipo puede contar lo que se borraría sin borrar nada, y cambiar los días que se guardan.
 Implicados: ninguno
 
+### ACCOUNTS-F38 Reportar un problema a soporte
+Estado: hecho
+Actor: cualquier persona con cuenta
+Pantalla: Reportar un problema
+Pasos:
+1. En el **Menú de usuario**, «Reportar un problema» (también en la cuenta abierta desde la aplicación). La pantalla dice «Cuéntanos qué ha fallado. Te responderemos por correo electrónico.».
+2. Escribe «Asunto» y «¿Qué pasó?» («Describe los pasos y lo que esperabas que pasara») y pulsa «Enviar informe», que espera a que los dos estén escritos. Debajo, la pantalla avisa: «Con tu informe van tu cuenta, tus negocios, la página de la que vienes y tu navegador.».
+3. Ve «Informe enviado», con el correo al que soporte le responderá, y «Volver», que lleva a la pantalla de la que venía.
+4. Desde un negocio, «Reportar un problema» del menú de usuario del hub abre lo mismo en una ventana, sin salir del negocio, a quien entró con su cuenta (nunca con un PIN): el informe llega igual, con el negocio desde el que se envía (BASE-F108).
+Entra: el asunto y lo que pasó.
+Sale: un correo al buzón de soporte con el asunto, el texto y, debajo, la cuenta, sus negocios, de dónde llega (el panel o el hub, y desde el hub, el negocio), la pantalla de la que venía y su navegador; al contestar, soporte escribe directamente a la persona. No se guarda nada en erplora.com ni se abre ninguna incidencia.
+Si falla: «Añade un asunto.» o «Describe el problema, por favor.» bajo su campo; tras treinta en una hora, «Demasiados intentos. Vuelve a intentarlo en unos minutos.» (el límite cuenta juntos los informes y los mensajes del chat de soporte, del panel y del hub); si el correo no sale, un aviso con la dirección de soporte para escribir directamente. En todos los casos lo escrito se queda y se puede volver a enviar.
+Implicados: el hub (su menú de usuario, BASE-F108)
+
 ### ACCOUNTS-F39 Dejar cargar en cada página solo lo de erplora.com
 Estado: hecho
 Actor: sistema
@@ -886,7 +901,7 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Cada puerta que se puede abusar lleva su propio freno, contado por dirección o por cuenta: la entrada, los códigos y los enlaces (ACCOUNTS-F11), el salto a un negocio (ACCOUNTS-F28), las claves de API (ACCOUNTS-F32), los mensajes a soporte (SUPPORT-F01), el formulario de contacto de la web y los avisos de seguridad del navegador (60 por hora y dirección).
+1. Cada puerta que se puede abusar lleva su propio freno, contado por dirección o por cuenta: la entrada, los códigos y los enlaces (ACCOUNTS-F11), el salto a un negocio (ACCOUNTS-F28), las claves de API (ACCOUNTS-F32), reportar un problema (ACCOUNTS-F38) y los mensajes a soporte (SUPPORT-F01), que cuentan juntos, el formulario de contacto de la web y los avisos de seguridad del navegador (60 por hora y dirección).
 2. Pasado el freno, la petición se rechaza sin hacer nada y la pantalla lo dice.
 3. La dirección que cuenta es la real de quien llama, la que da el balanceador: una dirección escrita a mano en la petición no estrena contador, y el freno de una cuenta o de una clave no lo gasta otra.
 Entra: la dirección o la cuenta de quien llama.
@@ -901,13 +916,13 @@ Pantalla: ninguna
 Pasos:
 1. Algo en erplora.com tiene que avisar a una persona: un código, un enlace, una invitación, una factura, un cambio en su negocio.
 2. El correo lleva la marca de ERPlora, igual en todos: la franja de color arriba, el logo, el texto y el pie «Enviado por ERPlora» con el enlace a erplora.com. Un código va solo, en su recuadro, y los enlaces se pueden pulsar.
-3. Cada correo va en dos versiones que dicen lo mismo, con formato y en texto, para que se lea en cualquier programa de correo, y en el idioma de quien lo recibe; los del equipo de ERPlora (los mensajes a soporte, el formulario de contacto, las autorizaciones por revisar), en el del equipo.
+3. Cada correo va en dos versiones que dicen lo mismo, con formato y en texto, para que se lea en cualquier programa de correo, y en el idioma de quien lo recibe; los del equipo de ERPlora (los problemas reportados, los mensajes a soporte, el formulario de contacto, las autorizaciones por revisar), en el del equipo.
 4. Del correo solo se descarga el logo, desde erplora.com: nada más se pide a otra web.
 5. El correo sale desde la dirección de ERPlora por el servicio de correo de AWS.
 6. Si el servicio no contesta, erplora.com espera unos segundos, nunca minutos, y lo vuelve a intentar una vez.
 Entra: el aviso, sus datos, el destinatario y su idioma.
 Sale: el correo enviado, con formato y en texto. En el ordenador de quien programa y en las pruebas, el correo se escribe en una carpeta y nunca sale.
-Si falla: un correo que no sale lo trata quien lo pide (por ejemplo, el formulario de contacto devuelve lo escrito para enviarlo otra vez) y la pantalla nunca se queda esperando.
+Si falla: un correo que no sale lo trata quien lo pide (por ejemplo, reportar un problema enseña la dirección de soporte para escribir directamente) y la pantalla nunca se queda esperando.
 Implicados: billing, fiscal, whatsapp y hubs (sus correos ya salen con la marca)
 
 ### ACCOUNTS-F47 Moverse por el panel
@@ -978,7 +993,7 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
 - El panel es la SPA, con los componentes de `@erplora/ui`, y la web pública pinta sus tarjetas con los parciales de
   `public/templates/public/components/`.
 - Sin tareas de copias: las hace Aurora. Los errores son líneas de registro que CloudWatch cuenta; lo que cuenta una
-  persona llega por el chat de soporte (SUPPORT-F01).
+  persona llega por ACCOUNTS-F38 y por el chat de soporte (SUPPORT-F01).
 - ACCOUNTS-F49 es la única excepción al código de cada entrada, que no se apaga, y la pone el personal, nunca la
   persona. La marca es `User.is_store_review_account` (migración 0010, con `db_default`);
   `AccountAdapter.is_login_by_code_required` la lee después de la regla de un solo código, así que una dirección sin
@@ -1043,7 +1058,7 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   (F26): `accounts.data.export`, que lee los negocios, las facturas y los mensajes a soporte por sus operaciones
   (`hubs.business.list`, `billing.invoice.list` y `.get`, `support.message.export`), sin importar esas apps. Eliminar (F27): ver accounts/README.md; las facturas
   conservan el destinatario porque su enlace a la cuenta es `SET_NULL` (`test_delete_account`).
-- Salto, claves, retención y auditoría (F28–F37): el salto es el contrato de PLAN-SAAS §2 (`accounts/handoff.py`, `internal.py` con
+- Salto, claves, retención y auditoría (F28–F38): el salto es el contrato de PLAN-SAAS §2 (`accounts/handoff.py`, `internal.py` con
   `/internal/auth/redeem`, `signing.py`): código de un solo uso atado al negocio y al `state` del navegador, enviado
   por `form_post` sin `Referer`. Las direcciones anteriores de la cuenta (`/dashboard/profile/…`) son 301 de
   `accounts/redirects.py` a Cuenta bajo `/dashboard/account/…` en un salto, que conservan `?surface=account` (la app
@@ -1059,7 +1074,9 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   mueve en cada visita; `AuditActorMiddleware` toma la dirección que ya resolvió `public.client_ip` y lee quién
   actúa al escribir cada entrada (una clave de API pone su cuenta después del middleware), y
   `services.forget_deleted_actor` suelta el autor cuando su cuenta se elimina. Los modelos de cobro y de VeriFactu
-  los registran sus apps.
+  los registran sus apps. «Reportar un problema» (F38) es `accounts.support.report`: un correo en inglés a
+  `SUPPORT_EMAIL` con «Reply-To» la cuenta, limitado por cuenta (`SUPPORT_REPORT_RATELIMIT`, 30 por hora, junto
+  con los mensajes del chat de soporte).
 - El pase de vuelta desde el negocio (F29, BASE-F11 del Hub) es `GET /hub-pass/?pass=…` (`accounts/hub_pass.py`, con el
   contrato en su cabecera): lo firma el Hub al pulsar (`base.saas_pass.create`) y el SaaS solo lo comprueba, sin
   consultarse entre ellos (PLAN-SAAS §2). Lo que no abre nada cae en `/login/error?code=…`: `invalid_pass` (no firmado
@@ -1119,8 +1136,8 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   pruebas, solo de servidor, en `accounts/tests/test_app_sign_in.py`.
 - Pruebas: cada test cita su clave en el nombre o el docstring, y cada e2e su flujo. Los e2e: F01–F13 en
   `tests/e2e/panel/accounts-flows.spec.ts`; F14–F20 en `tests/e2e/panel/accounts-security.spec.ts`; F21–F27 en
-  `tests/e2e/panel/accounts-profile.spec.ts`; F28–F37 en `tests/e2e/panel/accounts-jump.spec.ts` y
-  `accounts-keys.spec.ts`, y F39–F48 en `tests/e2e/panel/accounts-platform.spec.ts` (menú
+  `tests/e2e/panel/accounts-profile.spec.ts`; F28–F38 en `tests/e2e/panel/accounts-jump.spec.ts`,
+  `accounts-keys.spec.ts` y `accounts-report.spec.ts`, y F39–F48 en `tests/e2e/panel/accounts-platform.spec.ts` (menú
   y mantenimiento), `tests/e2e/public-errors.spec.ts` (404 y 500) y `tests/e2e/panel/accounts-mails.spec.ts` (F46:
   tres correos leídos de la carpeta de correo y pintados a tres tamaños); el segundo factor se juega en el gemelo del panel con el interruptor encendido (`PANEL_MFA_URL`).
   `signup.spec.ts` y `login.spec.ts` siguen cubriendo las pestañas de la entrada; `login.spec.ts` juega también
@@ -1147,6 +1164,8 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
 - No avisa antes de borrar una cuenta sin uso en dos años, ni borra nunca una
   cuenta que pertenece a un negocio vivo.
 - No borra el registro de auditoría de una cuenta al eliminarla: ese registro se borra entero a los 90 días.
+- No abre una incidencia con cada informe de «Reportar un problema» ni lo guarda: llega por correo a soporte, que
+  contesta a la persona.
 - No se pone en mantenimiento por consola ni por un ajuste del despliegue: solo desde el admin.
 - No deja fuera del mantenimiento a quien usa una clave de API, aunque sea del personal.
 - No hace copias de la base de datos: las hace AWS.

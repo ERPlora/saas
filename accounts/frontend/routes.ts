@@ -72,6 +72,12 @@ const routes: RouteRecordRaw[] = [
     meta: { auth: true },
   },
   {
+    // «Report a problem» of the user menu: the account, its businesses and the browser go with it.
+    path: '/dashboard/report-a-problem',
+    component: () => import('./pages/ReportProblemPage.vue'),
+    meta: { auth: true },
+  },
+  {
     // Where the Hub's «Sign out» lands on a device without the PIN pad: erplora.com asks before closing its
     // own session, in the auth card. Open to a visitor, whom it sends
     // to the launcher: there is nothing to close. Not under `/accounts/`, which is Django's (allauth's pages are gone).

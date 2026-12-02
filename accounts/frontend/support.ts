@@ -1,5 +1,6 @@
-// The support address of the SPA's «Contact Support» (PUBLIC-F18) and of its support chat (SUPPORT-F01): base/spa.py embeds `SUPPORT_EMAIL` as the JSON
-// block `support-email`, beside `spa-config`; the public web's footer and contact page write the same one.
+// The support address of the SPA's «Contact Support» (PUBLIC-F18) and of its support chat (SUPPORT-F01): base/spa.py
+// embeds `SUPPORT_EMAIL` as the JSON block `support-email`, beside `spa-config`; the public web's footer and contact page
+// write the same one.
 
 export const SUPPORT_EMAIL_ID = 'support-email';
 

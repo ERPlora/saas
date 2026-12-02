@@ -54,7 +54,7 @@ def test_privacy_says_what_happens_to_the_payer_when_the_account_is_deleted(clie
     ],
 )
 def test_privacy_says_what_is_kept_of_a_support_conversation_and_until_when(client, language, name, what, until):
-    """The chat keeps what the form it took the place of never did (SUPPORT-F01, SUPPORT-F05)."""
+    """The chat keeps what is written; «Report a problem» only mails it (SUPPORT-F01, SUPPORT-F05)."""
     path = "/legal/privacy/"
     html = spanish(client, path) if language == "es" else client.get(path).content.decode()
     data, retention = list_items_naming(html, name)
