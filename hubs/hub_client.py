@@ -26,6 +26,8 @@ verify v1 only, every body names the hub of its path (``id`` or ``hub_id``) and 
 - ``create_demo`` → ``POST /internal/demos``: a demo hub for one browser (``public/demo.py``),
   202 while the Hub prepares it; ``create_demo_code`` → ``POST /internal/demos/{slug}/codes``:
   the one-time code that browser posts to the demo's ``/auth/callback``, once it is ready.
+- ``post_support_message`` → ``POST /internal/support/message``: an agent of ERPlora answered somebody of the business
+  in the support chat; idempotent by its ``message_id``.
 
 A 4xx raises ``HubRefused`` (with the Hub's error code); a 5xx, a timeout or no connection raises
 ``HubUnavailable``. One 5xx is a refusal too: ``503 base.demo_full`` of ``create_demo``, the Hub's cap of live
@@ -172,6 +174,12 @@ def create_demo_code(slug: str, session_key: str, language: str) -> HubAnswer:
     (another browser's).
     """
     return _call("POST", f"/internal/demos/{slug}/codes", {"session_key": session_key, "language": language})
+
+
+def post_support_message(notice: dict[str, Any]) -> HubAnswer:
+    """200 ``{"created": bool}``. ``notice`` is ``{hub, account, message_id, author_name, preview, created_at}``; the Hub
+    refuses with 404 ``support.unknown_person`` an account that never entered that business."""
+    return _call("POST", "/internal/support/message", notice)
 
 
 def _call(method: str, path: str, payload: Any, *, refusals: frozenset[str] = frozenset()) -> HubAnswer:

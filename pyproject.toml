@@ -42,6 +42,10 @@ dependencies = [
     "idna>=3.10",
     # The support chat's attachments in the SaaS's private bucket (support/storage.py), as the Hub keeps its files.
     "django-storages[s3]>=1.14.6",
+    # The support chat's mail (support/mail): the mailbox over IMAP, the quote a reply carries and its HTML as text.
+    "imapclient>=4.3",
+    "quotequail>=0.5.4",
+    "inscriptis>=2.7",
 ]
 
 [tool.uv]
