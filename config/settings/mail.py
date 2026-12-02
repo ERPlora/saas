@@ -42,3 +42,23 @@ elif email_backend == file_email_backend:
         "file_path": config("EMAIL_FILE_PATH", default=str(BASE_DIR / ".mail"))
     }
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@erplora.com")
+
+# The support chat's own mail account (support/mail): it writes to the team and to the customer through its SMTP
+# server, and reads what they answer from its mailbox over IMAP. Without its address or its password (pre, and
+# production until the mailbox exists) the chat's mail leaves with the platform's and no mailbox is read.
+SUPPORT_CHAT_EMAIL = config("SUPPORT_CHAT_EMAIL", default="").strip()
+SUPPORT_CHAT_EMAIL_PASSWORD = config("SUPPORT_CHAT_EMAIL_PASSWORD", default="").strip()
+SUPPORT_CHAT_IMAP_HOST = config("SUPPORT_CHAT_IMAP_HOST", default="imap.mail.ovh.net")
+SUPPORT_CHAT_IMAP_PORT = config("SUPPORT_CHAT_IMAP_PORT", default=993, cast=int)
+if SUPPORT_CHAT_EMAIL and SUPPORT_CHAT_EMAIL_PASSWORD:
+    MAILERS["support_chat"] = {
+        "BACKEND": smtp_email_backend,
+        "OPTIONS": {
+            "host": config("SUPPORT_CHAT_SMTP_HOST", default="smtp.mail.ovh.net"),
+            "port": config("SUPPORT_CHAT_SMTP_PORT", default=587, cast=int),
+            "username": SUPPORT_CHAT_EMAIL,
+            "password": SUPPORT_CHAT_EMAIL_PASSWORD,
+            "use_tls": True,
+            "timeout": 20,
+        },
+    }

@@ -31,17 +31,25 @@ Who uses it:
 ## Screens
 
 ### Email with an answer
-The one the person receives with each answer from the team. When they reply to it, what they write enters the
-conversation.
+The one the person receives with each answer from the team, in their language, with the name of whoever answers and the
+files they sent. When they reply to it, what they write enters the conversation.
+
+### Email with a message
+The one the team receives in its mailbox with each message from a customer, in English: what they wrote, their files and,
+below, their account, their language, their businesses and where they wrote it from (the panel, the hub or email, with the
+business, the screen and the browser). Its subject is always "[Support] " and the account's email, so they all stay in one
+thread.
 
 ### Admin: Support conversations
 erplora.com's admin, only for the ERPlora team and only to be read. A list with the account, the last business it was
-written from, the last message and when it started; it is searched by email, name or business. Opening one shows all
-its messages, from the oldest to the newest, with the name and size of their files.
+written from, the last message and when it started; it is searched by email, name or business. Opening one shows all its
+messages, from the oldest to the newest, with the name and size of their files, which are downloaded by pressing their
+name.
 
 ### Admin: Support messages
 The messages of every account, from the newest to the oldest, with the state of their email ("Waiting", "Sent" or "Not
-sent") and of the notice to the Hub. Filtering by "Not sent" shows what did not go out and why.
+sent") and of the notice to the Hub. Filtering by "Not sent" shows what did not go out and why. One sent without any of
+its files says so in its error.
 
 ## States of each screen
 
@@ -58,8 +66,8 @@ sent") and of the notice to the Hub. Filtering by "Not sent" shows what did not 
 |---|---|---|
 | SUPPORT-F01 | Write to support from erplora.com | not done |
 | SUPPORT-F02 | Write to support from a business | not done |
-| SUPPORT-F03 | Go on with the conversation from email | not done |
-| SUPPORT-F04 | Answer a customer from the support mailbox | not done |
+| SUPPORT-F03 | Go on with the conversation from email | done |
+| SUPPORT-F04 | Answer a customer from the support mailbox | done |
 | SUPPORT-F05 | Delete the conversation with the account | done |
 | SUPPORT-F06 | Read a conversation again in the admin | done |
 
@@ -92,29 +100,30 @@ Involved: SUPPORT-F04 (the team receives it)
 To be linked: hub — the hub's support chat and its notice of an answer
 
 ### SUPPORT-F03 Go on with the conversation from email
-Status: not done — erplora.com already keeps an email read twice only once; the email to the person and the reading of the chat's mailbox are missing
+Status: done
 Actor: any person with an account
 Screen: Email with an answer
 Steps:
 1. Receives the team's answer in their email.
 2. Replies to it from their email program, with files if they want.
-3. What they wrote enters the conversation and reaches the team, like what is written in the chat.
-In: the email they reply with.
+3. Within a minute, what they wrote enters the conversation, without the quoted text or the signature, and reaches the team like what is written in the chat.
+In: the email they reply with, from their address or from another one of theirs.
 Out: the message in the conversation, written from email.
-If it fails: an empty email does not enter. The chat's limits do not count here: the cap is the email's own.
+If it fails: an empty email, an automatic reply (a holiday notice), a returned email and one that does not answer the conversation do not enter. The chat's limits do not count here: the cap is the email's own; of one over 45 MB its text enters, and says which files did not arrive.
 Involved: SUPPORT-F04 (the team receives it)
 
 ### SUPPORT-F04 Answer a customer from the support mailbox
-Status: not done — erplora.com already keeps the team's answers; the email to the team and the reading of the chat's mailbox are missing
+Status: done
 Actor: ERPlora team
-Screen: the team's email program
+Screen: Email with a message, in the team's email program
 Steps:
 1. Each message from a customer reaches the support mailbox, with one thread per conversation.
 2. Answers with "Reply", with files if needed.
-3. The answer enters the conversation with the name of whoever answers.
+3. Within a minute, the answer enters the conversation with the name of whoever answers, without the quoted text or the signature.
+4. The customer gets a copy in their email and, if they wrote from a business, is told there.
 In: the email they answer with.
-Out: the answer in the conversation, waiting to go out as a copy to the customer's email and, if they wrote from a business, to be told there. Event `support.message.added`.
-If it fails: the same email read twice enters only once; an empty one does not enter.
+Out: the answer in the conversation, in the customer's email and in the notice to the last business they wrote from. Event `support.message.added`.
+If it fails: the same email read twice enters only once; an empty one does not enter. An email that cannot go out is tried again for a day and its state is seen in the admin (SUPPORT-F06). A file the store does not open does not hold the message: after a few minutes of retries, the email goes out with the text and the other files and says the name and size of the missing one; it gives the team the address of the conversation in the admin, where it is downloaded, and tells the person they have it in the chat. One that cannot be read stays flagged in the chat's mailbox for a person to look at. While the chat has no mailbox of its own, the customer's message reaches the team all the same, and "Reply" writes straight to their email, outside the conversation.
 Involved: SUPPORT-F01, SUPPORT-F02 and SUPPORT-F03 (the person sees it)
 
 ### SUPPORT-F05 Delete the conversation with the account
@@ -136,9 +145,9 @@ Screen: Admin: Support conversations, Admin: Support messages
 Steps:
 1. Enters erplora.com's admin and opens "Support conversations".
 2. Searches for the account by its email, its name or its business and opens its conversation.
-3. Reads the messages of both sides, with the name and size of their files, where each one was written from and whether its email went out.
+3. Reads the messages of both sides, with the name and size of their files, where each one was written from and whether its email went out. Pressing a file downloads it.
 4. In "Support messages", filters by "Not sent" to see what did not go out and the reason.
 In: the team's account with its role (superuser or support group).
 Out: nothing: it is only read.
-If it fails: without the role, the admin does not open; nobody adds, changes or deletes a message.
+If it fails: without the role, the admin does not open nor gives a file; if the store does not open one at that moment, it says so; nobody adds, changes or deletes a message.
 Involved: none
