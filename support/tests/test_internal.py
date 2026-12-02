@@ -17,6 +17,7 @@ from django.test import Client, override_settings
 
 from accounts.signing import signed_headers
 from accounts.tests.conftest import api_get, api_post
+from base.signed_door import MAX_BODY_BYTES as MAX_DOOR_BYTES
 from support.attachments import MAX_BODY_BYTES, MAX_TOTAL_BYTES
 from support.models import Conversation, Message
 from support.services import messages
@@ -186,6 +187,14 @@ class TestFiles:
 
         for unknown in (theirs["id"], str(uuid.uuid4())):
             assert refused(hub(FILE, {"attachment_id": unknown})) == (404, "support.file_missing")
+
+
+@pytest.mark.parametrize("path", [LIST, READ, FILE])
+def test_only_writing_takes_a_body_as_large_as_its_files(hub, path):
+    """A door that carries no file reads what any door of the Hub's does, never the megabytes of a message."""
+    too_much = {**a_payload_for(path), "page": "a" * MAX_DOOR_BYTES}
+
+    assert refused(hub(path, too_much)) == (413, "payload_too_large")
 
 
 @pytest.mark.parametrize("path", DOORS)
