@@ -197,8 +197,8 @@ Tres tarjetas que se guardan solas: «Apariencia» («Sistema», «Claro», «Os
 («Seguridad, facturas y pagos», siempre encendido, y «Avisos de mis negocios»).
 
 ### Menú de usuario
-El nombre y el correo arriba del menú lateral (en el móvil, dentro del menú): «Cuenta», «Ayuda», el tema y
-«Cerrar sesión».
+El nombre y el correo arriba del menú lateral (en el móvil, dentro del menú): «Cuenta», «Soporte»,
+«Reportar un problema», «Ayuda», el tema y «Cerrar sesión».
 
 ### Cerrar la sesión de erplora.com
 Adonde lleva «Cerrar sesión» de un negocio abierto en un dispositivo sin teclado de PIN, con el logo y «ERPlora
@@ -628,8 +628,8 @@ Actor: cualquier persona con cuenta
 Pantalla: Menú de usuario
 Pasos:
 1. Arriba del menú lateral (en el móvil, dentro del menú) está la tarjeta de la persona: sus iniciales, su nombre y su correo.
-2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Reportar un problema», «Ayuda», «Tema» y «Cerrar sesión».
-3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Reportar un problema», a ACCOUNTS-F38; «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
+2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Soporte», «Reportar un problema», «Ayuda», «Tema» y «Cerrar sesión».
+3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Reportar un problema», a ACCOUNTS-F38; «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
 Entra: la sesión.
 Sale: nada guardado.
 Si falla: sin sesión no hay menú: el panel lleva a la **Entrada**.
@@ -640,13 +640,13 @@ Estado: hecho
 Actor: cualquier persona con cuenta
 Pantalla: Cuenta › Perfil
 Pasos:
-1. En **Cuenta › Perfil**, la tarjeta «Exportar tus datos» dice «Una copia de tu cuenta, tus negocios y tus facturas de ERPlora, en un fichero que otras aplicaciones pueden leer.».
+1. En **Cuenta › Perfil**, la tarjeta «Exportar tus datos» dice «Una copia de tu cuenta, tus negocios, tus facturas de ERPlora y tu conversación con soporte, en un fichero que otras aplicaciones pueden leer.».
 2. La persona pulsa el icono «Descargar mis datos»: se apaga mientras se prepara.
 3. El navegador guarda el fichero «erplora-data-» con la fecha del día.
 Entra: la sesión.
-Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), los negocios a los que pertenece con su papel en cada uno y las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió. Nada de otra cuenta.
+Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
 Si falla: si no se puede preparar, un aviso dice por qué y el botón vuelve; sin conexión, «No hemos podido conectar con ERPlora…». No se guarda nada a medias.
-Implicados: hubs (sus negocios), billing (sus facturas de ERPlora)
+Implicados: hubs (sus negocios), billing (sus facturas de ERPlora), support (SUPPORT-F01, su conversación)
 
 ### ACCOUNTS-F27 Eliminar mi cuenta
 Estado: hecho
@@ -654,13 +654,13 @@ Actor: cualquier persona con cuenta
 Pantalla: Cuenta › Perfil
 Pasos:
 1. En **Cuenta › Perfil**, la tarjeta «Eliminar tu cuenta» dice de entrada si algo la retiene: si es propietaria de un negocio, «Eres propietario de 1 negocio: transfiérelo o elimínalo antes de borrar la cuenta.» con el nombre del negocio, que lleva a sus ajustes; si paga el negocio de otra persona (con sus datos de pago, o porque tras un traspaso su plan se sigue cobrando en su tarjeta), que su propietario ponga sus datos de pago. Mientras tanto el icono «Eliminar cuenta» está apagado.
-2. Sin nada que la retenga, pulsa el icono «Eliminar cuenta»: el diálogo dice qué se borra (la cuenta, la foto, las preferencias y las claves de API, y todas las sesiones, también en las apps y en sus negocios), que no se puede deshacer y que «Tus facturas de ERPlora se conservan el tiempo que exige la ley.».
+2. Sin nada que la retenga, pulsa el icono «Eliminar cuenta»: el diálogo dice qué se borra (la cuenta, la foto, las preferencias, las claves de API y la conversación con soporte, y todas las sesiones, también en las apps y en sus negocios), que no se puede deshacer y que «Tus facturas de ERPlora se conservan el tiempo que exige la ley.».
 3. Escribe su correo para confirmar y pulsa «Eliminar cuenta». Si su última entrada no es reciente, antes confirma que es ella: con su contraseña o, si solo entra con Google, entrando otra vez con Google.
 4. La sesión se cierra y llega a la web pública.
 Entra: el correo escrito y, si hace falta, la contraseña o Google.
-Sale: la cuenta borrada, con su foto, sus preferencias, sus claves y todas sus sesiones, aquí y en sus negocios; deja de ser miembro de los negocios de otros. Sus facturas de ERPlora se quedan, con el destinatario de la fecha de emisión y sin enlace a la cuenta. Sus datos de pagador (nombre fiscal, NIF, dirección y correo de facturación) y su cliente de pago se borran en el momento si ya no queda nada por cobrar; si queda una factura de ERPlora sin pagar, se guardan hasta que se pague o se anule y 90 días como mucho, y ese día la factura pendiente se anula y se borran. Evento `accounts.profile.deleted`.
+Sale: la cuenta borrada, con su foto, sus preferencias, sus claves, su conversación con soporte y todas sus sesiones, aquí y en sus negocios; deja de ser miembro de los negocios de otros. Sus facturas de ERPlora se quedan, con el destinatario de la fecha de emisión y sin enlace a la cuenta. Sus datos de pagador (nombre fiscal, NIF, dirección y correo de facturación) y su cliente de pago se borran en el momento si ya no queda nada por cobrar; si queda una factura de ERPlora sin pagar, se guardan hasta que se pague o se anule y 90 días como mucho, y ese día la factura pendiente se anula y se borran. Evento `accounts.profile.deleted`.
 Si falla: un negocio propio o pagado la retiene (el diálogo lo dice igual si cambió mientras); quien paga un negocio tampoco puede ser quitado de él, así que no hay forma de dejar de verlo y seguir pagándolo; un negocio eliminado, en sus 90 días para recuperarlo, ya no la retiene. Más de 10 contraseñas en un minuto al confirmar se frenan, ni la buena entra: una sesión ajena abierta no sirve para adivinarla. Un fallo de red se dice en el diálogo y no se borra nada.
-Implicados: hubs (los negocios que la retienen y los que deja), billing (las facturas que se conservan y los datos de pagador que se borran)
+Implicados: hubs (los negocios que la retienen y los que deja), billing (las facturas que se conservan y los datos de pagador que se borran), support (SUPPORT-F05, la conversación y sus archivos)
 
 ### ACCOUNTS-F28 Entrar en mi negocio desde erplora.com
 Estado: hecho
@@ -809,7 +809,7 @@ Pasos:
 4. Desde un negocio, «Reportar un problema» del menú de usuario del hub abre lo mismo en una ventana, sin salir del negocio, a quien entró con su cuenta (nunca con un PIN): el informe llega igual, con el negocio desde el que se envía (BASE-F108).
 Entra: el asunto y lo que pasó.
 Sale: un correo al buzón de soporte con el asunto, el texto y, debajo, la cuenta, sus negocios, de dónde llega (el panel o el hub, y desde el hub, el negocio), la pantalla de la que venía y su navegador; al contestar, soporte escribe directamente a la persona. No se guarda nada en erplora.com ni se abre ninguna incidencia.
-Si falla: «Añade un asunto.» o «Describe el problema, por favor.» bajo su campo; tras cinco informes en una hora, «Demasiados intentos. Vuelve a intentarlo en unos minutos.» (el límite cuenta los del panel y los del hub juntos); si el correo no sale, un aviso con la dirección de soporte para escribir directamente. En todos los casos lo escrito se queda y se puede volver a enviar.
+Si falla: «Añade un asunto.» o «Describe el problema, por favor.» bajo su campo; tras treinta en una hora, «Demasiados intentos. Vuelve a intentarlo en unos minutos.» (el límite cuenta juntos los informes y los mensajes del chat de soporte, del panel y del hub); si el correo no sale, un aviso con la dirección de soporte para escribir directamente. En todos los casos lo escrito se queda y se puede volver a enviar.
 Implicados: el hub (su menú de usuario, BASE-F108)
 
 ### ACCOUNTS-F39 Dejar cargar en cada página solo lo de erplora.com
@@ -901,7 +901,7 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Cada puerta que se puede abusar lleva su propio freno, contado por dirección o por cuenta: la entrada, los códigos y los enlaces (ACCOUNTS-F11), el salto a un negocio (ACCOUNTS-F28), las claves de API (ACCOUNTS-F32), reportar un problema (ACCOUNTS-F38), el formulario de contacto de la web y los avisos de seguridad del navegador (60 por hora y dirección).
+1. Cada puerta que se puede abusar lleva su propio freno, contado por dirección o por cuenta: la entrada, los códigos y los enlaces (ACCOUNTS-F11), el salto a un negocio (ACCOUNTS-F28), las claves de API (ACCOUNTS-F32), reportar un problema (ACCOUNTS-F38) y los mensajes a soporte (SUPPORT-F01), que cuentan juntos, el formulario de contacto de la web y los avisos de seguridad del navegador (60 por hora y dirección).
 2. Pasado el freno, la petición se rechaza sin hacer nada y la pantalla lo dice.
 3. La dirección que cuenta es la real de quien llama, la que da el balanceador: una dirección escrita a mano en la petición no estrena contador, y el freno de una cuenta o de una clave no lo gasta otra.
 Entra: la dirección o la cuenta de quien llama.
@@ -916,7 +916,7 @@ Pantalla: ninguna
 Pasos:
 1. Algo en erplora.com tiene que avisar a una persona: un código, un enlace, una invitación, una factura, un cambio en su negocio.
 2. El correo lleva la marca de ERPlora, igual en todos: la franja de color arriba, el logo, el texto y el pie «Enviado por ERPlora» con el enlace a erplora.com. Un código va solo, en su recuadro, y los enlaces se pueden pulsar.
-3. Cada correo va en dos versiones que dicen lo mismo, con formato y en texto, para que se lea en cualquier programa de correo, y en el idioma de quien lo recibe; los del equipo de ERPlora (los problemas reportados, el formulario de contacto, las autorizaciones por revisar), en el del equipo.
+3. Cada correo va en dos versiones que dicen lo mismo, con formato y en texto, para que se lea en cualquier programa de correo, y en el idioma de quien lo recibe; los del equipo de ERPlora (los problemas reportados, los mensajes a soporte, el formulario de contacto, las autorizaciones por revisar), en el del equipo.
 4. Del correo solo se descarga el logo, desde erplora.com: nada más se pide a otra web.
 5. El correo sale desde la dirección de ERPlora por el servicio de correo de AWS.
 6. Si el servicio no contesta, erplora.com espera unos segundos, nunca minutos, y lo vuelve a intentar una vez.
@@ -993,7 +993,7 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
 - El panel es la SPA, con los componentes de `@erplora/ui`, y la web pública pinta sus tarjetas con los parciales de
   `public/templates/public/components/`.
 - Sin tareas de copias: las hace Aurora. Los errores son líneas de registro que CloudWatch cuenta; lo que cuenta una
-  persona es ACCOUNTS-F38.
+  persona llega por ACCOUNTS-F38 y por el chat de soporte (SUPPORT-F01).
 - ACCOUNTS-F49 es la única excepción al código de cada entrada, que no se apaga, y la pone el personal, nunca la
   persona. La marca es `User.is_store_review_account` (migración 0010, con `db_default`);
   `AccountAdapter.is_login_by_code_required` la lee después de la regla de un solo código, así que una dirección sin
@@ -1055,8 +1055,8 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   `ep-opaque`) y la web pública no los usa, porque no tiene superficies de cristal. Avisos (F23): `hub_alerts`
   gobierna `hubs.emails.send_ready` por `queries.account_preferences.receives_business_notices`; no hay aviso de «Novedades de ERPlora»: su columna queda en la base de
   datos, fuera del modelo y con valor por defecto, hasta su `DROP COLUMN` (accounts 0009). Descargar mis datos
-  (F26): `accounts.data.export`, que lee los negocios y las facturas por sus operaciones (`hubs.business.list`,
-  `billing.invoice.list` y `.get`), sin importar esas apps. Eliminar (F27): ver accounts/README.md; las facturas
+  (F26): `accounts.data.export`, que lee los negocios, las facturas y los mensajes a soporte por sus operaciones
+  (`hubs.business.list`, `billing.invoice.list` y `.get`, `support.message.export`), sin importar esas apps. Eliminar (F27): ver accounts/README.md; las facturas
   conservan el destinatario porque su enlace a la cuenta es `SET_NULL` (`test_delete_account`).
 - Salto, claves, retención y auditoría (F28–F38): el salto es el contrato de PLAN-SAAS §2 (`accounts/handoff.py`, `internal.py` con
   `/internal/auth/redeem`, `signing.py`): código de un solo uso atado al negocio y al `state` del navegador, enviado
@@ -1075,7 +1075,8 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   actúa al escribir cada entrada (una clave de API pone su cuenta después del middleware), y
   `services.forget_deleted_actor` suelta el autor cuando su cuenta se elimina. Los modelos de cobro y de VeriFactu
   los registran sus apps. «Reportar un problema» (F38) es `accounts.support.report`: un correo en inglés a
-  `SUPPORT_EMAIL` con «Reply-To» la cuenta, limitado por cuenta (`SUPPORT_REPORT_RATELIMIT`, 5 por hora).
+  `SUPPORT_EMAIL` con «Reply-To» la cuenta, limitado por cuenta (`SUPPORT_REPORT_RATELIMIT`, 30 por hora, junto
+  con los mensajes del chat de soporte).
 - El pase de vuelta desde el negocio (F29, BASE-F11 del Hub) es `GET /hub-pass/?pass=…` (`accounts/hub_pass.py`, con el
   contrato en su cabecera): lo firma el Hub al pulsar (`base.saas_pass.create`) y el SaaS solo lo comprueba, sin
   consultarse entre ellos (PLAN-SAAS §2). Lo que no abre nada cae en `/login/error?code=…`: `invalid_pass` (no firmado

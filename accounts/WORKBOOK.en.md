@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:98bd6649c7e103ffd791d32df9d95963851e8962b4e3eb5be9fd0bbce866133d -->
+<!-- generated from WORKBOOK.md sha256:50c3531d2b87c86d6931b2e1df478ce4f014e2738a9578d2415d5968dd88a7f0 -->
 
 ## What it is for and who it is for
 
@@ -174,8 +174,8 @@ Three cards that save on their own: "Appearance" ("System", "Light", "Dark" and 
 ("Security, invoices and payments", always on, and "Business notices").
 
 ### User menu
-The name and the email at the top of the side menu (on a phone, inside the menu): "Account", "Help", the
-theme and "Sign out".
+The name and the email at the top of the side menu (on a phone, inside the menu): "Account", "Support",
+"Report a problem", "Help", the theme and "Sign out".
 
 ### Sign out of erplora.com
 Where a business's "Sign out" leads on a device without the PIN pad, with the logo and "ERPlora Cloud · Global
@@ -605,8 +605,8 @@ Actor: any person with an account
 Screen: User menu
 Steps:
 1. At the top of the side menu (on a phone, inside the menu) is the person's card: their initials, their name and their email.
-2. Tapping it opens the **User menu**: "Account", "Report a problem", "Help", "Theme" and "Sign out".
-3. "Account" leads to **Account › Profile**, from where **Security**, **Preferences** and **API keys** are reached; "Report a problem", to ACCOUNTS-F38; "Help", to the help; "Theme", to ACCOUNTS-F24; "Sign out", to ACCOUNTS-F09.
+2. Tapping it opens the **User menu**: "Account", "Support", "Report a problem", "Help", "Theme" and "Sign out".
+3. "Account" leads to **Account › Profile**, from where **Security**, **Preferences** and **API keys** are reached; "Support", to the conversation with support (SUPPORT-F01); "Report a problem", to ACCOUNTS-F38; "Help", to the help; "Theme", to ACCOUNTS-F24; "Sign out", to ACCOUNTS-F09.
 In: the session.
 Out: nothing saved.
 If it fails: without a session there is no menu: the panel leads to the **Entrance**.
@@ -617,13 +617,13 @@ Status: done
 Actor: any person with an account
 Screen: Account › Profile
 Steps:
-1. In **Account › Profile**, the "Export your data" card says "A copy of your account, your businesses and your ERPlora invoices, in a file other apps can read.".
+1. In **Account › Profile**, the "Export your data" card says "A copy of your account, your businesses, your ERPlora invoices and your conversation with support, in a file other apps can read.".
 2. The person taps the "Download my data" icon: it is off while it is prepared.
 3. The browser saves the file "erplora-data-" with the day's date.
 In: the session.
-Out: a file with their data: the account (email, name, language, sign-up, last sign-in and the terms accepted), their appearance and notices, their photo, their email addresses, their linked Google account, their open sessions, their API keys (without the key), the businesses they belong to with their role in each one, and the ERPlora invoices they see, each with its lines and its recipient as issued. Nothing of another account.
+Out: a file with their data: the account (email, name, language, sign-up, last sign-in and the terms accepted), their appearance and notices, their photo, their email addresses, their linked Google account, their open sessions, their API keys (without the key), the businesses they belong to with their role in each one, the ERPlora invoices they see, each with its lines and its recipient as issued, and their conversation with support: the messages of both sides, where each one was written from and the name of its files, which are opened from the conversation. Nothing of another account.
 If it fails: if it cannot be prepared, a notice says why and the button comes back; without a connection, "We could not reach ERPlora…". Nothing is saved half-done.
-Involved: hubs (their businesses), billing (their ERPlora invoices)
+Involved: hubs (their businesses), billing (their ERPlora invoices), support (SUPPORT-F01, their conversation)
 
 ### ACCOUNTS-F27 Delete my account
 Status: done
@@ -631,13 +631,13 @@ Actor: any person with an account
 Screen: Account › Profile
 Steps:
 1. In **Account › Profile**, the "Delete your account" card says up front whether something holds it: if they own a business, "You own 1 business: transfer or delete it before deleting your account." with the business's name, which leads to its settings; if they pay for someone else's business (with their payment details, or because after a hand-over its plan is still charged to their card), that its owner enter their own payment details. Meanwhile the "Delete account" icon is off.
-2. With nothing holding it, they tap the "Delete account" icon: the dialog says what goes (the account, the photo, the preferences and the API keys, and every session, also in the apps and in their businesses), that it cannot be undone and that "Your ERPlora invoices are kept for as long as the law requires.".
+2. With nothing holding it, they tap the "Delete account" icon: the dialog says what goes (the account, the photo, the preferences, the API keys and the conversation with support, and every session, also in the apps and in their businesses), that it cannot be undone and that "Your ERPlora invoices are kept for as long as the law requires.".
 3. They type their email to confirm and tap "Delete account". If their last sign-in is not recent, first they confirm it is them: with their password or, if they only sign in with Google, by signing in with Google again.
 4. The session ends and they reach the public website.
 In: the email typed and, if needed, the password or Google.
-Out: the account deleted, with its photo, its preferences, its keys and all its sessions, here and in its businesses; it stops being a member of other people's businesses. Its ERPlora invoices stay, with the recipient of their issue date and no link to the account. Its payer details (legal name, tax ID, address and billing email) and its payment customer are erased at once if nothing is left to charge; if an ERPlora invoice is still unpaid, they are kept until it is paid or cancelled and 90 days at most, and on that day the unpaid invoice is cancelled and they are erased. Event `accounts.profile.deleted`.
+Out: the account deleted, with its photo, its preferences, its keys, its conversation with support and all its sessions, here and in its businesses; it stops being a member of other people's businesses. Its ERPlora invoices stay, with the recipient of their issue date and no link to the account. Its payer details (legal name, tax ID, address and billing email) and its payment customer are erased at once if nothing is left to charge; if an ERPlora invoice is still unpaid, they are kept until it is paid or cancelled and 90 days at most, and on that day the unpaid invoice is cancelled and they are erased. Event `accounts.profile.deleted`.
 If it fails: an owned or paid business holds it (the dialog says so too if it changed meanwhile); whoever pays for a business cannot be removed from it either, so there is no way to stop seeing it and keep paying for it; a deleted business, in its 90 days to be recovered, no longer holds it. More than 10 passwords in a minute when confirming are stopped, not even the right one gets in: someone else's open session is no way to guess it. A network failure is said in the dialog and nothing is deleted.
-Involved: hubs (the businesses that hold it and the ones it leaves), billing (the invoices that are kept and the payer details that are erased)
+Involved: hubs (the businesses that hold it and the ones it leaves), billing (the invoices that are kept and the payer details that are erased), support (SUPPORT-F05, the conversation and its files)
 
 ### ACCOUNTS-F28 Enter my business from erplora.com
 Status: done
@@ -786,7 +786,7 @@ Steps:
 4. From a business, "Report a problem" in the hub's user menu opens the same in a window, without leaving the business, for whoever entered with their account (never with a PIN): the report arrives the same way, with the business it is sent from (BASE-F108).
 In: the subject and what happened.
 Out: a mail to the support mailbox with the subject, the text and, below, the account, its businesses, where it comes from (the panel or the hub, and from the hub, the business), the screen they came from and their browser; when answering, support writes straight to the person. Nothing is kept on erplora.com and no ticket is opened.
-If it fails: "Add a subject." or "Describe the problem, please." under its field; after five reports in an hour, "Too many attempts. Please try again in a few minutes." (the limit counts the panel's and the hub's together); if the mail cannot leave, a notice with the support address to write to directly. In every case what was written stays and can be sent again.
+If it fails: "Add a subject." or "Describe the problem, please." under its field; after thirty in an hour, "Too many attempts. Please try again in a few minutes." (the limit counts the reports and the support chat's messages together, the panel's and the hub's); if the mail cannot leave, a notice with the support address to write to directly. In every case what was written stays and can be sent again.
 Involved: the hub (its user menu, BASE-F108)
 
 ### ACCOUNTS-F39 Let each page load only what is erplora.com's
@@ -878,7 +878,7 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. Each door that can be abused carries its own brake, counted per address or per account: the sign-in, the codes and the links (ACCOUNTS-F11), the jump to a business (ACCOUNTS-F28), the API keys (ACCOUNTS-F32), reporting a problem (ACCOUNTS-F38), the web's contact form and the browser's security reports (60 an hour per address).
+1. Each door that can be abused carries its own brake, counted per address or per account: the sign-in, the codes and the links (ACCOUNTS-F11), the jump to a business (ACCOUNTS-F28), the API keys (ACCOUNTS-F32), reporting a problem (ACCOUNTS-F38) and the messages to support (SUPPORT-F01), which count together, the web's contact form and the browser's security reports (60 an hour per address).
 2. Past the brake, the request is refused without doing anything and the screen says so.
 3. The address that counts is the caller's real one, the one the load balancer gives: an address typed by hand into the request does not start a new counter, and one account's or key's brake is not spent by another.
 In: the caller's address or account.
@@ -893,7 +893,7 @@ Screen: none
 Steps:
 1. Something in erplora.com has to tell a person: a code, a link, an invitation, an invoice, a change in their business.
 2. The email carries ERPlora's brand, the same in all of them: the coloured stripe on top, the logo, the text and the footer "Sent by ERPlora" with the link to erplora.com. A code stands alone, in its box, and the links can be clicked.
-3. Each email comes in two versions that say the same, formatted and as text, so it reads in any mail program, and in the language of whoever gets it; the ERPlora team's (reported problems, the contact form, authorisations to review), in the team's.
+3. Each email comes in two versions that say the same, formatted and as text, so it reads in any mail program, and in the language of whoever gets it; the ERPlora team's (reported problems, the messages to support, the contact form, authorisations to review), in the team's.
 4. Only the logo is downloaded from the email, from erplora.com: nothing else is asked of another website.
 5. The email leaves from ERPlora's address through AWS's mail service.
 6. If the service does not answer, erplora.com waits a few seconds, never minutes, and tries once more.

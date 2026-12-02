@@ -15,7 +15,7 @@ from uuid import UUID
 
 from live.context import OperationContext
 
-from whatsapp import meta, templates
+from whatsapp import meta, parse, templates
 from whatsapp.gateway.answers import (
     EXPIRED_PERMISSION,
     NOT_CONNECTED,
@@ -140,7 +140,7 @@ def _meta_message(data: SendIn, sample: templates.Sample | None = None, media_id
 
 
 def _refusal(refused: meta.MetaRefused) -> tuple[int, dict]:
-    reason = ": ".join(part for part in (refused.message, refused.detail) if part) or f"Meta refused it (HTTP {refused.status})."
+    reason = parse.meta_reason(refused.message, refused.detail) or f"Meta refused it (HTTP {refused.status})."
     if refused.rate_limited:
         return 429, envelope("whatsapp.meta_rate_limited", reason)
     code = refused.code

@@ -6,9 +6,10 @@ from urllib.parse import urlsplit
 from django.utils.translation import gettext
 from live import operations
 from live.context import OperationContext
-from live.errors import Unauthorized
+from live.errors import OperationError, Unauthorized
 from live.operations import INTERNAL, operation
 
+from accounts.queries.account_lookup import active_account
 from accounts.queries.hub_links import hub_origin, hub_start_url
 from accounts.schemas import HubListIn, HubListOut
 
@@ -41,6 +42,27 @@ def hub_roles_of(user) -> dict[str, str]:
 def hub_slugs_of(user) -> list[str]:
     """The slugs of the hubs ``user`` enters, alphabetically."""
     return list(hub_roles_of(user))
+
+
+class UnknownAccount(OperationError):
+    status = 404
+    code = "accounts.unknown_account"
+
+
+class NotAMember(OperationError):
+    status = 403
+    code = "accounts.not_a_member"
+
+
+def account_of_hub(account: str, hub: str):
+    """The account ``account`` a Hub says its session is of, if it enters the business ``hub`` (its slug). One that does
+    not exist or is off is :class:`UnknownAccount`; one that is no member of that business, :class:`NotAMember`."""
+    user = active_account(account)
+    if user is None:
+        raise UnknownAccount(gettext("That account does not exist."))
+    if hub not in hub_roles_of(user):
+        raise NotAMember(gettext("That account is not a member of that business."))
+    return user
 
 
 @operation(

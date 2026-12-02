@@ -1,5 +1,6 @@
 """The tries an account may make, counted once per request, and the refusal past them."""
 
+from django.conf import settings
 from django.utils.translation import gettext
 from live.errors import OperationError
 
@@ -39,3 +40,10 @@ def too_many_attempts() -> OperationError:
     return OperationError(
         gettext("Too many attempts. Please try again in a few minutes."), code="accounts.too_many_attempts", status=429
     )
+
+
+def count_support_message(user, request) -> None:
+    """Count a message ``user`` writes to support, from the panel or from a business's Hub (the same
+    ``SUPPORT_REPORT_RATELIMIT`` for both), and refuse the one past the limit."""
+    if _spent(request, settings.SUPPORT_REPORT_RATELIMIT, "accounts.support.report", f"user:{user.pk}"):
+        raise too_many_attempts()

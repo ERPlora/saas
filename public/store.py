@@ -33,6 +33,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext
 from django.views.decorators.http import require_safe
 from live.context import OperationContext, Scope
+from live.csp import YOUTUBE_NOCOOKIE, with_frames
 from live.errors import NotFound
 from live.meta import Category
 from live.ninja import run_operation_sync
@@ -43,6 +44,7 @@ from apps.schemas import AppByIdIn, AppListIn, AppOut, AppSummaryOut
 from base.operations import ANONYMOUS_KEY
 from hubs.schemas.taxonomy import BusinessTypeListIn
 from public import structured_data
+from public.csp import public_policy
 
 #: The operations' «not here» codes: an unknown or unlisted app, an app without documentation.
 NOT_FOUND_CODES = frozenset({"apps.app_not_found", "apps.doc_not_found"})
@@ -233,25 +235,37 @@ def _app_context(app: AppOut, tab: str) -> dict[str, Any]:
     }
 
 
+def _admitting_the_video(response: HttpResponse) -> HttpResponse:
+    """``response`` under the public policy, save that YouTube's player may be framed in it.
+
+    The player is only framed once the visitor taps the video (``frontend/app-videos.ts``); ``PublicCSPMiddleware``
+    keeps a policy the view set.
+    """
+    response._csp_config = with_frames(public_policy(), YOUTUBE_NOCOOKIE)
+    return response
+
+
 @require_safe
 def store_detail(request: HttpRequest, app_id: str) -> HttpResponse:
-    """``/apps/<id>/``, the «Overview» tab: the app, what it needs and how to get it."""
+    """``/apps/<id>/``, the «Overview» tab: the app, its video, what it needs and how to get it."""
     app = _run(request, "apps.app.get", AppByIdIn(id=app_id))
     base = f"https://{request.get_host()}"
     url = f"{base}{reverse('public:store_detail', args=[app.id])}"
     json_ld = structured_data.app_software_application(
         name=app.name, description=app.description or app.summary, url=url
     )
-    return render(
+    response = render(
         request,
         "public/store/detail.html",
         {
             **_app_context(app, "overview"),
+            "video": app.video,
             "built_for": _business_types_for(request, app.verticals),
             "required": _required(request, app),
             "json_ld": structured_data.json_ld(json_ld),
         },
     )
+    return _admitting_the_video(response) if app.video else response
 
 
 @require_safe

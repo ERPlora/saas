@@ -31,7 +31,7 @@ from live.slugs import hub_slug_validator
 #: today: the «Last updated» date each page shows (``tests/test_terms.py`` keeps them equal). Update the page and
 #: its date here together: every account then accepts the new text at its next sign-in.
 TERMS_VERSION = date(2026, 11, 21)
-PRIVACY_VERSION = date(2026, 11, 21)
+PRIVACY_VERSION = date(2026, 12, 3)
 
 
 class UserManager(BaseUserManager):
@@ -229,9 +229,8 @@ class UserPreferences(models.Model):
 class ProfilePhoto(models.Model):
     """The account's photo: a small image kept in the database, already cleaned (``accounts.photos``).
 
-    In the database because the SaaS has no media storage (``STORAGES["default"]`` is the task's own disk,
-    lost on every deploy) and an avatar is small (``photos.MAX_PHOTO_BYTES``); the panel gets it as a data
-    URL. One row per account, gone with it.
+    In the database because an avatar is small (``photos.MAX_PHOTO_BYTES``) and the panel gets it as a data URL.
+    One row per account, gone with it.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)

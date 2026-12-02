@@ -14,6 +14,7 @@ PHONE_NUMBER_ID = "106540352242922"
 BUSINESS = "34910000000"
 CUSTOMER = "34600111222"
 WABA = "102290129340398"
+DISPLAY_NAME = "WhatsApp provided number needs display name approval before message can be sent."
 NULLS = dict.fromkeys(
     ["id", "title", "type", "body", "caption", "mime_type", "filename", "payload", "text", "emoji", "message_id"]
 )
@@ -394,6 +395,25 @@ class TestDeliveryStatuses:
         (status,) = parse.parse(messages(statuses=[failed])).statuses
 
         assert status.error == {"code": "131047", "message": "Re-engagement message: More than 24 hours have passed."}
+
+    @pytest.mark.parametrize(
+        ("code", "title", "details", "reason"),
+        [
+            (131037, DISPLAY_NAME, DISPLAY_NAME, DISPLAY_NAME),
+            (131026, "Message undeliverable", "Message Undeliverable.", "Message Undeliverable."),
+            (131037, "", DISPLAY_NAME, DISPLAY_NAME),
+        ],
+    )
+    def test_a_failure_whose_detail_repeats_its_title_says_the_reason_once(self, code, title, details, reason):
+        failed = self.status(
+            "failed",
+            errors=[{"code": code, "title": title, "message": title, "error_data": {"details": details},
+                     "href": "https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes/"}],
+        )
+
+        (status,) = parse.parse(messages(statuses=[failed])).statuses
+
+        assert status.error == {"code": str(code), "message": reason}
 
     def test_a_status_meta_does_not_name_is_skipped(self):
         parsed = parse.parse(messages(statuses=[self.status("deleted"), {"status": "sent"}, "x"]))

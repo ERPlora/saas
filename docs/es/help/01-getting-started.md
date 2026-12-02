@@ -48,7 +48,7 @@ El menú lateral (en el móvil, desde el botón de la barra) tiene las entradas 
 
 Al pie del menú están el código QR para abrir el negocio en el móvil, «Mejorar plan» y «Gestionar en erplora.com». El plan y sus pagos se gestionan en erplora.com; en el Hub, **Sistema › Uso y plan** dice cuánto usas de lo que incluye tu plan.
 
-Arriba a la derecha, «Mis apps» abre cualquier app del negocio, los destellos abren el **Asistente** y la campana, las «Notificaciones»; en el móvil, el Asistente y la campana van dentro de «Más opciones». Tocando tu nombre, arriba del menú lateral, se abre el menú de usuario: «Perfil», «Cambiar de usuario» (en una caja compartida que pide PIN), «Mi cuenta», «Reportar un problema», «Tema» y «Cerrar sesión». Dentro de una app, sus secciones salen en su propia barra de pestañas.
+Arriba a la derecha, «Mis apps» abre cualquier app del negocio, los destellos abren el **Asistente** y la campana, las «Notificaciones»; en el móvil, el Asistente y la campana van dentro de «Más opciones». Tocando tu nombre, arriba del menú lateral, se abre el menú de usuario: «Perfil», «Cambiar de usuario» (en una caja compartida que pide PIN), «Mi cuenta», «Soporte», «Reportar un problema», «Tema» y «Cerrar sesión». Dentro de una app, sus secciones salen en su propia barra de pestañas.
 
 ## Primeras comprobaciones recomendadas
 

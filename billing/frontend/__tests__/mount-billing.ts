@@ -15,7 +15,7 @@ import { createShellI18n, provideSession, type SessionMe } from '@erplora/ui/she
 import { LIVE_CLIENT_KEY } from '@erplora/ui/sdk';
 import { mount } from '@vue/test-utils';
 import { type Component, createApp, ref, shallowRef } from 'vue';
-import { createMemoryHistory, createRouter } from 'vue-router';
+import { createMemoryHistory, createRouter, type RouteLocationRaw, type Router } from 'vue-router';
 
 import { createTestClient, flush, resultFrame, type StreamCall } from '../../../packages/ui/src/sdk/__tests__/live-harness';
 import { PopoverStub } from '../../../packages/ui/src/components/DataTable/__tests__/harness';
@@ -54,6 +54,15 @@ export interface MountOptions {
   routes?: Array<{ path: string; component: Component }>;
 }
 
+/** Ionic's router as the shell's provides it app-wide (`navManager`), on the memory router: the bar's Back goes through it. */
+function ionicRouter(router: Router) {
+  return {
+    canGoBack: () => false,
+    goBack: () => router.back(),
+    handleNavigate: (to: RouteLocationRaw, action = 'push') => (action === 'push' ? router.push(to) : router.replace(to)),
+  };
+}
+
 export async function mountBilling(component: Component, options: MountOptions = {}) {
   /** `true`: `/api/live` answers 503 (the SSE down); the API keeps answering. */
   const liveDown = shallowRef(false);
@@ -88,7 +97,7 @@ export async function mountBilling(component: Component, options: MountOptions =
     attachTo: document.body,
     global: {
       plugins: [router, i18n],
-      provide: { ...app._context.provides, [LIVE_CLIENT_KEY as symbol]: harness.client },
+      provide: { ...app._context.provides, [LIVE_CLIENT_KEY as symbol]: harness.client, navManager: ionicRouter(router) },
       stubs: { IonPopover: PopoverStub, ...options.stubs },
     },
   });

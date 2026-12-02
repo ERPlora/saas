@@ -374,3 +374,15 @@ def test_a_hub_on_its_way_out_has_ended():
     going) after ``cancelled`` or ``expired``: ended, like those, never being prepared."""
     assert {"cancelled", "archiving", "dropping", "expired", "purged"} == hub_client.ENDED_STATUSES
     assert not hub_client.ENDED_STATUSES & hub_client.PREPARING_STATUSES
+
+
+def test_the_notice_of_an_answer_of_support_goes_to_its_door(hub_double):
+    hub_double.answer("POST", "^/internal/support/message$", 200, {"created": True})
+    notice = {"hub": "bar-manolo", "account": HUB_ID, "message_id": HUB_ID, "author_name": "Ana", "preview": "Ya está"}
+
+    answer = hub_client.post_support_message(notice)
+
+    assert (answer.status, answer.body) == (200, {"created": True})
+    (call,) = hub_double.calls_to("POST", "/internal/support/message")
+    assert call.signed_v2
+    assert call.body == notice

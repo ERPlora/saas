@@ -285,14 +285,14 @@
       },
       "export": {
         "title": "Exportar tus datos",
-        "lead": "Una copia de tu cuenta, tus negocios y tus facturas de ERPlora, en un fichero que otras aplicaciones pueden leer.",
+        "lead": "Una copia de tu cuenta, tus negocios, tus facturas de ERPlora y tu conversación con soporte, en un fichero que otras aplicaciones pueden leer.",
         "download": "Descargar mis datos"
       },
       "delete": {
         "title": "Eliminar tu cuenta",
         "confirm": "Eliminar cuenta",
         "typeEmail": "Tu correo",
-        "message": "Se borran tu cuenta, tu foto, tus preferencias y tus claves de API, y se cierran todas tus sesiones, también en las apps y en tus negocios. No se puede deshacer. Tus facturas de ERPlora se conservan el tiempo que exige la ley.",
+        "message": "Se borran tu cuenta, tu foto, tus preferencias, tus claves de API y tu conversación con soporte, y se cierran todas tus sesiones, también en las apps y en tus negocios. No se puede deshacer. Tus facturas de ERPlora se conservan el tiempo que exige la ley.",
         "lead": "Tu cuenta y lo que hay en ella se borran para siempre. Antes tienes que transferir o eliminar los negocios de los que eres propietario.",
         "owns": "Eres propietario de {n} negocio: transfiérelo o elimínalo antes de borrar la cuenta. | Eres propietario de {n} negocios: transfiérelos o elimínalos antes de borrar la cuenta.",
         "ownsPlatform": "Eres propietario del negocio de ERPlora: transfiérelo antes de eliminar tu cuenta.",

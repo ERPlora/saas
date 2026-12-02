@@ -9,14 +9,15 @@ host, so that prefix is always empty and a request is answered for its real path
 Hub's). Django's handler raises on a non-HTTP scope, an error in the log on every attempt; the handshake is refused
 instead (``websocket.close``, which Daphne answers with 403).
 
-``BodiesInMemory`` is Django's handler with one change: the body of the Hub's doors that carry documents or audio
+``BodiesInMemory`` is Django's handler with one change: the body of the Hub's doors that carry documents, files or audio
 (``IN_MEMORY_PATHS``) stays in memory. Django reads every body into a file that moves to disk past
-``FILE_UPLOAD_MAX_MEMORY_SIZE`` (2.5 MB), before any view; a turn with its attachments, a dictation or the customer's
-signed authorisation with its identity documents is larger, and none of them
+``FILE_UPLOAD_MAX_MEMORY_SIZE`` (2.5 MB), before any view; a turn with its attachments, a dictation, a message to support
+with its files or the customer's signed authorisation with its identity documents is larger, and none of them
 touches the disk. Each door up to its own ceiling; what passes it, or a declared length over it, is received and
 dropped, never kept, and the door answers 413. Those doors are under ``/internal``, not published on the ALB: only
-the Hub reaches them; but for the turn of the panel's own assistant (``/api/assistant/turn``), the
-same conversation and attachments for the signed-in account, and its dictation (``/api/assistant/transcribe``).
+the Hub reaches them; but for the panel's own: the turn of its assistant (``/api/assistant/turn``), the same conversation
+and attachments for the signed-in account, its dictation (``/api/assistant/transcribe``) and its messages to support
+(``/api/support/messages/send``).
 
 https://docs.djangoproject.com/en/6.1/howto/deployment/asgi/
 """
@@ -42,6 +43,8 @@ IN_MEMORY_PATHS = (
     # The panel's own dictation.
     (re.compile(r"/api/assistant/transcribe\Z"), "assistant.internal.TRANSCRIBE_BODY_BYTES"),
     (re.compile(r"/internal/hubs/[^/]+/representation\Z"), "fiscal.internal.MAX_BODY_BYTES"),
+    # A message to support with its files, from the panel and from the Hub.
+    (re.compile(r"/(?:api|internal)/support/messages/send\Z"), "support.attachments.MAX_BODY_BYTES"),
 )
 #: The ceiling of the request in hand when its body stays in memory (``None``: Django's own reading).
 _in_memory_ceiling: contextvars.ContextVar[int | None] = contextvars.ContextVar("in_memory_ceiling", default=None)

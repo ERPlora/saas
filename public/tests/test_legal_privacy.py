@@ -4,10 +4,12 @@ AI assistant, in ``test_legal_privacy_assistant.py``).
 """
 
 import re
+from datetime import date
 
 import pytest
 from django.urls import reverse
 
+from accounts.models import PRIVACY_VERSION
 from public.tests.conftest import without_tokens
 from public.tests.legal_pages import PAGES, list_items_naming, spanish
 
@@ -41,6 +43,32 @@ def test_privacy_says_what_happens_to_the_payer_when_the_account_is_deleted(clie
     assert "Datos del pagador" in html
     assert "se borran al eliminar tu cuenta" in html
     assert "90 días" in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("language", "name", "what", "until"),
+    [
+        ("en", "Support conversations", ("files you attach", "our answers", "browser"), ("until you delete it", "by email")),
+        ("es", "Conversaciones con soporte", ("archivos que adjuntas", "nuestras respuestas", "navegador"), ("hasta que la eliminas", "por correo")),
+    ],
+)
+def test_privacy_says_what_is_kept_of_a_support_conversation_and_until_when(client, language, name, what, until):
+    """The chat keeps what is written; «Report a problem» only mails it (SUPPORT-F01, SUPPORT-F05)."""
+    path = "/legal/privacy/"
+    html = spanish(client, path) if language == "es" else client.get(path).content.decode()
+    data, retention = list_items_naming(html, name)
+
+    assert [words for words in what if words not in data] == []
+    assert [words for words in until if words not in retention] == []
+
+
+@pytest.mark.django_db
+def test_the_privacy_date_moved_with_the_support_conversations(client):
+    """An account that accepted the version of December 2, without them, accepts this one at its next sign-in."""
+    assert PRIVACY_VERSION > date(2026, 12, 2)
+    assert "December 2, 2026" not in client.get("/legal/privacy/").content.decode()
+    assert "2 de diciembre de 2026" not in spanish(client, "/legal/privacy/")
 
 
 @pytest.mark.django_db

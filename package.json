@@ -19,6 +19,7 @@
     "@erplora/ui": "workspace:*",
     "@ionic/core": "8.8.9",
     "@ionic/vue": "8.8.9",
+    "ionicons": "^8.1.0",
     "mermaid": "^12.2.0",
     "qrcode": "^1.5.4",
     "vue": "^3.5.0",

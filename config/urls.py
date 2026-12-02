@@ -36,6 +36,7 @@ from hubs import admin as hubs_admin
 from hubs import internal as hubs_internal
 from hubs import shell as hubs_shell
 from public import landing
+from support import internal as support_internal
 from whatsapp import internal as whatsapp_internal
 from whatsapp import media as whatsapp_media
 from whatsapp import signup_return as whatsapp_signup_return
@@ -144,6 +145,11 @@ urlpatterns = [
     path("", include("accounts.api_docs")),
     path("internal/auth/redeem", internal.redeem, name="internal_auth_redeem"),
     path("internal/support/report", internal.support_report, name="internal_support_report"),
+    # The support chat (support/internal.py): the conversation of an account, from the Hub of one of its businesses.
+    path("internal/support/messages/send", support_internal.send, name="internal_support_send"),
+    path("internal/support/messages/list", support_internal.messages, name="internal_support_list"),
+    path("internal/support/messages/read", support_internal.read, name="internal_support_read"),
+    path("internal/support/attachments/get", support_internal.attachment, name="internal_support_attachment"),
     path(
         "internal/hubs/<uuid:hub_id>/ready",
         hubs_internal.ready,

@@ -40,6 +40,12 @@ dependencies = [
     "pgvector>=0.5",
     "dnspython>=2.8",
     "idna>=3.10",
+    # The support chat's attachments in the SaaS's private bucket (support/storage.py), as the Hub keeps its files.
+    "django-storages[s3]>=1.14.6",
+    # The support chat's mail (support/mail): the mailbox over IMAP, the quote a reply carries and its HTML as text.
+    "imapclient>=4.3",
+    "quotequail>=0.5.4",
+    "inscriptis>=2.7",
 ]
 
 [tool.uv]
@@ -55,6 +61,11 @@ dev = [
     "ruff>=0.17.5",
     "import-linter>=2.16",
     "complexipy>=9.0.0",
+    # The S3 of the support chat's tests: moto in server mode (ThreadedMotoServer: flask and flask-cors) behind boto3,
+    # as in the Hub.
+    "moto[s3]>=5.2",
+    "flask>=3.1",
+    "flask-cors>=6",
 ]
 
 # erplora-live is the packages/live submodule (`git submodule update --init`); editable locally,
@@ -150,7 +161,7 @@ no-ignore = true
 [tool.importlinter]
 root_packages = [
     "accounts", "apps", "assistant", "base", "billing", "config", "fiscal", "fiscal_gateway", "hubs", "public",
-    "whatsapp",
+    "support", "whatsapp",
 ]
 
 [[tool.importlinter.contracts]]
@@ -159,7 +170,7 @@ name = "No sibling modules import each other in a circle"
 type = "acyclic_siblings"
 ancestors = [
     "accounts", "apps", "assistant", "base", "billing", "config", "fiscal", "fiscal_gateway", "hubs", "public",
-    "whatsapp",
+    "support", "whatsapp",
 ]
 ignore_imports = [
     "**.tests.** -> **",

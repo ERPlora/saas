@@ -92,6 +92,16 @@ def hub_verdict(meta_status: str) -> str | None:
     return _VERDICT_ALIASES.get(status, "PENDING")
 
 
+def meta_reason(title: str, detail: str) -> str:
+    """Meta's reason for an error, with its detail only when it adds something: Meta often repeats the title as the
+    detail, or carries it in the title after the error's code (``(#131037) …``)."""
+    if detail.casefold() in title.casefold():
+        return title
+    if title.casefold() in detail.casefold():
+        return detail
+    return f"{title}: {detail}"
+
+
 def parse(payload) -> Parsed:
     parsed = Parsed()
     for entry in _list(_dict(payload).get("entry")):
@@ -237,7 +247,7 @@ def _keep_status(parsed: Parsed, phone_number_id: str, status: dict) -> None:
         detail = str(_dict(first.get("error_data")).get("details") or "")
         error = {
             "code": str(first.get("code") or ""),
-            "message": (f"{reason}: {detail}" if reason and detail else reason or detail)[:500],
+            "message": meta_reason(reason, detail)[:500],
         }
     parsed.statuses.append(
         Status(

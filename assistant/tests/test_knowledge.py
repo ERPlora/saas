@@ -249,7 +249,7 @@ class TestTheWorkbooks:
 
         indexed = {chunk.path.split("/")[0] for chunk in knowledge.workbook_chunks(tmp_path)}
 
-        assert indexed == {"accounts", "hubs", "billing", "apps", "public"}
+        assert indexed == {"accounts", "hubs", "billing", "apps", "public", "support"}
 
     def test_a_workbook_without_the_maintainers_heading_is_refused(self, tmp_path):
         write(tmp_path, "hubs/WORKBOOK.md", "# Workbook\n\n## Para qué sirve\n\nTodo.\n")
@@ -266,6 +266,23 @@ class TestTheWorkbooks:
             for suffix, lang in ((".md", "es"), (".en.md", "en"))
         }
         assert not [chunk for chunk in chunks if "Para quien lo mantiene" in chunk.heading]
+
+    @pytest.mark.parametrize(
+        ("lang", "questions"),
+        [
+            ("en", ("How do I report a problem?", "How do I talk to support?")),
+            ("es", ("¿Cómo informo de un problema?", "¿Cómo hablo con soporte?")),
+        ],
+    )
+    def test_the_two_ways_to_write_to_support_are_both_indexed(self, settings, lang, questions):
+        """A failure is reported and answered by email; a conversation is the chat. The assistant answers with either."""
+        root = Path(settings.BASE_DIR)
+        headings = [
+            chunk.heading for chunk in (*knowledge.help_chunks(root), *knowledge.workbook_chunks(root)) if chunk.lang == lang
+        ]
+
+        for way in (*questions, "ACCOUNTS-F38", "SUPPORT-F01"):
+            assert [heading for heading in headings if way in heading], way
 
 
 #: A Spanish WORKBOOK with all its header leaves out: the process above its first ``##``, the comments on a line of

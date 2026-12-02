@@ -146,7 +146,7 @@ describe('vite.config', () => {
   });
 
   it("lists the apps with a frontend: accounts, hubs, billing, fiscal and the panel's assistant (no marketplace; apps and public have none)", () => {
-    expect(FRONTEND_APPS).toEqual(['accounts', 'hubs', 'billing', 'fiscal', 'assistant']);
+    expect(FRONTEND_APPS).toEqual(['accounts', 'hubs', 'billing', 'fiscal', 'assistant', 'support']);
   });
 
   it('knows every root app with a frontend/ (the SaaS has no apps/ folder)', () => {

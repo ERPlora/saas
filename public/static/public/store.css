@@ -232,6 +232,16 @@
   font-size: 0.92rem;
 }
 
+/* The name and, under it, the access. The reset takes ion-label's own margin, which parts its two lines from the
+   row's edges, and Ionic's grey for the second line is too faint to read. */
+.ep-store-required ion-label {
+  margin-block: 0.625rem;
+}
+
+.ep-store-required ion-label p {
+  color: var(--ep-muted, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.62));
+}
+
 .ep-store-required__icon {
   display: inline-grid;
   place-items: center;

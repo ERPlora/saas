@@ -43,7 +43,7 @@ describe('DataExportCard', () => {
     const s = await mountPanel(DataExportCard);
     expect(s.q('profile-export-card')?.textContent).toContain('Export your data');
     expect(s.q('profile-export-card')?.textContent).toContain(
-      'A copy of your account, your businesses and your ERPlora invoices, in a file other apps can read.',
+      'A copy of your account, your businesses, your ERPlora invoices and your conversation with support, in a file other apps can read.',
     );
     expect(iconAction(s.q('profile-export'))).toEqual(iconOnly('Download my data'));
   });
@@ -58,7 +58,7 @@ describe('DataExportCard', () => {
     const s = await mountPanel(DataExportCard, { locale: 'es' });
     expect(s.q('profile-export-card')?.textContent).toContain('Exportar tus datos');
     expect(s.q('profile-export-card')?.textContent).toContain(
-      'Una copia de tu cuenta, tus negocios y tus facturas de ERPlora, en un fichero que otras aplicaciones pueden leer.',
+      'Una copia de tu cuenta, tus negocios, tus facturas de ERPlora y tu conversación con soporte, en un fichero que otras aplicaciones pueden leer.',
     );
     expect(iconAction(s.q('profile-export'))).toEqual(iconOnly('Descargar mis datos'));
   });

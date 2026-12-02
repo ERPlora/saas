@@ -12,7 +12,7 @@ from live.operations import INTERNAL, operation
 from accounts import emails
 from accounts.queries import account_hubs, account_lookup
 from accounts.schemas import SupportReportIn, SupportReportOut
-from accounts.services.attempt_limits import too_many_attempts
+from accounts.services.attempt_limits import count_support_message
 
 logger = logging.getLogger("accounts.services")
 
@@ -46,25 +46,11 @@ def support_report(ctx: OperationContext, data: SupportReportIn) -> dict:
     return send_support_report(account_lookup.account_of(ctx), data, browser=browser, source=REPORT_FROM_PANEL)
 
 
-class UnknownAccount(OperationError):
-    status = 404
-    code = "accounts.unknown_account"
-
-
-class NotAMember(OperationError):
-    status = 403
-    code = "accounts.not_a_member"
-
-
 def support_report_from_hub(account: str, *, hub: str, hub_id: str, data: SupportReportIn, browser: str) -> dict:
     """The Hub's «Report a problem» (its user menu, ``POST /internal/support/report``): the panel's report for the
-    ``account`` of the Hub's session, from the business ``hub`` (its slug and id). An account that does not exist or
-    is off is :class:`UnknownAccount`; one that is no member of that business, :class:`NotAMember`: no mail."""
-    user = account_lookup.active_account(account)
-    if user is None:
-        raise UnknownAccount(gettext("That account does not exist."))
-    if hub not in account_hubs.hub_roles_of(user):
-        raise NotAMember(gettext("That account is not a member of that business."))
+    ``account`` of the Hub's session, from the business ``hub`` (its slug and id). One that is not of that business is
+    refused (``account_hubs.account_of_hub``): no mail."""
+    user = account_hubs.account_of_hub(account, hub)
     return send_support_report(user, data, browser=browser, source=REPORT_FROM_HUB, business=f"{hub} ({hub_id})")
 
 
@@ -73,16 +59,7 @@ def send_support_report(user, data: SupportReportIn, *, browser: str, source: st
     businesses, where it comes from (``source``, and the ``business`` of the Hub it was sent from), the page and the
     browser. One path for the panel and the Hub. Limited per account (``SUPPORT_REPORT_RATELIMIT``, as the contact
     form per address, whichever sends it); nothing is kept and no issue is opened."""
-    from django_ratelimit.core import is_ratelimited
-
-    if is_ratelimited(
-        None,
-        group="accounts.support.report",
-        key=lambda group, request: f"user:{user.pk}",
-        rate=settings.SUPPORT_REPORT_RATELIMIT,
-        increment=True,
-    ):
-        raise too_many_attempts()
+    count_support_message(user, request=None)
     context = [
         ("Account", f"{user.email} ({user.pk})"),
         ("Language", user.language),

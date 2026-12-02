@@ -2,6 +2,7 @@ from django.utils.csp import CSP
 from live.csp import base_policy, debug_policy
 from live.recaptcha import with_recaptcha
 
+from config.settings.aws import AWS_REGION
 from config.settings.accounts import (
     RECAPTCHA_API_KEY,
     RECAPTCHA_ENABLED,
@@ -12,6 +13,7 @@ from config.settings.accounts import (
 )
 from config.settings.core import BASE_DIR, DEBUG, VITE_DEV_PORT, VITE_DEV_SERVER, config
 from config.settings.hub_contract import HUB_ADMIN_ORIGIN, HUB_ORIGIN_PATTERN
+from support.storage import support_files_storage
 
 # Internationalization: English is the source, Spanish the translation.
 
@@ -68,6 +70,10 @@ STATICFILES_DIRS = [
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    # The files of the support chat: the SaaS's private bucket, or `media/` without one.
+    "support_files": support_files_storage(
+        config("AWS_STORAGE_BUCKET_NAME", default=""), AWS_REGION, media_root=BASE_DIR / "media"
+    ),
 }
 WHITENOISE_IMMUTABLE_FILE_TEST = r"^/static/spa/assets/"
 

@@ -18,6 +18,8 @@
     "fiscal/frontend/**/__tests__/**/*",
     "assistant/frontend/**/*.test.ts",
     "assistant/frontend/**/__tests__/**/*",
+    "support/frontend/**/*.test.ts",
+    "support/frontend/**/__tests__/**/*",
     "*.test.ts",
     "vitest.setup.ts",
     "frontend/env.d.ts",

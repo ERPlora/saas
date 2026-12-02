@@ -20,9 +20,17 @@ os.environ["RECAPTCHA_ENABLED"] = "False"
 # The web search off, whatever `.env` holds: no test asks Brave. A test that needs it on sets
 # `settings.BRAVE_SEARCH_API_KEY`.
 os.environ["BRAVE_SEARCH_API_KEY"] = ""
+# No bucket, whatever `.env` names: a test that keeps a file of the support chat never reaches AWS
+# (support/tests/conftest.py gives each one a store of its own).
+os.environ["AWS_STORAGE_BUCKET_NAME"] = ""
 # No AI provider's key, whatever the shell or `.env` holds: no test reaches a real provider with a real key. A test
 # that needs one sets it on `settings` (assistant/tests/conftest.py, `openai_key`).
 for _name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY"):
     os.environ[_name] = ""
+
+# The support chat's mailbox off, whatever the shell or `.env` holds: no test writes from it nor reads it. A test that
+# needs one sets it on `settings` (support/tests/conftest.py, `chat_account`).
+os.environ["SUPPORT_CHAT_EMAIL"] = ""
+os.environ["SUPPORT_CHAT_EMAIL_PASSWORD"] = ""
 
 from config.settings import *  # noqa: E402, F403

@@ -14,6 +14,9 @@ __pycache__/
 # Development mail: every mail of the local SaaS, a file each (EMAIL_FILE_PATH, config/settings/mail.py).
 .mail/
 
+# The files of the support chat without a bucket (support/storage.py).
+media/
+
 # Node and build output
 node_modules/
 frontend/dist/

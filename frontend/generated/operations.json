@@ -79,5 +79,9 @@
   "hubs.custom_domain.get": { "method": "get", "path": "/api/hubs/businesses/custom-domain" },
   "hubs.custom_domain.request": { "method": "post", "path": "/api/hubs/businesses/custom-domain" },
   "hubs.custom_domain.remove": { "method": "post", "path": "/api/hubs/businesses/custom-domain/remove" },
-  "fiscal.representation.status": { "method": "get", "path": "/api/fiscal/representation" }
+  "fiscal.representation.status": { "method": "get", "path": "/api/fiscal/representation" },
+  "support.message.list": { "method": "get", "path": "/api/support/messages" },
+  "support.message.send": { "method": "post", "path": "/api/support/messages/send" },
+  "support.message.read": { "method": "post", "path": "/api/support/messages/read" },
+  "support.attachment.get": { "method": "get", "path": "/api/support/attachments/{id}" }
 }
