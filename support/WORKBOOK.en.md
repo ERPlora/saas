@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:a6ed0c08527752314256785eb02d37060f92b9b464d87c9f12fa833945f43067 -->
+<!-- generated from WORKBOOK.md sha256:28bae7dcd2ca6de11ad7870304ed5dd3ce1e4992b8a57418f97dbdc20c0e25bc -->
 
 ## What it is for and who it is for
 
@@ -41,12 +41,14 @@ thread.
 
 ### Admin: Support conversations
 erplora.com's admin, only for the ERPlora team and only to be read. A list with the account, the last business it was
-written from, the last message and when it started; it is searched by email, name or business. Opening one shows all
-its messages, from the oldest to the newest, with the name and size of their files.
+written from, the last message and when it started; it is searched by email, name or business. Opening one shows all its
+messages, from the oldest to the newest, with the name and size of their files, which are downloaded by pressing their
+name.
 
 ### Admin: Support messages
 The messages of every account, from the newest to the oldest, with the state of their email ("Waiting", "Sent" or "Not
-sent") and of the notice to the Hub. Filtering by "Not sent" shows what did not go out and why.
+sent") and of the notice to the Hub. Filtering by "Not sent" shows what did not go out and why. One sent without any of
+its files says so in its error.
 
 ## States of each screen
 
@@ -119,7 +121,7 @@ Steps:
 4. The customer gets a copy in their email and, if they wrote from a business, is told there.
 In: the email they answer with.
 Out: the answer in the conversation, in the customer's email and in the notice to the last business they wrote from. Event `support.message.added`.
-If it fails: the same email read twice enters only once; an empty one does not enter. An email that cannot go out is tried again for a day and its state is seen in the admin (SUPPORT-F06). One that cannot be read stays flagged in the chat's mailbox for a person to look at. While the chat has no mailbox of its own, the customer's message reaches the team all the same, and "Reply" writes straight to their email, outside the conversation.
+If it fails: the same email read twice enters only once; an empty one does not enter. An email that cannot go out is tried again for a day and its state is seen in the admin (SUPPORT-F06). A file the store does not open does not hold the message: after a few minutes of retries, the email goes out with the text and the other files and says the name and size of the missing one; it gives the team the address of the conversation in the admin, where it is downloaded, and tells the person they have it in the chat. One that cannot be read stays flagged in the chat's mailbox for a person to look at. While the chat has no mailbox of its own, the customer's message reaches the team all the same, and "Reply" writes straight to their email, outside the conversation.
 Involved: SUPPORT-F01, SUPPORT-F02 and SUPPORT-F03 (the person sees it)
 
 ### SUPPORT-F05 Delete the conversation with the account
@@ -141,9 +143,9 @@ Screen: Admin: Support conversations, Admin: Support messages
 Steps:
 1. Enters erplora.com's admin and opens "Support conversations".
 2. Searches for the account by its email, its name or its business and opens its conversation.
-3. Reads the messages of both sides, with the name and size of their files, where each one was written from and whether its email went out.
+3. Reads the messages of both sides, with the name and size of their files, where each one was written from and whether its email went out. Pressing a file downloads it.
 4. In "Support messages", filters by "Not sent" to see what did not go out and the reason.
 In: the team's account with its role (superuser or support group).
 Out: nothing: it is only read.
-If it fails: without the role, the admin does not open; nobody adds, changes or deletes a message.
+If it fails: without the role, the admin does not open nor gives a file; if the store does not open one at that moment, it says so; nobody adds, changes or deletes a message.
 Involved: none

@@ -1,6 +1,10 @@
 """What ERPlora's staff sees of the support chat in the admin, and that nobody writes there (SUPPORT-F06)."""
 
+import re
+import uuid
+
 import pytest
+from botocore.exceptions import EndpointConnectionError
 from django.contrib.auth.models import Group
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -53,6 +57,62 @@ def test_the_staff_reads_the_whole_conversation(staff, written):
     assert "ticket.png" in page.text
     # The store is private: no address of it on the page.
     assert written.attachments.get().file.name not in page.text
+
+
+def file_address(page, name: str) -> str:
+    """Where the link with the file's name goes, in a page of the admin."""
+    found = re.search(rf'<a href="([^"]+)">{re.escape(name)}</a>', page.text)
+    assert found, f"no link to {name}"
+    return found.group(1)
+
+
+@pytest.mark.parametrize("where", ["conversation", "message"])
+def test_the_staff_opens_a_file_of_a_message(staff, written, where):
+    """The team's mail leaves without a file the worker could not open: it is opened here."""
+    addresses = {
+        "conversation": f"{CONVERSATIONS}{written.conversation_id}/change/",
+        "message": f"{MESSAGES}{written.pk}/change/",
+    }
+
+    response = staff.get(file_address(staff.get(addresses[where]), "ticket.png"))
+
+    assert (response.status_code, response.content) == (200, PNG.data)
+    # Whatever it says it is, it is only downloaded: a customer's page never opens as one of erplora.com's admin.
+    assert response["Content-Type"] == "application/octet-stream"
+    assert response["Content-Disposition"] == 'attachment; filename="ticket.png"'
+    assert response["X-Content-Type-Options"] == "nosniff"
+
+
+def test_a_file_the_store_does_not_open_says_so(staff, written, files, monkeypatch):
+    page = f"{MESSAGES}{written.pk}/change/"
+    address = file_address(staff.get(page), "ticket.png")
+
+    def refuse(*args, **kwargs):
+        raise EndpointConnectionError(endpoint_url="https://s3.eu-west-1.amazonaws.com")
+
+    monkeypatch.setattr(files, "open", refuse)
+    response = staff.get(address)
+
+    assert (response.status_code, response["Location"]) == (302, page)
+    assert "does not open this file" in staff.get(page, HTTP_ACCEPT_LANGUAGE="en").text
+
+
+def test_a_file_that_is_not_there_is_not_found(staff, written):
+    address = file_address(staff.get(f"{MESSAGES}{written.pk}/change/"), "ticket.png")
+
+    assert staff.get(address.replace(str(written.attachments.get().pk), str(uuid.uuid7()))).status_code == 404
+
+
+def test_nobody_else_opens_a_file(staff, written, client, owner, make_user):
+    address = file_address(staff.get(f"{MESSAGES}{written.pk}/change/"), "ticket.png")
+
+    client.logout()
+    assert client.get(address).status_code == 302
+    for outsider in (owner, make_user("other@erplora.com", is_staff=True)):  # the customer, and staff without the role
+        client.force_login(outsider)
+        response = client.get(address)
+        assert response.status_code in (302, 403)
+        assert PNG.data not in response.content
 
 
 def test_the_staff_sees_what_did_not_go_out(staff, written):

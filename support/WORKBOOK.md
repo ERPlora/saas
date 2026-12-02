@@ -48,11 +48,12 @@ el navegador). Su asunto es siempre «[Support] » y el correo de la cuenta, as�
 ### Admin: Conversaciones de soporte
 Admin de erplora.com, solo para el equipo de ERPlora y solo para leer. Lista con la cuenta, el último negocio desde el
 que escribió, el último mensaje y cuándo empezó; se busca por correo, nombre o negocio. Al abrir una se ven todos sus
-mensajes, del más antiguo al más nuevo, con el nombre y el tamaño de sus archivos.
+mensajes, del más antiguo al más nuevo, con el nombre y el tamaño de sus archivos, que se descargan al pulsar su nombre.
 
 ### Admin: Mensajes de soporte
 Los mensajes de todas las cuentas, del más nuevo al más antiguo, con el estado de su correo («En espera», «Enviado» o
-«No enviado») y el del aviso al Hub. Filtrando por «No enviado» se ve lo que no salió y por qué.
+«No enviado») y el del aviso al Hub. Filtrando por «No enviado» se ve lo que no salió y por qué. Uno enviado sin alguno de
+sus archivos lo dice en su error.
 
 ## Estados de cada pantalla
 
@@ -125,7 +126,7 @@ Pasos:
 4. Al cliente le llega copia a su correo y, si escribió desde un negocio, se le avisa allí.
 Entra: el correo con el que contesta.
 Sale: la respuesta en la conversación, en el correo del cliente y en el aviso al último negocio desde el que escribió. Evento `support.message.added`.
-Si falla: el mismo correo leído dos veces entra una sola vez; uno vacío no entra. Un correo que no puede salir se reintenta durante un día y su estado se ve en el admin (SUPPORT-F06). Uno que no se puede leer se queda marcado en el buzón del chat para que lo mire una persona. Mientras el chat no tiene buzón propio, el mensaje del cliente llega igual al equipo, y «Responder» le escribe directamente a su correo, sin pasar por la conversación.
+Si falla: el mismo correo leído dos veces entra una sola vez; uno vacío no entra. Un correo que no puede salir se reintenta durante un día y su estado se ve en el admin (SUPPORT-F06). Un archivo que el almacén no abre no retiene el mensaje: tras unos minutos de reintentos, el correo sale con el texto y los demás archivos y dice el nombre y el tamaño del que falta; al equipo le da la dirección de la conversación en el admin, donde se descarga, y a la persona le dice que lo tiene en el chat. Uno que no se puede leer se queda marcado en el buzón del chat para que lo mire una persona. Mientras el chat no tiene buzón propio, el mensaje del cliente llega igual al equipo, y «Responder» le escribe directamente a su correo, sin pasar por la conversación.
 Implicados: SUPPORT-F01, SUPPORT-F02 y SUPPORT-F03 (la persona la ve)
 
 ### SUPPORT-F05 Borrar la conversación con la cuenta
@@ -147,11 +148,11 @@ Pantalla: Admin: Conversaciones de soporte, Admin: Mensajes de soporte
 Pasos:
 1. Entra en el admin de erplora.com y abre «Conversaciones de soporte».
 2. Busca la cuenta por su correo, su nombre o su negocio y abre su conversación.
-3. Lee los mensajes de los dos lados, con el nombre y el tamaño de sus archivos, desde dónde se escribió cada uno y si su correo salió.
+3. Lee los mensajes de los dos lados, con el nombre y el tamaño de sus archivos, desde dónde se escribió cada uno y si su correo salió. Al pulsar un archivo se descarga.
 4. En «Mensajes de soporte», filtra por «No enviado» para ver lo que no salió y el motivo.
 Entra: la cuenta del equipo con su papel (superusuario o grupo de soporte).
 Sale: nada: solo se lee.
-Si falla: sin el papel, el admin no se abre; nadie añade, cambia ni borra un mensaje.
+Si falla: sin el papel, el admin no se abre ni da un archivo; si el almacén no abre uno en ese momento, lo dice; nadie añade, cambia ni borra un mensaje.
 Implicados: ninguno
 
 ## Para quien lo mantiene
@@ -178,7 +179,8 @@ Implicados: ninguno
   reintento. Toma uno cada vez (`support.queue.claim`, reservado 10 minutos), lo manda y apunta cómo fue
   (`support.queue.record`): los fallos esperan 30 s, el doble cada vez y una hora como mucho, y a los 30 intentos queda en
   `failed`. Un correo que lleva 5 intentos fallidos deja la línea `saas.worker.pass_failed task=support_deliver`, la de la
-  alarma. El aviso va a `POST /internal/support/message` del Hub (`hubs.hub_client.post_support_message`).
+  alarma. Un archivo que el almacén no abre hace fallar los 3 primeros intentos (tres minutos y medio); al siguiente el
+  correo sale sin él, con una línea ERROR `support.file_not_mailed`, el nombre en `mail_error` y la misma alarma. El aviso va a `POST /internal/support/message` del Hub (`hubs.hub_client.post_support_message`).
 - **Los correos** (`mail/outgoing.py`): cada lado tiene su hilo, con sus identificadores y un asunto que no cambia
   (`queries/mail_threads.py`). Llevan `Auto-Submitted` y `X-Auto-Response-Suppress` para que ninguna respuesta automática
   los conteste.
@@ -189,7 +191,7 @@ Implicados: ninguno
   conversación cuyo `mail_id` nombra en `In-Reply-To` o `References`; es del cliente si viene de la dirección de su cuenta
   y, si no, del lado al que se mandó ese `mail_id`. Lo atendido queda leído (`\Seen`), también lo que no es del chat; lo
   que no se pudo leer, además, destacado (`\Flagged`). No se borra nada. Si la base, el almacén o el buzón no contestan, el
-  correo sigue sin leer y vuelve la próxima vez; el buzón que falla se mira cada vez menos, hasta cada 15 minutos, y al
+  correo sigue sin leer y vuelve la próxima vez (por un almacén que no guarda sus archivos no esperan los demás correos); el buzón que falla se mira cada vez menos, hasta cada 15 minutos, y al
   tercer fallo seguido deja `saas.worker.pass_failed task=support_mailbox`.
 - **Qué texto entra** (`mail/incoming.py`, `mail/reply_text.py`): la cita la encuentra `quotequail` y el HTML pasa a texto
   con `inscriptis`. La firma se quita solo donde algo la marca (el elemento de su programa de correo, la línea `-- ` o la
