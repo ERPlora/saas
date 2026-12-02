@@ -106,6 +106,11 @@ def test_a_null_character_is_left_out(owner):
     assert from_panel(owner, text="a\x00b", page="/\x00").text == "ab"
 
 
+def test_a_misspelt_detail_is_an_error_and_never_lost(owner):
+    with pytest.raises(TypeError):
+        from_panel(owner, brwoser="Chrome")
+
+
 # --- What the agent answers ---------------------------------------------------------------------------------------
 
 
@@ -267,6 +272,16 @@ def test_an_answer_read_twice_keeps_one_message(owner):
 
     assert from_agent(conversation, received_id="<once@mail.com>") == first
     assert conversation.messages.count() == 2
+
+
+def test_the_id_of_a_mail_is_kept_as_one_line_its_column_holds(owner):
+    """A folded header, or one longer than any valid ``Message-ID``, would otherwise fail at every read of the mailbox."""
+    folded = from_panel(owner, origin="email", received_id=" <folded\r\n @mail.com> ")
+    long = from_panel(owner, origin="email", received_id="<" + "a" * 2000 + "@mail.com>")
+
+    assert folded.received_id == "<folded @mail.com>"
+    assert len(long.received_id) == 998
+    assert from_panel(owner, origin="email", received_id="<" + "a" * 2000 + "@mail.com>") == long
 
 
 def test_two_readers_of_the_same_mail_at_once_keep_one_message(owner, files, monkeypatch):
