@@ -4116,9 +4116,6 @@ msgstr "Tu demo estará lista en unos minutos. Seguiremos comprobándolo automá
 msgid "November 21, 2026"
 msgstr "21 de noviembre de 2026"
 
-msgid "December 2, 2026"
-msgstr "2 de diciembre de 2026"
-
 msgid "Anthropic Ireland, Limited (Ireland) — Anthropic API:"
 msgstr "Anthropic Ireland, Limited (Irlanda) — API de Anthropic:"
 
