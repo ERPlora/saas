@@ -12,7 +12,7 @@ from django.db import transaction
 from live.errors import OperationError
 from live.models import OutboxEvent
 
-from base.tests.conftest import other_session  # noqa: F401 - a second database session
+from base.tests.conftest import other_session as other_session
 from hubs.tests.conftest import create_business
 from support import events
 from support.attachments import MAX_FILES, MAX_TOTAL_BYTES, IncomingFile
@@ -71,6 +71,8 @@ def test_the_conversation_remembers_the_last_business_it_was_written_from(owner,
     messages.add_customer_message(owner, text="Desde el correo", files=[], origin="email", received_id="<a@b.com>")
 
     assert (written.origin, written.hub) == ("hub", business)
+    # Only an answer is told to the Hub: never what the person has just written there.
+    assert set(Message.objects.values_list("hub_state", "hub_due_at")) == {("none", None)}
     assert Conversation.objects.get(user=owner).last_hub == business
 
 
@@ -104,6 +106,11 @@ def test_what_a_browser_says_is_kept_on_one_line_and_cut(owner):
 def test_a_null_character_is_left_out(owner):
     """Postgres refuses it in a text, and a mail may carry one."""
     assert from_panel(owner, text="a\x00b", page="/\x00").text == "ab"
+
+
+def test_a_misspelt_detail_is_an_error_and_never_lost(owner):
+    with pytest.raises(TypeError):
+        from_panel(owner, brwoser="Chrome")
 
 
 # --- What the agent answers ---------------------------------------------------------------------------------------
@@ -269,6 +276,16 @@ def test_an_answer_read_twice_keeps_one_message(owner):
     assert conversation.messages.count() == 2
 
 
+def test_the_id_of_a_mail_is_kept_as_one_line_its_column_holds(owner):
+    """A folded header, or one longer than any valid ``Message-ID``, would otherwise fail at every read of the mailbox."""
+    folded = from_panel(owner, origin="email", received_id=" <folded\r\n @mail.com> ")
+    long = from_panel(owner, origin="email", received_id="<" + "a" * 2000 + "@mail.com>")
+
+    assert folded.received_id == "<folded @mail.com>"
+    assert len(long.received_id) == 998
+    assert from_panel(owner, origin="email", received_id="<" + "a" * 2000 + "@mail.com>") == long
+
+
 def test_two_readers_of_the_same_mail_at_once_keep_one_message(owner, files, monkeypatch):
     """The other reader committed between the look at what is kept and the write: the write looks again, under the
     conversation's lock, and the files this one had kept already go."""
@@ -305,7 +322,7 @@ def test_only_the_platform_adds_a_message(owner):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_the_worker_hears_a_message_once_it_is_committed(other_session, make_user):  # noqa: F811
+def test_the_worker_hears_a_message_once_it_is_committed(other_session, make_user):
     user = make_user("olga@example.com")
     other_session.execute(f"LISTEN {messages.QUEUE_CHANNEL}")
 

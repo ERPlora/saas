@@ -12,13 +12,11 @@ import pytest
 from django.core.files.storage import InMemoryStorage, Storage
 from storages.backends.s3 import S3Storage
 
-from hubs.tests.conftest import (  # noqa: F401 - fixtures shared with hubs
-    business,
-    create_business,
-    make_user,
-    owner,
-    plans,
-)
+# Fixtures shared with hubs: the ``as`` keeps each import on purpose.
+from hubs.tests.conftest import business as business
+from hubs.tests.conftest import make_user as make_user
+from hubs.tests.conftest import owner as owner
+from hubs.tests.conftest import plans as plans
 from support.attachments import IncomingFile
 from support.models import Attachment
 from support.storage import support_files_storage
@@ -37,7 +35,7 @@ PDF = IncomingFile(name="factura.pdf", content_type="application/pdf", data=b"%P
 
 
 @pytest.fixture
-def other_owner(make_user):  # noqa: F811
+def other_owner(make_user):
     return make_user("pepe@example.com", language="es")
 
 

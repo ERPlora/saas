@@ -16,7 +16,7 @@ from live.errors import InvalidPayload
 from live.operations import INTERNAL, on_commit, operation
 from live.outbox import record_event
 
-from base.listener import wake
+from base.wakeup import wake
 from hubs.models import Hub
 from support import events
 from support.attachments import MAX_FILES, MAX_TOTAL_BYTES, IncomingFile
@@ -45,16 +45,12 @@ def add_customer_message(
 ) -> Message:
     """Keep what ``user`` wrote in their conversation, opened with the first message. ``received_id`` is the
     ``Message-ID`` of the mail it came in: one already kept gives back its message."""
-    hub = written_from.get("hub")
     message = MessageAddIn(
         user_id=user.pk,
         author=Message.Author.CUSTOMER,
         text=_clean(text),
-        origin=written_from["origin"],
-        hub_id=hub.pk if hub is not None else None,
-        page=_one_line(written_from.get("page", ""), "page"),
-        browser=_one_line(written_from.get("browser", ""), "browser"),
-        received_id=received_id,
+        received_id=_one_line(received_id or "", "received_id") or None,
+        **_where(**written_from),
     )
     return _add(message, files)
 
@@ -69,9 +65,18 @@ def add_agent_message(
         author_name=_one_line(author_name, "author_name"),
         text=_clean(text),
         origin=Message.Origin.EMAIL,
-        received_id=received_id,
+        received_id=_one_line(received_id, "received_id") or None,
     )
     return _add(message, files)
+
+
+def _where(*, origin: str, hub: Hub | None = None, page: str = "", browser: str = "") -> dict:
+    return {
+        "origin": origin,
+        "hub_id": hub.pk if hub is not None else None,
+        "page": _one_line(page, "page"),
+        "browser": _one_line(browser, "browser"),
+    }
 
 
 def wake_the_worker() -> None:

@@ -21,7 +21,7 @@ from live.context import OperationContext
 from live.operations import INTERNAL, on_commit, operation
 from live.outbox import record_event
 
-from base.listener import wake
+from base.wakeup import wake
 from whatsapp import events, queries
 from whatsapp.models import Delivery, Send
 from whatsapp.schemas import (
