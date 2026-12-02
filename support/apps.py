@@ -15,10 +15,12 @@ class SupportConfig(LiveAppConfig):
     kind = "platform"
     verbose_name = _("Support chat")
     default_auto_field = "django.db.models.BigAutoField"
-    # It writes as the customer or as the agent, for any account: only the platform holds it, no account role.
     permissions = {
+        "support.chat": _("Talk to ERPlora's support team and see their own conversation"),
+        # It writes as the customer or as the agent, for any account: only the platform holds it, no account role.
         "support.manage": _("Keep the messages of the support chat, of either side"),
     }
+    role_permissions = {"account": ["support.chat"]}
 
     def ready(self):
         super().ready()

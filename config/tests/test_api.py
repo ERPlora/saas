@@ -65,6 +65,8 @@ def test_live_mount_app_routers_mounts_base_and_accounts():
         "billing",
         # The signed authorisation of a business: GET /api/fiscal/representation.
         "fiscal",
+        # The support chat: GET /api/support/messages and its files.
+        "support",
         # The public web: GET /api/v1/app/release/ (public.app.release).
         "public",
     ]

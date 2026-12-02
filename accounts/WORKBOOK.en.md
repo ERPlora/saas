@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:1605cc10cf93285b08f64f083ebffed745d4480b560bb4022d97323409b991f9 -->
+<!-- generated from WORKBOOK.md sha256:5426d0b5fda8643840eeacff39d64d5dcf54a169e8d683c670b25222522a3cb5 -->
 
 ## What it is for and who it is for
 
@@ -621,9 +621,9 @@ Steps:
 2. The person taps the "Download my data" icon: it is off while it is prepared.
 3. The browser saves the file "erplora-data-" with the day's date.
 In: the session.
-Out: a file with their data: the account (email, name, language, sign-up, last sign-in and the terms accepted), their appearance and notices, their photo, their email addresses, their linked Google account, their open sessions, their API keys (without the key), the businesses they belong to with their role in each one, and the ERPlora invoices they see, each with its lines and its recipient as issued. Nothing of another account.
+Out: a file with their data: the account (email, name, language, sign-up, last sign-in and the terms accepted), their appearance and notices, their photo, their email addresses, their linked Google account, their open sessions, their API keys (without the key), the businesses they belong to with their role in each one, the ERPlora invoices they see, each with its lines and its recipient as issued, and their conversation with support: the messages of both sides, where each one was written from and the name of its files, which are opened from the conversation. Nothing of another account.
 If it fails: if it cannot be prepared, a notice says why and the button comes back; without a connection, "We could not reach ERPlora…". Nothing is saved half-done.
-Involved: hubs (their businesses), billing (their ERPlora invoices)
+Involved: hubs (their businesses), billing (their ERPlora invoices), support (SUPPORT-F01, their conversation)
 
 ### ACCOUNTS-F27 Delete my account
 Status: done
@@ -786,7 +786,7 @@ Steps:
 4. From a business, "Report a problem" in the hub's user menu opens the same in a window, without leaving the business, for whoever entered with their account (never with a PIN): the report arrives the same way, with the business it is sent from (BASE-F108).
 In: the subject and what happened.
 Out: a mail to the support mailbox with the subject, the text and, below, the account, its businesses, where it comes from (the panel or the hub, and from the hub, the business), the screen they came from and their browser; when answering, support writes straight to the person. Nothing is kept on erplora.com and no ticket is opened.
-If it fails: "Add a subject." or "Describe the problem, please." under its field; after five reports in an hour, "Too many attempts. Please try again in a few minutes." (the limit counts the panel's and the hub's together); if the mail cannot leave, a notice with the support address to write to directly. In every case what was written stays and can be sent again.
+If it fails: "Add a subject." or "Describe the problem, please." under its field; after thirty in an hour, "Too many attempts. Please try again in a few minutes." (the limit counts the reports and the support chat's messages together, the panel's and the hub's); if the mail cannot leave, a notice with the support address to write to directly. In every case what was written stays and can be sent again.
 Involved: the hub (its user menu, BASE-F108)
 
 ### ACCOUNTS-F39 Let each page load only what is erplora.com's

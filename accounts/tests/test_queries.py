@@ -48,6 +48,40 @@ def test_active_user_is_none_for_a_deactivated_or_deleted_account(ana):
     assert account_lookup.active_user(ana.pk) is None
 
 
+# The account a business's Hub says is writing.
+
+
+class TestAccountOfHub:
+    def test_it_is_the_account_of_one_of_the_people_of_that_business(self, ana):
+        enter(ana, "bar-pepe", "hub_employee")
+
+        assert account_hubs.account_of_hub(str(ana.pk), "bar-pepe") == ana
+
+    @pytest.mark.parametrize("account", ["019a0000-0000-7000-8000-000000000000", "not-an-id", ""])
+    def test_one_that_does_not_exist_is_unknown(self, ana, account):
+        enter(ana, "bar-pepe")
+
+        with pytest.raises(account_hubs.UnknownAccount) as refused:
+            account_hubs.account_of_hub(account, "bar-pepe")
+
+        assert (refused.value.status, refused.value.code) == (404, "accounts.unknown_account")
+
+    def test_one_that_is_off_is_unknown_too(self, ana):
+        enter(ana, "bar-pepe")
+        get_user_model().objects.filter(pk=ana.pk).update(is_active=False)
+
+        with pytest.raises(account_hubs.UnknownAccount):
+            account_hubs.account_of_hub(str(ana.pk), "bar-pepe")
+
+    def test_one_of_another_business_is_refused(self, ana):
+        enter(ana, "another")
+
+        with pytest.raises(account_hubs.NotAMember) as refused:
+            account_hubs.account_of_hub(str(ana.pk), "bar-pepe")
+
+        assert (refused.value.status, refused.value.code) == (403, "accounts.not_a_member")
+
+
 # accounts.hub.list: the launcher's hubs (the Vue page /launch), as the query operation of the SPA.
 
 
