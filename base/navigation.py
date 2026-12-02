@@ -26,7 +26,7 @@ BUSINESSES = f"{PANEL}/businesses"
 STORE = f"{PANEL}/store"
 BILLING = f"{PANEL}/billing"
 ACCOUNT = f"{PANEL}/account"
-REPORT_PROBLEM = f"{PANEL}/report-a-problem"
+SUPPORT = f"{PANEL}/support"
 
 NAVIGATION: list[Nav] = [
     Nav(id="businesses", label=_("Businesses"), icon="lucide:store", path=BUSINESSES),

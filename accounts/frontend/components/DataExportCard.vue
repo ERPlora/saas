@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // «Export your data» of Account → Profile (ACCOUNTS-F26; GDPR art. 20), above the danger card as GitHub's «Export account
-// data» sits above its «Delete account»: «Download my data» reads `accounts.data.export` (the account, its
-// businesses and ERPlora's invoices it sees) and saves it as a JSON file built here, named with the day. While it runs
-// the button is off; a failure is said in a toast and the button comes back.
+// data» sits above its «Delete account»: «Download my data» reads `accounts.data.export` (the account, its businesses,
+// ERPlora's invoices it sees and its conversation with support) and saves it as a JSON file built here, named with the
+// day. While it runs the button is off; a failure is said in a toast and the button comes back.
 import { HubIcon, toastError } from '@erplora/ui/shell';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonCard, IonCardContent } from '@ionic/vue';

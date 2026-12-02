@@ -110,7 +110,6 @@ max-statements = 50
 "accounts/admin/__init__.py" = ["F401"]
 "accounts/queries/__init__.py" = ["F401"]
 "accounts/services/__init__.py" = ["F401"]
-"accounts/tests/test_support_report.py" = ["F401"]
 "apps/admin.py" = ["DJ007"]
 "assistant/turn.py" = ["B023"]
 "base/tests/test_assistant_asks.py" = ["B905"]

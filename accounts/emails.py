@@ -74,14 +74,3 @@ def send_api_key_created(email: str, name: str, scopes: list[str], *, language: 
             % {"support": settings.SUPPORT_EMAIL},
         ]
     return _send("api_key_created", partial(branded_message, subject, lines, [email], language=language))
-
-
-def send_support_report(user, *, subject: str, description: str, context: list[tuple[str, str]]) -> bool:
-    """A report of «Report a problem» to the support mailbox (ACCOUNTS-F38), «Reply-To» the account so support answers
-    with «Reply». In English, as the contact form's: it is the team's mail, not the account's. ``context`` is what goes
-    under the text (the account, its businesses, the page, the browser). The text itself is never logged."""
-    lines = [description, "", "---", *(f"{label}: {value}" for label, value in context)]
-    report = partial(
-        branded_message, f"[Support] {subject}", lines, [settings.SUPPORT_EMAIL], language="en", reply_to=[user.email]
-    )
-    return _send("support_report", report)

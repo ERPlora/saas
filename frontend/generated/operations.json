@@ -48,7 +48,6 @@
   "accounts.apikey.list": { "method": "get", "path": "/api/accounts/api-keys" },
   "accounts.apikey.create": { "method": "post", "path": "/api/accounts/api-keys" },
   "accounts.apikey.revoke": { "method": "post", "path": "/api/accounts/api-keys/revoke" },
-  "accounts.support.report": { "method": "post", "path": "/api/accounts/support/report" },
   "apps.app.list": { "method": "get", "path": "/api/apps" },
   "apps.app.get": { "method": "get", "path": "/api/apps/get" },
   "hubs.billing_profile.get": { "method": "get", "path": "/api/hubs/billing-profile" },
@@ -79,5 +78,9 @@
   "hubs.custom_domain.get": { "method": "get", "path": "/api/hubs/businesses/custom-domain" },
   "hubs.custom_domain.request": { "method": "post", "path": "/api/hubs/businesses/custom-domain" },
   "hubs.custom_domain.remove": { "method": "post", "path": "/api/hubs/businesses/custom-domain/remove" },
-  "fiscal.representation.status": { "method": "get", "path": "/api/fiscal/representation" }
+  "fiscal.representation.status": { "method": "get", "path": "/api/fiscal/representation" },
+  "support.message.list": { "method": "get", "path": "/api/support/messages" },
+  "support.message.send": { "method": "post", "path": "/api/support/messages/send" },
+  "support.message.read": { "method": "post", "path": "/api/support/messages/read" },
+  "support.attachment.get": { "method": "get", "path": "/api/support/attachments/{id}" }
 }

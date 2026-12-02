@@ -28,4 +28,3 @@ from accounts.services import profile_photo
 from accounts.services import trusted_browsers
 from accounts.services import active_sessions
 from accounts.services import api_keys
-from accounts.services import problem_reports

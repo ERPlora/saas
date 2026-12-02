@@ -617,7 +617,7 @@ Status: done
 Actor: any person with an account
 Screen: Account › Profile
 Steps:
-1. In **Account › Profile**, the "Export your data" card says "A copy of your account, your businesses and your ERPlora invoices, in a file other apps can read.".
+1. In **Account › Profile**, the "Export your data" card says "A copy of your account, your businesses, your ERPlora invoices and your conversation with support, in a file other apps can read.".
 2. The person taps the "Download my data" icon: it is off while it is prepared.
 3. The browser saves the file "erplora-data-" with the day's date.
 In: the session.

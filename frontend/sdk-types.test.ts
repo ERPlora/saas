@@ -388,6 +388,26 @@ describe('frontend/sdk-types follows the schemas of fiscal/schemas.py', () => {
   });
 });
 
+/** The support chat: `support.message.*`, the page «Support». */
+const SUPPORT_SCHEMAS = ['FileIn', 'MessageSendIn', 'SupportAttachmentOut', 'SupportMessageOut', 'MessageListIn', 'MessageListOut'];
+
+describe('frontend/sdk-types follows the schemas of support/schemas.py', () => {
+  const source = readFileSync(join(HERE, '..', 'support', 'schemas.py'), 'utf8');
+
+  it.each(SUPPORT_SCHEMAS)('%s has the same fields, each typed as its JSON is', (name) => {
+    expect(typeFields(name)).toEqual(pythonFields(name, source));
+    const types = typeTypes(name);
+    for (const [field, annotation] of Object.entries(pythonTypes(name, source))) {
+      expect(union(types[field] ?? types[`${field}?`]), `${name}.${field}: ${annotation}`).toBe(union(toTypeScript(annotation)));
+    }
+  });
+
+  it('types the operations of the chat with their input and output', () => {
+    expect(TYPES).toContain("'support.message.list': { input: MessageListIn; output: MessageListOut };");
+    expect(TYPES).toContain("'support.message.send': { input: MessageSendIn; output: SupportMessageOut };");
+  });
+});
+
 describe("frontend/sdk-types follows the panel's assistant schemas of base/schemas.py", () => {
   const source = readFileSync(join(HERE, '..', 'base', 'schemas.py'), 'utf8');
   const gateway = readFileSync(join(HERE, '..', 'assistant', 'schemas.py'), 'utf8');

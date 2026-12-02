@@ -12,6 +12,7 @@ const ACCOUNTS_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 
 const BILLING_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'billing', 'api.py'), 'utf8');
 const APPS_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'apps', 'api.py'), 'utf8');
 const FISCAL_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'fiscal', 'api.py'), 'utf8');
+const SUPPORT_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'support', 'api.py'), 'utf8');
 const BASE_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'base', 'api.py'), 'utf8');
 const ACCOUNTS_QUERY_MODULES = new Set(
   readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'accounts', 'queries'))
@@ -82,6 +83,17 @@ const FISCAL_ROUTES = {
 };
 
 /**
+ * The support chat (support/api.py): the conversation, what the person sends, that they read it, and the address of a
+ * file, which the page links to.
+ */
+const SUPPORT_ROUTES = {
+  'support.message.list': { method: 'get', path: '/api/support/messages' },
+  'support.message.send': { method: 'post', path: '/api/support/messages/send' },
+  'support.message.read': { method: 'post', path: '/api/support/messages/read' },
+  'support.attachment.get': { method: 'get', path: '/api/support/attachments/{id}' },
+};
+
+/**
  * The panel's assistant (base/api.py): the month's allowance of the account, the report of an answer, its dictation
  * and the reading aloud of an answer (an mp3). Its turn is no call of the client: the chat posts it to its own route
  * and reads the stream.
@@ -113,7 +125,6 @@ const ACCOUNT_PAGE_ROUTES = {
   'accounts.apikey.list': { method: 'get', path: '/api/accounts/api-keys' },
   'accounts.apikey.create': { method: 'post', path: '/api/accounts/api-keys' },
   'accounts.apikey.revoke': { method: 'post', path: '/api/accounts/api-keys/revoke' },
-  'accounts.support.report': { method: 'post', path: '/api/accounts/support/report' },
 };
 
 /**
@@ -235,6 +246,13 @@ describe('OPERATION_ROUTES', () => {
     expect(api).toEqual(FISCAL_ROUTES);
   });
 
+  it('binds the support chat to its routes, as support/api.py does', () => {
+    expect(OPERATION_ROUTES).toMatchObject(SUPPORT_ROUTES);
+    const api = hubsRoutes(SUPPORT_API);
+    // A command without a body, which the reader takes for a query.
+    expect({ ...api, 'support.message.read': { ...api['support.message.read'], method: 'post' } }).toEqual(SUPPORT_ROUTES);
+  });
+
   it("binds the panel's assistant's allowance, report, dictation and reading aloud to their routes, as base/api.py does", () => {
     expect(OPERATION_ROUTES).toMatchObject(ASSISTANT_ROUTES);
     const api = hubsRoutes(BASE_API);
@@ -278,6 +296,7 @@ describe('OPERATION_ROUTES', () => {
         ...Object.keys(DATA_COPY_ROUTES),
         ...Object.keys(CUSTOM_DOMAIN_ROUTES),
         ...Object.keys(FISCAL_ROUTES),
+        ...Object.keys(SUPPORT_ROUTES),
         ...Object.keys(ASSISTANT_ROUTES),
       ].sort(),
     );

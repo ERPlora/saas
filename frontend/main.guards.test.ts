@@ -98,9 +98,9 @@ describe('root app guards (the SaaS has no apps/ folder: its apps live next to b
     expect(globs[1][1]).toEqual(globs[0][1]);
   });
 
-  it("globs the apps with a frontend: accounts, hubs, billing, fiscal and the panel's assistant (no marketplace; apps and public have none)", () => {
+  it("globs the apps with a frontend: accounts, hubs, billing, fiscal, the panel's assistant and the support chat (no marketplace; apps and public have none)", () => {
     const [[, globbed]] = globbedApps();
-    expect(globbed).toEqual(['accounts', 'hubs', 'billing', 'fiscal', 'assistant']);
+    expect(globbed).toEqual(['accounts', 'hubs', 'billing', 'fiscal', 'assistant', 'support']);
   });
 
   it('globs every root app with a frontend/: one left out would lose its pages and texts silently', () => {

@@ -30,7 +30,7 @@ const ROOT_HEADER = 'x-erplora-vite-root';
  * The apps with a `frontend/`: at the project root, next to `base/` (there is no `apps/` folder). The app
  * catalogue is `apps`, and neither it nor `public` has a frontend.
  */
-export const FRONTEND_APPS = ['accounts', 'hubs', 'billing', 'fiscal', 'assistant'];
+export const FRONTEND_APPS = ['accounts', 'hubs', 'billing', 'fiscal', 'assistant', 'support'];
 
 export default defineConfig({
   // From the string: under happy-dom (tests) the global `URL` is not Node's.

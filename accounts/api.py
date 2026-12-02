@@ -27,7 +27,6 @@ from accounts.schemas import (
     ProfileUpdateIn,
     SessionCloseIn,
     SessionListIn,
-    SupportReportIn,
 )
 from accounts.services import (
     account_deletion,
@@ -35,7 +34,6 @@ from accounts.services import (
     api_keys,
     email_address,
     preferences,
-    problem_reports,
     profile,
     profile_photo,
     trusted_browsers,
@@ -141,8 +139,3 @@ async def apikey_create(request, data: ApiKeyCreateIn):
 @bind(router, "accounts.apikey.revoke", "/accounts/api-keys/revoke")
 async def apikey_revoke(request, data: ApiKeyRevokeIn):
     return await run_operation(request, api_keys.apikey_revoke, data)
-
-
-@bind(router, "accounts.support.report", "/accounts/support/report")
-async def support_report(request, data: SupportReportIn):
-    return await run_operation(request, problem_reports.support_report, data)

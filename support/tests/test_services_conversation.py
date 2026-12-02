@@ -145,7 +145,7 @@ def test_what_is_written_in_a_business_goes_to_the_same_conversation_with_its_bu
 # --- How many -----------------------------------------------------------------------------------------------------
 
 
-@override_settings(SUPPORT_REPORT_RATELIMIT="2/h")
+@override_settings(SUPPORT_MESSAGE_RATELIMIT="2/h")
 def test_the_limit_is_one_per_account_for_the_panel_and_its_businesses(owner, other_owner, business, files):
     from_panel(owner)
     from_hub(owner, business)
