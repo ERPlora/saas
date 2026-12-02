@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5a41db0366ff67d7b8fcdc57aa9d6e7ccadb2147739b24c84e27aad37d8101ef -->
+<!-- generated from WORKBOOK.md sha256:b3a29bc2185048c7863de7b8439a2955654cd61e268abe05b9ffbaa5e9d567f5 -->
 
 ## What it is for and who it is for
 
@@ -26,6 +26,7 @@ Who uses it:
 - An erplora.com account is needed. Whoever signs in to a business with a PIN has no account to write with.
 - A message takes up to 10,000 characters and 5 files of any type, 20 MB at most all together. A message carries text,
   files or both.
+- Each account can send up to 30 messages an hour, counting together those from erplora.com and from its businesses.
 
 ## Screens
 
@@ -63,29 +64,30 @@ sent") and of the notice to the Hub. Filtering by "Not sent" shows what did not 
 | SUPPORT-F06 | Read a conversation again in the admin | done |
 
 ### SUPPORT-F01 Write to support from erplora.com
-Status: not done — erplora.com already keeps the messages and their files; the panel's "Support" screen is missing
+Status: not done — erplora.com already keeps the messages and their files and shows them to their account, live; the panel's "Support" screen is missing
 Actor: any person with an account
 Screen: Support (in the panel)
 Steps:
-1. Opens "Support": sees their whole conversation, including what they wrote from a business or from their email.
+1. Opens "Support": sees the last messages of their conversation, including what they wrote from a business or from their email, and can ask for the earlier ones. That marks it as read.
 2. Writes, attaches files if they want and sends. The message appears in the conversation at once.
 3. The team's answer appears in the same conversation, without reloading, and a copy reaches their email.
+4. Photos and videos are seen in the conversation; any other file is downloaded with its name.
 In: the text, the files or both.
 Out: the message in the account's conversation, with the screen and the browser it was written from, and waiting to go out by email to the team. Event `support.message.added`.
-If it fails: with neither text nor files, "Write a message or attach a file."; over the limits, it says which one is exceeded; if the files cannot be kept, "Your files could not be sent. Try again in a moment.". In every case nothing of the message is kept.
-Involved: SUPPORT-F04 (the team receives it)
+If it fails: with neither text nor files, "Write a message or attach a file."; over the limits, it says which one is exceeded; if a file arrives broken, "A file did not arrive whole. Attach it again."; if the files cannot be kept, "Your files could not be sent. Try again in a moment."; past the messages of an hour, "Too many attempts. Please try again in a few minutes.". In every case nothing of the message is kept. A file that cannot be opened says "The file could not be opened. Try again in a moment." or "That file is no longer in the conversation.". Of a very long email, the conversation shows the beginning; the whole of it is in the email.
+Involved: SUPPORT-F04 (the team receives it), accounts (ACCOUNTS-F26, the conversation goes in the copy of their data)
 
 ### SUPPORT-F02 Write to support from a business
-Status: not done — erplora.com already keeps the messages that come from a business; the Hub's door, its "Support" screen and the notice of an answer are missing
+Status: not done — erplora.com already serves the hub: it keeps what is written there, gives it the conversation and its files and marks it as read; the hub's "Support" screen and the notice of an answer are missing
 Actor: any person who signs in to the business with their erplora.com account
 Screen: Support (in the hub)
 Steps:
 1. Opens "Support" in the hub: sees the same conversation as on erplora.com.
-2. Writes and sends, as in SUPPORT-F01. The business goes with the message.
+2. Writes, sends and opens the files as in SUPPORT-F01. The business goes with the message.
 3. When the team answers, the business they last wrote from tells them.
 In: the same as in SUPPORT-F01, plus the business.
 Out: the message in the account's conversation, with its business, which becomes the last one it was written from.
-If it fails: the same as in SUPPORT-F01. If the business is deleted, the conversation goes on, without it.
+If it fails: the same as in SUPPORT-F01. Whoever is no longer in the business neither writes nor reads from it. If the business is deleted, the conversation goes on, without it.
 Involved: SUPPORT-F04 (the team receives it)
 To be linked: hub — the hub's support chat and its notice of an answer
 

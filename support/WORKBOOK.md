@@ -33,6 +33,7 @@ Quién la usa:
 - Hace falta una cuenta de erplora.com. Quien entra en un negocio con un PIN no tiene cuenta con la que escribir.
 - En un mensaje caben hasta 10.000 caracteres y 5 archivos de cualquier tipo, con 20 MB como mucho entre todos. Un
   mensaje lleva texto, archivos o las dos cosas.
+- Cada cuenta puede enviar hasta 30 mensajes por hora, contando juntos los de erplora.com y los de sus negocios.
 
 ## Pantallas
 
@@ -69,29 +70,30 @@ Los mensajes de todas las cuentas, del más nuevo al más antiguo, con el estado
 | SUPPORT-F06 | Releer una conversación en el admin | hecho |
 
 ### SUPPORT-F01 Escribir a soporte desde erplora.com
-Estado: no hecho — erplora.com ya guarda los mensajes y sus archivos; falta la pantalla «Soporte» del panel
+Estado: no hecho — erplora.com ya guarda los mensajes y sus archivos y los enseña a su cuenta, en vivo; falta la pantalla «Soporte» del panel
 Actor: cualquier persona con cuenta
 Pantalla: Soporte (en el panel)
 Pasos:
-1. Abre «Soporte»: ve toda su conversación, también lo que escribió desde un negocio o desde su correo.
+1. Abre «Soporte»: ve los últimos mensajes de su conversación, también lo que escribió desde un negocio o desde su correo, y puede pedir los anteriores. Con eso queda leída.
 2. Escribe, adjunta archivos si quiere y envía. El mensaje aparece en la conversación al momento.
 3. La respuesta del equipo aparece en la misma conversación, sin recargar, y le llega copia a su correo.
+4. Las fotos y los vídeos se ven en la conversación; cualquier otro archivo se descarga con su nombre.
 Entra: el texto, los archivos o las dos cosas.
 Sale: el mensaje en la conversación de la cuenta, con la pantalla y el navegador desde los que se escribió, y pendiente de salir por correo al equipo. Evento `support.message.added`.
-Si falla: sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; por encima de los límites, dice cuál se pasa; si los archivos no se pueden guardar, «No se han podido enviar tus archivos. Vuelve a intentarlo dentro de un momento.». En todos los casos no se guarda nada del mensaje.
-Implicados: SUPPORT-F04 (el equipo lo recibe)
+Si falla: sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; por encima de los límites, dice cuál se pasa; si un archivo llega roto, «Un archivo no ha llegado entero. Vuelve a adjuntarlo.»; si los archivos no se pueden guardar, «No se han podido enviar tus archivos. Vuelve a intentarlo dentro de un momento.»; pasados los mensajes de una hora, «Demasiados intentos. Vuelve a intentarlo en unos minutos.». En todos los casos no se guarda nada del mensaje. Un archivo que no se puede abrir dice «No se ha podido abrir el archivo. Vuelve a intentarlo dentro de un momento.» o «Ese archivo ya no está en la conversación.». De un correo muy largo, la conversación enseña el principio; entero está en el correo.
+Implicados: SUPPORT-F04 (el equipo lo recibe), accounts (ACCOUNTS-F26, la conversación va en la copia de sus datos)
 
 ### SUPPORT-F02 Escribir a soporte desde un negocio
-Estado: no hecho — erplora.com ya guarda los mensajes que vienen de un negocio; faltan la puerta del Hub, su pantalla «Soporte» y el aviso de una respuesta
+Estado: no hecho — erplora.com ya atiende al hub: guarda lo que se escribe en él, le da la conversación y sus archivos y la marca como leída; faltan la pantalla «Soporte» del hub y el aviso de una respuesta
 Actor: cualquier persona que entra en el negocio con su cuenta de erplora.com
 Pantalla: Soporte (en el hub)
 Pasos:
 1. Abre «Soporte» en el hub: ve la misma conversación que en erplora.com.
-2. Escribe y envía, como en SUPPORT-F01. Con el mensaje va el negocio.
+2. Escribe, envía y abre los archivos como en SUPPORT-F01. Con el mensaje va el negocio.
 3. Cuando el equipo contesta, el negocio desde el que escribió por última vez se lo avisa.
 Entra: lo mismo que en SUPPORT-F01, más el negocio.
 Sale: el mensaje en la conversación de la cuenta, con su negocio, que queda como el último desde el que escribió.
-Si falla: lo mismo que en SUPPORT-F01. Si el negocio se elimina, la conversación sigue, sin él.
+Si falla: lo mismo que en SUPPORT-F01. Quien ya no es del negocio no escribe ni lee desde él. Si el negocio se elimina, la conversación sigue, sin él.
 Implicados: SUPPORT-F04 (el equipo lo recibe)
 Pendiente de enlazar: hub — el chat de soporte del hub y su aviso de una respuesta
 
@@ -160,6 +162,25 @@ Implicados: ninguno
 - **Rechazos**: 422 `support.empty_message`, `support.text_too_long`, `support.too_many_files` y
   `support.files_too_large`; 503 `support.files_not_kept`. Los tres límites solo cuentan en lo escrito en el panel o en
   el hub (`origin` `panel` o `hub`).
+- **Leer y escribir en el chat** (`queries/conversations.py`, `services/conversation.py`), siempre lo de la cuenta que
+  llama y con el permiso `support.chat`, que tiene toda cuenta. Ninguna es herramienta del asistente ni se abre con una
+  clave de API:
+  - `support.message.list` (viva, con `support.message.added`), `GET /api/support/messages?before=<id>`:
+    `{messages, has_more}`, del más antiguo al más nuevo. Son 50, o menos si los textos son largos: la página nunca pasa
+    de lo que `/api/live` puede contestar. De un texto de más de 20.000 caracteres, que solo puede ser un correo, va el
+    principio.
+  - `support.message.send`, `POST /api/support/messages/send` `{text, attachments: [{name, content_type, data}], page}`,
+    con los archivos en base64 → el mensaje guardado. El cuerpo, hasta `attachments.MAX_BODY_BYTES` y siempre en memoria
+    (`config.asgi.IN_MEMORY_PATHS`); más, 413 `payload_too_large`.
+  - `support.message.read`, `POST /api/support/messages/read`: apunta `customer_read_at`.
+  - `support.attachment.get`, `GET /api/support/attachments/<id>`: el archivo.
+  - `support.message.export`, sin ruta: todos los mensajes enteros, para «Descargar mis datos» (`accounts.data.export`).
+- **Las puertas del Hub** (`internal.py`, sobre `base/signed_door.py`): `POST /internal/support/messages/send`,
+  `…/messages/list`, `…/messages/read` y `/internal/support/attachments/get`, firmadas, con la cuenta de la sesión del
+  Hub (`account`) y el negocio (`hub`). Corren las mismas operaciones en nombre de esa cuenta: 404
+  `accounts.unknown_account`, 403 `accounts.not_a_member` si no entra en ese negocio.
+- **Límite**: `SUPPORT_REPORT_RATELIMIT` (30 por hora y cuenta), común al panel, al Hub y a «Reportar un problema»; 429
+  `accounts.too_many_attempts`. Se cuenta antes de guardar nada.
 - **Identificadores de correo**: `mail_id` es el `Message-ID` con el que sale nuestro correo (al equipo si el mensaje
   es del cliente, al cliente si es del agente) y lleva 122 bits al azar; `received_id`, el del correo por el que
   entró. Los dos se guardan con sus `<` y `>`, como los escriben `In-Reply-To` y `References`. Un `received_id` que ya
@@ -170,8 +191,12 @@ Implicados: ninguno
 - **Archivos** (`storage.py`, `services/stored_files.py`): `STORAGES["support_files"]`, el bucket privado del SaaS
   (`AWS_STORAGE_BUCKET_NAME`) o, sin él, la carpeta `media/`. Cada uno está en
   `support/<id de la cuenta en hex>/<uuid>`, sin su nombre. Suben antes de abrir la transacción del mensaje y se quitan
-  si el mensaje no llega a escribirse. El `content_type` guardado es el que dijo el remitente: quien los sirva decide
-  qué abre en línea.
+  si el mensaje no llega a escribirse. El `content_type` guardado es el que dijo el remitente.
+- **Servir un archivo** (`files.py`, `services.stored_files.read`): desde nuestro propio origen, sin guardarse en ningún
+  sitio y con `nosniff`. Solo se abren en la página las fotos (PNG, JPEG, WebP y GIF) y los vídeos (MP4, WebM y
+  QuickTime); lo demás se descarga como `application/octet-stream`. Responde a `Range` con un tramo: sin eso, Safari no
+  reproduce un vídeo. 404 `support.file_missing` y 503 `support.file_not_read`; un archivo que su mensaje nombra y el
+  almacén no tiene deja una línea ERROR `support.file_lost key=…`.
 - **Borrado** (SUPPORT-F05): `post_delete` de `Conversation` borra tras el COMMIT la carpeta entera de la cuenta, la
   borre quien la borre. Un almacén que no contesta deja una línea ERROR `support.files_not_deleted folder=…`. El bucket
   tiene versiones: la copia de un archivo borrado caduca por la regla de ciclo de vida del repo de infraestructura.

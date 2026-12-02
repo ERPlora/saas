@@ -644,9 +644,9 @@ Pasos:
 2. La persona pulsa el icono «Descargar mis datos»: se apaga mientras se prepara.
 3. El navegador guarda el fichero «erplora-data-» con la fecha del día.
 Entra: la sesión.
-Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), los negocios a los que pertenece con su papel en cada uno y las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió. Nada de otra cuenta.
+Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
 Si falla: si no se puede preparar, un aviso dice por qué y el botón vuelve; sin conexión, «No hemos podido conectar con ERPlora…». No se guarda nada a medias.
-Implicados: hubs (sus negocios), billing (sus facturas de ERPlora)
+Implicados: hubs (sus negocios), billing (sus facturas de ERPlora), support (SUPPORT-F01, su conversación)
 
 ### ACCOUNTS-F27 Eliminar mi cuenta
 Estado: hecho
@@ -809,7 +809,7 @@ Pasos:
 4. Desde un negocio, «Reportar un problema» del menú de usuario del hub abre lo mismo en una ventana, sin salir del negocio, a quien entró con su cuenta (nunca con un PIN): el informe llega igual, con el negocio desde el que se envía (BASE-F108).
 Entra: el asunto y lo que pasó.
 Sale: un correo al buzón de soporte con el asunto, el texto y, debajo, la cuenta, sus negocios, de dónde llega (el panel o el hub, y desde el hub, el negocio), la pantalla de la que venía y su navegador; al contestar, soporte escribe directamente a la persona. No se guarda nada en erplora.com ni se abre ninguna incidencia.
-Si falla: «Añade un asunto.» o «Describe el problema, por favor.» bajo su campo; tras cinco informes en una hora, «Demasiados intentos. Vuelve a intentarlo en unos minutos.» (el límite cuenta los del panel y los del hub juntos); si el correo no sale, un aviso con la dirección de soporte para escribir directamente. En todos los casos lo escrito se queda y se puede volver a enviar.
+Si falla: «Añade un asunto.» o «Describe el problema, por favor.» bajo su campo; tras treinta en una hora, «Demasiados intentos. Vuelve a intentarlo en unos minutos.» (el límite cuenta juntos los informes y los mensajes del chat de soporte, del panel y del hub); si el correo no sale, un aviso con la dirección de soporte para escribir directamente. En todos los casos lo escrito se queda y se puede volver a enviar.
 Implicados: el hub (su menú de usuario, BASE-F108)
 
 ### ACCOUNTS-F39 Dejar cargar en cada página solo lo de erplora.com
@@ -1055,8 +1055,8 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   `ep-opaque`) y la web pública no los usa, porque no tiene superficies de cristal. Avisos (F23): `hub_alerts`
   gobierna `hubs.emails.send_ready` por `queries.account_preferences.receives_business_notices`; no hay aviso de «Novedades de ERPlora»: su columna queda en la base de
   datos, fuera del modelo y con valor por defecto, hasta su `DROP COLUMN` (accounts 0009). Descargar mis datos
-  (F26): `accounts.data.export`, que lee los negocios y las facturas por sus operaciones (`hubs.business.list`,
-  `billing.invoice.list` y `.get`), sin importar esas apps. Eliminar (F27): ver accounts/README.md; las facturas
+  (F26): `accounts.data.export`, que lee los negocios, las facturas y los mensajes a soporte por sus operaciones
+  (`hubs.business.list`, `billing.invoice.list` y `.get`, `support.message.export`), sin importar esas apps. Eliminar (F27): ver accounts/README.md; las facturas
   conservan el destinatario porque su enlace a la cuenta es `SET_NULL` (`test_delete_account`).
 - Salto, claves, retención y auditoría (F28–F38): el salto es el contrato de PLAN-SAAS §2 (`accounts/handoff.py`, `internal.py` con
   `/internal/auth/redeem`, `signing.py`): código de un solo uso atado al negocio y al `state` del navegador, enviado
@@ -1075,7 +1075,8 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   actúa al escribir cada entrada (una clave de API pone su cuenta después del middleware), y
   `services.forget_deleted_actor` suelta el autor cuando su cuenta se elimina. Los modelos de cobro y de VeriFactu
   los registran sus apps. «Reportar un problema» (F38) es `accounts.support.report`: un correo en inglés a
-  `SUPPORT_EMAIL` con «Reply-To» la cuenta, limitado por cuenta (`SUPPORT_REPORT_RATELIMIT`, 5 por hora).
+  `SUPPORT_EMAIL` con «Reply-To» la cuenta, limitado por cuenta (`SUPPORT_REPORT_RATELIMIT`, 30 por hora, junto
+  con los mensajes del chat de soporte).
 - El pase de vuelta desde el negocio (F29, BASE-F11 del Hub) es `GET /hub-pass/?pass=…` (`accounts/hub_pass.py`, con el
   contrato en su cabecera): lo firma el Hub al pulsar (`base.saas_pass.create`) y el SaaS solo lo comprueba, sin
   consultarse entre ellos (PLAN-SAAS §2). Lo que no abre nada cae en `/login/error?code=…`: `invalid_pass` (no firmado
