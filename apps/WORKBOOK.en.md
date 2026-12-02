@@ -1,10 +1,10 @@
-<!-- generated from WORKBOOK.md sha256:5f6c8f995faad7d55758e0657b1d0a02f10ca7401f6106c79520208da223c0f7 -->
+<!-- generated from WORKBOOK.md sha256:8c1337aa552955557233ec9c94bc76622cae6d1a44a1380b0df8b46b6001a843 -->
 
 ## What it is for and who it is for
 
 ERPlora's apps (Invoices, Appointments, Inventory, WhatsApp…) live in the Hub, which registers them on
 erplora.com with every version it deploys: their name, summary, description, icon, section, whether they are
-paid, the business types they are meant for and their user manual. With that, erplora.com shows the app
+paid, the business types they are meant for, their video and their user manual. With that, erplora.com shows the app
 store to anyone, with or without an account, in Spanish or in English.
 
 Of the paid apps, erplora.com also keeps what it sells: the lowest plan that includes them and their net
@@ -90,7 +90,7 @@ Steps:
 2. erplora.com returns the apps that are in the store, grouped by section (sales, catalog, people, restaurant and organization) and, inside each section, by name, ignoring case and accents.
 3. Each app carries its name, summary, icon, section, whether it is paid and the business types it is meant for, in the language of whoever asks: in Spanish if their browser or their preference is Spanish, and in English in any other language.
 4. It can be filtered by text (in the name and in the summary), by section, by whether it is paid and by business type; a filter that is not understood is ignored and the whole list comes back.
-5. An app's page adds its description, the apps it needs (with their name, and linked only if they are in the store) and whether it has documentation.
+5. An app's page adds its description, the apps it needs (with their name, and linked only if they are in the store), whether it has documentation and, if it has one, its YouTube video in the language of whoever asks or, failing that, in Spanish: the same one its help shows inside the business.
 In: the language of whoever asks and, if any, the filters or the app.
 Out: nothing saved; the answer says which language it is in, and a shared cache never gives one person the answer in another person's language.
 If it fails: an app that does not exist, or that ERPlora took out of the store, answers that there is no app with that label in the catalog; an icon that cannot be painted is replaced by the generic apps icon and noted for the team; a section this version of erplora.com does not know yet goes last, without a section. Asking for the list costs the same with three apps as with thirty.

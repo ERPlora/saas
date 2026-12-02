@@ -3,7 +3,8 @@
 ``0001_shared_schema`` creates the schema ``shared`` (``IF NOT EXISTS``) and, in it, ``app`` and
 ``app_doc``, never in ``public``. It is reversible: ``migrate apps zero`` drops both tables and keeps
 the schema, which production's ``bootstrap_databases`` creates with its default privileges for the
-Hub's role. ``0002_module`` creates ``Module`` in the SaaS's own schema.
+Hub's role. ``0002_module`` creates ``Module`` in the SaaS's own schema. ``0003_app_videos`` adds the videos of each
+app, with a default in the database: the Hub that is running still registers its apps without them.
 
 The tests migrate inside the test's transaction (Postgres DDL is transactional), so the rollback at
 the end restores everything, ``TestCase``-style.
@@ -49,6 +50,14 @@ def foreign_keys() -> list[tuple[str, str, str, str]]:
             "WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = 'shared'"
         )
         return cursor.fetchall()
+
+
+def columns_of_app() -> set[str]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'shared' AND table_name = 'app'"
+        )
+        return {name for (name,) in cursor.fetchall()}
 
 
 def schema_exists() -> bool:
@@ -101,3 +110,26 @@ def test_migrating_to_zero_drops_the_tables_keeps_the_schema_and_migrating_again
     assert constraints("UNIQUE") == [
         ("shared", "app_doc", "shared_app_doc_app_lang_unique")
     ]
+
+
+def test_a_hub_that_sends_no_videos_still_registers_its_apps():
+    """The INSERT of a Hub older than the column leaves it out."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            'INSERT INTO "shared"."app" (id, name_en, name_es, summary_en, summary_es, description_en, description_es, '
+            "icon, icon_svg, category, premium, requires, verticals, listed, hub_version, registered_at) "
+            "VALUES ('sale', 'Sales', 'Ventas', '', '', '', '', 'ion:cart-outline', '', 'sales', false, '[]', '[]', "
+            "true, 'old', now()) RETURNING videos::text"
+        )
+
+        assert cursor.fetchone() == ("{}",)
+
+
+def test_the_videos_can_be_taken_back():
+    migrate_apps("0002_module")
+
+    assert "videos" not in columns_of_app()
+
+    migrate_apps("0003_app_videos")
+
+    assert "videos" in columns_of_app()

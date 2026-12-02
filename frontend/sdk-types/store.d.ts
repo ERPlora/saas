@@ -186,6 +186,7 @@ export interface AppOut extends AppSummaryOut {
   description: string;
   requires: RequiredAppOut[];
   has_docs: boolean;
+  video: string | null;
 }
 
 /** `hubs.BillingProfileGetIn`. */

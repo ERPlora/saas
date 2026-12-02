@@ -59,6 +59,8 @@ Quién la usa:
   https://developer.chrome.com/docs/android/custom-tabs).
 - **Shopify App Store y Odoo Apps**: la tienda por secciones con búsqueda, y la ficha de cada app con lo que
   necesita y su documentación (https://apps.shopify.com, https://apps.odoo.com).
+- **Google Play y Shopify App Store**: la ficha de una app empieza por su vídeo, que se reproduce al pulsarlo
+  (https://support.google.com/googleplay/android-developer/answer/9866151, https://apps.shopify.com).
 - **Odoo y Dolibarr**: una demo de verdad, sin cuenta ni tarjeta, que se abre en el navegador, dura un tiempo
   limitado y se borra con todo lo que tenga dentro; quien quiere conservar su trabajo crea su propia cuenta
   (https://demo.odoo.com, https://www.dolibarr.org/onlinedemo).
@@ -121,8 +123,8 @@ Aviso legal, Privacidad, Términos y la política de cookies, cada uno en su pá
 vigor con su copia firmada y el archivo de versiones.
 
 ### Tienda de apps y Ficha de una app
-Las apps por sección con la búsqueda y los filtros; la ficha con «Resumen», «Apps necesarias» y, si la tiene,
-«Documentación».
+Las apps por sección con la búsqueda y los filtros; la ficha con «Resumen», su vídeo si lo tiene, «Apps necesarias»
+y, si la tiene, «Documentación».
 
 ### Descargas y La app de ERPlora
 «Dos formas gratuitas de probar ERPlora.» con el hub en la nube y la app del mostrador por plataforma, y la página de
@@ -183,6 +185,7 @@ llena, demasiadas desde la conexión, no disponible, terminada) con lo que se pu
 | PUBLIC-F34 | Retirar las demos que vencen | hecho |
 | PUBLIC-F35 | De la demo a una cuenta de verdad | hecho |
 | PUBLIC-F37 | La demo no cuenta como un negocio | hecho |
+| PUBLIC-F38 | Ver el vídeo de una app en su ficha | hecho |
 
 ### PUBLIC-F01 Ver la portada
 Estado: hecho
@@ -425,7 +428,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Aviso de cookies y Preferencias de cookies
 Pasos:
-1. Mientras la web no mida visitas, solo pone las cookies técnicas (la sesión, la protección de los formularios, el idioma, el tema y la elección de cookies) y no enseña ningún aviso: no hay nada que consentir. La política de cookies lo dice así: sin cookies analíticas y sin aviso.
+1. Mientras la web no mida visitas, solo pone las cookies técnicas (la sesión, la protección de los formularios, el idioma, el tema y la elección de cookies) y no enseña ningún aviso: no hay nada que consentir. La política de cookies lo dice así: sin cookies analíticas y sin aviso. El vídeo de una app tampoco lo pide: no carga nada de YouTube hasta que alguien lo reproduce (PUBLIC-F38), y la política dice qué guarda entonces su reproductor.
 2. Si se activa la medición de visitas, cada página enseña el aviso hasta que la persona elige «Aceptar todas», «Rechazar» o «Personalizar», y la política de cookies dice que el aviso sale hasta elegir y nombra las cookies de esa medición. El menú del móvil, al abrirlo, queda por encima del aviso, y sus botones se ven y se pueden pulsar; al cerrarlo, el aviso sigue ahí.
 3. «Cookies» del pie abre «Preferencias de cookies»: las «Cookies esenciales», «Siempre activas», y cada categoría opcional («Cookies analíticas», «Cookies de marketing») con sus cookies y su interruptor; la elección dura un año.
 4. Sin aceptar las analíticas no se carga ninguna medición, y en las pantallas de contraseñas y códigos no se carga nunca.
@@ -440,7 +443,7 @@ Actor: visitante
 Pantalla: Textos legales
 Pasos:
 1. En el pie, «Aviso legal», «Privacidad» y «Términos» abren cada texto en su página; la política de cookies se abre desde la privacidad.
-2. La privacidad nombra a quién se confían los datos: Amazon Web Services en la región de Irlanda para el alojamiento, OVH para el correo (el envío del correo del servicio y los buzones de erplora.com), el modelo de lenguaje que usa por defecto el asistente, el de Anthropic, que puede tratar los datos fuera del Espacio Económico Europeo y los guarda en Estados Unidos, con las cláusulas contractuales tipo de su acuerdo de tratamiento de datos, el de respaldo en Fráncfort, ninguno de los dos entrenando con ellos, y OpenAI para la voz y las huellas de búsqueda del asistente: transcribe el audio de un dictado, que ni el hub ni ERPlora guardan, y puede tratarlo fuera del Espacio Económico Europeo. Aparte de esos encargados, nombra a Brave Search, en Estados Unidos, que recibe las consultas de la búsqueda en la web del asistente y las conserva hasta 90 días: su acuerdo de tratamiento de datos las deja fuera y las cláusulas contractuales tipo no las cubren. Leer una respuesta en voz alta lo hace la voz del propio dispositivo (la del navegador o la del sistema): su texto no sale de él.
+2. La privacidad nombra a quién se confían los datos: Amazon Web Services en la región de Irlanda para el alojamiento, OVH para el correo (el envío del correo del servicio y los buzones de erplora.com), el modelo de lenguaje que usa por defecto el asistente, el de Anthropic, que puede tratar los datos fuera del Espacio Económico Europeo y los guarda en Estados Unidos, con las cláusulas contractuales tipo de su acuerdo de tratamiento de datos, el de respaldo en Fráncfort, ninguno de los dos entrenando con ellos, y OpenAI para la voz y las huellas de búsqueda del asistente: transcribe el audio de un dictado, que ni el hub ni ERPlora guardan, y puede tratarlo fuera del Espacio Económico Europeo. Aparte de esos encargados, nombra a Brave Search, en Estados Unidos, que recibe las consultas de la búsqueda en la web del asistente y las conserva hasta 90 días: su acuerdo de tratamiento de datos las deja fuera y las cláusulas contractuales tipo no las cubren. Nombra también a Google, que sirve desde YouTube los vídeos que explican las apps, en su ficha y en la ayuda del hub, y recibe la dirección IP y los datos del navegador de quien reproduce uno, nunca antes. Leer una respuesta en voz alta lo hace la voz del propio dispositivo (la del navegador o la del sistema): su texto no sale de él.
 3. Los términos dan los números que el producto cumple: los días del paquete de salida, los días que espera un negocio suspendido antes de borrarse, los días tras los que se borran la base de datos y los ficheros de un negocio eliminado, salvo sus ventas, facturas y demás documentos fiscales, que se guardan los 6 años que exige la ley en un archivo que nadie puede modificar ni borrar (BASE-F109 del Hub), y la prueba de los planes a la venta (ninguna si ninguno la tiene); y nombran los planes a la venta que incluyen dominio propio para la web pública del negocio (ninguno si ninguno lo incluye), con la aplicación y la entrada al negocio en erplora.com. Su apartado 3.1 dice dónde vende ERPlora sus planes de pago, lo mismo que hace el pago: por ahora, solo a clientes con la dirección de facturación en España; en la península y en Baleares, con el IVA español; en Canarias, Ceuta y Melilla, solo a empresas y profesionales, con su NIF y sin IVA español (el cliente declara el IGIC o el IPSI); el plan gratuito no cambia. Su uso aceptable prohíbe guardar, redistribuir o entrenar con los resultados de la web que trae el asistente, como piden los términos de su proveedor.
 Entra: los planes a la venta (los términos).
 Sale: nada guardado.
@@ -478,7 +481,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Ficha de una app
 Pasos:
-1. Al pulsar una app se abre su ficha en «Resumen», con su descripción y, si necesita otras, «Apps necesarias», cada una enlazada a su ficha y con su acceso.
+1. Al pulsar una app se abre su ficha en «Resumen», con su vídeo si lo tiene (PUBLIC-F38), su descripción y, si necesita otras, «Apps necesarias», cada una enlazada a su ficha y con su acceso.
 2. Si la app tiene documentación, la pestaña «Documentación» la enseña con sus diagramas; si solo existe en español, lo avisa con «Esta documentación solo está disponible en español.».
 3. «Empieza gratis» lleva a la entrada; quien ya tiene cuenta va a su panel.
 Entra: la app del catálogo y su documentación.
@@ -656,6 +659,19 @@ Sale: nada.
 Si falla: elegir a mano una dirección que empieza por «demo-» se rechaza con «Esta dirección está reservada. Elige otra.».
 Implicados: hubs (la dirección del negocio), el Hub (VERIFACTU, la demo siempre a pruebas)
 
+### PUBLIC-F38 Ver el vídeo de una app en su ficha
+Estado: hecho
+Actor: visitante
+Pantalla: Ficha de una app
+Pasos:
+1. «Resumen» empieza por el vídeo de la app, si lo tiene: una carátula con «Cómo funciona» y su nombre, el botón de reproducir y, debajo, «El vídeo se carga desde YouTube al pulsar.». Es el mismo vídeo y el mismo reproductor que enseña la ayuda de esa app dentro del negocio.
+2. Hasta que la persona lo pulsa, la página no pide nada a YouTube ni a Google.
+3. Al pulsarlo se reproduce en la propia página, con los subtítulos en el idioma de la página y la pantalla completa; el logotipo y el título del reproductor abren YouTube en otra pestaña.
+Entra: el vídeo que la app tiene en el idioma de la página o, si no lo tiene, el que tiene en español.
+Sale: nada guardado en erplora.com; el reproductor de YouTube guarda sus ajustes en el navegador de la persona, solo si lo pulsa.
+Si falla: una app sin vídeo empieza por su descripción, sin un hueco; sin conexión, la carátula dice «Sin conexión: el vídeo no está disponible»; si el reproductor no llega a cargar, queda un enlace con el nombre del vídeo que lo abre en YouTube en otra pestaña.
+Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE-F115, la ayuda que enseña el mismo vídeo)
+
 ## Para quien lo mantiene
 
 - Rutas y vistas: `public/urls.py` (`PUBLIC_PREFIXES`) y un módulo por área: `landing.py` (F01, F07, F11),
@@ -679,10 +695,16 @@ Implicados: hubs (la dirección del negocio), el Hub (VERIFACTU, la demo siempre
   (F16–F18: `contact_submit` con `reply_to`, el borrador `CONTACT_DRAFT_KEY` en la sesión y los temas
   `CONTACT_TOPICS`), `context_processors.py` (F18: `SUPPORT_EMAIL` de settings, `SUPPORT_WHATSAPP_URL` y
   `SUPPORT_REPLY_HOURS`), `partials/cookie_banner.html`, `partials/analytics.html`, `cookies.py` e
-  `init_cookie_groups` (F19), `legal.py` (F20), `declaracion.py` (F21), `store.py` (F22, F23), `appdist.py` y
+  `init_cookie_groups` (F19), `legal.py` (F20), `declaracion.py` (F21), `store.py` (F22, F23, F38), `appdist.py` y
   `downloads.py` (F24, F25; la versión es `public.app.release`, que lee `downloads/app/latest/latest.json` del
   bucket que escribe la publicación de ERPlora/app). Los límites del plan Gratis de `/download/` son
   `pricing.free_plan` con el parcial `pricing/_plan_limits.html`, el mismo de la tabla de precios.
+- El vídeo de la ficha (F38): `store.store_detail` lo pinta con `components/youtube_video.html`, un enlace a YouTube que
+  `frontend/app-videos.ts` sustituye por el `YouTubeEmbed` de `@erplora/ui`, el mismo componente de la ayuda del Hub, en
+  un trozo aparte (`frontend/youtube-video.ts`, con Vue) que solo se descarga en una ficha con vídeo. La política de
+  seguridad admite el marco de `youtube-nocookie.com` solo en esa respuesta (`live.csp.with_frames` sobre
+  `public_policy()`). Lo guardan `public/tests/test_store_video.py`, `frontend/app-videos.test.ts` y
+  `tests/e2e/store-video.spec.ts`; lo que dicen la privacidad y las cookies, `public/tests/test_legal_videos.py`.
 - Modo aplicación (F26): la entrada de la SPA (`hubs/frontend/pages/LaunchPage.vue`, `VerifyEmailPage.vue`) enlaza
   los textos con `accounts/frontend/legal.ts` (`?surface=<superficie>` fuera de la web); `context_processors.app_surface`
   lo guarda en la sesión (`public.surface`; `?surface=web` lo quita) y `public_base.html` pinta `partials/app_bar.html`

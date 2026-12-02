@@ -128,6 +128,11 @@ def _served_doc(app: App, language: str) -> AppDoc | None:
     return docs.get(language) or docs.get(SOURCE_LANGUAGE)
 
 
+def _video(app: App, language: str) -> str | None:
+    """The app's video in ``language``, else the Spanish one: what the Hub's help shows of the same app."""
+    return app.videos.get(language) or app.videos.get(SOURCE_LANGUAGE)
+
+
 @operation(
     "apps.app.list",
     kind="query",
@@ -199,7 +204,7 @@ def app_list(ctx: OperationContext, data: AppListIn) -> dict[str, Any]:
     ),
 )
 def app_get(ctx: OperationContext, data: AppByIdIn) -> dict[str, Any]:
-    """A listed app's page: its card, description, required apps and whether it has documentation."""
+    """A listed app's page: its card, description, required apps, video and whether it has documentation."""
     language = _language(ctx)
     app = _listed_app(data.id)
     _warn_unknown_categories([app])
@@ -223,6 +228,7 @@ def app_get(ctx: OperationContext, data: AppByIdIn) -> dict[str, Any]:
         "description": _text(app, "description", language),
         "requires": requires,
         "has_docs": _served_doc(app, language) is not None,
+        "video": _video(app, language),
     }
 
 

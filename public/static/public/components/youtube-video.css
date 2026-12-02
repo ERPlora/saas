@@ -1,0 +1,28 @@
+/* ep-youtube-video (public/components/youtube_video.html): the link shown until the player of @erplora/ui takes its
+   place, with the player's size so the page does not move when it does. */
+.ep-youtube-video {
+  min-width: 0;
+}
+.ep-youtube-video__link {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 1.5rem;
+  border-radius: var(--ep-radius-lg, 16px);
+  background: #0b1c29;
+  color: #f5fbff;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: underline;
+}
+.ep-youtube-video__link:focus-visible {
+  outline: 2px solid var(--ion-color-primary, #1496d6);
+  outline-offset: 3px;
+}
+.ep-youtube-video__caption {
+  margin: 8px 2px 0;
+  color: var(--ep-muted, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.72));
+  font-size: 0.75rem;
+}

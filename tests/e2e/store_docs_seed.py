@@ -6,6 +6,7 @@ database of ``.env``. The rows are the ones the Hub's ``register_apps`` would wr
 addresses longer than a phone's line (one in code, one in plain text) and a table wider than a
 phone, and no English one, so the page also shows the «only in Spanish» notice;
 it requires a premium app, so its overview also paints the «Required apps» card.
+It has a video in each language (store-video.spec.ts); the app it requires has none.
 """
 
 import os
@@ -15,6 +16,7 @@ from pathlib import Path
 SAAS_DIR = Path(__file__).resolve().parents[2]
 APP_ID = "e2e_store_docs"
 REQUIRED_ID = "e2e_store_base"
+VIDEOS = {"es": "DOqTuM2fCJE", "en": "uFhhYJm3Mr8"}
 DOC = """# Documentación de prueba
 
 Un diagrama del flujo de una venta:
@@ -64,6 +66,7 @@ def main(action: str) -> None:
             name_es="E2E Documentación",
             category="organization",
             requires=[REQUIRED_ID],
+            videos=VIDEOS,
         )
         make_doc(app, "es", DOC)
     print(f"{action}: {APP_ID}, {REQUIRED_ID}")
