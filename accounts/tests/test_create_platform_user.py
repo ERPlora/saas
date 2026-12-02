@@ -50,8 +50,8 @@ def test_support_is_staff_in_the_support_group_and_no_superuser():
     # View only, each granted by the migration named: the accounts (accounts 0003), the account plane of the
     # businesses (hubs 0007), the Account page's preferences, photo, API keys and sessions (accounts 0006), the
     # businesses' signed authorisations (fiscal 0002), the businesses' WhatsApp: numbers, templates, sends, the
-    # month's count and what waits for the Hub (whatsapp 0002) and the businesses' daily usage
-    # (hubs 0024, HUBS-F23).
+    # month's count and what waits for the Hub (whatsapp 0002), the businesses' daily usage (hubs 0024, HUBS-F23)
+    # and the support chat's conversations (support 0002).
     assert set(user.get_all_permissions()) == {
         "accounts.view_user",
         "accounts.view_authexchangecode",
@@ -68,6 +68,8 @@ def test_support_is_staff_in_the_support_group_and_no_superuser():
         "hubs.view_sessionrevocation",
         "hubs.view_hubusagedaily",
         "fiscal.view_representationgrant",
+        "support.view_conversation",
+        "support.view_message",
         "whatsapp.view_phonenumber",
         "whatsapp.view_template",
         "whatsapp.view_send",

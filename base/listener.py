@@ -17,6 +17,7 @@ import time
 from collections.abc import Callable
 
 import psycopg
+from django.db import connection
 from live.broker import control_conninfo
 from psycopg import sql
 
@@ -27,6 +28,12 @@ APPLICATION_NAME = "saas-worker-listener"
 KEEPALIVES = {"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3}
 #: The pause after a connection it could not make: the first, and the longest it doubles up to (seconds).
 BACKOFF = (1.0, 60.0)
+
+
+def wake(channel: str) -> None:
+    """Wake whoever LISTENs on ``channel``: the ``NOTIFY`` a service sends after the COMMIT of what it left waiting."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_notify(%s, '')", [channel])
 
 
 def connect() -> psycopg.Connection:

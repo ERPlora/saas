@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     # WhatsApp, erplora.com's side: after hubs, whose businesses it serves
     # and whose snapshot carries its channel.
     "whatsapp",
+    # The support chat: after hubs, whose businesses a message is written from.
+    "support",
     # The AI gateway: the providers ERPlora pays, their keys and
     # models, which model answers and the clients of each provider's API (assistant/README.md).
     "assistant",
