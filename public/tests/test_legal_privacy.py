@@ -44,6 +44,24 @@ def test_privacy_says_what_happens_to_the_payer_when_the_account_is_deleted(clie
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("language", "name", "what", "until"),
+    [
+        ("en", "Support conversations", ("files you attach", "our answers", "browser"), ("until you delete it", "by email")),
+        ("es", "Conversaciones con soporte", ("archivos que adjuntas", "nuestras respuestas", "navegador"), ("hasta que la eliminas", "por correo")),
+    ],
+)
+def test_privacy_says_what_is_kept_of_a_support_conversation_and_until_when(client, language, name, what, until):
+    """The chat keeps what the form it took the place of never did (SUPPORT-F01, SUPPORT-F05)."""
+    path = "/legal/privacy/"
+    html = spanish(client, path) if language == "es" else client.get(path).content.decode()
+    data, retention = list_items_naming(html, name)
+
+    assert [words for words in what if words not in data] == []
+    assert [words for words in until if words not in retention] == []
+
+
+@pytest.mark.django_db
 def test_privacy_sections_are_numbered_consecutively(client):
     html = client.get("/legal/privacy/").content.decode()
     numbers = [int(n) for n in re.findall(r"<h2>(\d+)\.", html)]

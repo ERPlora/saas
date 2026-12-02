@@ -249,7 +249,7 @@ class TestTheWorkbooks:
 
         indexed = {chunk.path.split("/")[0] for chunk in knowledge.workbook_chunks(tmp_path)}
 
-        assert indexed == {"accounts", "hubs", "billing", "apps", "public"}
+        assert indexed == {"accounts", "hubs", "billing", "apps", "public", "support"}
 
     def test_a_workbook_without_the_maintainers_heading_is_refused(self, tmp_path):
         write(tmp_path, "hubs/WORKBOOK.md", "# Workbook\n\n## Para qué sirve\n\nTodo.\n")
