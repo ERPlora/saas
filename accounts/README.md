@@ -176,9 +176,8 @@ ningún rol tiene su permiso.
   hora). Un código incorrecto responde 200 `verified: false`: un error desharía el intento gastado. Dos cuentas
   verificando la misma dirección: 409 `accounts.email_taken`, también si lo detecta la BD. Pide contraseña y
   reautenticación salvo para verificar el propio correo.
-- **Foto en la BD** (`ProfilePhoto`): el SaaS no tiene almacenamiento de media (`STORAGES["default"]` es el
-  disco de la tarea, que se pierde en cada despliegue) y no hay librería de imágenes. `photos.py` reconoce el
-  tipo por los bytes, limita a 150 KB y 2048 px por lado, rechaza animaciones y quita EXIF, XMP, IPTC, textos y
+- **Foto en la BD** (`ProfilePhoto`): pesa 150 KB como mucho y se enseña dentro de la página (`data:`), sin
+  una petición propia. No hay librería de imágenes: `photos.py` reconoce el tipo por los bytes, limita a 150 KB y 2048 px por lado, rechaza animaciones y quita EXIF, XMP, IPTC, textos y
   comentarios, también entre los barridos de un JPEG progresivo, y lo que sigue al final del JPEG (un JPEG
   conserva solo la orientación). El panel debe reducir la foto antes de enviarla.
 - **Preferencias**: solo el modo del tema y «Avisos de mis negocios» (la paleta, la moneda, el orden del menú y el

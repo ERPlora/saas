@@ -21,6 +21,7 @@ from live.context import OperationContext
 from live.operations import INTERNAL, on_commit, operation
 from live.outbox import record_event
 
+from base.wakeup import wake
 from whatsapp import events, queries
 from whatsapp.models import Delivery, Send
 from whatsapp.schemas import (
@@ -68,8 +69,7 @@ def retry_wait(attempts: int) -> timedelta:
 def wake_the_worker() -> None:
     """Tell the ``saas-worker`` a delivery is due or its wait moved, so it reads again when to wake; called after the
     COMMIT (``on_commit``), so it never wakes for a row it cannot see yet nor for one rolled back."""
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT pg_notify(%s, '')", [DELIVERY_CHANNEL])
+    wake(DELIVERY_CHANNEL)
 
 
 @operation(
