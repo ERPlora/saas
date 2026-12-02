@@ -38,16 +38,23 @@ Quién la usa:
 ## Pantallas
 
 ### Correo de una respuesta
-El que recibe la persona con cada respuesta del equipo. Al contestarlo, lo que escribe entra en la conversación.
+El que recibe la persona con cada respuesta del equipo, en su idioma, con el nombre de quien contesta y los archivos que
+envió. Al contestarlo, lo que escribe entra en la conversación.
+
+### Correo de un mensaje
+El que recibe el equipo en su buzón con cada mensaje de un cliente, en inglés: lo que escribió, sus archivos y, debajo,
+su cuenta, su idioma, sus negocios y desde dónde lo escribió (el panel, el hub o el correo, con el negocio, la pantalla y
+el navegador). Su asunto es siempre «[Support] » y el correo de la cuenta, así que todos quedan en un hilo.
 
 ### Admin: Conversaciones de soporte
 Admin de erplora.com, solo para el equipo de ERPlora y solo para leer. Lista con la cuenta, el último negocio desde el
 que escribió, el último mensaje y cuándo empezó; se busca por correo, nombre o negocio. Al abrir una se ven todos sus
-mensajes, del más antiguo al más nuevo, con el nombre y el tamaño de sus archivos.
+mensajes, del más antiguo al más nuevo, con el nombre y el tamaño de sus archivos, que se descargan al pulsar su nombre.
 
 ### Admin: Mensajes de soporte
 Los mensajes de todas las cuentas, del más nuevo al más antiguo, con el estado de su correo («En espera», «Enviado» o
-«No enviado») y el del aviso al Hub. Filtrando por «No enviado» se ve lo que no salió y por qué.
+«No enviado») y el del aviso al Hub. Filtrando por «No enviado» se ve lo que no salió y por qué. Uno enviado sin alguno de
+sus archivos lo dice en su error.
 
 ## Estados de cada pantalla
 
@@ -64,8 +71,8 @@ Los mensajes de todas las cuentas, del más nuevo al más antiguo, con el estado
 |---|---|---|
 | SUPPORT-F01 | Escribir a soporte desde erplora.com | no hecho |
 | SUPPORT-F02 | Escribir a soporte desde un negocio | no hecho |
-| SUPPORT-F03 | Seguir la conversación desde el correo | no hecho |
-| SUPPORT-F04 | Contestar a un cliente desde el buzón de soporte | no hecho |
+| SUPPORT-F03 | Seguir la conversación desde el correo | hecho |
+| SUPPORT-F04 | Contestar a un cliente desde el buzón de soporte | hecho |
 | SUPPORT-F05 | Borrar la conversación con la cuenta | hecho |
 | SUPPORT-F06 | Releer una conversación en el admin | hecho |
 
@@ -84,7 +91,7 @@ Si falla: sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; p
 Implicados: SUPPORT-F04 (el equipo lo recibe), accounts (ACCOUNTS-F26, la conversación va en la copia de sus datos)
 
 ### SUPPORT-F02 Escribir a soporte desde un negocio
-Estado: no hecho — erplora.com ya atiende al hub: guarda lo que se escribe en él, le da la conversación y sus archivos y la marca como leída; faltan la pantalla «Soporte» del hub y el aviso de una respuesta
+Estado: no hecho — erplora.com ya atiende al hub: guarda lo que se escribe en él, le da la conversación y sus archivos, la marca como leída y le avisa de cada respuesta; falta la pantalla «Soporte» del hub
 Actor: cualquier persona que entra en el negocio con su cuenta de erplora.com
 Pantalla: Soporte (en el hub)
 Pasos:
@@ -98,29 +105,30 @@ Implicados: SUPPORT-F04 (el equipo lo recibe)
 Pendiente de enlazar: hub — el chat de soporte del hub y su aviso de una respuesta
 
 ### SUPPORT-F03 Seguir la conversación desde el correo
-Estado: no hecho — erplora.com ya guarda una sola vez un correo leído dos veces; faltan el correo a la persona y la lectura del buzón del chat
+Estado: hecho
 Actor: cualquier persona con cuenta
 Pantalla: Correo de una respuesta
 Pasos:
 1. Recibe en su correo la respuesta del equipo.
 2. La contesta desde su programa de correo, con archivos si quiere.
-3. Lo que escribió entra en la conversación y le llega al equipo, como lo escrito en el chat.
-Entra: el correo con el que contesta.
+3. En un minuto como mucho, lo que escribió entra en la conversación, sin el texto citado ni la firma, y le llega al equipo como lo escrito en el chat.
+Entra: el correo con el que contesta, desde su dirección o desde otra suya.
 Sale: el mensaje en la conversación, escrito desde el correo.
-Si falla: un correo vacío no entra. Los límites del chat no cuentan aquí: el tope es el del propio correo.
+Si falla: no entran un correo vacío, una respuesta automática (un aviso de vacaciones), un correo devuelto ni uno que no contesta a la conversación. Los límites del chat no cuentan aquí: el tope es el del propio correo; de uno de más de 45 MB entra su texto, que dice qué archivos no han llegado.
 Implicados: SUPPORT-F04 (el equipo lo recibe)
 
 ### SUPPORT-F04 Contestar a un cliente desde el buzón de soporte
-Estado: no hecho — erplora.com ya guarda las respuestas del equipo; faltan el correo al equipo y la lectura del buzón del chat
+Estado: hecho
 Actor: equipo de ERPlora
-Pantalla: el programa de correo del equipo
+Pantalla: Correo de un mensaje, en el programa de correo del equipo
 Pasos:
 1. Cada mensaje de un cliente llega al buzón de soporte, con un hilo por conversación.
 2. Contesta con «Responder», con archivos si hace falta.
-3. La respuesta entra en la conversación con el nombre de quien contesta.
+3. En un minuto como mucho, la respuesta entra en la conversación con el nombre de quien contesta, sin el texto citado ni la firma.
+4. Al cliente le llega copia a su correo y, si escribió desde un negocio, se le avisa allí.
 Entra: el correo con el que contesta.
-Sale: la respuesta en la conversación, pendiente de salir en copia al correo del cliente y, si escribió desde un negocio, de avisarse allí. Evento `support.message.added`.
-Si falla: el mismo correo leído dos veces entra una sola vez; uno vacío no entra.
+Sale: la respuesta en la conversación, en el correo del cliente y en el aviso al último negocio desde el que escribió. Evento `support.message.added`.
+Si falla: el mismo correo leído dos veces entra una sola vez; uno vacío no entra. Un correo que no puede salir se reintenta durante un día y su estado se ve en el admin (SUPPORT-F06). Un archivo que el almacén no abre no retiene el mensaje: tras unos minutos de reintentos, el correo sale con el texto y los demás archivos y dice el nombre y el tamaño del que falta; al equipo le da la dirección de la conversación en el admin, donde se descarga, y a la persona le dice que lo tiene en el chat. Uno que no se puede leer se queda marcado en el buzón del chat para que lo mire una persona. Mientras el chat no tiene buzón propio, el mensaje del cliente llega igual al equipo, y «Responder» le escribe directamente a su correo, sin pasar por la conversación.
 Implicados: SUPPORT-F01, SUPPORT-F02 y SUPPORT-F03 (la persona la ve)
 
 ### SUPPORT-F05 Borrar la conversación con la cuenta
@@ -142,11 +150,11 @@ Pantalla: Admin: Conversaciones de soporte, Admin: Mensajes de soporte
 Pasos:
 1. Entra en el admin de erplora.com y abre «Conversaciones de soporte».
 2. Busca la cuenta por su correo, su nombre o su negocio y abre su conversación.
-3. Lee los mensajes de los dos lados, con el nombre y el tamaño de sus archivos, desde dónde se escribió cada uno y si su correo salió.
+3. Lee los mensajes de los dos lados, con el nombre y el tamaño de sus archivos, desde dónde se escribió cada uno y si su correo salió. Al pulsar un archivo se descarga.
 4. En «Mensajes de soporte», filtra por «No enviado» para ver lo que no salió y el motivo.
 Entra: la cuenta del equipo con su papel (superusuario o grupo de soporte).
 Sale: nada: solo se lee.
-Si falla: sin el papel, el admin no se abre; nadie añade, cambia ni borra un mensaje.
+Si falla: sin el papel, el admin no se abre ni da un archivo; si el almacén no abre uno en ese momento, lo dice; nadie añade, cambia ni borra un mensaje.
 Implicados: ninguno
 
 ## Para quien lo mantiene
@@ -188,6 +196,29 @@ Implicados: ninguno
 - **Cola**: un mensaje nace con `mail_state` `pending`; una respuesta del agente, además, con `hub_state` `pending` si
   la conversación tiene `last_hub`. Tras el COMMIT sale un `NOTIFY support_queue` (`messages.QUEUE_CHANNEL`). Lo que
   espera tiene su índice parcial por `mail_due_at` y por `hub_due_at`.
+- **Lo que sale** (`gateway/deliveries.py`): lo corre el `saas-worker` en cuanto oye ese `NOTIFY` o llega la hora de un
+  reintento. Toma uno cada vez (`support.queue.claim`, reservado 10 minutos), lo manda y apunta cómo fue
+  (`support.queue.record`): los fallos esperan 30 s, el doble cada vez y una hora como mucho, y a los 30 intentos queda en
+  `failed`. Un correo que lleva 5 intentos fallidos deja la línea `saas.worker.pass_failed task=support_deliver`, la de la
+  alarma. Un archivo que el almacén no abre hace fallar los 3 primeros intentos (tres minutos y medio); al siguiente el
+  correo sale sin él, con una línea ERROR `support.file_not_mailed`, el nombre en `mail_error` y la misma alarma. El aviso va a `POST /internal/support/message` del Hub (`hubs.hub_client.post_support_message`).
+- **Los correos** (`mail/outgoing.py`): cada lado tiene su hilo, con sus identificadores y un asunto que no cambia
+  (`queries/mail_threads.py`). Llevan `Auto-Submitted` y `X-Auto-Response-Suppress` para que ninguna respuesta automática
+  los conteste.
+- **La cuenta del chat** (`SUPPORT_CHAT_*`, `config/settings/mail.py`): envía por su SMTP y se lee por IMAP. Sin dirección
+  o sin contraseña, el correo sale por el de la plataforma, con «Responder a» la otra parte, y no se lee ningún buzón.
+- **El buzón** (`gateway/mailbox_watch.py`, `gateway/replies.py`, `mail/mailbox.py`): el `saas-worker` lo mira cada minuto
+  durante sus esperas, sin una consulta a la base mientras no haya un correo que conteste a algo. Un correo es de la
+  conversación cuyo `mail_id` nombra en `In-Reply-To` o `References`; es del cliente si viene de la dirección de su cuenta
+  y, si no, del lado al que se mandó ese `mail_id`. Lo atendido queda leído (`\Seen`), también lo que no es del chat; lo
+  que no se pudo leer, además, destacado (`\Flagged`). No se borra nada. Si la base, el almacén o el buzón no contestan, el
+  correo sigue sin leer y vuelve la próxima vez (por un almacén que no guarda sus archivos no esperan los demás correos); el buzón que falla se mira cada vez menos, hasta cada 15 minutos, y al
+  tercer fallo seguido deja `saas.worker.pass_failed task=support_mailbox`.
+- **Qué texto entra** (`mail/incoming.py`, `mail/reply_text.py`): la cita la encuentra `quotequail` y el HTML pasa a texto
+  con `inscriptis`. La firma se quita solo donde algo la marca (el elemento de su programa de correo, la línea `-- ` o la
+  que añade un móvil); una despedida («Gracias,») no marca nada, porque se sigue escribiendo detrás. En la duda se queda lo
+  que vino. `tests/mails/` tiene una respuesta de Gmail, Outlook, Apple Mail, iPhone y Zimbra en cada idioma: un programa
+  que se lea mal se añade ahí.
 - **Archivos** (`storage.py`, `services/stored_files.py`): `STORAGES["support_files"]`, el bucket privado del SaaS
   (`AWS_STORAGE_BUCKET_NAME`) o, sin él, la carpeta `media/`. Cada uno está en
   `support/<id de la cuenta en hex>/<uuid>`, sin su nombre. Suben antes de abrir la transacción del mensaje y se quitan
@@ -205,6 +236,8 @@ Implicados: ninguno
 ## Lo que NO hace, a propósito
 
 - No es una bandeja para el equipo: se contesta desde el correo, y el admin solo se lee.
+- No recoge lo que se escribe a la cuenta del chat sin contestar a una conversación: para empezar se escribe desde
+  ERPlora o al buzón de soporte.
 - No abre incidencias ni reparte conversaciones entre agentes.
 - No da direcciones públicas de los archivos: el almacén es privado.
 - No sirve para que un negocio hable con sus propios clientes.
