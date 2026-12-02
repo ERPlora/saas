@@ -84,6 +84,7 @@ REPEATABLE = {
     "hubs.ownership.cancel",
     "hubs.ownership.decline",
     "hubs.ownership.transfer",
+    "support.message.read",
 }
 LIMIT_SECONDS = 1
 #: How long the pool waits for a connection in the tests of a slow Postgres, and how long a new one takes there.
