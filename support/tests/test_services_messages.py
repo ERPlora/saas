@@ -12,7 +12,7 @@ from django.db import transaction
 from live.errors import OperationError
 from live.models import OutboxEvent
 
-from base.tests.conftest import other_session  # noqa: F401 - a second database session
+from base.tests.conftest import other_session as other_session
 from hubs.tests.conftest import create_business
 from support import events
 from support.attachments import MAX_FILES, MAX_TOTAL_BYTES, IncomingFile
@@ -305,7 +305,7 @@ def test_only_the_platform_adds_a_message(owner):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_the_worker_hears_a_message_once_it_is_committed(other_session, make_user):  # noqa: F811
+def test_the_worker_hears_a_message_once_it_is_committed(other_session, make_user):
     user = make_user("olga@example.com")
     other_session.execute(f"LISTEN {messages.QUEUE_CHANNEL}")
 

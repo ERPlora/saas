@@ -61,7 +61,7 @@ Solo lo que necesita el salto al Hub (PLAN-SAAS §2.1 y §3.1, pasos 4–6; PLAN
 El SaaS es también una SPA Ionic Vue, igual que el Hub (`base/`, `frontend/main.ts`,
 `vite.config.ts`, `<app>/frontend/`). Sus apps (`accounts/` Cuenta, `hubs/` Negocios y uso, `billing/`
 Tienda, Facturación y Stripe, `fiscal/` la documentación fiscal de VeriFactu, más `apps/`, el catálogo de
-módulos de la ronda 16, y `public/`, la web pública) viven en la raíz, junto a `base/`: el SaaS no tiene carpeta de módulos (PLAN §20.2), y cada app
+módulos de la ronda 16, `support/`, el chat de soporte, y `public/`, la web pública) viven en la raíz, junto a `base/`: el SaaS no tiene carpeta de módulos (PLAN §20.2), y cada app
 con `frontend/` se nombra en los globs de `frontend/main.ts` y en `FRONTEND_APPS` de `vite.config.ts`
 (guardarraíles en `frontend/main.guards.test.ts` y `vite.config.test.ts`). Todas las páginas de cuenta son
 Vue, sobre `allauth.headless` (cliente `browser`, `/_allauth/browser/v1/…`), en modo solo headless

@@ -229,9 +229,8 @@ class UserPreferences(models.Model):
 class ProfilePhoto(models.Model):
     """The account's photo: a small image kept in the database, already cleaned (``accounts.photos``).
 
-    In the database because the SaaS has no media storage (``STORAGES["default"]`` is the task's own disk,
-    lost on every deploy) and an avatar is small (``photos.MAX_PHOTO_BYTES``); the panel gets it as a data
-    URL. One row per account, gone with it.
+    In the database because an avatar is small (``photos.MAX_PHOTO_BYTES``) and the panel gets it as a data URL.
+    One row per account, gone with it.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
