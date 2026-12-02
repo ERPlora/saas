@@ -16,7 +16,7 @@ from live.errors import InvalidPayload
 from live.operations import INTERNAL, on_commit, operation
 from live.outbox import record_event
 
-from base.listener import wake
+from base.wakeup import wake
 from hubs.models import Hub
 from support import events
 from support.attachments import MAX_FILES, MAX_TOTAL_BYTES, IncomingFile

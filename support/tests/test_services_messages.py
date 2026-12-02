@@ -71,6 +71,8 @@ def test_the_conversation_remembers_the_last_business_it_was_written_from(owner,
     messages.add_customer_message(owner, text="Desde el correo", files=[], origin="email", received_id="<a@b.com>")
 
     assert (written.origin, written.hub) == ("hub", business)
+    # Only an answer is told to the Hub: never what the person has just written there.
+    assert set(Message.objects.values_list("hub_state", "hub_due_at")) == {("none", None)}
     assert Conversation.objects.get(user=owner).last_hub == business
 
 
