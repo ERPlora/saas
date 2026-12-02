@@ -10,7 +10,7 @@ import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { useConversation } from '../conversation';
 
 const router = useRouter();
-const { messages, hasMore, loading, failed, loadEarlier, retry, send } = useConversation();
+const { thread, loading, failed, loadEarlier, retry, send } = useConversation();
 
 const attachmentUrl = (attachment: SupportChatAttachment) =>
   OPERATION_ROUTES['support.attachment.get'].path.replace('{id}', encodeURIComponent(attachment.id));
@@ -27,10 +27,10 @@ const write = (draft: SupportChatDraft) => send(draft, cameFrom());
     content-layout="detail-fill"
   >
     <SupportChat
-      :messages="messages"
+      :messages="thread.messages"
       :loading="loading"
       :failed="failed"
-      :has-more="hasMore"
+      :has-more="thread.hasMore"
       :support-email="supportEmail()"
       :attachment-url="attachmentUrl"
       :send="write"

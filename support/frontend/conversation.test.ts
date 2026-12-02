@@ -24,7 +24,7 @@ async function open(api?: Api) {
   });
   const s = await mountPanel(Host, { api });
   const call = await s.live();
-  const shown = () => conversation.messages.value.map((one) => one.text);
+  const shown = () => conversation.thread.value.messages.map((one) => one.text);
   const latest = (rows: ReturnType<typeof messages>, has_more = false, rev = 1) =>
     s.result(call, 'support.message.list', { messages: rows, has_more }, rev);
   const asked = (path: string) => s.net.api.map((one) => one.url).filter((url) => url.startsWith(path));
@@ -40,7 +40,7 @@ describe('useConversation', () => {
 
     await s.latest([message(1), answer(2)]);
     expect(s.shown()).toEqual(['message 1', 'answer 2']);
-    expect([s.conversation.loading.value, s.conversation.hasMore.value]).toEqual([false, false]);
+    expect([s.conversation.loading.value, s.conversation.thread.value.hasMore]).toEqual([false, false]);
 
     await s.latest([message(1), answer(2), message(3)], false, 2);
     expect(s.shown()).toEqual(['message 1', 'answer 2', 'message 3']);
@@ -58,6 +58,28 @@ describe('useConversation', () => {
     expect(s.asked(READ)).toHaveLength(2);
   });
 
+  it('leaves an answer unread while nobody sees the tab, and reads it when they look', async () => {
+    const tab = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    const s = await open();
+    await s.latest([answer(1)]);
+    expect(s.asked(READ)).toEqual([]);
+    tab.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(s.asked(READ)).toHaveLength(1);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(s.asked(READ)).toHaveLength(1);
+  });
+
+  it('stops looking at the tab once the page is gone', async () => {
+    const s = await open();
+    s.wrapper.unmount();
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(s.asked(READ)).toEqual([]);
+  });
+
   it('keeps the conversation on screen when it could not be marked as read', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const s = await open(() => apiError(503, 'unavailable', 'Try again'));
@@ -65,24 +87,28 @@ describe('useConversation', () => {
     expect(s.shown()).toEqual(['answer 1']);
     expect(s.conversation.failed.value).toBe(false);
     expect(log).toHaveBeenCalledOnce();
+    // Still unread: the next look at it tries again.
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(s.asked(READ)).toHaveLength(2);
   });
 
   it('puts the earlier messages before the ones on screen, and keeps them when new ones push the page forward', async () => {
     const s = await open(() => Response.json({ messages: messages(1, 2), has_more: false }));
     await s.latest(messages(3, 5), true);
-    expect(s.conversation.hasMore.value).toBe(true);
+    expect(s.conversation.thread.value.hasMore).toBe(true);
 
     const loading = s.conversation.loadEarlier();
     expect(s.conversation.loading.value).toBe(true);
     await loading;
     expect(s.asked('/api/support/messages')).toEqual([`/api/support/messages?before=${message(3).id}`]);
     expect(s.shown()).toEqual(['message 1', 'message 2', 'message 3', 'message 4', 'message 5']);
-    expect([s.conversation.hasMore.value, s.conversation.loading.value]).toEqual([false, false]);
+    expect([s.conversation.thread.value.hasMore, s.conversation.loading.value]).toEqual([false, false]);
 
     // The page holds three: a new message leaves the third one out of it, and it stays on screen.
     await s.latest(messages(4, 6), true, 2);
     expect(s.shown()).toEqual(['message 1', 'message 2', 'message 3', 'message 4', 'message 5', 'message 6']);
-    expect(s.conversation.hasMore.value).toBe(false);
+    expect(s.conversation.thread.value.hasMore).toBe(false);
   });
 
   it('starts over from the latest page when it no longer touches what was on screen: never a gap in the middle', async () => {
@@ -90,7 +116,7 @@ describe('useConversation', () => {
     await s.latest(messages(1, 3));
     await s.latest(messages(7, 9), true, 2);
     expect(s.shown()).toEqual(['message 7', 'message 8', 'message 9']);
-    expect(s.conversation.hasMore.value).toBe(true);
+    expect(s.conversation.thread.value.hasMore).toBe(true);
   });
 
   it('drops the earlier messages that arrive once the conversation started over', async () => {
@@ -103,7 +129,7 @@ describe('useConversation', () => {
     reply(Response.json({ messages: messages(1, 2), has_more: false }));
     await loading;
     expect(s.shown()).toEqual(['message 9', 'message 10', 'message 11']);
-    expect(s.conversation.hasMore.value).toBe(true);
+    expect(s.conversation.thread.value.hasMore).toBe(true);
   });
 
   it('says it when the earlier ones do not load, keeps the rest, and «Retry» asks for them again', async () => {
