@@ -19,8 +19,8 @@ STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT)
 
 class Command(BaseCommand):
     help = (
-        "Run the SaaS's worker until SIGTERM or SIGINT: the WhatsApp deliveries to the Hub as soon as they are due, and "
-        "the reconciliations of every 15 minutes."
+        "Run the SaaS's worker until SIGTERM or SIGINT: the WhatsApp deliveries to the Hub and the mails of the support "
+        "chat as soon as they are due, the chat's mailbox every minute, and the reconciliations of every 15 minutes."
     )
 
     def handle(self, *args, **options):

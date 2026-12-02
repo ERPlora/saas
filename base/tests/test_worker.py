@@ -24,6 +24,9 @@ from base.listener import Listener
 from base.tests.conftest import other_session  # noqa: F401 - a second session, as another process
 from base.tests.test_listener import on_its_socket
 from hubs.tests.test_guardrails import database_touches
+from support.gateway import deliveries as support_deliveries
+from support.queries import mail_queue
+from support.schemas import QueueNextDueOut
 from whatsapp import queries
 from whatsapp.gateway import deliveries
 from whatsapp.models import Delivery
@@ -97,6 +100,13 @@ def quiet_deliveries(monkeypatch):
     monkeypatch.setattr(deliveries, "deliver_pass", lambda stop=None: passes.append(stop) or dict(NOTHING))
     monkeypatch.setattr(queries, "delivery_next_due", lambda ctx, data: NextDueOut(at=None))
     return passes
+
+
+@pytest.fixture(autouse=True)
+def quiet_chat(monkeypatch):
+    """Nothing waits in the support chat (its part of the loop: ``test_worker_support.py``)."""
+    monkeypatch.setattr(support_deliveries, "deliver_pass", lambda stop=None: Counter())
+    monkeypatch.setattr(mail_queue, "queue_next_due", lambda ctx, data: QueueNextDueOut(at=None))
 
 
 @pytest.fixture(autouse=True)

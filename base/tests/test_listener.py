@@ -87,6 +87,17 @@ def test_a_notify_on_another_channel_does_not_wake_it(listener, other_session):
     assert timed(listener.wait, 0.3)[0] is False
 
 
+def test_it_listens_on_every_channel_it_is_given(other_session):
+    ear = Listener(CHANNEL, "another_test")
+    try:
+        assert ear.start() is True
+        for channel in ("another_test", CHANNEL):
+            other_session.execute(f"NOTIFY {channel}")
+            assert timed(ear.wait, 10)[0] is True
+    finally:
+        ear.close()
+
+
 def test_the_time_up_it_returns_having_sent_nothing_to_the_database(listener, other_session):
     listener.start()
 

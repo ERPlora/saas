@@ -1,5 +1,5 @@
 """The ``saas-worker``'s ear (saas#305): one psycopg connection of its own, outside Django and the ORM, that LISTENs
-on a channel, and the wait on its socket.
+on the channels it is given, and the wait on its socket.
 
 Between two wake-ups the worker sends nothing to the database, so Aurora can go down to its minimum: ``wait`` is a
 ``select`` on the connection's socket and on a pipe ``interrupt`` writes to (the stop request's signal handler), for
@@ -41,16 +41,15 @@ def connect() -> psycopg.Connection:
 
 
 class Listener:
-    """``LISTEN channel`` on a connection of its own, and the wait for a notification on it."""
+    """``LISTEN`` on each of ``channels`` over one connection of its own, and the wait for a notification on any."""
 
     def __init__(
         self,
-        channel: str,
-        *,
+        *channels: str,
         connect: Callable[[], psycopg.Connection] = connect,
         backoff: tuple[float, float] = BACKOFF,
     ) -> None:
-        self.channel = channel
+        self.channels = channels
         self._connect = connect
         self._first_pause, self._longest_pause = backoff
         self._pause = self._first_pause
@@ -58,6 +57,11 @@ class Listener:
         self._read, self._write = os.pipe()
         os.set_blocking(self._read, False)
         os.set_blocking(self._write, False)
+
+    @property
+    def _names(self) -> str:
+        """Its channels, as its log lines say them."""
+        return ",".join(self.channels)
 
     @property
     def pid(self) -> int | None:
@@ -78,7 +82,7 @@ class Listener:
             pass  # The listener is closed: the worker has ended, there is no wait to wake.
 
     def wait(self, timeout: float) -> bool:
-        """Sleep until a notification on the channel, an ``interrupt`` or ``timeout`` seconds; ``True`` when a
+        """Sleep until a notification on a channel, an ``interrupt`` or ``timeout`` seconds; ``True`` when a
         notification came or the connection was lost or made again (the worker then looks), ``False`` otherwise."""
         return self._wait(timeout)
 
@@ -122,11 +126,11 @@ class Listener:
         try:
             heard = self._take_notifications()
         except psycopg.Error as error:
-            logger.error("saas.worker.listen_lost channel=%s: %s", self.channel, error)
+            logger.error("saas.worker.listen_lost channel=%s: %s", self._names, error)
             self._drop()
             return True
         if not heard and self._conn.closed:
-            logger.error("saas.worker.listen_lost channel=%s: the server closed the connection", self.channel)
+            logger.error("saas.worker.listen_lost channel=%s: the server closed the connection", self._names)
             self._drop()
             return True
         return heard
@@ -143,15 +147,16 @@ class Listener:
         conn = None
         try:
             conn = self._connect()
-            conn.execute(sql.SQL("LISTEN {}").format(sql.Identifier(self.channel)))
+            for channel in self.channels:
+                conn.execute(sql.SQL("LISTEN {}").format(sql.Identifier(channel)))
         except psycopg.Error as error:
-            logger.error("saas.worker.listen_failed channel=%s: %s", self.channel, error)
+            logger.error("saas.worker.listen_failed channel=%s: %s", self._names, error)
             if conn is not None:
                 conn.close()
             return False
         self._conn = conn
         self._pause = self._first_pause
-        logger.info("saas.worker.listening channel=%s pid=%s", self.channel, conn.info.backend_pid)
+        logger.info("saas.worker.listening channel=%s pid=%s", self._names, conn.info.backend_pid)
         return True
 
     def _take_notifications(self) -> bool:
