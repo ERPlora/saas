@@ -31,6 +31,7 @@ from whatsapp.models import Delivery, PhoneNumber, Send, Template, Usage
 from whatsapp.schemas import SendClaimIn
 from whatsapp.services import message_sends
 from whatsapp.tests.conftest import GRAPH
+from whatsapp.tests.test_parse import DISPLAY_NAME
 
 SECRET = "test-internal-secret"
 KEY = "0199e7c2-0000-7000-8000-000000000001"
@@ -379,6 +380,29 @@ class TestMetasRefusals:
         assert f"whatsapp.send.refused hub=bar-manolo meta_status=400 meta_code={meta_code}" in caplog.text
         # Nothing left, nothing counts, and the same key can go out again (the Hub's «Retry»).
         assert used(business) == 0 and meta.call_count == 2 and again.status_code == 409
+
+    @pytest.mark.parametrize(
+        ("code", "message", "details", "reason"),
+        [
+            (131037, f"(#131037) {DISPLAY_NAME}", DISPLAY_NAME, f"(#131037) {DISPLAY_NAME}"),
+            (
+                131047, "(#131047) Re-engagement message", "More than 24 hours have passed since the recipient last replied.",
+                "(#131047) Re-engagement message: More than 24 hours have passed since the recipient last replied.",
+            ),
+        ],
+    )
+    @respx.mock
+    def test_the_refusals_reason_says_its_detail_only_when_it_adds_something(
+        self, client, number, code, message, details, reason
+    ):
+        error = {"message": message, "type": "OAuthException", "code": code,
+                 "error_data": {"messaging_product": "whatsapp", "details": details}, "fbtrace_id": "AbCdEf"}
+        respx.post(SEND).mock(return_value=httpx.Response(400, json={"error": error}))
+
+        response = send(client)
+
+        assert response.status_code == 409
+        assert response.json()["error"]["message"] == reason
 
     @respx.mock
     def test_metas_rate_limit_is_a_429_that_left_nothing(self, client, number, business):
