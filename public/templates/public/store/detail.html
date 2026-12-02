@@ -1,10 +1,10 @@
 {% extends "public/store/app_base.html" %}
 {% load i18n icons %}
 {% comment %}
-  /apps/<id>/, the «Overview» tab (public/store.py): the description, the «Required apps» card (one
-  linked ion-item per listed app, with its icon and access; an unlisted one only by name) and the
-  details (category, access, the business types it is built for), with its SoftwareApplication
-  JSON-LD.
+  /apps/<id>/, the «Overview» tab (public/store.py): the app's video, when it has one, the description,
+  the «Required apps» card (one linked ion-item per listed app, with its icon and access; an unlisted
+  one only by name) and the details (category, access, the business types it is built for), with its
+  SoftwareApplication JSON-LD.
 {% endcomment %}
 
 {% block title %}{{ app.name }} · {% trans "ERPlora apps" %}{% endblock %}
@@ -15,6 +15,10 @@
 {% block tab_content %}
 <div class="ep-store-overview">
   <div class="ep-store-overview__main">
+    {% if video %}
+    {% blocktrans asvar video_title with app=app.name %}How {{ app }} works{% endblocktrans %}
+    {% include "public/components/youtube_video.html" with video=video title=video_title only %}
+    {% endif %}
     <ion-card class="ep-store-card">
       <ion-card-header>
         <ion-card-title>{% trans "About this app" %}</ion-card-title>

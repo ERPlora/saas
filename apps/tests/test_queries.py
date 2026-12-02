@@ -304,6 +304,23 @@ def test_the_detail_carries_the_card_too(catalog):
     assert invoice.requires == []
 
 
+@pytest.mark.parametrize(
+    ("videos", "language", "video"),
+    [
+        ({"es": "DOqTuM2fCJE", "en": "uFhhYJm3Mr8"}, "es-ES", "DOqTuM2fCJE"),
+        ({"es": "DOqTuM2fCJE", "en": "uFhhYJm3Mr8"}, "en", "uFhhYJm3Mr8"),
+        # Without one in the language, the Spanish one, as the Hub's help does; never any other.
+        ({"es": "DOqTuM2fCJE"}, "en", "DOqTuM2fCJE"),
+        ({"en": "uFhhYJm3Mr8"}, "es", None),
+        ({}, "es", None),
+    ],
+)
+def test_the_detail_carries_the_video_of_the_language(videos, language, video):
+    make_app("sale", videos=videos)
+
+    assert detail("sale", language).video == video
+
+
 def test_has_docs_follows_what_the_documentation_would_serve(catalog):
     """English falls back to Spanish (the WORKBOOK's language); an empty markdown is no document."""
     make_doc(catalog["invoice"], "es", markdown="")

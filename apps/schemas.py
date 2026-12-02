@@ -110,6 +110,8 @@ class AppOut(AppSummaryOut):
     description: str
     requires: list[RequiredAppOut]
     has_docs: bool
+    #: The id of the YouTube video that explains the app, if it has one.
+    video: str | None
 
 
 class AppDocOut(Schema):

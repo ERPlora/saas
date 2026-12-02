@@ -982,9 +982,9 @@ msgstr ""
 "Cómo usa ERPlora las cookies esenciales y las opcionales, y cómo puedes "
 "gestionar tus preferencias."
 
-#: templates/public/legal/cookies.html
-msgid "November 11, 2026"
-msgstr "11 de noviembre de 2026"
+#: templates/public/legal/cookies.html templates/public/legal/privacy.html
+msgid "December 2, 2026"
+msgstr "2 de diciembre de 2026"
 
 #: templates/public/legal/cookies.html
 msgid ""
@@ -1069,6 +1069,18 @@ msgid ""
 msgstr ""
 "Actualmente <strong>NO</strong> usamos cookies de este tipo: erplora.com no "
 "mide las visitas."
+
+#: templates/public/legal/cookies.html
+msgid "d) YouTube videos"
+msgstr "d) Vídeos de YouTube"
+
+#: templates/public/legal/cookies.html
+msgid "(only if you play one):"
+msgstr "(solo si reproduces uno):"
+
+#: templates/public/legal/cookies.html
+msgid "The page of an app can show a video hosted on YouTube. Until you press play, your browser asks YouTube for nothing and nothing is stored. When you press it, YouTube's player (Google), in its privacy-enhanced mode, plays it on the page and keeps data of its own in your browser's local storage, such as your caption settings, under youtube-nocookie.com. You can delete it from your browser."
+msgstr "La página de una app puede enseñar un vídeo alojado en YouTube. Hasta que pulsas reproducir, tu navegador no pide nada a YouTube y no se guarda nada. Al pulsarlo, el reproductor de YouTube (Google), en su modo de privacidad mejorada, lo reproduce en la página y guarda datos propios en el almacenamiento local de tu navegador, como tus ajustes de subtítulos, con el nombre youtube-nocookie.com. Puedes borrarlos desde tu navegador."
 
 #: templates/public/legal/cookies.html
 msgid "c) Advertising / marketing"
@@ -1381,6 +1393,15 @@ msgstr "Apps de ERPlora"
 #: templates/public/store/detail.html
 msgid "About this app"
 msgstr "Sobre esta app"
+
+#: templates/public/store/detail.html
+#, python-format
+msgid "How %(app)s works"
+msgstr "Cómo funciona %(app)s"
+
+#: templates/public/components/youtube_video.html
+msgid "The video opens on YouTube."
+msgstr "El vídeo se abre en YouTube."
 
 #: templates/public/store/detail.html
 msgid "Required apps"
@@ -2344,6 +2365,18 @@ msgstr "Brave Software, Inc. (Estados Unidos) — Brave Search API:"
 #: templates/public/legal/privacy.html
 msgid "provider of the web search of the AI assistant. It is NOT one of the processors above: its data processing addendum (DPA) leaves the search queries out, so it receives them under its own privacy notice. When the model needs the public web to answer, our servers send Brave the text of the query and the language and country to look in, and nothing that says who asks: not your name, your email or your IP address, nor the name of your hub. Brave keeps its records of the queries for up to 90 days, for billing and troubleshooting, and says on its API page that it neither shares them nor trains on them. Used ONLY when someone uses the chat of the assistant of your hub or of your account's panel and the model searches the web."
 msgstr "proveedor de la búsqueda en la web del asistente IA. NO es uno de los encargados anteriores: su acuerdo de tratamiento de datos (DPA) deja fuera las consultas de búsqueda, así que las recibe según su propio aviso de privacidad. Cuando el modelo necesita la web pública para contestar, nuestros servidores envían a Brave el texto de la consulta y el idioma y el país en los que buscar, y nada que diga quién pregunta: ni tu nombre, ni tu correo, ni tu dirección IP, ni el nombre de tu hub. Brave conserva sus registros de las consultas hasta 90 días, para la facturación y la resolución de problemas, y dice en la página de su API que ni las comparte ni entrena con ellas. Se usa ÚNICAMENTE cuando alguien usa el chat del asistente de tu hub o del panel de tu cuenta y el modelo busca en la web."
+
+#: templates/public/legal/privacy.html
+msgid "Another recipient: the videos that explain the apps"
+msgstr "Otro destinatario: los vídeos que explican las apps"
+
+#: templates/public/legal/privacy.html
+msgid "Google Ireland Limited (Ireland) — YouTube:"
+msgstr "Google Ireland Limited (Irlanda) — YouTube:"
+
+#: templates/public/legal/privacy.html
+msgid "player of the videos that explain the apps: the pages of the apps on erplora.com and the help of your hub can show one. It is NOT one of the processors above: it receives the data under its own privacy policy. Until you press play, your browser asks YouTube for nothing. When you press it, which is your consent (Art. 6.1.a GDPR), your browser connects to YouTube, and Google receives your IP address, the data of your browser and device and the address of the site you watch it from (erplora.com or your hub), and may process them outside the European Economic Area. We only tell YouTube which video to play and in which language."
+msgstr "reproductor de los vídeos que explican las apps: las páginas de las apps en erplora.com y la ayuda de tu hub pueden enseñar uno. NO es uno de los encargados anteriores: recibe los datos según su propia política de privacidad. Hasta que pulsas reproducir, tu navegador no pide nada a YouTube. Al pulsarlo, que es tu consentimiento (art. 6.1.a RGPD), tu navegador se conecta a YouTube, y Google recibe tu dirección IP, los datos de tu navegador y de tu dispositivo y la dirección del sitio desde el que lo ves (erplora.com o tu hub), y puede tratarlos fuera del Espacio Económico Europeo. Nosotros solo le decimos a YouTube qué vídeo reproducir y en qué idioma."
 
 #: templates/public/legal/privacy.html
 msgid "Web search: the model searches the public web only when a question needs it, and the query leaves for Brave Search from our servers. The model is told that a query carries only what is being looked for, with no personal data and nothing of your business or its customers. That is a rule given to the model, not a guarantee: the model writes the query from the conversation, so do not ask it to search the web for anyone's personal data. Neither your hub nor ERPlora keeps the queries or their results: they live in the memory of that turn and reach only the model. An automation never searches."

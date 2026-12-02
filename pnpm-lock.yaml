@@ -22,6 +22,9 @@ importers:
       '@ionic/vue':
         specifier: 8.8.9
         version: 8.8.9(patch_hash=2854586da1a210efdb94351fe1fd95ab8b2b47ce15dfb9a279f6f2143cf5c9e0)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
+      ionicons:
+        specifier: ^8.1.0
+        version: 8.1.0
       mermaid:
         specifier: ^12.2.0
         version: 12.2.0

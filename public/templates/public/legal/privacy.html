@@ -89,6 +89,11 @@
           <li><strong>{% trans "Brave Software, Inc. (United States) — Brave Search API:" %}</strong> {% blocktrans trimmed %}provider of the web search of the AI assistant. It is NOT one of the processors above: its data processing addendum (DPA) leaves the search queries out, so it receives them under its own privacy notice. When the model needs the public web to answer, our servers send Brave the text of the query and the language and country to look in, and nothing that says who asks: not your name, your email or your IP address, nor the name of your hub. Brave keeps its records of the queries for up to 90 days, for billing and troubleshooting, and says on its API page that it neither shares them nor trains on them. Used ONLY when someone uses the chat of the assistant of your hub or of your account's panel and the model searches the web.{% endblocktrans %}</li>
         </ul>
 
+        <p><strong>{% trans "Another recipient: the videos that explain the apps" %}</strong></p>
+        <ul>
+          <li><strong>{% trans "Google Ireland Limited (Ireland) — YouTube:" %}</strong> {% blocktrans trimmed %}player of the videos that explain the apps: the pages of the apps on erplora.com and the help of your hub can show one. It is NOT one of the processors above: it receives the data under its own privacy policy. Until you press play, your browser asks YouTube for nothing. When you press it, which is your consent (Art. 6.1.a GDPR), your browser connects to YouTube, and Google receives your IP address, the data of your browser and device and the address of the site you watch it from (erplora.com or your hub), and may process them outside the European Economic Area. We only tell YouTube which video to play and in which language.{% endblocktrans %}</li>
+        </ul>
+
         <p><strong>{% trans "What the AI assistant does — and does not — receive" %}</strong></p>
         <ul>
           <li>{% blocktrans trimmed %}The assistant is OPTIONAL: it is used only when someone sends a message or dictates to the assistant of your hub or of your account's panel on erplora.com, and until then nothing is sent to any of these providers. A plan without assistant messages sends no question to the model.{% endblocktrans %}</li>
