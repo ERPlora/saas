@@ -108,6 +108,14 @@ def test_a_null_character_is_left_out(owner):
     assert from_panel(owner, text="a\x00b", page="/\x00").text == "ab"
 
 
+def test_half_an_emoji_is_left_out(owner):
+    """A text cut between the two halves of one arrives like this, and Postgres cannot keep it."""
+    written = from_panel(owner, text="Hola \ud83d", page="/a\ude00", browser="\ud83dChrome")
+
+    assert (written.text, written.page, written.browser) == ("Hola", "/a", "Chrome")
+    assert from_panel(owner, text="Hola 😀").text == "Hola 😀"
+
+
 def test_a_misspelt_detail_is_an_error_and_never_lost(owner):
     with pytest.raises(TypeError):
         from_panel(owner, brwoser="Chrome")

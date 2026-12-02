@@ -84,8 +84,8 @@ def wake_the_worker() -> None:
 
 
 def _clean(text: str) -> str:
-    # Postgres refuses a null character in a text.
-    return text.replace("\x00", "").strip()
+    # Postgres refuses in a text a null character and half an emoji (one cut in two).
+    return text.replace("\x00", "").encode(errors="ignore").decode().strip()
 
 
 def _one_line(value: str, field: str) -> str:
