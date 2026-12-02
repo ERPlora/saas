@@ -298,7 +298,16 @@ El panel de `erplora.com` (Negocios · Tienda · Facturación · Cuenta; plan
   `saas.worker.pass_cut`, no un error). Señal de vida: `saas.worker.alive` (INFO) al arrancar y en cada ronda de 15
   minutos, para la alarma de ausencia de logs de `aws`. Los comandos `whatsapp_deliver`, `reconcile_hub_states` y
   `reconcile_platform_invoices` siguen para lanzarlos a mano y comparten la pasada con el proceso. En local:
-  `uv run python manage.py run_worker` (Ctrl-C para).
+  `uv run python manage.py run_worker` (Ctrl-C para). Lleva además el correo del **chat de soporte**: envía cada mensaje en
+  cuanto se escribe (`NOTIFY support_queue`) y avisa al Hub de cada respuesta, y durante sus esperas mira cada minuto el
+  buzón del chat, sin consultar la base mientras no haya un correo que conteste a algo (`support/WORKBOOK.md`, «Para quien
+  lo mantiene»). Los dos fallos que necesitan a alguien salen con la misma línea: `task=support_deliver` (un correo que no
+  sale) y `task=support_mailbox` (un buzón que no contesta o un correo que no se pudo leer).
+- **Buzón del chat de soporte** (`SUPPORT_CHAT_EMAIL`, `SUPPORT_CHAT_EMAIL_PASSWORD`, `SUPPORT_CHAT_SMTP_HOST`/`_PORT`,
+  `SUPPORT_CHAT_IMAP_HOST`/`_PORT`): las pone Terraform (`ERPlora/aws`) en `saas` y `saas-worker`. Sin dirección o sin
+  contraseña, el correo del chat sale por el de la plataforma y no se lee ningún buzón. Para probarlo entero en local basta
+  un servidor de correo propio con STARTTLS e IMAPS; nunca el buzón de producción, porque quien lo lee se lleva sus
+  respuestas.
 - **Tareas programadas** (`saas-cron`, `stacks/prod/scheduler.tf` de `ERPlora/aws`, horas en UTC): `sweep_unpaid`
   (cada hora, :05), `check_custom_domains` (cada hora, :25; con `CUSTOM_DOMAINS_ENABLED` apagada no hace nada),
   `push_hub_snapshots` (00:30), `collect_hub_usage` (01:15) y `report_seal_expiry` (07:00); las demás de cada app,
