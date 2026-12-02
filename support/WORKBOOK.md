@@ -239,8 +239,9 @@ Implicados: ninguno
   tiene versiones: la copia de un archivo borrado caduca por la regla de ciclo de vida del repo de infraestructura.
 - **La pantalla** (`frontend/pages/SupportPage.vue`, `/dashboard/support`) pinta `SupportChat` de `@erplora/ui`, el mismo
   componente que el hub; `frontend/conversation.ts` lleva la conversación: la página más reciente llega en vivo y las
-  anteriores se piden con `before`. Marca la lectura cuando una respuesta está a la vista: en una pestaña tapada espera a
-  que se mire. `/report-a-problem` y `/dashboard/report-a-problem`, el formulario al que sustituyó, llevan aquí (301).
+  anteriores se piden con `before`. Marca la lectura cuando una respuesta está a la vista: en una pestaña tapada, o con
+  otra pantalla del panel encima (esta se queda montada debajo), espera a que se mire. `/report-a-problem` y
+  `/dashboard/report-a-problem`, el formulario al que sustituyó, llevan aquí (301).
 - **Pruebas**: las del servidor en `tests/`, las de la pantalla junto a su código y el recorrido entero (un mensaje con un
   archivo, su correo, la respuesta por correo y su llegada en vivo) en `tests/e2e/panel/support.spec.ts`.
 - El asistente del panel responde con este manual (`assistant.knowledge.WORKBOOK_APPS`), hasta este apartado.

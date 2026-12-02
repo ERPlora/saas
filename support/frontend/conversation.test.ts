@@ -7,7 +7,17 @@ import { apiError, flush, LIVE_TIMEOUT_MS, mountPanel } from '../../accounts/fro
 import { answer, message, messages } from './__tests__/messages';
 import { type Conversation, useConversation } from './conversation';
 
+// Ionic tells a page it is under another one only inside its outlet; here the hooks are kept and called by hand.
+const ionic = vi.hoisted(() => ({ enter: [] as (() => void)[], leave: [] as (() => void)[] }));
+vi.mock('@ionic/vue', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@ionic/vue')>()),
+  onIonViewWillEnter: (hook: () => void) => void ionic.enter.push(hook),
+  onIonViewDidLeave: (hook: () => void) => void ionic.leave.push(hook),
+}));
+
 afterEach(() => {
+  ionic.enter.length = 0;
+  ionic.leave.length = 0;
   document.body.innerHTML = '';
   vi.restoreAllMocks();
 });
@@ -68,6 +78,22 @@ describe('useConversation', () => {
     await flush();
     expect(s.asked(READ)).toHaveLength(1);
     document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(s.asked(READ)).toHaveLength(1);
+  });
+
+  it('leaves unread an answer that comes while the page is kept under another, until the person comes back to it', async () => {
+    const s = await open();
+    await s.latest([message(1)]);
+    for (const hook of ionic.leave) hook();
+    // Its live query goes on for a moment after the page is left.
+    await s.latest([message(1), answer(2)], false, 2);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(s.shown()).toEqual(['message 1', 'answer 2']);
+    expect(s.asked(READ)).toEqual([]);
+
+    for (const hook of ionic.enter) hook();
     await flush();
     expect(s.asked(READ)).toHaveLength(1);
   });

@@ -986,6 +986,9 @@ msgstr ""
 msgid "December 2, 2026"
 msgstr "2 de diciembre de 2026"
 
+msgid "December 3, 2026"
+msgstr "3 de diciembre de 2026"
+
 #: templates/public/legal/cookies.html
 msgid ""
 "ERPLORA CLOUD S.L. uses cookies and similar technologies on https://"

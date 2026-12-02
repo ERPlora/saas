@@ -2,6 +2,7 @@
 // asked for; what the person sends; and the answers, read once somebody sees them.
 import { type SupportChatDraft, type SupportChatThread, withEarlier, withNewest, withSent } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { onIonViewDidLeave, onIonViewWillEnter } from '@ionic/vue';
 import { computed, onBeforeUnmount, onMounted, type Ref, shallowRef, watch } from 'vue';
 
 import { useLiveState } from '../../frontend/live-state';
@@ -11,15 +12,17 @@ type Thread = SupportChatThread<SupportMessageOut>;
 
 export type Conversation = ReturnType<typeof useConversation>;
 
-/** Marks the conversation as read when an answer is on screen. One that could not be marked, or that came to a tab nobody
- *  was seeing, waits for the next answer or the next look at the tab. */
+/** Marks the conversation as read when an answer is on screen. One that could not be marked, or that came while nobody saw
+ *  it (another tab, or another page over this one, which stays mounted), waits for the next answer or the next look. */
 function useRead(thread: Readonly<Ref<Thread>>): void {
   const { api } = useLiveClient();
   let readUpTo: string | undefined;
+  let inView = true;
 
   async function markRead(): Promise<void> {
+    if (!inView || document.visibilityState === 'hidden') return;
     const lastAnswer = thread.value.messages.filter(({ author }) => author === 'agent').at(-1)?.id;
-    if (lastAnswer === undefined || lastAnswer === readUpTo || document.visibilityState === 'hidden') return;
+    if (lastAnswer === undefined || lastAnswer === readUpTo) return;
     readUpTo = lastAnswer;
     try {
       await api.call('support.message.read');
@@ -33,6 +36,13 @@ function useRead(thread: Readonly<Ref<Thread>>): void {
   watch(thread, look);
   onMounted(() => document.addEventListener('visibilitychange', look));
   onBeforeUnmount(() => document.removeEventListener('visibilitychange', look));
+  onIonViewDidLeave(() => {
+    inView = false;
+  });
+  onIonViewWillEnter(() => {
+    inView = true;
+    look();
+  });
 }
 
 export function useConversation() {
