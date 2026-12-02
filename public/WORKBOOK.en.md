@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5500d8680f5f9dd5cef2095672451b6714382ba67c61591e3a5843b4f81ffa07 -->
+<!-- generated from WORKBOOK.md sha256:6ec79347cd7749a755760bd301eabfe40f60fdf4d7b7d9a26a5f72927c172130 -->
 
 ## What it is for and who it is for
 
@@ -51,6 +51,8 @@ Who uses it:
   https://developer.chrome.com/docs/android/custom-tabs).
 - **Shopify App Store and Odoo Apps**: the store by sections with search, and each app's page with what it needs
   and its documentation (https://apps.shopify.com, https://apps.odoo.com).
+- **Google Play and Shopify App Store**: an app's page starts with its video, which plays when pressed
+  (https://support.google.com/googleplay/android-developer/answer/9866151, https://apps.shopify.com).
 - **Odoo and Dolibarr**: a real demo, with no account and no card, that opens in the browser, lasts a limited time and
   is deleted with everything inside it; whoever wants to keep their work creates their own account
   (https://demo.odoo.com, https://www.dolibarr.org/onlinedemo).
@@ -113,8 +115,8 @@ Legal notice, Privacy, Terms and the cookie policy, each on its own page; the re
 its signed copy and the archive of versions.
 
 ### App store and App page
-The apps by section with the search and the filters; the app's page with "Overview", "Required apps" and, if it has
-one, "Documentation".
+The apps by section with the search and the filters; the app's page with "Overview", its video if it has one,
+"Required apps" and, if it has it, "Documentation".
 
 ### Downloads and The ERPlora app
 "Two free ways to try ERPlora." with the cloud hub and the counter app per platform, and the installed app's page.
@@ -173,6 +175,7 @@ many from the connection, not available, ended) with what can be done. There is 
 | PUBLIC-F34 | Retire the demos that run out | done |
 | PUBLIC-F35 | From the demo to a real account | done |
 | PUBLIC-F37 | The demo does not count as a business | done |
+| PUBLIC-F38 | Watch an app's video on its page | done |
 
 ### PUBLIC-F01 See the home page
 Status: done
@@ -415,7 +418,7 @@ Status: done
 Actor: visitor
 Screen: Cookie notice and Cookie preferences
 Steps:
-1. While the web does not measure visits, it only sets the technical cookies (the session, the forms' protection, the language, the theme and the cookie choice) and shows no notice: there is nothing to consent to. The cookie policy says so: no analytical cookies and no notice.
+1. While the web does not measure visits, it only sets the technical cookies (the session, the forms' protection, the language, the theme and the cookie choice) and shows no notice: there is nothing to consent to. The cookie policy says so: no analytical cookies and no notice. An app's video does not ask for it either: it loads nothing from YouTube until someone plays it (PUBLIC-F38), and the policy says what its player keeps then.
 2. If measuring visits is turned on, every page shows the notice until the person chooses "Accept All", "Decline" or "Customize", and the cookie policy says the notice shows until a choice and names the cookies of that measuring. The phone menu, when opened, lies over the notice, so its buttons show and can be pressed; when it closes, the notice is still there.
 3. "Cookies" in the footer opens "Cookie preferences": the "Essential cookies", "Always active", and each optional category ("Analytical cookies", "Marketing cookies") with its cookies and its switch; the choice lasts a year.
 4. Without accepting the analytical ones no measurement loads, and on the password and code screens it never does.
@@ -430,7 +433,7 @@ Actor: visitor
 Screen: Legal texts
 Steps:
 1. In the footer, "Legal Notice", "Privacy" and "Terms" open each text on its own page; the cookie policy opens from the privacy policy.
-2. The privacy policy names who the data is entrusted to: Amazon Web Services in the Ireland region for hosting, OVH for email (sending the service's email and the erplora.com mailboxes), the language model the assistant uses by default, Anthropic's, which may process the data outside the European Economic Area and stores it in the United States, under the standard contractual clauses of its data processing addendum, the backup one in Frankfurt, neither of them training on it, and OpenAI for the assistant's voice and search fingerprints: it transcribes the audio of a dictation, which neither the hub nor ERPlora keeps, and may process it outside the European Economic Area. Apart from those processors, it names Brave Search, in the United States, which receives the queries of the assistant's web search and keeps them for up to 90 days: its data processing addendum leaves them out and the Standard Contractual Clauses do not cover them. An answer is read aloud by the device's own voice (the browser's or the system's): its text never leaves it.
+2. The privacy policy names who the data is entrusted to: Amazon Web Services in the Ireland region for hosting, OVH for email (sending the service's email and the erplora.com mailboxes), the language model the assistant uses by default, Anthropic's, which may process the data outside the European Economic Area and stores it in the United States, under the standard contractual clauses of its data processing addendum, the backup one in Frankfurt, neither of them training on it, and OpenAI for the assistant's voice and search fingerprints: it transcribes the audio of a dictation, which neither the hub nor ERPlora keeps, and may process it outside the European Economic Area. Apart from those processors, it names Brave Search, in the United States, which receives the queries of the assistant's web search and keeps them for up to 90 days: its data processing addendum leaves them out and the Standard Contractual Clauses do not cover them. It also names Google, which serves from YouTube the videos that explain the apps, on their page and in the hub's help, and receives the IP address and the browser data of whoever plays one, never before. An answer is read aloud by the device's own voice (the browser's or the system's): its text never leaves it.
 3. The terms give the numbers the product keeps: the days of the exit package, the days a suspended business waits before it is deleted, the days after which a deleted business's database and files are erased, except its sales, invoices and other fiscal documents, which are kept for the 6 years the law requires in an archive nobody can change or delete (the Hub's BASE-F109), and the trial of the plans on sale (none if none has one); and they name the plans on sale that include an own domain for the business's public website (none if none includes one), with the app and the way into the business on erplora.com. Their section 3.1 says where ERPlora sells its paid plans, the same as the payment does: for now, only to customers whose billing address is in Spain; on the mainland and in the Balearic Islands, with Spanish VAT; in the Canary Islands, Ceuta and Melilla, only to businesses and professionals, with their tax ID and without Spanish VAT (the customer accounts for the IGIC or the IPSI); the free plan is not affected. Their acceptable use forbids keeping, redistributing or training on the web results the assistant brings, as its provider's terms ask.
 In: the plans on sale (the terms).
 Out: nothing saved.
@@ -468,7 +471,7 @@ Status: done
 Actor: visitor
 Screen: App page
 Steps:
-1. Pressing an app opens its page on "Overview", with its description and, if it needs others, "Required apps", each linked to its page and with its access.
+1. Pressing an app opens its page on "Overview", with its video if it has one (PUBLIC-F38), its description and, if it needs others, "Required apps", each linked to its page and with its access.
 2. If the app has documentation, the "Documentation" tab shows it with its diagrams; if it only exists in Spanish, it says so with "This documentation is only available in Spanish.".
 3. "Start free" leads to the sign-in; someone who already has an account goes to their dashboard.
 In: the app of the catalogue and its documentation.
@@ -645,3 +648,16 @@ In: nothing.
 Out: nothing.
 If it fails: choosing by hand an address that starts with "demo-" is refused with "This address is reserved. Choose another one.".
 Involved: hubs (the business's address), the Hub (VERIFACTU, the demo always in testing)
+
+### PUBLIC-F38 Watch an app's video on its page
+Status: done
+Actor: visitor
+Screen: App page
+Steps:
+1. "Overview" starts with the app's video, if it has one: a poster with the app's icon, "How", its name and "works", the play button and, below, "The video loads from YouTube when you tap it.". It is the same video and the same player that the help of that app shows inside the business.
+2. Until the person presses it, the page asks YouTube and Google for nothing.
+3. Pressing it plays it on the page itself, with the captions in the language of the page and the full screen; the player's logo and title open YouTube in another tab.
+In: the video the app has in the language of the page or, if it has none, the one it has in Spanish.
+Out: nothing saved on erplora.com; YouTube's player keeps its settings in the person's browser, only if they press it.
+If it fails: an app without a video starts with its description, with no gap; offline, the poster says "Offline: the video is not available"; if the player does not load, a link with the video's name stays and opens it on YouTube in another tab.
+Involved: apps (each app's video in the catalogue, APPS-F01), the Hub (BASE-F115, the help that shows the same video)

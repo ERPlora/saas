@@ -11,6 +11,7 @@
 //   - the colour mode: the one the server wrote on <html> (`data-ep-theme`), and in `system` the
 //     operating system's, followed live (the head's inline script already painted the first frame);
 //   - Mermaid, imported only when the page has a `pre.mermaid`;
+//   - the video of an app's page, its player imported only when the page has one (frontend/app-videos.ts);
 //   - reCAPTCHA Enterprise on the forms that ask it (`data-recaptcha-action`: the contact form, the demo), invisible:
 //     the token of each submit in `recaptcha_token` (frontend/recaptcha.ts);
 //   - the door of a demo being prepared, which asks how it is going until it can go in (frontend/demo-wait.ts).
@@ -49,6 +50,7 @@ import { defineCustomElement as defineTextarea } from '@ionic/core/components/io
 import { defineCustomElement as defineToast } from '@ionic/core/components/ion-toast.js';
 import { defineCustomElement as defineToggle } from '@ionic/core/components/ion-toggle.js';
 
+import { mountVideos } from './app-videos';
 import { waitForDemo } from './demo-wait';
 import { protectForms } from './recaptcha';
 
@@ -234,6 +236,7 @@ export function boot(doc: Document): void {
   protectForms(doc);
   void waitForDemo(doc);
   void renderDiagrams(doc);
+  void mountVideos(doc);
 }
 
 boot(document);

@@ -1,0 +1,18 @@
+{% load i18n %}
+{% comment %}
+  ep-youtube-video: a YouTube video that asks Google for nothing until it is tapped. The server paints a link to YouTube;
+  frontend/app-videos.ts puts the player of the Hub's help (YouTubeEmbed of @erplora/ui) in its place, and the link stays
+  when that does not load. The page's policy must admit YouTube's frame (public/store.py).
+  Styles: public/static/public/components/youtube-video.css.
+
+  Usage:
+    {% include "public/components/youtube_video.html" with video=id title=title icon="ion:cart-outline" only %}
+
+  Variables: video (the 11 characters of YouTube); title (what it is about: the poster's title and the player's name);
+  icon (a `set:name` of @erplora/ui, beside the title; one it does not have is left out).
+{% endcomment %}
+{% get_current_language as language %}
+<div class="ep-youtube-video" data-youtube-video="{{ video }}" data-title="{{ title }}" data-language="{{ language }}"{% if icon %} data-icon="{{ icon }}"{% endif %}>
+    <a class="ep-youtube-video__link" href="https://www.youtube.com/watch?v={{ video }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>
+    <p class="ep-youtube-video__caption">{% trans "The video opens on YouTube." %}</p>
+</div>

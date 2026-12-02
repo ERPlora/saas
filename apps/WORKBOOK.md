@@ -14,7 +14,7 @@ Estado de la app: completa (2026-10-27)
 
 Las apps de ERPlora (Facturas, Citas, Inventario, WhatsApp…) viven en el Hub, que las registra en
 erplora.com con cada versión que se despliega: su nombre, su resumen, su descripción, su icono, su
-sección, si son de pago, los tipos de negocio para los que están pensadas y su manual de uso. Con eso,
+sección, si son de pago, los tipos de negocio para los que están pensadas, su vídeo y su manual de uso. Con eso,
 erplora.com enseña la tienda de apps a cualquiera, con cuenta o sin ella, en español o en inglés.
 
 De las apps de pago, erplora.com guarda además lo que vende: el plan más bajo que las incluye y su precio
@@ -100,7 +100,7 @@ Pasos:
 2. erplora.com devuelve las apps que están en la tienda, agrupadas por sección (ventas, catálogo, personas, restaurante y organización) y, dentro de cada sección, por nombre, sin mirar mayúsculas ni acentos.
 3. Cada app lleva su nombre, su resumen, su icono, su sección, si es de pago y los tipos de negocio para los que está pensada, en el idioma de quien la pide: en español si su navegador o su preferencia es el español, y en inglés en cualquier otro idioma.
 4. Se puede filtrar por texto (en el nombre y en el resumen), por sección, por si es de pago y por tipo de negocio; un filtro que no se entiende se ignora y la lista sale entera.
-5. La ficha de una app añade su descripción, las apps que necesita (con su nombre, y enlazadas solo si están en la tienda) y si tiene documentación.
+5. La ficha de una app añade su descripción, las apps que necesita (con su nombre, y enlazadas solo si están en la tienda), si tiene documentación y, si lo tiene, su vídeo de YouTube en el idioma de quien la pide o, a falta de ese, en español: el mismo que enseña su ayuda dentro del negocio.
 Entra: el idioma de quien pide y, si los hay, los filtros o la app.
 Sale: nada guardado; la respuesta dice en qué idioma está, y una caché compartida nunca da a una persona la de otro idioma.
 Si falla: una app que no existe, o que ERPlora sacó de la tienda, responde que no hay ninguna app con esa etiqueta en el catálogo; un icono que no se puede pintar se cambia por el genérico de apps y queda anotado para el equipo; una sección que esta versión de erplora.com aún no conoce sale al final, sin sección. Pedir la lista cuesta lo mismo con tres apps que con treinta.

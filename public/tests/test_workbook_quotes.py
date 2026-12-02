@@ -6,9 +6,11 @@ screen: a review found «¿Dónde se guardan mis datos?» where the FAQ says «�
 datos?» and «Sobre nosotros» where the menu says «Sobre Nosotros». A quote matches a Spanish ``msgstr`` of the SaaS's
 catalogs, or a part of one; a placeholder (``%(minutes)s``) stands for any value, so «Termina en 12 minutos.» is
 «Termina en %(minutes)s minutos.», and a figure in a part of one stands for its number placeholder («En un plazo de 4
-horas laborables» in «…en un plazo de %(hours)d horas laborables.»).
+horas laborables» in «…en un plazo de %(hours)d horas laborables.»). The player of an app's video paints its own texts, the
+ones ``@erplora/ui`` brings with it (PUBLIC-F38).
 """
 
+import json
 import re
 from pathlib import Path
 
@@ -17,6 +19,8 @@ from django.conf import settings
 ROOT = Path(settings.BASE_DIR)
 WORKBOOK = ROOT / "public" / "WORKBOOK.md"
 CATALOGS = sorted(ROOT.glob("*/locale/es/LC_MESSAGES/django.po")) + [ROOT / "locale" / "es" / "LC_MESSAGES" / "django.po"]
+#: The Spanish texts of the component of ``@erplora/ui`` the web mounts (``frontend/youtube-video.ts``).
+PLAYER = ROOT / "packages" / "ui" / "src" / "components" / "YouTubeEmbed" / "locales" / "es.json"
 
 #: Quotes that are not a text of this project's catalogs, each with why.
 NOT_THE_WEBS = {
@@ -40,7 +44,7 @@ NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 
 def spanish_texts() -> list[str]:
-    texts = []
+    texts = list(json.loads(PLAYER.read_text())["youtubeEmbed"].values())
     for catalog in CATALOGS:
         for match in MSGSTR.finditer(catalog.read_text()):
             text = "".join(PART.findall(match.group(1))).replace('\\"', '"').replace("\\n", "\n")

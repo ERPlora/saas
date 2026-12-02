@@ -37,6 +37,7 @@ def make_app(app_id: str = "inventory", **overrides) -> App:
         "listed": True,
         "hub_version": "dev",
         "registered_at": timezone.now(),
+        "videos": {},
         **overrides,
     }
     return App.objects.create(id=app_id, **fields)

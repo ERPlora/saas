@@ -24,7 +24,7 @@
   {% include "public/partials/page_hero.html" with hero_compact=True %}
 {% endblock %}
 
-{% block updated %}{% trans "November 11, 2026" %}{% endblock %}
+{% block updated %}{% trans "December 2, 2026" %}{% endblock %}
 
 {% block legal_text %}
 
@@ -70,6 +70,11 @@
         <p><strong>{% trans "c) Advertising / marketing" %}</strong> {% trans "(require your consent):" %}</p>
         <ul>
           <li>{% blocktrans trimmed %}We currently do <strong>NOT</strong> use cookies of this type. If we add them in the future, we will update this policy and request renewed consent.{% endblocktrans %}</li>
+        </ul>
+
+        <p><strong>{% trans "d) YouTube videos" %}</strong> {% trans "(only if you play one):" %}</p>
+        <ul>
+          <li>{% blocktrans trimmed %}the page of an app can show a video hosted on YouTube. Until you press play, your browser asks YouTube for nothing and nothing is stored. When you press it, YouTube's player (Google), in its privacy-enhanced mode, plays it on the page and keeps data of its own in your browser's local storage, such as your caption settings, under youtube-nocookie.com. You can delete it from your browser.{% endblocktrans %}</li>
         </ul>
 
         <h2>{% trans "3. Managing your preferences" %}</h2>
