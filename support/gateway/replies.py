@@ -16,7 +16,7 @@ from django.conf import settings
 from django.db import DatabaseError
 from django.utils import translation
 from django.utils.translation import gettext as _
-from live.errors import OperationError
+from live.errors import InvalidPayload, OperationError
 
 from support.mail.incoming import Content, Envelope, read_content, read_envelope
 from support.mail.mailbox import Mailbox, MailboxUnavailable, UnreadMail, open_mailbox
@@ -24,20 +24,28 @@ from support.mail.outgoing import PLATFORM
 from support.models import Message
 from support.queries import mail_threads
 from support.services import messages
+from support.services.stored_files import FilesNotKept
 
 logger = logging.getLogger("support.gateway")
 
 
 def read_replies(go_on: Callable[[], bool]) -> Counter:
-    """Deal with the mails nobody read, and count what each was; ``go_on`` is asked between two of them. A database, a
-    store or a mailbox that is away ends it with its error: that mail stays unread and comes again the next time."""
+    """Deal with the mails nobody read, and count what each was; ``go_on`` is asked between two of them. A database or a
+    mailbox that is away ends it with its error, and a store that does not keep the files of a mail lets the others go on
+    first: what was not dealt with stays unread and comes again the next time."""
     counts: Counter = Counter()
+    away: FilesNotKept | None = None
     with open_mailbox() as mailbox:
         for mail in mailbox.unread():
             if not go_on():
                 counts["cut_short"] += 1
                 break
-            counts[_deal_with(mailbox, mail)] += 1
+            try:
+                counts[_deal_with(mailbox, mail)] += 1
+            except FilesNotKept as failure:
+                away = failure
+    if away is not None:
+        raise away
     return counts
 
 
@@ -71,11 +79,13 @@ def _take(mailbox: Mailbox, mail: UnreadMail) -> str:
         logger.info("support.mail_ignored uid=%s: it answers none of the chat's", mail.uid)
         return "unrelated"
     raw, whole = mailbox.read(mail)
-    content = read_content(raw, whole=whole)
-    if not content.text and not content.files and not content.left_out:
+    try:
+        _keep(answered, envelope, read_content(raw, whole=whole))
+    except InvalidPayload as refused:
+        if refused.code != "support.empty_message":
+            raise
         logger.info("support.mail_ignored uid=%s: there is nothing in it", mail.uid)
         return "empty"
-    _keep(answered, envelope, content)
     return "kept"
 
 

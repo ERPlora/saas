@@ -20,6 +20,7 @@ FIRST_WAIT = timedelta(seconds=30)
 LONGEST_WAIT = timedelta(hours=1)
 #: How many tries until it is given up: about a day of them.
 GIVE_UP_AFTER = 30
+STATES = {"mail": Message.MailState, "hub": Message.HubState}
 DONE = {"mail": Message.MailState.SENT, "hub": Message.HubState.DELIVERED}
 
 
@@ -40,7 +41,7 @@ def queue_claim(ctx: OperationContext, data: QueueClaimIn) -> QueueClaimOut:
     now = timezone.now()
     state, due_at = f"{data.queue}_state", f"{data.queue}_due_at"
     message = (
-        Message.objects.filter(**{state: "pending", f"{due_at}__lte": now})
+        Message.objects.filter(**{state: STATES[data.queue].PENDING, f"{due_at}__lte": now})
         .select_for_update(skip_locked=True)
         .order_by("id")
         .first()
@@ -68,9 +69,10 @@ def queue_record(ctx: OperationContext, data: QueueRecordIn) -> QueueRecordOut:
     if data.outcome == "done":
         state, due_at = DONE[data.queue], None
     elif data.outcome == "refused" or attempts >= GIVE_UP_AFTER:
-        state, due_at = "failed", None
+        state, due_at = STATES[data.queue].FAILED, None
     else:
-        state, due_at = "pending", timezone.now() + growing_wait(attempts, first=FIRST_WAIT, longest=LONGEST_WAIT)
+        wait = growing_wait(attempts, first=FIRST_WAIT, longest=LONGEST_WAIT)
+        state, due_at = STATES[data.queue].PENDING, timezone.now() + wait
     written = {f"{data.queue}_state": state, f"{data.queue}_attempts": attempts, f"{data.queue}_due_at": due_at}
     if data.queue == "mail":
         written["mail_error"] = " ".join(data.error.replace("\x00", "").split())[:300]

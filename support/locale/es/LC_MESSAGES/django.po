@@ -182,3 +182,6 @@ msgstr "Puedes contestar a este correo. La conversación entera está en ERPlora
 
 msgid "These files were too big to arrive by email: %(files)s."
 msgstr "Estos archivos eran demasiado grandes para llegar por correo: %(files)s."
+
+msgid "These files could not be attached to this email. You have them in the support chat, in ERPlora:"
+msgstr "No se han podido adjuntar a este correo estos archivos. Los tienes en el chat de soporte, en ERPlora:"

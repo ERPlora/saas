@@ -172,6 +172,37 @@ def test_the_files_travel_as_they_are(build):
     assert b"Texto" in found[3].data
 
 
+def test_the_team_is_told_the_files_that_could_not_be_attached_and_where_they_are(chat_account):
+    mail = letter(files=(PNG,), without=(("video.mp4", 4 * 1024 * 1024), ("registro.txt", 900)))
+
+    message = to_team(mail, CONTEXT, "https://erplora.example/admin/support/conversation/1/change/")
+
+    lines = plain(message).replace("\xa0", " ").splitlines()
+    said = lines.index("These files could not be attached. Open them in the conversation:")
+    assert lines[said + 1 : said + 4] == [
+        "- video.mp4 (4.0 MB)",
+        "- registro.txt (900 bytes)",
+        "https://erplora.example/admin/support/conversation/1/change/",
+    ]
+    assert lines.index("la cocina") < said < lines.index("---")
+    assert [part.get_filename() for part in sent(message).iter_attachments()] == ["ticket.png"]
+
+
+@pytest.mark.parametrize(
+    ("language", "words", "size"),
+    [
+        ("es", "No se han podido adjuntar a este correo estos archivos. Los tienes en el chat de soporte, en ERPlora:", "4,0 MB"),
+        ("en", "These files could not be attached to this email. You have them in the support chat, in ERPlora:", "4.0 MB"),
+    ],
+)
+def test_the_customer_is_told_they_have_them_in_the_chat(chat_account, language, words, size):
+    message = to_customer(letter(language=language, without=(("video.mp4", 4 * 1024 * 1024),)), "Ana")
+
+    lines = plain(message).replace("\xa0", " ").splitlines()
+    assert lines[lines.index(words) + 1] == f"- video.mp4 ({size})"
+    assert "/admin/" not in plain(message)
+
+
 @BOTH
 def test_a_message_of_files_alone_has_no_empty_lines_over_the_rest(build):
     assert plain(build(letter(text="", files=(PNG,)))).startswith("---\n")

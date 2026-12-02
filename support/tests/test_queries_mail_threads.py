@@ -89,12 +89,22 @@ def test_a_letter_has_what_was_written_and_who_the_customer_is(owner):
         message_id=message.mail_id,
         thread=(),
         text="Mira",
-        files=(PNG, PDF),
+        files=(),
         customer="owner@example.com",
         customer_name="Olga Owner",
         language="es",
     )
-    assert (out.by_agent, out.agent_name) == (False, "")
+    assert [(file.name, file.size) for file in out.attachments] == [("ticket.png", PNG.size), ("factura.pdf", PDF.size)]
+    assert (out.by_agent, out.agent_name, out.attempts) == (False, "", 0)
+
+
+def test_the_team_s_mail_knows_where_the_admin_shows_the_conversation(owner, settings):
+    settings.PUBLIC_HOST = "erplora.example"
+    message = customer(owner)
+
+    assert mail_threads.letter_of(message.pk).conversation_url == (
+        f"https://erplora.example/admin/support/conversation/{message.conversation_id}/change/"
+    )
 
 
 def test_the_team_is_told_the_account_and_where_it_was_written(owner, business):

@@ -5,12 +5,13 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from django.conf import settings
 from django.db.models import Q
+from django.urls import reverse
 
 from accounts.queries import account_hubs
-from support.attachments import IncomingFile
 from support.mail.outgoing import Letter
-from support.models import Message
+from support.models import Attachment, Message
 
 #: How many mails of its thread a mail names: enough for any mail program to put it with the others.
 THREAD = 20
@@ -22,12 +23,15 @@ WRITTEN_FROM = {Message.Origin.PANEL: "Panel", Message.Origin.HUB: "Hub", Messag
 @dataclass(frozen=True)
 class ToMail:
     """A message as the mail it leaves as: to the customer when an agent wrote it, to the team with ``context`` when the
-    customer did."""
+    customer did. ``attachments`` are its files, for whoever sends it to open; ``attempts``, the tries that failed."""
 
     letter: Letter
+    attachments: list[Attachment]
+    attempts: int
     by_agent: bool
     agent_name: str
     context: list[tuple[str, str]]
+    conversation_url: str
 
 
 def answered(mail_ids: list[str]) -> Message | None:
@@ -40,7 +44,7 @@ def answered(mail_ids: list[str]) -> Message | None:
 
 
 def letter_of(message_id: UUID) -> ToMail | None:
-    """The mail of a message, with its files read from the store; ``None`` when it went with its account."""
+    """The mail of a message, its files still to be opened; ``None`` when it went with its account."""
     message = Message.objects.select_related("conversation__user", "hub").filter(pk=message_id).first()
     if message is None:
         return None
@@ -49,16 +53,20 @@ def letter_of(message_id: UUID) -> ToMail | None:
         message_id=message.mail_id,
         thread=_thread_before(message),
         text=message.text,
-        files=_files_of(message),
+        files=(),
         customer=user.email,
         customer_name=user.get_full_name(),
         language=user.language,
     )
     return ToMail(
         letter=letter,
+        attachments=list(message.attachments.all()),
+        attempts=message.mail_attempts,
         by_agent=message.author == Message.Author.AGENT,
         agent_name=message.author_name,
         context=_context_of(message),
+        conversation_url=f"https://{settings.PUBLIC_HOST}"
+        + reverse("admin:support_conversation_change", args=[message.conversation_id]),
     )
 
 
@@ -89,14 +97,6 @@ def _thread_before(message: Message) -> tuple[str, ...]:
     )
     ids = [mail_id if author == message.author else received_id for author, mail_id, received_id in earlier]
     return tuple(reversed(ids))
-
-
-def _files_of(message: Message) -> tuple[IncomingFile, ...]:
-    files = []
-    for attachment in message.attachments.all():
-        with attachment.file.open() as kept:
-            files.append(IncomingFile(attachment.name, attachment.content_type, kept.read()))
-    return tuple(files)
 
 
 def _context_of(message: Message) -> list[tuple[str, str]]:

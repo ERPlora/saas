@@ -11,6 +11,7 @@ from email.headerregistry import Address
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
+from django.template.defaultfilters import filesizeformat
 from django.utils import translation
 from django.utils.translation import gettext as _
 
@@ -25,7 +26,8 @@ PLATFORM = "ERPlora"
 @dataclass(frozen=True)
 class Letter:
     """A message of the chat to mail. ``message_id`` is the id it leaves with, ``thread`` the ids of the mails before it on
-    its side, from the oldest, and ``customer`` the account's address, whoever wrote."""
+    its side, from the oldest, and ``customer`` the account's address, whoever wrote. ``without`` are the name and the size
+    of the files that could not be opened to send them."""
 
     message_id: str
     thread: tuple[str, ...]
@@ -34,13 +36,17 @@ class Letter:
     customer: str
     customer_name: str
     language: str
+    without: tuple[tuple[str, int], ...] = ()
 
 
-def to_team(letter: Letter, context: list[tuple[str, str]]) -> EmailMultiAlternatives:
-    """In English, as every mail of the team's. ``context`` goes under the text: the account and where it was written."""
+def to_team(letter: Letter, context: list[tuple[str, str]], conversation_url: str = "") -> EmailMultiAlternatives:
+    """In English, as every mail of the team's. ``context`` goes under the text: the account and where it was written.
+    ``conversation_url`` is where the admin shows the conversation, for the files the mail is without."""
+    with translation.override("en"):
+        missing = _missing(letter, "These files could not be attached. Open them in the conversation:", conversation_url)
     message = branded_message(
         f"[Support] {letter.customer}",
-        [*_written(letter), "---", *(f"{label}: {value}" for label, value in context)],
+        [*_written(letter), *missing, "---", *(f"{label}: {value}" for label, value in context)],
         [settings.SUPPORT_EMAIL],
         language="en",
         reply_to=[letter.customer],
@@ -52,10 +58,14 @@ def to_team(letter: Letter, context: list[tuple[str, str]]) -> EmailMultiAlterna
 def to_customer(letter: Letter, agent_name: str) -> EmailMultiAlternatives:
     with translation.override(letter.language):
         subject = _("Your ERPlora support chat")
+        missing = _missing(
+            letter,
+            _("These files could not be attached to this email. You have them in the support chat, in ERPlora:"),
+        )
         invitation = _("You can answer this email. The whole conversation is in ERPlora, under Support.")
     message = branded_message(
         subject,
-        [*_written(letter), "---", invitation],
+        [*_written(letter), *missing, "---", invitation],
         [letter.customer],
         language=letter.language,
         reply_to=[settings.SUPPORT_EMAIL],
@@ -67,6 +77,14 @@ def to_customer(letter: Letter, agent_name: str) -> EmailMultiAlternatives:
 
 def _written(letter: Letter) -> list[str]:
     return [*letter.text.splitlines(), ""] if letter.text else []
+
+
+def _missing(letter: Letter, said: str, url: str = "") -> list[str]:
+    """The files the mail is without, their sizes in the language in course."""
+    if not letter.without:
+        return []
+    names = [f"- {name} ({filesizeformat(size)})" for name, size in letter.without]
+    return [said, *names, *([url] if url else []), ""]
 
 
 def _from_the_chat(

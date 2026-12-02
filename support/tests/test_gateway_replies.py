@@ -217,6 +217,19 @@ def test_a_mail_with_nothing_in_it_is_left_out(box, asked):
     assert (Message.objects.count(), box.dealt) == (1, {uid: "done"})
 
 
+def test_a_mail_with_nothing_that_can_be_kept_is_left_out_and_not_read_again(box, asked, caplog):
+    """The service says what is empty (a character it takes out is nothing): no alarm, and no second look."""
+    raw = b"\r\n".join(
+        [b"From: ana@equipo.example", b"Message-ID: <n@x>", b"In-Reply-To: " + asked.mail_id.encode(), b"", b"\x00", b""]
+    )
+    uid = box.put(raw)
+
+    with caplog.at_level(logging.ERROR):
+        assert read() == {"empty": 1}
+
+    assert (box.dealt, box.unread(), caplog.messages) == ({uid: "done"}, [], [])
+
+
 def test_what_did_not_fit_is_said_in_the_message(box, asked):
     box.read_whole = False
     box.put(mail("gmail_es", team=asked))
@@ -271,6 +284,37 @@ def test_a_store_that_does_not_answer_leaves_the_mail_unread(box, asked, files, 
         replies.read_replies(lambda: True)
 
     assert (box.dealt, Message.objects.count(), Conversation.objects.count()) == ({}, 1, 1)
+
+
+def test_a_store_that_does_not_answer_holds_only_the_mails_with_files(box, asked, files, monkeypatch):
+    with_file, without = box.put(mail("gmail_es", team=asked)), box.put(mail("zimbra_es", team=asked))
+
+    def refuse(*args, **kwargs):
+        raise EndpointConnectionError(endpoint_url="https://s3.eu-west-1.amazonaws.com")
+
+    monkeypatch.setattr(files, "save", refuse)
+    with pytest.raises(OperationError):
+        replies.read_replies(lambda: True)
+
+    assert box.dealt == {without: "done"}
+    assert [mail.uid for mail in box.unread()] == [with_file]
+    assert last().text.startswith("Hola Marta,\n\nQueda resuelto.")
+
+
+def test_one_kept_that_could_not_be_marked_is_kept_once(box, asked, monkeypatch):
+    """The message is written before its mail is marked: a mailbox that goes away in between loses and repeats nothing."""
+    uid = box.put(mail("gmail_es", team=asked))
+    real = box.done
+    monkeypatch.setattr(box, "done", lambda uid: (_ for _ in ()).throw(MailboxUnavailable("EOF")))
+    with pytest.raises(MailboxUnavailable):
+        replies.read_replies(lambda: True)
+    assert Message.objects.filter(author="agent").count() == 1
+
+    monkeypatch.setattr(box, "done", real)
+    read()
+
+    assert Message.objects.filter(author="agent").count() == 1
+    assert box.dealt == {uid: "done"}
 
 
 def test_it_stops_between_two_mails_when_it_is_asked_to(box, asked):

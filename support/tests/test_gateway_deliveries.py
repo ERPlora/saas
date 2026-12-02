@@ -7,15 +7,17 @@ import threading
 from datetime import timedelta
 
 import pytest
+from botocore.exceptions import ClientError
 from django.core import mail
 from django.core.mail.backends.locmem import EmailBackend
 from django.db import OperationalError
 from django.utils import timezone
 
 from hubs.tests import conftest as hubs_fixtures
+from support.attachments import IncomingFile
 from support.gateway import deliveries
 from support.mail import MAILER
-from support.models import Message
+from support.models import Attachment, Message
 from support.services import messages
 from support.tests.conftest import PNG
 
@@ -122,17 +124,88 @@ def test_a_mail_that_cannot_leave_waits_and_says_why(owner, broken_mail, caplog)
     assert "No imprime" not in caplog.text
 
 
-def test_the_store_that_does_not_answer_is_tried_again(owner, files, monkeypatch):
+DENIED = ClientError(
+    {"Error": {"Code": "AccessDenied", "Message": "Access Denied"}, "ResponseMetadata": {"HTTPStatusCode": 403}},
+    "HeadObject",
+)
+
+
+@pytest.fixture
+def closed_store(files, monkeypatch):
+    """The store keeps the files and does not open them: the worker's role may not, or it does not answer."""
+
+    def close(*names, failure=DENIED):
+        real = files.open
+
+        def refuse(name, mode="rb"):
+            if not names or Attachment.objects.get(file=name).name in names:
+                raise failure
+            return real(name, mode)
+
+        monkeypatch.setattr(files, "open", refuse)
+
+    return close
+
+
+@pytest.mark.parametrize("failure", [DENIED, ConnectionError("no route"), FileNotFoundError("it is not there")])
+def test_a_file_that_does_not_open_is_tried_again_for_a_few_minutes(owner, closed_store, failure):
     message = customer(owner, files=[PNG])
+    closed_store(failure=failure)
+    waited = timedelta(0)
 
-    def refuse(name, mode="rb"):
-        raise ConnectionError("no route to the bucket")
-
-    monkeypatch.setattr(files, "open", refuse)
+    for _ in range(deliveries.WITHOUT_FILES_AFTER):
+        counts = deliveries.deliver_pass()
+        assert (states(message)[0], mail.outbox, counts["mail_retried"]) == ("pending", [], 1)
+        assert not deliveries.owes_work(counts)
+        waited += message.mail_due_at - timezone.now()
+        Message.objects.update(mail_due_at=timezone.now())
     deliveries.deliver_pass()
 
-    assert states(message)[0] == "pending"
-    assert mail.outbox == []
+    assert states(message)[0] == "sent"
+    assert timedelta(minutes=2) < waited < timedelta(minutes=5)
+
+
+def test_then_the_team_gets_the_message_without_it(owner, closed_store, settings, caplog):
+    settings.PUBLIC_HOST = "erplora.example"
+    message = customer(owner, text="Mirad el vídeo", files=[PNG, IncomingFile("video.mp4", "video/mp4", b"v" * 2048)])
+    Message.objects.update(mail_attempts=deliveries.WITHOUT_FILES_AFTER)
+    closed_store("video.mp4")
+
+    with caplog.at_level(logging.ERROR, logger="support.gateway"):
+        counts = deliveries.deliver_pass()
+
+    (sent,) = mail.outbox
+    assert "Mirad el vídeo" in sent.body
+    assert "- video.mp4 (2.0\xa0KB)" in sent.body
+    assert f"https://erplora.example/admin/support/conversation/{message.conversation_id}/change/" in sent.body
+    assert [attached.filename for attached in sent.attachments] == ["ticket.png"]
+    assert states(message)[0] == "sent"
+    assert message.mail_error == "Sent without its files: video.mp4"
+    # An ERROR line, and the alarm: somebody has to see why the store does not open them.
+    assert f"support.file_not_mailed message={message.pk}" in caplog.text and "AccessDenied" in caplog.text
+    assert +counts == {"mailed": 1, "without_files": 1}
+    assert deliveries.owes_work(counts)
+
+
+def test_and_the_customer_is_told_they_have_it_in_the_chat(owner, closed_store):
+    answer(customer(owner).conversation, files=[PNG])
+    Message.objects.update(mail_attempts=deliveries.WITHOUT_FILES_AFTER)
+    closed_store()
+
+    deliveries.deliver_pass()
+
+    _, sent = mail.outbox
+    assert "Los tienes en el chat de soporte, en ERPlora:\n- ticket.png (" in sent.body
+    assert (sent.attachments, "/admin/" in sent.body) == ([], False)
+
+
+def test_a_message_without_files_never_waits_for_the_store(owner, closed_store):
+    closed_store()
+    message = customer(owner)
+
+    deliveries.deliver_pass()
+
+    assert states(message)[0] == "sent"
 
 
 @pytest.mark.parametrize(("before", "stuck"), [(3, 0), (4, 1), (29, 1)])
