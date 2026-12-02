@@ -144,7 +144,6 @@ export interface DataExportOut {
   api_keys: ExportApiKeyOut[];
   businesses: Record<string, unknown>[];
   invoices: Record<string, unknown>[];
-  support_messages: Record<string, unknown>[];
 }
 
 /** `accounts.EmailChangeIn`. */
