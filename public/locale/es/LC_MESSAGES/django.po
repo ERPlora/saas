@@ -1053,8 +1053,8 @@ msgid "(only if you play one):"
 msgstr "(solo si reproduces uno):"
 
 #: templates/public/legal/cookies.html
-msgid "the page of an app can show a video hosted on YouTube. Until you press play, your browser asks YouTube for nothing and nothing is stored. When you press it, YouTube's player (Google), in its privacy-enhanced mode, plays it on the page and keeps data of its own in your browser's local storage, such as your caption settings, under youtube-nocookie.com. You can delete it from your browser."
-msgstr "la página de una app puede enseñar un vídeo alojado en YouTube. Hasta que pulsas reproducir, tu navegador no pide nada a YouTube y no se guarda nada. Al pulsarlo, el reproductor de YouTube (Google), en su modo de privacidad mejorada, lo reproduce en la página y guarda datos propios en el almacenamiento local de tu navegador, como tus ajustes de subtítulos, con el nombre youtube-nocookie.com. Puedes borrarlos desde tu navegador."
+msgid "The page of an app can show a video hosted on YouTube. Until you press play, your browser asks YouTube for nothing and nothing is stored. When you press it, YouTube's player (Google), in its privacy-enhanced mode, plays it on the page and keeps data of its own in your browser's local storage, such as your caption settings, under youtube-nocookie.com. You can delete it from your browser."
+msgstr "La página de una app puede enseñar un vídeo alojado en YouTube. Hasta que pulsas reproducir, tu navegador no pide nada a YouTube y no se guarda nada. Al pulsarlo, el reproductor de YouTube (Google), en su modo de privacidad mejorada, lo reproduce en la página y guarda datos propios en el almacenamiento local de tu navegador, como tus ajustes de subtítulos, con el nombre youtube-nocookie.com. Puedes borrarlos desde tu navegador."
 
 #: templates/public/legal/cookies.html
 msgid "c) Advertising / marketing"
