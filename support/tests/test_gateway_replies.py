@@ -273,26 +273,26 @@ def test_what_is_away_for_a_moment_leaves_the_mail_unread(box, asked, monkeypatc
     assert box.dealt == {}
 
 
-def test_a_store_that_does_not_answer_leaves_the_mail_unread(box, asked, files, monkeypatch):
-    box.put(mail("gmail_es", team=asked))
+@pytest.fixture
+def store_away(files, monkeypatch):
+    """The store of the files does not answer."""
 
     def refuse(*args, **kwargs):
         raise EndpointConnectionError(endpoint_url="https://s3.eu-west-1.amazonaws.com")
 
     monkeypatch.setattr(files, "save", refuse)
+
+
+def test_a_store_that_does_not_answer_leaves_the_mail_unread(box, asked, store_away):
+    box.put(mail("gmail_es", team=asked))
     with pytest.raises(OperationError):
         replies.read_replies(lambda: True)
 
     assert (box.dealt, Message.objects.count(), Conversation.objects.count()) == ({}, 1, 1)
 
 
-def test_a_store_that_does_not_answer_holds_only_the_mails_with_files(box, asked, files, monkeypatch):
+def test_a_store_that_does_not_answer_holds_only_the_mails_with_files(box, asked, store_away):
     with_file, without = box.put(mail("gmail_es", team=asked)), box.put(mail("zimbra_es", team=asked))
-
-    def refuse(*args, **kwargs):
-        raise EndpointConnectionError(endpoint_url="https://s3.eu-west-1.amazonaws.com")
-
-    monkeypatch.setattr(files, "save", refuse)
     with pytest.raises(OperationError):
         replies.read_replies(lambda: True)
 
