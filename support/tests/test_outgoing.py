@@ -221,3 +221,13 @@ def test_a_name_cannot_add_a_header(build, chat_account):
 
     assert len(sent(message)["From"].addresses) == 1
     assert sent(message)["From"].addresses[0].addr_spec == "chat@erplora.example"
+
+
+@pytest.mark.parametrize(
+    "build",
+    [lambda name: to_team(letter(customer_name=name), CONTEXT), lambda name: to_customer(letter(), name)],
+    ids=["team", "customer"],
+)
+def test_a_name_on_two_lines_leaves_on_one(build, chat_account):
+    """A line break in a name would keep the mail from ever leaving."""
+    assert "Marta López" in sent(build("Marta\nLópez"))["From"].addresses[0].display_name

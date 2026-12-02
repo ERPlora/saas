@@ -92,7 +92,8 @@ def _from_the_chat(
 ) -> EmailMultiAlternatives:
     """Sent from the chat's account under the name of who writes, and answered there, when it has one."""
     if has_account():
-        message.from_email = str(Address(display_name=sender, addr_spec=settings.SUPPORT_CHAT_EMAIL))
+        # A name on one line: a line break in it is refused as an address, and the mail would never leave.
+        message.from_email = str(Address(display_name=" ".join(sender.split()), addr_spec=settings.SUPPORT_CHAT_EMAIL))
         message.reply_to = [settings.SUPPORT_CHAT_EMAIL]
     for file in files:
         message.attach(file.name, file.data, file.content_type)

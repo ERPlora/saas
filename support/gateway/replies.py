@@ -13,7 +13,7 @@ from collections import Counter
 from collections.abc import Callable
 
 from django.conf import settings
-from django.db import DatabaseError
+from django.db import DatabaseError, DataError
 from django.utils import translation
 from django.utils.translation import gettext as _
 from live.errors import InvalidPayload, OperationError
@@ -57,16 +57,24 @@ def owes_work(counts: Counter) -> bool:
 def _deal_with(mailbox: Mailbox, mail: UnreadMail) -> str:
     try:
         outcome = _take(mailbox, mail)
-    except (DatabaseError, MailboxUnavailable):
-        raise
     except Exception as failure:
-        if isinstance(failure, OperationError) and failure.status >= 500:
+        if _is_away(failure):
             raise
         logger.exception("support.mail_not_read uid=%s", mail.uid)
         mailbox.set_aside(mail.uid)
         return "set_aside"
     mailbox.done(mail.uid)
     return outcome
+
+
+def _is_away(failure: Exception) -> bool:
+    """Whether the mail may be read later as it is: the database, the mailbox or the store did not answer. What the
+    database cannot hold (a null character in a header) is the mail's own fault, and would fail every time."""
+    if isinstance(failure, DataError):
+        return False
+    if isinstance(failure, (DatabaseError, MailboxUnavailable)):
+        return True
+    return isinstance(failure, OperationError) and failure.status >= 500
 
 
 def _take(mailbox: Mailbox, mail: UnreadMail) -> str:

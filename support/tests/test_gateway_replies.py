@@ -259,6 +259,17 @@ def test_one_that_cannot_be_read_waits_for_a_person_and_does_not_hold_the_rest(b
     assert f"support.mail_not_read uid={broken}" in caplog.text
 
 
+def test_one_the_database_cannot_hold_waits_for_a_person_and_does_not_hold_the_rest(box, asked):
+    """A null character in a header is the mail's fault, not a database that is away: it would come back for ever."""
+    broken = box.put(mail("zimbra_es", team=asked).replace(b"References: ", b"References: <a\x00b@x.example> ", 1))
+    good = box.put(mail("gmail_es", team=asked))
+
+    counts = replies.read_replies(lambda: True)
+
+    assert +counts == {"set_aside": 1, "kept": 1}
+    assert box.dealt == {broken: "set aside", good: "done"}
+
+
 @pytest.mark.parametrize("away", [OperationalError("gone"), MailboxUnavailable("EOF")])
 def test_what_is_away_for_a_moment_leaves_the_mail_unread(box, asked, monkeypatch, away):
     box.put(mail("gmail_es", team=asked))
