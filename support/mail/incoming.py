@@ -75,9 +75,11 @@ def read_content(raw: bytes, *, whole: bool = True) -> Content:
     body = [part for part in parts if _is_body(part)]
     reply, html = _reply(body)
     sent = [part for part in attached if not _is_of_the_quote(part, html, reply)]
+    # A photo sent without a word is only a photo. With nothing else in the mail, what looks quoted is better than nothing.
+    text = reply.text if sent else reply.text or reply.everything
     if not whole:
-        return Content(text=reply.text, files=(), left_out=tuple(_name(part) for part in sent))
-    return Content(text=reply.text, files=tuple(_file(part) for part in sent))
+        return Content(text=text, files=(), left_out=tuple(_name(part) for part in sent))
+    return Content(text=text, files=tuple(_file(part) for part in sent))
 
 
 def _header(message: EmailMessage, name: str) -> str:

@@ -5,7 +5,7 @@ answer) and inscriptis turns the HTML into text. The signature goes only where s
 program puts it in, the standard ``-- `` line, and the line a phone adds. A closing («Gracias,») marks nothing: people go
 on writing under it.
 
-When in doubt, what came stays: a mail with nothing left once it is cleaned is given whole.
+When in doubt, what came stays. ``Reply.everything`` has the whole mail when nothing is left once it is cleaned.
 """
 
 import re
@@ -32,7 +32,7 @@ DASHES = re.compile(r"^-- ?$", re.MULTILINE)
 #: The line a phone adds at the end of every mail, and nothing else on it.
 PHONE_LINE = re.compile(
     r"\n*^(?:Enviado desde (?:mi \S+(?: \S+){0,3}|Outlook\b.{0,30})|Sent from (?:my \S+(?: \S+){0,3}|Outlook\b.{0,30})"
-    r"|(?:Obtener|Obtén|Get) Outlook (?:para|for) \S+)\.?\s*\Z",
+    r"|(?:Obtener|Obtén|Get) Outlook (?:para|for) [^\s<(]+)\.?(?:\s?[<(]https?://\S+[>)])?\s*\Z",
     re.MULTILINE | re.IGNORECASE,
 )
 BLANK_LINES = re.compile(r"\n{3,}")
@@ -40,30 +40,33 @@ BLANK_LINES = re.compile(r"\n{3,}")
 
 @dataclass(frozen=True)
 class Reply:
-    """``text`` is what the person wrote; ``images``, the Content-ID of each picture they put inside it."""
+    """``text`` is what the person wrote; ``images``, the Content-ID of each picture they put inside it. ``everything`` is
+    the mail with its quote and its signature, only when there is no ``text``."""
 
     text: str
     images: frozenset[str] = frozenset()
+    everything: str = ""
 
 
 def reply_of_html(html: str) -> Reply:
     regions = [_region(part) for part in _own_parts(html, quotequail.unwrap_html, "html")]
-    reply = Reply(
-        text=_joined([_without_phone_line(text) for text, _ in regions]),
+    text = _joined([_without_phone_line(text) for text, _ in regions])
+    return Reply(
+        text=text,
         images=frozenset().union(*(images for _, images in regions)),
+        everything="" if text else _tidy(_text_of(_tree(html))),
     )
-    if reply.text or reply.images:
-        return reply
-    return Reply(text=_tidy(_text_of(_tree(html))))
 
 
 def reply_of_text(text: str) -> Reply:
     text = text.replace("\r\n", "\n")
-    regions = [
-        _without_phone_line(_tidy(DASHES.split(part, maxsplit=1)[0]))
-        for part in _own_parts(text, quotequail.unwrap, "text")
-    ]
-    return Reply(text=_joined(regions) or _tidy(text))
+    own = _joined(
+        [
+            _without_phone_line(_tidy(DASHES.split(part, maxsplit=1)[0]))
+            for part in _own_parts(text, quotequail.unwrap, "text")
+        ]
+    )
+    return Reply(text=own, everything="" if own else _tidy(text))
 
 
 def one_page(pages: list[str]) -> str:

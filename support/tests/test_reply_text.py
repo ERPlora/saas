@@ -4,6 +4,7 @@ Nothing a person wrote is lost: what cannot be told from a quote stays.
 """
 
 import pytest
+from django.utils.html import escape
 
 from support.mail.reply_text import one_page, reply_of_html, reply_of_text
 
@@ -80,11 +81,19 @@ def test_the_signature_goes_with_its_logo(signature):
         "Obtener Outlook para iOS",
         "Get Outlook for Android",
         "Enviado desde Outlook para Android",
+        "Obtener Outlook para iOS<https://aka.ms/o0ukef>",
+        "Get Outlook for Android (https://aka.ms/AAb9ysg)",
     ],
 )
 def test_the_line_a_phone_adds_goes(line):
-    assert reply_of_html(f"<div>Ya sale.</div><div><br></div><div>{line}</div>").text == "Ya sale."
+    assert reply_of_html(f"<div>Ya sale.</div><div><br></div><div>{escape(line)}</div>").text == "Ya sale."
     assert reply_of_text(f"Ya sale.\n\n{line}\n").text == "Ya sale."
+
+
+def test_the_line_of_a_phone_with_its_link_goes():
+    html = '<div>Ya sale.</div><div>Obtener <a href="https://aka.ms/o0ukef">Outlook para iOS</a></div>'
+
+    assert reply_of_html(html).text == "Ya sale."
 
 
 def test_a_phone_s_line_inside_the_text_stays():
@@ -99,13 +108,16 @@ def test_the_images_of_the_quote_are_not_of_the_reply():
     assert reply_of_html(f'<p>Mira <img src="cid:new%40mail"></p>{quoted}').images == {"new@mail"}
 
 
-def test_a_reply_with_nothing_of_its_own_keeps_what_came():
-    """A mail whose every line looks quoted or signed is shown as it came: better twice than lost."""
-    assert "La cocina no imprime" in reply_of_html(GMAIL_QUOTE).text
-    assert reply_of_text("-- \nAna García\n").text == "--\nAna García"
+def test_a_reply_with_nothing_of_its_own_says_what_came():
+    """Every line looks quoted or signed: who reads the mail decides whether that is better than nothing."""
+    html, text = reply_of_html(GMAIL_QUOTE), reply_of_text("-- \nAna García\n")
+
+    assert (html.text, text.text) == ("", "")
+    assert "La cocina no imprime" in html.everything
+    assert text.everything == "--\nAna García"
 
 
-def test_a_reply_that_is_only_a_picture_is_not_filled_with_the_quote():
+def test_a_reply_that_is_only_a_picture_has_no_text():
     reply = reply_of_html(f'<div><img src="cid:shot"></div>{GMAIL_QUOTE}')
 
     assert (reply.text, reply.images) == ("", {"shot"})

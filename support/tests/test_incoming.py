@@ -218,6 +218,40 @@ def test_the_text_written_after_a_photo_is_kept():
     assert files_of(content) == [("foto.png", "image/png")]
 
 
+QUOTE = "> El 2 dic 2026, a las 15:40, Ana (ERPlora) <chat@chat.example> escribió:\r\n> \r\n> ¿Nos mandas una foto?\r\n"
+
+
+def plain(text: str) -> str:
+    return f"Content-Type: text/plain; charset=utf-8\r\n\r\n{text}"
+
+
+def test_a_photo_sent_from_the_iphone_with_its_text_around_it():
+    """The iPhone sends text alone, cut in two by the photo; its line and the quote go in the second part."""
+    tree = multipart(
+        "mixed", plain("Aquí va\r\n\r\n"), file("IMG_0412.jpeg", "image/jpeg"),
+        plain(f"Es la de cocina.\r\n\r\nEnviado desde mi iPhone\r\n\r\n{QUOTE}"),
+    )
+
+    content = read_content(message(tree))
+
+    assert content.text == "Aquí va\n\nEs la de cocina."
+    assert files_of(content) == [("IMG_0412.jpeg", "image/jpeg")]
+
+
+@pytest.mark.parametrize("words", ["", "Enviado desde mi iPhone\r\n\r\n"])
+def test_a_photo_sent_without_a_word_does_not_bring_the_conversation(words):
+    tree = multipart("mixed", plain(f"\r\n{words}{QUOTE}"), file("IMG_0412.jpeg", "image/jpeg"))
+
+    content = read_content(message(tree))
+
+    assert (content.text, files_of(content)) == ("", [("IMG_0412.jpeg", "image/jpeg")])
+
+
+def test_a_mail_whose_every_line_looks_quoted_is_kept_as_it_came():
+    """Better the conversation twice than what somebody wrote lost."""
+    assert "¿Nos mandas una foto?" in read_content(message(plain(QUOTE))).text
+
+
 def test_the_text_of_a_mail_and_the_file_of_text_are_not_mixed():
     tree = multipart("mixed", "Content-Type: text/plain\r\n\r\nOs mando el registro", file("log.txt", "text/plain"))
 
