@@ -180,8 +180,9 @@ class ExportApiKeyOut(Schema):
 
 class DataExportOut(Schema):
     """The file of «Download my data»: what the account is and did here, in one machine-readable document.
-    ``businesses`` are the rows of ``hubs.business.list`` and ``invoices`` those of ``billing.invoice.get``, as
-    their own apps write them (accounts never imports them)."""
+    ``businesses`` are the rows of ``hubs.business.list``, ``invoices`` those of ``billing.invoice.get`` and
+    ``support_messages`` those of ``support.message.export``, as their own apps write them (accounts never imports
+    them)."""
 
     format: Literal["erplora.account-export"]
     version: int
@@ -195,6 +196,7 @@ class DataExportOut(Schema):
     api_keys: list[ExportApiKeyOut]
     businesses: list[dict[str, Any]]
     invoices: list[dict[str, Any]]
+    support_messages: list[dict[str, Any]]
 
 
 class ProfileDeletedOut(Schema):

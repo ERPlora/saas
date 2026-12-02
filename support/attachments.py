@@ -8,6 +8,8 @@ from pathlib import PurePosixPath
 #: third on its way there.
 MAX_FILES = 5
 MAX_TOTAL_BYTES = 20 * 1024 * 1024
+#: The body that carries such a message: its files in base64 and, around them, its text and its names in JSON.
+MAX_BODY_BYTES = 4 * -(-MAX_TOTAL_BYTES // 3) + 512 * 1024
 MAX_NAME = 200
 MAX_TYPE = 100
 

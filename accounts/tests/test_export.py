@@ -20,6 +20,8 @@ from accounts.schemas import DataExportIn
 from accounts.tests.conftest import ctx_for, api_get, sign_in
 from billing.tests.test_queries_invoices import issue
 from hubs.tests.conftest import create_business, plans  # noqa: F401 - the plans fixture
+from support.models import Message
+from support.services.messages import add_agent_message, add_customer_message
 
 pytestmark = pytest.mark.django_db
 
@@ -28,6 +30,10 @@ EXPORT = "/api/accounts/export"
 
 def _export(user) -> dict:
     return account_export.data_export(ctx_for(user), DataExportIn()).model_dump(mode="json")
+
+
+def write_to_support(user, text: str, **fields) -> Message:
+    return add_customer_message(user, text=text, files=[], origin=Message.Origin.PANEL, **fields)
 
 
 @pytest.fixture
@@ -116,6 +122,23 @@ class TestWhatTheFileCarries:
         assert invoices[0]["total_cents"] == 3629
         assert [line["description"] for line in invoices[0]["lines"]] == ["1 × Starter"]
 
+    def test_its_conversation_with_support_both_sides_and_what_is_kept_of_each_message(self, ana):
+        """The files themselves are opened from the conversation: the document only names them."""
+        written = write_to_support(ana, "No imprime", page="/hubs", browser="Mozilla/5.0")
+        add_agent_message(written.conversation, author_name="Eva", text="Ya está", files=[], received_id="<a@b.com>")
+
+        messages = _export(ana)["support_messages"]
+
+        assert [(row["author"], row["author_name"], row["text"]) for row in messages] == [
+            ("customer", "", "No imprime"),
+            ("agent", "Eva", "Ya está"),
+        ]
+        assert (messages[0]["origin"], messages[0]["page"], messages[0]["browser"]) == ("panel", "/hubs", "Mozilla/5.0")
+        assert messages[0]["attachments"] == []
+
+    def test_an_account_that_never_wrote_to_support_has_no_message(self, ana):
+        assert _export(ana)["support_messages"] == []
+
     def test_reading_it_writes_nothing(self, ana):
         before = UserPreferences.objects.count()
 
@@ -132,10 +155,11 @@ class TestNothingOfAnotherAccount:
         ApiKey.objects.create(user=bea, name="Llave de Bea", prefix=prefix, key_hash=key_hash)
         sign_in(Client(), bea.email, password)
         SocialAccount.objects.create(user=bea, provider="google", uid="108-bea")
+        write_to_support(bea, "Lo de Bea")
 
         text = json.dumps(_export(ana))
 
-        for foreign in ("bea@example.com", "Bodega Bea", "X9999999Z", "Llave de Bea", prefix, "108-bea", str(bea.pk)):
+        for foreign in ("bea@example.com", "Bodega Bea", "X9999999Z", "Llave de Bea", prefix, "108-bea", "Lo de Bea", str(bea.pk)):
             assert foreign not in text
 
 
