@@ -73,8 +73,11 @@ describe('useConversation', () => {
   });
 
   it('stops looking at the tab once the page is gone', async () => {
+    const tab = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     const s = await open();
+    await s.latest([answer(1)]);
     s.wrapper.unmount();
+    tab.mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
     await flush();
     expect(s.asked(READ)).toEqual([]);
