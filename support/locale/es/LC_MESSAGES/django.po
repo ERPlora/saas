@@ -179,3 +179,6 @@ msgstr "Tu chat de soporte de ERPlora"
 
 msgid "You can answer this email. The whole conversation is in ERPlora, under Support."
 msgstr "Puedes contestar a este correo. La conversación entera está en ERPlora, en Soporte."
+
+msgid "These files were too big to arrive by email: %(files)s."
+msgstr "Estos archivos eran demasiado grandes para llegar por correo: %(files)s."
