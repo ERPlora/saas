@@ -89,9 +89,9 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
 KINDS = frozenset({PUBLIC, OWN_ACCOUNT})
 
 #: What every signed-in account holds in the panel (role ``account``): its own profile, sessions and keys, its
-#: businesses, their billing, the fiscal status and its assistant. Closed on purpose: one of the platform's
-#: (``assistant.manage``, ``billing.manage``, ``fiscal.manage``, ``whatsapp.manage``, or one no app declares)
-#: given to ``account`` would open it to every customer.
+#: businesses, their billing, the fiscal status, its assistant and its conversation with support. Closed on purpose: one
+#: of the platform's (``assistant.manage``, ``billing.manage``, ``fiscal.manage``, ``support.manage``,
+#: ``whatsapp.manage``, or one no app declares) given to ``account`` would open it to every customer.
 ACCOUNT_PERMISSIONS = frozenset(
     {
         "accounts.manage",
@@ -103,6 +103,7 @@ ACCOUNT_PERMISSIONS = frozenset(
         "fiscal.view",
         "hubs.manage",
         "hubs.view",
+        "support.chat",
     }
 )
 

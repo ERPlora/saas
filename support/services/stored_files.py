@@ -1,4 +1,5 @@
-"""The bytes of the files: kept before their message is written and deleted with their account."""
+"""The bytes of the files: kept before their message is written, read when it is opened and deleted with their
+account."""
 
 import logging
 import uuid
@@ -15,6 +16,7 @@ from live.errors import OperationError
 
 from support.attachments import IncomingFile, clean_name, clean_type
 from support.models import Attachment, Conversation
+from support.queries.conversations import file_missing
 from support.schemas import StoredFile
 from support.storage import account_folder
 
@@ -27,6 +29,11 @@ STORE_ERRORS = (OSError, Boto3Error, BotoCoreError, ClientError)
 class FilesNotKept(OperationError):
     status = 503
     code = "support.files_not_kept"
+
+
+class FileNotRead(OperationError):
+    status = 503
+    code = "support.file_not_read"
 
 
 def _store() -> Storage:
@@ -49,6 +56,19 @@ def keep(user_id: UUID, files: list[IncomingFile]) -> list[StoredFile]:
         discard(kept)
         raise FilesNotKept(gettext("Your files could not be sent. Try again in a moment.")) from exc
     return kept
+
+
+def read(file: StoredFile) -> bytes:
+    """The bytes of a file of a message. One its message names and the store does not have is a loss: logged."""
+    try:
+        with _store().open(file.key) as kept:
+            return kept.read()
+    except FileNotFoundError:
+        logger.error("support.file_lost key=%s", file.key)
+        raise file_missing() from None
+    except STORE_ERRORS as exc:
+        logger.exception("support.file_not_read key=%s", file.key)
+        raise FileNotRead(gettext("The file could not be opened. Try again in a moment.")) from exc
 
 
 def discard(files: list[StoredFile]) -> None:

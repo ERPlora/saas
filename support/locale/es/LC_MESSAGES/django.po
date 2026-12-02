@@ -24,6 +24,9 @@ msgstr "cuenta"
 msgid "Support chat"
 msgstr "Chat de soporte"
 
+msgid "Talk to ERPlora's support team and see their own conversation"
+msgstr "Hablar con el equipo de soporte de ERPlora y ver su propia conversación"
+
 msgid "Keep the messages of the support chat, of either side"
 msgstr "Guardar los mensajes del chat de soporte, de los dos lados"
 
@@ -155,6 +158,15 @@ msgstr "archivo de soporte"
 
 msgid "support files"
 msgstr "archivos de soporte"
+
+msgid "A file did not arrive whole. Attach it again."
+msgstr "Un archivo no ha llegado entero. Vuelve a adjuntarlo."
+
+msgid "That file is no longer in the conversation."
+msgstr "Ese archivo ya no está en la conversación."
+
+msgid "The file could not be opened. Try again in a moment."
+msgstr "No se ha podido abrir el archivo. Vuelve a intentarlo dentro de un momento."
 
 msgid "Write a message or attach a file."
 msgstr "Escribe un mensaje o adjunta un archivo."

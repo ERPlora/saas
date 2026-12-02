@@ -16,10 +16,11 @@ from accounts.queries.ways_in import email_is_proven
 from accounts.schemas import DataExportIn, DataExportOut
 
 
-#: The other apps' reads the file carries, called by their name: accounts never imports hubs nor billing.
+#: The other apps' reads the file carries, called by their name: accounts never imports hubs, billing nor support.
 BUSINESS_LIST = "hubs.business.list"
 INVOICE_LIST = "billing.invoice.list"
 INVOICE_GET = "billing.invoice.get"
+SUPPORT_MESSAGES = "support.message.export"
 #: The largest page each of those reads gives.
 EXPORT_PAGE = 100
 
@@ -74,13 +75,15 @@ def _export_sessions(user) -> list[dict[str, Any]]:
 )
 def data_export(ctx: OperationContext, data: DataExportIn) -> dict[str, Any]:
     """Account → Profile → «Download my data»: everything the account is and did here, in one JSON document (GDPR
-    art. 20). Only the caller's: each part is read for its account, and the businesses and invoices through the
-    operations that already keep them to it (``hubs.business.list``, ``billing.invoice.list``/``.get``)."""
+    art. 20). Only the caller's: each part is read for its account, and the businesses, the invoices and the conversation
+    with support through the operations that already keep them to it (``hubs.business.list``,
+    ``billing.invoice.list``/``.get``, ``support.message.export``)."""
     from live import operations
 
     user = account_of(ctx)
     photo = ProfilePhoto.objects.filter(user=user).first()
     invoice_get = operations.get(INVOICE_GET)
+    support_messages = operations.get(SUPPORT_MESSAGES)
     invoices = [
         invoice_get(ctx, invoice_get.input(id=row.id)).model_dump(mode="json")
         for row in _every_row(ctx, INVOICE_LIST)
@@ -115,4 +118,5 @@ def data_export(ctx: OperationContext, data: DataExportIn) -> dict[str, Any]:
         ],
         "businesses": [row.model_dump(mode="json") for row in _every_row(ctx, BUSINESS_LIST)],
         "invoices": invoices,
+        "support_messages": support_messages(ctx, support_messages.input()).model_dump(mode="json")["messages"],
     }
