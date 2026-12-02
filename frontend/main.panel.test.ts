@@ -31,8 +31,8 @@ describe('the panel', () => {
     expect(userMenu?.items).toEqual([
       { id: 'account', labelKey: 'saas.userMenu.account', icon: 'ion:person-outline', to: '/dashboard/account' },
       // SUPPORT-F01 and ACCOUNTS-F38: nothing is sold there, so both show on the app surfaces too.
-      { id: 'support', labelKey: 'saas.support', icon: 'ion:chatbubbles-outline', to: '/dashboard/support' },
-      { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:alert-circle-outline', to: '/dashboard/report-a-problem' },
+      { id: 'support', labelKey: 'saas.support', icon: 'ion:headset-outline', to: '/dashboard/support' },
+      { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', to: '/dashboard/report-a-problem' },
     ]);
     expect(userMenu?.helpPath).toBe('/help');
     expect(userMenu?.logout).toBeTypeOf('function');

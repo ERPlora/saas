@@ -64,8 +64,8 @@ const HOME_PATH = BUSINESSES;
 const USER_MENU_ITEMS: ShellUserMenuItem[] = [
   { id: 'account', labelKey: 'saas.userMenu.account', icon: 'ion:person-outline', to: ACCOUNT },
   // The support chat (SUPPORT-F01) and «Report a problem» (ACCOUNTS-F38): they sell nothing, so the app surfaces keep them.
-  { id: 'support', labelKey: 'saas.support', icon: 'ion:chatbubbles-outline', to: SUPPORT },
-  { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:alert-circle-outline', to: REPORT_PROBLEM },
+  { id: 'support', labelKey: 'saas.support', icon: 'ion:headset-outline', to: SUPPORT },
+  { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', to: REPORT_PROBLEM },
 ];
 /**
  * The places whose script URLs the page's `default` Trusted Types policy admits. Stripe.js's loader
