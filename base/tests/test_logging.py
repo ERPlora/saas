@@ -183,6 +183,18 @@ class TestOurOwnIdsSurvive:
         assert _fmt(line) == expected
 
     @pytest.mark.parametrize(
+        ("line", "personal"),
+        [
+            # A mobile where the last group of an id would be: three groups short of an id.
+            ("ref 01a2347f-8fd1-7244-836d-612345678", "612345678"),
+            # A card that begins where the fourth group would be.
+            ("ref 01a2347f-8fd1-7244-4242-4242 4242 4242", "4242-4242 4242 4242"),
+        ],
+    )
+    def test_only_a_whole_id_spares_the_digits_inside_it(self, line, personal):
+        assert personal not in _fmt(line)
+
+    @pytest.mark.parametrize(
         "secret",
         [
             # Only the id as Python prints it: hyphens swapped for underscores, capitals, or more behind it is no id.
