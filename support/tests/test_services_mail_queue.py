@@ -6,7 +6,7 @@ A claim takes one and holds it while it is sent, so two workers never send it at
 from datetime import timedelta
 
 import pytest
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 
 from base.tests import conftest as base_fixtures
@@ -86,7 +86,8 @@ def test_one_another_worker_is_taking_is_skipped(make_user, other_session):
     other_session.execute("BEGIN")
     other_session.execute("SELECT id FROM support_message WHERE id = %s FOR UPDATE", [first.pk])
     try:
-        with transaction.atomic():
+        with transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute("SET LOCAL lock_timeout = '3s'")  # one that waited for the row fails, instead of hanging
             assert claim() == second.pk
     finally:
         other_session.execute("ROLLBACK")
