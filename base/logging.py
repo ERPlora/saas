@@ -34,14 +34,17 @@ class GDPRSafeFormatter(logging.Formatter):
     # way, quadratic on a long line. Same edges as a plain pattern: it still starts
     # at ``\b``, and a failed run could not have held a match anyway — its end is the same.
     JWT_PATTERN = re.compile(r"\beyJ[A-Za-z0-9_-]+(?P<rest>\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b)?")
-    CC_PATTERN = re.compile(r"\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b")
+    # One of our ids, which stay (``_ID`` below). The card and phone rules match it first and give it
+    # back: the digits inside an id are random and now and then read as a card or a mobile.
+    _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    CC_PATTERN = re.compile(_UUID + r"|(?P<card>\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b)")
     EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+(?P<domain>@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b)?")
     # NIF (8 digits + letter), NIE (X/Y/Z + 7 digits + letter), CIF (letter + 8).
     NIF_PATTERN = re.compile(r"\b(?:[XYZ]\d{7}[A-HJ-NP-TV-Z]|\d{8}[A-HJ-NP-TV-Z]|[A-HJNP-SUVW]\d{8})\b")
     # Spanish phone: nine digits starting 6/7/8/9, optional +34 and separators.
     # Digit lookarounds rather than `\b`: in `+34612345678` there is no word
     # boundary between the prefix and the number, so `\b` would never match it.
-    PHONE_PATTERN = re.compile(r"(?<![\d\w])(?:\+34[\s.-]?)?[6789]\d{2}[\s.-]?\d{3}[\s.-]?\d{3}(?!\d)")
+    PHONE_PATTERN = re.compile(_UUID + r"|(?P<phone>(?<![\d\w])(?:\+34[\s.-]?)?[6789]\d{2}[\s.-]?\d{3}[\s.-]?\d{3}(?!\d))")
     # The password inside a connection url, ``scheme://user:password@host``: no key
     # names it (the key is ``dsn`` or ``url``) and it is often under the token length. Only the
     # password goes — user, host, port and database say which connection failed. Anchored on
@@ -89,7 +92,7 @@ class GDPRSafeFormatter(logging.Formatter):
     #: An id as Python prints a UUID: every key of this project is a ``uuid.uuid7()`` and no credential is UUID-shaped
     #: (no ``UUIDField`` but primary keys), so ``user=<id>`` stays for the team to follow (ACCOUNTS-F40). Only this
     #: exact form: with underscores, capitals or anything more it is a blob like any other.
-    _ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+    _ID = re.compile("^" + _UUID + "$")
 
     def format(self, record):
         return self._sanitize(super().format(record))
@@ -100,14 +103,14 @@ class GDPRSafeFormatter(logging.Formatter):
         message = self.URL_PASSWORD_PATTERN.sub(self._redact_url_password, message)
         message = self.JWT_PATTERN.sub(self._keep_unless("rest", "[TOKEN_REDACTED]"), message)
         message = self.IBAN_PATTERN.sub("[IBAN_REDACTED]", message)
-        message = self.CC_PATTERN.sub("[CC_REDACTED]", message)
+        message = self.CC_PATTERN.sub(self._keep_unless("card", "[CC_REDACTED]"), message)
         message = self.EMAIL_PATTERN.sub(self._keep_unless("domain", "[EMAIL_REDACTED]"), message)
         message = self.ASSIGNED_SECRET_PATTERN.sub(self._redact_assigned, message)
         # Tokens before the phone pattern: its digit lookarounds let it bite the first nine
         # digits off a hex token (``612345678a…``) and leave the rest in clear.
         message = self.TOKEN_PATTERN.sub(self._redact_token, message)
         message = self.NIF_PATTERN.sub("[ID_REDACTED]", message)
-        message = self.PHONE_PATTERN.sub("[PHONE_REDACTED]", message)
+        message = self.PHONE_PATTERN.sub(self._keep_unless("phone", "[PHONE_REDACTED]"), message)
         return message
 
     @staticmethod

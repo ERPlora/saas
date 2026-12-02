@@ -159,6 +159,30 @@ class TestOurOwnIdsSurvive:
         assert _fmt(f"user={account} email=ana@example.com") == f"user={account} email=[EMAIL_REDACTED]"
 
     @pytest.mark.parametrize(
+        "business",
+        [
+            # Nine digits from 6-9 open the last group: a mobile to the phone rule.
+            "01a2347f-8fd1-7244-836d-740988857d8a",
+            # Sixteen digits across the last two groups: a card to the card rule.
+            "01a2347f-8fd1-7244-8123-456789012345",
+            # The same across the first three, as a UUIDv7 minted in late 2024 begins.
+            "01923456-7890-7123-8abc-def012345678",
+        ],
+    )
+    def test_an_id_whose_digits_read_as_a_phone_or_a_card_reaches_the_log_whole(self, business):
+        line = f"assistant.turn.model_call caller=hub:{business} tools=3"
+
+        assert _fmt(line) == line
+
+    def test_a_phone_and_a_card_beside_an_id_still_go(self):
+        business = "01a2347f-8fd1-7244-836d-740988857d8a"
+
+        line = f"hub={business} phone=612345678 card=4242-4242-4242-4242 mobile=+34 712 345 678"
+
+        expected = f"hub={business} phone=[PHONE_REDACTED] card=[CC_REDACTED] mobile=[PHONE_REDACTED]"
+        assert _fmt(line) == expected
+
+    @pytest.mark.parametrize(
         "secret",
         [
             # Only the id as Python prints it: hyphens swapped for underscores, capitals, or more behind it is no id.
