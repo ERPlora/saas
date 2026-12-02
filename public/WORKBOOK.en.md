@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:6ec79347cd7749a755760bd301eabfe40f60fdf4d7b7d9a26a5f72927c172130 -->
+<!-- generated from WORKBOOK.md sha256:6a1656d32e6c8f95247aa6818ce221d8c52f22778e9a482d509122808ff77f78 -->
 
 ## What it is for and who it is for
 
@@ -654,7 +654,7 @@ Status: done
 Actor: visitor
 Screen: App page
 Steps:
-1. "Overview" starts with the app's video, if it has one: a poster with the app's icon, "How", its name and "works", the play button and, below, "The video loads from YouTube when you tap it.". It is the same video and the same player that the help of that app shows inside the business.
+1. "Overview" starts with the app's video, if it has one: a poster with "How", its name and "works", the play button and, below, "The video loads from YouTube when you tap it.". It is the same video and the same player that the help of that app shows inside the business.
 2. Until the person presses it, the page asks YouTube and Google for nothing.
 3. Pressing it plays it on the page itself, with the captions in the language of the page and the full screen; the player's logo and title open YouTube in another tab.
 In: the video the app has in the language of the page or, if it has none, the one it has in Spanish.

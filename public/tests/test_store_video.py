@@ -28,7 +28,6 @@ def sale():
         "sale",
         name_en="Sales",
         name_es="Ventas",
-        icon="ion:cart-outline",
         videos={"es": "DOqTuM2fCJE", "en": "uFhhYJm3Mr8"},
     )
     make_doc(app, "es")
@@ -64,7 +63,6 @@ def test_the_page_shows_the_video_in_the_readers_language(client, sale, headers,
     assert f'data-youtube-video="{video}"' in player
     assert f'data-title="{title}"' in player
     assert f'data-language="{language}"' in player
-    assert 'data-icon="ion:cart-outline"' in player
 
 
 def test_before_the_script_the_video_is_a_link_to_youtube(client, sale):

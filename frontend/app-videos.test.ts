@@ -8,9 +8,9 @@ import { page, SOURCE } from './__tests__/public-entry';
 
 const VIDEO = 'DOqTuM2fCJE';
 
-function appPage(icon = 'ion:cart-outline'): Document {
+function appPage(): Document {
   return page(`
-    <div data-youtube-video="${VIDEO}" data-title="Cómo funciona Ventas" data-language="es" data-icon="${icon}">
+    <div data-youtube-video="${VIDEO}" data-title="Cómo funciona Ventas" data-language="es">
       <a href="https://www.youtube.com/watch?v=${VIDEO}">Cómo funciona Ventas</a>
     </div>`);
 }
@@ -52,22 +52,6 @@ describe('mountVideos (frontend/app-videos.ts)', () => {
     expect(src.origin + src.pathname).toBe(`https://www.youtube-nocookie.com/embed/${VIDEO}`);
     expect(src.searchParams.get('cc_lang_pref')).toBe('es');
     expect(player.getAttribute('title')).toBe('Cómo funciona Ventas');
-  });
-
-  it("paints the app's icon next to the title, as the Hub does", async () => {
-    await mountVideos(appPage());
-
-    expect([...holder().querySelectorAll('ion-icon')].map((icon) => icon.getAttribute('name'))).toContain('cart-outline');
-  });
-
-  it('paints the poster without an icon this site does not have yet', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    expect(await mountVideos(appPage('ion:not-baked-yet'))).toBe(true);
-
-    expect(holder().querySelector('button')).not.toBeNull();
-    expect(holder().querySelectorAll('ion-icon')).toHaveLength(1);
-    expect(error).not.toHaveBeenCalled();
   });
 
   it('leaves the link to YouTube and says why when the player does not load', async () => {

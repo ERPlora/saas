@@ -107,10 +107,7 @@ class RequiredAppOut(Schema):
 
 
 class AppOut(AppSummaryOut):
-    """An app's page. ``icon`` is the name the Hub gave it (``ion:cart-outline``), for what paints icons by name."""
-
     description: str
-    icon: str
     requires: list[RequiredAppOut]
     has_docs: bool
     #: The id of the YouTube video that explains the app, if it has one.

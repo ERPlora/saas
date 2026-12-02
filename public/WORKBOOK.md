@@ -664,7 +664,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Ficha de una app
 Pasos:
-1. «Resumen» empieza por el vídeo de la app, si lo tiene: una carátula con el icono de la app, «Cómo funciona» y su nombre, el botón de reproducir y, debajo, «El vídeo se carga desde YouTube al pulsar.». Es el mismo vídeo y el mismo reproductor que enseña la ayuda de esa app dentro del negocio.
+1. «Resumen» empieza por el vídeo de la app, si lo tiene: una carátula con «Cómo funciona» y su nombre, el botón de reproducir y, debajo, «El vídeo se carga desde YouTube al pulsar.». Es el mismo vídeo y el mismo reproductor que enseña la ayuda de esa app dentro del negocio.
 2. Hasta que la persona lo pulsa, la página no pide nada a YouTube ni a Google.
 3. Al pulsarlo se reproduce en la propia página, con los subtítulos en el idioma de la página y la pantalla completa; el logotipo y el título del reproductor abren YouTube en otra pestaña.
 Entra: el vídeo que la app tiene en el idioma de la página o, si no lo tiene, el que tiene en español.

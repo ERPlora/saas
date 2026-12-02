@@ -260,7 +260,6 @@ def store_detail(request: HttpRequest, app_id: str) -> HttpResponse:
         {
             **_app_context(app, "overview"),
             "video": app.video,
-            "video_icon": app.icon,
             "built_for": _business_types_for(request, app.verticals),
             "required": _required(request, app),
             "json_ld": structured_data.json_ld(json_ld),

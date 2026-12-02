@@ -6,13 +6,12 @@
   Styles: public/static/public/components/youtube-video.css.
 
   Usage:
-    {% include "public/components/youtube_video.html" with video=id title=title icon="ion:cart-outline" only %}
+    {% include "public/components/youtube_video.html" with video=id title=title only %}
 
-  Variables: video (the 11 characters of YouTube); title (what it is about: the poster's title and the player's name);
-  icon (a `set:name` of @erplora/ui, beside the title; one it does not have is left out).
+  Variables: video (the 11 characters of YouTube); title (what it is about: the poster's title and the player's name).
 {% endcomment %}
 {% get_current_language as language %}
-<div class="ep-youtube-video" data-youtube-video="{{ video }}" data-title="{{ title }}" data-language="{{ language }}"{% if icon %} data-icon="{{ icon }}"{% endif %}>
+<div class="ep-youtube-video" data-youtube-video="{{ video }}" data-title="{{ title }}" data-language="{{ language }}">
     <a class="ep-youtube-video__link" href="https://www.youtube.com/watch?v={{ video }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>
     <p class="ep-youtube-video__caption">{% trans "The video opens on YouTube." %}</p>
 </div>

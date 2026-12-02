@@ -44,7 +44,7 @@ for (const language of ['en', 'es'] as const) {
     await page.goto(`/apps/${APP}/`);
     const poster = page.getByRole('button', { name: `${language === 'es' ? 'Reproducir' : 'Play'} ${title}` });
     await expect(poster).toBeVisible();
-    await expect(poster.locator('ion-icon svg')).toHaveCount(2);
+    await expect(poster.locator('ion-icon svg')).toHaveCount(1);
     await page.waitForLoadState('networkidle');
     expect(youtube.asked).toEqual([]);
 

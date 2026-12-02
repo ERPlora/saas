@@ -65,7 +65,6 @@ def main(action: str) -> None:
             name_en="E2E Store Docs",
             name_es="E2E Documentación",
             category="organization",
-            icon="ion:cart-outline",
             requires=[REQUIRED_ID],
             videos=VIDEOS,
         )

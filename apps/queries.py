@@ -226,7 +226,6 @@ def app_get(ctx: OperationContext, data: AppByIdIn) -> dict[str, Any]:
     return {
         **_card(app, language),
         "description": _text(app, "description", language),
-        "icon": app.icon,
         "requires": requires,
         "has_docs": _served_doc(app, language) is not None,
         "video": _video(app, language),

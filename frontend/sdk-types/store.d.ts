@@ -184,7 +184,6 @@ export interface RequiredAppOut {
 /** `apps.AppOut`: a listed app's page. */
 export interface AppOut extends AppSummaryOut {
   description: string;
-  icon: string;
   requires: RequiredAppOut[];
   has_docs: boolean;
   video: string | null;

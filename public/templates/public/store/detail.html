@@ -17,7 +17,7 @@
   <div class="ep-store-overview__main">
     {% if video %}
     {% blocktrans asvar video_title with app=app.name %}How {{ app }} works{% endblocktrans %}
-    {% include "public/components/youtube_video.html" with video=video title=video_title icon=video_icon only %}
+    {% include "public/components/youtube_video.html" with video=video title=video_title only %}
     {% endif %}
     <ion-card class="ep-store-card">
       <ion-card-header>

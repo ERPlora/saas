@@ -321,12 +321,6 @@ def test_the_detail_carries_the_video_of_the_language(videos, language, video):
     assert detail("sale", language).video == video
 
 
-def test_the_detail_names_the_icon_the_hub_gave_the_app():
-    make_app("sale", icon="ion:cart-outline")
-
-    assert detail("sale").icon == "ion:cart-outline"
-
-
 def test_has_docs_follows_what_the_documentation_would_serve(catalog):
     """English falls back to Spanish (the WORKBOOK's language); an empty markdown is no document."""
     make_doc(catalog["invoice"], "es", markdown="")
