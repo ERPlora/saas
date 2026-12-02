@@ -173,3 +173,9 @@ msgstr "Los archivos pesan demasiado: %(max)s MB como mucho entre todos."
 
 msgid "Your files could not be sent. Try again in a moment."
 msgstr "No se han podido enviar tus archivos. Vuelve a intentarlo dentro de un momento."
+
+msgid "Your ERPlora support chat"
+msgstr "Tu chat de soporte de ERPlora"
+
+msgid "You can answer this email. The whole conversation is in ERPlora, under Support."
+msgstr "Puedes contestar a este correo. La conversación entera está en ERPlora, en Soporte."
