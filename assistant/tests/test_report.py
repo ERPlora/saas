@@ -1,6 +1,6 @@
 """Receive the report of an answer of the assistant: the person marks an answer as wrong, harmful, not what was asked
 or other, and the Hub sends it (``POST /internal/assistant/report``) with the question and the answer. erplora.com
-mails it to the support mailbox, as «Report a problem», and keeps nothing: no report, no issue opened anywhere, and
+mails it to the support mailbox and keeps nothing: no report, no issue opened anywhere, and
 reports of different businesses are never fused. The same answer reported twice in a day mails once. Each business
 has its own budget of reports.
 """

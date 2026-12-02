@@ -24,7 +24,7 @@ describe('supportEmail and supportMailto', () => {
     expect(supportMailto()).toBe('mailto:help@erplora.test');
   });
 
-  it.each(['', '""', '42', 'null', 'not json'])('has none to offer when the page carries no valid address (%s)', (json) => {
+  it.each(['', '""', '"not-an-address"', '42', 'null', 'not json'])('has none to offer when the page carries no valid address (%s)', (json) => {
     embed(json);
 
     expect(supportEmail()).toBe('');
