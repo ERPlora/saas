@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:86816d9d06e130dddb890fa5fa128902cc5c7f2c2ee2786ddbbbe6c85a22ee6c -->
+<!-- generated from WORKBOOK.md sha256:7a0bfbfdbb5641f6e2f57b23c227acbaaec4db276d7eef5d02cee08e35aed1c0 -->
 
 ## What it is for and who it is for
 
@@ -9,6 +9,8 @@ images, videos and other files, and the answer appears in the same conversation.
 - Each message is also an email: the team gets it in its mailbox and answers with "Reply"; the person gets a copy of
   each answer and can reply from their email.
 - The conversation is deleted with the account.
+- It is for questions, for help or to ask before buying. To report a failure there is "Report a problem" (ACCOUNTS-F38),
+  next to it in the user menu: ERPlora looks into it and answers by email.
 
 Who uses it:
 
@@ -26,9 +28,17 @@ Who uses it:
 - An erplora.com account is needed. Whoever signs in to a business with a PIN has no account to write with.
 - A message takes up to 10,000 characters and 5 files of any type, 20 MB at most all together. A message carries text,
   files or both.
-- Each account can send up to 30 messages an hour, counting together those from erplora.com and from its businesses.
+- Each account can send up to 30 messages an hour, counting together those from erplora.com, those from its
+  businesses and the reports of "Report a problem".
 
 ## Screens
+
+### Support
+In the panel, from "Support" in the user menu. The conversation with ERPlora's support takes the whole screen: the
+person's messages on the right, support's on the left with the name of whoever answers, the time of each one and the day
+above its own; at the top, "See earlier messages" while there are any. At the bottom, "Write a message…", with the clip
+("Attach files") and the paper plane ("Send"); what is attached is seen before it is sent and can be removed. It is the
+same screen as the hub's.
 
 ### Email with an answer
 The one the person receives with each answer from the team, in their language, with the name of whoever answers and the
@@ -55,38 +65,38 @@ its files says so in its error.
 
 | State | What the person sees |
 |---|---|
-| Loading | In the admin, the usual loading of a list. |
-| Empty | In the admin, "0 support conversations" and the empty list. |
-| Error | A message that cannot be kept says why and is not kept by halves: neither the text without its files nor the files without their message. |
-| No permission | The admin does not open without the role; not even a superuser adds, changes or deletes anything. |
+| Loading | In Support, "Loading the conversation…"; they can already write. In the admin, the usual loading of a list. |
+| Empty | In Support, "How can we help you?" and "Write to us here. A person will answer you in this chat and by email.". In the admin, "0 support conversations" and the empty list. |
+| Error | In Support, "The conversation could not be loaded." with the support email and "Try again", and what was already on screen stays; a message that does not leave says why above the box, and what was written and its files stay to be sent again. A message is never kept by halves: neither the text without its files nor the files without their message. |
+| No permission | Without a session, "Support" leads to the entrance. The admin does not open without the role; not even a superuser adds, changes or deletes anything. |
 
 ## Flows
 
 | ID | Flow | Status |
 |---|---|---|
-| SUPPORT-F01 | Write to support from erplora.com | not done |
-| SUPPORT-F02 | Write to support from a business | not done |
+| SUPPORT-F01 | Write to support from erplora.com | done |
+| SUPPORT-F02 | Write to support from a business | done |
 | SUPPORT-F03 | Go on with the conversation from email | done |
 | SUPPORT-F04 | Answer a customer from the support mailbox | done |
 | SUPPORT-F05 | Delete the conversation with the account | done |
 | SUPPORT-F06 | Read a conversation again in the admin | done |
 
 ### SUPPORT-F01 Write to support from erplora.com
-Status: not done — erplora.com already keeps the messages and their files and shows them to their account, live; the panel's "Support" screen is missing
+Status: done
 Actor: any person with an account
 Screen: Support (in the panel)
 Steps:
-1. Opens "Support": sees the last messages of their conversation, including what they wrote from a business or from their email, and can ask for the earlier ones. That marks it as read.
-2. Writes, attaches files if they want and sends. The message appears in the conversation at once.
+1. In the **User menu**, "Support" (also in the account opened from the app): they see the last messages of their conversation, including what they wrote from a business or from their email, and read further back with "See earlier messages". Seeing an answer marks the conversation as read.
+2. Writes, attaches files if they want and sends: Enter sends it and Shift+Enter starts a new line; on a touch screen the paper plane ("Send") sends it. The message appears in the conversation at once.
 3. The team's answer appears in the same conversation, without reloading, and a copy reaches their email.
 4. Photos and videos are seen in the conversation; any other file is downloaded with its name.
 In: the text, the files or both.
 Out: the message in the account's conversation, with the screen and the browser it was written from, and waiting to go out by email to the team. Event `support.message.added`.
 If it fails: with neither text nor files, "Write a message or attach a file."; over the limits, it says which one is exceeded; if a file arrives broken, "A file did not arrive whole. Attach it again."; if the files cannot be kept, "Your files could not be sent. Try again in a moment."; past the messages of an hour, "Too many attempts. Please try again in a few minutes.". In every case nothing of the message is kept. A file that cannot be opened says "The file could not be opened. Try again in a moment." or "That file is no longer in the conversation.". Of a very long email, the conversation shows the beginning; the whole of it is in the email.
-Involved: SUPPORT-F04 (the team receives it), accounts (ACCOUNTS-F26, the conversation goes in the copy of their data)
+Involved: SUPPORT-F04 (the team receives it), accounts (ACCOUNTS-F25, the user menu; ACCOUNTS-F26, the conversation goes in the copy of their data)
 
 ### SUPPORT-F02 Write to support from a business
-Status: not done — erplora.com already serves the hub: it keeps what is written there, gives it the conversation and its files, marks it as read and tells it about each answer; the hub's "Support" screen is missing
+Status: done
 Actor: any person who signs in to the business with their erplora.com account
 Screen: Support (in the hub)
 Steps:
@@ -96,8 +106,7 @@ Steps:
 In: the same as in SUPPORT-F01, plus the business.
 Out: the message in the account's conversation, with its business, which becomes the last one it was written from.
 If it fails: the same as in SUPPORT-F01. Whoever is no longer in the business neither writes nor reads from it. If the business is deleted, the conversation goes on, without it.
-Involved: SUPPORT-F04 (the team receives it)
-To be linked: hub — the hub's support chat and its notice of an answer
+Involved: SUPPORT-F04 (the team receives it), the hub (BASE-F135, its "Support" screen and its notice of an answer)
 
 ### SUPPORT-F03 Go on with the conversation from email
 Status: done

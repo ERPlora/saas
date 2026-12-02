@@ -273,7 +273,7 @@ test("ACCOUNTS-F24: the theme of the user menu is painted at once and kept in th
   expect(errors).toEqual([]);
 });
 
-test("ACCOUNTS-F25: the user menu has «Account», «Report a problem», «Help», the theme and «Sign out»; «Account» opens the profile", async ({
+test("ACCOUNTS-F25: the user menu has «Account», «Support», «Report a problem», «Help», the theme and «Sign out»; «Account» opens the profile", async ({
   page,
 }) => {
   const errors = watchPageErrors(page);
@@ -289,6 +289,7 @@ test("ACCOUNTS-F25: the user menu has «Account», «Report a problem», «Help�
       const menu = page.locator("ion-popover.sidebar-user-popover");
       await expect(menu.locator("ion-item")).toHaveText([
         "Account",
+        "Support",
         "Report a problem",
         "Help",
         "Theme",
@@ -317,7 +318,7 @@ test("ACCOUNTS-F26: «Download my data» saves a JSON with the account, its busi
   await page.goto("/dashboard/account/profile");
   const card = page.getByTestId("profile-export-card");
   await expect(card).toContainText(
-    "A copy of your account, your businesses and your ERPlora invoices, in a file other apps can read.",
+    "A copy of your account, your businesses, your ERPlora invoices and your conversation with support, in a file other apps can read.",
   );
   const download = page.waitForEvent("download");
   await page.getByTestId("profile-export").click();

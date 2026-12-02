@@ -44,7 +44,7 @@ import './panel-chrome.css';
 import { defineAsyncComponent, type Ref, ref } from 'vue';
 import { isNavigationFailure, type RouteRecordRaw } from 'vue-router';
 
-import { ACCOUNT, BUSINESSES, LAUNCHER, REPORT_PROBLEM } from '../accounts/frontend/paths';
+import { ACCOUNT, BUSINESSES, LAUNCHER, REPORT_PROBLEM, SUPPORT } from '../accounts/frontend/paths';
 import { recaptchaSiteKey } from '../accounts/frontend/recaptcha';
 import { panelAssistant } from '../assistant/frontend/options';
 import { useUnpaidNotices } from '../billing/frontend/notices';
@@ -63,7 +63,8 @@ const HOME_PATH = BUSINESSES;
 /** The SaaS's entries of the user menu, before Help and Sign out. */
 const USER_MENU_ITEMS: ShellUserMenuItem[] = [
   { id: 'account', labelKey: 'saas.userMenu.account', icon: 'ion:person-outline', to: ACCOUNT },
-  // «Report a problem» (ACCOUNTS-F38): sells nothing, so the app surfaces keep it.
+  // The support chat (SUPPORT-F01) and «Report a problem» (ACCOUNTS-F38): they sell nothing, so the app surfaces keep them.
+  { id: 'support', labelKey: 'saas.support', icon: 'ion:headset-outline', to: SUPPORT },
   { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', to: REPORT_PROBLEM },
 ];
 /**
@@ -262,8 +263,8 @@ export async function boot(
 }
 
 void boot(
-  import.meta.glob<AppRoutes>('../{accounts,hubs,billing,fiscal,assistant}/frontend/routes.ts', { eager: true }),
-  import.meta.glob<AppCatalogue>('../{accounts,hubs,billing,fiscal,assistant}/frontend/locale/*.json', {
+  import.meta.glob<AppRoutes>('../{accounts,hubs,billing,fiscal,assistant,support}/frontend/routes.ts', { eager: true }),
+  import.meta.glob<AppCatalogue>('../{accounts,hubs,billing,fiscal,assistant,support}/frontend/locale/*.json', {
     eager: true,
     import: 'default',
   }),

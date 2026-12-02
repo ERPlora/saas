@@ -15,6 +15,8 @@ export const STORE = `${PANEL}/store`;
 export const BILLING = `${PANEL}/billing`;
 /** Account (`/profile`, `/security`, `/preferences`, `/api-keys`). */
 export const ACCOUNT = `${PANEL}/account`;
+/** «Support» of the user menu: the support chat. */
+export const SUPPORT = `${PANEL}/support`;
 /** «Report a problem» of the user menu. */
 export const REPORT_PROBLEM = `${PANEL}/report-a-problem`;
 

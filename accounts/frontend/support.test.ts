@@ -2,7 +2,7 @@
 // from `SUPPORT_EMAIL`), never a second one typed in a page.
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SUPPORT_EMAIL_ID, supportMailto } from './support';
+import { SUPPORT_EMAIL_ID, supportEmail, supportMailto } from './support';
 
 function embed(json: string): void {
   const script = document.createElement('script');
@@ -16,20 +16,23 @@ afterEach(() => {
   document.getElementById(SUPPORT_EMAIL_ID)?.remove();
 });
 
-describe('supportMailto', () => {
-  it('writes to the address the SaaS embedded', () => {
+describe('supportEmail and supportMailto', () => {
+  it('are the address the SaaS embedded, and the link that writes to it', () => {
     embed('"help@erplora.test"');
 
+    expect(supportEmail()).toBe('help@erplora.test');
     expect(supportMailto()).toBe('mailto:help@erplora.test');
   });
 
-  it.each(['', '""', '42', 'null', 'not json'])('has none to offer when the page carries no valid address (%s)', (json) => {
+  it.each(['', '""', '"not-an-address"', '42', 'null', 'not json'])('has none to offer when the page carries no valid address (%s)', (json) => {
     embed(json);
 
+    expect(supportEmail()).toBe('');
     expect(supportMailto()).toBeUndefined();
   });
 
   it('has none to offer without the block', () => {
+    expect(supportEmail()).toBe('');
     expect(supportMailto()).toBeUndefined();
   });
 });

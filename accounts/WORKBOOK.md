@@ -197,8 +197,8 @@ Tres tarjetas que se guardan solas: «Apariencia» («Sistema», «Claro», «Os
 («Seguridad, facturas y pagos», siempre encendido, y «Avisos de mis negocios»).
 
 ### Menú de usuario
-El nombre y el correo arriba del menú lateral (en el móvil, dentro del menú): «Cuenta», «Ayuda», el tema y
-«Cerrar sesión».
+El nombre y el correo arriba del menú lateral (en el móvil, dentro del menú): «Cuenta», «Soporte»,
+«Reportar un problema», «Ayuda», el tema y «Cerrar sesión».
 
 ### Cerrar la sesión de erplora.com
 Adonde lleva «Cerrar sesión» de un negocio abierto en un dispositivo sin teclado de PIN, con el logo y «ERPlora
@@ -628,8 +628,8 @@ Actor: cualquier persona con cuenta
 Pantalla: Menú de usuario
 Pasos:
 1. Arriba del menú lateral (en el móvil, dentro del menú) está la tarjeta de la persona: sus iniciales, su nombre y su correo.
-2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Reportar un problema», «Ayuda», «Tema» y «Cerrar sesión».
-3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Reportar un problema», a ACCOUNTS-F38; «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
+2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Soporte», «Reportar un problema», «Ayuda», «Tema» y «Cerrar sesión».
+3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Reportar un problema», a ACCOUNTS-F38; «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
 Entra: la sesión.
 Sale: nada guardado.
 Si falla: sin sesión no hay menú: el panel lleva a la **Entrada**.
@@ -640,7 +640,7 @@ Estado: hecho
 Actor: cualquier persona con cuenta
 Pantalla: Cuenta › Perfil
 Pasos:
-1. En **Cuenta › Perfil**, la tarjeta «Exportar tus datos» dice «Una copia de tu cuenta, tus negocios y tus facturas de ERPlora, en un fichero que otras aplicaciones pueden leer.».
+1. En **Cuenta › Perfil**, la tarjeta «Exportar tus datos» dice «Una copia de tu cuenta, tus negocios, tus facturas de ERPlora y tu conversación con soporte, en un fichero que otras aplicaciones pueden leer.».
 2. La persona pulsa el icono «Descargar mis datos»: se apaga mientras se prepara.
 3. El navegador guarda el fichero «erplora-data-» con la fecha del día.
 Entra: la sesión.
@@ -654,7 +654,7 @@ Actor: cualquier persona con cuenta
 Pantalla: Cuenta › Perfil
 Pasos:
 1. En **Cuenta › Perfil**, la tarjeta «Eliminar tu cuenta» dice de entrada si algo la retiene: si es propietaria de un negocio, «Eres propietario de 1 negocio: transfiérelo o elimínalo antes de borrar la cuenta.» con el nombre del negocio, que lleva a sus ajustes; si paga el negocio de otra persona (con sus datos de pago, o porque tras un traspaso su plan se sigue cobrando en su tarjeta), que su propietario ponga sus datos de pago. Mientras tanto el icono «Eliminar cuenta» está apagado.
-2. Sin nada que la retenga, pulsa el icono «Eliminar cuenta»: el diálogo dice qué se borra (la cuenta, la foto, las preferencias y las claves de API, y todas las sesiones, también en las apps y en sus negocios), que no se puede deshacer y que «Tus facturas de ERPlora se conservan el tiempo que exige la ley.».
+2. Sin nada que la retenga, pulsa el icono «Eliminar cuenta»: el diálogo dice qué se borra (la cuenta, la foto, las preferencias, las claves de API y la conversación con soporte, y todas las sesiones, también en las apps y en sus negocios), que no se puede deshacer y que «Tus facturas de ERPlora se conservan el tiempo que exige la ley.».
 3. Escribe su correo para confirmar y pulsa «Eliminar cuenta». Si su última entrada no es reciente, antes confirma que es ella: con su contraseña o, si solo entra con Google, entrando otra vez con Google.
 4. La sesión se cierra y llega a la web pública.
 Entra: el correo escrito y, si hace falta, la contraseña o Google.
@@ -901,7 +901,7 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Cada puerta que se puede abusar lleva su propio freno, contado por dirección o por cuenta: la entrada, los códigos y los enlaces (ACCOUNTS-F11), el salto a un negocio (ACCOUNTS-F28), las claves de API (ACCOUNTS-F32), reportar un problema (ACCOUNTS-F38), el formulario de contacto de la web y los avisos de seguridad del navegador (60 por hora y dirección).
+1. Cada puerta que se puede abusar lleva su propio freno, contado por dirección o por cuenta: la entrada, los códigos y los enlaces (ACCOUNTS-F11), el salto a un negocio (ACCOUNTS-F28), las claves de API (ACCOUNTS-F32), reportar un problema (ACCOUNTS-F38) y los mensajes a soporte (SUPPORT-F01), que cuentan juntos, el formulario de contacto de la web y los avisos de seguridad del navegador (60 por hora y dirección).
 2. Pasado el freno, la petición se rechaza sin hacer nada y la pantalla lo dice.
 3. La dirección que cuenta es la real de quien llama, la que da el balanceador: una dirección escrita a mano en la petición no estrena contador, y el freno de una cuenta o de una clave no lo gasta otra.
 Entra: la dirección o la cuenta de quien llama.
@@ -916,7 +916,7 @@ Pantalla: ninguna
 Pasos:
 1. Algo en erplora.com tiene que avisar a una persona: un código, un enlace, una invitación, una factura, un cambio en su negocio.
 2. El correo lleva la marca de ERPlora, igual en todos: la franja de color arriba, el logo, el texto y el pie «Enviado por ERPlora» con el enlace a erplora.com. Un código va solo, en su recuadro, y los enlaces se pueden pulsar.
-3. Cada correo va en dos versiones que dicen lo mismo, con formato y en texto, para que se lea en cualquier programa de correo, y en el idioma de quien lo recibe; los del equipo de ERPlora (los problemas reportados, el formulario de contacto, las autorizaciones por revisar), en el del equipo.
+3. Cada correo va en dos versiones que dicen lo mismo, con formato y en texto, para que se lea en cualquier programa de correo, y en el idioma de quien lo recibe; los del equipo de ERPlora (los problemas reportados, los mensajes a soporte, el formulario de contacto, las autorizaciones por revisar), en el del equipo.
 4. Del correo solo se descarga el logo, desde erplora.com: nada más se pide a otra web.
 5. El correo sale desde la dirección de ERPlora por el servicio de correo de AWS.
 6. Si el servicio no contesta, erplora.com espera unos segundos, nunca minutos, y lo vuelve a intentar una vez.
@@ -993,7 +993,7 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
 - El panel es la SPA, con los componentes de `@erplora/ui`, y la web pública pinta sus tarjetas con los parciales de
   `public/templates/public/components/`.
 - Sin tareas de copias: las hace Aurora. Los errores son líneas de registro que CloudWatch cuenta; lo que cuenta una
-  persona es ACCOUNTS-F38.
+  persona llega por ACCOUNTS-F38 y por el chat de soporte (SUPPORT-F01).
 - ACCOUNTS-F49 es la única excepción al código de cada entrada, que no se apaga, y la pone el personal, nunca la
   persona. La marca es `User.is_store_review_account` (migración 0010, con `db_default`);
   `AccountAdapter.is_login_by_code_required` la lee después de la regla de un solo código, así que una dirección sin

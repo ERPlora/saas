@@ -13,6 +13,7 @@
     "billing/frontend/**/*",
     "fiscal/frontend/**/*",
     "assistant/frontend/**/*",
+    "support/frontend/**/*",
     "packages/ui/src/shell/shims.d.ts"
   ],
   "exclude": ["frontend/dist", "**/*.test.ts", "**/__tests__/**"]

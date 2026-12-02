@@ -549,6 +549,20 @@ msgstr ""
 "del tratamiento; el RESPONSABLE es el cliente que opera el Hub."
 
 #: templates/public/legal/privacy.html
+msgid "Support conversations:"
+msgstr "Conversaciones con soporte:"
+
+#: templates/public/legal/privacy.html
+msgid ""
+"what you write to our team from erplora.com, from your Hub or by email, with "
+"the files you attach, our answers, and the business, the page and the browser "
+"you write from."
+msgstr ""
+"lo que escribes a nuestro equipo desde erplora.com, desde tu Hub o por correo, "
+"con los archivos que adjuntas, nuestras respuestas, y el negocio, la página y "
+"el navegador desde los que escribes."
+
+#: templates/public/legal/privacy.html
 msgid "Technical usage data:"
 msgstr "Datos de uso técnico:"
 
@@ -659,6 +673,18 @@ msgstr ""
 "como mucho 90 días, porque la factura tiene que identificar a quién se emite "
 "(art. 17.3.b RGPD); ese día la factura pendiente se anula. Las facturas ya "
 "emitidas guardan su propia copia durante el plazo anterior."
+
+#: templates/public/legal/privacy.html
+msgid ""
+"Support conversations: kept with your account, in the European Union, until "
+"you delete it, which erases the messages and their files. Each message also "
+"travels by email: the copies in our support mailbox are erased when you ask "
+"us to."
+msgstr ""
+"Conversaciones con soporte: se guardan con tu cuenta, en la Unión Europea, "
+"hasta que la eliminas, y entonces se borran los mensajes y sus archivos. Cada "
+"mensaje viaja además por correo electrónico: las copias de nuestro buzón de "
+"soporte se borran si nos lo pides."
 
 #: templates/public/legal/privacy.html
 msgid "Marketing data: until consent is withdrawn."
@@ -959,6 +985,9 @@ msgstr ""
 #: templates/public/legal/cookies.html templates/public/legal/privacy.html
 msgid "December 2, 2026"
 msgstr "2 de diciembre de 2026"
+
+msgid "December 3, 2026"
+msgstr "3 de diciembre de 2026"
 
 #: templates/public/legal/cookies.html
 msgid ""

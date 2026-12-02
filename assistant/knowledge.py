@@ -50,6 +50,7 @@ WORKBOOK_APPS = {
     "billing": gettext_lazy("Billing"),
     "apps": gettext_lazy("Apps"),
     "public": "erplora.com",
+    "support": gettext_lazy("Support chat"),
 }
 #: Each language's WORKBOOK file.
 WORKBOOK_FILES = (("WORKBOOK.md", "es"), ("WORKBOOK.en.md", "en"))

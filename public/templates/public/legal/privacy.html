@@ -22,7 +22,7 @@
   {% include "public/partials/page_hero.html" with hero_compact=True %}
 {% endblock %}
 
-{% block updated %}{% trans "December 2, 2026" %}{% endblock %}
+{% block updated %}{% trans "December 3, 2026" %}{% endblock %}
 
 {% block legal_text %}
 
@@ -48,6 +48,7 @@
           <li><strong>{% trans "Account data:" %}</strong> {% trans "name, email, password (hashed), language, time zone, interface preferences." %}</li>
           <li><strong>{% trans "Billing data:" %}</strong> {% trans "customer's company name, tax ID (NIF/CIF), fiscal address, payment method (managed by Stripe — ERPlora does NOT store card numbers), payment history." %}</li>
           <li><strong>{% trans "ERP/POS operational data:" %}</strong> {% trans "data entered by the customer in their Hub (end customers, products, sales, employees, calendar, etc.). In this case ERPlora acts as data PROCESSOR; the CONTROLLER is the customer operating the Hub." %}</li>
+          <li><strong>{% trans "Support conversations:" %}</strong> {% blocktrans trimmed %}what you write to our team from erplora.com, from your Hub or by email, with the files you attach, our answers, and the business, the page and the browser you write from.{% endblocktrans %}</li>
           <li><strong>{% trans "Technical usage data:" %}</strong> {% trans "IP address, session identifier, access logs, error logs, service usage metrics." %}</li>
           <li><strong>{% trans "Cookies:" %}</strong> {% trans "see the" %} <a href="{% url 'public:cookies' %}" class="text-primary">{% trans "Cookie Policy" %}</a>.</li>
         </ul>
@@ -67,6 +68,7 @@
           <li>{% blocktrans trimmed %}Account and operational data: for the duration of the contractual relationship and, after its termination, for 6 years to comply with accounting and tax legal obligations (Commercial Code art. 30; General Tax Law art. 66), unless erasure is requested beforehand.{% endblocktrans %}</li>
           <li>{% trans "Billing data: 6 years from the last entry (art. 30 Commercial Code)." %}</li>
           <li>{% blocktrans trimmed %}Payer details (legal name, tax ID, address and billing email) and the payment customer at Stripe: erased when you delete your account. If an ERPlora invoice is still unpaid, they are kept until it is paid or cancelled, and 90 days at most, because the invoice must name whom it is issued to (Art. 17.3.b GDPR); on that day the unpaid invoice is cancelled. The invoices already issued keep their own copy for the period above.{% endblocktrans %}</li>
+          <li>{% blocktrans trimmed %}Support conversations: kept with your account, in the European Union, until you delete it, which erases the messages and their files. Each message also travels by email: the copies in our support mailbox are erased when you ask us to.{% endblocktrans %}</li>
           <li>{% trans "Marketing data: until consent is withdrawn." %}</li>
           <li>{% trans "Technical logs: 12 months for security investigation purposes." %}</li>
         </ul>

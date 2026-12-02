@@ -545,6 +545,10 @@ msgid "Apps"
 msgstr "Apps"
 
 #: knowledge.py
+msgid "Support chat"
+msgstr "Chat de soporte"
+
+#: knowledge.py
 msgid "%(monthly)s € a month or %(annual)s € a year, VAT excluded."
 msgstr "%(monthly)s € al mes o %(annual)s € al año, IVA no incluido."
 

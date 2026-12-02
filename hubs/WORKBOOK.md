@@ -784,7 +784,7 @@ Implicados: accounts (el pase de entrada y la cuenta de su propietario), billing
   `/shell/open/<id>/` (`hubs/shell.py`) hace lo mismo para un enlace: 302 al inicio del salto del Hub con
   `&shell=1`; sin sesión, `/shell/?next=…`; un negocio ajeno, 404; uno que no abre, vuelta a `/shell/`.
 - El panel vive bajo `/dashboard/`: Negocios
-  en `/dashboard/businesses`, Tienda, Facturación, Cuenta y «Reportar un problema» igual, nombrados una vez en
+  en `/dashboard/businesses`, Tienda, Facturación, Cuenta, Soporte y «Reportar un problema» igual, nombrados una vez en
   `base/navigation.py` (`PANEL`, menú, correos, vuelta de Stripe) y `accounts/frontend/paths.ts` (páginas; guardarraíl
   `paths.test.ts`). La Entrada (`/launch`, `/shell`), las invitaciones y las páginas de la entrada se quedan en la raíz.
   `/dashboard` y `/dashboard/` → `/dashboard/businesses`.

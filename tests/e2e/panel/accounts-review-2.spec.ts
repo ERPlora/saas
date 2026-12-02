@@ -1,11 +1,11 @@
 // flow: ACCOUNTS-F25 ACCOUNTS-F26 ACCOUNTS-F27 ACCOUNTS-F28 ACCOUNTS-F29 ACCOUNTS-F30 ACCOUNTS-F31 ACCOUNTS-F33
-// flow: ACCOUNTS-F34 ACCOUNTS-F36 ACCOUNTS-F38 ACCOUNTS-F43 ACCOUNTS-F47
+// flow: ACCOUNTS-F34 ACCOUNTS-F36 ACCOUNTS-F38 ACCOUNTS-F43 ACCOUNTS-F47 SUPPORT-F01
 // The review of the `hecho` flows of «the user menu, the data and the deletion of the account, the jump to a business
 // and back, the API keys and their documentation, the audit log, reporting a problem and the panel's platform»
-// (accounts/WORKBOOK.md, the second half of the review after accounts-review): every
-// screen of those flows in English AND in Spanish, at the three sizes (language-review.ts). The flows
-// themselves are played by accounts-profile, accounts-jump, accounts-keys, accounts-report and accounts-platform (in
-// English); here each screen is checked in the language the person reads. The flows without a screen (F32, F35,
+// (accounts/WORKBOOK.md, the second half of the review after accounts-review), and of the support chat
+// (support/WORKBOOK.md): every screen of those flows in English AND in Spanish, at the three sizes (language-review.ts).
+// The flows themselves are played by accounts-profile, accounts-jump, accounts-keys, accounts-report, accounts-platform and
+// support (in English); here each screen is checked in the language the person reads. The flows without a screen (F32, F35,
 // F37, F39–F41, F45, F46) have their integration tests; F42's pages and F43's maintenance page and F46's mails are
 // painted in both languages by public-errors, accounts-platform and accounts-mails.
 // Accounts of this spec: `e2e-acc7-…@example.com`, removed before and after, with their businesses.
@@ -106,6 +106,7 @@ for (const { lang, locale } of LANGUAGES) {
         await openUserMenu(page);
         await expect(page.locator('ion-popover.sidebar-user-popover ion-item')).toHaveText([
           t(lang, 'saas.userMenu.account'),
+          t(lang, 'saas.support'),
           t(lang, 'saas.userMenu.reportProblem'),
           t(lang, 'userMenu.help'),
           t(lang, 'userMenu.theme'),
@@ -362,6 +363,28 @@ for (const { lang, locale } of LANGUAGES) {
       });
       await page.getByTestId('report-back').click();
       await expect(page).toHaveURL(/\/dashboard\/account\/security$/);
+      expect(errors).toEqual([]);
+    });
+
+    test(`SUPPORT-F01 (${lang}): «Support» from the user menu, empty and with a message`, async ({ page }) => {
+      const errors = watchPageErrors(page);
+      const account = await createAccount(address('support', lang), lang);
+      await signIn(page.request, account);
+
+      await page.goto('/dashboard/account/security');
+      await openUserMenu(page);
+      await page.getByTestId('user-menu-support').click();
+      await expect(page).toHaveURL(/\/dashboard\/support$/);
+      await review(page, lang, 'SUPPORT-F01-empty', async () => {
+        await expect(page.getByTestId('support-chat-empty')).toContainText(t(lang, 'supportChat.emptyHeading'));
+        await expect(page.getByTestId('support-chat-empty')).toContainText(t(lang, 'supportChat.emptyMessage'));
+      });
+      await page.getByTestId('support-chat-input').locator('textarea').fill('12345');
+      await page.getByTestId('support-chat-send').click();
+      await review(page, lang, 'SUPPORT-F01-written', async () => {
+        await expect(page.getByTestId('support-chat-message')).toContainText('12345');
+        await expect(page.getByTestId('support-chat-day')).toHaveText(t(lang, 'supportChat.today'));
+      });
       expect(errors).toEqual([]);
     });
   });

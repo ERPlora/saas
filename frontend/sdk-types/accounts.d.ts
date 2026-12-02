@@ -129,8 +129,8 @@ export interface ExportApiKeyOut {
   revoked_at: string | null;
 }
 
-/** `accounts.DataExportOut`: the file of «Download my data» (GDPR art. 20, ACCOUNTS-F26); `businesses` and
- *  `invoices` are the rows of hubs and billing as those apps write them. */
+/** `accounts.DataExportOut`: the file of «Download my data» (GDPR art. 20, ACCOUNTS-F26); `businesses`,
+ *  `invoices` and `support_messages` are the rows of hubs, billing and support as those apps write them. */
 export interface DataExportOut {
   format: 'erplora.account-export';
   version: number;
