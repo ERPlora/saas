@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14"
 resolution-markers = [
     "platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
@@ -728,6 +728,15 @@ wheels = [
 ]
 
 [[package]]
+name = "imapclient"
+version = "4.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ad/d1/32440f5e80d5b7bff1c56c5f6d37bd7d78d045a05cef64d6325ca88dd94b/imapclient-4.3.0.tar.gz", hash = "sha256:71c9cb3e8ee0835bcae79b49c9059ef26901a308c94261f7a7002bd76ada5ad8", size = 74087, upload-time = "2026-11-17T17:43:34.032Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/69/000aac3d3da7ec9cca0648c29fc4db2a139908ac4d427894936d7cefba91/imapclient-4.3.0-py3-none-any.whl", hash = "sha256:8341a0db668ab0aa5aad4b0526d059d0e21f03b0a943c4bb6d01083518eaaed2", size = 56787, upload-time = "2026-11-17T17:43:32.868Z" },
+]
+
+[[package]]
 name = "import-linter"
 version = "2.17"
 source = { registry = "https://pypi.org/simple" }
@@ -760,6 +769,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz", hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960", size = 21209, upload-time = "2026-10-06T22:48:38.076Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
+]
+
+[[package]]
+name = "inscriptis"
+version = "2.7.7"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "lxml" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/20/a1/5d24cf6443a7bd0233a72de98bef624856970ddb3849fdc27751de0f0678/inscriptis-2.7.7.tar.gz", hash = "sha256:d98d6a2e06dbc21f087a6938efa59fb5746483c0e4ee2174a93936633c5fab2d", size = 1599339, upload-time = "2026-11-19T13:15:03.267Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6d/87/f6f09fa45808a22ebcd3cdd4580098c3a001a2f050cf1455b17189a698d3/inscriptis-2.7.7-py3-none-any.whl", hash = "sha256:3937b9dee5df4386e3873639c64aa63684559e28551dba1e1faedc4f67308128", size = 48210, upload-time = "2026-11-19T13:15:01.336Z" },
 ]
 
 [[package]]
@@ -1388,6 +1410,16 @@ wheels = [
 ]
 
 [[package]]
+name = "quotequail"
+version = "0.5.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "lxml" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2d/b9/dbacdb88d15ff96dda0ae309f7e27942ec0e6e1de9f81f1c633bc9a6eb5d/quotequail-0.5.4.tar.gz", hash = "sha256:675e3e93fc7696a49fb08ba25ebd1291983c10b0bbae8a0512b2d745e9c0016a", size = 27370, upload-time = "2026-09-21T11:40:07.451Z" }
+
+[[package]]
 name = "redis"
 version = "8.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1504,6 +1536,8 @@ dependencies = [
     { name = "erplora-live" },
     { name = "httpx" },
     { name = "idna" },
+    { name = "imapclient" },
+    { name = "inscriptis" },
     { name = "nh3" },
     { name = "openpyxl" },
     { name = "pgvector" },
@@ -1511,6 +1545,7 @@ dependencies = [
     { name = "pypdf" },
     { name = "python-decouple" },
     { name = "python-docx" },
+    { name = "quotequail" },
     { name = "redis" },
     { name = "reportlab" },
     { name = "requests" },
@@ -1545,6 +1580,8 @@ requires-dist = [
     { name = "erplora-live", editable = "packages/live" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "idna", specifier = ">=3.10" },
+    { name = "imapclient", specifier = ">=4.3" },
+    { name = "inscriptis", specifier = ">=2.7" },
     { name = "nh3", specifier = ">=0.3" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pgvector", specifier = ">=0.5" },
@@ -1552,6 +1589,7 @@ requires-dist = [
     { name = "pypdf", specifier = ">=6.0" },
     { name = "python-decouple", specifier = ">=3.8" },
     { name = "python-docx", specifier = ">=1.2" },
+    { name = "quotequail", specifier = ">=0.5.4" },
     { name = "redis", specifier = ">=8.1.0" },
     { name = "reportlab", specifier = ">=4.4" },
     { name = "requests", specifier = ">=2.32" },

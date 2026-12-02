@@ -40,6 +40,9 @@ dependencies = [
     "pgvector>=0.5",
     "dnspython>=2.8",
     "idna>=3.10",
+    "quotequail>=0.5.4",
+    "inscriptis>=2.7",
+    "imapclient>=4.3",
 ]
 
 [tool.uv]
