@@ -9,6 +9,7 @@
 // which no server test can submit. The third measures a table wider than a phone: it scrolls
 // sideways inside its own box, and on a desktop it still fills the text. The fourth, a long address
 // in a sentence: on a phone it wraps inside the text, while in a table and on a desktop it stays whole.
+// The fifth, the names of the required apps on a phone: each one is read whole.
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -172,6 +173,21 @@ test('a long address in the text wraps inside the card on a phone and stays whol
   await page.setViewportSize({ width: 1440, height: 900 });
   expect(await lineCount(inText)).toBe(1);
 });
+
+for (const locale of ['en-GB', 'es-ES']) {
+  test(`the name of a required app is read whole on a phone (${locale})`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, locale, viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    await page.goto(`/apps/${APP}/`);
+    const label = page.locator('.ep-store-required ion-item.hydrated ion-label');
+    await expect(label).toContainText(locale === 'es-ES' ? 'E2E Impuestos' : 'E2E Customers');
+
+    // ion-label clips what does not fit: a word wider than the label loses its end.
+    expect(await label.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: shot(`store-required--${locale}-375`), fullPage: true });
+    await context.close();
+  });
+}
 
 // Phone, tablet and desktop: nothing wider than the screen, in English and Spanish.
 for (const width of [390, 834, 1440]) {

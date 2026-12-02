@@ -487,12 +487,10 @@ def test_each_listed_required_app_is_a_linked_row_with_icon_name_and_access(
     assert 'href="/apps/inventory/"' in opening
     assert re.search(r"\bbutton\b", opening)
     assert re.search(r'<span slot="start"[^>]*>\s*<svg', inventory)
-    assert (
-        text_of(re.search(r"<ion-label>(.*?)</ion-label>", inventory, re.S).group(1))
-        == "Stock"
-    )
-    assert re.search(r'<span slot="end">\s*<span class="ep-status-pill', inventory)
-    assert "Included in every plan" in text_of(inventory)
+    # The access goes under the name: beside it, on a phone, it left no room to read the name.
+    label = re.search(r"<ion-label>(.*?)</ion-label>", inventory, re.S).group(1)
+    assert re.fullmatch(r"\s*Stock\s*<p>Included in every plan</p>\s*", label)
+    assert 'slot="end"' not in inventory
     # A required app that is not listed: its name, and no page to link to.
     assert "href" not in loyalty
     assert "Loyalty" in text_of(loyalty)

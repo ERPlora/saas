@@ -5,7 +5,8 @@ database of ``.env``. The rows are the ones the Hub's ``register_apps`` would wr
 (``apps/tests/factories.py``): a listed app whose Spanish documentation holds a Mermaid diagram, two
 addresses longer than a phone's line (one in code, one in plain text) and a table wider than a
 phone, and no English one, so the page also shows the «only in Spanish» notice;
-it requires a premium app, so its overview also paints the «Required apps» card.
+it requires a premium app, so its overview also paints the «Required apps» card; its name holds a word as long as
+the real ones («Customers», «Impuestos»), which a phone has to show whole.
 It has a video in each language (store-video.spec.ts); the app it requires has none.
 """
 
@@ -55,8 +56,8 @@ def main(action: str) -> None:
     if action == "seed":
         make_app(
             REQUIRED_ID,
-            name_en="E2E Store Base",
-            name_es="E2E Base",
+            name_en="E2E Customers",
+            name_es="E2E Impuestos",
             category="sales",
             premium=True,
         )
