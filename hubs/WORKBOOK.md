@@ -784,14 +784,14 @@ Implicados: accounts (el pase de entrada y la cuenta de su propietario), billing
   `/shell/open/<id>/` (`hubs/shell.py`) hace lo mismo para un enlace: 302 al inicio del salto del Hub con
   `&shell=1`; sin sesión, `/shell/?next=…`; un negocio ajeno, 404; uno que no abre, vuelta a `/shell/`.
 - El panel vive bajo `/dashboard/`: Negocios
-  en `/dashboard/businesses`, Tienda, Facturación, Cuenta y «Reportar un problema» igual, nombrados una vez en
+  en `/dashboard/businesses`, Tienda, Facturación, Cuenta y Soporte igual, nombrados una vez en
   `base/navigation.py` (`PANEL`, menú, correos, vuelta de Stripe) y `accounts/frontend/paths.ts` (páginas; guardarraíl
   `paths.test.ts`). La Entrada (`/launch`, `/shell`), las invitaciones y las páginas de la entrada se quedan en la raíz.
   `/dashboard` y `/dashboard/` → `/dashboard/businesses`.
 - Direcciones anteriores (F03, F09, F10, F13): `hubs/redirects.py`, 301 directo (un salto) de `/dashboard/`,
   `/dashboard/hubs/`, `…/active/`, `…/inactive/`, `…/create/` (`/dashboard/businesses?create=1`) y `…/<id>/qr/` (el
   Resumen). El resto de esas direcciones bajo `/dashboard/` las redirige cada app. Las del panel en la raíz (`/businesses`,
-  `/account`, `/billing`, `/store`, `/report-a-problem` y sus hijas, a las que enlaza el Hub) son 301 de
+  `/account`, `/billing`, `/store` y sus hijas, a las que enlaza el Hub) son 301 de
   `config/urls.py` (`MovedToPanel`) a la misma página bajo `/dashboard/`, con su consulta (`config/tests/test_panel_prefix.py`).
 - Quitar a quien aún paga (HUBS-F27): `hubs.member.remove`
   no saca del negocio a quien aún lo paga (`queries.payers.still_pays`: es dueño de su pagador, o tras un traspaso el plan

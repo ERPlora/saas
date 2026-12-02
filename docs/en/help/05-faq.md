@@ -47,12 +47,14 @@ There is a single installable **ERPlora app** for desktop and Android: it is the
 
 Each business has its own database, in the cloud managed by ERPlora.
 
-### How do I report a problem?
+### How do I talk to support?
 
-Inside the Hub, "Report a problem", in the user menu, opens a form without leaving the business, and support answers to your account's email. It shows if you signed in with your account, not in a session opened with a PIN. The report already carries your account, your businesses, the page you were on and your browser; you tell us:
+In "Support", in the user menu, both on erplora.com and inside the Hub. It is a chat with a person on our team: you write, attach photos, videos or other files (up to five per message and 20 MB in all), and the answer reaches you right there and in your email, which you can also reply from. The conversation is the same on erplora.com and in all your businesses. In the Hub it shows if you signed in with your account, not in a session opened with a PIN.
+
+Your message already carries your account, the business, the page you came from and your browser. If something fails, you tell us:
 
 - The user action you were performing.
 - The exact error message.
 - Whether the issue affects one user or everyone.
 
-You can also write from [Support](/support/). Never include passwords, PINs, verification codes or certificates or private signing keys in a support message.
+If you cannot sign in to your account, write to us from the [Support](/support/) page. Never include passwords, PINs, verification codes or certificates or private signing keys in a support message.

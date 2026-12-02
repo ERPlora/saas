@@ -118,10 +118,10 @@ Flujos en `WORKBOOK.md` (`HUBS-F01`…`HUBS-F14`, parte 1 de 4 de la migración;
   con la que la app enlaza el terminal al negocio. `GET /shell/open/<id>/` (`shell.py`) es la misma puerta para un
   enlace: sin sesión, al inicio de la app; negocio ajeno o desconocido, 404; uno que no abre ahora, vuelta al lanzador.
 - **El panel bajo `/dashboard/`** (FIX-SAAS-PANEL-UNDER-DASHBOARD-PREFIX): Negocios es `/dashboard/businesses` (y
-  `/dashboard/businesses/<id>/<sección>`), como la Tienda, Facturación, Cuenta y «Reportar un problema»; `/dashboard` y
+  `/dashboard/businesses/<id>/<sección>`), como la Tienda, Facturación, Cuenta y Soporte; `/dashboard` y
   `/dashboard/` abren Negocios. La Entrada (`/launch`, `/shell`) y las invitaciones siguen en la raíz. Las rutas se
   nombran en `base/navigation.py` (servidor) y `accounts/frontend/paths.ts` (páginas). Las de la raíz de antes
-  (`/businesses…`, `/account…`, `/billing…`, `/store…`, `/report-a-problem`) son 301 a la misma página bajo `/dashboard/`
+  (`/businesses…`, `/account…`, `/billing…`, `/store…`) son 301 a la misma página bajo `/dashboard/`
   con su consulta (`config/urls.py`, `MovedToPanel`): el Hub enlaza aún a ellas.
 - **Direcciones viejas** (`redirects.py`, 301 en un salto): `/dashboard/`, `/dashboard/hubs/{,active/,inactive/}` →
   `/dashboard/businesses`; `/dashboard/hubs/create/` → `/dashboard/businesses?create=1`; `/dashboard/hubs/<id>/qr/` → el

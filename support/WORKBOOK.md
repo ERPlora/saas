@@ -1,7 +1,7 @@
 # Workbook — Chat de soporte (support)
 Prefijo: SUPPORT
 Alcance MVP: fase 1 (hablar con una persona de ERPlora desde el panel, desde el hub o por correo, en una sola conversación por cuenta)
-Estado de la app: en construcción (2026-12-02)
+Estado de la app: completa (2026-12-02)
 
 > Manual de uso y especificación de la app `support` del SaaS (erplora.com): la conversación de cada cuenta con el
 > equipo de ERPlora. La persona la ve como un chat y el equipo contesta desde su programa de correo. Cada flujo dice
@@ -37,6 +37,13 @@ Quién la usa:
 
 ## Pantallas
 
+### Soporte
+En el panel, desde «Soporte» del menú de usuario. La conversación con el soporte de ERPlora ocupa toda la pantalla: los
+mensajes de la persona a la derecha, los de soporte a la izquierda con el nombre de quien contesta, la hora de cada uno y
+el día encima de los suyos; arriba, «Ver mensajes anteriores» mientras los haya. Abajo, «Escribe un mensaje…», con el clip
+(«Adjuntar archivos») y el avión («Enviar»); lo adjuntado se ve antes de enviarlo y se puede quitar. Es la misma pantalla
+que la del hub.
+
 ### Correo de una respuesta
 El que recibe la persona con cada respuesta del equipo, en su idioma, con el nombre de quien contesta y los archivos que
 envió. Al contestarlo, lo que escribe entra en la conversación.
@@ -60,38 +67,38 @@ sus archivos lo dice en su error.
 
 | Estado | Qué ve la persona |
 |---|---|
-| Cargando | En el admin, la carga normal de una lista. |
-| Vacío | En el admin, «0 conversaciones de soporte» y la lista vacía. |
-| Error | Un mensaje que no se puede guardar dice por qué y no se guarda a medias: ni el texto sin sus archivos ni los archivos sin su mensaje. |
-| Sin permiso | El admin no se abre sin el papel; ni un superusuario añade, cambia o borra nada. |
+| Cargando | En Soporte, «Cargando la conversación…»; ya se puede escribir. En el admin, la carga normal de una lista. |
+| Vacío | En Soporte, «¿En qué podemos ayudarte?» y «Escríbenos aquí. Te contestará una persona, en este chat y por correo.». En el admin, «0 conversaciones de soporte» y la lista vacía. |
+| Error | En Soporte, «No se ha podido cargar la conversación.» con el correo de soporte y «Reintentar», y lo que ya se veía sigue ahí; un mensaje que no sale dice por qué encima del cuadro, y lo escrito y sus archivos se quedan para enviarlos otra vez. Un mensaje nunca se guarda a medias: ni el texto sin sus archivos ni los archivos sin su mensaje. |
+| Sin permiso | Sin sesión, «Soporte» lleva a la entrada. El admin no se abre sin el papel; ni un superusuario añade, cambia o borra nada. |
 
 ## Flujos
 
 | ID | Flujo | Estado |
 |---|---|---|
-| SUPPORT-F01 | Escribir a soporte desde erplora.com | no hecho |
-| SUPPORT-F02 | Escribir a soporte desde un negocio | no hecho |
+| SUPPORT-F01 | Escribir a soporte desde erplora.com | hecho |
+| SUPPORT-F02 | Escribir a soporte desde un negocio | hecho |
 | SUPPORT-F03 | Seguir la conversación desde el correo | hecho |
 | SUPPORT-F04 | Contestar a un cliente desde el buzón de soporte | hecho |
 | SUPPORT-F05 | Borrar la conversación con la cuenta | hecho |
 | SUPPORT-F06 | Releer una conversación en el admin | hecho |
 
 ### SUPPORT-F01 Escribir a soporte desde erplora.com
-Estado: no hecho — erplora.com ya guarda los mensajes y sus archivos y los enseña a su cuenta, en vivo; falta la pantalla «Soporte» del panel
+Estado: hecho
 Actor: cualquier persona con cuenta
 Pantalla: Soporte (en el panel)
 Pasos:
-1. Abre «Soporte»: ve los últimos mensajes de su conversación, también lo que escribió desde un negocio o desde su correo, y puede pedir los anteriores. Con eso queda leída.
-2. Escribe, adjunta archivos si quiere y envía. El mensaje aparece en la conversación al momento.
+1. En el **Menú de usuario**, «Soporte» (también en la cuenta abierta desde la aplicación): ve los últimos mensajes de su conversación, también lo que escribió desde un negocio o desde su correo, y lee hacia atrás con «Ver mensajes anteriores». Al ver una respuesta, la conversación queda leída.
+2. Escribe, adjunta archivos si quiere y envía: Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»). El mensaje aparece en la conversación al momento.
 3. La respuesta del equipo aparece en la misma conversación, sin recargar, y le llega copia a su correo.
 4. Las fotos y los vídeos se ven en la conversación; cualquier otro archivo se descarga con su nombre.
 Entra: el texto, los archivos o las dos cosas.
 Sale: el mensaje en la conversación de la cuenta, con la pantalla y el navegador desde los que se escribió, y pendiente de salir por correo al equipo. Evento `support.message.added`.
 Si falla: sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; por encima de los límites, dice cuál se pasa; si un archivo llega roto, «Un archivo no ha llegado entero. Vuelve a adjuntarlo.»; si los archivos no se pueden guardar, «No se han podido enviar tus archivos. Vuelve a intentarlo dentro de un momento.»; pasados los mensajes de una hora, «Demasiados intentos. Vuelve a intentarlo en unos minutos.». En todos los casos no se guarda nada del mensaje. Un archivo que no se puede abrir dice «No se ha podido abrir el archivo. Vuelve a intentarlo dentro de un momento.» o «Ese archivo ya no está en la conversación.». De un correo muy largo, la conversación enseña el principio; entero está en el correo.
-Implicados: SUPPORT-F04 (el equipo lo recibe), accounts (ACCOUNTS-F26, la conversación va en la copia de sus datos)
+Implicados: SUPPORT-F04 (el equipo lo recibe), accounts (ACCOUNTS-F25, el menú de usuario; ACCOUNTS-F26, la conversación va en la copia de sus datos)
 
 ### SUPPORT-F02 Escribir a soporte desde un negocio
-Estado: no hecho — erplora.com ya atiende al hub: guarda lo que se escribe en él, le da la conversación y sus archivos y la marca como leída; faltan la pantalla «Soporte» del hub y el aviso de una respuesta
+Estado: hecho
 Actor: cualquier persona que entra en el negocio con su cuenta de erplora.com
 Pantalla: Soporte (en el hub)
 Pasos:
@@ -101,8 +108,7 @@ Pasos:
 Entra: lo mismo que en SUPPORT-F01, más el negocio.
 Sale: el mensaje en la conversación de la cuenta, con su negocio, que queda como el último desde el que escribió.
 Si falla: lo mismo que en SUPPORT-F01. Quien ya no es del negocio no escribe ni lee desde él. Si el negocio se elimina, la conversación sigue, sin él.
-Implicados: SUPPORT-F04 (el equipo lo recibe)
-Pendiente de enlazar: hub — el chat de soporte del hub y su aviso de una respuesta
+Implicados: SUPPORT-F04 (el equipo lo recibe), el hub (BASE-F135, su pantalla «Soporte» y su aviso de una respuesta)
 
 ### SUPPORT-F03 Seguir la conversación desde el correo
 Estado: hecho
@@ -187,7 +193,7 @@ Implicados: ninguno
   `…/messages/list`, `…/messages/read` y `/internal/support/attachments/get`, firmadas, con la cuenta de la sesión del
   Hub (`account`) y el negocio (`hub`). Corren las mismas operaciones en nombre de esa cuenta: 404
   `accounts.unknown_account`, 403 `accounts.not_a_member` si no entra en ese negocio.
-- **Límite**: `SUPPORT_REPORT_RATELIMIT` (30 por hora y cuenta), común al panel, al Hub y a «Reportar un problema»; 429
+- **Límite**: `SUPPORT_MESSAGE_RATELIMIT` (30 por hora y cuenta), común al panel y al Hub; 429
   `accounts.too_many_attempts`. Se cuenta antes de guardar nada.
 - **Identificadores de correo**: `mail_id` es el `Message-ID` con el que sale nuestro correo (al equipo si el mensaje
   es del cliente, al cliente si es del agente) y lleva 122 bits al azar; `received_id`, el del correo por el que
@@ -231,7 +237,13 @@ Implicados: ninguno
 - **Borrado** (SUPPORT-F05): `post_delete` de `Conversation` borra tras el COMMIT la carpeta entera de la cuenta, la
   borre quien la borre. Un almacén que no contesta deja una línea ERROR `support.files_not_deleted folder=…`. El bucket
   tiene versiones: la copia de un archivo borrado caduca por la regla de ciclo de vida del repo de infraestructura.
-- El asistente del panel no lee este manual mientras `support` no esté en `assistant.knowledge.WORKBOOK_APPS`.
+- **La pantalla** (`frontend/pages/SupportPage.vue`, `/dashboard/support`) pinta `SupportChat` de `@erplora/ui`, el mismo
+  componente que el hub; `frontend/conversation.ts` lleva la conversación: la página más reciente llega en vivo y las
+  anteriores se piden con `before`. Marca la lectura cuando una respuesta está a la vista: en una pestaña tapada espera a
+  que se mire. `/report-a-problem` y `/dashboard/report-a-problem`, el formulario al que sustituyó, llevan aquí (301).
+- **Pruebas**: las del servidor en `tests/`, las de la pantalla junto a su código y el recorrido entero (un mensaje con un
+  archivo, su correo, la respuesta por correo y su llegada en vivo) en `tests/e2e/panel/support.spec.ts`.
+- El asistente del panel responde con este manual (`assistant.knowledge.WORKBOOK_APPS`), hasta este apartado.
 
 ## Lo que NO hace, a propósito
 

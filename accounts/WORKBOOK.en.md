@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5426d0b5fda8643840eeacff39d64d5dcf54a169e8d683c670b25222522a3cb5 -->
+<!-- generated from WORKBOOK.md sha256:86953acbb23ac3c4871619872ab3cffdbec6a30f1fbdb389a4110f7d735a8442 -->
 
 ## What it is for and who it is for
 
@@ -174,8 +174,8 @@ Three cards that save on their own: "Appearance" ("System", "Light", "Dark" and 
 ("Security, invoices and payments", always on, and "Business notices").
 
 ### User menu
-The name and the email at the top of the side menu (on a phone, inside the menu): "Account", "Help", the
-theme and "Sign out".
+The name and the email at the top of the side menu (on a phone, inside the menu): "Account", "Support",
+"Help", the theme and "Sign out".
 
 ### Sign out of erplora.com
 Where a business's "Sign out" leads on a device without the PIN pad, with the logo and "ERPlora Cloud · Global
@@ -255,7 +255,6 @@ the "message in Spanish" (empty, Spanish visitors read the English one), and the
 | ACCOUNTS-F35 | Erase the accounts unused for two years | done |
 | ACCOUNTS-F36 | See who changed an account | done |
 | ACCOUNTS-F37 | Erase the audit log older than 90 days | done |
-| ACCOUNTS-F38 | Report a problem to support | done |
 | ACCOUNTS-F39 | Let each page load only what is erplora.com's | done |
 | ACCOUNTS-F40 | Keep in the log what happens, without personal data or secrets | done |
 | ACCOUNTS-F41 | Start erplora.com and serve each request | done |
@@ -605,8 +604,8 @@ Actor: any person with an account
 Screen: User menu
 Steps:
 1. At the top of the side menu (on a phone, inside the menu) is the person's card: their initials, their name and their email.
-2. Tapping it opens the **User menu**: "Account", "Report a problem", "Help", "Theme" and "Sign out".
-3. "Account" leads to **Account › Profile**, from where **Security**, **Preferences** and **API keys** are reached; "Report a problem", to ACCOUNTS-F38; "Help", to the help; "Theme", to ACCOUNTS-F24; "Sign out", to ACCOUNTS-F09.
+2. Tapping it opens the **User menu**: "Account", "Support", "Help", "Theme" and "Sign out".
+3. "Account" leads to **Account › Profile**, from where **Security**, **Preferences** and **API keys** are reached; "Support", to the conversation with support (SUPPORT-F01); "Help", to the help; "Theme", to ACCOUNTS-F24; "Sign out", to ACCOUNTS-F09.
 In: the session.
 Out: nothing saved.
 If it fails: without a session there is no menu: the panel leads to the **Entrance**.
@@ -631,7 +630,7 @@ Actor: any person with an account
 Screen: Account › Profile
 Steps:
 1. In **Account › Profile**, the "Delete your account" card says up front whether something holds it: if they own a business, "You own 1 business: transfer or delete it before deleting your account." with the business's name, which leads to its settings; if they pay for someone else's business (with their payment details, or because after a hand-over its plan is still charged to their card), that its owner enter their own payment details. Meanwhile the "Delete account" icon is off.
-2. With nothing holding it, they tap the "Delete account" icon: the dialog says what goes (the account, the photo, the preferences and the API keys, and every session, also in the apps and in their businesses), that it cannot be undone and that "Your ERPlora invoices are kept for as long as the law requires.".
+2. With nothing holding it, they tap the "Delete account" icon: the dialog says what goes (the account, the photo, the preferences, the API keys and the conversation with support, and every session, also in the apps and in their businesses), that it cannot be undone and that "Your ERPlora invoices are kept for as long as the law requires.".
 3. They type their email to confirm and tap "Delete account". If their last sign-in is not recent, first they confirm it is them: with their password or, if they only sign in with Google, by signing in with Google again.
 4. The session ends and they reach the public website.
 In: the email typed and, if needed, the password or Google.
@@ -775,20 +774,6 @@ Out: the log with only the last 90 days; nothing else changes, except that resou
 If it fails: if a batch cannot be erased, the task ends with an error so the team sees it; what was erased before stays erased and the next pass goes on from there. If a pass is already running, the second does nothing. The team can count what would be erased without erasing anything, and change how many days are kept.
 Involved: none
 
-### ACCOUNTS-F38 Report a problem to support
-Status: done
-Actor: any person with an account
-Screen: Report a problem
-Steps:
-1. In the **User menu**, "Report a problem" (also in the account opened from the app). The screen says "Tell us what went wrong. We will reply by email.".
-2. They write "Subject" and "What happened?" ("Describe the steps and what you expected to happen") and press "Send report", which waits until both are written. Below, the screen warns: "Your account, your businesses, the page you came from and your browser go with your report.".
-3. They see "Report sent", with the email support will answer to, and "Back", which leads to the screen they came from.
-4. From a business, "Report a problem" in the hub's user menu opens the same in a window, without leaving the business, for whoever entered with their account (never with a PIN): the report arrives the same way, with the business it is sent from (BASE-F108).
-In: the subject and what happened.
-Out: a mail to the support mailbox with the subject, the text and, below, the account, its businesses, where it comes from (the panel or the hub, and from the hub, the business), the screen they came from and their browser; when answering, support writes straight to the person. Nothing is kept on erplora.com and no ticket is opened.
-If it fails: "Add a subject." or "Describe the problem, please." under its field; after thirty in an hour, "Too many attempts. Please try again in a few minutes." (the limit counts the reports and the support chat's messages together, the panel's and the hub's); if the mail cannot leave, a notice with the support address to write to directly. In every case what was written stays and can be sent again.
-Involved: the hub (its user menu, BASE-F108)
-
 ### ACCOUNTS-F39 Let each page load only what is erplora.com's
 Status: done
 Actor: system
@@ -878,7 +863,7 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. Each door that can be abused carries its own brake, counted per address or per account: the sign-in, the codes and the links (ACCOUNTS-F11), the jump to a business (ACCOUNTS-F28), the API keys (ACCOUNTS-F32), reporting a problem (ACCOUNTS-F38), the web's contact form and the browser's security reports (60 an hour per address).
+1. Each door that can be abused carries its own brake, counted per address or per account: the sign-in, the codes and the links (ACCOUNTS-F11), the jump to a business (ACCOUNTS-F28), the API keys (ACCOUNTS-F32), the messages to support (SUPPORT-F01), the web's contact form and the browser's security reports (60 an hour per address).
 2. Past the brake, the request is refused without doing anything and the screen says so.
 3. The address that counts is the caller's real one, the one the load balancer gives: an address typed by hand into the request does not start a new counter, and one account's or key's brake is not spent by another.
 In: the caller's address or account.
@@ -893,13 +878,13 @@ Screen: none
 Steps:
 1. Something in erplora.com has to tell a person: a code, a link, an invitation, an invoice, a change in their business.
 2. The email carries ERPlora's brand, the same in all of them: the coloured stripe on top, the logo, the text and the footer "Sent by ERPlora" with the link to erplora.com. A code stands alone, in its box, and the links can be clicked.
-3. Each email comes in two versions that say the same, formatted and as text, so it reads in any mail program, and in the language of whoever gets it; the ERPlora team's (reported problems, the contact form, authorisations to review), in the team's.
+3. Each email comes in two versions that say the same, formatted and as text, so it reads in any mail program, and in the language of whoever gets it; the ERPlora team's (the messages to support, the contact form, authorisations to review), in the team's.
 4. Only the logo is downloaded from the email, from erplora.com: nothing else is asked of another website.
 5. The email leaves from ERPlora's address through AWS's mail service.
 6. If the service does not answer, erplora.com waits a few seconds, never minutes, and tries once more.
 In: the notice, its data, the recipient and their language.
 Out: the email sent, formatted and as text. On the developer's computer and in the tests, the email is written to a folder and never leaves.
-If it fails: an email that does not leave is handled by whoever asks for it (for example, reporting a problem shows the support address to write to directly) and the screen never hangs waiting.
+If it fails: an email that does not leave is handled by whoever asks for it (for example, the contact form gives back what was written to send it again) and the screen never hangs waiting.
 Involved: billing, fiscal, whatsapp and hubs (their emails already carry the brand)
 
 ### ACCOUNTS-F47 Move around the panel
