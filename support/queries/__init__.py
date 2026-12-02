@@ -1,4 +1,4 @@
-"""Reads of support: an account's conversation, its files and what «Download my data» takes of it; what waits for the
+"""Reads of support: an account's conversation, its files and what «Download my data» takes of it; and what waits for the
 ``saas-worker`` and the threads of mails of each side.
 
 One module per entity or use case. Nothing is re-exported here: a name is imported from its own module
