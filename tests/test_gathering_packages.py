@@ -26,6 +26,7 @@ GATHERING_PACKAGES = (
     "hubs.queries",
     "hubs.schemas",
     "hubs.services",
+    "support.services",
     "whatsapp.gateway",
     "whatsapp.services",
 )

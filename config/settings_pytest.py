@@ -26,3 +26,6 @@ for _name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "DEEPSEEK
     os.environ[_name] = ""
 
 from config.settings import *  # noqa: E402, F403
+
+# The files of the support chat in memory: no test leaves one in `media/` nor reaches a bucket `.env` names.
+STORAGES = {**STORAGES, "support_files": {"BACKEND": "django.core.files.storage.InMemoryStorage"}}  # noqa: F405

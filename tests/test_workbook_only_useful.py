@@ -14,7 +14,9 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 SKIPPED_FOLDERS = {"node_modules", "packages"}
 WORKBOOK_NAME = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
-APPS_WITH_A_WORKBOOK = {"accounts", "apps", "assistant", "billing", "fiscal_gateway", "hubs", "public", "whatsapp"}
+APPS_WITH_A_WORKBOOK = {
+    *("accounts", "apps", "assistant", "billing", "fiscal_gateway", "hubs", "public", "support", "whatsapp"),
+}
 
 DROPPED = r"(?:descartad[oa]s?|discarded)\b"
 RULES = (

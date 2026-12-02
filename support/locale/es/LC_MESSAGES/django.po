@@ -1,0 +1,175 @@
+# Spanish translations of the support app of the SaaS (English is the source).
+# Copyright (C) 2026 ERPlora
+# This file is distributed under the same license as ERPlora.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: saas-next\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-02 15:30+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "files"
+msgstr "archivos"
+
+msgid "account"
+msgstr "cuenta"
+
+msgid "Support chat"
+msgstr "Chat de soporte"
+
+msgid "Keep the messages of the support chat, of either side"
+msgstr "Guardar los mensajes del chat de soporte, de los dos lados"
+
+msgid "last business"
+msgstr "último negocio"
+
+msgid "The last business it was written from: the one told about an answer."
+msgstr "El último negocio desde el que se escribió: al que se avisa de una respuesta."
+
+msgid "read by the customer"
+msgstr "leída por el cliente"
+
+msgid "started"
+msgstr "empezada"
+
+msgid "last message"
+msgstr "último mensaje"
+
+msgid "support conversation"
+msgstr "conversación de soporte"
+
+msgid "support conversations"
+msgstr "conversaciones de soporte"
+
+msgid "Customer"
+msgstr "Cliente"
+
+msgid "Agent"
+msgstr "Agente"
+
+msgid "Mail"
+msgstr "Correo"
+
+msgid "Waiting"
+msgstr "En espera"
+
+msgid "Sent"
+msgstr "Enviado"
+
+msgid "Not sent"
+msgstr "No enviado"
+
+msgid "Nothing to tell"
+msgstr "Nada que avisar"
+
+msgid "Told"
+msgstr "Avisado"
+
+msgid "Not told"
+msgstr "No avisado"
+
+msgid "conversation"
+msgstr "conversación"
+
+msgid "written by"
+msgstr "escrito por"
+
+msgid "agent's name"
+msgstr "nombre del agente"
+
+msgid "text"
+msgstr "texto"
+
+msgid "written from"
+msgstr "escrito desde"
+
+msgid "business"
+msgstr "negocio"
+
+msgid "screen"
+msgstr "pantalla"
+
+msgid "browser"
+msgstr "navegador"
+
+msgid "written"
+msgstr "escrito"
+
+msgid "id of our mail"
+msgstr "identificador de nuestro correo"
+
+msgid "id of the mail received"
+msgstr "identificador del correo recibido"
+
+msgid "mail"
+msgstr "correo"
+
+msgid "mail attempts"
+msgstr "intentos del correo"
+
+msgid "next mail attempt"
+msgstr "próximo intento del correo"
+
+msgid "mail error"
+msgstr "error del correo"
+
+msgid "notice to the Hub"
+msgstr "aviso al Hub"
+
+msgid "notice attempts"
+msgstr "intentos del aviso"
+
+msgid "next notice attempt"
+msgstr "próximo intento del aviso"
+
+msgid "support message"
+msgstr "mensaje de soporte"
+
+msgid "support messages"
+msgstr "mensajes de soporte"
+
+msgid "message"
+msgstr "mensaje"
+
+msgid "name"
+msgstr "nombre"
+
+msgid "type"
+msgstr "tipo"
+
+msgid "size"
+msgstr "tamaño"
+
+msgid "file"
+msgstr "archivo"
+
+msgid "support file"
+msgstr "archivo de soporte"
+
+msgid "support files"
+msgstr "archivos de soporte"
+
+msgid "Write a message or attach a file."
+msgstr "Escribe un mensaje o adjunta un archivo."
+
+#, python-format
+msgid "The message is too long: %(max)s characters at most."
+msgstr "El mensaje es demasiado largo: %(max)s caracteres como mucho."
+
+#, python-format
+msgid "Attach %(max)s files at most."
+msgstr "Adjunta %(max)s archivos como mucho."
+
+#, python-format
+msgid "The files are too large: %(max)s MB at most, all together."
+msgstr "Los archivos pesan demasiado: %(max)s MB como mucho entre todos."
+
+msgid "Your files could not be sent. Try again in a moment."
+msgstr "No se han podido enviar tus archivos. Vuelve a intentarlo dentro de un momento."
