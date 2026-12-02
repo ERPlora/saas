@@ -2,9 +2,9 @@
 {% load i18n icons %}
 {% comment %}
   /apps/<id>/, the «Overview» tab (public/store.py): the app's video, when it has one, the description,
-  the «Required apps» card (one linked ion-item per listed app, with its icon and access; an unlisted
-  one only by name) and the details (category, access, the business types it is built for), with its
-  SoftwareApplication JSON-LD.
+  the «Required apps» card (one linked ion-item per listed app, with its icon, its name and, under it,
+  its access; an unlisted one only by name) and the details (category, access, the business types it
+  is built for), with its SoftwareApplication JSON-LD.
 {% endcomment %}
 
 {% block title %}{{ app.name }} · {% trans "ERPlora apps" %}{% endblock %}
@@ -40,8 +40,10 @@
           {% if row.card %}
           <ion-item button detail="true" href="{{ row.card.href }}">
             <span slot="start" class="ep-store-required__icon">{{ row.card.icon_svg }}</span>
-            <ion-label>{{ row.name }}</ion-label>
-            <span slot="end">{% include "public/components/status_pill.html" with tone="success" label=row.card.access_label size="sm" %}</span>
+            <ion-label>
+              {{ row.name }}
+              <p>{{ row.card.access_label }}</p>
+            </ion-label>
           </ion-item>
           {% else %}
           <ion-item>
