@@ -79,7 +79,7 @@ def _end_and_sign_out(ctx: OperationContext, sessions: list, *, user=None) -> No
     input=SessionCloseIn,
     output=SessionsClosedOut,
     ai=AI(
-        description="Ends one session of the account (this one signs it out).",
+        description="Closes this session (signs out here) or, with its id, another one of the account.",
         asks={
             "en": ("sign out the iPad", "close the session on my old phone", "log me out of that Chrome on Windows"),
             "es": (
@@ -91,14 +91,22 @@ def _end_and_sign_out(ctx: OperationContext, sessions: list, *, user=None) -> No
     ),
 )
 def session_close(ctx: OperationContext, data: SessionCloseIn) -> dict:
-    """End one session of the account (this one too: the answer signs it out)."""
+    """End one session of the account. Without an id, the one that asks: the same as signing out (ACCOUNTS-F09), so
+    the businesses are not asked to end theirs, as they are for a session closed by its id."""
     from allauth.usersessions.models import UserSession
 
     user = account_lookup.account_of(ctx)
-    session = UserSession.objects.filter(user=user, pk=data.id).first()
-    if session is None:
+    if data.id is None:
+        found = account_sessions.current_session_key(ctx.request) is not None
+        if found:
+            logout(ctx.request)
+    else:
+        session = UserSession.objects.filter(user=user, pk=data.id).first()
+        found = session is not None
+        if found:
+            _end_and_sign_out(ctx, [session])
+    if not found:
         raise NotFound(gettext("That session does not exist or has already ended."))
-    _end_and_sign_out(ctx, [session])
     record_event(ctx, events.SESSION_CLOSED)
     return {"closed": 1}
 
@@ -111,7 +119,7 @@ def session_close(ctx: OperationContext, data: SessionCloseIn) -> dict:
     output=SessionsClosedOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Ends every session of the account except this one.",
+        description="Closes all the other sessions of the account; this one stays open.",
         asks={
             "en": ("log me out everywhere else", "close all my other sessions", "kick out every other device"),
             "es": (
