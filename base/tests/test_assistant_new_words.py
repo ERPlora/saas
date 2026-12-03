@@ -107,6 +107,12 @@ class TestTheInstructions:
         assert "also inside a business" in rule
         assert rule.index(shared.tool_name(DOCS)) < rule.index("its assistant")
 
+    def test_where_nothing_is_sold_the_first_rule_goes_before_the_documentation(self, sells):
+        """Asked in the app what an app of the catalogue includes, the real model answered it from the documentation."""
+        rule = self.rule(sells, "how something is done")
+
+        assert ("first rule" in rule.partition("how something is done")[0]) is not sells
+
     def test_what_is_inside_a_business_is_asked_of_its_assistant_and_never_of_the_panel(self, sells):
         rule = self.rule(sells, "its assistant there")
 

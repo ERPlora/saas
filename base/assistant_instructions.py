@@ -52,8 +52,9 @@ def instructions(
     named = f"Its businesses: {listed}. {look_up}\n" if listed else ""
     links = "\n".join(f"- [{name}]({path}){STORE_ONLY if path == navigation.STORE else ''}" for path, name in screens.items())
     unsold = "" if sells else nothing_sold_here(language)
+    answer = "Answer" if sells else "Unless the first rule answers it, answer"
     how_to = (
-        f"\n  Answer how something is done in ERPlora, also inside a business, from its documentation: search it first with\n"
+        f"\n  {answer} how something is done in ERPlora, also inside a business, from its documentation: search it first with\n"
         f"  `{shared.tool_name(DOCS_SEARCH)}` and cite it."
         if docs
         else ""
