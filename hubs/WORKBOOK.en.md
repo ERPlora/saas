@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:f853a647742a8ba835d774b109ae3130620a5c73ace904bdec1ef3ed05bf92ec -->
+<!-- generated from WORKBOOK.md sha256:be7ce88771914852d8e94cd4e66e9a9ccf0c6bc13faa4e5d8992112ec20bfce8 -->
 
 ## What it is for and who it is for
 
@@ -386,7 +386,7 @@ Actor: owner, administrator
 Screen: Business settings
 Steps:
 1. On the business's page, open "Settings": "General" shows the business as it is.
-2. Change the "Business name", the "Time zone" or the "Business language" (the "Country" only changes while the business is being prepared) and press "Save changes": "Changes saved" appears.
+2. Change the "Business name", the "Time zone" or the "Business language" (the "Country" only changes while the business is being prepared) and press "Save changes": "Changes saved" appears. The time zones are picked by their city, in the account's language and in alphabetical order ("Canaries", "Lisbon", "Vienna").
 3. The business receives the new name for its screen and its receipts, without anybody doing anything else.
 In: the name, the language and the time zone; the account's session.
 Out: the business with what changed, only what changed, and the business told after saving. Records `hubs.business.updated`.

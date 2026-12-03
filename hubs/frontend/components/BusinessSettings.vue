@@ -31,7 +31,7 @@ const changingAddress = shallowRef(false);
 
 const LANGUAGES = ['en', 'es'] as const;
 
-const { t, locale } = useI18n();
+const { t, te, locale } = useI18n();
 const update = useCommand('hubs.business.update');
 const { text } = useErrorText();
 
@@ -66,7 +66,7 @@ watch(
 );
 
 const countries = computed(() => countryOptions(locale.value));
-const zones = computed(() => timeZoneOptions(locale.value, props.business.timezone));
+const zones = computed(() => timeZoneOptions({ locale: locale.value, t, te }, props.business.timezone));
 const errors = computed(() => fieldErrors(update.error.value));
 const formError = computed(() => (update.error.value && !Object.keys(errors.value).length ? text(update.error.value) : ''));
 
