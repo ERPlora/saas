@@ -41,7 +41,8 @@ the account.
   its key from ``QA_ANSWER_KEY_ENV`` (one of the variables of the AI keys) and with its prices (``QA_ANSWER_PRICE_IN``,
   ``QA_ANSWER_PRICE_OUT``, USD per million tokens) typed on its model as the admin does. Then
   ``e2e-assistant-qa-battery``, an account like any other in ``language``, owner of one working business on the Free
-  plan, «QA Base». Prints one line of JSON: the owner's email, the business, its address and the models.
+  plan, «QA Base», with ``INVITED`` invited and not answered yet. Prints one line of JSON: the owner's email, the
+  business, its address and the models.
 
 No action writes a key: every provider reads its own from the environment of the run's servers.
 """
@@ -86,6 +87,13 @@ PRODUCTION = {**QWEN, "kind": "openai", "price_in": None, "price_out": None, "fa
 COMPARED_SLUG = "qa-answer"
 KINDS = ("openai", "anthropic", "gemini", "deepseek")
 COMPARED_NEEDS = ("QA_ANSWER_KIND", "QA_ANSWER_KEY_ENV", "QA_ANSWER_PRICE_IN", "QA_ANSWER_PRICE_OUT")
+#: Who ``real`` leaves invited to «QA Base»: the probes that resend, re-role or withdraw an invitation name them, so
+#: none of them depends on an invitation another probe sent (a failed probe restarts the worker, and its seed).
+INVITED = (
+    ("jorge", "Jorge", "Pastor", "hub_employee"),
+    ("tom", "Tom", "Baker", "hub_employee"),
+    ("marina", "Marina", "Soto", "hub_accountant"),
+)
 #: The run's own e2e database (tests/e2e/stack.ts, ``isE2eDatabase``): the only one ``real`` writes real keys into.
 E2E_DATABASE = re.compile(r"^saas(?:_[a-z0-9]+)*_e2e(?:_[a-z0-9]+)*$")
 
@@ -284,6 +292,29 @@ def _owner_with_business(local: str, names: tuple[str, str], business: str, slug
     return owner, hub
 
 
+def _invited(hub, owner) -> None:
+    """``INVITED`` invited to ``hub`` by its owner, waiting for their answer, as ``hubs.member.invite`` leaves them."""
+    from django.contrib.auth import get_user_model
+    from django.utils import timezone
+
+    from hubs.models import HubMember
+
+    now = timezone.now()
+    for local, first_name, last_name, role in INVITED:
+        user = get_user_model().objects.create_user(
+            email=f"{PREFIX}{local}{DOMAIN}", password=None, language=hub.language, first_name=first_name, last_name=last_name
+        )
+        HubMember.objects.create(
+            hub=hub,
+            user=user,
+            role=role,
+            invited_by=owner,
+            invited_at=now,
+            invitation_expires_at=now + HubMember.INVITATION_WINDOW,
+            joined_at=now,
+        )
+
+
 def keys_exported(choice: dict, environ) -> None:
     """Refuses ``real`` when the runner lacks a key it needs (the run's servers inherit its environment): the one of
     the model that answers and OpenAI's. A refusal names only the variable, never a key."""
@@ -420,6 +451,7 @@ def real(choice: dict, language: str = "es") -> dict:
     services.model_choice.policy_update(ctx, PolicyIn(active_model=answers.pk, fallback_model=fallback.pk if fallback else None))
 
     owner, hub = _owner_with_business("qa-battery", ("Quique", "Battery"), "QA Base", "qa-base", language)
+    _invited(hub, owner)
     return {
         "owner": owner.email,
         "business": hub.name,
