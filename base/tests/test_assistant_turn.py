@@ -35,7 +35,7 @@ from assistant.tests.conftest import (  # noqa: F401 - the gateway's fixtures
 )
 from assistant.tests.doors import frames
 from assistant.tests.test_attachments import b64, scanned_pdf
-from base import assistant
+from base import assistant, assistant_instructions
 from base.services import NOT_CONFIRMED_CODE
 from hubs.models import Hub, HubMember, Plan, Subscription
 from hubs.tests.conftest import create_business, ctx_for, make_user, plans  # noqa: F401 - shared fixtures
@@ -191,74 +191,6 @@ class TestTheCatalog:
         offered = [op.name for op in assistant.relevant(tools, ["Enséñame mis facturas"], "es")[:6]]
 
         assert "billing.invoice.list" in offered
-
-
-class TestTheInstructions:
-    def test_they_name_the_account_its_language_and_the_panels_screens(self, account):
-        text = assistant.instructions(
-            language="es",
-            account=assistant.Account("Lena (lena@example.com)"),
-            screens=assistant.screens(ctx_for(account, "es")),
-        )
-
-        assert "«Lena (lena@example.com)»" in text
-        assert "Spanish" in text
-        assert "[Negocios](/dashboard/businesses)" in text
-        assert "[Facturación](/dashboard/billing)" in text
-        assert "open the business" in text
-        assert "never invent a plan, a price or an invoice" in text
-
-    @pytest.mark.parametrize("language", ["es", "en"])
-    def test_where_nothing_is_sold_they_give_the_sentences_of_the_screens(self, account, language, settings):
-        """The very sentences the panel paints there, in the person's language."""
-        billing = json.loads((settings.BASE_DIR / f"billing/frontend/locale/{language}.json").read_text("utf-8"))
-        hubs = json.loads((settings.BASE_DIR / f"hubs/frontend/locale/{language}.json").read_text("utf-8"))
-        buy = hubs["hubs"]["common"]["storeInBrowser"]
-        pay = billing["billing"]["notice"]["app"]
-
-        text = assistant.instructions(language=language, account=assistant.Account("Lena"), screens={}, sells=False)
-
-        assert f"«{buy}»" in text and f"«{pay}»" in text
-        assert "even if the documentation explains it" in text
-        rules = text.split("\n- ")
-        assert rules[1].startswith("FIRST RULE"), "it must not lose to «say on which screen»"
-
-    @pytest.mark.parametrize(
-        "topic", ["cancelling a plan", "undoing its cancellation", "catalogue of apps", "an app in it", "add-ons"]
-    )
-    def test_where_nothing_is_sold_the_first_rule_names_the_whole_store(self, topic):
-        """Asked in the app for a business's add-ons, the app catalogue or cancelling a plan, the real model sent people
-        to Businesses or Billing, or said it only helps with ERPlora: the rule names them as the Store's too."""
-        text = assistant.instructions(language="es", account=assistant.Account("Lena"), screens={}, sells=False)
-
-        first_rule = " ".join(text.split("\n- ")[1].split())
-        assert topic in first_rule
-
-    def test_where_nothing_is_sold_a_search_that_finds_nothing_sends_to_no_screen(self):
-        """The Store's tools are not offered in the app, so a search for them finds nothing; the real model then followed
-        «say on which screen it is done» and sent people to Billing. The first rule answers before any tool."""
-        text = assistant.instructions(language="es", account=assistant.Account("Lena"), screens={}, sells=False)
-
-        first_rule = " ".join(text.split("\n- ")[1].split())
-        assert "without calling any tool" in first_rule
-        assert "even when a search finds no tool for it" in first_rule
-
-    @pytest.mark.parametrize("language", ["es", "en"])
-    def test_where_it_sells_they_send_nobody_to_the_browser(self, account, language):
-        text = assistant.instructions(language=language, account=assistant.Account("Lena"), screens={})
-
-        assert "erplora.com desde el navegador" not in text and "erplora.com in your browser" not in text
-        assert "FIRST RULE" not in text and "Never say that something cannot be done here" in text
-
-    def test_the_store_is_not_offered_where_nothing_is_sold(self, account, rf):
-        request = rf.get("/")
-        request.session = {"base.surface": "account"}
-        ctx = ctx_for(account)
-        sold = assistant.screens(ctx)
-        unsold = assistant.screens(ctx, request)
-
-        assert "/dashboard/store" in sold
-        assert "/dashboard/store" not in unsold and "/dashboard/billing" in unsold
 
 
 # --- A turn, through the route ---------------------------------------------------------------------------------
@@ -661,7 +593,7 @@ class TestTheCardIsTheOnlyQuestion:
 
     @pytest.mark.parametrize("sells", [True, False])
     def test_the_instructions_leave_the_question_to_the_card(self, sells):
-        text = assistant.instructions(language="es", account=assistant.Account("Lena"), screens={}, sells=sells)
+        text = assistant_instructions.instructions(language="es", account=assistant.Account("Lena"), screens={}, sells=sells)
 
         rule = next(one for one in text.split("\n- ") if one.startswith("To change something"))
         said = " ".join(rule.split())

@@ -20,12 +20,14 @@ from django.test import Client, RequestFactory
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from django.utils.crypto import get_random_string
+from live.errors import NotFound
 from live.executor import Executor, Stream, Subscription
 from live.live_registry import live_registry
 from live.operations import get
 from live.sse import MAX_RESULT_BYTES
 
 from accounts import events, signals
+from accounts.models import API_KEY_SCOPES, ApiKey
 from accounts.tests.conftest import HOST, api_get, api_post, ctx_for, sign_in
 
 pytestmark = pytest.mark.django_db
@@ -287,6 +289,58 @@ class TestClosingOne:
         assert (response.status_code, response.json()["error"]["code"]) == (404, "not_found")
         assert api_get(bos, LIST).status_code == 200
         assert received == []
+
+    @pytest.mark.parametrize("body", [{}, {"id": None}])
+    def test_without_an_id_it_is_a_sign_out_of_this_session_alone(self, laptop, phone, received, body):
+        """As the user menu's «Sign out» (ACCOUNTS-F09): the other sessions and the businesses are left alone."""
+        assert api_post(laptop, CLOSE, body).json() == {"closed": 1}
+
+        assert api_get(laptop, LIST).status_code == 401
+        rows = api_get(phone, LIST).json()["rows"]
+        assert [row["is_current"] for row in rows] == [True]
+        assert received == []
+
+    def test_without_an_id_it_closes_the_session_that_asks(self, laptop, phone):
+        assert api_post(phone, CLOSE).json() == {"closed": 1}
+
+        assert api_get(phone, LIST).status_code == 401
+        assert api_get(laptop, LIST).status_code == 200
+
+    def test_without_an_id_the_event_wakes_the_other_tabs(self, laptop):
+        from live.models import OutboxEvent
+
+        api_post(laptop, CLOSE)
+
+        assert list(OutboxEvent.objects.values_list("name", flat=True)) == [events.SESSION_CLOSED]
+
+    def test_without_an_id_and_without_a_session_it_is_not_found(self, ana, received):
+        """A caller with no browser session (a context without its request) has no «this session» to close."""
+        op = get("accounts.session.close")
+
+        for request in (None, RequestFactory().post(CLOSE)):
+            with pytest.raises(NotFound):
+                op(ctx_for(ana, request=request), op.input())
+        assert received == []
+
+    def test_an_id_that_does_not_exist_is_not_found_and_signs_nobody_out(self, laptop, phone):
+        response = api_post(laptop, CLOSE, {"id": 0})
+
+        assert (response.status_code, response.json()["error"]["code"]) == (404, "not_found")
+        assert api_get(laptop, LIST).status_code == 200
+        assert api_get(phone, LIST).status_code == 200
+
+    @pytest.mark.parametrize("body", [{}, {"id": 1}])
+    def test_an_api_key_closes_no_session_nor_the_browsers_it_comes_with(self, laptop, ana, body):
+        secret, prefix, key_hash = ApiKey.new_secret()
+        ApiKey.objects.create(user=ana, name="Till", prefix=prefix, key_hash=key_hash, scopes=list(API_KEY_SCOPES))
+
+        for client in (Client(), laptop):
+            response = api_post(client, CLOSE, body, HTTP_AUTHORIZATION=f"Bearer {secret}")
+            assert (response.status_code, response.json()["error"]["code"]) == (403, "api_key_not_allowed")
+        assert api_get(laptop, LIST).status_code == 200
+
+    def test_an_anonymous_visitor_gets_the_401_envelope(self, client):
+        assert api_post(client, CLOSE).status_code == 401
 
     def test_the_event_is_recorded(self, laptop, phone):
         from live.models import OutboxEvent

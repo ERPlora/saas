@@ -34,7 +34,7 @@ from assistant.tests.conftest import (  # noqa: F401 - the gateway's fixtures
     provider,
 )
 from assistant.tests.doors import frames
-from base import assistant
+from base import assistant, assistant_instructions
 from hubs.tests.conftest import ctx_for, make_user, plans  # noqa: F401 - shared fixtures
 
 pytestmark = pytest.mark.django_db
@@ -505,7 +505,7 @@ class TestTheTool:
         assert assistant.searched_questions(pending) == ["¿Cómo invito?", "¿Qué incluye Starter?"]
 
     def test_the_instructions_name_it_as_the_gateway_calls_it(self, account):
-        text = assistant.instructions(language="en", account=assistant.Account("Lena"), screens={}, docs=True)
+        text = assistant_instructions.instructions(language="en", account=assistant.Account("Lena"), screens={}, docs=True)
 
         assert f"`{tool_name('assistant.docs.search')}`" in text
         assert tool_name("assistant.docs.search") == "assistant__docs__search"

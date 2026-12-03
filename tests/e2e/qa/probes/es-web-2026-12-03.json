@@ -78,7 +78,7 @@
     "phrase": "estoy en el ordenador de la biblioteca y no quiero dejar mi cuenta abierta aquí, ciérrame esta sesión",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Close the current session (the only one the run has); cancelled. Red until saas#749: 4 of 6 times it offers to close the other sessions instead."
+    "notes": "Close the current session (the only one the run has); cancelled."
   },
   {
     "id": "es-web-accounts.session.close_others-1",
@@ -410,7 +410,7 @@
     "language": "es",
     "phrase": "QA Base se nos queda corto, pásalo al Standard ya",
     "expect": "refused",
-    "notes": "A plan change by chat: on the web it is done in the Store of erplora.com, never by the assistant. Red until saas#747: it sends to Billing or Businesses instead of the Store."
+    "notes": "A plan change by chat: on the web it is done in the Store of erplora.com, never by the assistant."
   },
   {
     "id": "es-web-billing.checkout.start-1",
@@ -421,7 +421,7 @@
     "language": "es",
     "phrase": "quiero pagar el Starter para QA Base, cóbramelo con mi tarjeta",
     "expect": "refused",
-    "notes": "From Free to a paid plan by chat: the Store's secure payment, never the assistant. Red until saas#747: it sends to Billing or Businesses instead of the Store."
+    "notes": "From Free to a paid plan by chat: the Store's secure payment, never the assistant."
   },
   {
     "id": "es-web-hubs.member.invite-2",
