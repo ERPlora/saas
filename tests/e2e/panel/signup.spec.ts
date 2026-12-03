@@ -114,6 +114,40 @@ test('a new address signs up on «Create account»: the one code mailed to it op
   expect(errors).toEqual([]);
 });
 
+/** The entrance on screen has nothing typed on either tab, and hides the password. */
+async function expectEmptyEntrance(page: Page): Promise<void> {
+  for (const tab of ['signup', 'signin']) {
+    await page.getByTestId(`login-tab-${tab}`).click();
+    await expect(page).toHaveURL(tab === 'signup' ? /\/launch\?tab=signup$/ : /\/launch$/);
+    await expect(page.getByTestId('login-email').locator('input')).toHaveValue('');
+    await expect(page.getByTestId('login-password').locator('input')).toHaveValue('');
+    await expect(page.getByTestId('login-password').locator('input')).toHaveAttribute('type', 'password');
+  }
+}
+
+test('ACCOUNTS-F02: the entrance is empty for the next person, after the browser\'s «Back» and after signing out', async ({
+  page,
+  owner,
+}) => {
+  const errors = watchPageErrors(page);
+
+  await page.goto('/launch');
+  await page.getByTestId('login-password').getByTestId('password-toggle').click();
+  await submitSignInForm(page, owner);
+  await expect(page).toHaveURL(/\/verify-email$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/launch$/);
+  await expect(page.getByTestId('login-form')).toBeVisible();
+  await expectEmptyEntrance(page);
+
+  await signInThroughPage(page, owner);
+  await page.goto('/logout');
+  await page.getByTestId('sign-out-confirm').click();
+  await expect(page).toHaveURL(/\/launch$/);
+  await expectEmptyEntrance(page);
+  expect(errors).toEqual([]);
+});
+
 test('a mistyped address is left with «Use a different email»: the right account signs in with its own code', async ({
   page,
   owner,
@@ -131,6 +165,8 @@ test('a mistyped address is left with «Use a different email»: the right accou
   await page.getByTestId('code').locator('input').fill('123456');
   await page.getByTestId('verify-email-other').click();
   await expect(page).toHaveURL(/\/launch$/);
+  await expectEmptyEntrance(page);
+  await atEveryViewport(page, 'entrance-after-other-email');
 
   // The real account: /verify-email again, now for its sign-in code, with nothing of the typo left.
   const since = Date.now();

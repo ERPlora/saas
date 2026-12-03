@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:73c7be03b28439c561f5fd77a5770f397a044602a7f1bda5f8bdf73d1b25f532 -->
+<!-- generated from WORKBOOK.md sha256:54a5af17155a4bcecc013e681aa1bb4139dd5c5fd0d1fd56e7a955e180eac7fa -->
 
 ## What it is for and who uses it
 
@@ -321,7 +321,7 @@ Screen: none
 Steps:
 1. Every time a business's assistant asks erplora.com for something (a turn, the allowance left, some fingerprints, a dictation, a reading aloud or a report), the request is signed with the secret the Hub and erplora.com share, with its time, and says which business it is for: its address, its identifier or, for a demo, the demo's address.
 2. erplora.com checks the signature and that it is not older than five minutes before reading anything else.
-3. It looks for the business: it must exist and be working (active, or with a payment pending in its grace days); a demo is recognised by its address.
+3. It looks for the business: it must exist and be working (active, or with a payment pending in its grace days); a demo is recognised by its address, and ERPlora's own business (HUBS-F39), though it has no plan, like any other.
 4. With the business recognised, the request goes on: the rate limit, the allowance and what it asked for apply to that business and to no other.
 In: the signature and its time, the business (or the demo) and what it asks for.
 Out: the business or the demo the answer is for; no business sees nor spends another's allowance.
@@ -378,7 +378,7 @@ Screen: none
 Steps:
 1. Before calling the model, erplora.com checks the turn: its form, its size, that there is a model that can answer and that the business has allowance left.
 2. If something does not fit, it refuses the turn without calling the model and without spending any message, with a code the Hub translates to its text and whether it is worth repeating.
-3. If the allowance is spent, the refusal says how many messages were used out of how many, when they come back and that a plan up is needed for more.
+3. If the allowance is spent, the refusal says how many messages were used out of how many, when they come back and that a plan up is needed for more; in ERPlora's own business, which has no plan to go up to, it does not offer it.
 In: the turn.
 Out: a refusal with its code: allowance spent, no model to answer, provider not configured, conversation or attachment too big, or a form that is not the expected one.
 If it fails: an unexpected failure is sent back as an internal error worth repeating, without details; neither the provider's key nor its words ever go out.
@@ -415,14 +415,14 @@ Status: done
 Actor: the Hub's assistant of a business
 Screen: none
 Steps:
-1. A business's allowance is that of the plan it has now ("AI assistant messages a month"); 0 is none, never unlimited. A demo has 10 messages in its whole life.
+1. A business's allowance is that of the plan it has now ("AI assistant messages a month"); 0 is none, never unlimited. A demo has 10 messages in its whole life. ERPlora's own business (HUBS-F39), which has no plan nor charge, has 5,000 a month, fixed.
 2. Each message the person writes spends one when the turn starts, before calling the model; if two turns arrive at once with a single message free, only one passes.
 3. If the turn does not answer anything (the provider fails, the Hub cuts), the message goes back to the month it was taken from.
 4. Each turn adds its tokens and its cost to the business's month; the tools, the fingerprints, the dictations and the voice are measured but spend no messages.
 5. The Hub asks how much is left (how many were used, out of how many and when they come back) and shows it; the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC; a demo's does not come back.
 In: the business (or the demo) and its plan.
 Out: the message taken or given back and what was spent in the month (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
-If it fails: with no free messages, the turn is refused with the allowance spent and the offer of a plan up (see ASSISTANT-F15); there are no packs of loose messages: more messages is a plan up.
+If it fails: with no free messages, the turn is refused with the allowance spent and the offer of a plan up, except in ERPlora's own business (see ASSISTANT-F15); there are no packs of loose messages: more messages is a plan up.
 Involved: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F24, HUBS-F05
 
 ### ASSISTANT-F19 Read the attachments of a question
