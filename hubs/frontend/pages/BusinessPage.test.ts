@@ -23,7 +23,7 @@ import BusinessSummary from '../components/BusinessSummary.vue';
 import CustomDomainCard from '../components/CustomDomainCard.vue';
 import DangerZone from '../components/DangerZone.vue';
 import MembersTab from '../components/MembersTab.vue';
-import { iconAction, iconOnly, labelled } from '../../../frontend/__tests__/icon-action';
+import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import BusinessPage from './BusinessPage.vue';
 import { navigation } from '../open-business';
 import { BUSINESS } from '../__tests__/business-page';
@@ -471,6 +471,6 @@ describe('BusinessPage: Spanish', () => {
   it('speaks Spanish', async () => {
     const s = await setup('summary', {}, 'es');
     expect((s.page().props('tabs') as Array<{ label: string }>).map((tab) => tab.label)).toEqual(['Resumen', 'Miembros', 'Módulos', 'Ajustes']);
-    expect(iconAction(s.testid('business-open').element)).toEqual(labelled('Abrir', 'Abrir Panadería López'));
+    expect(iconAction(s.testid('business-open').element)).toEqual(iconOnly('Abrir Panadería López'));
   });
 });

@@ -18,6 +18,7 @@ import { BUSINESSES, LAUNCHER } from '../../../accounts/frontend/paths';
 import { useLiveState } from '../../../frontend/live-state';
 import LoadFailed from '../../../frontend/LoadFailed.vue';
 import type { InvitationOut } from '../../../frontend/sdk-types/hubs';
+import AnswerButton from '../components/AnswerButton.vue';
 import CardShell from '../components/CardShell.vue';
 import DeclineDialog from '../components/DeclineDialog.vue';
 import { useAcceptInvitation } from '../invitations';
@@ -154,41 +155,27 @@ onIonViewWillEnter(entered);
                 </p>
               </div>
             </div>
-            <ion-button
-              data-testid="invitation-accept"
-              expand="block"
-              :disabled="!!accepting"
-              @click="accept(invitation)"
-            >
-              <ion-spinner
-                v-if="accepting === invitation.id"
-                slot="start"
-                name="crescent"
-                aria-hidden="true"
+            <div class="button-pair">
+              <AnswerButton
+                data-testid="invitation-accept"
+                answer="accept"
+                class="icon-main"
+                expand="block"
+                :label="$t('hubs.invitation.accept')"
+                :busy="accepting === invitation.id"
+                :disabled="!!accepting"
+                @click="accept(invitation)"
               />
-              <HubIcon
-                v-else
-                slot="start"
-                name="ion:log-in-outline"
-                aria-hidden="true"
+              <AnswerButton
+                data-testid="invitation-decline"
+                answer="decline"
+                class="icon-main"
+                expand="block"
+                :label="$t('hubs.invitation.decline')"
+                :disabled="!!accepting"
+                @click="decline(invitation)"
               />
-              {{ $t('hubs.invitation.accept') }}
-            </ion-button>
-            <ion-button
-              data-testid="invitation-decline"
-              expand="block"
-              fill="clear"
-              class="btn-neutral"
-              :disabled="!!accepting"
-              @click="decline(invitation)"
-            >
-              <HubIcon
-                slot="start"
-                name="ion:close-outline"
-                aria-hidden="true"
-              />
-              {{ $t('hubs.invitation.decline') }}
-            </ion-button>
+            </div>
           </div>
         </div>
         <p
@@ -233,7 +220,7 @@ onIonViewWillEnter(entered);
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 .invite-icon {
   flex: none;
@@ -254,12 +241,6 @@ onIonViewWillEnter(entered);
   margin: 2px 0 0;
   font-size: 0.8rem;
   color: color-mix(in oklab, var(--ion-text-color) 65%, transparent);
-}
-.invite-card ion-button {
-  margin: 8px 0 0;
-}
-.btn-neutral {
-  --color: var(--ion-text-color);
 }
 .shell-footnote {
   margin: 16px 0 0;

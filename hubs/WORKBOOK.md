@@ -73,7 +73,7 @@ Quién la usa:
 ### Entrada (erplora.com y la aplicación instalada)
 La tarjeta centrada de erplora.com, la misma que abre la aplicación instalada al arrancar. Sin sesión, el
 formulario de entrar o crear la cuenta. Con sesión y sin negocios, «Crea tu negocio» con el formulario del alta;
-con un negocio, «Hola, …» con «Abrir …» e «Ir al panel»; con varios, «¿Dónde trabajas hoy?» con el último abierto
+con un negocio, «Hola, …» con el icono «Abrir …» e «Ir al panel»; con varios, «¿Dónde trabajas hoy?» con el último abierto
 arriba. Una invitación pendiente sale encima.
 
 ### Crear negocio
@@ -143,7 +143,7 @@ invitación dura 7 días.» y las plazas que quedan; «Enviar invitación» se a
 
 ### Te han invitado
 La tarjeta centrada de las invitaciones que esperan respuesta: «Alguien te ha dado acceso a su negocio. Acepta
-para entrar.», una tarjeta por negocio con «Te invita … · …», «Aceptar y entrar» y «Rechazar», y al pie «El
+para entrar.», una tarjeta por negocio con «Te invita … · …» y los iconos «Aceptar y entrar» (✓) y «Rechazar» (✕), y al pie «El
 propietario o un administrador del negocio pueden quitarte este acceso.». En **Negocios** y en la Entrada sale la
 misma invitación encima de la lista.
 
@@ -151,7 +151,7 @@ misma invitación encima de la lista.
 El diálogo «Transferir …»: a quién se ofrece, que tiene 7 días para aceptarla, que un plan de pago sigue hasta el
 final del periodo ya pagado y después lo paga el nuevo propietario con su tarjeta, y el nombre del negocio escrito
 para confirmar. Quien la recibe ve en **Negocios** «… te ofrece …»
-con «Aceptar la propiedad» y «Rechazar».
+con los iconos «Aceptar la propiedad» (✓) y «Rechazar» (✕).
 
 ### admin › Negocios › Miembros
 La lista de accesos para el personal: negocio, persona, rol, cuándo se invitó, cuándo aceptó y su último acceso,
@@ -259,7 +259,7 @@ Pantalla: Preparando
 Pasos:
 1. Tras «Crear mi negocio», la Entrada enseña «Preparando …» («Suele tardar unos segundos.», salvo en una pausa por mantenimiento: ver «Si falla») con la barra y los tres pasos; en **Negocios**, el diálogo enseña lo mismo y la fila dice «Preparando».
 2. La pantalla se actualiza sola: no hace falta recargar ni quedarse («Ir al panel mientras tanto»).
-3. Cuando el negocio está listo, la Entrada lleva a la persona dentro del negocio sin volver a pedir la contraseña; el diálogo de **Negocios** dice «Tu negocio está listo» con «Abrir negocio».
+3. Cuando el negocio está listo, la Entrada lleva a la persona dentro del negocio sin volver a pedir la contraseña; el diálogo de **Negocios** dice «Tu negocio está listo» con «Ir a mis negocios» y el icono «Abrir negocio».
 4. Al propietario le llega además el correo «… ya está listo» con el enlace para abrirlo y el de su página en el panel.
 Entra: el aviso de que el negocio está listo (HUBS-F07).
 Sale: la entrada en el negocio con un pase de un solo uso, que nunca viaja en la dirección; el correo «ya está listo», una sola vez.
@@ -349,10 +349,10 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Entrada, Negocios
 Pasos:
-1. En la Entrada (con uno o varios negocios) o en **Negocios**, la persona pulsa «Abrir» en su negocio («Abriendo …»).
+1. En la Entrada (con uno o varios negocios) o en **Negocios**, la persona pulsa el icono «Abrir» de su negocio («Abriendo …»).
 2. El navegador va a la dirección del negocio, que pide a erplora.com el pase de entrada con la sesión ya abierta, sin volver a pedir la contraseña.
 3. Entra en el negocio ya identificada; erplora.com recuerda ese negocio como el último abierto y la Entrada lo pone arriba la próxima vez.
-4. Desde una invitación, «Aceptar y entrar» acepta y entra igual.
+4. Desde una invitación, el icono «Aceptar y entrar» acepta y entra igual.
 Entra: la persona miembro del negocio y su sesión.
 Sale: la entrada en el negocio con un pase de un solo uso que nunca viaja en la dirección; el negocio como último abierto (`hubs.business.opened`).
 Si falla: un negocio que se prepara, suspendido o eliminado no se abre y la fila dice por qué; uno con un pago pendiente sigue abriendo. Un negocio de otra cuenta o una invitación sin aceptar no se abren. A una cuenta con el segundo paso de entrada, erplora.com se lo pide antes de dar el pase.
@@ -363,8 +363,8 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Entrada (en la aplicación instalada)
 Pasos:
-1. La aplicación sin negocio recordado (o tras «Cambiar de negocio») abre la Entrada: con un negocio, «Abrir …»; con varios, «¿Dónde trabajas hoy?» con el último abierto arriba y el estado de cada uno.
-2. La persona pulsa «Abrir» en el negocio en el que quiere trabajar.
+1. La aplicación sin negocio recordado (o tras «Cambiar de negocio») abre la Entrada: con un negocio, el icono «Abrir …»; con varios, «¿Dónde trabajas hoy?» con el último abierto arriba y el estado de cada uno.
+2. La persona pulsa el icono «Abrir» del negocio en el que quiere trabajar.
 3. La aplicación va al negocio, entra sin pedir otra vez la contraseña y se queda unida a él: desde ese momento la impresora, el cajón y el resto del hardware responden solo a ese negocio.
 4. La próxima vez la aplicación arranca directamente en el negocio recordado.
 Entra: los negocios de los que la persona es miembro.
@@ -539,8 +539,8 @@ Actor: administrador, encargado, empleado, gestoría
 Pantalla: Te han invitado, Negocios
 Pasos:
 1. La persona invitada entra en erplora.com con el correo de la invitación (o sigue su enlace): «Te han invitado» enseña una tarjeta por negocio con «Te invita … · …»; en **Negocios** y en la Entrada la misma invitación sale encima de la lista.
-2. Pulsa «Aceptar y entrar»: entra en el negocio sin volver a escribir la contraseña, con el rol que dice la invitación, y el negocio ya sale en su lista.
-3. O pulsa «Rechazar» y lo confirma en «Rechazar la invitación»: sale «Invitación rechazada» y quien la invitó tendría que invitarla otra vez.
+2. Pulsa el icono «Aceptar y entrar» (✓): entra en el negocio sin volver a escribir la contraseña, con el rol que dice la invitación, y el negocio ya sale en su lista.
+3. O pulsa el icono «Rechazar» (✕) y lo confirma en «Rechazar la invitación»: sale «Invitación rechazada» y quien la invitó tendría que invitarla otra vez.
 Entra: las invitaciones de la cuenta que esperan respuesta y siguen dentro de sus 7 días.
 Sale: al aceptar, la persona dentro del negocio y el negocio avisado con la lista de personas al día; al rechazar, la invitación borrada. Anota `hubs.invitation.accepted` o `hubs.invitation.declined`. El propietario y los administradores ven el cambio en «Miembros» al momento.
 Si falla: una invitación caducada, «Esta invitación ha caducado. Pide a quien te invitó que te la vuelva a enviar.»; una ya respondida, retirada o ajena no se puede contestar («Esta invitación ya no vale»). Sin el correo confirmado, «Confirma tu correo electrónico antes de aceptar la invitación.». Una cuenta que pasó al equipo de ERPlora mientras la invitación esperaba no entra: «Esta dirección es del equipo de ERPlora y no puede unirse a un negocio.». Si el plan ya no tiene sitio, «Este negocio no tiene plazas libres en su plan. Pide a quien te invitó que libere una o que cambie de plan.»; a la gestoría no la frena, porque no ocupa plaza. Aceptar dos veces no da nada más, y nunca toca los otros negocios de la persona.
@@ -579,7 +579,7 @@ Pantalla: Miembros › Transferir la propiedad, Negocios, Facturación › Suscr
 Pasos:
 1. El propietario, en «Miembros», abre el menú de la fila de una persona que ya está en el negocio y elige «Transferir propiedad».
 2. En «Transferir …» lee que tiene 7 días para aceptarla y que «Un plan de pago sigue hasta el final del periodo ya pagado; después lo paga el nuevo propietario con su tarjeta y la actual no se vuelve a cobrar.», escribe el nombre del negocio y pulsa «Ofrecer la propiedad»: sale «Oferta enviada a …: tiene 7 días para aceptarla» y, encima de la lista, «Propiedad ofrecida a …» con «Retirar la oferta».
-3. La persona recibe un correo con el enlace a **Negocios**, donde ve «… te ofrece …» con «Aceptar la propiedad» y «Rechazar».
+3. La persona recibe un correo con el enlace a **Negocios**, donde ve «… te ofrece …» con los iconos «Aceptar la propiedad» (✓) y «Rechazar» (✕).
 4. Al aceptar, sale «Ahora eres el propietario de …»: pasa a propietaria y el anterior queda como administrador; el anterior recibe un correo que le dice que su tarjeta ya no vuelve a pagar el plan.
 5. Si el negocio tiene un plan de pago, el nuevo propietario lo ve en **Facturación › Suscripciones** con «Gratis desde el …» y «Se paga con la tarjeta de otra cuenta», y pulsa «Mantenerlo con mi tarjeta».
 6. En «Mantén … con tu tarjeta» pone sus datos de facturación (los del anterior no son suyos), lee «Para … · hoy no se cobra nada: tu tarjeta lo paga desde el …» y añade su tarjeta en el pago seguro, en el idioma de su cuenta: sale «… mantiene …: tu tarjeta lo paga desde el …».

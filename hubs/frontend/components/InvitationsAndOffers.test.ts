@@ -10,6 +10,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 
 import { INVITATION, OFFER } from '../__tests__/businesses';
 import { flush, mountHubs } from '../__tests__/mount-hubs';
+import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import InvitationsAndOffers from './InvitationsAndOffers.vue';
 
 afterEach(() => {
@@ -35,6 +36,14 @@ describe('InvitationsAndOffers', () => {
     expect([withoutInviter.includes('Pedro Sanz'), withoutInviter.includes('Employee')]).toEqual([false, true]);
     const none = await setup([], []);
     expect(none.notices()).toEqual([]);
+  });
+
+  it('each answer is its icon, named with what it does', async () => {
+    const s = await setup([INVITATION], [OFFER]);
+    const answers = ['invitation-accept', 'invitation-decline', 'offer-accept', 'offer-decline'];
+    expect(answers.map((id) => iconAction(s.wrapper.get(`[data-testid="${id}"]`).element))).toEqual(
+      ['Accept and enter', 'Decline', 'Accept the ownership', 'Decline'].map(iconOnly),
+    );
   });
 
   it('«Decline» on an invitation hands it to the page and runs nothing', async () => {

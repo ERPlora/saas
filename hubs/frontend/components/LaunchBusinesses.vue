@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The account's businesses on the entry (`/launch`): one is a card with «Open X», disabled while it is prepared and
+// The account's businesses on the entry (`/launch`): one is a card with a wide «Open», disabled while it is prepared and
 // gone while suspended, with why it does not open; several are a list in the server's order (the last opened first)
 // with «Open» on each. The page holds the opening: «Open» is handed back to it, and it says which one is opening.
 // A business that owes an invoice says its real deadline and, on the web for whoever may pay it, «Pay the
@@ -99,7 +99,6 @@ const openName = (business: BusinessRowOut) =>
     <RecoverButton
       v-if="rows[0].status === 'deleting'"
       :business="rows[0]"
-      size="large"
       expand="block"
       class="launch-main"
     />
@@ -107,25 +106,26 @@ const openName = (business: BusinessRowOut) =>
       v-if="opensAtAll(rows[0])"
       data-testid="launch-open"
       expand="block"
-      :size="owes(rows[0]) ? undefined : 'large'"
       :fill="owes(rows[0]) ? 'outline' : 'solid'"
+      class="icon-main"
       :class="owes(rows[0]) ? 'launch-second' : 'launch-main'"
+      :aria-label="openName(rows[0])"
+      :title="openName(rows[0])"
       :disabled="!rows[0].can_open || !!opening"
       @click="emit('open', rows[0])"
     >
       <ion-spinner
         v-if="opening === rows[0].id"
-        slot="start"
+        slot="icon-only"
         name="crescent"
         aria-hidden="true"
       />
       <HubIcon
         v-else
-        slot="start"
+        slot="icon-only"
         name="ion:log-in-outline"
         aria-hidden="true"
       />
-      {{ openName(rows[0]) }}
     </ion-button>
   </template>
 
@@ -184,24 +184,25 @@ const openName = (business: BusinessRowOut) =>
       <ion-button
         v-if="opensAtAll(business)"
         data-testid="launch-open"
+        class="icon-main"
         :fill="owes(business) ? 'outline' : 'solid'"
         :aria-label="openName(business)"
+        :title="openName(business)"
         :disabled="!business.can_open || !!opening"
         @click="emit('open', business)"
       >
         <ion-spinner
           v-if="opening === business.id"
-          slot="start"
+          slot="icon-only"
           name="crescent"
           aria-hidden="true"
         />
         <HubIcon
           v-else
-          slot="start"
+          slot="icon-only"
           name="ion:log-in-outline"
           aria-hidden="true"
         />
-        {{ $t('hubs.common.open') }}
       </ion-button>
     </div>
   </div>
@@ -288,7 +289,6 @@ const openName = (business: BusinessRowOut) =>
 }
 .launch-biz ion-button {
   flex: none;
-  min-height: 44px;
 }
 .launch-reason {
   margin: 12px 2px 0;

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:f853a647742a8ba835d774b109ae3130620a5c73ace904bdec1ef3ed05bf92ec -->
+<!-- generated from WORKBOOK.md sha256:842ef6e459b99869e96d98920dfa3162e16a130cd9e674198c9fc4953bafe919 -->
 
 ## What it is for and who it is for
 
@@ -62,7 +62,7 @@ Who uses it:
 ### Entrance (erplora.com and the installed app)
 The centred card of erplora.com, the same one the installed app opens when it starts. Without a session, the form
 to sign in or create the account. With a session and no businesses, "Create your business" with the sign-up form;
-with one business, "Hello, …" with "Open …" and "Go to the panel"; with several, "Where are you working today?"
+with one business, "Hello, …" with the "Open …" icon and "Go to the panel"; with several, "Where are you working today?"
 with the last opened on top. A pending invitation shows above.
 
 ### Create business
@@ -126,7 +126,7 @@ invitation lasts 7 days." and the places left; "Send invitation" is enabled with
 
 ### You have been invited
 The centred card of the invitations waiting for an answer: "Someone gave you access to their business. Accept to
-enter.", one card per business with "… invites you · …", "Accept and enter" and "Decline", and at the foot "The
+enter.", one card per business with "… invites you · …" and the icons "Accept and enter" (✓) and "Decline" (✕), and at the foot "The
 owner or an admin of the business can take this access away.". In **Businesses** and in the Entrance the same
 invitation shows above the list.
 
@@ -134,7 +134,7 @@ invitation shows above the list.
 The "Transfer …" dialog: to whom it is offered, that they have 7 days to accept it, that a paid plan stays until the
 end of the period already paid and then the new owner pays it with their card, and the business's name typed to
 confirm. Whoever receives it sees "… offers you …" in
-**Businesses**, with "Accept the ownership" and "Decline".
+**Businesses**, with the icons "Accept the ownership" (✓) and "Decline" (✕).
 
 ### admin › Businesses › Members
 The list of accesses for the staff: business, person, role, when they were invited, when they accepted and their
@@ -242,7 +242,7 @@ Screen: Preparing
 Steps:
 1. After "Create my business", the Entrance shows "Preparing …" ("It usually takes a few seconds.", except during a maintenance pause: see "If it fails") with the bar and the three steps; in **Businesses**, the dialog shows the same and the row says "Preparing".
 2. The screen updates by itself: there is no need to reload or to stay ("Go to the panel meanwhile").
-3. When the business is ready, the Entrance takes the person into the business without asking for the password again; the dialog of **Businesses** says "Your business is ready" with "Open business".
+3. When the business is ready, the Entrance takes the person into the business without asking for the password again; the dialog of **Businesses** says "Your business is ready" with "Go to my businesses" and the "Open business" icon.
 4. The owner also gets the email "… is ready" with the link to open it and the one to its page in the panel.
 In: the notice that the business is ready (HUBS-F07).
 Out: the entry into the business with a one-time pass, which never travels in the address; the "is ready" email, only once.
@@ -332,10 +332,10 @@ Status: done
 Actor: owner, administrator, manager, employee, accountant
 Screen: Entrance, Businesses
 Steps:
-1. On the Entrance (with one or several businesses) or in **Businesses**, the person presses "Open" on their business ("Opening …").
+1. On the Entrance (with one or several businesses) or in **Businesses**, the person presses the "Open" icon of their business ("Opening …").
 2. The browser goes to the business's address, which asks erplora.com for the entry pass with the session already open, without asking for the password again.
 3. They enter the business already identified; erplora.com remembers that business as the last opened and the Entrance puts it on top next time.
-4. From an invitation, "Accept and enter" accepts and enters the same way.
+4. From an invitation, the "Accept and enter" icon accepts and enters the same way.
 In: the person who is a member of the business and their session.
 Out: the entry into the business with a one-time pass that never travels in the address; the business as the last opened (`hubs.business.opened`).
 If it fails: a business being prepared, suspended or deleted does not open and the row says why; one with a payment pending still opens. A business of another account or an invitation not accepted do not open. To an account with the second sign-in step, erplora.com asks for it before giving the pass.
@@ -346,8 +346,8 @@ Status: done
 Actor: owner, administrator, manager, employee, accountant
 Screen: Entrance (in the installed app)
 Steps:
-1. The app without a remembered business (or after "Change business") opens the Entrance: with one business, "Open …"; with several, "Where are you working today?" with the last opened on top and each one's status.
-2. The person presses "Open" on the business where they want to work.
+1. The app without a remembered business (or after "Change business") opens the Entrance: with one business, the "Open …" icon; with several, "Where are you working today?" with the last opened on top and each one's status.
+2. The person presses the "Open" icon of the business where they want to work.
 3. The app goes to the business, enters without asking for the password again and stays linked to it: from then on the printer, the drawer and the rest of the hardware answer only that business.
 4. Next time the app starts directly in the remembered business.
 In: the businesses the person is a member of.
@@ -522,8 +522,8 @@ Actor: administrator, manager, employee, accountant
 Screen: You have been invited, Businesses
 Steps:
 1. The invited person enters erplora.com with the invitation's email (or follows its link): "You have been invited" shows one card per business with "… invites you · …"; in **Businesses** and in the Entrance the same invitation shows above the list.
-2. They press "Accept and enter": they go into the business without typing the password again, with the role the invitation says, and the business is now in their list.
-3. Or they press "Decline" and confirm it in "Decline the invitation": "Invitation declined" shows and whoever invited them would have to invite them again.
+2. They press the "Accept and enter" icon (✓): they go into the business without typing the password again, with the role the invitation says, and the business is now in their list.
+3. Or they press the "Decline" icon (✕) and confirm it in "Decline the invitation": "Invitation declined" shows and whoever invited them would have to invite them again.
 In: the account's invitations waiting for an answer and still within their 7 days.
 Out: on accepting, the person inside the business and the business told, with the list of people up to date; on declining, the invitation deleted. Records `hubs.invitation.accepted` or `hubs.invitation.declined`. The owner and the administrators see the change in "Members" at once.
 If it fails: an expired invitation, "This invitation expired. Ask whoever invited you to send it again."; one already answered, withdrawn or someone else's cannot be answered ("This invitation is no longer valid"). Without the email confirmed, "Confirm your email address before accepting the invitation.". An account that joined ERPlora's staff while the invitation waited does not enter: "This address belongs to ERPlora's staff and cannot join a business.". If the plan has no room left, "This business has no seat left on its plan. Ask whoever invited you to free one or to change the plan."; the accountant is not stopped, because it takes no place. Accepting twice gives nothing more, and it never touches the person's other businesses.
@@ -562,7 +562,7 @@ Screen: Members › Transfer the ownership, Businesses, Billing › Subscription
 Steps:
 1. The owner, in "Members", opens the row menu of a person already in the business and chooses "Transfer ownership".
 2. In "Transfer …" they read that the person has 7 days to accept it and that "A paid plan stays until the end of the period already paid; then the new owner pays it with their card, and the current one is not charged again.", type the business's name and press "Offer the ownership": "Offer sent to …: they have 7 days to accept it" shows and, above the list, "Ownership offered to …" with "Withdraw the offer".
-3. The person receives an email with the link to **Businesses**, where they see "… offers you …" with "Accept the ownership" and "Decline".
+3. The person receives an email with the link to **Businesses**, where they see "… offers you …" with the icons "Accept the ownership" (✓) and "Decline" (✕).
 4. On accepting, "You are now the owner of …" shows: they become the owner and the previous one stays as administrator; the previous one receives an email that tells them their card no longer pays the plan.
 5. If the business has a paid plan, the new owner sees it in **Billing › Subscriptions** with "Free from …" and "Paid with another account’s card", and presses "Keep it with my card".
 6. In "Keep … with your card" they give their billing details (the previous ones are not theirs), read "For … · nothing is charged today: your card pays it from …" and add their card in the secure payment, in the language of their account: "… keeps …: your card pays it from …" shows.

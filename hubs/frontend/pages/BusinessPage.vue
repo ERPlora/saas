@@ -253,24 +253,25 @@ async function recover(): Promise<void> {
           >
             <ion-button
               data-testid="business-open"
+              class="icon-main"
               :fill="section === 'summary' || section === 'modules' ? 'solid' : 'outline'"
               :disabled="!business.can.open || !!opening"
               :aria-label="$t('hubs.common.openName', { name: business.name })"
+              :title="$t('hubs.common.openName', { name: business.name })"
               @click="open(business)"
             >
               <ion-spinner
                 v-if="opening"
-                slot="start"
+                slot="icon-only"
                 name="crescent"
                 aria-hidden="true"
               />
               <HubIcon
                 v-else
-                slot="start"
+                slot="icon-only"
                 name="ion:log-in-outline"
                 aria-hidden="true"
               />
-              {{ $t('hubs.common.open') }}
             </ion-button>
           </div>
         </div>

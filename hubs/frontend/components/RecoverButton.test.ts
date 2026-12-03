@@ -8,7 +8,7 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../__tests__/mod
 
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 
-import { accessibleName, describeCall, flush, ionProps, mountHubs } from '../__tests__/mount-hubs';
+import { describeCall, flush, ionProps, mountHubs } from '../__tests__/mount-hubs';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import RecoverButton from './RecoverButton.vue';
 
@@ -66,11 +66,11 @@ describe('RecoverButton', () => {
     expect(iconAction(m.wrapper.get('[data-testid="recover-business"]').element)).toEqual(iconOnly('Recover Bar La Plaza'));
   });
 
-  it('takes the size and the width asked for, and as wide as its card says «Recover business»', async () => {
-    const m = await mountIt({}, { size: 'large', expand: 'block', named: true }, undefined, 'es');
+  it('as wide as its card it is the card’s main action, and still only its icon', async () => {
+    const m = await mountIt({}, { expand: 'block', named: true }, undefined, 'es');
     const button = m.wrapper.get('[data-testid="recover-business"]');
-    expect(ionProps(button, 'size', 'expand')).toEqual({ size: 'large', expand: 'block' });
-    expect(button.text()).toContain('Recuperar negocio');
-    expect(accessibleName(button)).toBe('Recuperar Bar La Plaza');
+    expect(ionProps(button, 'expand')).toEqual({ expand: 'block' });
+    expect(button.classes()).toContain('icon-main');
+    expect(iconAction(button.element)).toEqual(iconOnly('Recuperar Bar La Plaza'));
   });
 });

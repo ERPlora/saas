@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5f7b2beb60c6b29b68c7e95176d3116c41303f9f87ad6d226a5ddd6f0e649b01 -->
+<!-- generated from WORKBOOK.md sha256:8efae0b8e7afae5f9fe20c230edf88a3dfa703180d75d2142f2e44f20635e0d1 -->
 
 ## What it is for and who it is for
 
@@ -510,7 +510,7 @@ Actor: visitor
 Screen: Legal texts
 Steps:
 1. In the installed app (and in the account the app opens in the browser), the sign-in screen and the email check screen link the terms and the privacy policy.
-2. Pressing one opens the text as an app's viewer does: only the text and "Back", without the web's menu, footer or sign-up buttons.
+2. Pressing one opens the text as an app's viewer does: only the text and the "Back" arrow, without the web's menu, footer or sign-up buttons.
 3. The texts that one links open the same way while the app's session lasts; "Back" leads to the app screen that opened it, or to its start if the text was opened alone. "Back" responds from the first moment: pressed before the page has finished loading, it leads to the app's start.
 In: which part of the app opens it.
 Out: the app mark in that window's session.
