@@ -12,7 +12,7 @@ import { useI18n } from 'vue-i18n';
 
 import { useErrorText } from '../../../hubs/frontend/error-text';
 import type { BillingInterval, SubscriptionOut } from '../../../frontend/sdk-types/store';
-import { useChargePreview } from '../charge-preview';
+import { planChangeLabel, useChargePreview } from '../charge-preview';
 import { formatCents, formatDate } from '../format';
 
 export type ProrationItem =
@@ -69,12 +69,9 @@ const recurring = computed(() => {
   return item.interval === 'year' ? t('billing.modules.perYear', { price }) : t('billing.modules.perMonth', { price });
 });
 const submitLabel = computed(() => {
+  if (props.item?.kind !== 'module') return planChangeLabel({ t, money }, charge.preview.value);
   const due = charge.preview.value?.amount_due_cents ?? 0;
-  const isModule = props.item?.kind === 'module';
-  if (!due) return isModule ? t('billing.proration.add') : t('billing.proration.change');
-  return isModule
-    ? t('billing.proration.payAndAdd', { amount: money(due) })
-    : t('billing.proration.payAndChange', { amount: money(due) });
+  return due ? t('billing.proration.payAndAdd', { amount: money(due) }) : t('billing.proration.add');
 });
 
 function startInput() {

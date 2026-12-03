@@ -6,10 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
 
-vi.mock('@ionic/vue', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@ionic/vue')>()),
-  IonModal: (await import('../../../hubs/frontend/__tests__/ion-modal-stub')).IonModalStub,
-}));
+vi.mock('@ionic/vue', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).ionicWithModalStub(original));
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
 import { toastSuccess } from '@erplora/ui/shell';
@@ -76,7 +73,7 @@ describe('AnnualSwitchDialog', () => {
       'Equivalent to €24.99/month + VAT',
     ]);
     expect(s.q('annual-modules')?.textContent?.trim()).toBe('Its modules are billed annually too.');
-    expect(s.q('annual-modal-submit')?.textContent?.trim()).toBe('Switch to annual');
+    expect(s.q('annual-modal-submit')?.textContent?.trim()).toBe('Pay €362.88 and change');
   });
 
   it('confirms at the preview’s proration date, for this business, and says it', async () => {
@@ -100,7 +97,12 @@ describe('AnnualSwitchDialog', () => {
     const s = await setup(() => Response.json({ flow: 'confirm', session_id: null, client_secret: null, publishable_key: null, preview: { ...PREVIEW, amount_due_cents: 0, tax_cents: 0 } }), 'month');
     expect(s.q('annual-modal')?.getAttribute('aria-label')).toBe('Switch to Starter monthly');
     expect(rows(s).at(-1)).toBe('Starter monthly €29.99/month + VAT');
-    expect(s.q('annual-modal-submit')?.textContent?.trim()).toBe('Switch to monthly');
+    expect(s.q('annual-modal-submit')?.textContent?.trim()).toBe('Change plan');
+  });
+
+  it('back to monthly that charges something today says how much on its button too', async () => {
+    const s = await setup(() => Response.json({ flow: 'confirm', session_id: null, client_secret: null, publishable_key: null, preview: { ...PREVIEW, amount_due_cents: 500, tax_cents: 87 } }), 'month');
+    expect(s.q('annual-modal-submit')?.textContent?.trim()).toBe('Pay €5.00 and change');
   });
 
   it('back to monthly waits for the end of the paid year: it says from when, before and after confirming', async () => {
@@ -142,5 +144,6 @@ describe('AnnualSwitchDialog', () => {
     const s = await setup(() => Response.json({ flow: 'confirm', session_id: null, client_secret: null, publishable_key: null, preview: PREVIEW }), 'year', 'es');
     expect(s.q('annual-modal')?.getAttribute('aria-label')).toBe('Cambiar a Starter anual');
     expect(rows(s)[2]).toBe('Se cobra hoy, con IVA 362,88 €');
+    expect(s.q('annual-modal-submit')?.textContent?.trim()).toBe('Pagar 362,88 € y cambiar');
   });
 });
