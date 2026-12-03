@@ -459,10 +459,11 @@ def test_the_terms_date_moved_with_the_last_change(client):
     spanish = terms_html(client, "es")
 
     for old in ("August 8, 2026", "October 1, 2026", "October 13, 2026", "October 25, 2026", "November 3, 2026",
-                "November 5, 2026", "November 14, 2026"):
+                "November 5, 2026", "November 14, 2026", "November 21, 2026"):
         assert old not in html, old
-    assert TERMS_VERSION > date(2026, 11, 14)
-    for old in ("25 de octubre de 2026", "3 de noviembre de 2026", "5 de noviembre de 2026", "14 de noviembre de 2026"):
+    assert TERMS_VERSION > date(2026, 11, 21)
+    for old in ("25 de octubre de 2026", "3 de noviembre de 2026", "5 de noviembre de 2026", "14 de noviembre de 2026",
+                "21 de noviembre de 2026"):
         assert old not in spanish, old
 
 

@@ -124,7 +124,6 @@ def test_every_look_a_page_asks_of_a_button_has_its_style():
         ("appdist/index.html", 3),
         ("demo/index.html", 3),
         ("downloads.html", 1),
-        ("landing/home/_plan_cta.html", 1),
         ("pricing/_card_cta.html", 1),
     ],
 )

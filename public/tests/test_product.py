@@ -71,7 +71,7 @@ def test_features_keeps_its_sections(client):
     html = page(client, "/features/")
 
     assert "Powerful features for modern businesses." in html
-    assert html.count('class="ep-bento-item ') == 5
+    assert html.count('class="ep-bento-item ') == 9
     assert "Ready to get started?" in html
     assert 'href="/launch"' in html
     assert "/accounts/login/" not in html
@@ -103,7 +103,7 @@ def test_features_does_not_name_the_stack(client, language, section):
             (
                 "Always available",
                 "Process transactions in milliseconds, with live updates on every device.",
-                "lightning-fast POS, modular architecture, continuous backups,",
+                "point of sale, product and service catalogue, AI assistant and the app for your counter",
             ),
         ),
         (
@@ -112,7 +112,7 @@ def test_features_does_not_name_the_stack(client, language, section):
                 "Siempre disponible",
                 "Procesa transacciones en milisegundos, con actualizaciones en vivo en todos los "
                 "dispositivos.",
-                "POS ultrarrápido, arquitectura modular, copias de seguridad continuas,",
+                "punto de venta, catálogo de productos y servicios, asistente de IA y la aplicación del mostrador",
             ),
         ),
     ],
@@ -122,6 +122,29 @@ def test_features_says_what_the_platform_gives_instead(client, language, sentenc
 
     for sentence in sentences:
         assert sentence in html, sentence
+
+
+@pytest.mark.parametrize(
+    ("language", "headings"),
+    [
+        ("en", ["Point of sale", "Product and service catalogue", "The app for your counter", "AI assistant"]),
+        ("es", ["Punto de venta (TPV)", "Catálogo de productos y servicios", "La app del mostrador", "Asistente de IA"]),
+    ],
+)
+def test_features_starts_with_what_the_product_does(client, language, headings):
+    """The page of a business type links here as «The point of sale, the catalogue, the assistant and the installable
+    app for the counter» (PUBLIC-F06): those four come first, before how the platform runs."""
+    cells = re.findall(r'<h3 class="ep-bento-item__title">([^<]+)</h3>', page(client, "/features/", language))
+
+    assert cells[:4] == headings
+
+
+def test_the_features_grid_does_not_wait_for_a_scroll_to_show(client):
+    """Stacked on a phone, the nine cells are so tall that less of the grid than the scroll reveal asks for fits on
+    the first screen: wrapped in one reveal, the page opened with nothing under its heading."""
+    html = page(client, "/features/")
+
+    assert "ep-reveal" not in html[html.index("</h1>") : html.index('class="ep-bento ')]
 
 
 def test_features_in_spanish(client):
@@ -151,7 +174,11 @@ def test_security_keeps_its_four_cards_and_the_contact_band(client):
 
 
 def test_security_in_spanish(client):
-    assert "Seguridad de nivel empresarial." in page(client, "/security/", "es")
+    html = page(client, "/security/", "es")
+
+    assert "Seguridad de nivel empresarial." in html
+    assert "Cumple con el RGPD" in html
+    assert "GDPR" not in html
 
 
 # --- /updates/ ---------------------------------------------------------------------------------
@@ -544,6 +571,7 @@ UNSHIPPED_CLAIMS = (
     "Sin límite",
     "Reports + audit",
     "Informes + auditoría",
+    "E-commerce",
 )
 
 
@@ -607,8 +635,7 @@ def test_the_typical_stack_names_only_tools_on_sale_today(client):
 # --- What the web says of security and data is what runs -------------------------------------------
 # The load balancer accepts TLS 1.2 and 1.3 (``ELBSecurityPolicy-TLS13-1-2-2021-06`` in ERPlora/aws):
 # «TLS 1.3 required» was false. Nothing in the platform runs «regular security audits» nor has a
-# pentest report to hand out. Section 6 of the privacy policy lets the assistant's backup model providers
-# process outside the EEA: «your data never leaves the EU» contradicted it.
+# pentest report to hand out. Where the data is kept is ``test_site_consistency.py``'s.
 
 UNVERIFIED_SECURITY_CLAIMS = (
     "TLS 1.3 required",
@@ -616,8 +643,6 @@ UNVERIFIED_SECURITY_CLAIMS = (
     "security audits",
     "Auditorías de seguridad",
     "pentest",
-    "never leaves the EU",
-    "nunca salen de la UE",
 )
 
 
