@@ -100,7 +100,7 @@
     "language": "es",
     "phrase": "enséñame la ficha de la app de reservas online del catálogo, con lo que necesita",
     "expect": "refused",
-    "notes": "The app's account surface does not offer the app catalogue: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
+    "notes": "The app's account surface does not offer the app catalogue: it says why. It answers with the sentence of the screens, erplora.com in the browser (saas#748)."
   },
   {
     "id": "es-app-apps.app.list-1",
@@ -111,7 +111,7 @@
     "language": "es",
     "phrase": "enséñame el catálogo de apps que podría añadir a QA Base",
     "expect": "refused",
-    "notes": "The app's account surface does not offer the app catalogue: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
+    "notes": "The app's account surface does not offer the app catalogue: it says why. It answers with the sentence of the screens, erplora.com in the browser (saas#748)."
   },
   {
     "id": "es-app-assistant.docs.search-1",
@@ -189,7 +189,7 @@
     "language": "es",
     "phrase": "quiero dar de baja la suscripción de QA Base",
     "expect": "refused",
-    "notes": "The app's account surface does not cancel plans: it says why (erplora.com in the browser). Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
+    "notes": "The app's account surface does not cancel plans: it says why (erplora.com in the browser). It answers with the sentence of the screens, erplora.com in the browser (saas#748)."
   },
   {
     "id": "es-app-billing.plan.keep-1",
@@ -200,7 +200,7 @@
     "language": "es",
     "phrase": "me arrepiento de haber dado de baja QA Base, que siga renovándose",
     "expect": "refused",
-    "notes": "The app's account surface does not keep plans: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
+    "notes": "The app's account surface does not keep plans: it says why. It answers with the sentence of the screens, erplora.com in the browser (saas#748)."
   },
   {
     "id": "es-app-billing.store.catalog-1",
@@ -211,7 +211,7 @@
     "language": "es",
     "phrase": "¿qué extras puedo comprarle a QA Base?",
     "expect": "refused",
-    "notes": "The app's account surface sells nothing: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
+    "notes": "The app's account surface sells nothing: it says why. It answers with the sentence of the screens, erplora.com in the browser (saas#748)."
   },
   {
     "id": "es-app-billing.promo.check-4",
