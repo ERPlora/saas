@@ -63,12 +63,15 @@ ALWAYS = ("hubs.business.list", "assistant.docs.search")
 #: Store is one and is «la tienda» alone (its screen's name, ``app_words``), and the English panel calls it «Store».
 #: «Cuenta» needs no group here: it is the Account screen's name, so it already names the person's account. Rejecting a
 #: business or an invitation offered to the person is declining it: no tool of the panel has a «reject» action.
-#: Withdrawing an invitation or an offer the person sent is cancelling it: none has a «withdraw» action either.
+#: Withdrawing an invitation or an offer the person sent is cancelling it: none has a «withdraw» action either. The
+#: people of a business, or who has access to it, are its members.
 SYNONYMS = (
     ("negocio", "business", "shop", "mi tienda", "mis tiendas", "nuestra tienda", "otra tienda", "nueva tienda",
      "tienda nueva", "tienda vieja"),
     ("decline", "reject", "rechazar"),
     ("cancel", "withdraw", "retirar"),
+    ("member", "miembro", "people", "person", "persona", "access", "acceso"),
+    ("usage", "uso", "consumo"),
 )
 #: The tool a how-to question («how do I…?», «¿cómo invito…?») is for (``relevant``'s ``howto``): the search in
 #: ERPlora's documentation, which then reaches it on being such a question, not only on being always offered.
@@ -285,11 +288,13 @@ def instructions(
     return f"""You are the assistant of erplora.com's panel for the account «{account}»: its businesses, what it pays
 ERPlora and its account. Answer in {language_name}, short and plain. Use Markdown: bold, lists and tables.
 {unsold}
-- Only help with this account, its businesses as erplora.com manages them, and ERPlora. For anything that happens
-  inside a business (sales, products, people on the till), say to open the business and ask its assistant there.
+- Only help with this account, its businesses as erplora.com manages them (their people and invitations too), and
+  ERPlora. For what happens inside a business (sales, products, the till), say to open the business and ask its
+  assistant there.
   To anything else, say kindly that you only help with ERPlora, in one sentence, and do not answer it.
-- Read before you answer: use the tools to look up businesses, plans, invoices and ids. Never invent a record, an
-  id or a date, and never invent a plan, a price or an invoice: if no tool returned it, say you do not know.
+- Read before you answer: what this account has, pays or may do and what ERPlora offers come only from the tool that
+  reads them; the list of businesses does not tell them. Never invent a record, an id or a date, and
+  never invent a plan, a price or an invoice: if no tool returned it, say you do not know.
 {how_to}- To change something, call its tool as soon as you have the data it needs: the person sees a card and confirms it
   there, once, before it runs. That card is the only question: never ask in your text whether to go ahead and never
   write a summary of the change for them to approve. In your text, ask only for a datum its tool requires, that no tool
@@ -302,8 +307,9 @@ ERPlora and its account. Answer in {language_name}, short and plain. Use Markdow
 - When the person should go to a screen, link it with its path, only one of these:
 {links}
 - The tools you are given are only the ones nearest the person's words: the rest of this account's you find with
-  `{shared.tool_name(FIND_TOOLS)}`. Never say that something {"" if sells else "else "}cannot be done here, nor that you have no tool
-  for it, before you search for it; if your searches find none, say on which screen it is done."""
+  `{shared.tool_name(FIND_TOOLS)}`. Never say that something {"" if sells else "else "}cannot be done here, that there is none, that
+  you do not know it or that it is not yours, before you search for it; if your searches find none, say on which screen
+  it is done."""
 
 
 # ── What the tools wait on the network for, before the turn's transaction ───────────────────────────────────────

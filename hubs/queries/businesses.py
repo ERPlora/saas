@@ -145,14 +145,19 @@ def _plan_of(hub: Hub, now: datetime) -> dict[str, Any] | None:
     output=BusinessDetailOut,
     expose_api=True,
     ai=AI(
-        description="One business of this account with its people, plan and address.",
+        description="All the details of one business of this account: address, plan, status, seats, language and usage.",
         asks={
             "en": (
                 "show me Bar Manolo",
-                "who has access to the salon and on what plan?",
+                "give me all the details of my business",
                 "what's the address of the café?",
             ),
-            "es": ("enséñame Bar Manolo", "¿qué plan tiene el café?", "¿cuál es la dirección de la peluquería?"),
+            "es": (
+                "enséñame Bar Manolo",
+                "¿qué plan tiene el café?",
+                "¿cuál es la dirección de la peluquería?",
+                "dame todos los detalles de mi negocio",
+            ),
         },
     ),
 )

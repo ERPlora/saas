@@ -81,7 +81,8 @@ def _name_of(user) -> str | None:
     input=InvitationListIn,
     output=InvitationListOut,
     ai=AI(
-        description="The invitations to businesses waiting for this account's answer.",
+        description="The invitations to others' businesses this account got and has to answer; those its own businesses sent are in "
+                    "`hubs__member__list`.",
         asks={
             "en": ("do I have any invitations?", "who invited me?", "pending invites for me"),
             "es": (
