@@ -69,6 +69,18 @@ test.describe('billing flows', () => {
     expect(errors).toEqual([]);
   });
 
+  test('BILLING-F11: the switch to annual says on its button what it charges now, as any change of plan', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    const bakery = await businessIdOf(page.request, 'Panadería López');
+    await gotoWithCharge(page, `/dashboard/store/plans?business=${bakery}`, 32659, 5668);
+    await page.getByTestId('store-period-year').click();
+    await page.getByTestId('plan-starter').getByTestId('plan-switch').click();
+    await atEverySize(page, 'BILLING-G88-annual', async () => {
+      await expect(page.getByTestId('annual-modal-submit')).toHaveText('Pay €326.59 and change');
+    });
+    expect(errors).toEqual([]);
+  });
+
   test('BILLING-F13 and BILLING-F14: «Cancel plan» ends it with its period, and «Keep the plan» undoes it', async ({ page }) => {
     const errors = watchPageErrors(page);
     const bakery = await businessIdOf(page.request, 'Panadería López');
@@ -107,6 +119,22 @@ test.describe('billing flows', () => {
     });
     await row.getByTestId(`subscriptions-row-${bakery}-lead`).click();
     await expect.poll(() => asked).toEqual(['cancel', 'keep']);
+    expect(errors).toEqual([]);
+  });
+
+  test('BILLING-F13: «Downgrade to Free» in the Store opens the same «Cancel plan», with the people and the modules of the business', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    const bakery = await businessIdOf(page.request, 'Panadería López');
+    await page.goto(`/dashboard/store/plans?business=${bakery}`);
+    await page.getByTestId('plan-free').getByTestId('plan-downgrade').click();
+    const dialog = page.getByTestId('cancel-plan');
+    await atEverySize(page, 'BILLING-G55-store', async () => {
+      await expect(dialog).toContainText('Panadería López · Starter');
+      await expect(dialog).toContainText('E2E Bill Bookings turns off on');
+      await expect(dialog).toContainText('Panadería López has 1 person, within that limit: nothing changes for the team.');
+    });
+    await page.getByTestId('cancel-plan-cancel').click();
+    await expect(dialog).toBeHidden();
     expect(errors).toEqual([]);
   });
 

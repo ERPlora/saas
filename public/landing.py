@@ -56,13 +56,14 @@ CONTACT_ANCHOR = "#contacto"
 UNKNOWN_ADDRESS = "0.0.0.0"
 
 #: «One platform, one invoice» of the home: what each function costs in the tool a small business
-#: typically pays for it (public vendor pricing, May 2026), in euros a month. Only functions the apps of
-#: the Hub cover today (no accounting, payroll or support-ticket row); the total is their sum.
+#: typically pays for it (public vendor pricing, 2026), in euros a month. Only functions the apps of the
+#: Hub cover today (no accounting, payroll, support-ticket or online-shop row); the total is their sum.
+#: The point of sale is the average of Lightspeed Restaurant Basic (89) and Square for Restaurants Plus (59).
 TYPICAL_STACK = (
     (gettext_lazy("Electronic invoicing"), "FacturaDirecta / Holded", 39),
     (gettext_lazy("Inventory"), "Zoho Inventory / Sortly", 89),
     (gettext_lazy("CRM"), "HubSpot / Pipedrive", 95),
-    (gettext_lazy("E-commerce + POS"), "Shopify + Square", 112),
+    (gettext_lazy("Point of sale"), "Lightspeed / Square", 74),
 )
 
 #: The topics another page may open the form on (``/contact/?subject=<key>``), and how the mail

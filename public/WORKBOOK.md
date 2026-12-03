@@ -276,7 +276,7 @@ Pasos:
 3. La tabla de lo que se pagaría por separado solo lista funciones que las apps cubren y su total es la suma de sus filas.
 Entra: nada; el texto de las páginas, contrastado con las apps del producto.
 Sale: nada guardado.
-Si falla: no se anuncia contabilidad, nóminas, tickets de soporte, TicketBAI, los modelos 303, 390 y 347, almacenes con lotes y caducidades ni conciliación bancaria, porque ninguna app los hace; el dominio propio se anuncia solo en los planes que lo incluyen y solo para la web pública del negocio, nunca para la aplicación, que sigue en su dirección de erplora.com (HUBS-F17): lo dicen la tarjeta de cada uno de esos planes, su columna en la tabla de Planes y precios y los términos de uso, que nombran esos planes; sin ningún plan a la venta que lo incluya, no lo nombra ninguna de esas páginas; la franja de sectores nombra los negocios que se sirven hoy (hostelería, comercio, peluquería y estética, servicios profesionales). Las comparativas con otros productos pueden nombrar lo que hacen ellos.
+Si falla: no se anuncia tienda online, contabilidad, nóminas, tickets de soporte, TicketBAI, los modelos 303, 390 y 347, almacenes con lotes y caducidades ni conciliación bancaria, porque ninguna app los hace; el dominio propio se anuncia solo en los planes que lo incluyen y solo para la web pública del negocio, nunca para la aplicación, que sigue en su dirección de erplora.com (HUBS-F17): lo dicen la tarjeta de cada uno de esos planes, su columna en la tabla de Planes y precios y los términos de uso, que nombran esos planes; sin ningún plan a la venta que lo incluya, no lo nombra ninguna de esas páginas; la franja de sectores nombra los negocios que se sirven hoy (hostelería, comercio, peluquería y estética, servicios profesionales). Las comparativas con otros productos pueden nombrar lo que hacen ellos.
 Implicados: hubs (los textos de cada plan y si incluye dominio propio; HUBS-F17)
 
 ### PUBLIC-F08 Leer lo que la web dice de seguridad, datos y disponibilidad
@@ -289,7 +289,7 @@ Pasos:
 3. A «¿Dónde se almacenan mis datos?» la respuesta es la Unión Europea, en Amazon Web Services, en su región de Irlanda; de la IA dice solo «La IA no tiene acceso directo a la base de datos.», sin nombrar qué IA es, quién la sirve ni dónde, que lo dice la política de privacidad; y el enlace «Lee la política de privacidad». La portada dice lo mismo de la IA, en su celda «Asistente de IA», y nada más.
 Entra: nada; el texto de las páginas, contrastado con la infraestructura y la política de privacidad.
 Sale: nada guardado.
-Si falla: no se promete un acuerdo de disponibilidad con porcentaje, soporte 24/7, auditorías periódicas, informes de pruebas de intrusión, cifrado de extremo a extremo ni entrar con GitHub, y nunca «tus datos nunca salen de la UE», que contradiría la política de privacidad. Ninguna página comercial nombra el modelo de IA, su proveedor ni dónde se sirve. Ninguna página ni plan promete volver a un momento de los últimos 14 días sin decir que lo ya enviado a Hacienda se conserva: a un negocio que factura con VeriFactu no se le devuelve entero, se le recupera lo que perdió desde una copia de ese momento.
+Si falla: no se promete un acuerdo de disponibilidad con porcentaje, soporte 24/7, auditorías periódicas, informes de pruebas de intrusión, cifrado de extremo a extremo ni entrar con GitHub, y nunca «tus datos nunca salen de la UE» ni «datos solo en la UE», que contradirían la política de privacidad. Ninguna página comercial nombra el modelo de IA, su proveedor ni dónde se sirve. Ninguna página ni plan promete volver a un momento de los últimos 14 días sin decir que lo ya enviado a Hacienda se conserva: a un negocio que factura con VeriFactu no se le devuelve entero, se le recupera lo que perdió desde una copia de ese momento.
 Implicados: hubs (la línea de la base de datos de las fichas de los planes, con la misma promesa)
 
 ### PUBLIC-F09 Ver el cumplimiento por país
@@ -328,7 +328,7 @@ Pasos:
 3. Crea la cuenta y su negocio, que nace en el plan Gratis; el plan de pago se elige después, desde el panel.
 Entra: nada: el botón no lleva parámetros.
 Sale: nada en la web; la cuenta y el negocio los crea el alta.
-Si falla: la tarjeta del plan gratuito dice «Empieza gratis» y la de un plan de pago «Empezar», porque todo negocio empieza en Gratis. Elegir un plan o un sector en la web no lo preselecciona en el alta. En el móvil, los enlaces de la cabecera están en el menú de las tres rayas, que se abre desde el primer momento, aunque la página no haya terminado de cargar o su script no llegue nunca. Con el menú abierto, el tabulador da la vuelta dentro de él y la página de detrás no se alcanza hasta cerrarlo, con la cruz, el fondo o Esc.
+Si falla: la tarjeta del plan gratuito y su fila en la tabla de planes dicen «Empieza gratis» y las de un plan de pago «Empezar», porque todo negocio empieza en Gratis. Elegir un plan o un sector en la web no lo preselecciona en el alta. En el móvil, los enlaces de la cabecera están en el menú de las tres rayas, que se abre desde el primer momento, aunque la página no haya terminado de cargar o su script no llegue nunca. Con el menú abierto, el tabulador da la vuelta dentro de él y la página de detrás no se alcanza hasta cerrarlo, con la cruz, el fondo o Esc.
 Implicados: accounts (la entrada y el alta), hubs (el negocio en Gratis)
 
 ### PUBLIC-F12 Llegar a una página «Muy pronto» o a una dirección retirada
@@ -417,7 +417,7 @@ Actor: visitante
 Pantalla: Contacto
 Pasos:
 1. En «Contáctanos», «Información de Contacto» enseña el correo de soporte y «Escríbenos» (WhatsApp); «Tiempo de respuesta» dice «En un plazo de 4 horas laborables».
-2. El pie, Soporte, el bloque de contacto de la portada, las páginas de error y la pantalla de error de la entrada dan el mismo correo de soporte, y el formulario, el aviso de enviado y la portada («4 h») dan el mismo plazo.
+2. El pie, Soporte, el bloque de contacto de la portada, los términos de uso, las páginas de error y la pantalla de error de la entrada dan el mismo correo de soporte, y el formulario, el aviso de enviado y la portada («4 h») dan el mismo plazo.
 Entra: nada.
 Sale: nada guardado.
 Si falla: ninguna página promete atención a todas horas ni otro plazo; el correo de soporte, el chat y el plazo se escriben en un solo sitio, así que no pueden contradecirse.
@@ -754,7 +754,9 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   todas las apps. La web no lee la marca `premium` (reservada, sin uso hoy).
 - Promesas (F07, F08): la tabla de la portada es `landing.TYPICAL_STACK` (total sumado); las listas de frases
   prohibidas están en `public/tests/test_product.py` (`UNSHIPPED_CLAIMS`, `UNVERIFIED_SECURITY_CLAIMS` y
-  `APP_TIER_CLAIMS`, los niveles de apps). El
+  `APP_TIER_CLAIMS`, los niveles de apps). `public/tests/test_site_consistency.py` lee todas las páginas ya pintadas, en
+  los dos idiomas: un solo correo de soporte, el plan gratuito por su nombre en el idioma de la página, ninguna librería y
+  ninguna promesa de que los datos no salen de la UE. El
   balanceador acepta TLS 1.2 y 1.3 (`ssl_policy` de ERPlora/aws).
 - Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El dictado y las
   huellas de búsqueda del asistente (`assistant/media.py`: `whisper-1` y `text-embedding-3-small`) van al proveedor de

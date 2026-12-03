@@ -96,3 +96,22 @@ def test_the_columns_survive_translation_to_spanish(client, seeded):
     assert "Dispositivos ilimitados" in table
     assert "Foro de la comunidad" in table
     assert "Correo electrónico prioritario" in table
+
+
+# --- The tables against other products ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(("language", "words"), [("en", {"Yes", "No"}), ("es", {"Sí", "No"})])
+def test_a_cell_with_only_a_mark_says_it_in_words_too(client, language, words):
+    """The icon is hidden from a screen reader, so the mark carries the word it stands for."""
+    html = html_of(client, language=language)
+    tables = html[html.index('id="comparativa"') : html.index('id="faq"')]
+    marks = [
+        cell
+        for cell in re.findall(r"<td[^>]*>(.*?)</td>", tables, re.S)
+        if "<svg" in cell and not re.sub(r"<[^>]+>", "", cell).strip()
+    ]
+
+    assert marks
+    assert {label for cell in marks for label in re.findall(r'role="img" aria-label="([^"]+)"', cell)} == words
+    assert [cell for cell in marks if 'role="img" aria-label="' not in cell] == []

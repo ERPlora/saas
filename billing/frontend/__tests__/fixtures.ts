@@ -177,5 +177,6 @@ export function storeAnswer(call: { path: string; query: Record<string, string> 
   if (call.path === '/api/plans') return Response.json(PLANS);
   if (call.path === '/api/apps') return Response.json(APPS);
   if (call.path === '/api/billing/store') return Response.json(catalogOf(call.query.hub_id));
+  if (call.path === '/api/hubs/businesses/detail') return Response.json({ id: call.query.id, seats: { used: 2, limit: null } });
   return Response.json({});
 }
