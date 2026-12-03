@@ -16,6 +16,8 @@ import { SAAS_DIR } from './__tests__/public-entry';
 const TRANSLATED = String.raw`="\{% (?:trans|translate) (?:'[^']+'|"[^"]+") %\}"`;
 const HINT = new RegExp(String.raw`\splaceholder${TRANSLATED}`);
 const CLEAR = new RegExp(String.raw`\sdata-clear-label${TRANSLATED}`);
+/** A back button takes its name from its text when it has one; without it Ionic says «back». */
+const BACK_TEXT = /\s:?text="[^"]/;
 const COMMENTS = /<!--[\s\S]*?-->|\{% comment %\}[\s\S]*?\{% endcomment %\}|\{#.*?#\}/g;
 
 /** The opening tags of an Ionic element, written `ion-select` or `IonSelect`; a `>` in a quoted value is read on. */
@@ -57,9 +59,8 @@ const RULES: [string, (text: string) => boolean][] = [
   [
     'menu or back button',
     (text) =>
-      ['ion-menu', 'ion-menu-button', 'ion-back-button'].some((element) =>
-        tags(text, element).some((tag) => !has(tag, 'aria-label')),
-      ),
+      ['ion-menu', 'ion-menu-button'].some((element) => tags(text, element).some((tag) => !has(tag, 'aria-label'))) ||
+      tags(text, 'ion-back-button').some((tag) => !has(tag, 'aria-label') && !BACK_TEXT.test(tag)),
   ],
   ['select', (text) => tags(text, 'ion-select').some(selectUnnamed)],
 ];
@@ -108,6 +109,7 @@ describe('what Ionic names in English is named in the language of the page', () 
 
     expect(found('<ion-menu-button />')).toEqual(['A.vue: menu or back button']);
     expect(found('<ion-back-button text="" />')).toEqual(['A.vue: menu or back button']);
+    expect(found(`<ion-back-button :text="t('back')" />`)).toEqual([]);
     expect(found('<IonMenu content-id="main">')).toEqual(['A.vue: menu or back button']);
     expect(found(`<ion-menu-button :aria-label="t('menu')" /><ion-back-button aria-label="Atrás" />`)).toEqual([]);
 
