@@ -119,11 +119,6 @@ watch(
   { immediate: true },
 );
 
-const fieldErrors = computed<Record<string, string>>(() => ({
-  ...(save.error.value?.fields ?? {}),
-  ...(viesError.value ? { tax_id: viesError.value } : {}),
-}));
-
 async function submit(): Promise<void> {
   try {
     const saved = await save.run({ hub_id: hubId.value, ...draft.value });
@@ -138,6 +133,7 @@ async function submit(): Promise<void> {
 
 <template>
   <FormModal
+    v-slot="{ fieldErrors }"
     v-model:open="open"
     testid="billing-profile"
     :title="$t('billing.payment.modal.title')"
@@ -150,7 +146,7 @@ async function submit(): Promise<void> {
     <div class="profile-form">
       <BillingDetailsForm
         v-model="draft"
-        :field-errors="fieldErrors"
+        :field-errors="viesError ? { ...fieldErrors, tax_id: viesError } : fieldErrors"
       />
       <ion-select
         v-if="draft.same_as_business && payers.length > 1"

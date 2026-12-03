@@ -142,7 +142,7 @@ class TestAPaymentOfSomebodyWhoNoLongerOwnsIt:
 
         (message,) = [message for message in mail.outbox if message.to == [owner.email]]
         assert shop.name in message.subject
-        assert "36,29 €" in message.body
+        assert "36,29\xa0€" in message.body
         assert "/dashboard/billing/invoices" in message.body
         assert message.alternatives, "branded: text and HTML"
 

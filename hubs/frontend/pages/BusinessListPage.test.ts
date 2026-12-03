@@ -226,7 +226,7 @@ describe('BusinessListPage: what waits above the list', () => {
     expect(s.q('decline-dialog')?.querySelector('.ion-delegate-host')).not.toBeNull();
   });
 
-  it('an ownership offer: accept it or decline it', async () => {
+  it('an ownership offer: accept it, or decline it with a confirmation', async () => {
     const s = await setup({
       respond: (c) =>
         c.path.startsWith('/api/hubs/ownership/') ? Response.json({ id: 't1', hub: OFFER.hub, status: 'accepted' }) : undefined,
@@ -239,6 +239,9 @@ describe('BusinessListPage: what waits above the list', () => {
     expect(s.calls().find((c) => c.path === '/api/hubs/ownership/accept')?.body).toEqual({ id: 't1' });
     expect(toastSuccess).toHaveBeenCalledWith('You are now the owner of Bar del Mar');
     await banner.get('[data-testid="offer-decline"]').trigger('click');
+    await flush();
+    expect(s.calls().some((c) => c.path === '/api/hubs/ownership/decline')).toBe(false);
+    s.q('offer-decline-dialog-submit')!.click();
     await flush();
     expect(s.calls().find((c) => c.path === '/api/hubs/ownership/decline')?.body).toEqual({ id: 't1' });
   });

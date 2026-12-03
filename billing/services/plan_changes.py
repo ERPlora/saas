@@ -28,6 +28,7 @@ from billing.services import (
 )
 from billing.stripe_period import subscription_period
 from hubs.models import Hub, Subscription
+from hubs.queries import payers
 
 
 @dataclass(frozen=True)
@@ -224,7 +225,7 @@ def checkout_confirm(ctx: OperationContext, data: CheckoutConfirmIn) -> dict:
     request (a retry after changing the card must not replay the decline); the hub's lock serialises them."""
     hub, subscription = stripe_sales._owned(ctx, data.hub_id)
     downgrades._require_no_pending_change(hub)
-    if not stripe_sales._paying(subscription):
+    if not payers.has_paid_plan(subscription):
         raise _checkout_required()
     sale = stripe_sales.module_sale(data.module, subscription.billing_interval)
     payment_gates.require_payments()
@@ -275,7 +276,7 @@ def plan_change(ctx: OperationContext, data: PlanChangeIn) -> dict:
     cancelling; a cancelled plan is kept before it changes. A business paying modules alone gets its plan
     with the trial it has left (or its promo code's), charging nothing until it ends."""
     hub, subscription = stripe_sales._owned(ctx, data.hub_id)
-    if not stripe_sales._paying(subscription):
+    if not payers.has_paid_plan(subscription):
         raise _checkout_required()
     sale = stripe_sales.plan_sale(hub, data.plan, data.interval)
     payment_gates.require_payments()
@@ -348,7 +349,7 @@ def plan_cancel(ctx: OperationContext, data: HubIn) -> dict:
     """Cancel the plan at the end of its period: it works until then and the business goes
     back to Free, with its data. Cancelling again changes nothing."""
     hub, subscription = stripe_sales._owned(ctx, data.hub_id)
-    if not stripe_sales._paying(subscription):
+    if not payers.has_paid_plan(subscription):
         raise Conflict(
             _("This business is on Free: there is nothing to cancel."),
             code="billing.nothing_to_cancel",
@@ -392,7 +393,7 @@ def plan_keep(ctx: OperationContext, data: HubIn) -> dict:
     """Undo a cancellation before the period ends: the plan renews as before. Not with an unpaid invoice
     (pay it first: keeping would hand the plan back without paying it)."""
     hub, subscription = stripe_sales._owned(ctx, data.hub_id)
-    if not stripe_sales._paying(subscription):
+    if not payers.has_paid_plan(subscription):
         raise Conflict(
             _("This business is on Free: there is nothing to keep."),
             code="billing.nothing_to_cancel",

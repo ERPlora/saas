@@ -2,6 +2,7 @@
 (``?surface=``: «Back» instead of the navbar, no footer, cookie notice nor analytics)."""
 
 import re
+from typing import NamedTuple
 
 import pytest
 from django.conf import settings
@@ -26,6 +27,24 @@ def body_of(response) -> str:
     return html[html.index("<body") :]
 
 
+class BackLink(NamedTuple):
+    tag: str
+    label: str | None
+    title: str | None
+    text: str
+
+
+def back_link(body: str) -> BackLink:
+    """The way back of the app's bar: its opening tag, its accessible name, its title and the words it paints."""
+    found = re.search(r"(<a\b[^>]*\bdata-app-back\b[^>]*>)(.*?)</a>", body, re.DOTALL)
+    assert found is not None
+    tag, content = found.groups()
+    label, title = (
+        match.group(1) if (match := re.search(rf'\s{name}="([^"]*)"', tag)) else None for name in ("aria-label", "title")
+    )
+    return BackLink(tag, label, title, re.sub(r"<[^>]*>", "", content).strip())
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize("surface", ["desktop", "mobile", "account"])
 def test_a_page_opened_from_the_app_has_a_way_back_and_nothing_of_the_web(client, cookie_groups, surface):
@@ -38,7 +57,7 @@ def test_a_page_opened_from_the_app_has_a_way_back_and_nothing_of_the_web(client
     assert '<footer class="ep-footer"' not in body
     assert 'id="cookie-consent-banner"' not in body
     assert 'href="/launch"' not in body
-    assert ">Back<" in body
+    assert back_link(body).label == "Back"
     assert f'data-surface="{surface}"' in response.content.decode()
 
 
@@ -54,12 +73,9 @@ def test_back_is_a_real_link_to_the_app_that_works_before_the_page_script(client
     """«Back» is an <a href> in the HTML, not an ion-button: an ion-button is no link until the page's script has
     defined it, so on a slow device «Back» pressed before that would do nothing. The link keeps the app's surface, as
     the app's own links to these texts do."""
-    body = body_of(client.get(f"{TERMS}?surface={surface}"))
+    back = back_link(body_of(client.get(f"{TERMS}?surface={surface}")))
 
-    back = re.search(r"<(\w[\w-]*)\b[^>]*\bdata-app-back\b[^>]*>", body)
-    assert back is not None
-    assert back.group(1) == "a"
-    assert f'href="/shell/?surface={surface}"' in back.group(0)
+    assert f'href="/shell/?surface={surface}"' in back.tag
 
 
 @pytest.mark.django_db
@@ -67,10 +83,18 @@ def test_back_keeps_the_surface_the_session_remembers(client):
     """The app mode lasts in the session while the app moves between texts: so does «Back»'s surface."""
     client.get(f"{TERMS}?surface=mobile")
 
-    back = re.search(r"<a\b[^>]*\bdata-app-back\b[^>]*>", body_of(client.get(PRIVACY)))
+    assert 'href="/shell/?surface=mobile"' in back_link(body_of(client.get(PRIVACY))).tag
 
-    assert back is not None
-    assert 'href="/shell/?surface=mobile"' in back.group(0)
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("language", "label"), [("en", "Back"), ("es", "Volver")])
+def test_back_is_only_its_arrow_named_and_titled(client, language, label):
+    """An arrow back says it alone: the word is the link's name for a screen reader and its title on hover."""
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+
+    back = back_link(body_of(client.get(f"{TERMS}?surface=desktop")))
+
+    assert (back.label, back.title, back.text) == (label, label, "")
 
 
 @pytest.mark.django_db
@@ -89,13 +113,6 @@ def test_any_other_surface_is_the_web(client, surface):
 
     assert '<nav class="ep-navbar"' in body
     assert "data-app-back" not in body
-
-
-@pytest.mark.django_db
-def test_the_way_back_in_spanish(client):
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-
-    assert ">Volver<" in body_of(client.get(f"{TERMS}?surface=desktop"))
 
 
 

@@ -45,6 +45,17 @@ function usedIonTags(): Set<string> {
   return used;
 }
 
+/** Every Ionic utility class (`ion-padding`, `ion-no-margin`…) the public templates write. */
+function usedIonClasses(): Set<string> {
+  const used = new Set<string>();
+  for (const file of htmlFiles(PUBLIC_TEMPLATES)) {
+    for (const [, value] of readFileSync(file, 'utf8').matchAll(/class="([^"]*)"/g)) {
+      for (const [name] of value.matchAll(/(?<![\w-])ion-[a-z-]+/g)) used.add(name);
+    }
+  }
+  return used;
+}
+
 /** The CSS this entry imports, in order, as paths relative to the SaaS's root (or package names). */
 function importedSheets(): string[] {
   return [...SOURCE.matchAll(/^import '([^']+\.css)';$/gm)].map(([, spec]) =>
@@ -83,6 +94,7 @@ describe('the public entry: components and styles', () => {
       '@ionic/core/css/core.css',
       '@ionic/core/css/normalize.css',
       '@ionic/core/css/typography.css',
+      '@ionic/core/css/padding.css',
       '@ionic/core/css/palettes/dark.class.css',
       'packages/ui/src/shell/theme/variables.css',
       'packages/ui/src/shell/theme/palettes.css',
@@ -97,6 +109,15 @@ describe('the public entry: components and styles', () => {
     ]);
     // structure.css locks the body (position: fixed) for an app shell; the public pages scroll.
     expect(SOURCE).not.toMatch(/^import '[^']*structure\.css';$/m);
+  });
+
+  it('brings a rule for every Ionic utility class the public templates use', () => {
+    const css = importedSheets()
+      .map((sheet) => readFileSync(join(SAAS_DIR, sheet.startsWith('@') ? 'node_modules' : '', sheet), 'utf8'))
+      .join('\n');
+    const used = usedIonClasses();
+    expect(used).toContain('ion-padding');
+    expect([...used].filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css))).toEqual([]);
   });
 
   it('uses the current brand blue and shared geometry in the public chrome', () => {

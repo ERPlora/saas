@@ -11,12 +11,14 @@ from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 
 from apps.models import Module
+from base.money import format_euros
 from billing import queries, stripe_service, vat, vat_breakdown
 from billing.money import to_cents
+from billing.queries import who_pays
 from billing.queries.catalog import plan_price_id
 from billing.services import payment_gates, sale_tax
 from billing.stripe_tax_rates import tax_rate_specs_for
-from hubs.queries import access_control
+from hubs.queries import access_control, payers
 from hubs.services import refusals
 from hubs.models import Hub, HubMember, Plan, Subscription, SubscriptionItem
 
@@ -78,36 +80,8 @@ def _owned(ctx: OperationContext, hub_id) -> tuple[Hub, Subscription | None]:
         .filter(hub=hub)
         .first()
     )
-    profile = hub.billing_profile
-    if profile is None or profile.owner_id != user.pk:
-        raise Conflict(
-            _(
-                "Say who pays for this business first: its billing details are another account's."
-            ),
-            code="billing.payer_required",
-        )
-    billed_to = subscription.stripe_customer_id if _paying(subscription) else ""
-    if billed_to and billed_to != profile.stripe_customer_id:
-        logger.warning(
-            "[BILLING] Hub %s is billed to customer %s, not to its payer's (%s)",
-            hub.id,
-            billed_to,
-            profile.stripe_customer_id or "none",
-        )
-        raise Conflict(
-            _(
-                "This business's plan is still paid with its previous owner's card: keep it with yours in Billing first."
-            ),
-            code="billing.payer_required",
-        )
+    who_pays.require_own_card(hub, subscription, user)
     return hub, subscription
-
-
-def _paying(subscription: Subscription | None) -> bool:
-    return (
-        bool(subscription and subscription.stripe_subscription_id)
-        and subscription.status not in ENDED_STATUSES
-    )
 
 
 def _require_paid_up(hub: Hub, subscription: Subscription | None) -> None:
@@ -236,7 +210,7 @@ def _recurring_net(
 ) -> Decimal:
     """What a renewal of the business charges, net, once ``adding`` is in: the plan and its bought modules,
     at ``interval``'s prices (the full invoice decides on the whole renewal, not one line of it)."""
-    if plan is None and _paying(subscription):
+    if plan is None and payers.has_paid_plan(subscription):
         plan = subscription.plan
     total = _plan_net(plan, interval) if plan is not None else Decimal("0")
     if subscription is not None:
@@ -259,15 +233,16 @@ def price_sale(hub: Hub, sale: Sale, *, recurring_net: Decimal, renewing: bool =
     profile = hub.billing_profile
     if gross > SIMPLIFIED_INVOICE_LIMIT and not (profile.tax_id or "").strip():
         logger.info(
-            "[BILLING] %s of hub %s needs the payer's tax id: %s € with VAT",
+            "[BILLING] %s of hub %s needs the payer's tax id: %s EUR with VAT",
             sale.kind,
             hub.id,
             gross,
         )
         raise Conflict(
             _(
-                "Above 400 € with VAT the invoice must name the buyer: add the payer's tax ID before paying."
-            ),
+                "Above %(limit)s with VAT the invoice must name the buyer: add the payer's tax ID before paying."
+            )
+            % {"limit": format_euros(SIMPLIFIED_INVOICE_LIMIT, trim_cents=True)},
             code="billing.tax_id_required",
         )
     with payment_gates.stripe_errors():

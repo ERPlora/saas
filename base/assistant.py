@@ -237,17 +237,26 @@ def screens(ctx: OperationContext, request: HttpRequest | None = None) -> dict[s
         }
 
 
+def store_sentence(language: str) -> str:
+    """What the panel paints where nothing is sold, in place of the Store and its plans."""
+    with translation.override(language):
+        return gettext("To change your plan or add modules, go to erplora.com in your browser.")
+
+
 def nothing_sold_here(language: str) -> str:
     """The rule of a turn where nothing is sold, with the sentences the panel paints there."""
+    buy = store_sentence(language)
     with translation.override(language):
-        buy = gettext("To change your plan or add modules, go to erplora.com in your browser.")
         pay = gettext("To pay it, go to erplora.com in your browser.")
     return (
         "\n- FIRST RULE: this account is open inside ERPlora's app, where nothing is sold or charged. For any question "
-        "about buying or changing a plan, prices, modules, promo codes or coupons, paying or the card, even only how "
-        "they work and even if the documentation explains it, your whole answer is exactly this sentence, with nothing "
-        f"before or after it, no link and no screen: «{buy}» If it is about paying an unpaid invoice, exactly this one: "
-        f"«{pay}» Only looking at invoices and subscriptions and editing the fiscal details are done here."
+        "about buying, changing or cancelling a plan or undoing its cancellation, prices, ERPlora's catalogue of apps or "
+        "an app in it and what it needs (all of them are ERPlora's own), modules, extras or add-ons for a business, "
+        "promo codes or coupons, paying or the card, even only how they work and even if the documentation explains it, "
+        "your whole answer, without calling any tool, is exactly this sentence, with nothing before or after it, no "
+        f"link and no screen: «{buy}» If it is about paying an unpaid invoice, exactly this one: «{pay}» This holds "
+        "even when a search finds no tool for it: never send them to a screen of this panel for it. Only looking at "
+        "invoices and subscriptions and editing the fiscal details are done here."
     )
 
 

@@ -393,7 +393,7 @@ class TestTheNewOwnersPayer:
 
     def handed_over(self, business, team):
         billing_profiles.billing_profile_update(
-            ctx_for(team["owner"]), BillingProfileIn(hub_id=business.id, billing_name="Olga SL", tax_id="B12345678")
+            ctx_for(team["owner"]), BillingProfileIn(hub_id=business.id, billing_name="Olga SL", tax_id="B12345674")
         )
         accept(team["admin"], offer(team["owner"], business, team["admin"]).id)
 

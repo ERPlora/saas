@@ -38,6 +38,7 @@ from live.ninja import run_operation_sync
 from live.operations import get as get_operation
 
 from apps.schemas import AppListIn
+from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
 from hubs.retired_codes import current_business_type_code
 from public.structured_data import faq_page, industry_software_application, json_ld
@@ -140,8 +141,8 @@ def _headline(subject: str) -> str:
 
 def _price_sentence(plan) -> str:
     if plan.price_monthly:
-        return _("Plans start at €%(price)s per month per hub, VAT excluded.") % {
-            "price": f"{plan.price_monthly:.2f}"
+        return _("Plans start at %(price)s per month per hub, VAT excluded.") % {
+            "price": format_euros(plan.price_monthly, trim_cents=True)
         }
     return _("The %(plan)s plan is free and permanent, with no card.") % {
         "plan": plan.name
@@ -227,10 +228,10 @@ def faq_items(subject: str, apps: list[dict[str, Any]], plan) -> list[dict[str, 
     if plan is not None:
         if plan.price_monthly:
             price_answer = _(
-                "Plans start at €%(price)s per month per hub, VAT excluded. One subscription "
+                "Plans start at %(price)s per month per hub, VAT excluded. One subscription "
                 "covers the whole business — every device and every user in it — and every plan "
                 "includes all the apps; you never pay per transaction."
-            ) % {"price": f"{plan.price_monthly:.2f}"}
+            ) % {"price": format_euros(plan.price_monthly, trim_cents=True)}
         else:
             price_answer = _(
                 "The %(plan)s plan is free and permanent, and needs no card. Paid plans raise the "

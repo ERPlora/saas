@@ -221,6 +221,26 @@ class TestTheInstructions:
         rules = text.split("\n- ")
         assert rules[1].startswith("FIRST RULE"), "it must not lose to «say on which screen»"
 
+    @pytest.mark.parametrize(
+        "topic", ["cancelling a plan", "undoing its cancellation", "catalogue of apps", "an app in it", "add-ons"]
+    )
+    def test_where_nothing_is_sold_the_first_rule_names_the_whole_store(self, topic):
+        """Asked in the app for a business's add-ons, the app catalogue or cancelling a plan, the real model sent people
+        to Businesses or Billing, or said it only helps with ERPlora: the rule names them as the Store's too."""
+        text = assistant.instructions(language="es", account="Lena", screens={}, sells=False)
+
+        first_rule = " ".join(text.split("\n- ")[1].split())
+        assert topic in first_rule
+
+    def test_where_nothing_is_sold_a_search_that_finds_nothing_sends_to_no_screen(self):
+        """The Store's tools are not offered in the app, so a search for them finds nothing; the real model then followed
+        «say on which screen it is done» and sent people to Billing. The first rule answers before any tool."""
+        text = assistant.instructions(language="es", account="Lena", screens={}, sells=False)
+
+        first_rule = " ".join(text.split("\n- ")[1].split())
+        assert "without calling any tool" in first_rule
+        assert "even when a search finds no tool for it" in first_rule
+
     @pytest.mark.parametrize("language", ["es", "en"])
     def test_where_it_sells_they_send_nobody_to_the_browser(self, account, language):
         text = assistant.instructions(language=language, account="Lena", screens={})

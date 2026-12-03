@@ -7,28 +7,29 @@
 // opens a payment (`playStripe` of stripe.ts). Each test has its own accounts (`e2e-hubs3-…@example.com`, their
 // address proven) and its own business, created through the API as the panel creates it; the people join it through
 // the operations (invite, then accept), never written by hand.
+import { type Page } from '@playwright/test';
+
 import { djangoPrintWarm } from './django';
-import { expect, freezeFrontend, test } from './fixtures';
+import { expect, test } from './fixtures';
 import { type HubDouble, startHubDouble } from './hub';
 import { waitForMail } from './mail';
 import { watchPageErrors } from './page-events';
 import {
+  type Account,
   account,
   browserOf,
   businessOf,
   joins,
   membersOf,
   PANEL,
-  PASSWORD,
   paintMail,
   removeOwnRows,
   roleInLastSnapshot,
   rowOf,
   shown,
 } from './people';
-import { PANEL_URL } from './project';
 import { captureAtEverySize, toast } from './screen';
-import { apiPost, signIn } from './session';
+import { apiPost } from './session';
 import { payInStripe, playStripe } from './stripe';
 
 const atEverySize = captureAtEverySize('APP-HUBS-3');
@@ -50,6 +51,48 @@ async function withStripe(code: string[]): Promise<string> {
       ...code.map((line) => `    ${line}`),
     ].join('\n'),
   );
+}
+
+/** Business `id` pays Starter monthly with the card of `customer`, as the webhook of its checkout leaves it. */
+async function paysStarter(id: string, customer: string, sub: string): Promise<void> {
+  await djangoPrintWarm(
+    [
+      'from datetime import timedelta',
+      'from django.utils import timezone',
+      'from hubs.schemas.subscriptions import SubscriptionApplyIn',
+      'from hubs.services import hub_callbacks, subscription_sync',
+      'now = timezone.now()',
+      `subscription_sync.subscription_apply(hub_callbacks.system_ctx_for("${id}"), SubscriptionApplyIn(hub_id="${id}", plan="starter", billing_interval="month", status="active", stripe_customer_id="${customer}", stripe_subscription_id="${sub}", current_period_start=now - timedelta(days=10), current_period_end=now + timedelta(days=20), cancel_at_period_end=False))`,
+    ].join('\n'),
+  );
+}
+
+/** `email` accepts the offer `transfer` (`hubs.ownership.accept`); Stripe answers that `sub` of `customer` no longer renews. */
+async function accepts(email: string, transfer: string, customer: string, sub: string, checks: string[] = []): Promise<void> {
+  await withStripe([
+    'from django.contrib.auth import get_user_model',
+    'from hubs.schemas.common import ByIdIn',
+    'from hubs.services import ownership',
+    'from hubs.tests.conftest import ctx_for',
+    `double.answer("subscriptions.update", subscription("${sub}", customer="${customer}", items=[item("si_e2e_plan", "price_e2e_starter_month")], cancel_at_period_end=True))`,
+    `ownership.ownership_accept(ctx_for(get_user_model().objects.get(email="${email}")), ByIdIn(id="${transfer}"))`,
+    ...checks,
+  ]);
+}
+
+/** The account of `person`, in Spanish. */
+async function speaksSpanish(person: Account): Promise<void> {
+  await djangoPrintWarm(
+    ['from django.contrib.auth import get_user_model', `get_user_model().objects.filter(email="${person.email}").update(language="es")`].join('\n'),
+  );
+}
+
+/** Whoever owns business `id`, signed in on `page`, offers it to its member `email`: the offer's id. */
+async function offers(page: Page, id: string, email: string): Promise<string> {
+  const member = await rowOf(page, id, email);
+  const offered = await apiPost(page.request, '/api/hubs/ownership/transfer', { hub_id: id, member_id: member.id });
+  expect(offered.status(), await offered.text()).toBe(200);
+  return ((await offered.json()) as { id: string }).id;
 }
 
 let hub: HubDouble;
@@ -97,6 +140,14 @@ test('HUBS-F28: the owner offers the business to a member, who accepts it on Bus
   await atEverySize(theirs, 'HUBS-G82-accept', async () => {
     await expect(offer).toContainText(`${owner.email} offers you Bar Manolo`);
   });
+  // An ✕ at the end of a notice also reads as closing it: declining asks first, and «Cancel» keeps the offer.
+  await offer.getByTestId('offer-decline').click();
+  const declining = theirs.getByTestId('offer-decline-dialog');
+  await atEverySize(theirs, 'HUBS-G82-decline', async () => {
+    await expect(declining).toContainText(`${owner.email} offers you the ownership of Bar Manolo. If you decline it, they will have to offer it again.`);
+  });
+  await declining.getByTestId('offer-decline-dialog-cancel').click();
+  await expect(declining).toBeHidden();
   const acceptedAt = Date.now();
   await offer.getByTestId('offer-accept').click();
   await expect(theirs.getByText('You are now the owner of Bar Manolo')).toBeVisible();
@@ -121,31 +172,11 @@ test('HUBS-F28: a business handed over on a paid plan: the new owner keeps it wi
   const carlos = await account('paid-carlos', 'Carlos', 'Mora');
   const id = await businessOf(page, owner, 'Bar Manolo');
   await joins(page, browser, id, carlos, 'hub_admin');
-  const member = await rowOf(page, id, carlos.email);
   const stamp = Date.now();
   const [oldSub, oldCustomer, newSub, newCustomer] = [`sub_e2e_old_${stamp}`, `cus_e2e_olga_${stamp}`, `sub_e2e_new_${stamp}`, `cus_e2e_carlos_${stamp}`];
-  // Olga pays Starter with her card, as the webhook of her checkout leaves it.
-  await djangoPrintWarm(
-    [
-      'from datetime import timedelta',
-      'from django.utils import timezone',
-      'from hubs.schemas.subscriptions import SubscriptionApplyIn',
-      'from hubs.services import hub_callbacks, subscription_sync',
-      'now = timezone.now()',
-      `subscription_sync.subscription_apply(hub_callbacks.system_ctx_for("${id}"), SubscriptionApplyIn(hub_id="${id}", plan="starter", billing_interval="month", status="active", stripe_customer_id="${oldCustomer}", stripe_subscription_id="${oldSub}", current_period_start=now - timedelta(days=10), current_period_end=now + timedelta(days=20), cancel_at_period_end=False))`,
-    ].join('\n'),
-  );
-  // She offers it to Carlos; he accepts (`hubs.ownership.accept`, which stops her renewal in Stripe).
-  const offered = await apiPost(page.request, '/api/hubs/ownership/transfer', { hub_id: id, member_id: member.id });
-  expect(offered.status(), await offered.text()).toBe(200);
-  const transfer = ((await offered.json()) as { id: string }).id;
-  await withStripe([
-    'from django.contrib.auth import get_user_model',
-    'from hubs.schemas.common import ByIdIn',
-    'from hubs.services import ownership',
-    'from hubs.tests.conftest import ctx_for',
-    `double.answer("subscriptions.update", subscription("${oldSub}", customer="${oldCustomer}", items=[item("si_e2e_plan", "price_e2e_starter_month")], cancel_at_period_end=True))`,
-    `ownership.ownership_accept(ctx_for(get_user_model().objects.get(email="${carlos.email}")), ByIdIn(id="${transfer}"))`,
+  await paysStarter(id, oldCustomer, oldSub);
+  // She offers it to Carlos; he accepts, which stops her renewal in Stripe.
+  await accepts(carlos.email, await offers(page, id, carlos.email), oldCustomer, oldSub, [
     'assert [call.params for call in double.calls_to("subscriptions.update")] == [{"cancel_at_period_end": True}], double.paths()',
   ]);
 
@@ -210,41 +241,18 @@ test('HUBS-F28, in Spanish: «Mantenerlo con mi tarjeta» and the secure payment
   const lucia = await account('paid-es-lucia', 'Lucía', 'Gil');
   const id = await businessOf(page, owner, 'Bar Manolo');
   await joins(page, browser, id, lucia, 'hub_admin');
-  const member = await rowOf(page, id, lucia.email);
   const stamp = Date.now();
   const [oldSub, oldCustomer] = [`sub_e2e_es_${stamp}`, `cus_e2e_es_${stamp}`];
-  await djangoPrintWarm(
-    [
-      'from datetime import timedelta',
-      'from django.contrib.auth import get_user_model',
-      'from django.utils import timezone',
-      'from hubs.schemas.subscriptions import SubscriptionApplyIn',
-      'from hubs.services import hub_callbacks, subscription_sync',
-      'now = timezone.now()',
-      `subscription_sync.subscription_apply(hub_callbacks.system_ctx_for("${id}"), SubscriptionApplyIn(hub_id="${id}", plan="starter", billing_interval="month", status="active", stripe_customer_id="${oldCustomer}", stripe_subscription_id="${oldSub}", current_period_start=now - timedelta(days=10), current_period_end=now + timedelta(days=20), cancel_at_period_end=False))`,
-      `get_user_model().objects.filter(email="${lucia.email}").update(language="es")`,
-    ].join('\n'),
-  );
+  await paysStarter(id, oldCustomer, oldSub);
+  await speaksSpanish(lucia);
   const offeredAt = Date.now();
-  const offered = await apiPost(page.request, '/api/hubs/ownership/transfer', { hub_id: id, member_id: member.id });
-  expect(offered.status(), await offered.text()).toBe(200);
+  const transfer = await offers(page, id, lucia.email);
   // The offer of a paid business says until when it is paid and where she keeps it: her mail, in Spanish.
   await waitForMail(lucia.email, offeredAt, new RegExp(`${PANEL}/dashboard/billing/subscriptions(?=\\s|$)`, 'm'));
   await paintMail(browser, 'HUBS-G82-offer-mail-es', lucia.email, offeredAt, 'quiere traspasarte Bar Manolo', 'es');
-  await withStripe([
-    'from django.contrib.auth import get_user_model',
-    'from hubs.schemas.common import ByIdIn',
-    'from hubs.services import ownership',
-    'from hubs.tests.conftest import ctx_for',
-    `double.answer("subscriptions.update", subscription("${oldSub}", customer="${oldCustomer}", items=[item("si_e2e_plan", "price_e2e_starter_month")], cancel_at_period_end=True))`,
-    `ownership.ownership_accept(ctx_for(get_user_model().objects.get(email="${lucia.email}")), ByIdIn(id="${((await offered.json()) as { id: string }).id}"))`,
-  ]);
+  await accepts(lucia.email, transfer, oldCustomer, oldSub);
 
-  const context = await browser.newContext({ baseURL: PANEL_URL, locale: 'es-ES', viewport: { width: 1440, height: 900 } });
-  await freezeFrontend(context);
-  const theirs = await context.newPage();
-  const theirErrors = watchPageErrors(theirs);
-  await signIn(theirs.request, { email: lucia.email, password: PASSWORD });
+  const { context, page: theirs, errors: theirErrors } = await browserOf(browser, lucia, 'es-ES');
   await playStripe(theirs);
   await theirs.route('**/api/billing/plan/take-over', (route) =>
     route.fulfill({ json: { flow: 'checkout', session_id: 'cs_test_e2e_es', client_secret: 'cs_test_e2e_es_secret', publishable_key: 'pk_test_e2e', preview: null } }),
@@ -268,5 +276,72 @@ test('HUBS-F28, in Spanish: «Mantenerlo con mi tarjeta» and the secure payment
   });
   await context.close();
   expect(theirErrors).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('HUBS-F28, in Spanish: a business handed over and given back is kept with the card that paid it, in Billing and in the Store', async ({
+  browser,
+  page,
+}) => {
+  const errors = watchPageErrors(page);
+  const olga = await account('back-olga', 'Olga', 'Ruiz');
+  const carlos = await account('back-carlos', 'Carlos', 'Mora');
+  const id = await businessOf(page, olga, 'Bar Manolo');
+  await joins(page, browser, id, carlos, 'hub_admin');
+  const stamp = Date.now();
+  const [sub, customer] = [`sub_e2e_back_${stamp}`, `cus_e2e_back_${stamp}`];
+  await paysStarter(id, customer, sub);
+  await speaksSpanish(olga);
+
+  // Carlos accepts it, gives his billing details and, without paying anything, hands it back.
+  await accepts(carlos.email, await offers(page, id, carlos.email), customer, sub);
+  const { context: hisContext, page: his, errors: hisErrors } = await browserOf(browser, carlos);
+  const details = { hub_id: id, billing_name: 'Carlos Mora SL', billing_country: 'ES', billing_postal_code: '28002' };
+  const saved = await apiPost(his.request, '/api/hubs/billing-profile', details);
+  expect(saved.status(), await saved.text()).toBe(200);
+  await accepts(olga.email, await offers(his, id, olga.email), customer, sub);
+  expect(hisErrors).toEqual([]);
+  await hisContext.close();
+
+  const { context, page: hers, errors: herErrors } = await browserOf(browser, olga, 'es-ES');
+  // «Mantener el plan» runs in the server's own code with Stripe at its boundary.
+  const kept: unknown[] = [];
+  await hers.route('**/api/billing/plan/keep', async (route) => {
+    kept.push(route.request().postDataJSON());
+    const body = await withStripe([
+      'from django.contrib.auth import get_user_model',
+      'from billing.schemas.common import HubIn',
+      'from billing.services import plan_changes',
+      'from billing.tests.conftest import ctx_for',
+      `double.answer("subscriptions.update", subscription("${sub}", customer="${customer}", items=[item("si_e2e_plan", "price_e2e_starter_month")]))`,
+      `print(plan_changes.plan_keep(ctx_for(get_user_model().objects.get(email="${olga.email}")), HubIn(hub_id="${id}")).model_dump_json())`,
+    ]);
+    await route.fulfill({ contentType: 'application/json', body });
+  });
+
+  // The Store and Billing offer the same: keep the plan. Nobody says another account pays it.
+  await hers.goto(`/dashboard/store/plans?business=${id}`);
+  await atEverySize(hers, 'HUBS-F28-given-back-store-es', async () => {
+    await expect(shown(hers).getByText(/Cancelado: Starter hasta el .* y después Gratis\./)).toBeVisible();
+    await expect(shown(hers).getByText('Mantener el plan')).toBeVisible();
+  });
+  await hers.goto('/dashboard/billing/subscriptions');
+  const lead = shown(hers).getByTestId(`subscriptions-row-${id}-lead`);
+  const anotherPays = shown(hers).getByTestId('subscription-paid-by-another');
+  await atEverySize(hers, 'HUBS-F28-given-back-billing-es', async () => {
+    await expect(lead).toHaveText('Mantener el plan');
+    await expect(anotherPays).toHaveCount(0);
+  });
+
+  await lead.click();
+  await expect(toast(hers, /Starter/)).toBeVisible();
+  await expect(lead).toHaveText('Cambiar plan');
+  expect(kept).toEqual([{ hub_id: id }]);
+  await atEverySize(hers, 'HUBS-F28-given-back-kept-es', async () => {
+    await expect(anotherPays).toHaveCount(0);
+  });
+
+  await context.close();
+  expect(herErrors).toEqual([]);
   expect(errors).toEqual([]);
 });

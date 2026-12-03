@@ -14,10 +14,8 @@ const LABELLED_ROW_ACTIONS: Record<string, string> = {
 
 const RETRY = '«Retry» is the rule’s own example of a label no icon replaces';
 const SUBMIT = 'the submit of a form or a dialog says its consequence';
-const DECISION = 'accepting or declining is the decision the screen asks for, said in words';
 const NAVIGATION = 'a link to another screen, not an action';
 const DATUM = 'what it shows beside the icon is a datum, not a label';
-const OPEN = 'the main action of its screen: the enter arrow does not say which business it opens';
 
 /** `<file>#<data-testid, or the first i18n key>` → why that `ion-button` paints text beside its icon. */
 const LABELLED_BUTTONS: Record<string, string> = {
@@ -53,31 +51,18 @@ const LABELLED_BUTTONS: Record<string, string> = {
   'frontend/LoadFailed.vue#retryTestid': RETRY,
   'hubs/frontend/components/BusinessCreateForm.vue#create-submit': SUBMIT,
   'hubs/frontend/components/BusinessCreateModal.vue#create-free-limit-store': 'no icon says «Change the plan of …»',
-  'hubs/frontend/components/BusinessCreateModal.vue#create-modal-close-list': NAVIGATION,
-  'hubs/frontend/components/BusinessCreateModal.vue#create-modal-open': OPEN,
   'hubs/frontend/components/BusinessSettings.vue#settings-save': SUBMIT,
   'hubs/frontend/components/CustomDomainCard.vue#domain-connect': SUBMIT,
   'hubs/frontend/components/DeviceAccessCard.vue#device-android': 'the platform’s name tells the two downloads apart',
   'hubs/frontend/components/DeviceAccessCard.vue#device-windows': 'the platform’s name tells the two downloads apart',
-  'hubs/frontend/components/InvitationsAndOffers.vue#invitation-accept': DECISION,
-  'hubs/frontend/components/InvitationsAndOffers.vue#invitation-decline': DECISION,
-  'hubs/frontend/components/InvitationsAndOffers.vue#offer-accept': DECISION,
-  'hubs/frontend/components/InvitationsAndOffers.vue#offer-decline': DECISION,
-  'hubs/frontend/components/LaunchBusinesses.vue#launch-open': OPEN,
-  'hubs/frontend/components/LaunchInvitation.vue#launch-accept': DECISION,
   'hubs/frontend/components/LaunchInvitation.vue#launch-create-own': `${NAVIGATION}; a «+» alone does not say what it creates`,
-  'hubs/frontend/components/LaunchInvitation.vue#launch-decline': DECISION,
   'hubs/frontend/components/MembersTab.vue#members-transfer-cancel': 'an ✕ reads as dismissing the notice, not as withdrawing the offer',
-  'hubs/frontend/components/RecoverButton.vue#recover-business': 'as wide as its card it is the card’s main action, said in words; small in a list it is its icon',
   'hubs/frontend/components/UnpaidActions.vue#unpaid-change-card': 'two card icons side by side: «Change card» and «Pay the invoice»',
   'hubs/frontend/components/UnpaidActions.vue#unpaid-pay': 'two card icons side by side: «Change card» and «Pay the invoice»',
   'hubs/frontend/pages/BusinessListPage.vue#businesses-show-all': 'an ✕ does not say «Show all»',
-  'hubs/frontend/pages/BusinessPage.vue#business-open': OPEN,
-  'hubs/frontend/pages/InvitationPage.vue#invitation-accept': DECISION,
   'hubs/frontend/pages/InvitationPage.vue#invitation-create-own': `${NAVIGATION}; a «+» alone does not say what it creates`,
-  'hubs/frontend/pages/InvitationPage.vue#invitation-decline': DECISION,
   'hubs/frontend/pages/InvitationPage.vue#invitation-panel': NAVIGATION,
-  'hubs/frontend/pages/LaunchPage.vue#launch-create-another': NAVIGATION,
+  'hubs/frontend/pages/LaunchPage.vue#launch-create-another': `${NAVIGATION}; a «+» alone does not say what it creates`,
   'hubs/frontend/pages/LaunchPage.vue#launch-panel': NAVIGATION,
 };
 

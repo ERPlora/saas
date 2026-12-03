@@ -126,6 +126,41 @@ def test_where_nothing_is_sold_a_search_never_finds_the_stores_tools(account, rf
     assert shared.tool_name("billing.plan.cancel") not in searched(unsold, task)
 
 
+def panel_context(account, language: str, rf, *, app: bool = True):
+    """A request's context: from ERPlora's app (the account surface, where nothing is sold) or, with ``app=False``,
+    from the web, whose session has no such mark."""
+    request = rf.get("/")
+    request.session = {"base.surface": "account"} if app else {}
+    return dataclasses.replace(ctx_for(account, language), request=request)
+
+
+def not_in_the_app(context, query: str) -> str | None:
+    op = get(SEARCH)
+    return op(context, op.input(query=query)).model_dump(mode="json")["not_in_the_app"]
+
+
+@pytest.mark.parametrize(
+    ("language", "task", "sentence"),
+    [
+        ("en", "revert cancellation of a plan", "«To change your plan or add modules, go to erplora.com in your browser.»"),
+        ("es", "catálogo de apps y lo que necesitan", "«Para cambiar de plan o añadir módulos, entra en erplora.com desde el navegador.»"),
+    ],
+)
+def test_where_nothing_is_sold_a_search_for_the_stores_task_gives_the_browser_sentence(account, rf, language, task, sentence):
+    """The app's search finds none of the Store's tools, and the real model then sent people to Billing or said it only
+    helps with ERPlora: when the best tool for the task is the Store's, the search says so with the panel's sentence."""
+    said = not_in_the_app(panel_context(account, language, rf), task)
+
+    assert said is not None and sentence in said
+    web = panel_context(account, language, rf, app=False)
+    assert not_in_the_app(web, task) is None, "on the web the Store's tools are found instead"
+
+
+@pytest.mark.parametrize("task", ["list my invoices", "switch to dark mode", "what am I charged each month"])
+def test_where_nothing_is_sold_a_search_for_any_other_task_says_nothing_of_the_store(account, rf, task):
+    assert not_in_the_app(panel_context(account, "en", rf), task) is None
+
+
 def test_a_search_the_model_wrote_wrong_finds_nothing_and_the_turn_goes_on(account):
     context = ctx_for(account, "en")
     wrong = call(SEARCH, "switch to dark mode", "s1")
