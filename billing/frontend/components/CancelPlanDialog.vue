@@ -67,7 +67,7 @@ async function askUnpaid(id: string, mine: number): Promise<void> {
 }
 
 watch(
-  () => [open.value, props.target?.business.id] as const,
+  [open, () => props.target?.business.id],
   ([isOpen, id]) => {
     if (!isOpen || !id) return;
     cancel.error.value = null;

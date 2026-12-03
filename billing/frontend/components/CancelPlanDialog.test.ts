@@ -123,6 +123,17 @@ describe('CancelPlanDialog', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('the same business sent again by a live update keeps the refusal and the people it already said', async () => {
+    const s = await setup({}, (call) => (call.path === '/api/billing/plan/cancel' ? apiError(409, 'billing.payer_required', 'Only the account that pays it.') : seats(5)));
+    s.dialog().vm.$emit('confirm');
+    await flush();
+    const asked = s.calls().length;
+    await s.wrapper.setProps({ target: { ...BAKERY } });
+    await flush();
+    expect(s.dialogProp('error')).toMatchObject({ code: 'billing.payer_required' });
+    expect(s.calls()).toHaveLength(asked);
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup({ target: { ...BAKERY, modules: ['Reservas', 'Fidelización'] } }, () => seats(5), 'es');
     expect(s.dialogProp('title')).toBe('Cancelar el plan');
