@@ -11,7 +11,7 @@ from live.outbox import record_event
 
 from base.refusals import fields_refused
 from hubs import events
-from hubs.models import BillingProfile
+from hubs.models import BillingProfile, Hub
 from hubs.queries import access_control, payers
 from hubs.queries.access_control import Role
 from hubs.schemas.payers import BillingProfileIn, BillingProfileOut, postal_code_problem
@@ -86,3 +86,14 @@ def billing_profile_update(ctx: OperationContext, data: BillingProfileIn) -> dic
     # The live subscription takes the rate of the new place from its next invoice (BILLING-F02).
     transaction.on_commit(partial(retax_payer, profile.pk))
     return payers.payer_of(hub, member.user)
+
+
+def give_back_payer(hub: Hub, owner) -> None:
+    """``hub`` is handed over to ``owner`` (``hubs.ownership.accept``, in its transaction) while its plan is still
+    charged to the card of a payer of theirs: they paid it, handed it over and got it back. That payer is the
+    business's again, whatever details the owner in between gave, so they keep the plan with the card that pays it."""
+    profile = payers.charged_profile(hub.id, owner.pk)
+    if profile is None or profile.pk == hub.billing_profile_id:
+        return
+    hub.billing_profile = profile
+    hub.save(update_fields=["billing_profile", "updated_at"])
