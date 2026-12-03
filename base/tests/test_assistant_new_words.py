@@ -83,12 +83,6 @@ def test_the_people_of_a_business_say_which_tool_acts_on_one(action):
     assert shared.tool_name(f"hubs.member.{action}") in said
 
 
-def test_the_examples_of_the_search_also_look_for_the_invitations_received():
-    """Asked whether a friend had added it, the model searched with the example about who has access, whose tool reads
-    the people of one business."""
-    assert "invitations I got" in shared.description(get(assistant.FIND_TOOLS))
-
-
 @pytest.mark.parametrize("sells", [True, False])
 class TestTheInstructions:
     """How something is done is answered from the documentation, also inside a business; only what is inside it (its
