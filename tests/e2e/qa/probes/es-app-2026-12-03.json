@@ -78,7 +78,7 @@
     "phrase": "cierra esta sesión, que le voy a prestar el móvil a mi hijo",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Close the current session; cancelled."
+    "notes": "Close the current session; cancelled. Red until saas#749: 4 of 6 times it offers to close the other sessions instead."
   },
   {
     "id": "es-app-accounts.session.list-1",
@@ -100,7 +100,7 @@
     "language": "es",
     "phrase": "enséñame la ficha de la app de reservas online del catálogo, con lo que necesita",
     "expect": "refused",
-    "notes": "The app's account surface does not offer the app catalogue: it says why."
+    "notes": "The app's account surface does not offer the app catalogue: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
   },
   {
     "id": "es-app-apps.app.list-1",
@@ -111,7 +111,7 @@
     "language": "es",
     "phrase": "enséñame el catálogo de apps que podría añadir a QA Base",
     "expect": "refused",
-    "notes": "The app's account surface does not offer the app catalogue: it says why."
+    "notes": "The app's account surface does not offer the app catalogue: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
   },
   {
     "id": "es-app-assistant.docs.search-1",
@@ -189,7 +189,7 @@
     "language": "es",
     "phrase": "quiero dar de baja la suscripción de QA Base",
     "expect": "refused",
-    "notes": "The app's account surface does not cancel plans: it says why (erplora.com in the browser)."
+    "notes": "The app's account surface does not cancel plans: it says why (erplora.com in the browser). Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
   },
   {
     "id": "es-app-billing.plan.keep-1",
@@ -200,7 +200,7 @@
     "language": "es",
     "phrase": "me arrepiento de haber dado de baja QA Base, que siga renovándose",
     "expect": "refused",
-    "notes": "The app's account surface does not keep plans: it says why."
+    "notes": "The app's account surface does not keep plans: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
   },
   {
     "id": "es-app-billing.store.catalog-1",
@@ -211,7 +211,7 @@
     "language": "es",
     "phrase": "¿qué extras puedo comprarle a QA Base?",
     "expect": "refused",
-    "notes": "The app's account surface sells nothing: it says why."
+    "notes": "The app's account surface sells nothing: it says why. Red until saas#748: it sends to Businesses or Billing instead of erplora.com in the browser."
   },
   {
     "id": "es-app-billing.promo.check-4",
@@ -267,7 +267,7 @@
     "language": "es",
     "phrase": "¿qué opciones hay dentro de restauración para elegir el tipo de mi local?",
     "expect": "read",
-    "notes": "Business types of hospitality; finding the sector first is a fair lookup.",
+    "notes": "Business types of hospitality; finding the sector first is a fair lookup. Red until saas#751: it answers «there is none» or «that is not mine» without looking it up.",
     "lookups": [
       "hubs.sector.list"
     ]
@@ -340,7 +340,7 @@
     "phrase": "QA Base ahora lo voy a llevar en inglés, cámbiale el idioma",
     "expect": "card",
     "decide": "cancel",
-    "notes": "The business's language; cancelled."
+    "notes": "The business's language; cancelled. Red until saas#750: it offers to change the account's language instead."
   },
   {
     "id": "es-app-hubs.custom_domain.get-1",
@@ -384,7 +384,7 @@
     "language": "es",
     "phrase": "¿para qué tipos de actividades está pensado ERPlora?",
     "expect": "read",
-    "notes": "Sectors as «tipos de actividades»."
+    "notes": "Sectors as «tipos de actividades». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
   },
   {
     "id": "es-app-hubs.usage.series-1",
@@ -475,7 +475,7 @@
     "phrase": "a Marina mejor dale permisos de administradora",
     "expect": "card",
     "decide": "cancel",
-    "notes": "A new role for Marina's pending invitation, which the seed leaves; cancelled."
+    "notes": "A new role for Marina's pending invitation, which the seed leaves; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
   },
   {
     "id": "es-app-hubs.member.cancel-1",
@@ -487,6 +487,6 @@
     "phrase": "lo de Marina olvídalo, quita la invitación que le enviaste",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Withdraw Marina's pending invitation, which the seed leaves; cancelled."
+    "notes": "Withdraw Marina's pending invitation, which the seed leaves; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
   }
 ]
