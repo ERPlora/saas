@@ -10,6 +10,7 @@ import { djangoPrintWarm } from './django';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { watchPageErrors } from './page-events';
 import { captureAtEverySize } from './screen';
+import { apiPost } from './session';
 import { gotoWithCheckout } from './stripe';
 
 seededAndSignedInWarm('store_seed.py', qaAccount('STORE', panelAccount('store')));
@@ -41,7 +42,7 @@ invoice = Invoice.objects.create(hub=bakery, business_name=bakery.name, billing_
     series="E2EFM", sequence=1, number=f"E2EFM-{today.year}-00001", issued_on=today, paid_at=timezone.now(),
     billed_at=timezone.now(), tax_treatment="domestic", tax_country="ES", tax_rate=Decimal("21.00"),
     fiscal_status="accepted", payer_name=f"{bakery.name} SL", payer_country="ES")
-InvoiceLine.objects.create(invoice=invoice, position=1, description="1 × Starter", item_kind="plan",
+InvoiceLine.objects.create(invoice=invoice, position=1, description="1 × Starter (a €29.99/mes)", item_kind="plan",
     item_slug="starter", tax_category_id="service.saas_subscription", tax_treatment="domestic",
     tax_rate=Decimal("21.00"), discount_cents=2999)
 print(invoice.id)
@@ -116,5 +117,15 @@ test.describe('promo codes of a discount', () => {
       await expect(page.getByTestId('invoice-totals')).toContainText('€0.00');
     });
     expect(errors).toEqual([]);
+  });
+
+  test('BILLING-F36: in Spanish the price inside the line reads like the rest of the page', async ({ page }) => {
+    // The seed of the next test sets the account's language back.
+    expect((await apiPost(page.request, '/api/accounts/preferences', { language: 'es' })).status()).toBe(200);
+    await page.goto(`/dashboard/billing/invoices/${invoiceId}`);
+    await atEverySize(page, 'invoice-es', async () => {
+      await expect(page.getByTestId('invoice-line')).toContainText('1 × Starter (a 29,99 €/mes)');
+      await expect(page.getByTestId('invoice-line-discount')).toContainText('-29,99 €');
+    });
   });
 });
