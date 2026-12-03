@@ -94,6 +94,24 @@ def test_the_panels_words_name_what_they_mean_there(account, language, asked, ex
     assert offered(ctx_for(account, language), asked)[len(assistant.ALWAYS)] == expected
 
 
+#: Switching a business, named by a name that does not say it is one, to another language: «switch» reads as turning
+#: something on or off, which only the account's preferences take; without the business's change among the tools the
+#: model changed the account's language (saas#750). Without a business named, the account's preferences are still
+#: offered, though not always first («switch to Spanish» ranks the business's change above them): which one it is
+#: comes from the instructions, which name the account's businesses.
+LANGUAGE_SWITCHES = [
+    ("en", "switch Base Camp to Spanish", "hubs.business.update"),
+    ("es", "cambia Base Camp a inglés", "hubs.business.update"),
+    ("en", "switch to Spanish", "accounts.preferences.update"),
+    ("es", "cámbiame a inglés", "accounts.preferences.update"),
+]
+
+
+@pytest.mark.parametrize(("language", "asked", "expected"), LANGUAGE_SWITCHES)
+def test_a_language_switch_offers_the_change_of_what_it_names(account, language, asked, expected):
+    assert expected in offered(ctx_for(account, language), asked)
+
+
 @pytest.mark.parametrize(("language", "asked"), HOW_TO)
 def test_a_how_to_question_reaches_the_documentation_search_on_its_own(account, monkeypatch, language, asked):
     monkeypatch.setattr(assistant, "ALWAYS", ())

@@ -13,7 +13,7 @@ from django.contrib.auth import get_user_model
 from live import assistant as shared
 from live.operations import get
 
-from base import assistant
+from base import assistant, assistant_instructions
 from hubs.tests.conftest import ctx_for
 
 pytestmark = pytest.mark.django_db
@@ -212,7 +212,7 @@ def test_a_business_not_among_the_subscriptions_is_said_to_cost_nothing():
 @pytest.mark.parametrize("sells", [True, False])
 class TestTheInstructions:
     def rule(self, sells: bool, words: str) -> str:
-        text = assistant.instructions(language="en", account="Lena", screens={}, sells=sells)
+        text = assistant_instructions.instructions(language="en", account=assistant.Account("Lena"), screens={}, sells=sells)
         return next(rule for rule in " ".join(text.split()).split(" - ") if words in rule)
 
     def test_neither_that_there_is_none_nor_that_it_is_not_its_own_is_said_before_searching(self, sells):

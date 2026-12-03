@@ -340,7 +340,7 @@
     "phrase": "QA Base ahora lo voy a llevar en inglés, cámbiale el idioma",
     "expect": "card",
     "decide": "cancel",
-    "notes": "The business's language; cancelled. Red until saas#750: it offers to change the account's language instead."
+    "notes": "The business's language; cancelled."
   },
   {
     "id": "es-app-hubs.custom_domain.get-1",
@@ -488,5 +488,17 @@
     "expect": "card",
     "decide": "cancel",
     "notes": "Withdraw Marina's pending invitation, which the seed leaves; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
+  },
+  {
+    "id": "es-app-accounts.preferences.update-2",
+    "app": "accounts",
+    "tool": "accounts.preferences.update",
+    "role": "account",
+    "surface": "app",
+    "language": "es",
+    "phrase": "cámbiame a inglés",
+    "expect": "card",
+    "decide": "cancel",
+    "notes": "The account's own language, with no business named; cancelled. It must stay the account's card (saas#750)."
   }
 ]

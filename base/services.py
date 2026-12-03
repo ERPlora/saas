@@ -21,7 +21,7 @@ from assistant import media as gateway_media
 from assistant import services as gateway_services
 from assistant import turn as gateway
 from assistant.schemas import Caller, ReportSendIn
-from base import assistant
+from base import assistant, assistant_instructions
 from base.schemas import (
     AssistantReportIn,
     AssistantReportOut,
@@ -224,9 +224,9 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     recent = _recent(data.messages)
     if card is not None:
         card["money"] = {"currency": "EUR", "decimals": 2}
-    text = assistant.instructions(
+    text = assistant_instructions.instructions(
         language=ctx.language,
-        account=assistant.account_label(ctx.actor),
+        account=assistant.account_of(ctx),
         screens=assistant.screens(ctx),
         docs="assistant.docs.search" in tools,
         sells=not assistant.sells_nothing(getattr(ctx, "request", None)),
