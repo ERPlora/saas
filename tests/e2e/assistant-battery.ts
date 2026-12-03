@@ -182,6 +182,13 @@ export function realProviderMode(env: Record<string, string | undefined>): boole
   return true;
 }
 
+/** Every API key of the runner's environment, whichever provider answers: taken out of every output and report. */
+export function realSecrets(env: Record<string, string | undefined>): string[] {
+  return Object.entries(env)
+    .filter(([name, value]) => name.endsWith('_API_KEY') && value?.trim())
+    .map(([, value]) => value as string);
+}
+
 function common(observed: Observed): string[] {
   return observed.asked ? shownProblems(observed.failures, observed.turns) : [];
 }
