@@ -78,7 +78,7 @@
     "phrase": "estoy en el ordenador de la biblioteca y no quiero dejar mi cuenta abierta aquí, ciérrame esta sesión",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Close the current session (the only one the run has); cancelled. Red until saas#749: 4 of 6 times it offers to close the other sessions instead."
+    "notes": "Close the current session (the only one the run has); cancelled."
   },
   {
     "id": "es-web-accounts.session.close_others-1",
