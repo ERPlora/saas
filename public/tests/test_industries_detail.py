@@ -161,7 +161,7 @@ def test_the_lead_and_the_faq_state_the_entry_price(no_plans, client, salon, ent
         ),
         (
             "es",
-            "Los planes empiezan en 29.99 € al mes por hub, IVA no incluido. Una suscripción cubre "
+            "Los planes empiezan en 29,99\xa0€ al mes por hub, IVA no incluido. Una suscripción cubre "
             "todo el negocio —todos sus dispositivos y todos sus usuarios— y todos los planes "
             "incluyen todas las apps; nunca pagas por transacción.",
         ),

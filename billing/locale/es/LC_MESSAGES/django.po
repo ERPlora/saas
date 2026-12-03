@@ -124,10 +124,10 @@ msgstr "B2C transfronterizo este año"
 #, python-format
 msgid ""
 "Unknown: carry this year's amounts from the old SaaS below (threshold "
-"%(threshold)s €)"
+"%(threshold)s)"
 msgstr ""
 "Desconocido: trae abajo los importes de este año del SaaS antiguo (umbral "
-"%(threshold)s €)"
+"%(threshold)s)"
 
 #: admin.py:211
 msgid "destination rate"
@@ -1784,11 +1784,12 @@ msgid "This business already has this module."
 msgstr "Este negocio ya tiene este módulo."
 
 #: services.py:1060
+#, python-format
 msgid ""
-"Above 400 € with VAT the invoice must name the buyer: add the payer's tax ID "
+"Above %(limit)s with VAT the invoice must name the buyer: add the payer's tax ID "
 "before paying."
 msgstr ""
-"Por encima de 400 € con IVA la factura debe identificar al comprador: añade "
+"Por encima de %(limit)s con IVA la factura debe identificar al comprador: añade "
 "el NIF del pagador antes de pagar."
 
 #: services.py:1175

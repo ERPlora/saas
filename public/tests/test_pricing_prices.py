@@ -158,7 +158,7 @@ def test_the_detail_page_paints_the_price_the_checkout_charges(client, plans):
 
     html = html_of(client, f"/pricing/{starter.slug}/")
 
-    assert f"{stripe_sales.plan_sale(None, 'starter', 'month').net:.2f} &euro;" in html
+    assert f">€{stripe_sales.plan_sale(None, 'starter', 'month').net:.2f}<" in html
 
 
 def test_a_stripe_price_that_charges_the_painted_amount_is_accepted(client, plans, stripe_double):

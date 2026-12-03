@@ -22,7 +22,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from django.conf import settings
-from django.utils import formats, translation
+from django.utils import translation
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
@@ -30,6 +30,7 @@ from apps import queries as apps_queries
 from apps.schemas import AppDocListIn
 from assistant.models import content_hash
 from assistant.services.platform_actor import platform_context
+from base.money import format_euros
 from hubs.queries import plan_catalog
 from hubs.schemas.plan_catalog import PlanListIn
 from public import help as public_help
@@ -224,10 +225,6 @@ def workbook_chunks(root: Path) -> list[Chunk]:
     return chunks
 
 
-def _price(value) -> str:
-    return formats.number_format(value, decimal_pos=2, use_l10n=True)
-
-
 def _counted(count: int, none: str, some: str) -> str:
     """``none`` for 0 (no limit, or nothing at all), else ``some`` with the count."""
     return none if count == 0 else some % {"count": count}
@@ -239,8 +236,8 @@ def _plan_markdown(plan) -> str:
     if plan.description:
         lines.append(plan.description)
     lines.append(
-        _("%(monthly)s € a month or %(annual)s € a year, VAT excluded.")
-        % {"monthly": _price(plan.price_monthly), "annual": _price(plan.price_annual)}
+        _("%(monthly)s a month or %(annual)s a year, VAT excluded.")
+        % {"monthly": format_euros(plan.price_monthly), "annual": format_euros(plan.price_annual)}
     )
     users, devices, apps = plan.max_users, plan.max_devices, plan.max_apps
     assistant, whatsapp = plan.assistant_messages_per_month, plan.whatsapp_messages_per_month

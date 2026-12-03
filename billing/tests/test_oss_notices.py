@@ -401,5 +401,5 @@ class TestTheMailAmounts:
         emails.send_oss_notice(notice)
 
         body = mailoutbox[-1].body
-        assert "100,000,000,000,000.01 €" in body
+        assert "€100,000,000,000,000.01" in body
         assert "100,000,000,000,000.02" not in body

@@ -678,6 +678,9 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   `pricing.py` (F02–F04), `industries.py` (F05), `product.py` (F06, F08), `compliance.py` (F09), `company.py` (F10),
   `store.py` (redirecciones de F12), `language.py` (F13), `seo.py`, `sitemaps.py` y `structured_data.py` (F14).
   Plantillas en `public/templates/public/`, catálogo en `public/locale/es/`.
+- Importes (F01, F02, F05, F10): todos con `|euros` (`templatetags/money.py`, sobre `base.money.format_euros`), que
+  escribe «€29.99» o «29,99 €» según el idioma y quita los céntimos de un importe entero; ninguna plantilla ni
+  traducción lleva el «€» puesto a mano (`tests/test_guardrails_amounts.py`).
 - Demo (F27–F37): `demo.py`
   sirve `/demo/` (y la misma vista en `/try/`, canónica `/demo/`; GET, nunca crea), `/demo/start/` (POST con CSRF,
   `DEMO_SPAWN_RATELIMIT` por dirección solo si el navegador no tiene demo viva) y `/demo/enter/` (el salto con el

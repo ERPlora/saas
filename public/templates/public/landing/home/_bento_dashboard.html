@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n money %}
 {% comment %} The large glass cell of the platform bento: the live dashboard mockup (landing.css). {% endcomment %}
 <span class="bento-stat-lbl" style="font-weight:600;text-transform:uppercase;letter-spacing:.05em">{% trans "Live dashboard" %}</span>
 <h3 style="margin:.15rem 0 .6rem;font-size:1.4rem;font-weight:620;letter-spacing:-0.02em">{% trans "See sales, stock and cash in real time" %}</h3>
@@ -6,8 +6,8 @@
   <div class="mockup-bar"><i></i><i></i><i></i><span class="url">my-erp.erplora.com/overview</span></div>
   <div class="mockup-main" style="padding:.9rem 1rem">
     <div class="mockup-row">
-      <div class="mockup-kpi"><span class="lbl">{% trans "Revenue" %}</span><span class="num">€48.2k</span><span class="delta up">↑ 12 %</span></div>
-      <div class="mockup-kpi"><span class="lbl">{% trans "Tickets" %}</span><span class="num">1,204</span><span class="delta up">↑ 8 %</span></div>
+      <div class="mockup-kpi"><span class="lbl">{% trans "Revenue" %}</span><span class="num">{{ 48200|euros }}</span><span class="delta up">↑ 12 %</span></div>
+      <div class="mockup-kpi"><span class="lbl">{% trans "Tickets" %}</span><span class="num">{{ 1204|floatformat:"g" }}</span><span class="delta up">↑ 8 %</span></div>
       <div class="mockup-kpi"><span class="lbl">{% trans "Margin" %}</span><span class="num">38 %</span><span class="delta up">↑ 3</span></div>
     </div>
     <div class="mockup-chart" style="margin-top:.7rem">

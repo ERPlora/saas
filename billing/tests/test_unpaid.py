@@ -514,12 +514,12 @@ class TestThePayerIsTold:
             )
         assert [message.body.splitlines()[:3] for message in mailoutbox] == [
             [
-                "No hemos podido cobrar 36,29 € del plan de Panadería López.",
+                "No hemos podido cobrar 36,29\xa0€ del plan de Panadería López.",
                 "El banco rechazó tu tarjeta, así que no volveremos a intentar el cobro con ella: cámbiala y paga tú "
                 "la factura.",
                 first,
             ],
-            ["No hemos podido cobrar 29,99 € del plan de Panadería López.", second, ""],
+            ["No hemos podido cobrar 29,99\xa0€ del plan de Panadería López.", second, ""],
         ]
 
     def test_another_failed_attempt_of_the_same_invoice_tells_nothing_more(self, running, told, stripe_double):

@@ -53,7 +53,7 @@ def test_a_plan_reads_as_its_name_and_monthly_price():
     from django.utils import translation
 
     with translation.override("en"):
-        assert str(_plan()) == "Starter · 29.99 €/month"
+        assert str(_plan()) == "Starter · €29.99/month"
 
 
 def test_plans_are_listed_by_display_order_then_price():
