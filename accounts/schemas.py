@@ -277,7 +277,7 @@ class SessionListOut(Schema):
 
 
 class SessionCloseIn(StrictIn):
-    id: int
+    id: int = Field(description="The id of its row in accounts.session.list: read it there, never guess it.")
 
 
 class SessionCloseOthersIn(StrictIn):

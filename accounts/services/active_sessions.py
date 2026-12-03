@@ -79,7 +79,8 @@ def _end_and_sign_out(ctx: OperationContext, sessions: list, *, user=None) -> No
     input=SessionCloseIn,
     output=SessionsClosedOut,
     ai=AI(
-        description="Ends one session of the account (this one signs it out).",
+        description="Signs out of this session, or ends another one of the account. Call accounts__session__list first "
+        "for its id (this one is its first row).",
         asks={
             "en": ("sign out the iPad", "close the session on my old phone", "log me out of that Chrome on Windows"),
             "es": (
@@ -111,7 +112,7 @@ def session_close(ctx: OperationContext, data: SessionCloseIn) -> dict:
     output=SessionsClosedOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Ends every session of the account except this one.",
+        description="Leaves this session open and ends all the others. To sign out here: accounts__session__close.",
         asks={
             "en": ("log me out everywhere else", "close all my other sessions", "kick out every other device"),
             "es": (
