@@ -54,7 +54,7 @@ def test_the_owner_fills_it_in(business, owner):
         owner,
         business,
         billing_name="Gestoría López SL",
-        tax_id="b 1234567-8",
+        tax_id="b 1234567-4",
         billing_address="Calle Mayor 1",
         billing_city="Madrid",
         billing_postal_code="28001",
@@ -62,7 +62,7 @@ def test_the_owner_fills_it_in(business, owner):
         billing_email="facturas@lopez.example",
     )
 
-    assert saved["tax_id"] == "B12345678"
+    assert saved["tax_id"] == "B12345674"
     assert (saved["billing_name"], saved["billing_email"]) == (
         "Gestoría López SL",
         "facturas@lopez.example",
@@ -70,7 +70,7 @@ def test_the_owner_fills_it_in(business, owner):
     profile = Hub.objects.get(pk=business.pk).billing_profile
     assert (profile.billing_name, profile.tax_id, profile.billing_city) == (
         "Gestoría López SL",
-        "B12345678",
+        "B12345674",
         "Madrid",
     )
 
@@ -98,7 +98,7 @@ def test_the_business_data_is_copied_not_synced(business, owner):
     [
         ("ES", "12345678Z"),
         ("ES", "X1234567L"),
-        ("ES", "ESB12345678"),
+        ("ES", "ESB12345674"),
         ("", ""),
     ],
 )
@@ -113,8 +113,8 @@ def test_a_tax_id_of_a_valid_form_is_accepted(business, owner, country, tax_id):
     "country, typed, stored",
     [
         # Typography, not identity: billing's one spelling of a tax id.
-        ("ES", "B12345678!", "B12345678"),
-        ("ES", "esb-12345678", "ESB12345678"),
+        ("ES", "B12345674!", "B12345674"),
+        ("ES", "esb-12345674", "ESB12345674"),
     ],
 )
 def test_the_tax_id_is_written_as_erplora_invoices_it(business, owner, country, typed, stored):
@@ -123,14 +123,15 @@ def test_the_tax_id_is_written_as_erplora_invoices_it(business, owner, country, 
 
 @pytest.mark.parametrize(
     "country, tax_id",
-    [("ES", "123"), ("ES", "B1234567890123")],
+    [("ES", "123"), ("ES", "B1234567890123"), ("ES", "B12345670"), ("ES", "ESB12345670"), ("", "12345678A")],
 )
-def test_a_tax_id_of_another_form_is_an_invalid_field(business, owner, country, tax_id):
+def test_a_tax_id_that_is_not_valid_is_an_invalid_field_and_nothing_is_saved(business, owner, country, tax_id):
     with pytest.raises(InvalidPayload) as refused:
         update(owner, business, billing_country=country, tax_id=tax_id)
 
     assert set(refused.value.fields) == {"tax_id"}
     assert refused.value.message == "Check the highlighted details."
+    assert read(owner, business)["tax_id"] == ""
 
 
 @pytest.mark.parametrize("who", ["admin", "manager", "employee"])
@@ -271,4 +272,4 @@ def test_the_assistant_is_offered_only_spain_as_the_billing_country():
 def test_without_a_payer_country_the_tax_id_is_read_in_the_business_country(business, owner):
     """The form may leave the country for the first checkout: a number typed meanwhile is read as the
     business's country would read it (a Spanish business, a Spanish NIF)."""
-    assert update(owner, business, billing_country="", tax_id="b-1234567-8")["tax_id"] == "B12345678"
+    assert update(owner, business, billing_country="", tax_id="b-1234567-4")["tax_id"] == "B12345674"

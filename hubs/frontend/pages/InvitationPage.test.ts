@@ -12,6 +12,7 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../__tests__/mod
 
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
 import { BYE, describeCall, enterView, errorFrame, flush, type MountOptions, mountHubs, subId } from '../__tests__/mount-hubs';
+import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import InvitationPage from './InvitationPage.vue';
 import { navigation } from '../open-business';
 
@@ -136,6 +137,7 @@ describe('InvitationPage', () => {
     const s = await setup([ANA], { locale: 'es' });
     expect(s.title()).toBe('Te han invitado');
     expect(s.testid('invitation-m1').get('.invite-by').text()).toBe('Te invita Carlos Ruiz · Manager');
-    expect(s.testid('invitation-m1').get('[data-testid="invitation-accept"]').text()).toContain('Aceptar y entrar');
+    expect(iconAction(s.testid('invitation-m1').get('[data-testid="invitation-accept"]').element)).toEqual(iconOnly('Aceptar y entrar'));
+    expect(iconAction(s.testid('invitation-m1').get('[data-testid="invitation-decline"]').element)).toEqual(iconOnly('Rechazar'));
   });
 });

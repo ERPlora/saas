@@ -169,7 +169,7 @@ def test_more_capacity_shows_each_upgrade_only_plan_from_its_row(client, seeded)
         # The row's lines, with the apps it turns on at once right after its «Everything in …».
         expected = [features[0], "All the apps turned on at once", *features[1:]]
         assert card_items(section, plan.name_en)[: len(expected)] == expected, plan.slug
-        assert f"≈ €{plan.price_annual:.2f}/year · 2 months free" in text, plan.slug
+        assert f"≈ €{plan.price_annual:,.2f}/year · 2 months free" in text, plan.slug
         assert "/ month per hub" in text
 
 
@@ -222,7 +222,7 @@ def test_more_capacity_reads_in_spanish(client, seeded):
         assert plan.description_es in section, plan.slug
         for feature in without_separators(plan.features_es):
             assert feature in section, (plan.slug, feature)
-    for amount in ("€109,99", "€209,99", "€419,99", "≈ 1099,90 €/año · 2 meses gratis"):
+    for amount in ("109,99 €", "209,99 €", "419,99 €", "≈ 1.099,90 €/año · 2 meses gratis"):
         assert amount in section, amount
     assert "Available once you are on Starter" not in section
 

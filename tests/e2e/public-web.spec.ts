@@ -167,7 +167,7 @@ test('PUBLIC-F03 PUBLIC-F04 a plan page paints the price of its card', async ({ 
 
   expect(painted).toBe('€54.99');
   await expect(page.getByText('Up to 80 apps turned on at once')).toBeVisible();
-  await expect(page.getByText('54.99 €', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText('€54.99', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('All prices exclude VAT', { exact: false }).first()).toBeVisible();
   expect((await page.goto('/pricing/pro/'))?.status()).toBe(404);
   await clean('/pricing/standard/');

@@ -191,7 +191,7 @@ def seed() -> None:
     profile = BillingProfile.objects.create(
         owner=user,
         billing_name="Panadería López S.L.",
-        tax_id="B12345678",
+        tax_id="B12345674",
         billing_email=EMAIL,
         billing_address="C/ Mayor 12",
         billing_city="Madrid",

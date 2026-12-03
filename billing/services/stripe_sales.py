@@ -11,6 +11,7 @@ from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 
 from apps.models import Module
+from base.money import format_euros
 from billing import queries, stripe_service, vat, vat_breakdown
 from billing.money import to_cents
 from billing.queries import who_pays
@@ -232,15 +233,16 @@ def price_sale(hub: Hub, sale: Sale, *, recurring_net: Decimal, renewing: bool =
     profile = hub.billing_profile
     if gross > SIMPLIFIED_INVOICE_LIMIT and not (profile.tax_id or "").strip():
         logger.info(
-            "[BILLING] %s of hub %s needs the payer's tax id: %s € with VAT",
+            "[BILLING] %s of hub %s needs the payer's tax id: %s EUR with VAT",
             sale.kind,
             hub.id,
             gross,
         )
         raise Conflict(
             _(
-                "Above 400 € with VAT the invoice must name the buyer: add the payer's tax ID before paying."
-            ),
+                "Above %(limit)s with VAT the invoice must name the buyer: add the payer's tax ID before paying."
+            )
+            % {"limit": format_euros(SIMPLIFIED_INVOICE_LIMIT, trim_cents=True)},
             code="billing.tax_id_required",
         )
     with payment_gates.stripe_errors():

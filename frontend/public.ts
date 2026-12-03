@@ -19,6 +19,7 @@
 import '@ionic/core/css/core.css';
 import '@ionic/core/css/normalize.css';
 import '@ionic/core/css/typography.css';
+import '@ionic/core/css/padding.css';
 import '@ionic/core/css/palettes/dark.class.css';
 import '../packages/ui/src/shell/theme/variables.css';
 import '../packages/ui/src/shell/theme/palettes.css';

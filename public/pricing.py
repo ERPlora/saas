@@ -39,7 +39,6 @@ from typing import Any
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
-from django.template.defaultfilters import floatformat
 from django.urls import reverse
 from django.utils.translation import get_language, ngettext, pgettext
 from django.utils.translation import gettext as _
@@ -49,6 +48,7 @@ from live.ninja import run_operation_sync
 from live.operations import get as get_operation
 
 from accounts.handoff import LAUNCHER
+from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
 from public.structured_data import faq_page, json_ld
 
@@ -231,7 +231,7 @@ def plan_card(plan) -> dict[str, Any]:
         "whatsapp_label": whatsapp,
         "display_features": [*own_features, *trial],
         "own_features": own_features,
-        "price_label": f"€{floatformat(plan.price_monthly, '-2')}",
+        "price_label": format_euros(plan.price_monthly, trim_cents=True),
         # Every business starts on Free: only its button promises a free start.
         "cta_label": _("Get started") if plan.price_monthly else _("Start free"),
         "months_free": annual_months_free(plan),

@@ -1406,3 +1406,9 @@ msgstr "Ver su propia cuenta y exportar sus datos"
 
 msgid "Change their own account: profile, security, preferences and API keys"
 msgstr "Cambiar su propia cuenta: perfil, seguridad, preferencias y claves de API"
+
+#: base/money.py
+#, python-format
+msgctxt "amount in euros"
+msgid "€%(amount)s"
+msgstr "%(amount)s €"
