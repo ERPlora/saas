@@ -9,11 +9,14 @@ pending: the tool was not in the turn and a search for «miembros del negocio» 
 import json
 
 import pytest
+from django.contrib.auth import get_user_model
 from live import assistant as shared
 from live.operations import get
 
 from base import assistant
-from hubs.tests.conftest import ctx_for, make_user, plans  # noqa: F401 - shared fixtures
+from hubs.tests.conftest import ctx_for
+
+pytestmark = pytest.mark.django_db
 
 SEARCH = "base.assistant.find_tools"
 MEMBERS = "hubs.member.list"
@@ -79,8 +82,8 @@ OFFERED_ALWAYS = {"assistant.docs"}
 
 
 @pytest.fixture
-def account(make_user, plans):  # noqa: F811
-    return make_user("lena@example.com", first_name="Lena", language="es")
+def account():
+    return get_user_model().objects.create_user(email="lena@example.com", password=None, first_name="Lena")
 
 
 def thing(name: str) -> str:
