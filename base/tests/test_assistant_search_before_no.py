@@ -47,6 +47,14 @@ ANSWERED_UNREAD = [
     ("en", "what are you charging me for QA Base every month?", "billing.subscription.list", "what my businesses pay"),
 ]
 
+#: Of those, what names the tool by no word of its own: only the search reaches it.
+ONLY_SEARCHED = {
+    "give me the full rundown on QA Base",
+    "we've rebranded, QA Base is now called The Crossing Tavern",
+    "¿quién tiene llave de QA Base ahora mismo, contando a los que aún no han dicho que sí?",
+    "who's got a key to QA Base right now, including anyone who hasn't said yes yet?",
+}
+
 #: Every thing the panel's tools are of, as a search names it. A new one is named here, in both languages, so that the
 #: search knows it by its name.
 THINGS = {
@@ -108,6 +116,15 @@ def offered_after(context, said: str, query: str) -> list[str]:
 def test_what_was_answered_unread_is_found_and_offered_by_searching_for_it(account, language, said, tool, query):
     assert tool in found(query, language)[:NEAR]
     assert shared.tool_name(tool) in offered_after(ctx_for(account, language), said, query)
+
+
+@pytest.mark.parametrize(
+    ("language", "said", "tool"), [row[:3] for row in ANSWERED_UNREAD if row[1] not in ONLY_SEARCHED]
+)
+def test_what_names_its_tool_is_offered_it_at_once(language, said, tool):
+    offered = [op.name for op in assistant.relevant(assistant.role_catalog("account"), [said], language)]
+
+    assert tool in offered
 
 
 def test_every_thing_of_the_panel_is_named_for_the_search():
