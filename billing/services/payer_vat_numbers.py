@@ -11,6 +11,7 @@ from live.context import OperationContext
 from live.errors import OperationError, Unauthorized
 from live.operations import AI, operation
 from live.outbox import record_event
+from stdnum.es import nif
 
 from base.refusals import fields_refused
 from billing import events, vat, vies
@@ -29,14 +30,16 @@ from billing.services.vat_clearance import (
 #: How long a person's check may hold its single-flight lock (connect + read timeouts and a margin).
 IN_FLIGHT_SECONDS = 15
 
-#: A Spanish NIF, NIE or CIF: nine characters, a letter or digit at each end (the form; the AEAT validates).
-_SPANISH_TAX_ID = re.compile(r"^(ES)?[A-Z0-9][0-9]{7}[A-Z0-9]$")
 #: What follows the prefix of a VAT number: VIES decides whether it exists (a Romanian CUI may be 2 digits).
 _VAT_NUMBER_BODY = re.compile(r"^[A-Z0-9]{2,12}$")
 
 
 class MalformedVatNumber(ValueError):
     """The text cannot be a VAT number: no country to read it in, an unknown prefix or the wrong shape."""
+
+
+class InvalidSpanishTaxId(MalformedVatNumber):
+    """Not a Spanish NIF, NIE or CIF: its form or its control character is wrong (python-stdnum)."""
 
 
 def in_flight_key(user) -> str:
@@ -48,7 +51,8 @@ def in_flight_key(user) -> str:
 def vat_number_for(country: str, vat_id: str) -> str:
     """``vat_id`` as ERPlora invoices it and asks VIES about: without separators, upper case, with the
     prefix VIES knows when typed bare in another country (a national number stays as typed). ``""`` when
-    nothing was typed; ``MalformedVatNumber`` when it cannot be a VAT number (VIES decides the rest)."""
+    nothing was typed; ``MalformedVatNumber`` when it cannot be a VAT number (VIES decides the rest), and its
+    ``InvalidSpanishTaxId`` when it is read as a Spanish one and does not check."""
     issuer = _issuer_country()
     value = vies.with_country_prefix(vat_id, country, issuer_country=issuer)
     if not value:
@@ -58,8 +62,8 @@ def vat_number_for(country: str, vat_id: str) -> str:
         not prefix and (country or "").strip().upper() == issuer
     )
     if national:
-        if issuer == "ES" and not _SPANISH_TAX_ID.match(value):
-            raise MalformedVatNumber(value)
+        if issuer == "ES" and not nif.is_valid(value):
+            raise InvalidSpanishTaxId(value)
         return value
     if (
         prefix not in vies.VIES_PREFIXES | vies.UK_PREFIXES
@@ -121,7 +125,7 @@ def validate_vat_for_profile(country: str, vat_id: str) -> VatValidation:
                 "is my company's VAT number good for reverse charge?",
             ),
             "es": (
-                "¿es válido el NIF-IVA ESB12345678?",
+                "¿es válido el NIF-IVA ESB12345674?",
                 "comprueba este número de IVA en el VIES",
                 "¿mi CIF intracomunitario sirve para la inversión del sujeto pasivo?",
             ),
@@ -139,6 +143,10 @@ def vat_check_run(ctx: OperationContext, data: VatCheckIn) -> dict:
         raise Unauthorized(_("Sign in to check a VAT number."))
     try:
         number = vat_number_for(data.country, data.vat_number)
+    except InvalidSpanishTaxId:
+        raise fields_refused(
+            {"vat_number": _("Enter a valid tax ID for the country of the payer.")}
+        ) from None
     except MalformedVatNumber:
         raise fields_refused(
             {

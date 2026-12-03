@@ -306,141 +306,143 @@ onBeforeUnmount(() => {
     :error="step === 'details' ? dialogError : null"
     @submit="saveDetails"
   >
-    <p
-      class="checkout-for"
-      data-testid="checkout-for"
-    >
-      {{ forLine }}
-    </p>
-
-    <div
-      v-if="step === 'loading'"
-      class="checkout-loading"
-      role="status"
-    >
-      <ion-spinner
-        name="crescent"
-        aria-hidden="true"
-      />
-      {{ $t('billing.checkout.loading') }}
-    </div>
-
-    <template v-else-if="step === 'details'">
-      <InlineFeedback
-        v-if="profile?.paid_by_another_account"
-        tone="warning"
-        data-testid="checkout-another-account"
+    <template #default="{ fieldErrors }">
+      <p
+        class="checkout-for"
+        data-testid="checkout-for"
       >
-        {{ $t('billing.details.anotherAccount') }}
-      </InlineFeedback>
-      <BillingDetailsForm
-        v-model="draft"
-        :field-errors="dialogError?.fields ?? {}"
-      />
-    </template>
-
-    <template v-else>
-      <ion-item
-        v-if="invoiceTo"
-        lines="none"
-        class="checkout-invoice-to"
-        data-testid="checkout-invoice-to"
-      >
-        <ion-label class="ion-text-wrap">
-          <p class="checkout-muted">
-            {{ $t('billing.checkout.invoiceTo') }}
-          </p>
-          {{ invoiceTo }}
-        </ion-label>
-        <ion-button
-          slot="end"
-          fill="clear"
-          size="small"
-          data-testid="checkout-change-details"
-          :aria-label="$t('billing.checkout.change')"
-          :title="$t('billing.checkout.change')"
-          @click="changeDetails"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:create-outline"
-            aria-hidden="true"
-          />
-        </ion-button>
-      </ion-item>
-      <InlineFeedback
-        v-if="declinedFor"
-        tone="warning"
-        icon="ion:card-outline"
-        data-testid="checkout-declined"
-      >
-        {{ $t('billing.checkout.declined', { name: declinedFor }) }}
-      </InlineFeedback>
-      <slot name="notice" />
-      <div class="checkout-stripe">
-        <span class="checkout-secure">
-          <HubIcon
-            name="ion:lock-closed-outline"
-            aria-hidden="true"
-          />
-          {{ $t('billing.checkout.secure') }}
-        </span>
-        <InlineFeedback
-          v-if="payState === 'error'"
-          tone="danger"
-          :heading="$t('billing.checkout.loadError')"
-          data-testid="checkout-error"
-        >
-          {{ payError || $t('billing.checkout.loadErrorBody') }}
-          <template #actions>
-            <ion-button
-              size="small"
-              fill="outline"
-              data-testid="checkout-retry"
-              @click="begin"
-            >
-              <HubIcon
-                slot="start"
-                name="ion:refresh-outline"
-                aria-hidden="true"
-              />
-              {{ $t('billing.checkout.retry') }}
-            </ion-button>
-          </template>
-        </InlineFeedback>
-        <div
-          v-else-if="payState === 'mounting'"
-          class="checkout-loading"
-          role="status"
-        >
-          <ion-spinner
-            name="crescent"
-            aria-hidden="true"
-          />
-          {{ $t('billing.checkout.loading') }}
-        </div>
-        <p
-          v-else-if="payState === 'completing'"
-          class="checkout-paying"
-          role="status"
-        >
-          <StatusPill
-            tone="info"
-            busy
-            :label="$t('billing.checkout.paying')"
-            data-testid="checkout-paying"
-          />
-        </p>
-        <div
-          v-show="payState === 'mounted' || payState === 'mounting'"
-          ref="stripeArea"
-          class="checkout-stripe__mount"
-          data-testid="checkout-stripe"
-        />
-      </div>
-      <p class="checkout-muted checkout-terms">
-        {{ $t('billing.checkout.terms') }}
+        {{ forLine }}
       </p>
+
+      <div
+        v-if="step === 'loading'"
+        class="checkout-loading"
+        role="status"
+      >
+        <ion-spinner
+          name="crescent"
+          aria-hidden="true"
+        />
+        {{ $t('billing.checkout.loading') }}
+      </div>
+
+      <template v-else-if="step === 'details'">
+        <InlineFeedback
+          v-if="profile?.paid_by_another_account"
+          tone="warning"
+          data-testid="checkout-another-account"
+        >
+          {{ $t('billing.details.anotherAccount') }}
+        </InlineFeedback>
+        <BillingDetailsForm
+          v-model="draft"
+          :field-errors="fieldErrors"
+        />
+      </template>
+
+      <template v-else>
+        <ion-item
+          v-if="invoiceTo"
+          lines="none"
+          class="checkout-invoice-to"
+          data-testid="checkout-invoice-to"
+        >
+          <ion-label class="ion-text-wrap">
+            <p class="checkout-muted">
+              {{ $t('billing.checkout.invoiceTo') }}
+            </p>
+            {{ invoiceTo }}
+          </ion-label>
+          <ion-button
+            slot="end"
+            fill="clear"
+            size="small"
+            data-testid="checkout-change-details"
+            :aria-label="$t('billing.checkout.change')"
+            :title="$t('billing.checkout.change')"
+            @click="changeDetails"
+          >
+            <HubIcon
+              slot="icon-only"
+              name="ion:create-outline"
+              aria-hidden="true"
+            />
+          </ion-button>
+        </ion-item>
+        <InlineFeedback
+          v-if="declinedFor"
+          tone="warning"
+          icon="ion:card-outline"
+          data-testid="checkout-declined"
+        >
+          {{ $t('billing.checkout.declined', { name: declinedFor }) }}
+        </InlineFeedback>
+        <slot name="notice" />
+        <div class="checkout-stripe">
+          <span class="checkout-secure">
+            <HubIcon
+              name="ion:lock-closed-outline"
+              aria-hidden="true"
+            />
+            {{ $t('billing.checkout.secure') }}
+          </span>
+          <InlineFeedback
+            v-if="payState === 'error'"
+            tone="danger"
+            :heading="$t('billing.checkout.loadError')"
+            data-testid="checkout-error"
+          >
+            {{ payError || $t('billing.checkout.loadErrorBody') }}
+            <template #actions>
+              <ion-button
+                size="small"
+                fill="outline"
+                data-testid="checkout-retry"
+                @click="begin"
+              >
+                <HubIcon
+                  slot="start"
+                  name="ion:refresh-outline"
+                  aria-hidden="true"
+                />
+                {{ $t('billing.checkout.retry') }}
+              </ion-button>
+            </template>
+          </InlineFeedback>
+          <div
+            v-else-if="payState === 'mounting'"
+            class="checkout-loading"
+            role="status"
+          >
+            <ion-spinner
+              name="crescent"
+              aria-hidden="true"
+            />
+            {{ $t('billing.checkout.loading') }}
+          </div>
+          <p
+            v-else-if="payState === 'completing'"
+            class="checkout-paying"
+            role="status"
+          >
+            <StatusPill
+              tone="info"
+              busy
+              :label="$t('billing.checkout.paying')"
+              data-testid="checkout-paying"
+            />
+          </p>
+          <div
+            v-show="payState === 'mounted' || payState === 'mounting'"
+            ref="stripeArea"
+            class="checkout-stripe__mount"
+            data-testid="checkout-stripe"
+          />
+        </div>
+        <p class="checkout-muted checkout-terms">
+          {{ $t('billing.checkout.terms') }}
+        </p>
+      </template>
     </template>
 
     <template

@@ -30,12 +30,12 @@ from hubs.services.refusals import refuse_platform_business
         asks={
             "en": (
                 "put the bar's invoices in the name of Manolo SL",
-                "change the tax ID on my invoices to B12345678",
+                "change the tax ID on my invoices to B12345674",
                 "update the billing address of the salon",
             ),
             "es": (
                 "pon las facturas del bar a nombre de Manolo SL",
-                "cambia el CIF de facturación a B12345678",
+                "cambia el CIF de facturación a B12345674",
                 "la dirección fiscal de la peluquería ha cambiado",
             ),
         },
