@@ -40,6 +40,7 @@ from billing.tests.stripe_double import (
     checkout_session,
     connection_error,
     item,
+    listing,
     subscription,
 )
 from hubs.queries import payers
@@ -48,7 +49,7 @@ from hubs.models import BillingProfile, Hub, HubMember, HubOwnershipTransfer, Su
 from hubs.schemas.common import ByIdIn
 from hubs.schemas.ownership import OwnershipTransferIn
 from hubs.schemas.payers import BillingProfileGetIn, BillingProfileIn
-from hubs.tests.conftest import add_member
+from hubs.tests.conftest import add_member, create_business
 from hubs.tests.conftest import ctx_for as hub_ctx
 
 pytestmark = pytest.mark.django_db
@@ -273,6 +274,38 @@ class TestTheNewOwnerKeepsThePlan:
         (row,) = rows(heir, paid)
         assert row["actions"][0] == "take_over"
 
+    def test_a_notice_of_stripe_does_not_give_the_new_owner_the_previous_payers_card(self, shop, owner, heir,
+                                                                                    stripe_double):
+        paid = handed_over(shop, owner, heir, stripe_double)
+
+        subscription_webhooks.subscription_updated(subscription(items=lines(), cancel_at_period_end=True))
+
+        assert Hub.objects.get(pk=paid.pk).billing_profile.stripe_customer_id == ""
+        assert rows(heir, paid)[0]["actions"][0] == "take_over"
+        refused("billing.payer_required", lambda: plan_changes.plan_keep(ctx_for(heir), HubIn(hub_id=paid.id)))
+
+    def test_a_notice_of_stripe_does_not_show_the_new_owner_what_else_the_previous_payer_pays(
+        self, shop, owner, heir, stripe_double
+    ):
+        handed_over(shop, owner, heir, stripe_double)
+        other = pay(create_business(owner, name="Bar Norte"), sub_id="sub_other")
+
+        subscription_webhooks.subscription_updated(subscription(items=lines(), cancel_at_period_end=True))
+
+        assert rows(heir, other) == []
+
+    def test_the_customer_of_the_previous_payer_is_not_taken_though_it_names_the_new_one(self, shop, owner, heir,
+                                                                                       stripe_double):
+        """What was saved on the previous payer's customer while the new owner's payer had it noted down."""
+        paid = handed_over(shop, owner, heir, stripe_double)
+        stripe_double.answer("customers.search", listing([{"id": "cus_1", "object": "customer"}]))
+
+        take_over(heir, paid)
+
+        assert stripe_double.last("checkout.sessions.create").params["customer"] == "cus_new"
+        assert Hub.objects.get(pk=paid.pk).billing_profile.stripe_customer_id == "cus_new"
+        assert stripe_double.calls_to("customers.update") == []
+
     def test_its_modules_go_with_it(self, shop, owner, heir, inventory, stripe_double):
         paid = handed_over(shop, owner, heir, stripe_double, "inventory")
 
@@ -455,6 +488,7 @@ class TestTheRow:
 
     def test_once_kept_the_row_is_the_owners_own(self, shop, owner, heir, stripe_double):
         paid = handed_over(shop, owner, heir, stripe_double)
+        take_over(heir, paid)
         stripe_holds(stripe_double)
         checkout_webhooks.checkout_completed(completed_takeover(paid))
 
