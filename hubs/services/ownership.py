@@ -17,6 +17,7 @@ from hubs.queries import access_control, payers
 from hubs.queries.access_control import Role
 from hubs.schemas.common import ByIdIn
 from hubs.schemas.ownership import OwnershipTransferIn, OwnershipTransferOut
+from hubs.services.billing_profiles import give_back_payer
 from hubs.services.creation import check_free_quota
 from hubs.services.hub_push import bump_state, push_after_commit
 from hubs.services.people_notices import notify_people
@@ -185,6 +186,7 @@ def ownership_accept(ctx: OperationContext, data: ByIdIn) -> dict:
     transfer.status = Transfer.ACCEPTED
     transfer.resolved_at = now
     transfer.save(update_fields=["status", "resolved_at"])
+    give_back_payer(transfer.hub, transfer.to_user)
     # A paid plan stops renewing on the previous payer's card; the new owner keeps it with theirs (HUBS-F28).
     from billing.services.hand_overs import end_renewal_after_hand_over, expire_open_checkouts
 

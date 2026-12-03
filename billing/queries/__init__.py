@@ -74,7 +74,6 @@ from billing.queries.subscriptions import (
 )
 from billing.queries.catalog import (
     businesses_having_module,
-    is_paying,
     module_for_price,
     module_on_sale,
     offered_plans,
@@ -91,3 +90,4 @@ from billing.queries.paying_customers import (
     paying_customers,
     paying_customers_csv,
 )
+from billing.queries import who_pays

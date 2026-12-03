@@ -68,3 +68,18 @@ def test_changing_the_language_of_the_account_opens_the_payment_again_in_the_new
 def test_no_test_can_open_a_payment_without_the_language_of_an_account(params):
     with pytest.raises(AssertionError, match="locale"):
         stripe_service.create_checkout_session({"mode": "subscription", **params}, idempotency_key="checkout-1")
+
+
+def test_keeping_the_plan_after_changing_the_language_opens_another_payment(shop, owner, make_user, stripe_double):
+    """The payment left open is in the language it was opened in: it is not handed back in another one."""
+    heir = speaks(make_user("heir@example.com"), "en")
+    paid = handed_over(shop, owner, heir, stripe_double)
+    in_english = take_over(heir, paid)
+
+    in_spanish = take_over(speaks(heir, "es"), paid)
+
+    assert in_spanish["session_id"] != in_english["session_id"]
+    assert session_params(stripe_double)["locale"] == "es"
+    opened = CheckoutAttempt.objects.get(stripe_session_id=in_english["session_id"])
+    assert opened.status == CheckoutAttempt.Status.EXPIRED
+    assert take_over(heir, paid)["session_id"] == in_spanish["session_id"]

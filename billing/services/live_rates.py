@@ -12,13 +12,13 @@ from billing import stripe_service
 from billing.services import (
     discounts,
     downgrades,
-    hand_overs,
     payment_gates,
     stripe_customers,
     stripe_sales,
     stripe_sync,
 )
 from hubs.models import Hub, Subscription
+from hubs.queries import payers
 
 logger = logging.getLogger("billing.services")
 
@@ -49,7 +49,7 @@ def retax_subscription(hub: Hub) -> str:
     ):
         return "skipped"
     hub = Hub.objects.select_related("billing_profile").get(pk=hub.pk)
-    if hand_overs.billed_to_another_account(subscription, hub.billing_profile):
+    if not payers.charged_to(subscription, hub.billing_profile):
         return "skipped"
     payment_gates.require_stripe()
     pending = downgrades.pending_change(hub)
