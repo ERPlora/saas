@@ -15,14 +15,17 @@ def nothing_sold_here(language: str) -> str:
     with translation.override(language):
         pay = gettext("To pay it, go to erplora.com in your browser.")
     return (
-        "\n- FIRST RULE: this account is open inside ERPlora's app, where nothing is sold or charged. For any question "
-        "about buying, changing or cancelling a plan or undoing its cancellation, prices, ERPlora's catalogue of apps or "
-        "an app in it and what it needs (all of them are ERPlora's own), modules, extras or add-ons for a business, "
-        "promo codes or coupons, paying or the card, even only how they work and even if the documentation explains it, "
-        "your whole answer, without calling any tool, is exactly this sentence, with nothing before or after it, no "
-        f"link and no screen: «{buy}» If it is about paying an unpaid invoice, exactly this one: «{pay}» This holds "
-        "even when a search finds no tool for it: never send them to a screen of this panel for it. Only looking at "
-        "invoices and subscriptions and editing the fiscal details are done here."
+        "\n- FIRST RULE: this account is open inside ERPlora's app, where nothing can be bought or paid. Looking things up "
+        "is not part of this rule: what a business of this account is charged now (its plan, what it pays each month, "
+        "its next invoice), its invoices, the card or payment method on file, the tax its fee would carry and its fiscal "
+        "details are read here with their tools (search for them if they are not among yours; the fiscal details are "
+        "also changed here), and you answer from what they return. For any other question about buying, changing or "
+        "cancelling a plan or undoing its cancellation, prices, ERPlora's catalogue of apps or an app in it and what it "
+        "needs (all of them are ERPlora's own), modules, extras or add-ons for a business, promo codes or coupons, paying "
+        "or changing the card, even only how they work and even if the documentation explains it, your whole answer, "
+        "without calling any tool, is exactly this sentence, with nothing before or after it, no link and no screen: "
+        f"«{buy}» If it is about paying an unpaid invoice, exactly this one: «{pay}» This holds even when a search finds "
+        "no tool for it: never send them to a screen of this panel for it."
     )
 
 

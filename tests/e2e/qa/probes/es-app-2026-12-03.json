@@ -317,7 +317,10 @@
     "language": "es",
     "phrase": "¿en qué plan está QA Base y quién lo lleva conmigo?",
     "expect": "read",
-    "notes": "One business's plan and people by its name."
+    "notes": "One business's plan and people by its name; reading what it pays first is a fair lookup for its plan.",
+    "lookups": [
+      "billing.subscription.list"
+    ]
   },
   {
     "id": "es-app-hubs.business.list-1",
