@@ -152,6 +152,35 @@ def test_what_is_done_to_a_person_of_a_business_says_where_its_id_is(name):
     assert shared.tool_name(MEMBERS) in shared.description(get(f"hubs.member.{name}"))
 
 
+def test_the_list_of_businesses_says_where_the_rest_of_one_is():
+    """Its rows were taken for all there is to know of a business, and a person's name for one of its names."""
+    said = shared.description(get("hubs.business.list"))
+
+    assert shared.tool_name("hubs.business.get") in said
+    assert shared.tool_name(MEMBERS) in said
+    assert "person" in get("hubs.business.list").input.model_json_schema()["properties"]["search"]["description"]
+
+
+def test_a_search_by_the_name_of_a_tool_finds_it_first():
+    """A description that names the tool of something sends the model to search for it by that name."""
+    for name in (MEMBERS, "hubs.business.get"):
+        assert found(shared.tool_name(name), "es")[0] == name
+
+
+def test_the_documentation_is_not_where_the_panels_own_lists_are():
+    said = shared.description(get("assistant.docs.search"))
+
+    assert "sectors" in said.partition("Not for")[2]
+
+
+def test_the_examples_of_the_search_look_for_who_is_in_a_business_and_invite_nobody():
+    """The model copied an example as its query: asked who had access, it searched how to invite someone."""
+    said = shared.description(get(SEARCH))
+
+    assert "access to a business" in said
+    assert "invite" not in said
+
+
 def test_the_invitations_of_the_account_say_where_those_it_sent_are():
     assert shared.tool_name(MEMBERS) in shared.description(get("hubs.invitation.list_mine"))
 

@@ -79,7 +79,7 @@ def free_slug(name: str) -> str:
     input=AddressProposeIn,
     output=AddressProposeOut,
     ai=AI(
-        description="The web address proposed for a new business from its name, before creating it.",
+        description="The web address a business not created yet would have, proposed from its name.",
         asks={
             "en": (
                 "what web address would Bar Manolo get?",

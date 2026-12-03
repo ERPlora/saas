@@ -129,7 +129,7 @@ def nearest(vector: list[float], language: str, limit: int, *, sells: bool = Tru
     ai=AI(
         description=(
             "Searches ERPlora's help, the documentation of its apps and the plans for how-to questions: returns up to "
-            "8 cited excerpts. Not for live data of the account."
+            "8 cited excerpts. Not for live data of the account nor what ERPlora has (sectors, types of business, apps)."
         ),
         asks={
             "en": (
