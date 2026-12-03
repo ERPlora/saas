@@ -1,6 +1,6 @@
 // The countries a business may be created in and the time zones its settings offer: the server's lists
-// (hubs/schemas/common.py `COUNTRIES`, hubs/services/creation.py `TIME_ZONES`), named in the person's language by Intl,
-// never by a catalogue of ours.
+// (hubs/schemas/common.py `COUNTRIES`, hubs/services/creation.py `TIME_ZONES`), named in the person's language: the
+// countries by Intl, the cities of the zones by CLDR, because Intl does not name them.
 // clock: data only — no code under test compares these dates with now.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -86,6 +86,8 @@ describe('the country the browser suggests', () => {
 });
 
 describe('time zones', () => {
+  const cities = (locale: string) => timeZoneOptions(locale).map((option) => option.label.replace(/ \(.*$/, ''));
+
   it("offer every country's starting zone (hubs/services/creation.py TIME_ZONES) and the Spanish and Portuguese islands", () => {
     const services = readFileSync(join(HUBS, 'services', 'creation.py'), 'utf8');
     const block = /TIME_ZONES = \{([^}]+)\}/.exec(services)?.[1] ?? '';
@@ -97,12 +99,26 @@ describe('time zones', () => {
     }
   });
 
+  // flow: HUBS-F15
+  it('are named by their city in the language of the person, and ordered by that name', () => {
+    expect(cities('es')).toEqual([
+      'Ámsterdam', 'Atenas', 'Azores', 'Berlín', 'Bratislava', 'Bruselas', 'Bucarest', 'Budapest', 'Canarias',
+      'Copenhague', 'Dublín', 'Estocolmo', 'Helsinki', 'Lisboa', 'Liubliana', 'Luxemburgo', 'Madeira', 'Madrid',
+      'Malta', 'Nicosia', 'París', 'Praga', 'Riga', 'Roma', 'Sofía', 'Tallin', 'Varsovia', 'Viena', 'Vilna', 'Zagreb',
+    ]);
+    expect(cities('en')).toEqual([
+      'Amsterdam', 'Athens', 'Azores', 'Berlin', 'Bratislava', 'Brussels', 'Bucharest', 'Budapest', 'Canaries',
+      'Copenhagen', 'Dublin', 'Helsinki', 'Lisbon', 'Ljubljana', 'Luxembourg', 'Madeira', 'Madrid', 'Malta', 'Nicosia',
+      'Paris', 'Prague', 'Riga', 'Rome', 'Sofia', 'Stockholm', 'Tallinn', 'Vienna', 'Vilnius', 'Warsaw', 'Zagreb',
+    ]);
+  });
+
   it('name a zone by its city and its time, true all year («Madrid (GMT+2)» stops being true when the clocks change)', () => {
     const winter = new Date('2026-01-15T12:00:00Z');
     const summer = new Date('2026-07-15T12:00:00Z');
     expect(timeZoneLabel('Europe/Madrid', 'en', winter)).toBe('Madrid (Central European Time)');
     expect(timeZoneLabel('Europe/Madrid', 'en', summer)).toBe('Madrid (Central European Time)');
-    expect(timeZoneLabel('Atlantic/Canary', 'es', summer)).toBe('Canary (hora de Europa occidental)');
+    expect(timeZoneLabel('Atlantic/Canary', 'es', summer)).toBe('Canarias (hora de Europa occidental)');
     expect(timeZoneLabel('Europe/Helsinki', 'es', winter)).toBe('Helsinki (hora de Europa oriental)');
   });
 
@@ -110,5 +126,11 @@ describe('time zones', () => {
     const options = timeZoneOptions('en', 'America/New_York');
     expect(options.map((option) => option.value)).toContain('America/New_York');
     expect(options.find((option) => option.value === 'America/New_York')?.label).toMatch(/^New York \(/);
+  });
+
+  // flow: HUBS-F15
+  it('take the name of every city from CLDR, also of a zone the list does not offer', () => {
+    const options = timeZoneOptions('es', 'America/New_York');
+    expect(options.find((option) => option.value === 'America/New_York')?.label).toMatch(/^Nueva York \(/);
   });
 });

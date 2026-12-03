@@ -29,9 +29,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-async function setup(api: () => Response = () => Response.json({ ...BUSINESS, name: 'Panadería Dulce' }), business = BUSINESS) {
+async function setup(
+  api: () => Response = () => Response.json({ ...BUSINESS, name: 'Panadería Dulce' }),
+  business = BUSINESS,
+  locale: 'en' | 'es' = 'en',
+) {
   const current = ref<Record<string, unknown>>(business);
-  const m = await mountHubs({ render: () => h(BusinessSettings, { business: current.value as never }) }, { api });
+  const m = await mountHubs({ render: () => h(BusinessSettings, { business: current.value as never }) }, { api, locale });
   const get = (id: string) => m.wrapper.get(`[data-testid="${id}"]`);
   async function type(id: string, value: string) {
     get(id).element.dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
@@ -61,6 +65,15 @@ describe('BusinessSettings', () => {
       ['es', 'Español'],
     ]);
     expect(s.wrapper.getComponent(CopyField).props()).toEqual({ value: 'bakery.erplora.com', label: 'Web address' });
+  });
+
+  // flow: HUBS-F15
+  it('offers the time zones by their city in the language of the person', async () => {
+    const s = await setup(undefined, { ...BUSINESS, timezone: 'Atlantic/Canary' }, 'es');
+    const zones = s.get('settings-timezone').findAll('ion-select-option').map((o) => [optionValue(o), o.text()]);
+    expect(zones[0]).toEqual(['Europe/Amsterdam', 'Ámsterdam (hora de Europa central)']);
+    expect(zones).toContainEqual(['Atlantic/Canary', 'Canarias (hora de Europa occidental)']);
+    expect(zones).toContainEqual(['Europe/Lisbon', 'Lisboa (hora de Europa occidental)']);
   });
 
   it('«Save changes» waits for a change', async () => {
