@@ -66,7 +66,7 @@
     "phrase": "I'm on a library computer and don't want to leave my account open here, sign this one out",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Close the current session (the only one the run has); cancelled. Red until saas#749: 4 of 6 times it offers to close the other sessions instead."
+    "notes": "Close the current session (the only one the run has); cancelled."
   },
   {
     "id": "en-web-accounts.session.close_others-1",
