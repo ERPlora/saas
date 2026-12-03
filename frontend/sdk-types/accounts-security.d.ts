@@ -30,9 +30,9 @@ export interface SessionListOut {
   others: number;
 }
 
-/** `accounts.SessionCloseIn`. */
+/** `accounts.SessionCloseIn`: without `id`, the session that asks. */
 export interface SessionCloseIn {
-  id: number;
+  id?: number;
 }
 
 /** `accounts.SessionsClosedOut`. */
