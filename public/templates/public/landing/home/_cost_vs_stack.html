@@ -1,4 +1,4 @@
-{% load i18n icons %}
+{% load i18n icons money %}
 {% comment %}
   «One platform, one invoice»: what a typical stack costs against ERPlora. The «from» price is the cheapest plan
   a visitor can sign up for (Plan, through public/landing.py); without a plan on sale the cell
@@ -24,12 +24,12 @@
           </thead>
           <tbody>
             {% for row in typical_stack %}
-            <tr><td data-title="{% trans 'Function' %}">{{ row.function }}</td><td data-title="{% trans 'Typical tool' %}">{{ row.tool }}</td><td data-title="{% trans 'Average cost / month' %}" class="font-mono">€{{ row.cost }}</td><td data-title="{% trans 'Status' %}" class="text-right">{% include "public/components/status_pill.html" with tone="success" size="sm" label=included only %}</td></tr>
+            <tr><td data-title="{% trans 'Function' %}">{{ row.function }}</td><td data-title="{% trans 'Typical tool' %}">{{ row.tool }}</td><td data-title="{% trans 'Average cost / month' %}" class="font-mono">{{ row.cost|euros }}</td><td data-title="{% trans 'Status' %}" class="text-right">{% include "public/components/status_pill.html" with tone="success" size="sm" label=included only %}</td></tr>
             {% endfor %}
             <tr class="font-semibold" style="background:rgba(var(--ion-color-primary-rgb,20,150,214),0.06)">
               <td colspan="2">{% trans "Typical stack total" %}</td>
-              <td data-title="{% trans 'Average cost / month' %}" class="font-mono">€{{ typical_stack_total }}</td>
-              <td data-title="{% trans 'Status' %}" class="text-right text-primary">{% if cheapest_plan %}{% blocktrans with price=cheapest_plan.price_monthly|floatformat:'-2' %}vs. ERPlora from €{{ price }}{% endblocktrans %}{% endif %}</td>
+              <td data-title="{% trans 'Average cost / month' %}" class="font-mono">{{ typical_stack_total|euros }}</td>
+              <td data-title="{% trans 'Status' %}" class="text-right text-primary">{% if cheapest_plan %}{% blocktrans with price=cheapest_plan.price_monthly|euros %}vs. ERPlora from {{ price }}{% endblocktrans %}{% endif %}</td>
             </tr>
           </tbody>
         </table>

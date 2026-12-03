@@ -86,8 +86,8 @@ msgstr "dominio propio"
 
 #: models.py
 #, python-format
-msgid "%(name)s · %(price)s €/month"
-msgstr "%(name)s · %(price)s €/mes"
+msgid "%(name)s · %(price)s/month"
+msgstr "%(name)s · %(price)s/mes"
 
 #: models.py
 msgid "code"

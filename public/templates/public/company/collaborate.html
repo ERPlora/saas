@@ -1,5 +1,5 @@
 {% extends "public/public_base.html" %}
-{% load i18n icons %}
+{% load i18n icons money %}
 {% comment %}
   /collaborate/: the hero, how it works, what we built, what you get, what we ask, the industries,
   the FAQ and the closing band. The counts and the plan of the free year come from the operations of
@@ -55,7 +55,7 @@
                             <span class="text-2xl font-bold text-primary">3</span>
                         </div>
                         <h3 class="heading-sm">{% trans "Use it free for a year" %}</h3>
-                        <p class="text-fg/60">{% if paid_plan %}{% blocktrans with plan=paid_plan.name price=paid_plan_annual|floatformat:'-2' %}Get a full ERPlora Hub on the {{ plan }} plan — free for 12 months (valued at €{{ price }}/year).{% endblocktrans %}{% else %}{% trans "Get a full ERPlora Hub free for 12 months." %}{% endif %}</p>
+                        <p class="text-fg/60">{% if paid_plan %}{% blocktrans with plan=paid_plan.name price=paid_plan_annual|euros %}Get a full ERPlora Hub on the {{ plan }} plan — free for 12 months (valued at {{ price }}/year).{% endblocktrans %}{% else %}{% trans "Get a full ERPlora Hub free for 12 months." %}{% endif %}</p>
                     </ion-card-content>
                 </ion-card>
 

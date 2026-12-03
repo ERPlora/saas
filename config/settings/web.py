@@ -20,6 +20,7 @@ from support.storage import support_files_storage
 LANGUAGE_CODE = "en"
 LANGUAGES = [("en", "English"), ("es", "Español")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = "config.formats"
 # LocaleMiddleware reads this cookie, then Accept-Language, then `en`. The public web's switcher
 # (`POST /set-language/`, public/language.py) writes it; `User.language` is the panel's, and wins over
 # the cookie there for a signed-in account (base/language.py).

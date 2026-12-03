@@ -1,5 +1,5 @@
 {% extends "public/public_base.html" %}
-{% load buttons i18n icons static %}
+{% load buttons i18n icons money static %}
 {% comment %}
   /pricing/: the hero, the plan cards with the ex-VAT note and the trial note, the plan-by-plan
   table, the two competitor tables, the FAQ and the closing band; the styles are
@@ -176,7 +176,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td>{% trans "Monthly entry cost" %}</td><td data-title="ERPlora" class="primary-col num">{% if cheapest_plan %}{{ cheapest_plan.price_label }}{% else %}—{% endif %}</td><td data-title="SAP Business One" class="num">€108<small class="opacity-60">/{% trans "user" %}</small></td><td data-title="Odoo Enterprise" class="num">€11.90<small class="opacity-60">/{% trans "user" %} × {% trans "every paid app" %}</small></td></tr>
+              <tr><td>{% trans "Monthly entry cost" %}</td><td data-title="ERPlora" class="primary-col num">{% if cheapest_plan %}{{ cheapest_plan.price_label }}{% else %}—{% endif %}</td><td data-title="SAP Business One" class="num">{{ 108|euros }}<small class="opacity-60">/{% trans "user" %}</small></td><td data-title="Odoo Enterprise" class="num">{{ 11.90|euros }}<small class="opacity-60">/{% trans "user" %} × {% trans "every paid app" %}</small></td></tr>
               <tr><td>{% trans "Time to first invoice" %}</td><td data-title="ERPlora" class="primary-col">{% trans "Same day" %}</td><td data-title="SAP Business One">{% trans "3–6 months" %}</td><td data-title="Odoo Enterprise">{% trans "2–3 months" %}</td></tr>
               <tr><td>{% trans "Consultant / integrator required" %}</td><td data-title="ERPlora" class="primary-col yes">{% trans "No" %}</td><td data-title="SAP Business One">{% trans "Mandatory partner" %}</td><td data-title="Odoo Enterprise">{% trans "Strongly recommended" %}</td></tr>
 
