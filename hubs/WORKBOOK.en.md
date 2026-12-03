@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:842ef6e459b99869e96d98920dfa3162e16a130cd9e674198c9fc4953bafe919 -->
+<!-- generated from WORKBOOK.md sha256:51225faa51eaa69fc4de4410c0df34248c1b9c2985773414c2a9ef3a0ce43b6f -->
 
 ## What it is for and who it is for
 
@@ -562,7 +562,7 @@ Screen: Members › Transfer the ownership, Businesses, Billing › Subscription
 Steps:
 1. The owner, in "Members", opens the row menu of a person already in the business and chooses "Transfer ownership".
 2. In "Transfer …" they read that the person has 7 days to accept it and that "A paid plan stays until the end of the period already paid; then the new owner pays it with their card, and the current one is not charged again.", type the business's name and press "Offer the ownership": "Offer sent to …: they have 7 days to accept it" shows and, above the list, "Ownership offered to …" with "Withdraw the offer".
-3. The person receives an email with the link to **Businesses**, where they see "… offers you …" with the icons "Accept the ownership" (✓) and "Decline" (✕).
+3. The person receives an email with the link to **Businesses**, where they see "… offers you …" with the icons "Accept the ownership" (✓) and "Decline" (✕). If they press "Decline", they confirm it in "Decline the ownership": "Offer declined" shows and the owner would have to offer it again.
 4. On accepting, "You are now the owner of …" shows: they become the owner and the previous one stays as administrator; the previous one receives an email that tells them their card no longer pays the plan.
 5. If the business has a paid plan, the new owner sees it in **Billing › Subscriptions** with "Free from …" and "Paid with another account’s card", and presses "Keep it with my card".
 6. In "Keep … with your card" they give their billing details (the previous ones are not theirs), read "For … · nothing is charged today: your card pays it from …" and add their card in the secure payment, in the language of their account: "… keeps …: your card pays it from …" shows.

@@ -579,7 +579,7 @@ Pantalla: Miembros › Transferir la propiedad, Negocios, Facturación › Suscr
 Pasos:
 1. El propietario, en «Miembros», abre el menú de la fila de una persona que ya está en el negocio y elige «Transferir propiedad».
 2. En «Transferir …» lee que tiene 7 días para aceptarla y que «Un plan de pago sigue hasta el final del periodo ya pagado; después lo paga el nuevo propietario con su tarjeta y la actual no se vuelve a cobrar.», escribe el nombre del negocio y pulsa «Ofrecer la propiedad»: sale «Oferta enviada a …: tiene 7 días para aceptarla» y, encima de la lista, «Propiedad ofrecida a …» con «Retirar la oferta».
-3. La persona recibe un correo con el enlace a **Negocios**, donde ve «… te ofrece …» con los iconos «Aceptar la propiedad» (✓) y «Rechazar» (✕).
+3. La persona recibe un correo con el enlace a **Negocios**, donde ve «… te ofrece …» con los iconos «Aceptar la propiedad» (✓) y «Rechazar» (✕). Si pulsa «Rechazar», lo confirma en «Rechazar la propiedad»: sale «Oferta rechazada» y el propietario tendría que ofrecérsela otra vez.
 4. Al aceptar, sale «Ahora eres el propietario de …»: pasa a propietaria y el anterior queda como administrador; el anterior recibe un correo que le dice que su tarjeta ya no vuelve a pagar el plan.
 5. Si el negocio tiene un plan de pago, el nuevo propietario lo ve en **Facturación › Suscripciones** con «Gratis desde el …» y «Se paga con la tarjeta de otra cuenta», y pulsa «Mantenerlo con mi tarjeta».
 6. En «Mantén … con tu tarjeta» pone sus datos de facturación (los del anterior no son suyos), lee «Para … · hoy no se cobra nada: tu tarjeta lo paga desde el …» y añade su tarjeta en el pago seguro, en el idioma de su cuenta: sale «… mantiene …: tu tarjeta lo paga desde el …».

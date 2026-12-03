@@ -1,6 +1,6 @@
 // What waits above the businesses list for the account's answer, on its own: a notice per pending invitation and
 // per ownership offer. Accepting runs its command here; declining an invitation is handed to the page, which holds
-// the confirmation.
+// the confirmation, and declining an offer asks for its own here.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
@@ -9,21 +9,29 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../__tests__/mod
 import { toastSuccess } from '@erplora/ui/shell';
 
 import { INVITATION, OFFER } from '../__tests__/businesses';
-import { flush, mountHubs } from '../__tests__/mount-hubs';
+import { apiError, flush, mountHubs } from '../__tests__/mount-hubs';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import InvitationsAndOffers from './InvitationsAndOffers.vue';
+
+// The decline of an offer opens a dialog, which only presents itself in a real browser.
+vi.mock('@ionic/vue', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@ionic/vue')>()),
+  IonModal: (await import('../__tests__/ion-modal-stub')).IonModalStub,
+}));
 
 afterEach(() => {
   vi.mocked(toastSuccess).mockClear();
   document.body.innerHTML = '';
 });
 
-async function setup(invitations: unknown[], offers: unknown[]) {
+const answered = (call: { url: string }) => Response.json(call.url.includes('/ownership/') ? { id: 't1', hub: OFFER.hub, status: 'accepted' } : {});
+const declineDialog = () => document.querySelector<HTMLElement>('[data-testid="offer-decline-dialog"]');
+const confirmDecline = () => document.querySelector<HTMLElement>('[data-testid="offer-decline-dialog-submit"]')!.click();
+
+async function setup(invitations: unknown[], offers: unknown[], api: (call: { url: string }) => Response = answered, locale: 'en' | 'es' = 'en') {
   const declined = vi.fn();
   const Host = { render: () => h(InvitationsAndOffers, { invitations: invitations as never, offers: offers as never, onDecline: declined }) };
-  const m = await mountHubs(Host, {
-    api: (call) => Response.json(call.url.includes('/ownership/') ? { id: 't1', hub: OFFER.hub, status: 'accepted' } : {}),
-  });
+  const m = await mountHubs(Host, { api, locale });
   const notices = () => m.wrapper.findAll('[data-testid^="businesses-"]').map((notice) => notice.attributes('data-testid'));
   return { ...m, declined, notices };
 }
@@ -60,5 +68,38 @@ describe('InvitationsAndOffers', () => {
     await flush();
     expect(s.calls().map((c) => [c.path, c.body])).toEqual([['/api/hubs/ownership/accept', { id: 't1' }]]);
     expect(toastSuccess).toHaveBeenCalledWith('You are now the owner of Bar del Mar');
+  });
+
+  // An ✕ at the end of a notice reads as closing the notice: pressed so, it must not give the business up.
+  it('«Decline» on an ownership offer asks first, naming who offers what, and runs nothing', async () => {
+    const s = await setup([], [OFFER]);
+    await s.wrapper.get('[data-testid="offer-decline"]').trigger('click');
+    await flush();
+    expect(s.calls()).toEqual([]);
+    expect(declineDialog()?.getAttribute('aria-label')).toBe('Decline the ownership');
+    expect(declineDialog()?.textContent).toContain('pedro@example.com offers you the ownership of Bar del Mar. If you decline it, they will have to offer it again.');
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('confirming it runs hubs.ownership.decline, says so and closes', async () => {
+    const s = await setup([], [OFFER], answered, 'es');
+    await s.wrapper.get('[data-testid="offer-decline"]').trigger('click');
+    await flush();
+    expect(declineDialog()?.textContent).toContain('pedro@example.com te ofrece la propiedad de Bar del Mar. Si la rechazas, tendrá que ofrecértela otra vez.');
+    confirmDecline();
+    await flush();
+    expect(s.calls().map((c) => [c.path, c.body])).toEqual([['/api/hubs/ownership/decline', { id: 't1' }]]);
+    expect(toastSuccess).toHaveBeenCalledWith('Oferta rechazada');
+    expect(declineDialog()?.querySelector('.ion-delegate-host') ?? null).toBeNull();
+  });
+
+  it('a refusal to decline stays in the dialog', async () => {
+    const s = await setup([], [OFFER], () => apiError(409, 'hubs.transfer_already_answered', 'This transfer was already answered.'));
+    await s.wrapper.get('[data-testid="offer-decline"]').trigger('click');
+    await flush();
+    confirmDecline();
+    await flush();
+    expect(declineDialog()?.textContent).toContain('This transfer was already answered.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });

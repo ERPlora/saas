@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // What waits above the businesses list for the account's answer: a notice per pending invitation («Accept» enters
-// the business; «Decline» is handed to the page, which holds its confirmation) and per ownership offer, accepted or
-// declined right here.
-import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
+// the business; «Decline» is handed to the page, which holds its confirmation) and per ownership offer, accepted
+// right here and declined after a confirmation: an ✕ at the end of a notice also reads as closing the notice.
+import { ConfirmDialog, formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { useCommand } from '@erplora/ui/sdk';
+import { ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { InvitationOut, OwnershipOfferOut } from '../../../frontend/sdk-types/hubs';
@@ -16,19 +17,37 @@ defineProps<{ invitations: InvitationOut[]; offers: OwnershipOfferOut[] }>();
 const emit = defineEmits<{ decline: [invitation: InvitationOut] }>();
 
 const { t } = useI18n();
-const { text } = useErrorText();
+const { text, forDialog } = useErrorText();
 const { accept, accepting } = useAcceptInvitation();
 const acceptOffer = useCommand('hubs.ownership.accept');
 const declineOffer = useCommand('hubs.ownership.decline');
+const declining = shallowRef<OwnershipOfferOut | null>(null);
+const declineOpen = ref(false);
 
-async function answerOffer(offer: OwnershipOfferOut, yes: boolean): Promise<void> {
-  const command = yes ? acceptOffer : declineOffer;
+async function acceptTheOffer(offer: OwnershipOfferOut): Promise<void> {
   try {
-    await command.run({ id: offer.id });
-    toastSuccess(yes ? t('hubs.list.ownership.accepted', { name: offer.hub.name }) : t('hubs.list.ownership.declined'));
+    await acceptOffer.run({ id: offer.id });
+    toastSuccess(t('hubs.list.ownership.accepted', { name: offer.hub.name }));
   } catch {
-    toastError(text(command.error.value));
+    toastError(text(acceptOffer.error.value));
   }
+}
+
+function askDeclineOffer(offer: OwnershipOfferOut): void {
+  declineOffer.error.value = null;
+  declining.value = offer;
+  declineOpen.value = true;
+}
+
+async function declineTheOffer(): Promise<void> {
+  if (!declining.value) return;
+  try {
+    await declineOffer.run({ id: declining.value.id });
+  } catch {
+    return; // `declineOffer.error` is shown in the dialog.
+  }
+  toastSuccess(t('hubs.list.ownership.declined'));
+  declineOpen.value = false;
 }
 </script>
 
@@ -84,17 +103,30 @@ async function answerOffer(offer: OwnershipOfferOut, yes: boolean): Promise<void
         :label="$t('hubs.list.ownership.accept')"
         :busy="acceptOffer.pending.value"
         :disabled="acceptOffer.pending.value || declineOffer.pending.value"
-        @click="answerOffer(offer, true)"
+        @click="acceptTheOffer(offer)"
       />
       <AnswerButton
         data-testid="offer-decline"
         answer="decline"
         size="small"
         :label="$t('hubs.list.ownership.decline')"
-        :busy="declineOffer.pending.value"
         :disabled="acceptOffer.pending.value || declineOffer.pending.value"
-        @click="answerOffer(offer, false)"
+        @click="askDeclineOffer(offer)"
       />
     </template>
   </InlineFeedback>
+
+  <ConfirmDialog
+    v-model:open="declineOpen"
+    testid="offer-decline-dialog"
+    tone="danger"
+    confirm-icon="ion:close-outline"
+    :title="$t('hubs.list.ownership.declineTitle')"
+    :message="declining ? $t('hubs.list.ownership.declineMessage', { from: declining.from_email, name: declining.hub.name }) : ''"
+    :confirm-label="$t('hubs.list.ownership.decline')"
+    :pending="declineOffer.pending.value"
+    :error="forDialog(declineOffer.error.value)"
+    @confirm="declineTheOffer"
+    @cancel="declineOffer.error.value = null"
+  />
 </template>
