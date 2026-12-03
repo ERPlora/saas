@@ -109,8 +109,10 @@ def _expire_other_sessions(hub: Hub, selection: str) -> None:
 
 def _checkout_attempt(ctx, hub, sale: stripe_sales.Sale, tax_rates, terms: promo_codes.CheckoutTerms) -> CheckoutAttempt:
     """The open checkout of this selection, reused for a while, or a new Checkout Session."""
-    # The tax rates too: a payer whose place or VAT number changed is charged anew, never at the old rate.
-    selection = f"{sale.kind}:{sale.slug}:{sale.interval}:{terms.code}:{','.join(tax_rates)}"[:255]
+    locale = stripe_customers.stripe_locale(access_control.account_of(ctx))
+    # The tax rates too: a payer whose place or VAT number changed is charged anew, never at the old rate. And the
+    # language: Stripe never changes the one a session was opened in.
+    selection = f"{sale.kind}:{sale.slug}:{sale.interval}:{locale}:{terms.code}:{','.join(tax_rates)}"[:255]
     reusable = CheckoutAttempt.objects.filter(
         hub=hub,
         selection=selection,
@@ -165,7 +167,7 @@ def _checkout_attempt(ctx, hub, sale: stripe_sales.Sale, tax_rates, terms: promo
         "subscription_data": subscription_data,
         "redirect_on_completion": "if_required",
         "return_url": f"{base}{BUSINESSES}/{hub.id}/summary?checkout={{CHECKOUT_SESSION_ID}}",
-        "locale": "auto",
+        "locale": locale,
         # Without an address there is no country, and without it no tax jurisdiction.
         "billing_address_collection": "required",
         # Never: Stripe reverse charges by the FORMAT of a number. Ours is asked in our form and only a

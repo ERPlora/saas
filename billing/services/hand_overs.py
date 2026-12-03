@@ -189,7 +189,7 @@ def _open_takeover(ctx, hub: Hub, subscription: Subscription, takeover: Takeover
         },
         "redirect_on_completion": "if_required",
         "return_url": f"{base}{BUSINESSES}/{hub.id}/summary?checkout={{CHECKOUT_SESSION_ID}}",
-        "locale": "auto",
+        "locale": stripe_customers.stripe_locale(access_control.account_of(ctx)),
         "billing_address_collection": "required",
         "tax_id_collection": {"enabled": False},
         "integration_identifier": checkouts.INTEGRATION_IDENTIFIER,

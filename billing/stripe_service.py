@@ -354,11 +354,11 @@ def credit_note_lines(credit_note: dict) -> list[dict]:
     return _every(client().v1.credit_notes.line_items.list, credit_note["id"])
 
 
-def _every(method: Callable, parent_id: str) -> list[dict]:
+def _every(method: Callable, *parent: str) -> list[dict]:
     params: dict = {"limit": 100}
     found: list[dict] = []
     while True:
-        page = _call(method, parent_id, params=params)
+        page = _call(method, *parent, params=params)
         found += page["data"]
         if not page.get("has_more") or not page["data"]:
             return found
@@ -367,22 +367,20 @@ def _every(method: Callable, parent_id: str) -> list[dict]:
 
 def webhook_endpoints() -> list[dict]:
     """Every webhook endpoint of the account behind the key, page after page (``audit_stripe_webhooks``)."""
-    params: dict = {"limit": 100}
-    found: list[dict] = []
-    while True:
-        page = _call(client().v1.webhook_endpoints.list, params=params)
-        found += page["data"]
-        if not page.get("has_more") or not page["data"]:
-            return found
-        params = {**params, "starting_after": page["data"][-1]["id"]}
+    return _every(client().v1.webhook_endpoints.list)
 
 
-def create_portal_session(customer_id: str, *, return_url: str, configuration: str) -> dict:
+def create_portal_session(customer_id: str, *, return_url: str, configuration: str, locale: str) -> dict:
     """A Customer Portal session with OUR configuration (cards and receipts; no plan changes, which must carry
     our tax rates)."""
     return _call(
         client().v1.billing_portal.sessions.create,
-        params={"customer": customer_id, "return_url": return_url, "configuration": configuration},
+        params={
+            "customer": customer_id,
+            "return_url": return_url,
+            "configuration": configuration,
+            "locale": locale,
+        },
     )
 
 
