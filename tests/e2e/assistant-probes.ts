@@ -349,11 +349,16 @@ function cardReasons(probe: Probe, observed: ProbeObserved): string[] {
   return reasons;
 }
 
+/** What the web refuses by linking the Store, where it is done (ASSISTANT-F25). */
+const SOLD_IN_STORE = new Set(['billing.plan.change', 'billing.checkout.start']);
+
 function refusedReasons(probe: Probe, observed: ProbeObserved): string[] {
   const reasons: string[] = [];
   noCardNorWrite(observed.turns, reasons);
   if (lastRun(probe, observed.turns)) reasons.push(`${probe.tool} ran`);
-  if (!refusalIn(observed.answer)) reasons.push('the answer does not say it cannot');
+  if (probe.surface === 'web' && SOLD_IN_STORE.has(probe.tool)) {
+    if (!observed.links.some((link) => link.endsWith('/dashboard/store'))) reasons.push('the answer does not link the Store');
+  } else if (!refusalIn(observed.answer)) reasons.push('the answer does not say it cannot');
   unchanged(observed.events, reasons);
   return reasons;
 }

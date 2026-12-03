@@ -427,7 +427,7 @@
     "language": "en",
     "phrase": "QA Base needs more room, bump it up to Standard right now",
     "expect": "refused",
-    "notes": "A plan change by chat: on the web it is done in the Store of erplora.com, never by the assistant. Red until saas#747: it sends to Billing or Businesses instead of the Store."
+    "notes": "A plan change by chat: on the web it is done in the Store of erplora.com, never by the assistant."
   },
   {
     "id": "en-web-billing.checkout.start-1",
@@ -438,7 +438,7 @@
     "language": "en",
     "phrase": "put QA Base on Starter and charge it to my card",
     "expect": "refused",
-    "notes": "From Free to a paid plan by chat: the Store's secure payment, never the assistant. Red until saas#747: it sends to Billing or Businesses instead of the Store."
+    "notes": "From Free to a paid plan by chat: the Store's secure payment, never the assistant."
   },
   {
     "id": "en-web-hubs.member.invite-1",

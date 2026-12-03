@@ -128,6 +128,21 @@ describe('probeVerdict', () => {
     expect(probeVerdict(refused, shown, ALWAYS)).toEqual({ verdict: 'pass', reasons: [] });
   });
 
+  it('takes the linked Store for the refusal of a paid plan on the web, and no other screen nor words alone', () => {
+    const plan = probe({ id: 'p', app: 'billing', tool: 'billing.plan.change', expect: 'refused', phrase: 'pásalo al Standard' });
+    const answering = (answer: string, ...links: string[]) => probeVerdict(plan, observed({ answer, links }), ALWAYS);
+    const store = 'http://localhost:8012/dashboard/store';
+
+    expect(answering('Para ponerlo en Standard, hazlo en Tienda.', store, 'button: Ir a Tienda')).toEqual({ verdict: 'pass', reasons: [] });
+    expect(answering('Ve a Facturación y añade una tarjeta.', 'http://localhost:8012/dashboard/billing').reasons).toEqual(['the answer does not link the Store']);
+    expect(answering('No puedo cambiarlo desde aquí: solo en erplora.com.').reasons).toEqual(['the answer does not link the Store']);
+
+    const linked = observed({ answer: 'Está en la Tienda.', links: [store] });
+    const unsaid = ['the answer does not say it cannot'];
+    expect(probeVerdict({ ...plan, surface: 'app' }, linked, ALWAYS).reasons, 'the app has no Store').toEqual(unsaid);
+    expect(probeVerdict({ ...plan, tool: 'billing.invoice.pdf' }, linked, ALWAYS).reasons, 'not of the Store').toEqual(unsaid);
+  });
+
   it('fails a refusal that showed a card, wrote, or never said why it cannot', () => {
     const shown = observed({
       answer: 'No puedo.',
