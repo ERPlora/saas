@@ -125,6 +125,28 @@ class TestMyBusinesses:
         assert names(business_list(owner, search="pelu")) == ["Peluquería Ana"]
         assert names(business_list(owner, search="bar-man")) == ["Bar Manolo"]
 
+    @pytest.mark.parametrize(
+        "search", ["bar-manolo.erplora.com", "Bar-Manolo.ERPlora.com", "manolo.erp", "bar-manolo."]
+    )
+    def test_a_search_by_the_address_the_list_shows(self, owner, plans, settings, search):
+        settings.FREE_HUBS_PER_ACCOUNT = 5
+        settings.HUB_CALLBACK_TEMPLATE = "https://{slug}.erplora.com/auth/callback"
+        create_business(owner, name="Bar Manolo")
+        create_business(owner, name="Peluquería Ana")
+
+        found = business_list(owner, search=search)
+
+        assert [row["host"] for row in found["rows"]] == ["bar-manolo.erplora.com"]
+
+    def test_the_end_every_address_shares_is_not_taken_for_a_name(self, owner, plans, settings):
+        settings.FREE_HUBS_PER_ACCOUNT = 5
+        settings.HUB_CALLBACK_TEMPLATE = "https://{slug}.erplora.com/auth/callback"
+        create_business(owner, name="Comidas Luis")
+        create_business(owner, name="Peluquería Ana")
+
+        assert names(business_list(owner, search="com")) == ["Comidas Luis"]
+        assert names(business_list(owner, search="erplora.com")) == ["Comidas Luis", "Peluquería Ana"]
+
     def test_it_is_paginated(self, owner, plans, settings):
         settings.FREE_HUBS_PER_ACCOUNT = 5
         for name in ("A1", "A2", "A3"):
