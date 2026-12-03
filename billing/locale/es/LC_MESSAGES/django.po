@@ -1639,6 +1639,10 @@ msgstr ""
 msgid "Sign in to check a VAT number."
 msgstr "Inicia sesión para comprobar un NIF-IVA."
 
+#: services/payer_vat_numbers.py
+msgid "Enter a valid tax ID for the country of the payer."
+msgstr "Escribe un NIF válido para el país del pagador."
+
 #: services.py:570
 msgid ""
 "Write the VAT number with its two-letter country prefix, e.g. DE123456789."

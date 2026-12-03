@@ -38,6 +38,8 @@ dependencies = [
     # The panel's assistant searches ERPlora's documentation by its fingerprints (assistant.DocChunk): pgvector's
     # VectorField and CosineDistance; the extension `vector` in Postgres (Aurora, compose, CI).
     "pgvector>=0.5",
+    # The payer's Spanish tax ID (NIF, NIE or CIF) with its control character.
+    "python-stdnum>=2.2",
     "dnspython>=2.8",
     "idna>=3.10",
     # The support chat's attachments in the SaaS's private bucket (support/storage.py), as the Hub keeps its files.

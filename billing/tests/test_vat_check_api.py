@@ -195,6 +195,18 @@ class TestAsking:
         )
         assert response.json()["reverse_charge"] is False
 
+    @pytest.mark.parametrize("number", ["B12345670", "ESB12345670", "12345678A"])
+    def test_a_spanish_number_with_the_wrong_control_character_is_not_valid(self, signed_in, buyer, number):
+        """The panel says «Valid tax ID.» on a ``national`` answer: a number that does not check is the field's
+        error, and its message does not ask a Spanish payer for the prefix of another country."""
+        buyer.language = "es"
+        buyer.save(update_fields=["language"])
+
+        response = _ask(signed_in, vat_number=number, country="ES")
+
+        assert response.status_code == 422
+        assert response.json()["error"]["fields"] == {"vat_number": "Escribe un NIF válido para el país del pagador."}
+
     @pytest.mark.parametrize(
         "payload",
         [

@@ -157,6 +157,10 @@ class TestTheProfileHook:
             ("DE", "ZZ812871812"),
             ("DE", "DE8"),
             ("ES", "B2759313"),
+            ("ES", "B12345670"),
+            ("ES", "ESB12345670"),
+            ("ES", "12345678A"),
+            ("ES", "X1234567A"),
             ("US", "123456789"),
         ],
         ids=[
@@ -164,10 +168,14 @@ class TestTheProfileHook:
             "unknown prefix",
             "too short",
             "spanish too short",
+            "company with the wrong control digit",
+            "the same with its prefix",
+            "dni with the wrong letter",
+            "nie with the wrong letter",
             "no vies country",
         ],
     )
-    def test_a_shape_that_cannot_be_a_vat_number_is_refused_before_asking(
+    def test_what_cannot_be_a_vat_number_is_refused_before_asking(
         self, country, vat_number
     ):
         with no_network() as vies, pytest.raises(payer_vat_numbers.MalformedVatNumber):

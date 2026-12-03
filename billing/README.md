@@ -33,7 +33,8 @@ pago); detalle en «Facturas de ERPlora (L3-C)».
   Reutiliza una prueba vigente; si no, consulta y anota una fila (evento `billing.vat_check.completed`).
   `status`: `verified` · `invalid` · `unavailable` · `national` · `outside_vies`. `reverse_charge` es lo que
   hará la venta, con la misma regla que el motor (`vat.reverse_charge_applies`: ROI, país de la UE distinto
-  del emisor, país informado y prueba de VIES). Errores: 422 `invalid_payload` (`fields.vat_number`), 429
+  del emisor, país informado y prueba de VIES). Un NIF, NIE o CIF español se comprueba con python-stdnum, su
+  carácter de control incluido. Errores: 422 `invalid_payload` (`fields.vat_number`), 429
   `billing.vat_check_throttled` o `billing.vat_check_in_progress` (una comprobación por persona a la vez),
   503 `billing.vat_check_not_recorded`. VIES caído es un 200 `unavailable`.
 - `billing.tax.preview` — `GET /api/billing/tax-preview?country=&postal_code=&vat_number=&net=&category=plan|module`

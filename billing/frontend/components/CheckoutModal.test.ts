@@ -48,6 +48,7 @@ import { apiError, flush, ionProps } from '../__tests__/mount-billing';
 import { stripeDouble, type StripeDouble } from '../__tests__/stripe-double';
 import { loadStripeJs } from '../stripe-js';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
+import BillingDetailsForm from './BillingDetailsForm.vue';
 
 let stripe: StripeDouble;
 
@@ -180,6 +181,24 @@ describe('CheckoutModal', () => {
     const s = await setup(({ path }) => (path === '/api/hubs/billing-profile' ? Response.json({ ...EMPTY_PROFILE, paid_by_another_account: true }) : takeOver({ path } as never)), TAKE_OVER);
     expect(s.q('checkout-another-account')).not.toBeNull();
     expect(s.calls().filter((c) => c.method === 'POST')).toEqual([]);
+  });
+
+  it('a tax ID refused on continuing stops being marked as soon as it is corrected', async () => {
+    const refusal = 'Enter a valid tax ID for the country of the payer.';
+    const s = await setup(({ path, method }) => {
+      if (path !== '/api/hubs/billing-profile') return Response.json(SESSION);
+      return method === 'GET' ? Response.json({ ...PROFILE, billing_country: '' }) : apiError(422, 'invalid_payload', 'Check the highlighted details.', { tax_id: refusal });
+    });
+    const form = () => s.wrapper.findComponent(BillingDetailsForm);
+    s.q('details-country')?.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'ES' } }));
+    await flush();
+    s.q('checkout-modal-submit')?.click();
+    await flush();
+    await flush();
+    expect(form().props('fieldErrors')).toEqual({ tax_id: refusal });
+    s.q('details-tax-id')?.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(form().props('fieldErrors')).toEqual({});
   });
 
   it('keeping it refused by the server is said in the person’s words, with «Retry»', async () => {
