@@ -32,6 +32,7 @@ NOT_THE_WEBS = {
     "English": "a language's own name",
     # What the web must never say (PUBLIC-F08).
     "tus datos nunca salen de la UE": "a promise the web is forbidden to make",
+    "datos solo en la UE": "a promise the web is forbidden to make",
     # The Hub's own pages (its catalog lives in ERPlora/hub): the ended demo's page (PUBLIC-F33).
     "La demo ha terminado": "the Hub's page of an ended demo",
     "Crear otra demo": "the Hub's page of an ended demo",
