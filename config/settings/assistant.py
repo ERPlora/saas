@@ -22,6 +22,8 @@ ASSISTANT_DEMO_MESSAGES = config("ASSISTANT_DEMO_MESSAGES", default=10, cast=int
 # An account's messages a month with the assistant of erplora.com's own panel: fixed, whatever the
 # plans of its businesses, each of which has its own allowance in its Hub.
 ASSISTANT_ACCOUNT_MESSAGES = config("ASSISTANT_ACCOUNT_MESSAGES", default=30, cast=int)
+# ERPlora's own business's messages a month in its Hub: fixed, since it has no plan.
+ASSISTANT_PLATFORM_MESSAGES = config("ASSISTANT_PLATFORM_MESSAGES", default=5000, cast=int)
 # The provider (its identifier in the admin, of OpenAI's API) whose key computes the embeddings and the dictation.
 ASSISTANT_SERVICE_PROVIDER = config("ASSISTANT_SERVICE_PROVIDER", default="openai")
 

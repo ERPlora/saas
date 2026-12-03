@@ -1,7 +1,7 @@
 """What a caller spent of its allowance.
 
 - ``assistant.usage.show``: what a business (or a demo) spent of its allowance: the plan's monthly
-  messages (a demo, its own few for its whole life).
+  messages (a demo, its own few for its whole life; ERPlora's own business, its fixed ones, with no plan).
 """
 
 from datetime import date, datetime
@@ -32,12 +32,15 @@ def resets_at(month: date) -> datetime:
 
 def monthly_limit(caller: Caller, now: datetime) -> int:
     """The messages the caller may send: a demo, its own few for its whole life; an account, the panel's fixed ones
-    this month (``ASSISTANT_ACCOUNT_MESSAGES``, whatever the plans of its businesses); a business, its plan's this
-    month (``Plan.assistant_messages_per_month`` of the plan whose rights it has now, its trial's included; 0 = none)."""
+    this month (``ASSISTANT_ACCOUNT_MESSAGES``, whatever the plans of its businesses); ERPlora's own business, its fixed
+    ones this month (``ASSISTANT_PLATFORM_MESSAGES``: it has no plan); a business, its plan's this month
+    (``Plan.assistant_messages_per_month`` of the plan whose rights it has now, its trial's included; 0 = none)."""
     if caller.demo:
         return settings.ASSISTANT_DEMO_MESSAGES
     if caller.user_id is not None:
         return settings.ASSISTANT_ACCOUNT_MESSAGES
+    if caller.is_platform:
+        return settings.ASSISTANT_PLATFORM_MESSAGES
     plan = plan_catalog.effective_plan(caller.hub_id, now)
     return plan.assistant_messages_per_month if plan is not None else 0
 
