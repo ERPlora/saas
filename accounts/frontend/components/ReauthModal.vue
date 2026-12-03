@@ -9,7 +9,7 @@
 // in the dialog, said under its field. Reusable by any page: it only needs the request and the two events.
 import { FormModal } from '@erplora/ui/components';
 import { ApiError, createAllauthClient, type FieldErrors, type ProviderRedirectForm, useLiveClient } from '@erplora/ui/sdk';
-import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/vue';
+import { IonButton, IonInput } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
@@ -17,6 +17,7 @@ import { useRoute } from 'vue-router';
 import { useErrorText } from '../error-text';
 import type { ReauthRequest } from '../reauth';
 import CodeField from './CodeField.vue';
+import PasswordToggle from './PasswordToggle.vue';
 
 type Way = 'password' | 'code' | 'google';
 
@@ -159,7 +160,7 @@ async function submit(): Promise<void> {
       :error-text="fields.password"
       :class="{ 'ion-invalid': !!fields.password, 'ion-touched': !!fields.password }"
     >
-      <ion-input-password-toggle slot="end" />
+      <PasswordToggle />
     </ion-input>
     <CodeField
       v-else-if="way === 'code'"

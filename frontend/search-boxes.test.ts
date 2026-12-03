@@ -1,0 +1,32 @@
+// The search boxes of the public web (the apps store, the help center): Ionic names their input «search text» and their
+// clear button «reset», in English on a Spanish page, so each one takes the two texts its template wrote.
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+
+import { FakeIonSearchbar } from '../packages/ui/src/components/DataTable/__tests__/fake-searchbar';
+import { page } from './__tests__/public-entry';
+import { nameSearchBoxes } from './search-boxes';
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const names = (bar: Element) => [...bar.children].map((part) => part.getAttribute('aria-label'));
+
+beforeAll(() => customElements.define('ion-searchbar', FakeIonSearchbar));
+afterEach(() => document.body.replaceChildren());
+
+describe('nameSearchBoxes', () => {
+  it('names each search box by its hint and its clear button by the template’s text', async () => {
+    const doc = page(
+      '<form><ion-searchbar placeholder="Buscar apps" data-clear-label="Borrar búsqueda"></ion-searchbar></form>' +
+        '<ion-searchbar placeholder="Buscar en la ayuda..." data-clear-label="Borrar búsqueda"></ion-searchbar>',
+    );
+    nameSearchBoxes(doc);
+    await settle();
+    expect([...doc.querySelectorAll('ion-searchbar')].map(names)).toEqual([
+      ['Buscar apps', 'Borrar búsqueda'],
+      ['Buscar en la ayuda...', 'Borrar búsqueda'],
+    ]);
+  });
+
+  it('does nothing on a page without one', () => {
+    expect(() => nameSearchBoxes(page('<main></main>'))).not.toThrow();
+  });
+});
