@@ -46,6 +46,7 @@ import { isNavigationFailure, type RouteRecordRaw } from 'vue-router';
 
 import { ACCOUNT, BUSINESSES, LAUNCHER, REPORT_PROBLEM, SUPPORT } from '../accounts/frontend/paths';
 import { recaptchaSiteKey } from '../accounts/frontend/recaptcha';
+import { supportMailto } from '../accounts/frontend/support';
 import { panelAssistant } from '../assistant/frontend/options';
 import { useUnpaidNotices } from '../billing/frontend/notices';
 import { OPERATION_ROUTES } from './generated/operation-routes';
@@ -240,6 +241,7 @@ export async function boot(
     messages: appMessages({ ...ENTRY_CATALOGUES, ...catalogues }),
     loginPath: LAUNCHER,
     homePath: HOME_PATH,
+    supportHref: supportMailto(doc),
     surface: serverSurface(doc),
     userMenu: { items: USER_MENU_ITEMS, helpPath: HELP_PATH, logout: () => signOut(auth) },
     trustedScriptOrigins: recaptchaSiteKey(doc)
