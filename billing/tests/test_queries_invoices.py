@@ -24,6 +24,7 @@ from billing.models import Invoice, InvoiceLine, PaymentFailure
 from billing.schemas.invoices import InvoiceByIdIn, InvoiceFilterIn, InvoiceListIn
 from billing.schemas.stripe_pages import InvoicePayIn
 from billing.services import stripe_pages
+from billing.services.platform_invoices import platform_payload
 from billing.tests.conftest import ctx_for, pay
 from hubs.models import BillingProfile, HubMember
 from hubs.tests.conftest import add_member, create_business
@@ -343,6 +344,16 @@ class TestTheDetail:
         assert [line["item_slug"] for line in detail["lines"]] == ["starter"]
         assert detail["qr"] == "https://aeat.example/qr"
         assert detail["rectifies"] is None
+
+    def test_a_line_reads_its_price_in_the_readers_language_and_keeps_stripes_text(self, owner, business):
+        """The text goes to the platform hub, and from there to the tax agency, as Stripe wrote it: only the page formats it."""
+        invoice = issue(business, 1)
+        invoice.lines.update(description="1 × ERPlora Hub - Starter (a €29.99/mes)")
+
+        read = queries.invoice_get(ctx_for(owner, "es"), InvoiceByIdIn(id=invoice.id))
+
+        assert read.lines[0].description == "1 × ERPlora Hub - Starter (a 29,99\xa0€/mes)"
+        assert platform_payload(invoice)["lines"][0]["description"] == "1 × ERPlora Hub - Starter (a €29.99/mes)"
 
     def test_a_credit_note_names_what_it_rectifies(self, owner, business):
         original = issue(business, 1)

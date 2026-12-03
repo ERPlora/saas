@@ -20,6 +20,8 @@ UNIT = "(€)"
 #: The one message that says where a language puts the symbol.
 PIECE = ("base/money.py", "locale/es/LC_MESSAGES/django.po")
 PIECE_TEXTS = {"€%(amount)s", "%(amount)s\xa0€"}
+#: It looks for the € that Stripe types in a line's text, to take it out.
+READS_STRIPE = "billing/line_text.py"
 
 
 def typed_symbol(text: str) -> bool:
@@ -62,7 +64,7 @@ def files() -> list[str]:
         ["git", "ls-files", "-co", "--exclude-standard", "--", *(f"*{suffix}" for suffix in READERS)],
         cwd=ROOT, check=True, capture_output=True, text=True,
     ).stdout.splitlines()
-    return [path for path in listed if "tests" not in Path(path).parts and (ROOT / path).is_file()]
+    return [path for path in listed if "tests" not in Path(path).parts and path != READS_STRIPE and (ROOT / path).is_file()]
 
 
 @pytest.mark.parametrize(
