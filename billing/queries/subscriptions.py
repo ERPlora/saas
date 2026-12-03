@@ -20,6 +20,7 @@ from billing import discount_terms, stripe_payments, stripe_service, vat
 from billing.models import Invoice, PaymentFailure, PlanChangeSchedule, PromoRedemption
 from billing.money import from_cents, to_cents
 from billing.payer import Payer
+from billing.queries import who_pays
 from billing.queries.invoices import CARD_CACHE_SECONDS, _billing_account, _owned_hub_ids
 from billing.queries.promo_codes import discount_out
 from billing.queries.tax import _vat_status_on_file, payer_of
@@ -165,9 +166,8 @@ def _what_the_account_may_do(
 ) -> dict:
     """What the row says to this account: the invoice the business owes, whose card pays and the buttons."""
     hub = subscription.hub
-    profile = hub.billing_profile
     # Charged to the card of another account: the payer before a hand-over.
-    elsewhere = profile is None or profile.owner_id != user.pk or subscription.stripe_customer_id != profile.stripe_customer_id
+    elsewhere = not payers.pays_the_plan(user.pk, subscription, hub.billing_profile)
     writable = hub.id in owned and access_control.is_writable(hub)
     manages = writable and not elsewhere
     cancelling = subscription.cancel_at_period_end
@@ -215,7 +215,11 @@ def subscription_list(ctx: OperationContext, data: SubscriptionListIn) -> dict:
     subscriptions = (
         Subscription.objects.select_related("hub__billing_profile", "plan")
         .prefetch_related("items")
-        .filter(Q(hub_id__in=owned) | Q(hub__billing_profile__owner=user))
+        .filter(
+            Q(hub_id__in=owned)
+            | Q(hub__billing_profile__owner=user)
+            | Q(stripe_customer_id__in=payers.customers_of(user.pk))
+        )
         .exclude(stripe_subscription_id="")
         .exclude(status__in=ENDED_SUBSCRIPTIONS)
         .exclude(hub__status=Hub.Status.DELETED)
@@ -403,23 +407,8 @@ def _cancellable(ctx: OperationContext, hub_id) -> tuple[Hub, Subscription]:
     refusals.refuse_to_change(member.hub)
     hub = Hub.objects.select_related("billing_profile").get(pk=member.hub_id)
     subscription = Subscription.objects.select_related("plan", "trial_plan").filter(hub=hub).first()
-    profile = hub.billing_profile
-    if profile is None or profile.owner_id != user.pk:
-        raise Conflict(
-            _("Say who pays for this business first: its billing details are another account's."),
-            code="billing.payer_required",
-        )
-    paying = (
-        subscription is not None
-        and bool(subscription.stripe_subscription_id)
-        and subscription.status not in payers.ENDED_STATUSES
-    )
-    if paying and subscription.stripe_customer_id != profile.stripe_customer_id:
-        raise Conflict(
-            _("This business's plan is still paid with its previous owner's card: keep it with yours in Billing first."),
-            code="billing.payer_required",
-        )
-    if not paying:
+    who_pays.require_own_card(hub, subscription, user)
+    if not payers.has_paid_plan(subscription):
         raise Conflict(_("This business is on Free: there is nothing to cancel."), code="billing.nothing_to_cancel")
     return hub, subscription
 

@@ -520,7 +520,7 @@ Actor: visitante
 Pantalla: Textos legales
 Pasos:
 1. En la aplicación instalada (y en la cuenta que la aplicación abre en el navegador), la pantalla de entrada y la de comprobar el correo enlazan los términos y la privacidad.
-2. Al pulsar uno, el texto se abre como en el visor de una aplicación: solo el texto y «Volver», sin el menú, el pie ni los botones de alta de la web.
+2. Al pulsar uno, el texto se abre como en el visor de una aplicación: solo el texto y la flecha «Volver», sin el menú, el pie ni los botones de alta de la web.
 3. Los textos que ese texto enlaza se abren igual mientras dure la sesión de la aplicación; «Volver» lleva a la pantalla de la aplicación que lo abrió, o a su inicio si el texto se abrió suelto. «Volver» responde desde el primer momento: pulsado antes de que la página termine de cargar, lleva al inicio de la aplicación.
 Entra: desde qué parte de la aplicación se abre.
 Sale: la marca de aplicación en la sesión de esa ventana.
@@ -711,11 +711,13 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
 - Modo aplicación (F26): la entrada de la SPA (`hubs/frontend/pages/LaunchPage.vue`, `VerifyEmailPage.vue`) enlaza
   los textos con `accounts/frontend/legal.ts` (`?surface=<superficie>` fuera de la web); `context_processors.app_surface`
   lo guarda en la sesión (`public.surface`; `?surface=web` lo quita) y `public_base.html` pinta `partials/app_bar.html`
-  en lugar del menú, sin pie, aviso ni analítica. Su «Volver» es un `<a>` de verdad a `/shell/?surface=<superficie>`, con
-  el aspecto del `ion-button` claro al que sustituye (`components/app-bar.css`): un `ion-button` no es un enlace hasta que
-  `frontend/public.ts` lo define, y pulsado antes, en un dispositivo lento, no hace nada. Cuando el script ya
-  corrió, `setupAppBack` vuelve por el historial a la pantalla que abrió el texto. El e2e lo prueba también con los
-  scripts de la página retenidos (`public-web-2.spec.ts`, PUBLIC-F26 «on a slow device»).
+  en lugar del menú, sin pie, aviso ni analítica. Su «Volver» es una flecha sola, con su nombre y su título
+  (`public/tests/test_templates_buttons.py` vigila que ninguna plantilla ponga texto junto a una flecha atrás o una ✕),
+  y es un `<a>` de verdad a `/shell/?surface=<superficie>`, con el aspecto del `ion-button` claro al que sustituye
+  (`components/app-bar.css`): un `ion-button` no es un enlace hasta que `frontend/public.ts` lo define, y pulsado antes,
+  en un dispositivo lento, no hace nada. Cuando el script ya corrió, `setupAppBack` vuelve por el historial a la pantalla
+  que abrió el texto. El e2e lo prueba también con los scripts de la página retenidos (`public-web-2.spec.ts`, PUBLIC-F26
+  «on a slow device»).
 - Botones que llevan a otra página (F11, y todas las páginas públicas): un `<a class="ep-button …">` de verdad, con el
   aspecto del `ion-button` iOS. Solo lo escribe `public/components/button.html`; cada página lo pide en una línea con
   `{% button %}` (`public/templatetags/buttons.py`, con `href`, `label`, `fill`, `size`, `color`, `block` e iconos
