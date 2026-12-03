@@ -22,8 +22,8 @@ RESEND = "hubs.member.resend"
 NEAR = 3
 DOCS = "assistant.docs.search"
 
-#: Said of the invitations a person got, or of sending one again, in words no phrase of the tool's ``asks`` uses. The
-#: place is the panel's («salon», «bar»), and only the last two are where the panel sells nothing (the app).
+#: Said of the invitations a person got, or of sending one again, in other phrases than the tool's ``asks``, on the web
+#: and in the app's account surface.
 SAID = [
     ("en", "my sister says she added me to her salon, has it arrived?", MINE, "web"),
     ("en", "a friend said he'd added me to help at his restaurant; has that come through?", MINE, "web"),

@@ -304,7 +304,6 @@ def _pending_only(target: HubMember) -> None:
                 "resend the invitation to Marta",
                 "Luis didn't get the invite, send it again",
                 "send the invite again",
-                "Marta lost the email to join, repeat it",
             ),
             "es": (
                 "reenvía la invitación a Marta",

@@ -84,13 +84,7 @@ def _name_of(user) -> str | None:
         description="The invitations to others' businesses this account got (someone added it or gave it access) and has "
                     "to answer; those its own businesses sent are in `hubs__member__list`.",
         asks={
-            "en": (
-                "do I have any invitations?",
-                "who invited me?",
-                "pending invites for me",
-                "has anyone added me to their business?",
-                "did the access they gave me arrive?",
-            ),
+            "en": ("do I have any invitations?", "who invited me?", "pending invites for me"),
             "es": (
                 "¿tengo invitaciones pendientes?",
                 "¿alguien me ha invitado a su negocio?",
