@@ -43,8 +43,10 @@ ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
 # Six digits, as the second factor's codes: typed on a phone or a till.
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {"length": 6, "numeric": True, "dashed": False}
-# «Send another code» (allauth: two more, 10 s apart): a lost mail must not strand the person there.
-ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
+# «Send another code»: a lost mail must not strand the person there. How many one sign-up may ask for (allauth's own
+# is 2): every one that fits, 10 s apart (`confirm_email` below), in the 15 minutes it waits. A lower one protects
+# nothing: signing in again mails a code too, with no other limit than those 10 s.
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = 90
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 # The second factor by email: every sign-in with a password also asks for a code
 # mailed to the account (allauth's login-by-code stage, `POST …/auth/code/confirm`), typed in the app.

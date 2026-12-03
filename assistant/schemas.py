@@ -157,6 +157,8 @@ class Caller(Schema):
     user_id: UUID | None = None
     #: The business's (or the demo's) address; an account has none.
     slug: str = ""
+    #: The business is ERPlora's own (``Hub.is_platform``): it has no plan.
+    is_platform: bool = False
 
     @model_validator(mode="after")
     def _exactly_one(self) -> "Caller":

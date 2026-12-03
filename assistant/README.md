@@ -115,6 +115,7 @@ Todas llevan `ai=INTERNAL` (son la pasarela, no herramientas del asistente) salv
   `ASSISTANT_TRANSCRIBE_RATELIMIT` (`120/h`),
   `ASSISTANT_SYNTHESIZE_RATELIMIT` (`120/h`) y `ASSISTANT_REPORT_RATELIMIT` (`60/h`), con la caché de Django.
 - `ASSISTANT_DEMO_MESSAGES` (`10`): los mensajes de una demo en toda su vida.
+- `ASSISTANT_PLATFORM_MESSAGES` (`5000`): los mensajes al mes del negocio propio de ERPlora, que no tiene plan.
 - `ASSISTANT_ACCOUNT_MESSAGES` (`30`): los mensajes al mes de cada cuenta con el asistente del panel de erplora.com,
   fijos, aparte del cupo del plan de cada uno de sus negocios. El freno de turnos del panel es el mismo
   `ASSISTANT_TURN_RATELIMIT`, por cuenta.
