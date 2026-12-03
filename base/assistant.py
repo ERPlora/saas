@@ -262,7 +262,10 @@ def nothing_sold_here(language: str) -> str:
 
 #: What the instructions say of the Store next to its link: no tool sells a plan, because it charges at once
 #: (ASSISTANT-F25).
-STORE_ONLY = ": the only place to put a business on a paid plan or change it. Say you cannot do it in this chat, and link it"
+STORE_ONLY = (
+    ": the only place to put a business on a paid plan or change it. It asks for the card there if none is saved, so "
+    "nothing is added in another screen first. Say you cannot do it in this chat, and link it alone"
+)
 
 
 def instructions(

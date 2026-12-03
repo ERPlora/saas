@@ -250,6 +250,9 @@ class TestTheInstructions:
         lines = {path: next(line for line in text.splitlines() if f"]({path})" in line) for path in offered}
         assert [path for path, line in lines.items() if "paid plan" in line] == ["/dashboard/store"]
         assert f"[{offered['/dashboard/store']}](/dashboard/store)" in lines["/dashboard/store"]
+        assert "the only place" in lines["/dashboard/store"]
+        assert "asks for the card there" in lines["/dashboard/store"]
+        assert "cannot do it in this chat, and link it alone" in lines["/dashboard/store"]
 
     def test_where_nothing_is_sold_no_screen_is_said_to_be_for_a_paid_plan(self, account, rf):
         request = rf.get("/")
