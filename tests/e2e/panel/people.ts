@@ -19,7 +19,7 @@ export const PASSWORD = 'Masa-madre-y-centeno-26';
 /** The panel's origin as a pattern: the mails link to the server that sent them, the run's (stack.ts). */
 export const PANEL = PANEL_URL.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
-interface Account {
+export interface Account {
   email: string;
   name: string;
 }
@@ -60,9 +60,9 @@ export async function businessOf(page: Page, owner: Account, name: string): Prom
   return id;
 }
 
-/** `person`'s own browser, signed in, in English. */
-export async function browserOf(browser: Browser, person: Account) {
-  const context = await browser.newContext({ baseURL: PANEL_URL, locale: 'en-US', viewport: { width: 1440, height: 900 } });
+/** `person`'s own browser, signed in, in English or in `locale`. */
+export async function browserOf(browser: Browser, person: Account, locale = 'en-US') {
+  const context = await browser.newContext({ baseURL: PANEL_URL, locale, viewport: { width: 1440, height: 900 } });
   await freezeFrontend(context);
   const page = await context.newPage();
   const errors = watchPageErrors(page);

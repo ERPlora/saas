@@ -21,14 +21,48 @@ def is_payer(member: HubMember) -> bool:
 ENDED_STATUSES = frozenset({"canceled", "incomplete_expired"})
 
 
+def has_paid_plan(subscription: Subscription | None) -> bool:
+    """Whether Stripe bills the business: a live subscription."""
+    return (
+        subscription is not None
+        and bool(subscription.stripe_subscription_id)
+        and subscription.status not in ENDED_STATUSES
+    )
+
+
+def charged_to(subscription: Subscription | None, profile: BillingProfile | None) -> bool:
+    """Whether the paid plan of a business is charged to the card of ``profile``, its payer; ``False`` while it is on
+    the card of the payer before a hand-over."""
+    return (
+        has_paid_plan(subscription)
+        and profile is not None
+        and subscription.stripe_customer_id == profile.stripe_customer_id
+    )
+
+
+def pays_the_plan(user_id, subscription: Subscription | None, profile: BillingProfile | None) -> bool:
+    """Whether the account ``user_id`` is the business's payer (``profile``) and its paid plan is charged to their
+    card. Billing, the Store, the assistant, «Keep it with my card» and a hand-over all ask it here, so none of them
+    sends the owner to a screen that answers otherwise."""
+    return charged_to(subscription, profile) and profile.owner_id == user_id
+
+
+def customers_of(user_id):
+    """The Stripe customers of the payers of the account ``user_id`` (a value, or ``OuterRef`` from a subquery)."""
+    return BillingProfile.objects.filter(owner_id=user_id).exclude(stripe_customer_id="").values("stripe_customer_id")
+
+
+def charged_profile(hub_id, user_id) -> BillingProfile | None:
+    """The payer of the account ``user_id`` whose card the paid plan of the business ``hub_id`` is charged to."""
+    charged = plans_charged_to(hub_id, user_id).values("stripe_customer_id")
+    return BillingProfile.objects.filter(owner_id=user_id, stripe_customer_id__in=charged).first()
+
+
 def plans_charged_to(hub_id, user_id):
     """The live Stripe subscription of the business ``hub_id`` when it is still billed to a Stripe customer of a
     payer of the account ``user_id`` (values, or ``OuterRef`` from a subquery)."""
-    customers = (
-        BillingProfile.objects.filter(owner_id=user_id).exclude(stripe_customer_id="").values("stripe_customer_id")
-    )
     return (
-        Subscription.objects.filter(hub_id=hub_id, stripe_customer_id__in=customers)
+        Subscription.objects.filter(hub_id=hub_id, stripe_customer_id__in=customers_of(user_id))
         .exclude(stripe_subscription_id="")
         .exclude(status__in=ENDED_STATUSES)
     )

@@ -176,6 +176,8 @@
         "body": "Accept it before {date} to become its owner.",
         "accept": "Accept the ownership",
         "decline": "Decline",
+        "declineTitle": "Decline the ownership",
+        "declineMessage": "{from} offers you the ownership of {name}. If you decline it, they will have to offer it again.",
         "accepted": "You are now the owner of {name}",
         "declined": "Offer declined"
       },

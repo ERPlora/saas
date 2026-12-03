@@ -13,6 +13,7 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../__tests__/mod
 
 import { apiError, BYE, describeCall, enterView, errorFrame, flush, subId } from '../__tests__/mount-hubs';
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
+import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import BusinessCreateForm from '../components/BusinessCreateForm.vue';
 import { business } from '../__tests__/businesses';
 import { INVITATION, OPENED, page, PREPARING, setup, setUpLaunchPage, showing } from '../__tests__/launch-page';
@@ -185,7 +186,7 @@ describe('LaunchPage: invited, without a business of one’s own', () => {
     const s = await showing(page([], [INVITATION]));
     expect(s.title()).toBe('You have been invited to Peluquería Ana');
     expect(s.wrapper.get('.shell-lead').text()).toBe('Carlos Ruiz gives you access as Manager.');
-    expect(s.testid('launch-accept').text()).toContain('Accept and enter');
+    expect(iconAction(s.testid('launch-accept').element)).toEqual(iconOnly('Accept and enter'));
     await s.testid('launch-decline').trigger('click');
     await flush();
     expect(document.querySelector('[data-testid="decline-dialog"]')).not.toBeNull();

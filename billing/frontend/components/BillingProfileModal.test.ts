@@ -190,6 +190,27 @@ describe('BillingProfileModal', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('a tax ID refused on saving stops being marked as soon as it is corrected', async () => {
+    const refusal = 'Enter a valid tax ID for the country of the payer.';
+    const s = await setup((call) => {
+      if (call.path === '/api/hubs/billing-profile') return apiError(422, 'invalid_payload', 'Check the highlighted details.', { tax_id: refusal });
+      const typed = (call.body as { vat_number?: string } | undefined)?.vat_number;
+      return typed === 'B12345670' ? apiError(422, 'invalid_payload', 'Check the highlighted details.', { vat_number: refusal }) : verdict('national');
+    });
+    await s.type('details-tax-id', 'B12345670');
+    await s.clock.advance(800);
+    expect(s.form().props('fieldErrors')).toEqual({ tax_id: refusal });
+    expect(s.q('vies-status')).toBeNull();
+    s.modal().vm.$emit('submit');
+    await flush();
+    expect(s.form().props('fieldErrors')).toEqual({ tax_id: refusal });
+    s.q('details-tax-id')?.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('details-tax-id', 'B12345674');
+    await s.clock.advance(800);
+    expect(s.form().props('fieldErrors')).toEqual({});
+    expect(s.q('vies-status')?.textContent?.trim()).toBe('Valid tax ID.');
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup(() => verdict('national'), {}, 'es');
     expect(s.modalProp('title')).toBe('Datos de facturación');

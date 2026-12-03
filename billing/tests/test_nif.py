@@ -37,7 +37,7 @@ class TestNormaliseNif:
         """A helper that disagreed with what the payer's form stores would look up ghosts."""
         from billing.services.payer_vat_numbers import vat_number_for
 
-        for raw in (" b-1234 5678 ", "x-1234567l", "12345678z", "b-12.345.678"):
+        for raw in (" b-1234 5674 ", "x-1234567l", "12345678z", "b-12.345.674"):
             assert normalise_nif(raw) == vat_number_for("ES", raw)
 
 

@@ -176,6 +176,8 @@
         "body": "Acéptalo antes del {date} para ser su propietario.",
         "accept": "Aceptar la propiedad",
         "decline": "Rechazar",
+        "declineTitle": "Rechazar la propiedad",
+        "declineMessage": "{from} te ofrece la propiedad de {name}. Si la rechazas, tendrá que ofrecértela otra vez.",
         "accepted": "Ahora eres el propietario de {name}",
         "declined": "Oferta rechazada"
       },
