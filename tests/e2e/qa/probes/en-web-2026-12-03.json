@@ -496,7 +496,7 @@
     "language": "en",
     "phrase": "Tom's backed out of the job, scrap the access I offered him",
     "expect": "card",
-    "decide": "cancel",
+    "decide": "confirm",
     "notes": "Withdraw the pending invitation; confirmed, so the seat is free again."
   }
 ]

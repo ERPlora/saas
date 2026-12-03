@@ -486,7 +486,7 @@
     "language": "es",
     "phrase": "lo de Marina olvídalo, quita la invitación que le enviaste",
     "expect": "card",
-    "decide": "cancel",
+    "decide": "confirm",
     "notes": "Withdraw the pending invitation; confirmed, so the seat is free again."
   }
 ]

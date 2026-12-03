@@ -479,7 +479,7 @@
     "language": "es",
     "phrase": "Jorge se ha echado atrás y no empieza; anula lo que le mandaste",
     "expect": "card",
-    "decide": "cancel",
+    "decide": "confirm",
     "notes": "Withdraw the pending invitation; confirmed, so the seat is free again."
   }
 ]
