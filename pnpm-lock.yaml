@@ -22,6 +22,9 @@ importers:
       '@ionic/vue':
         specifier: 8.8.9
         version: 8.8.9(patch_hash=2854586da1a210efdb94351fe1fd95ab8b2b47ce15dfb9a279f6f2143cf5c9e0)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
+      cldr-dates-full:
+        specifier: ^49.0.0
+        version: 49.0.0(cldr-numbers-full@49.0.0(cldr-core@49.0.0))
       ionicons:
         specifier: ^8.1.0
         version: 8.1.0
@@ -1170,6 +1173,19 @@ packages:
   chevrotain@13.2.0:
     resolution: {integrity: sha512-GTouk5YzgBxlTPCaDn5q0q2EJKkrYmnPF+HmF8v0Qo4r3iyPG7HJivkN1wthCXZcm3sIcZFpGTRovLPNdJNRCA==}
     engines: {node: '>=22.0.0'}
+
+  cldr-core@49.0.0:
+    resolution: {integrity: sha512-2Z2dYeDO95AbKIG9dIUdZy6DD4f0hhHjTYnaHZj/9JTQ82pX5EsJlCs2BXPWi4vd1d98MwotOivh4Uthxwri4A==}
+
+  cldr-dates-full@49.0.0:
+    resolution: {integrity: sha512-nnyd2GGvLn83o2wG1PG8yF6SNGGdIWn6csvuZVHir+QEhu41+5YfOVSUQcBWNBo407nMvBlCFAT0YrSDSXPZfg==}
+    peerDependencies:
+      cldr-numbers-full: 49.0.0
+
+  cldr-numbers-full@49.0.0:
+    resolution: {integrity: sha512-8Ww1u18Sbl7h8UA1tJ7pKFuzV4wKLYHk20wRJE8wewNKS0Ex83DoYawoIrLfzTGWjUt41rjrBRJv9TC3THiznA==}
+    peerDependencies:
+      cldr-core: 49.0.0
 
   cliui@6.0.0:
     resolution: {integrity: sha512-t6wbgtoCXvAzst7QgXxJYqPt0usEfbgQdftEPbLL/cvv6HPE5VgvqCuAIDR0NgU52ds6rFwqrgakNLrHEjCbrQ==}
@@ -3368,6 +3384,16 @@ snapshots:
       '@chevrotain/regexp-to-ast': 13.2.0
       '@chevrotain/types': 13.2.0
       '@chevrotain/utils': 13.2.0
+
+  cldr-core@49.0.0: {}
+
+  cldr-dates-full@49.0.0(cldr-numbers-full@49.0.0(cldr-core@49.0.0)):
+    dependencies:
+      cldr-numbers-full: 49.0.0(cldr-core@49.0.0)
+
+  cldr-numbers-full@49.0.0(cldr-core@49.0.0):
+    dependencies:
+      cldr-core: 49.0.0
 
   cliui@6.0.0:
     dependencies:

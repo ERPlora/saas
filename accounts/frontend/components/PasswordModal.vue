@@ -8,7 +8,7 @@
 import { FormModal } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
 import { ApiError, createAllauthClient, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
-import { IonInput, IonInputPasswordToggle } from '@ionic/vue';
+import { IonInput } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -16,6 +16,7 @@ import { useErrorText } from '../error-text';
 import { passwordStrength } from '../password';
 import { LAUNCHER } from '../paths';
 import { reauthRequestOf, useReauthentication } from '../reauth';
+import PasswordToggle from './PasswordToggle.vue';
 import ReauthModal from './ReauthModal.vue';
 
 const props = withDefaults(
@@ -115,7 +116,7 @@ async function submit(): Promise<void> {
         :error-text="fields.current_password"
         :class="invalid('current_password')"
       >
-        <ion-input-password-toggle slot="end" />
+        <PasswordToggle />
       </ion-input>
       <ion-input
         v-model="next"
@@ -130,7 +131,7 @@ async function submit(): Promise<void> {
         :error-text="fields.new_password"
         :class="[invalid('new_password'), `strength-${strength}`]"
       >
-        <ion-input-password-toggle slot="end" />
+        <PasswordToggle />
       </ion-input>
     </div>
   </FormModal>

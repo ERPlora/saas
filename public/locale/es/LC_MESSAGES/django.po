@@ -1341,6 +1341,10 @@ msgstr "Todavía no hay apps publicadas."
 msgid "Search apps"
 msgstr "Buscar apps"
 
+#: templates/public/resources/help.html templates/public/store/list.html
+msgid "Clear search"
+msgstr "Borrar búsqueda"
+
 #: templates/public/store/list.html
 msgid "Filter by category"
 msgstr "Filtrar por categoría"

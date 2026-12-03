@@ -4,9 +4,10 @@
 // lists), so the scanned secret stays valid. The page holds the state and makes the calls.
 import type { FieldErrors, TotpSetup } from '@erplora/ui/sdk';
 import { ionIconSrc } from '@erplora/ui/shell';
-import { IonButton, IonIcon, IonInput, IonInputPasswordToggle } from '@ionic/vue';
+import { IonButton, IonIcon, IonInput } from '@ionic/vue';
 
 import CodeField from './CodeField.vue';
+import PasswordToggle from './PasswordToggle.vue';
 
 defineProps<{
   setup: TotpSetup;
@@ -74,7 +75,7 @@ const ICONS = {
             :error-text="fields.password"
             :class="{ 'ion-invalid': !!fields.password, 'ion-touched': !!fields.password }"
           >
-            <ion-input-password-toggle slot="end" />
+            <PasswordToggle />
           </ion-input>
         </div>
         <CodeField

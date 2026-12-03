@@ -403,7 +403,7 @@ Actor: propietario, administrador
 Pantalla: Ajustes del negocio
 Pasos:
 1. En la página del negocio abre «Ajustes»: «General» enseña el negocio tal como está.
-2. Cambia el «Nombre del negocio», la «Zona horaria» o el «Idioma del negocio» (el «País» solo cambia mientras el negocio se prepara) y pulsa «Guardar cambios»: sale «Cambios guardados».
+2. Cambia el «Nombre del negocio», la «Zona horaria» o el «Idioma del negocio» (el «País» solo cambia mientras el negocio se prepara) y pulsa «Guardar cambios»: sale «Cambios guardados». Las zonas horarias se eligen por su ciudad, en el idioma de la cuenta y en orden alfabético («Canarias», «Lisboa», «Viena»).
 3. El negocio recibe el nombre nuevo para su pantalla y sus tiques, sin que nadie haga nada más.
 Entra: el nombre, el idioma y la zona horaria; la sesión de la cuenta.
 Sale: el negocio con lo cambiado, solo lo que cambió, y el negocio avisado tras guardar. Anota `hubs.business.updated`.
