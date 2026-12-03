@@ -190,13 +190,39 @@ def test_a_plan_the_new_owner_renews_on_that_customer_is_left_to_a_person(paid, 
     assert caplog.messages == [f"hubs.payer.customer_of_another_account payer={theirs.pk} customer=cus_owner"]
 
 
-def test_a_plan_that_ended_there_does_not_hold_the_customer(paid, team):
-    Subscription.objects.filter(hub=paid).update(status="canceled")
+@pytest.mark.parametrize(
+    "what_is_left",
+    [
+        pytest.param({"status": "canceled"}, id="canceled"),
+        pytest.param({"status": "active", "stripe_subscription_id": ""}, id="back on Free"),
+        pytest.param({"stripe_customer_id": "cus_admin"}, id="renewed on another customer"),
+    ],
+)
+def test_a_plan_that_does_not_renew_on_it_does_not_hold_the_customer(paid, team, what_is_left):
+    Subscription.objects.filter(hub=paid).update(**what_is_left)
     theirs = now_names(paid, owner=team["admin"], stripe_customer_id="cus_owner")
 
     take_away()
 
     assert customer_of(theirs) == ""
+
+
+def test_what_the_previous_payer_renews_in_another_business_does_not_hold_it(ending, owner, team):
+    other = pay(create_business(owner, name="Bar Norte"), sub_id="sub_other", customer="cus_owner")
+    Hub.objects.filter(pk=other.pk).update(billing_profile=ending.billing_profile)
+    theirs = now_names(ending, owner=team["admin"], stripe_customer_id="cus_owner")
+
+    take_away()
+
+    assert (customer_of(theirs), customer_of(ending.billing_profile)) == ("", "cus_owner")
+
+
+def test_payers_without_a_customer_are_not_touched(business, team):
+    theirs = now_names(business, owner=team["admin"])
+
+    take_away()
+
+    assert BillingProfile.objects.get(pk=theirs.pk).updated_at == theirs.updated_at
 
 
 def test_the_customers_can_be_taken_away_twice_and_it_reads_nothing_of_the_code(ending, team):

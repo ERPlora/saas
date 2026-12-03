@@ -189,7 +189,8 @@ lo revisa flujo a flujo con su e2e en 3 tamaños (`tests/e2e/panel/hubs-people.s
   negocio no cambia de manos). El nuevo propietario lo mantiene con su tarjeta en Facturación › Suscripciones
   (`billing.plan.take_over`: Embedded Checkout con los mismos precios, `billing_cycle_anchor` = fin del periodo pagado
   y sin prorrateo); el webhook pasa el negocio a la suscripción nueva y termina la anterior sin reembolso. Un cliente de
-  Stripe enviado sin su suscripción ya no pisa el de una suscripción viva (`hubs.subscription.apply`), y
+  Stripe enviado sin su suscripción ya no pisa el de una suscripción viva (`hubs.subscription.apply`), el que llega con
+  una suscripción nunca se apunta en el pagador del negocio (solo el que se crea para él, `ensure_customer`), y
   `retax_subscription` no recalcula el impuesto de un plan que cobra otra cuenta. Tests:
   `billing/tests/test_plan_take_over.py`; e2e: `tests/e2e/panel/hubs-people-ownership.spec.ts` («HUBS-F28»).
 - **Sin página global de personas** (G86, G34, G115 del SaaS viejo): ronda 17, cada negocio enseña las suyas en
