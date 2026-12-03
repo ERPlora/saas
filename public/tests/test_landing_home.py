@@ -70,6 +70,16 @@ def test_the_browser_mockups_show_a_business_address_not_the_staff_host(client, 
     assert "hub.erplora.com" not in html
 
 
+@pytest.mark.parametrize(
+    ("language", "label"),
+    [("en", "For businesses of every size"), ("es", "Para negocios de cualquier tamaño")],
+)
+def test_the_trust_strip_is_not_limited_to_small_businesses(client, language, label):
+    hero = html_of(client, language=language).split("</section>")[0]
+
+    assert f'<div class="ep-logo-cloud__label">{label}</div>' in hero
+
+
 def test_a_plan_card_of_the_home_starts_at_the_sign_in(no_plans, client):
     """The SPA's sign-in, which also signs up: no door of the home leads to allauth's old pages."""
     make_plan("starter")
