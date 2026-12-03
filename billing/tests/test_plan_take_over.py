@@ -488,6 +488,7 @@ class TestTheRow:
 
     def test_once_kept_the_row_is_the_owners_own(self, shop, owner, heir, stripe_double):
         paid = handed_over(shop, owner, heir, stripe_double)
+        take_over(heir, paid)
         stripe_holds(stripe_double)
         checkout_webhooks.checkout_completed(completed_takeover(paid))
 

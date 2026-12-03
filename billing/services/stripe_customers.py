@@ -28,7 +28,7 @@ def ensure_customer(hub: Hub, *, test_clock: str | None = None) -> str:
         else:
             # One that a failed checkout created (its id rolled back with it) is found, not created again.
             found = stripe_service.find_customer(str(profile.id))
-            if found is not None and not _is_of_another_payer(found["id"], profile):
+            if found is not None and not _is_of_another_payer(found["id"]):
                 customer = stripe_service.update_customer(found["id"], params)["id"]
             else:
                 if test_clock:
@@ -49,9 +49,9 @@ def ensure_customer(hub: Hub, *, test_clock: str | None = None) -> str:
     return customer
 
 
-def _is_of_another_payer(customer: str, profile) -> bool:
-    """Whether ``customer`` is the one another payer is charged on, though its metadata names ``profile``."""
-    return BillingProfile.objects.filter(stripe_customer_id=customer).exclude(pk=profile.pk).exists()
+def _is_of_another_payer(customer: str) -> bool:
+    """Whether a payer has ``customer`` already: asked for one that has none, whoever its metadata names."""
+    return BillingProfile.objects.filter(stripe_customer_id=customer).exists()
 
 
 def stripe_locale(account) -> str:
