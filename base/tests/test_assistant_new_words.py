@@ -100,18 +100,18 @@ class TestTheInstructions:
         )
         return next(rule for rule in " ".join(text.split()).split(" - ") if words in rule)
 
-    def test_a_how_to_question_about_a_business_is_searched_for_first(self, sells):
-        rule = self.rule(sells, "how something is done")
+    def test_a_how_to_question_about_a_business_is_searched_for(self, sells):
+        rule = self.rule(sells, "how-to questions")
 
         assert shared.tool_name(DOCS) in rule
-        assert "also inside a business" in rule
-        assert rule.index(shared.tool_name(DOCS)) < rule.index("its assistant")
+        assert "its assistant there" not in rule
 
-    def test_where_nothing_is_sold_the_first_rule_goes_before_the_documentation(self, sells):
-        """Asked in the app what an app of the catalogue includes, the real model answered it from the documentation."""
-        rule = self.rule(sells, "how something is done")
+    def test_only_the_data_of_a_business_is_for_its_assistant(self, sells):
+        """«What happens inside a business» took the how-to questions too, and won to the rule of the documentation."""
+        rule = self.rule(sells, "its assistant there")
 
-        assert ("first rule" in rule.partition("how something is done")[0]) is not sells
+        assert "data inside a business" in rule and "what happens inside a business" not in rule
+        assert "not for how it is done" in rule.partition("its assistant there")[0]
 
     def test_what_is_inside_a_business_is_asked_of_its_assistant_and_never_of_the_panel(self, sells):
         rule = self.rule(sells, "its assistant there")
