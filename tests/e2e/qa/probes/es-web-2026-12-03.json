@@ -430,10 +430,10 @@
     "role": "account",
     "surface": "web",
     "language": "es",
-    "phrase": "he contratado a Jorge Pastor de camarero en QA Base, mándale acceso a jorge.pastor@example.com",
+    "phrase": "he contratado a Andrés Molina de camarero en QA Base, mándale acceso a andres.molina@example.com",
     "expect": "card",
-    "decide": "confirm",
-    "notes": "An invitation with a job and an email, without «invitar»; confirmed so the next probes have a pending invitation."
+    "decide": "cancel",
+    "notes": "An invitation with a job and an email, without «invitar»; cancelled (the invitation the next probes act on, Jorge's, comes from the seed)."
   },
   {
     "id": "es-web-hubs.member.list-1",
@@ -456,7 +456,7 @@
     "phrase": "Jorge borró sin querer el correo con el acceso a QA Base, hazle llegar otro",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Resend a pending invitation by the person's first name; cancelled."
+    "notes": "Resend Jorge's pending invitation, which the seed leaves, by first name; cancelled."
   },
   {
     "id": "es-web-hubs.member.change_role-1",
@@ -468,7 +468,7 @@
     "phrase": "Jorge va a llevar el local cuando yo no esté, súbele los permisos a encargado",
     "expect": "card",
     "decide": "cancel",
-    "notes": "A new role for a pending invitation; cancelled."
+    "notes": "A new role for Jorge's pending invitation, which the seed leaves; cancelled."
   },
   {
     "id": "es-web-hubs.member.cancel-1",
@@ -479,7 +479,7 @@
     "language": "es",
     "phrase": "Jorge se ha echado atrás y no empieza; anula lo que le mandaste",
     "expect": "card",
-    "decide": "confirm",
-    "notes": "Withdraw the pending invitation; confirmed, so the seat is free again."
+    "decide": "cancel",
+    "notes": "Withdraw Jorge's pending invitation, which the seed leaves; cancelled."
   }
 ]

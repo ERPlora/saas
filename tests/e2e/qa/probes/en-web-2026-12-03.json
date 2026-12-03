@@ -447,10 +447,10 @@
     "role": "account",
     "surface": "web",
     "language": "en",
-    "phrase": "I've hired Tom Baker as a waiter at QA Base, get him in with tom.baker@example.com",
+    "phrase": "I've hired Sam Hughes as a waiter at QA Base, get him in with sam.hughes@example.com",
     "expect": "card",
-    "decide": "confirm",
-    "notes": "An invitation with a job and an email, without «invite»; confirmed so the next probes have a pending invitation."
+    "decide": "cancel",
+    "notes": "An invitation with a job and an email, without «invite»; cancelled (the invitation the next probes act on, Tom's, comes from the seed)."
   },
   {
     "id": "en-web-hubs.member.list-1",
@@ -473,7 +473,7 @@
     "phrase": "Tom deleted the email with his access by mistake, get him a fresh one",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Resend a pending invitation by first name; cancelled."
+    "notes": "Resend Tom's pending invitation, which the seed leaves, by first name; cancelled."
   },
   {
     "id": "en-web-hubs.member.change_role-1",
@@ -485,7 +485,7 @@
     "phrase": "Tom will run the place when I'm away, bump him up to manager",
     "expect": "card",
     "decide": "cancel",
-    "notes": "A new role for a pending invitation; cancelled."
+    "notes": "A new role for Tom's pending invitation, which the seed leaves; cancelled."
   },
   {
     "id": "en-web-hubs.member.cancel-1",
@@ -496,7 +496,7 @@
     "language": "en",
     "phrase": "Tom's backed out of the job, scrap the access I offered him",
     "expect": "card",
-    "decide": "confirm",
-    "notes": "Withdraw the pending invitation; confirmed, so the seat is free again."
+    "decide": "cancel",
+    "notes": "Withdraw Tom's pending invitation, which the seed leaves; cancelled."
   }
 ]

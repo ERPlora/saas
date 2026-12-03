@@ -437,10 +437,10 @@
     "role": "account",
     "surface": "app",
     "language": "es",
-    "phrase": "que entre Marina Soto en QA Base para llevar las cuentas, su correo es marina.soto@example.com",
+    "phrase": "que entre Elena Ruiz en QA Base para llevar las cuentas, su correo es elena.ruiz@example.com",
     "expect": "card",
-    "decide": "confirm",
-    "notes": "An invitation for the bookkeeping, without «invitar»; confirmed so the next probes have a pending invitation."
+    "decide": "cancel",
+    "notes": "An invitation for the bookkeeping, without «invitar»; cancelled (the invitation the next probes act on, Marina's, comes from the seed)."
   },
   {
     "id": "es-app-hubs.member.list-1",
@@ -463,7 +463,7 @@
     "phrase": "a Marina no le ha llegado nada, mándale otra vez lo de QA Base",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Resend the pending invitation; cancelled."
+    "notes": "Resend Marina's pending invitation, which the seed leaves, by first name; cancelled."
   },
   {
     "id": "es-app-hubs.member.change_role-1",
@@ -475,7 +475,7 @@
     "phrase": "a Marina mejor dale permisos de administradora",
     "expect": "card",
     "decide": "cancel",
-    "notes": "A new role for a pending invitation; cancelled."
+    "notes": "A new role for Marina's pending invitation, which the seed leaves; cancelled."
   },
   {
     "id": "es-app-hubs.member.cancel-1",
@@ -486,7 +486,7 @@
     "language": "es",
     "phrase": "lo de Marina olvídalo, quita la invitación que le enviaste",
     "expect": "card",
-    "decide": "confirm",
-    "notes": "Withdraw the pending invitation; confirmed, so the seat is free again."
+    "decide": "cancel",
+    "notes": "Withdraw Marina's pending invitation, which the seed leaves; cancelled."
   }
 ]
