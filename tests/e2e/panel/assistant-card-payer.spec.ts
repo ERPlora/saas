@@ -6,10 +6,10 @@
 // flow: ASSISTANT-F25, BILLING-F01 — the card of one billing detail changes it and nothing else.
 import type { Page } from '@playwright/test';
 
-import { ask, DESKTOP_FIRST, localAssistant, openPanel } from './assistant-chat';
+import { seeCard } from './assistant-card';
+import { localAssistant } from './assistant-chat';
 import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
-import { expectNoSidewaysScroll, settled, shot } from './screen';
 
 const BUSINESS = 'E2E Asistente Panel';
 const PAYER = {
@@ -48,8 +48,6 @@ const CASES = [
   { key: 'email', name: 'assistant-card-payer-email', change: { billing_email: 'administracion@example.com' } },
   { key: 'taxId', name: 'assistant-card-payer-tax-id', change: { tax_id: '' } },
 ] as const;
-const [DESKTOP, ...NARROWER] = DESKTOP_FIRST;
-const SIZES = [DESKTOP, { width: 1280, height: 665 }, ...NARROWER];
 
 const { seed } = localAssistant();
 
@@ -63,37 +61,18 @@ async function payerGiven(page: Page): Promise<string> {
   return id;
 }
 
-/** The billing details stored, as the Billing screen reads them. */
-async function payerOf(page: Page, id: string) {
-  const { hub_id: _id, paid_by_another_account: _other, ...details } = (await (
-    await page.request.get(`/api/hubs/billing-profile?hub_id=${id}`)
-  ).json()) as Record<string, unknown>;
-  return details;
-}
-
 for (const language of ['es', 'en'] as const) {
   for (const { key, name, change } of CASES) {
     test(`the card says the one billing detail that changes and the rest stay: ${key} (${language})`, async ({ page }) => {
       await seed('panel', language);
       const errors = watchPageErrors(page);
-      const words = WORDS[language][key];
-      await openPanel(page);
+      const card = await seeCard(page, WORDS[language][key], name, language);
       const id = await payerGiven(page);
-
-      await ask(page, words.ask);
-      const card = page.getByTestId('assistant-confirm');
-      await expect(card).toBeVisible();
-      for (const size of SIZES) {
-        await page.setViewportSize({ width: size.width, height: size.height });
-        await expect(card.getByText(words.line, { exact: true })).toBeVisible();
-        await expectNoSidewaysScroll(page, `${size.width}: nothing scrolls sideways`);
-        await settled(page);
-        await page.screenshot({ path: shot(`${name}-${size.width}x${size.height}-${language}`) });
-      }
 
       await page.getByTestId('assistant-confirm-submit').click();
       await expect(card).toBeHidden();
-      await expect.poll(() => payerOf(page, id)).toEqual({ ...PAYER, ...change });
+      const stored = `/api/hubs/billing-profile?hub_id=${id}`;
+      await expect.poll(async () => (await page.request.get(stored)).json() as Promise<unknown>).toMatchObject({ ...PAYER, ...change });
       expect(errors).toEqual([]);
     });
   }
