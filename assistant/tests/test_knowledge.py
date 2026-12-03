@@ -433,7 +433,7 @@ class TestThePlans:
 
         [starter] = [chunk for chunk in knowledge.collect("plans") if chunk.lang == "en" and "Starter" in chunk.heading]
 
-        assert "19.90 € a month" in starter.text
+        assert "€19.90 a month" in starter.text
         assert "Up to 3 devices." in starter.text and "Up to 12 apps turned on at once" in starter.text
         assert "300 messages a month with the assistant." in starter.text
         assert "VAT excluded" in starter.text

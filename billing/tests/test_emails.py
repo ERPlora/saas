@@ -251,14 +251,14 @@ PAY_IT = "https://erplora.com/dashboard/billing/invoices?business=0199a0c4-7f3e-
 UNPAID_MAIL = {
     "en": (
         "We could not charge the plan of Panadería López",
-        "We could not charge 1,234.50 € for the plan of Panadería López.\n",
+        "We could not charge €1,234.50 for the plan of Panadería López.\n",
         "The bank declined your card, so we will not try it again: change the card, then pay the invoice yourself.\n",
         "Panadería López keeps working until Nov. 1, 2026. If the invoice is not paid by then, it is suspended. "
         f"Nothing is deleted.\n\nPay it from Billing: {PAY_IT}\n",
     ),
     "es": (
         "No hemos podido cobrar el plan de Panadería López",
-        "No hemos podido cobrar 1\xa0234,50 € del plan de Panadería López.\n",
+        "No hemos podido cobrar 1.234,50\xa0€ del plan de Panadería López.\n",
         "El banco rechazó tu tarjeta, así que no volveremos a intentar el cobro con ella: cámbiala y paga tú la "
         "factura.\n",
         "Panadería López sigue funcionando hasta el 1 de noviembre de 2026. Si la factura no se paga antes, se "
