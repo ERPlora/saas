@@ -37,9 +37,16 @@ def give_back_the_payer_that_is_charged(apps, schema_editor):
     for subscription in billed:
         hub = subscription.hub
         current = hub.billing_profile
-        if current is not None and current.stripe_customer_id == subscription.stripe_customer_id:
+        owners = set(HubMember.objects.filter(hub=hub, role="hub_owner").values_list("user_id", flat=True))
+        # The customer alone does not say whose the payer is: a notice of Stripe about the plan writes it on a payer
+        # that had none, the one of the owner in between too.
+        charged_to_an_owner = (
+            current is not None
+            and current.stripe_customer_id == subscription.stripe_customer_id
+            and current.owner_id in owners
+        )
+        if charged_to_an_owner:
             continue
-        owners = HubMember.objects.filter(hub=hub, role="hub_owner").values("user_id")
         charged = BillingProfile.objects.filter(
             stripe_customer_id=subscription.stripe_customer_id, owner_id__in=owners
         ).first()

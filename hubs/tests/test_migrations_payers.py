@@ -50,6 +50,15 @@ def test_the_payer_of_who_gave_it_back_leaves_the_business(paid, team):
     assert BillingProfile.objects.filter(pk=theirs.pk, owner=team["admin"], billing_name="Adela SL").exists()
 
 
+def test_a_payer_in_between_that_took_the_customer_charged_leaves_too(paid, team):
+    """A notice of Stripe about the plan writes the customer it is charged to on a payer that had none."""
+    now_names(paid, owner=team["admin"], billing_name="Adela SL", stripe_customer_id="cus_owner")
+
+    give_back()
+
+    assert (payer_of(paid).pk, payer_of(paid).billing_name) == (paid.billing_profile_id, "Olga SL")
+
+
 def test_the_details_the_owner_gave_again_are_kept(paid, owner):
     now_names(paid, owner=owner, billing_name="Olga Nueva SL", billing_postal_code="35001", billing_country="ES")
 
