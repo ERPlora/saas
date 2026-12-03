@@ -17,7 +17,7 @@ from billing.schemas.checkout import CheckoutStartIn, CheckoutStartOut
 from billing.services import payment_gates, plan_changes, promo_codes, promo_holds, stripe_customers, stripe_sales
 from billing.stripe_checkout import EMBEDDED_UI_MODE, KIND_METADATA_KEY, CheckoutKind
 from hubs import emails as hub_emails
-from hubs.queries import access_control
+from hubs.queries import access_control, payers
 from hubs.models import Hub
 
 logger = logging.getLogger("billing.services")
@@ -47,11 +47,11 @@ def checkout_start(ctx: OperationContext, data: CheckoutStartIn) -> dict:
     With one: the prorated charge of adding it (``flow = confirm`` and ``preview``), confirmed with
     ``billing.checkout.confirm`` (a module) or ``billing.plan.change`` (a plan). Nothing is charged here."""
     hub, subscription = stripe_sales._owned(ctx, data.hub_id)
-    if stripe_sales._paying(subscription):
+    if payers.has_paid_plan(subscription):
         interval = data.interval if data.plan else subscription.billing_interval
     else:
         interval = data.interval
-    if data.plan and not stripe_sales._paying(subscription):
+    if data.plan and not payers.has_paid_plan(subscription):
         asked = queries.plan_on_sale(data.plan, hub)
         if asked is not None and asked.upgrade_only:
             raise stripe_sales._upgrade_only()
@@ -64,7 +64,7 @@ def checkout_start(ctx: OperationContext, data: CheckoutStartIn) -> dict:
     stripe_sales._require_paid_up(hub, subscription)
     if sale.kind == "module":
         stripe_sales._require_module_not_owned(subscription, sale.slug)
-    if stripe_sales._paying(subscription):
+    if payers.has_paid_plan(subscription):
         return plan_changes._preview(hub, subscription, sale, data.promo_code)
     tax_rates = stripe_sales.price_sale(hub, sale, recurring_net=sale.net)
     customer = hub.billing_profile.stripe_customer_id

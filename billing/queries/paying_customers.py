@@ -11,9 +11,9 @@ from django.utils.translation import gettext as _
 from billing.models import Invoice, InvoiceLine, PayingCustomer
 from billing.money import from_cents, to_cents
 from billing.queries.billing_report import CUSTOMER_KINDS, customer_kind
-from billing.queries.catalog import _ENDED_STATUSES
 from billing.queries.invoices import _csv_amount, _csv_text, rows_csv
 from hubs.models import Subscription
+from hubs.queries import payers
 
 
 def _collected_invoices(hub):
@@ -22,8 +22,8 @@ def _collected_invoices(hub):
 
 
 def paying_customers():
-    """Every business Stripe charges today (``is_paying``), each with ``customer_since`` (the date of its first
-    collected invoice) and ``charged_cents`` (the base of the whole-period lines of its last collected invoice that
+    """Every business Stripe charges today (``payers.has_paid_plan``), each with ``customer_since`` (the date of its
+    first collected invoice) and ``charged_cents`` (the base of the whole-period lines of its last collected invoice that
     has any: the prorations of a change in the middle of a period are not what it pays), with the period those lines
     bill (``charged_from``, ``charged_until``). ``None`` before its first collected invoice."""
     last_whole_period = (
@@ -37,7 +37,7 @@ def paying_customers():
     billed = whole_period_lines.order_by("position")
     return (
         PayingCustomer.objects.exclude(stripe_subscription_id="")
-        .exclude(status__in=_ENDED_STATUSES)
+        .exclude(status__in=payers.ENDED_STATUSES)
         .select_related("hub__billing_profile", "plan")
         .annotate(
             customer_since=Subquery(_collected_invoices(OuterRef("hub")).order_by("issued_on").values("issued_on")[:1]),

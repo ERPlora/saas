@@ -17,6 +17,7 @@ from live.outbox import record_event
 from base.navigation import BUSINESSES
 from billing import events, stripe_service
 from billing.models import CheckoutAttempt
+from billing.queries import who_pays
 from billing.schemas.checkout import CheckoutStartOut
 from billing.schemas.common import HubIn
 from billing.services import (
@@ -54,7 +55,7 @@ def end_renewal_after_hand_over(hub: Hub, new_owner) -> datetime | None:
     The end of that paid period, which the mail of the hand-over tells the previous payer; ``None`` on Free or when
     the new owner already pays it."""
     subscription = Subscription.objects.filter(hub=hub).first()
-    if not stripe_sales._paying(subscription) or payers.plans_charged_to(hub.id, new_owner.pk).exists():
+    if not payers.has_paid_plan(subscription) or payers.pays_the_plan(new_owner.pk, subscription, hub.billing_profile):
         return None
     if subscription.cancel_at_period_end:
         return subscription.current_period_end
@@ -68,14 +69,6 @@ def end_renewal_after_hand_over(hub: Hub, new_owner) -> datetime | None:
     live_subscriptions.apply_live(hub.id, updated)
     logger.info("[BILLING] Hub %s handed over: its plan stops renewing on its previous payer's card", hub.id)
     return Subscription.objects.get(hub=hub).current_period_end
-
-
-def billed_to_another_account(subscription: Subscription | None, profile) -> bool:
-    """Whether the live plan of a business is charged to a Stripe customer that is not its payer's (``profile``):
-    the card of the payer before a hand-over."""
-    if not stripe_sales._paying(subscription):
-        return False
-    return profile is None or subscription.stripe_customer_id != profile.stripe_customer_id
 
 
 def _nothing_to_take_over() -> Conflict:
@@ -107,14 +100,9 @@ def plan_take_over(ctx: OperationContext, data: HubIn) -> dict:
     refusals.refuse_to_change(member.hub)
     hub = Hub.objects.select_related("billing_profile").get(pk=member.hub_id)
     subscription = Subscription.objects.select_related("plan").filter(hub=hub).first()
-    if not stripe_sales._paying(subscription) or payers.plans_charged_to(hub.id, user.pk).exists():
+    if not payers.has_paid_plan(subscription) or payers.pays_the_plan(user.pk, subscription, hub.billing_profile):
         raise _nothing_to_take_over()
-    profile = hub.billing_profile
-    if profile is None or profile.owner_id != user.pk:
-        raise Conflict(
-            _("Say who pays for this business first: its billing details are another account's."),
-            code="billing.payer_required",
-        )
+    who_pays.require_own_details(hub, user)
     stripe_sales._require_paid_up(hub, subscription)
     payment_gates.require_payments()
     live = stripe_sales._live(subscription)
