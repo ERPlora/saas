@@ -154,7 +154,7 @@ def test_main_real_refuses_the_shared_database_and_changes_nothing(seed, setting
 
 
 #: The keys a QA runner exports for ``real``: the servers of the run read them, the seed only checks they are there.
-KEYS = {"DASHSCOPE_API_KEY": "sk-qwen-0000000000000000", "OPENAI_API_KEY": "sk-openai-0000000000000000"}
+KEYS = {"ANTHROPIC_API_KEY": "sk-ant-0000000000000000", "OPENAI_API_KEY": "sk-openai-0000000000000000"}
 COMPARED = {
     "QA_ANSWER_KIND": "anthropic",
     "QA_ANSWER_MODEL": "claude-test-model",
@@ -165,24 +165,25 @@ COMPARED = {
 }
 
 
-def test_real_answers_with_qwen_and_its_openai_fallback_without_any_qa_answer_variable(seed):
+def test_real_answers_like_production_with_claude_haiku_and_the_openai_fallback_without_any_qa_answer_variable(seed):
     made = seed.real(seed.answer_choice({}))
 
     policy = AIRoutingPolicy.solo()
-    assert (policy.active_model.provider.slug, policy.active_model.model_id) == ("qwen", "qwen3.7-plus")
-    assert policy.active_model.provider.base_url == seed.QWEN["base_url"]
-    assert policy.active_model.provider.key_variable == "DASHSCOPE_API_KEY"
+    answering = policy.active_model
+    assert (answering.provider.slug, answering.provider.kind) == ("anthropic", "anthropic")
+    assert answering.model_id == "claude-haiku-5-5"
+    assert (answering.provider.base_url, answering.provider.key_variable) == ("", "ANTHROPIC_API_KEY")
+    assert (answering.price_input_per_1m, answering.price_output_per_1m) == (Decimal("0.10"), Decimal("0.50"))
     assert (policy.fallback_model.provider.slug, policy.fallback_model.model_id) == ("openai", "gpt-5.4-mini")
     assert (policy.fallback_model.provider.base_url, policy.fallback_model.provider.key_variable) == ("", "OPENAI_API_KEY")
-    assert policy.active_model.price_input_per_1m == Decimal("0")
-    assert (made["model"], made["fallback"]) == ("qwen3.7-plus (Qwen)", "gpt-5.4-mini (OpenAI)")
+    assert (made["model"], made["fallback"]) == ("claude-haiku-5-5 (Anthropic)", "gpt-5.4-mini (OpenAI)")
     assert made["answer"] == {
-        "provider": "qwen",
-        "kind": "openai",
-        "model": "qwen3.7-plus",
-        "base_url": seed.QWEN["base_url"],
-        "price_in": None,
-        "price_out": None,
+        "provider": "anthropic",
+        "kind": "anthropic",
+        "model": "claude-haiku-5-5",
+        "base_url": "",
+        "price_in": 0.1,
+        "price_out": 0.5,
         "fallback": "gpt-5.4-mini",
     }
 
@@ -249,7 +250,7 @@ def test_a_model_under_test_names_every_variable_it_lacks(seed):
         seed.answer_choice({"QA_ANSWER_MODEL": "m"})
 
 
-def test_the_qa_answer_variables_without_a_model_are_refused_instead_of_answering_with_qwen(seed):
+def test_the_qa_answer_variables_without_a_model_are_refused_instead_of_answering_like_production(seed):
     with pytest.raises(SystemExit, match="QA_ANSWER_KIND without QA_ANSWER_MODEL"):
         seed.answer_choice({"QA_ANSWER_KIND": "openai"})
 
@@ -272,8 +273,8 @@ def test_a_model_under_test_with_a_wrong_value_is_refused(seed, name, value, sai
 @pytest.mark.parametrize(
     ("environ", "missing"),
     [
-        ({"OPENAI_API_KEY": "sk-openai"}, "DASHSCOPE_API_KEY"),
-        ({"DASHSCOPE_API_KEY": "sk-qwen", "OPENAI_API_KEY": " "}, "OPENAI_API_KEY"),
+        ({"OPENAI_API_KEY": "sk-openai", "DASHSCOPE_API_KEY": "sk-qwen"}, "ANTHROPIC_API_KEY"),
+        ({"ANTHROPIC_API_KEY": "sk-ant", "OPENAI_API_KEY": " "}, "OPENAI_API_KEY"),
     ],
 )
 def test_real_names_the_variable_of_a_key_the_run_lacks(seed, environ, missing):
@@ -282,9 +283,10 @@ def test_real_names_the_variable_of_a_key_the_run_lacks(seed, environ, missing):
 
 
 def test_real_checks_the_variable_of_the_model_under_test_and_never_prints_a_key(seed, capsys):
+    without_anthropic = {"OPENAI_API_KEY": KEYS["OPENAI_API_KEY"]}
     with pytest.raises(SystemExit, match="real: export ANTHROPIC_API_KEY ") as refused:
-        seed.keys_exported(seed.answer_choice(COMPARED), KEYS)
-    seed.keys_exported(seed.answer_choice(COMPARED), {**KEYS, "ANTHROPIC_API_KEY": "sk-ant-0000000000000000"})
+        seed.keys_exported(seed.answer_choice(COMPARED), without_anthropic)
+    seed.keys_exported(seed.answer_choice(COMPARED), KEYS)
 
     printed = str(refused.value) + "".join(capsys.readouterr())
-    assert all(key not in printed for key in (*KEYS.values(), "sk-ant-0000000000000000"))
+    assert all(key not in printed for key in KEYS.values())

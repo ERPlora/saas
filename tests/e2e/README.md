@@ -297,17 +297,19 @@ La batería de QA del asistente del panel (`panel/assistant-battery.spec.ts`; pl
 `knowledge/raw/plans/2026-10-31-qa-asistente.md` de erplora-next: bloque A y las comprobaciones C35, C36 y C38) habla con el
 **modelo de verdad** y con el **índice de verdad** de la documentación. Es una herramienta de QA local, **nunca de la
 CI**: sin `QA_REAL_PROVIDER=1` sus tests se saltan, y con él en GitHub Actions (`GITHUB_ACTIONS=true`) la ejecución se
-niega a arrancar (`realProviderMode`, `assistant-battery.ts`). Coste orientativo: unos 30 turnos de Qwen más las
-huellas de las preguntas, céntimos.
+niega a arrancar (`realProviderMode`, `assistant-battery.ts`). Coste orientativo: unos 30 turnos de Claude Haiku más
+las huellas de las preguntas, céntimos.
 
 - **Pila propia y BD e2e propia**: `assistant_seed.py real` solo escribe sus proveedores en una BD e2e
-  (`saas_…_e2e…`); con la `saas` compartida se niega. Las claves viven **solo** en el entorno de quien lanza la
-  ejecución (`DASHSCOPE_API_KEY` y `OPENAI_API_KEY`), que heredan los servidores de la pila, como en producción: ni la
-  BD, ni el repo, ni los registros, ni el informe las guardan. La semilla solo comprueba que estén exportadas.
-- **Proveedores**, por las operaciones del gateway: «Qwen» (`qwen`, API de OpenAI en el espacio de Frankfurt de
-  Alibaba, lee `DASHSCOPE_API_KEY`) con `qwen3.7-plus` contestando, y «OpenAI» (`openai`, lee `OPENAI_API_KEY`) con
-  `gpt-5.4-mini` de reserva y las huellas de la búsqueda (`ASSISTANT_SERVICE_PROVIDER=openai`, que `panel/project.ts`
-  pone con `QA_REAL_PROVIDER=1`, junto con los 30 mensajes al mes de producción). Sin `QA_REAL_PROVIDER=1`,
+  (`saas_…_e2e…`); con la `saas` compartida se niega. Las claves viven **solo** en el entorno de la orden que lanza la
+  ejecución (`ANTHROPIC_API_KEY` y `OPENAI_API_KEY`), que heredan los servidores de la pila, como en producción: ni la
+  BD, ni el repo, ni los registros, ni el informe las guardan, y el informe tapa toda variable `*_API_KEY` del entorno
+  (`realSecrets`). La semilla solo comprueba que estén puestas.
+- **Proveedores**, por las operaciones del gateway: «Anthropic» (`anthropic`, lee `ANTHROPIC_API_KEY`) con
+  `claude-haiku-5-5` contestando a los precios de producción, el modelo que contesta en producción y en `pre`, y
+  «OpenAI» (`openai`, lee `OPENAI_API_KEY`) con `gpt-5.4-mini` de reserva y las huellas de la búsqueda
+  (`ASSISTANT_SERVICE_PROVIDER=openai`, que `panel/project.ts` pone con `QA_REAL_PROVIDER=1`, junto con los 30 mensajes
+  al mes de producción). Sin `QA_REAL_PROVIDER=1`,
   `panel/project.ts` da a los servidores del panel una clave inventada en `OPENAI_API_KEY` (`E2E_AI_KEY`) y vacía las
   demás, para que ninguna clave de verdad de `.env` llegue al e2e. La cuenta es
   `e2e-assistant-qa-battery@example.com` (contraseña `e2e-panel`), dueña de «QA Base» en Gratis.
@@ -317,9 +319,9 @@ huellas de las preguntas, céntimos.
   (`openai`, `anthropic`, `gemini` o `deepseek`; un servicio compatible con OpenAI es `openai` con su dirección),
   `QA_ANSWER_BASE_URL` (opcional, https), `QA_ANSWER_KEY_ENV` (el **nombre** de la variable de la que el proveedor lee
   su clave, una de las de las claves de IA: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`
-  o `DASHSCOPE_API_KEY`, exportada con la clave) y `QA_ANSWER_PRICE_IN` y `QA_ANSWER_PRICE_OUT` (USD por millón de
+  o `DASHSCOPE_API_KEY`, puesta con la clave en la orden) y `QA_ANSWER_PRICE_IN` y `QA_ANSWER_PRICE_OUT` (USD por millón de
   tokens, escritos en el modelo como en el admin). Si falta alguna, `real` se niega diciendo cuáles; sin
-  `QA_ANSWER_MODEL`, cualquier otra `QA_ANSWER_*` también (nunca contesta Qwen en silencio). Las huellas de la búsqueda
+  `QA_ANSWER_MODEL`, cualquier otra `QA_ANSWER_*` también (nunca contesta Haiku en silencio). Las huellas de la búsqueda
   siguen con `openai`.
 - **Documentación de las apps del Hub** (`apps.AppDoc`): la escribe el `register_apps` del Hub en el esquema `shared`
   de la BD del SaaS. Una vez por BD e2e, desde un árbol del Hub en `origin/main` con su `.env`:
@@ -330,15 +332,18 @@ huellas de las preguntas, céntimos.
   tests/e2e/panel/assistant_seed.py clear` (con el `DB_NAME` de la BD e2e; lo corre la spec de las sondas al acabar
   cada worker) o se tira la BD (`node tests/e2e/database.ts --drop` con el mismo `DB_NAME`).
 
-Receta (desde el worktree del SaaS, con `pnpm build` hecho y el `.env` copiado; las claves, sin imprimirlas):
+Receta (desde el worktree del SaaS, con `pnpm build` hecho y el `.env` copiado). Las claves se leen dentro de la misma
+orden que corre la ejecución, sin imprimirlas, guardarlas ni exportarlas en la terminal: la de Anthropic es la de `pre`
+(campo `ANTHROPIC_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager), y un `ANTHROPIC_API_KEY` exportado en la
+terminal de un asistente de código cambiaría también a quién factura ese asistente.
 
 ```bash
-export DASHSCOPE_API_KEY=…    # la del espacio ws-7mg2… de Alibaba
-export OPENAI_API_KEY=…
 export COMPOSE_FILE=<erplora-next>/compose.yaml   # el Postgres con pgvector
 env DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 node tests/e2e/database.ts            # crea y migra la BD e2e
 (cd <hub en origin/main> && SHARED_DB_NAME=saas_e2e_qa uv run python manage.py register_apps)
-QA_REAL_PROVIDER=1 DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 VITE_DEV_PORT=5530 pnpm e2e:ci assistant-battery
+ANTHROPIC_API_KEY="$(aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString \
+  --output text | python3 -c 'import sys,json;print(json.load(sys.stdin)["ANTHROPIC_API_KEY"])')" OPENAI_API_KEY=… \
+  QA_REAL_PROVIDER=1 DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 VITE_DEV_PORT=5530 pnpm e2e:ci assistant-battery
 ```
 
 Cada pregunta, en una conversación nueva: se escribe en español, se sigue el turno hasta el final (la tarjeta de la
@@ -404,7 +409,7 @@ tiene de dónde salir y falla sin culpa del producto).
 
 ```bash
 pnpm qa:probes --language es --surface app --apps billing        # esqueleto en qa/probes/es-app-<día>.json
-# la BD e2e, el register_apps del Hub y las claves, como en la receta de la batería (arriba)
+# la BD e2e, el register_apps del Hub y las claves, como en la receta de la batería (arriba); contesta Claude Haiku
 QA_REAL_PROVIDER=1 DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 VITE_DEV_PORT=5530 pnpm e2e:ci assistant-probes
 QA_PROBES=tests/e2e/qa/probes/es-app-2026-11-01.json QA_REAL_PROVIDER=1 … pnpm e2e:ci assistant-probes   # un fichero
 # Otro modelo, sin reserva (la clave, en la variable que se nombra; los precios, en USD por millón de tokens):

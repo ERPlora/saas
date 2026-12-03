@@ -31,10 +31,10 @@ the account.
 
 - ``real [<language>]``: the QA battery with the real model (``assistant-battery.spec.ts``, only with
   ``QA_REAL_PROVIDER=1``, never in the CI), on the run's own e2e database only (``saas_…_e2e…``; the shared ``saas`` is
-  refused). ``staff`` plus the real providers, each chosen through the gateway's operations: «Qwen» (``qwen``, OpenAI's
-  API at Alibaba's Frankfurt workspace, reading ``DASHSCOPE_API_KEY``) with ``qwen3.7-plus`` answering, and «OpenAI»
-  (``openai``, reading ``OPENAI_API_KEY``) with ``gpt-5.4-mini`` as the fallback and the embeddings of the
-  documentation search (``ASSISTANT_SERVICE_PROVIDER=openai``). The keys stay in the runner's environment, which the
+  refused). ``staff`` plus the real providers, each chosen through the gateway's operations: «Anthropic»
+  (``anthropic``, reading ``ANTHROPIC_API_KEY``) with ``claude-haiku-5-5`` answering at its prices, as in production,
+  and «OpenAI» (``openai``, reading ``OPENAI_API_KEY``) with ``gpt-5.4-mini`` as the fallback and the embeddings of
+  the documentation search (``ASSISTANT_SERVICE_PROVIDER=openai``). The keys stay in the runner's environment, which the
   run's servers inherit: the seed only checks that each variable is exported, and never reads a key out. With
   ``QA_ANSWER_MODEL`` (``answer_choice``) the model under test answers instead, alone (no fallback, so a turn it fails
   is its failure), on a provider of its own (``qa-answer``) of ``QA_ANSWER_KIND`` at ``QA_ANSWER_BASE_URL``, reading
@@ -51,6 +51,7 @@ import json
 import os
 import re
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 SAAS_DIR = Path(__file__).resolve().parents[3]
@@ -64,13 +65,14 @@ DEMO = "demo-0e2ea55e"
 STRIPE_PREFIX = {"customer": "cus_e2e_assistant_", "subscription": "sub_e2e_assistant_", "invoice": "in_e2e_assistant_"}
 VIEW_ONLY = ("view_aiprovider", "view_aimodel", "view_airoutingpolicy")
 #: The real providers of ``real``, each with the variable of the environment its key is read from.
-QWEN = {
-    "slug": "qwen",
-    "name": "Qwen",
-    "base_url": "https://ws-7mg25evt3ic2ow02.eu-central-1.maas.aliyuncs.com/compatible-mode/v1",
-    "model": "qwen3.7-plus",
-    "display_name": "Qwen3.7-Plus",
-    "key": "DASHSCOPE_API_KEY",
+HAIKU = {
+    "slug": "anthropic",
+    "name": "Anthropic",
+    "kind": "anthropic",
+    "base_url": "",
+    "model": "claude-haiku-5-5",
+    "display_name": "Claude Haiku 5.5",
+    "key": "ANTHROPIC_API_KEY",
 }
 OPENAI = {
     "slug": "openai",
@@ -81,8 +83,8 @@ OPENAI = {
     "display_name": "GPT-5.4 mini",
     "key": "OPENAI_API_KEY",
 }
-#: The model that answers ``real`` without any ``QA_ANSWER_*`` variable: Qwen, with OpenAI's in reserve.
-PRODUCTION = {**QWEN, "kind": "openai", "price_in": None, "price_out": None, "fallback": True}
+#: The model that answers ``real`` without any ``QA_ANSWER_*`` variable: production's, with OpenAI's in reserve.
+PRODUCTION = {**HAIKU, "price_in": Decimal("0.10"), "price_out": Decimal("0.50"), "fallback": True}
 #: The provider of a model under test, apart from production's.
 COMPARED_SLUG = "qa-answer"
 KINDS = ("openai", "anthropic", "gemini", "deepseek")
@@ -346,8 +348,6 @@ def e2e_only(action: str, database: str | None = None) -> None:
 
 
 def _price(environ, name: str):
-    from decimal import Decimal, InvalidOperation
-
     try:
         value = Decimal(environ.get(name, "").strip())
     except InvalidOperation:

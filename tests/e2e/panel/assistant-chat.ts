@@ -13,6 +13,7 @@ import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
 import { type Card, summarizeTurns, type Turns } from '../assistant-turns';
 import type { SeededAnswer } from '../assistant-bench';
+import { realSecrets } from '../assistant-battery';
 import { redactedError } from '../assistant-probes';
 import { type Provider, startProvider } from '../assistant-provider';
 import { djangoEnv } from '../django-env';
@@ -38,8 +39,7 @@ export const DESKTOP_FIRST = [...VIEWPORTS].reverse();
 
 /** How long one question may take, cards included: the real model, its tools and the documentation search. */
 export const TURN_MS = 240_000;
-/** The keys of the real providers, a model under test's too: taken out of every output and report. */
-export const REAL_SECRETS = [process.env.DASHSCOPE_API_KEY, process.env.OPENAI_API_KEY, process.env[process.env.QA_ANSWER_KEY_ENV ?? '']];
+export const REAL_SECRETS = realSecrets(process.env);
 /** How long nothing moves before a turn counts as over. */
 const QUIET_MS = 2_500;
 
@@ -99,7 +99,7 @@ export interface RealSeed {
   answer: SeededAnswer;
 }
 
-/** The real providers (their keys in the runner's environment, which the run's servers inherit: `DASHSCOPE_API_KEY`
+/** The real providers (their keys in the runner's environment, which the run's servers inherit: `ANTHROPIC_API_KEY`
  *  and `OPENAI_API_KEY`, or a model under test's in the variable `QA_ANSWER_KEY_ENV` names; `assistant_seed.py`,
  *  `answer_choice`) and the account owner of «QA Base» in `language`, then the documentation index (idempotent: only
  *  the excerpts that changed since the last run are embedded again) and its lines of this run. */
