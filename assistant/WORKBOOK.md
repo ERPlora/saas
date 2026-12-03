@@ -336,7 +336,7 @@ Pantalla: ninguna
 Pasos:
 1. Cada vez que el asistente de un negocio pide algo a erplora.com (un turno, el cupo que le queda, unas huellas, un dictado, una lectura en voz alta o una denuncia), la petición va firmada con el secreto que comparten el Hub y erplora.com, con su hora, y dice de qué negocio es: su dirección, su identificador o, si es una demo, la dirección de la demo.
 2. erplora.com comprueba la firma y que no tiene más de cinco minutos antes de leer nada más.
-3. Busca el negocio: tiene que existir y estar funcionando (activo, o con un pago pendiente en sus días de gracia); una demo se reconoce por su dirección.
+3. Busca el negocio: tiene que existir y estar funcionando (activo, o con un pago pendiente en sus días de gracia); una demo se reconoce por su dirección, y el negocio propio de ERPlora (HUBS-F39), aunque no tenga plan, como cualquier otro.
 4. Con el negocio reconocido, la petición sigue: el freno de tasa, el cupo y lo que haya pedido se aplican a ese negocio y a ningún otro.
 Entra: la firma y su hora, el negocio (o la demo) y lo que pide.
 Sale: el negocio o la demo para el que se contesta; ningún negocio ve ni gasta el cupo de otro.
@@ -393,7 +393,7 @@ Pantalla: ninguna
 Pasos:
 1. Antes de llamar al modelo, erplora.com comprueba el turno: su forma, su tamaño, que haya un modelo que pueda contestar y que al negocio le quede cupo.
 2. Si algo no cuadra, rechaza el turno sin llamar al modelo y sin gastar ningún mensaje, con un código que el Hub traduce a su texto y si vale la pena repetir.
-3. Si el cupo está agotado, el rechazo dice cuántos mensajes se han usado de cuántos, cuándo vuelven y que hay que subir de plan para tener más.
+3. Si el cupo está agotado, el rechazo dice cuántos mensajes se han usado de cuántos, cuándo vuelven y que hay que subir de plan para tener más; en el negocio propio de ERPlora, que no tiene plan al que subir, no lo propone.
 Entra: el turno.
 Sale: un rechazo con su código: cupo agotado, sin modelo que conteste, proveedor sin configurar, conversación o adjunto demasiado grandes, o forma que no es la esperada.
 Si falla: un fallo que no se esperaba se devuelve como un error interno que vale la pena repetir, sin detalles; nunca sale la clave del proveedor ni sus palabras.
@@ -430,14 +430,14 @@ Estado: hecho
 Actor: el asistente del Hub de un negocio
 Pantalla: ninguna
 Pasos:
-1. El cupo de un negocio es el del plan que tiene ahora («Mensajes del asistente de IA al mes»); 0 es ninguno, nunca ilimitado. Una demo tiene 10 mensajes en toda su vida.
+1. El cupo de un negocio es el del plan que tiene ahora («Mensajes del asistente de IA al mes»); 0 es ninguno, nunca ilimitado. Una demo tiene 10 mensajes en toda su vida. El negocio propio de ERPlora (HUBS-F39), que no tiene plan ni cobro, tiene 5.000 al mes, fijos.
 2. Cada mensaje que la persona escribe gasta uno al empezar el turno, antes de llamar al modelo; si dos turnos llegan a la vez con un solo mensaje libre, solo pasa uno.
 3. Si el turno no llega a contestar nada (el proveedor falla, el Hub corta), el mensaje se devuelve al mes en que se tomó.
 4. Cada turno suma sus tokens y su coste al mes del negocio; las herramientas, las huellas, los dictados y la voz se miden pero no gastan mensajes.
 5. El Hub pregunta cuánto le queda (cuántos se han usado, de cuántos y cuándo vuelven) y lo enseña; el cierre de cada turno trae las mismas cifras. El cupo vuelve el día 1 de cada mes a las 00:00 UTC; el de una demo no vuelve.
 Entra: el negocio (o la demo) y su plan.
 Sale: el mensaje tomado o devuelto y lo gastado en el mes (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
-Si falla: sin mensajes libres, el turno se rechaza con el cupo agotado y la propuesta de subir de plan (ver ASSISTANT-F15); no hay paquetes de mensajes sueltos: más mensajes es subir de plan.
+Si falla: sin mensajes libres, el turno se rechaza con el cupo agotado y la propuesta de subir de plan, salvo en el negocio propio de ERPlora (ver ASSISTANT-F15); no hay paquetes de mensajes sueltos: más mensajes es subir de plan.
 Implicados: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F24, HUBS-F05
 
 ### ASSISTANT-F19 Leer los adjuntos de una pregunta
@@ -682,7 +682,9 @@ propio texto por `code`.
   en `AssistantUsage` (una fila por negocio, mes y modelo; una demo, una por modelo en su vida, y las de más de un día
   se olvidan al nacer otra). La migración `0011_usage_per_model` deja las filas de antes con el modelo vacío y, al
   volver atrás, junta las de cada mes en una sumando sus cifras. El límite es `Plan.assistant_messages_per_month` del
-  plan efectivo (`hubs.queries.plan_catalog.effective_plan`); una demo, `ASSISTANT_DEMO_MESSAGES` (10). El Hub no cuenta: enseña
+  plan efectivo (`hubs.queries.plan_catalog.effective_plan`); una demo, `ASSISTANT_DEMO_MESSAGES` (10); el negocio
+  propio de ERPlora, que no tiene plan, `ASSISTANT_PLATFORM_MESSAGES` (5000): `assistant.caller.resolve` lo marca con
+  `Caller.is_platform`, y su 429 `assistant.quota_exceeded` lleva `upgrade_required: false`. El Hub no cuenta: enseña
   lo que dicen `usage` y el frame `usage` (aviso al 80 % y bloqueo al 100 % con esas cifras).
 - **Herramientas de erplora.com** (`assistant/server_tools.py`): `current_datetime`, `currency_rate` y `web_search`;
   como mucho `MAX_ROUNDS` (5) llamadas al modelo por turno. Ganan a una herramienta del Hub con el mismo nombre.
@@ -732,10 +734,10 @@ propio texto por `code`.
   tapa un nombre largo con fecha como si fuera una credencial (`test_call_log.py`). Ninguna variable `key`,
   `token` ni `api_key` en una llamada al logger (`test_guardrails.py`).
 - **Ajustes nuevos** (`config/settings/assistant.py`, con valor seguro por defecto): `ASSISTANT_*_RATELIMIT`,
-  `ASSISTANT_DEMO_MESSAGES` y `ASSISTANT_SERVICE_PROVIDER`.
+  `ASSISTANT_DEMO_MESSAGES`, `ASSISTANT_PLATFORM_MESSAGES` y `ASSISTANT_SERVICE_PROVIDER`.
 - **Tests** (todos contra `assistant/tests/fake_provider.py`, nunca un proveedor real): `test_internal_caller.py`
   (F11), `test_turn.py` (F12, F13, F15), `test_automation_step.py` (F13: el paso de una automatización, que no busca en la web), `test_server_tools.py` (F14), `test_ratelimit.py` (F16),
-  `test_privacy.py` (F17), `test_quota.py` (F18), `test_attachments.py` (F19), `test_embeddings.py` (F20),
+  `test_privacy.py` (F17), `test_quota.py` y `test_platform_business.py` (F18), `test_attachments.py` (F19), `test_embeddings.py` (F20),
   `test_speech.py` (F21, F22), `test_report.py` (F23), `test_admin_usage.py` (F24) y `test_internal_docs.py` (F28); `assistant/tests/doors.py`
   firma como el Hub, lee los frames y cuelga a medias (`hang_up`). e2e de las puertas y del admin:
   `tests/e2e/panel/assistant-gateway.spec.ts`. El dictado del panel: `base/tests/test_assistant_transcribe.py` y
