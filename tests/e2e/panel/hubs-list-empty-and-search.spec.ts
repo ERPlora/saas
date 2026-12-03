@@ -8,16 +8,12 @@ import { removeAccountsWarm, signInNewAccount } from './accounts';
 import { readyBusinessOn } from './businesses';
 import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
-import { catalogueText, settled, shot, sidewaysScroll } from './screen';
+import { catalogueText, settled, shot, sidewaysScroll, VIEWPORTS } from './screen';
 
 const PREFIX = 'e2e-list-empty-';
 const PASSWORD = 'Masa-madre-y-centeno-26';
-const SIZES = [
-  { width: 1280, height: 665 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-  { width: 1440, height: 900 },
-] as const;
+/** A tablet held sideways, under the browser's bar. */
+const SIDEWAYS = { width: 1280, height: 665 };
 
 test.beforeAll(() => removeAccountsWarm(PREFIX));
 test.afterAll(() => removeAccountsWarm(PREFIX));
@@ -39,41 +35,34 @@ function overTheTable(page: Page): Promise<string[]> {
   });
 }
 
-for (const { language, locale } of [
-  { language: 'en', locale: 'en-US' },
-  { language: 'es', locale: 'es-ES' },
-] as const) {
-  test.describe(`in ${language}`, () => {
-    test.use({ locale });
+for (const language of ['en', 'es'] as const) {
+  test(`the empty list keeps its sign-up form between its toolbar and its footer, whole within reach (${language})`, async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await signInNewAccount(page.request, `${PREFIX}${language}-${Date.now()}@example.com`, PASSWORD, { language });
+    await page.setViewportSize(SIDEWAYS);
+    await page.goto('/dashboard/businesses');
+    const empty = page.getByTestId('businesses-empty');
+    const heading = empty.getByRole('heading', { name: catalogueText('hubs', language, 'hubs.list.empty.heading') });
+    await expect(heading).toBeVisible();
 
-    test('the empty list keeps its sign-up form between its toolbar and its footer, whole within reach', async ({ page }) => {
-      const errors = watchPageErrors(page);
-      await signInNewAccount(page.request, `${PREFIX}${language}-${Date.now()}@example.com`, PASSWORD, { language });
-      await page.setViewportSize(SIZES[0]);
-      await page.goto('/dashboard/businesses');
-      const empty = page.getByTestId('businesses-empty');
-      const heading = empty.getByRole('heading', { name: catalogueText('hubs', language, 'hubs.list.empty.heading') });
-      await expect(heading).toBeVisible();
+    for (const size of [SIDEWAYS, ...VIEWPORTS]) {
+      const where = `${size.width}×${size.height}`;
+      await page.setViewportSize(size);
+      await settled(page);
+      expect(await overTheTable(page), `the form covers the table at ${where}`).toEqual([]);
+      await expect(heading, where).toBeInViewport({ ratio: 1 });
+      expect(await sidewaysScroll(page), where).toEqual([]);
+      await page.screenshot({ path: shot(`hubs-list-empty-${size.width}x${size.height}-${language}`) });
 
-      for (const size of SIZES) {
-        const where = `${size.width}×${size.height}`;
-        await page.setViewportSize(size);
-        await settled(page);
-        expect(await overTheTable(page), `the form covers the table at ${where}`).toEqual([]);
-        await expect(heading, where).toBeInViewport({ ratio: 1 });
-        expect(await sidewaysScroll(page), where).toEqual([]);
-        await page.screenshot({ path: shot(`hubs-list-empty-${size.width}x${size.height}-${language}`) });
-
-        for (const last of [page.getByTestId('create-submit'), empty.getByText(catalogueText('hubs', language, 'hubs.list.empty.invited'))]) {
-          await last.scrollIntoViewIfNeeded();
-          await expect(last, where).toBeInViewport({ ratio: 1 });
-        }
-        expect(await overTheTable(page), `scrolled to its end, the form covers the table at ${where}`).toEqual([]);
-        await page.screenshot({ path: shot(`hubs-list-empty-end-${size.width}x${size.height}-${language}`) });
-        await heading.scrollIntoViewIfNeeded();
+      for (const last of [page.getByTestId('create-submit'), empty.getByText(catalogueText('hubs', language, 'hubs.list.empty.invited'))]) {
+        await last.scrollIntoViewIfNeeded();
+        await expect(last, where).toBeInViewport({ ratio: 1 });
       }
-      expect(errors).toEqual([]);
-    });
+      expect(await overTheTable(page), `scrolled to its end, the form covers the table at ${where}`).toEqual([]);
+      await page.screenshot({ path: shot(`hubs-list-empty-end-${size.width}x${size.height}-${language}`) });
+      await heading.scrollIntoViewIfNeeded();
+    }
+    expect(errors).toEqual([]);
   });
 }
 
@@ -82,7 +71,7 @@ test('a business is found by the whole address its row shows', async ({ page }) 
   // Each business is born on Free, which an account holds once: the first moves to a paid plan.
   await readyBusinessOn(page.request, 'Bar Manolo', 'starter');
   await readyBusinessOn(page.request, 'Peluquería Ana', 'free');
-  await page.setViewportSize(SIZES[0]);
+  await page.setViewportSize(SIDEWAYS);
   await page.goto('/dashboard/businesses');
   const rows = page.getByTestId('businesses-row');
   await expect(rows).toHaveCount(2);
