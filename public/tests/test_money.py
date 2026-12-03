@@ -32,3 +32,8 @@ def test_a_price_and_its_rival_s_are_written_alike(client, selling, language, pr
     html = html_of(client, "/pricing/", language)
 
     assert price in html and rival in html
+
+
+@pytest.mark.parametrize(("language", "free"), [("en", ">€0<"), ("es", ">0\xa0€<")])
+def test_a_whole_price_is_written_without_its_cents(client, selling, language, free):
+    assert free in html_of(client, "/pricing/", language)
