@@ -242,6 +242,26 @@ class TestTheInstructions:
         assert "even when a search finds no tool for it" in first_rule
 
     @pytest.mark.parametrize("language", ["es", "en"])
+    def test_where_it_sells_a_paid_plan_is_linked_to_the_store_and_to_no_other_screen(self, account, language):
+        """No tool puts a business on a paid plan; asked for it, the real model sent people to Billing or Businesses."""
+        offered = assistant.screens(ctx_for(account, language))
+        text = assistant.instructions(language=language, account="Lena", screens=offered)
+
+        lines = {path: next(line for line in text.splitlines() if f"]({path})" in line) for path in offered}
+        assert [path for path, line in lines.items() if "paid plan" in line] == ["/dashboard/store"]
+        assert f"[{offered['/dashboard/store']}](/dashboard/store)" in lines["/dashboard/store"]
+        assert "the only place" in lines["/dashboard/store"]
+        assert "asks for the card there" in lines["/dashboard/store"]
+        assert "cannot do it in this chat, and link it alone" in lines["/dashboard/store"]
+
+    def test_where_nothing_is_sold_no_screen_is_said_to_be_for_a_paid_plan(self, account, rf):
+        request = rf.get("/")
+        request.session = {"base.surface": "account"}
+        offered = assistant.screens(ctx_for(account), request)
+
+        assert "paid plan" not in assistant.instructions(language="en", account="Lena", screens=offered, sells=False)
+
+    @pytest.mark.parametrize("language", ["es", "en"])
     def test_where_it_sells_they_send_nobody_to_the_browser(self, account, language):
         text = assistant.instructions(language=language, account="Lena", screens={})
 

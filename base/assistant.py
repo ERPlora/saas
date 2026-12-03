@@ -260,6 +260,14 @@ def nothing_sold_here(language: str) -> str:
     )
 
 
+#: What the instructions say of the Store next to its link: no tool sells a plan, because it charges at once
+#: (ASSISTANT-F25).
+STORE_ONLY = (
+    ": the only place to put a business on a paid plan or change it. It asks for the card there if none is saved, so "
+    "nothing is added in another screen first. Say you cannot do it in this chat, and link it alone"
+)
+
+
 def instructions(
     *, language: str, account: str, screens: dict[str, str], docs: bool = False, sells: bool = True
 ) -> str:
@@ -270,7 +278,7 @@ def instructions(
         language_name = get_language_info(language)["name"]
     except KeyError:
         language_name = language
-    links = "\n".join(f"- [{name}]({path})" for path, name in screens.items())
+    links = "\n".join(f"- [{name}]({path}){STORE_ONLY if path == navigation.STORE else ''}" for path, name in screens.items())
     unsold = "" if sells else nothing_sold_here(language)
     how_to = (
         "- For how-to questions about ERPlora, search its documentation with `assistant__docs__search` and cite it.\n"
