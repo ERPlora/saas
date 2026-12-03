@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import stripe
+from django.conf import settings
 
 DAY = 86_400
 NOW = int(time.time())
@@ -28,6 +29,8 @@ MONTH_END = MONTH_START + 30 * DAY
 WEBHOOK_SECRET = "whsec_test_double"
 #: How many tax ids Stripe lets a customer hold: the sixth is refused.
 MAX_CUSTOMER_TAX_IDS = 5
+#: The calls that open a screen of Stripe's for a person: each one says in which language.
+SCREENS = ("checkout.sessions.create", "billing_portal.sessions.create")
 
 
 @dataclass
@@ -94,6 +97,10 @@ class StripeDouble:
         params = dict(kwargs.get("params") or {})
         call = Call(path, args, params, dict(kwargs.get("options") or {}))
         self.calls.append(call)
+        if path in SCREENS:
+            assert params.get("locale") in dict(settings.LANGUAGES), (
+                f"Stripe {path} opens without the language of the account (locale {params.get('locale')!r})"
+            )
         key = call.options.get("idempotency_key")
         if key is not None and key in self._idempotent:
             # Stripe keeps the answer of an idempotency key (24 h), errors included; the same key with other

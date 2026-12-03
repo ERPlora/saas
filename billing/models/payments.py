@@ -54,7 +54,7 @@ class CheckoutAttempt(UUIDModel):
     module_slug = models.CharField(_("module"), max_length=63, blank=True)
     billing_interval = models.CharField(_("billing"), max_length=8, default="month")
     promo_code = models.CharField(_("promo code"), max_length=64, blank=True)
-    #: What was sold, as a key (kind, plan or module, interval, promo code, trial): the same selection
+    #: What was sold, as a key (kind, plan or module, interval, language, promo code, tax rates): the same selection
     #: reuses the open session; any other gets a new one.
     selection = models.CharField(_("selection"), max_length=255)
     status = models.CharField(

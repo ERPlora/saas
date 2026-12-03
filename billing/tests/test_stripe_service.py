@@ -228,7 +228,7 @@ def test_a_bad_key_is_refused_not_retried(stripe_double):
 
 def test_the_idempotency_key_travels_as_an_option(stripe_double):
     stripe_service.create_checkout_session(
-        {"mode": "subscription"}, idempotency_key="checkout-1"
+        {"mode": "subscription", "locale": "es"}, idempotency_key="checkout-1"
     )
 
     assert stripe_double.last("checkout.sessions.create").options == {
