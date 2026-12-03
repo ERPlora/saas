@@ -218,7 +218,19 @@ def test_the_hubs_ended_page_clears_the_demo_that_ended_before_its_hour(client, 
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("ended", ["expired", "cancelled", "archiving", "dropping", "purged"])
+def test_a_browser_whose_demo_was_cleared_is_the_same_browser_to_the_hub(client, hub_double):
+    # Only the demo is forgotten: the token that names this browser to the Hub stays.
+    slug = start(client, hub_double)
+    hub_double.demos[slug]["expires_at"] = datetime.now(UTC) - timedelta(seconds=1)
+    page(client.get(DOOR, {"state": "expired"}))
+
+    assert start(client, hub_double) != slug
+    first, again = demo_calls(hub_double)
+    assert first.body["session_key"] == again.body["session_key"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("ended",["expired", "cancelled", "archiving", "dropping", "purged"])
 def test_every_status_of_an_ended_demo_clears_it(client, hub_double, ended):
     slug = start(client, hub_double)
     hub_double.demos[slug]["status"] = ended
