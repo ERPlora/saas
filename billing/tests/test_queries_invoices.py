@@ -16,7 +16,7 @@ from decimal import Decimal
 
 import pytest
 from django.test import Client
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, OperationError, Unauthorized
 
 from billing import queries
@@ -353,7 +353,9 @@ class TestTheDetail:
         read = queries.invoice_get(ctx_for(owner, "es"), InvoiceByIdIn(id=invoice.id))
 
         assert read.lines[0].description == "1 × ERPlora Hub - Starter (a 29,99\xa0€/mes)"
-        assert platform_payload(invoice)["lines"][0]["description"] == "1 × ERPlora Hub - Starter (a €29.99/mes)"
+        with translation.override("es"):
+            sent = platform_payload(invoice)
+        assert sent["lines"][0]["description"] == "1 × ERPlora Hub - Starter (a €29.99/mes)"
 
     def test_a_credit_note_names_what_it_rectifies(self, owner, business):
         original = issue(business, 1)
