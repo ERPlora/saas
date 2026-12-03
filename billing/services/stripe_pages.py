@@ -14,7 +14,7 @@ from base.navigation import BILLING
 from billing import events, queries, stripe_service
 from billing.models import Invoice
 from billing.schemas.stripe_pages import InvoicePayIn, InvoicePayOut, PortalOpenIn, PortalOpenOut
-from billing.services import payment_gates, stripe_sales
+from billing.services import payment_gates, stripe_customers, stripe_sales
 from hubs import emails as hub_emails
 from hubs.queries import access_control
 
@@ -54,6 +54,7 @@ def portal_open(ctx: OperationContext, data: PortalOpenIn) -> dict:
             customer,
             return_url=f"{hub_emails.base_url(ctx.request)}{BILLING}",
             configuration=settings.STRIPE_PORTAL_CONFIGURATION,
+            locale=stripe_customers.stripe_locale(access_control.account_of(ctx)),
         )
     record_event(ctx, events.PORTAL_OPENED, {"hub_id": str(hub.id)})
     return {"url": session["url"]}
