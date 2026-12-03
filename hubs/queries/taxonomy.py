@@ -30,7 +30,7 @@ def _entry(row: Sector | BusinessType, language: str) -> dict[str, Any]:
     output=SectorListOut,
     expose_api=True,
     ai=AI(
-        description="The sectors a business can belong to (hospitality, beauty…), to choose its type.",
+        description="The sectors of business ERPlora serves (hospitality, beauty…), one of which a business belongs to.",
         asks={
             "en": (
                 "which sectors can a business be in?",
@@ -55,7 +55,7 @@ def sector_list(ctx: OperationContext, data: SectorListIn) -> dict[str, Any]:
     output=BusinessTypeListOut,
     expose_api=True,
     ai=AI(
-        description="The types of business of each sector (a restaurant, a hair salon…).",
+        description="The types a business can be in each sector (a restaurant, a hair salon…), to choose its own.",
         asks={
             "en": (
                 "what kinds of business can I choose?",

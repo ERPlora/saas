@@ -361,7 +361,7 @@ tiene de dónde salir y falla sin culpa del producto).
 
 - **Sonda**: `{id, app, tool, role: "account", surface: "web"|"app", language: "en"|"es", phrase, expect, decide?,
   lookups?, notes?}`, el mismo formato que el del Hub. `expect`:
-  - `read`: su herramienta es la primera que corre (pasadas las que se ofrecen siempre, `base.assistant.ALWAYS`, y
+  - `read`: su herramienta es la primera que corre (pasadas las que se ofrecen siempre, `base.assistant.ALWAYS` y la búsqueda, `FIND_TOOLS`, y
     las `lookups` de la sonda, lecturas previas legítimas), sin tarjeta;
   - `card`: la primera tarjeta es la de su herramienta y no sale otra, tampoco la suya otra vez tras cancelarla (un
     «no» vale hasta que la persona vuelve a escribir, saas#193); `decide` `cancel` por defecto (nada nuevo en el

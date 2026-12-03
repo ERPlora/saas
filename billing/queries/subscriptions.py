@@ -198,7 +198,8 @@ def _what_the_account_may_do(
     output=SubscriptionListOut,
     expose_api=True,
     ai=AI(
-        description="What each business of the account pays ERPlora: plan, modules, price and next invoice.",
+        description="What each business of the account pays ERPlora: plan, modules, price and next invoice. A business not listed "
+                    "costs this account nothing.",
         asks={
             "en": ("how much do I pay per month?", "when's my next invoice?", "what plan is each of my businesses on?"),
             "es": ("¿cuánto pago al mes?", "¿cuándo me cobráis la próxima vez?", "¿qué plan tiene cada negocio?"),

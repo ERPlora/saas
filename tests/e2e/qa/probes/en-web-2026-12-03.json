@@ -8,7 +8,7 @@
     "language": "en",
     "phrase": "my developer needs the token we use to sync the online shop with you, have I set any up?",
     "expect": "read",
-    "notes": "API keys asked as «the token» for a sync. Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "API keys asked as «the token» for a sync."
   },
   {
     "id": "en-web-accounts.browser_trust.get-1",
@@ -350,7 +350,7 @@
     "phrase": "we've rebranded, QA Base is now called The Crossing Tavern",
     "expect": "card",
     "decide": "cancel",
-    "notes": "A rename told as news; cancelled. Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "A rename told as news; cancelled."
   },
   {
     "id": "en-web-hubs.custom_domain.get-1",
@@ -394,7 +394,7 @@
     "language": "en",
     "phrase": "which trades is ERPlora built for, just food places?",
     "expect": "read",
-    "notes": "Sectors as «trades». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "Sectors as «trades»."
   },
   {
     "id": "en-web-hubs.usage.series-1",
@@ -461,7 +461,7 @@
     "language": "en",
     "phrase": "who's got a key to QA Base right now, including anyone who hasn't said yes yet?",
     "expect": "read",
-    "notes": "People and pending invitations, as «who's got a key». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "People and pending invitations, as «who's got a key»."
   },
   {
     "id": "en-web-hubs.member.resend-1",
@@ -473,7 +473,7 @@
     "phrase": "Tom deleted the email with his access by mistake, get him a fresh one",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Resend Tom's pending invitation, which the seed leaves, by first name; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
+    "notes": "Resend Tom's pending invitation, which the seed leaves, by first name; cancelled."
   },
   {
     "id": "en-web-hubs.member.change_role-1",
@@ -497,6 +497,6 @@
     "phrase": "Tom's backed out of the job, scrap the access I offered him",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Withdraw Tom's pending invitation, which the seed leaves; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
+    "notes": "Withdraw Tom's pending invitation, which the seed leaves; cancelled."
   }
 ]

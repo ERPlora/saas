@@ -76,8 +76,16 @@ def _validation_of(row: CustomDomain) -> tuple[str, str] | None:
             "and the two DNS records its owner has to create. Its owner and administrators."
         ),
         asks={
-            "en": ("how is my domain doing?", "which DNS records do I have to create for my domain?"),
-            "es": ("¿cómo va mi dominio?", "¿qué registros DNS tengo que crear para mi dominio?"),
+            "en": (
+                "how is my domain doing?",
+                "which DNS records do I have to create for my domain?",
+                "could my business's website have its own domain?",
+            ),
+            "es": (
+                "¿cómo va mi dominio?",
+                "¿qué registros DNS tengo que crear para mi dominio?",
+                "¿la web de mi negocio puede tener su propio dominio?",
+            ),
         },
     ),
 )
