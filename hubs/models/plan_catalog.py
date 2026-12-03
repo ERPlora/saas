@@ -3,10 +3,10 @@
 import uuid
 
 from django.db import models
-from django.utils.formats import number_format
 from django.utils.translation import ngettext
 from django.utils.translation import gettext_lazy as _
 
+from base.money import format_euros
 from hubs.models.translated_fields import TranslatedFields
 
 
@@ -200,9 +200,9 @@ class Plan(TranslatedFields):
 
     def __str__(self):
         """Its name and monthly price in the active language (the staff's in the admin): «Starter · 29,99 €/mes»."""
-        return _("%(name)s · %(price)s €/month") % {
+        return _("%(name)s · %(price)s/month") % {
             "name": self.translated("name"),
-            "price": number_format(self.price_monthly, 2),
+            "price": format_euros(self.price_monthly),
         }
 
     def has_trial(self) -> bool:

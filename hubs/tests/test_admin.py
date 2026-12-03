@@ -779,6 +779,6 @@ def test_a_plan_is_named_in_the_staff_language(rows):
 
     plan = rows["plan"]
     with translation.override("es"):
-        assert str(plan) == "Starter · 29,99 €/mes"
+        assert str(plan) == "Starter · 29,99\xa0€/mes"
     with translation.override("en"):
-        assert str(plan) == "Starter · 29.99 €/month"
+        assert str(plan) == "Starter · €29.99/month"

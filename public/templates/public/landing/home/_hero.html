@@ -1,4 +1,4 @@
-{% load buttons i18n icons %}
+{% load buttons i18n icons money %}
 {% comment %}
   The hero of the landing. Three doors, and they are not interchangeable: signing up commits you,
   the demo (/demo/, public/demo.py) lets you look without giving anything and downloading installs
@@ -49,7 +49,7 @@
                   <div class="mockup-side"><i></i><i class="active"></i><i></i><i></i><i></i><i></i></div>
                   <div class="mockup-main">
                     <div class="mockup-row">
-                      <div class="mockup-kpi"><span class="lbl">{% trans "Sales" %}</span><span class="num">€12.4k</span><span class="delta up">↑ 18.2 %</span></div>
+                      <div class="mockup-kpi"><span class="lbl">{% trans "Sales" %}</span><span class="num">{{ 12400|euros }}</span><span class="delta up">↑ {{ 18.2|floatformat }} %</span></div>
                       <div class="mockup-kpi"><span class="lbl">{% trans "Orders" %}</span><span class="num">348</span><span class="delta up">↑ 6 %</span></div>
                       <div class="mockup-kpi"><span class="lbl">{% trans "Stock" %}</span><span class="num">96 %</span><span class="delta warn">↓ 2</span></div>
                     </div>
