@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:4e38d51328dccb94a83f59e3fedc8f1f4582872c94964df8ba1c07e261072efc -->
+<!-- generated from WORKBOOK.md sha256:1cd6ea6e67c9f40e2b26a14cf2d72c74855275313819ae161833a9707e03fff8 -->
 
 ## What it is for and who it is for
 
@@ -603,11 +603,11 @@ Actor: visitor
 Screen: Demo
 Steps:
 1. Whoever comes back to the demo screen when theirs has ended sees, once, "This demo has ended. Start another one.".
-2. Whoever goes to the address of an ended demo sees "This demo has ended" with "Create another demo", which brings them to this same screen.
+2. Whoever goes to the address of an ended demo sees "This demo has ended" with "Create another demo", which brings them to this same screen. If that browser's demo is another one and is still running, the screen offers it: "Your demo is running" and "Back to my demo" (PUBLIC-F28).
 3. The screen does not start by itself: "Start another demo" asks for a new one (with the demo switched off it creates nothing, PUBLIC-F30), and "Start free" leads to sign-up.
-In: when that browser's demo ends.
+In: when that browser's demo ends and, when they come from an ended demo's address, what the Hub says of theirs.
 Out: the browser forgets its ended demo: the next visit sees the usual screen.
-If it fails: a demo may end before its hour (the team retires it); "Back to my demo" finds it out and brings them here.
+If it fails: a demo may end before its hour (the team retires it); "Back to my demo" finds it out and brings them here. If the Hub does not answer, the browser keeps its demo.
 Involved: the Hub (the page of the ended demo)
 
 ### PUBLIC-F34 Retire the demos that run out
