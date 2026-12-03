@@ -140,6 +140,14 @@ test('HUBS-F28: the owner offers the business to a member, who accepts it on Bus
   await atEverySize(theirs, 'HUBS-G82-accept', async () => {
     await expect(offer).toContainText(`${owner.email} offers you Bar Manolo`);
   });
+  // An ✕ at the end of a notice also reads as closing it: declining asks first, and «Cancel» keeps the offer.
+  await offer.getByTestId('offer-decline').click();
+  const declining = theirs.getByTestId('offer-decline-dialog');
+  await atEverySize(theirs, 'HUBS-G82-decline', async () => {
+    await expect(declining).toContainText(`${owner.email} offers you the ownership of Bar Manolo. If you decline it, they will have to offer it again.`);
+  });
+  await declining.getByTestId('offer-decline-dialog-cancel').click();
+  await expect(declining).toBeHidden();
   const acceptedAt = Date.now();
   await offer.getByTestId('offer-accept').click();
   await expect(theirs.getByText('You are now the owner of Bar Manolo')).toBeVisible();

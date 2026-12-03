@@ -132,3 +132,57 @@ def test_the_full_width_buttons_stay_full_width(template, full_width):
     calls = button_calls(PUBLIC_TEMPLATES / "public" / template)
 
     assert sum("block=True" in call for call in calls) == full_width
+
+
+# --- An icon that says its action alone is the whole button -----------------------------------------
+
+#: A link or a button with what it holds.
+CONTROL = re.compile(r"<(a|button|ion-button)\b([^>]*)>(.*?)</\1>", re.DOTALL)
+#: The icons that say their action alone: the arrow back and the cross. The forward arrows and the logos of the
+#: site's links only accompany words that say where they lead.
+ICON_ALONE = re.compile(r"\{%\s*icon\s+[\"'](?:\w+:)?(?:arrow-back|arrow-left|chevron-back|chevron-left|close|x)\b")
+#: `<template>: <class>` → why that control paints words beside such an icon.
+WORDS_BESIDE_ICON = {
+    "public/store/app_base.html: ep-store-hero__back": "it says where it leads, the list of apps: whoever arrives from "
+    "a search engine has no page to go back to",
+}
+
+
+def controls_with_icon_alone(source: str) -> list[tuple[str, str]]:
+    """The attributes and the painted words of each link or button whose icon says its action alone."""
+    return [
+        (attributes, re.sub(r"\{%\s*icon\b.*?%\}|<[^>]*>", "", content).strip())
+        for _tag, attributes, content in CONTROL.findall(without_comments(source))
+        if ICON_ALONE.search(content)
+    ]
+
+
+def test_an_icon_that_says_its_action_alone_paints_no_words():
+    """As in the panel (frontend/action-button-labels.test.ts): the label is the accessible name and the title, never
+    words beside the icon. An exception nobody uses any more fails too."""
+    with_words, without_name = set(), []
+    for template in public_templates():
+        for attributes, words in controls_with_icon_alone(template.read_text(encoding="utf-8")):
+            css_class = re.search(r'\bclass="([^"]*)"', attributes)
+            control = f"{template.relative_to(PUBLIC_TEMPLATES)}: {css_class.group(1) if css_class else '?'}"
+            if words:
+                with_words.add(control)
+            elif not all(f" {name}=" in attributes for name in ("aria-label", "title")):
+                without_name.append(control)
+
+    assert with_words == set(WORDS_BESIDE_ICON)
+    assert without_name == []
+
+
+@pytest.mark.parametrize(
+    ("source", "words"),
+    [
+        ('<a class="b" href="/">{% icon "arrow-back-outline" %}<span>{% trans "Back" %}</span></a>', ['{% trans "Back" %}']),
+        ('<button type="button">\n{% icon "lucide:x" size=20 %}\nClose</button>', ["Close"]),
+        ('<a href="/" aria-label="Back" title="Back">{% icon "ion:arrow-back-outline" %}</a>', [""]),
+        ('<a href="/"><span>All the apps</span> {% icon "lucide:arrow-right" %}</a>', []),
+        ('{% comment %}<a href="/">{% icon "close-outline" %} Close</a>{% endcomment %}', []),
+    ],
+)
+def test_the_sweep_of_icons_that_stand_alone_reads_what_each_control_paints(source, words):
+    assert [painted for _attributes, painted in controls_with_icon_alone(source)] == words
