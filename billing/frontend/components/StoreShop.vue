@@ -9,7 +9,7 @@
 //     with its proration, one dialog per module (ProrationDialog).
 //   - An unpaid invoice blocks what charges for THAT business, says why and where to pay.
 // Web only: StorePage renders it in `<WebOnly>`, so inside the apps nothing here loads.
-import { ConfirmDialog, type ConfirmConsequence, EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { HubIcon, toastInfo, toastSuccess } from '@erplora/ui/shell';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton, IonCard, IonCardContent, IonLabel, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
@@ -30,6 +30,7 @@ import { useStoreCatalog } from '../store-catalog';
 import AnnualSwitchDialog from './AnnualSwitchDialog.vue';
 import BusinessPicker from './BusinessPicker.vue';
 import CancelModuleDialog from './CancelModuleDialog.vue';
+import CancelPlanDialog, { type PlanToCancel } from './CancelPlanDialog.vue';
 import CheckoutModal, { type CheckoutPurchase } from './CheckoutModal.vue';
 import ModuleCard from './ModuleCard.vue';
 import PlansGrid from './PlansGrid.vue';
@@ -46,7 +47,7 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:businessId': [id: string] }>();
 
 const { t, locale } = useI18n();
-const { forDialog } = useErrorText();
+const { text } = useErrorText();
 
 // --- The business it sells to, what is on sale, and what the business has ----------------------------
 
@@ -187,49 +188,18 @@ function stale(): void {
 // --- Cancel and keep --------------------------------------------------------------------------------
 
 const cancelOpen = shallowRef(false);
-const cancelPlan = useCommand('billing.plan.cancel');
 const keepPlan = useCommand('billing.plan.keep');
 const keepModule = useCommand('billing.module.keep');
-const { text } = useErrorText();
 
-const cancelConsequences = computed<ConfirmConsequence[]>(() => {
-  const plan = currentPlan.value?.name ?? '';
-  const date = formatDate(renewal.value, locale.value);
-  const lines: ConfirmConsequence[] = [
-    {
-      icon: 'ion:calendar-outline',
-      text: date ? t('billing.cancelPlan.until', { plan, date }) : t('billing.cancelPlan.untilNoDate', { plan }),
-    },
-  ];
-  const free = freePlan.value;
-  if (free && free.max_users && free.max_devices) {
-    lines.push({
-      icon: 'ion:people-outline',
-      text: t('billing.cancelPlan.limits', {
-        users: t('billing.cancelPlan.users', { count: free.max_users }, free.max_users),
-        devices: t('billing.cancelPlan.devices', { count: free.max_devices }, free.max_devices),
-      }),
-    });
-  }
-  lines.push({ icon: 'ion:refresh-outline', text: t('billing.cancelPlan.undo') });
-  if (block.value) lines.push({ icon: 'ion:card-outline', text: t('billing.cancelPlan.unpaid') });
-  return lines;
-});
-
-async function confirmCancel(): Promise<void> {
-  const hub = business.value;
-  if (!hub) return;
-  try {
-    const out = await cancelPlan.run({ hub_id: hub.id });
-    apply(out);
-    const plan = currentPlan.value?.name ?? out.plan;
-    const date = formatDate(out.current_period_end, locale.value);
-    toastSuccess(date ? t('billing.cancelPlan.done', { plan, date }) : t('billing.cancelPlan.doneNoDate', { plan }));
-    cancelOpen.value = false;
-  } catch {
-    // `cancelPlan.error`: the dialog says it.
-  }
-}
+const planToCancel = computed<PlanToCancel | null>(() =>
+  business.value && {
+    business: { id: business.value.id, name: business.value.name },
+    planName: currentPlan.value?.name ?? '',
+    endsAt: renewal.value,
+    modules: modules.value.filter((module) => module.owned).map((module) => module.name),
+    owes: block.value !== null,
+  },
+);
 
 async function keepThePlan(): Promise<void> {
   const hub = business.value;
@@ -484,19 +454,11 @@ async function keepTheModule(module: SaleModule): Promise<void> {
       :interval="annualInterval"
       @done="apply"
     />
-    <ConfirmDialog
-      v-if="business"
+    <CancelPlanDialog
       v-model:open="cancelOpen"
-      testid="store-cancel"
-      :title="$t('billing.cancelPlan.title')"
-      :message="$t('billing.cancelPlan.subject', { business: business.name, plan: currentPlan?.name ?? '' })"
-      :consequences="cancelConsequences"
-      :confirm-label="$t('billing.cancelPlan.confirm')"
-      :cancel-label="$t('billing.cancelPlan.back')"
-      confirm-icon="ion:close-circle-outline"
-      :pending="cancelPlan.pending.value"
-      :error="forDialog(cancelPlan.error.value)"
-      @confirm="confirmCancel"
+      :target="planToCancel"
+      :free-plan="freePlan"
+      @done="apply"
     />
     <CancelModuleDialog
       v-if="business"

@@ -3,18 +3,17 @@
 // dialogs have their own tests: here they are stubs, and what the shop hands them is checked.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@ionic/vue', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@ionic/vue')>()),
-  IonModal: (await import('../../../hubs/frontend/__tests__/ion-modal-stub')).IonModalStub,
-}));
+vi.mock('@ionic/vue', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).ionicWithModalStub(original));
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
 import { toastSuccess } from '@erplora/ui/shell';
 
-import { catalog, FREE_SUBSCRIPTION, MAX, PAYMENT_TEST, PLANS, PRO, plan, subscription } from '../__tests__/fixtures';
+import { catalog, FREE_SUBSCRIPTION, MAX, PAYMENT_TEST, PLANS, PRO, plan, storeModule, subscription } from '../__tests__/fixtures';
+import { invoicePage, unpaidRow } from '../__tests__/billing-fixtures';
 import { flush, ionProps } from '../__tests__/mount-billing';
 import { setup, setUpStoreShop } from '../__tests__/store-shop';
 import AnnualSwitchDialog from './AnnualSwitchDialog.vue';
+import CancelPlanDialog from './CancelPlanDialog.vue';
 import CheckoutModal from './CheckoutModal.vue';
 import ProrationDialog from './ProrationDialog.vue';
 
@@ -78,7 +77,7 @@ describe('StoreShop', () => {
     const s = await setup({ answer: ({ path }) => (path === '/api/billing/store' ? Response.json(onIt) : undefined) });
     await s.el('plan-downgrade').trigger('click');
     await flush();
-    expect(document.querySelector('[data-testid="store-cancel"]')?.textContent).toContain('Panadería López · Payment Test (internal)');
+    expect(document.querySelector('[data-testid="cancel-plan"]')?.textContent).toContain('Panadería López · Payment Test (internal)');
   });
 
   it('the billing switch is Ionic’s segment (month · year), and choosing a year moves every price to the year’s', async () => {
@@ -128,25 +127,42 @@ describe('StoreShop', () => {
     expect(dialog.props('plan')).toMatchObject({ slug: 'starter' });
   });
 
-  it('«Downgrade to Free» confirms with the dates and Free’s limits, and cancels at the end of the period', async () => {
+  it('«Downgrade to Free» opens the same «Cancel plan» as Subscriptions: its modules, its people, its debt; the card says it once done', async () => {
     const s = await setup({
-      answer: ({ path }) =>
-        path === '/api/billing/plan/cancel'
-          ? Response.json({ hub_id: 'bakery', plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: true, current_period_end: '2026-10-31T12:00:00Z', trial_end: null, modules: [] })
-          : undefined,
+      businessId: 'plaza',
+      answer: ({ path }) => {
+        if (path === '/api/hubs/businesses/detail') return Response.json({ id: 'plaza', seats: { used: 5, limit: null } });
+        if (path === '/api/billing/invoices') return Response.json(invoicePage([unpaidRow('i9')]));
+        if (path === '/api/billing/store') {
+          return Response.json(catalog('plaza', { modules: [storeModule('booking', 900), storeModule('loyalty', 600, { owned: true, source: 'purchase' })] }));
+        }
+        if (path === '/api/billing/plan/cancel') {
+          return Response.json({ hub_id: 'plaza', plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: true, current_period_end: '2026-10-31T12:00:00Z', trial_end: null, modules: [], scheduled_change: null });
+        }
+        return undefined;
+      },
     });
     await s.el('plan-downgrade').trigger('click');
     await flush();
-    const dialog = document.querySelector('[data-testid="store-cancel"]');
-    expect(dialog?.textContent).toContain('Panadería López · Starter');
-    expect(dialog?.textContent).toContain('It stays on Starter until Oct 31, 2026; then it goes to Free and is not charged again.');
-    expect(dialog?.textContent).toContain('Free covers 3 users and 1 device at a time.');
-    expect(dialog?.textContent).toContain('Until then you can undo it with «Keep the plan».');
-    expect((document.querySelector('[data-testid="store-cancel-submit"] ion-icon') as unknown as { name?: string }).name).toBe('close-circle-outline');
-    (document.querySelector('[data-testid="store-cancel-submit"]') as HTMLElement).click();
+    const dialog = s.wrapper.findComponent(CancelPlanDialog);
+    expect(dialog.props('target')).toEqual({
+      business: { id: 'plaza', name: 'Bar La Plaza' },
+      planName: 'Starter',
+      endsAt: '2026-10-31T12:00:00Z',
+      modules: ['Loyalty'],
+      owes: true,
+    });
+    const said = document.querySelector('[data-testid="cancel-plan"]')?.textContent;
+    expect(said).toContain('Bar La Plaza · Starter');
+    expect(said).toContain('It stays on Starter until Oct 31, 2026; then it goes to Free and is not charged again.');
+    expect(said).toContain('Loyalty turns off on Oct 31, 2026.');
+    expect(said).toContain('Free covers 3 users and 1 device at a time. Bar La Plaza has 5 people: before Oct 31, 2026 you choose who stays.');
+    expect(said).toContain('The unpaid invoice of Oct 10, 2026 (€36.29) stays pending: cancelling does not cancel it.');
+    expect(said).toContain('Until then you can undo it with «Keep the plan».');
+    (document.querySelector('[data-testid="cancel-plan-submit"]') as HTMLElement).click();
     await flush();
-    expect(s.calls().at(-1)).toMatchObject({ method: 'POST', path: '/api/billing/plan/cancel', body: { hub_id: 'bakery' } });
-    expect(toastSuccess).toHaveBeenCalledWith('Plan cancelled: Starter until Oct 31, 2026');
+    expect(s.calls().at(-1)).toMatchObject({ method: 'POST', path: '/api/billing/plan/cancel', body: { hub_id: 'plaza' } });
+    expect(toastSuccess).toHaveBeenCalledWith('Plan cancelled: Bar La Plaza stays on Starter until Oct 31, 2026');
     expect(s.el('plan-free').find('[data-testid="plan-note"]').text()).toBe('The business goes to Free on Oct 31, 2026.');
     expect(s.el('plan-keep').exists()).toBe(true);
   });

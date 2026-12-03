@@ -14,7 +14,7 @@ import { useI18n } from 'vue-i18n';
 import { useErrorText } from '../../../hubs/frontend/error-text';
 import type { PlanOut } from '../../../frontend/sdk-types/hubs-catalog';
 import type { BillingInterval, SubscriptionOut } from '../../../frontend/sdk-types/store';
-import { useChargePreview } from '../charge-preview';
+import { planChangeLabel, useChargePreview } from '../charge-preview';
 import { formatCents, formatDate, formatEuros } from '../format';
 
 const props = defineProps<{
@@ -100,8 +100,8 @@ async function confirm(): Promise<void> {
     v-model:open="open"
     testid="annual-modal"
     :title="annual ? $t('billing.annual.title', { plan: plan?.name ?? '' }) : $t('billing.annual.titleMonthly', { plan: plan?.name ?? '' })"
-    :submit-label="annual ? $t('billing.annual.confirm') : $t('billing.annual.confirmMonthly')"
-    submit-icon="ion:calendar-outline"
+    :submit-label="planChangeLabel({ t, money }, charge.preview.value)"
+    submit-icon="ion:checkmark-outline"
     :submit-disabled="charge.state.value !== 'ready'"
     :pending="change.pending.value"
     :error="error"
