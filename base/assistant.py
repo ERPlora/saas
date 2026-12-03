@@ -220,10 +220,19 @@ def card(op: Operation, arguments: dict, ctx: OperationContext) -> dict:
 # ── The instructions of a turn ───────────────────────────────────────────────────────────────────────────────────
 
 
-def account_label(user: Any) -> str:
-    """The account as the instructions name it: its name and email, or its email."""
-    name = user.get_full_name()
-    return f"{name} ({user.email})" if name else user.email
+@dataclass(frozen=True)
+class Account:
+    """The account a turn serves, as its instructions name it: its name and email (or its email), and its businesses'
+    names, which a person writes without saying they are businesses («switch Base Camp to Spanish»)."""
+
+    label: str
+    businesses: tuple[str, ...] = ()
+
+
+def account_of(ctx: OperationContext) -> Account:
+    """``ctx``'s account and its businesses as its own list gives them (``business_names``)."""
+    name, email = ctx.actor.get_full_name(), ctx.actor.email
+    return Account(f"{name} ({email})" if name else email, tuple(business_names(ctx).values()))
 
 
 def screens(ctx: OperationContext, request: HttpRequest | None = None) -> dict[str, str]:
@@ -261,7 +270,7 @@ def nothing_sold_here(language: str) -> str:
 
 
 def instructions(
-    *, language: str, account: str, screens: dict[str, str], docs: bool = False, sells: bool = True
+    *, language: str, account: Account, screens: dict[str, str], docs: bool = False, sells: bool = True
 ) -> str:
     """The system message of every turn (the gateway's only one): who it serves, in which language, the rules of its
     tools and money, and the screens it may link. ``docs``: the documentation search is among its tools; ``sells``:
@@ -270,6 +279,9 @@ def instructions(
         language_name = get_language_info(language)["name"]
     except KeyError:
         language_name = language
+    listed = ", ".join(f"«{name}»" for name in account.businesses)
+    look_up = "A name the person writes may be one of them: look it up before changing anything of the account."
+    named = f"Its businesses: {listed}. {look_up}\n" if listed else ""
     links = "\n".join(f"- [{name}]({path})" for path, name in screens.items())
     unsold = "" if sells else nothing_sold_here(language)
     how_to = (
@@ -277,9 +289,9 @@ def instructions(
         if docs
         else ""
     )
-    return f"""You are the assistant of erplora.com's panel for the account «{account}»: its businesses, what it pays
+    return f"""You are the assistant of erplora.com's panel for the account «{account.label}»: its businesses, what it pays
 ERPlora and its account. Answer in {language_name}, short and plain. Use Markdown: bold, lists and tables.
-{unsold}
+{named}{unsold}
 - Only help with this account, its businesses as erplora.com manages them, and ERPlora. For anything that happens
   inside a business (sales, products, people on the till), say to open the business and ask its assistant there.
   To anything else, say kindly that you only help with ERPlora, in one sentence, and do not answer it.

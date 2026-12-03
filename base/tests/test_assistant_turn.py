@@ -196,7 +196,9 @@ class TestTheCatalog:
 class TestTheInstructions:
     def test_they_name_the_account_its_language_and_the_panels_screens(self, account):
         text = assistant.instructions(
-            language="es", account="Lena (lena@example.com)", screens=assistant.screens(ctx_for(account, "es"))
+            language="es",
+            account=assistant.Account("Lena (lena@example.com)"),
+            screens=assistant.screens(ctx_for(account, "es")),
         )
 
         assert "«Lena (lena@example.com)»" in text
@@ -214,7 +216,7 @@ class TestTheInstructions:
         buy = hubs["hubs"]["common"]["storeInBrowser"]
         pay = billing["billing"]["notice"]["app"]
 
-        text = assistant.instructions(language=language, account="Lena", screens={}, sells=False)
+        text = assistant.instructions(language=language, account=assistant.Account("Lena"), screens={}, sells=False)
 
         assert f"«{buy}»" in text and f"«{pay}»" in text
         assert "even if the documentation explains it" in text
@@ -227,7 +229,7 @@ class TestTheInstructions:
     def test_where_nothing_is_sold_the_first_rule_names_the_whole_store(self, topic):
         """Asked in the app for a business's add-ons, the app catalogue or cancelling a plan, the real model sent people
         to Businesses or Billing, or said it only helps with ERPlora: the rule names them as the Store's too."""
-        text = assistant.instructions(language="es", account="Lena", screens={}, sells=False)
+        text = assistant.instructions(language="es", account=assistant.Account("Lena"), screens={}, sells=False)
 
         first_rule = " ".join(text.split("\n- ")[1].split())
         assert topic in first_rule
@@ -235,7 +237,7 @@ class TestTheInstructions:
     def test_where_nothing_is_sold_a_search_that_finds_nothing_sends_to_no_screen(self):
         """The Store's tools are not offered in the app, so a search for them finds nothing; the real model then followed
         «say on which screen it is done» and sent people to Billing. The first rule answers before any tool."""
-        text = assistant.instructions(language="es", account="Lena", screens={}, sells=False)
+        text = assistant.instructions(language="es", account=assistant.Account("Lena"), screens={}, sells=False)
 
         first_rule = " ".join(text.split("\n- ")[1].split())
         assert "without calling any tool" in first_rule
@@ -243,7 +245,7 @@ class TestTheInstructions:
 
     @pytest.mark.parametrize("language", ["es", "en"])
     def test_where_it_sells_they_send_nobody_to_the_browser(self, account, language):
-        text = assistant.instructions(language=language, account="Lena", screens={})
+        text = assistant.instructions(language=language, account=assistant.Account("Lena"), screens={})
 
         assert "erplora.com desde el navegador" not in text and "erplora.com in your browser" not in text
         assert "FIRST RULE" not in text and "Never say that something cannot be done here" in text
@@ -340,6 +342,29 @@ class TestARead:
         system = model_requests(fake_provider)[0].body["messages"][0]["content"]
         assert "Answer in Spanish" in system
         assert "[Negocios](/dashboard/businesses)" in system
+
+    def test_the_model_hears_the_accounts_businesses_by_name_and_no_one_elses(
+        self, signed_in, account, answering, fake_provider, make_user
+    ):
+        """A name like «Base Camp» does not say it is a business: unnamed, «switch Base Camp to Spanish» changed the
+        account's language instead of the business's (saas#750)."""
+        create_business(account, name="Base Camp")
+        create_business(make_user("other@example.com"), name="Bar Ajeno")
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Hi."))
+
+        frames(post_turn(signed_in, {"messages": [ask("switch Base Camp to Spanish")]}))
+
+        system = model_requests(fake_provider)[0].body["messages"][0]["content"]
+        assert "Its businesses: «Base Camp»." in system
+        assert "Bar Ajeno" not in system
+
+    def test_an_account_without_businesses_hears_no_list_of_them(self, signed_in, account, answering, fake_provider):
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Hi."))
+
+        frames(post_turn(signed_in, {"messages": [ask("Which businesses do I have?")]}))
+
+        system = model_requests(fake_provider)[0].body["messages"][0]["content"]
+        assert "Its businesses:" not in system
 
     def test_the_model_reads_the_tools_of_what_was_asked_and_the_panels_instructions(
         self, signed_in, account, answering, fake_provider
@@ -636,7 +661,7 @@ class TestTheCardIsTheOnlyQuestion:
 
     @pytest.mark.parametrize("sells", [True, False])
     def test_the_instructions_leave_the_question_to_the_card(self, sells):
-        text = assistant.instructions(language="es", account="Lena", screens={}, sells=sells)
+        text = assistant.instructions(language="es", account=assistant.Account("Lena"), screens={}, sells=sells)
 
         rule = next(one for one in text.split("\n- ") if one.startswith("To change something"))
         said = " ".join(rule.split())

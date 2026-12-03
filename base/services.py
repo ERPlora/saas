@@ -226,7 +226,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
         card["money"] = {"currency": "EUR", "decimals": 2}
     text = assistant.instructions(
         language=ctx.language,
-        account=assistant.account_label(ctx.actor),
+        account=assistant.account_of(ctx),
         screens=assistant.screens(ctx),
         docs="assistant.docs.search" in tools,
         sells=not assistant.sells_nothing(getattr(ctx, "request", None)),

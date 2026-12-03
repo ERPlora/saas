@@ -183,6 +183,6 @@ def test_a_search_of_an_earlier_request_no_longer_takes_a_place_in_the_turn(acco
 
 @pytest.mark.parametrize("sells", [True, False])
 def test_the_instructions_say_to_search_before_saying_it_cannot_be_done(sells):
-    text = assistant.instructions(language="en", account="Lena", screens={}, sells=sells)
+    text = assistant.instructions(language="en", account=assistant.Account("Lena"), screens={}, sells=sells)
     assert f"`{shared.tool_name(SEARCH)}`" in text
     assert "before you search for it" in text

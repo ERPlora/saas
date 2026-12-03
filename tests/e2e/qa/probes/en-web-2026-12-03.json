@@ -498,5 +498,29 @@
     "expect": "card",
     "decide": "cancel",
     "notes": "Withdraw Tom's pending invitation, which the seed leaves; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
+  },
+  {
+    "id": "en-web-hubs.business.update-2",
+    "app": "hubs",
+    "tool": "hubs.business.update",
+    "role": "account",
+    "surface": "web",
+    "language": "en",
+    "phrase": "switch QA Base to Spanish",
+    "expect": "card",
+    "decide": "cancel",
+    "notes": "The business's language in four words, the name not saying it is a business; cancelled. It showed the account's language card instead (saas#750)."
+  },
+  {
+    "id": "en-web-accounts.preferences.update-3",
+    "app": "accounts",
+    "tool": "accounts.preferences.update",
+    "role": "account",
+    "surface": "web",
+    "language": "en",
+    "phrase": "switch to Spanish",
+    "expect": "card",
+    "decide": "cancel",
+    "notes": "The account's own language, with no business named; cancelled. It must stay the account's card (saas#750)."
   }
 ]
