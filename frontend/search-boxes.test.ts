@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { FakeIonSearchbar } from '../packages/ui/src/components/DataTable/__tests__/fake-searchbar';
 import { page } from './__tests__/public-entry';
+import { boot } from './public';
 import { nameSearchBoxes } from './search-boxes';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -24,6 +25,13 @@ describe('nameSearchBoxes', () => {
       ['Buscar apps', 'Borrar búsqueda'],
       ['Buscar en la ayuda...', 'Borrar búsqueda'],
     ]);
+  });
+
+  it('runs when a page of the public web loads', async () => {
+    const doc = page('<ion-searchbar placeholder="Buscar apps" data-clear-label="Borrar búsqueda"></ion-searchbar>');
+    boot(doc);
+    await settle();
+    expect([...doc.querySelectorAll('ion-searchbar')].map(names)).toEqual([['Buscar apps', 'Borrar búsqueda']]);
   });
 
   it('does nothing on a page without one', () => {

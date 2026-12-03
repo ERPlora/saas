@@ -42,7 +42,7 @@ describe('PasswordToggle', () => {
 
   it('sits at the end of the field, sends no form and paints the eye that says its action', async () => {
     const { button } = await mountField('en');
-    expect([button.attributes('slot'), button.props('type')]).toEqual(['end', 'button']);
+    expect([button.attributes('slot'), button.props('type'), button.props('color')]).toEqual(['end', 'button', 'primary']);
     const icon = () => button.getComponent(HubIcon).props('name');
     expect(icon()).toBe('ion:eye');
     await button.trigger('click');
