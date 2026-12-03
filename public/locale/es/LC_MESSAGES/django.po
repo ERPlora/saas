@@ -2915,8 +2915,8 @@ msgstr "Listo en 5 minutos"
 msgid "Hub + database auto-provisioned"
 msgstr "Hub + base de datos autoprovisionados"
 
-msgid "Made for businesses that grow"
-msgstr "Hecho para negocios que crecen"
+msgid "For businesses of every size"
+msgstr "Para negocios de cualquier tamaño"
 
 msgid "Cloud Hub plans"
 msgstr "Planes de Cloud Hub"

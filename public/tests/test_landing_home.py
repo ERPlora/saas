@@ -72,7 +72,7 @@ def test_the_browser_mockups_show_a_business_address_not_the_staff_host(client, 
 
 @pytest.mark.parametrize(
     ("language", "label"),
-    [("en", "Made for businesses that grow"), ("es", "Hecho para negocios que crecen")],
+    [("en", "For businesses of every size"), ("es", "Para negocios de cualquier tamaño")],
 )
 def test_the_trust_strip_is_not_limited_to_small_businesses(client, language, label):
     hero = html_of(client, language=language).split("</section>")[0]
