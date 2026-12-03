@@ -803,7 +803,10 @@ Implicados: accounts (el pase de entrada y la cuenta de su propietario), billing
   propietario con su tarjeta lo dice una sola lectura, `queries.payers.pays_the_plan`, que usan Facturación, la Tienda, el
   asistente, `billing.plan.take_over` y el propio traspaso. Al aceptar, `billing_profiles.give_back_payer` devuelve al
   negocio el pagador cuya tarjeta se cobra, si es del nuevo propietario; la migración `0036` lo hizo con los que ya habían
-  vuelto. Tests: `billing/tests/test_plan_take_over.py`, `hubs/tests/test_migrations_payers.py` y
+  vuelto. El cliente de Stripe de un pagador solo se apunta cuando se crea para él, al abrir su pago
+  (`stripe_customers.ensure_customer`): un aviso de Stripe sobre un plan no se lo da, porque tras un traspaso es la
+  tarjeta del anterior; la migración `0037` lo quitó a los que ya lo tenían. Tests:
+  `billing/tests/test_plan_take_over.py`, `hubs/tests/test_migrations_payers.py` y
   `hubs/tests/test_members.py::TestRemoveThePayer`.
 - Planes (F05): `Plan` con columnas por idioma (`TranslatedFields`, `<campo>_en` y `<campo>_es`), sembrados por la
   migración `0013`; el admin (`hubs/admin.py`) es la única escritura. La lista pública es `hubs.plan.list`. La
