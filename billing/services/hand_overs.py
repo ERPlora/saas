@@ -120,7 +120,8 @@ def plan_take_over(ctx: OperationContext, data: HubIn) -> dict:
         tax_rates = stripe_sales.price_sale(hub, sale, recurring_net=stripe_sales._recurring_net(subscription, sale.interval))
         line_items.append({"price": sale.price_id, "quantity": line.get("quantity") or 1, "tax_rates": tax_rates})
     carried = discounts.takeover_discounts(subscription.stripe_subscription_id, live)
-    selection = f"takeover:{subscription.stripe_subscription_id}:" + ";".join(
+    # The language goes first: the selection is cut at 255, and a payment left open is not given back in another one.
+    selection = f"takeover:{stripe_customers.stripe_locale(user)}:{subscription.stripe_subscription_id}:" + ";".join(
         f"{line['price']}={','.join(line['tax_rates'])}" for line in line_items
     ) + "".join(f":{held['coupon']}" for held in carried)
     selection = selection[:255]
