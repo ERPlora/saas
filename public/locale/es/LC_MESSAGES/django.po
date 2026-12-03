@@ -1451,8 +1451,8 @@ msgstr "Software TPV y ERP para tu %(business)s"
 
 #: industries.py
 #, python-format
-msgid "Plans start at €%(price)s per month per hub, VAT excluded."
-msgstr "Los planes empiezan en %(price)s € al mes por hub, IVA no incluido."
+msgid "Plans start at %(price)s per month per hub, VAT excluded."
+msgstr "Los planes empiezan en %(price)s al mes por hub, IVA no incluido."
 
 #: industries.py
 #, python-format
@@ -1492,8 +1492,8 @@ msgstr "¿ERPlora encaja en tu %(business)s?"
 
 #: industries.py
 #, python-format
-msgid "Plans start at €%(price)s per month per hub, VAT excluded. One subscription covers the whole business — every device and every user in it — and every plan includes all the apps; you never pay per transaction."
-msgstr "Los planes empiezan en %(price)s € al mes por hub, IVA no incluido. Una suscripción cubre todo el negocio —todos sus dispositivos y todos sus usuarios— y todos los planes incluyen todas las apps; nunca pagas por transacción."
+msgid "Plans start at %(price)s per month per hub, VAT excluded. One subscription covers the whole business — every device and every user in it — and every plan includes all the apps; you never pay per transaction."
+msgstr "Los planes empiezan en %(price)s al mes por hub, IVA no incluido. Una suscripción cubre todo el negocio —todos sus dispositivos y todos sus usuarios— y todos los planes incluyen todas las apps; nunca pagas por transacción."
 
 #: industries.py
 #, python-format
@@ -2843,8 +2843,8 @@ msgid "Typical stack total"
 msgstr "Total del stack típico"
 
 #, python-format
-msgid "vs. ERPlora from €%(price)s"
-msgstr "frente a ERPlora desde €%(price)s"
+msgid "vs. ERPlora from %(price)s"
+msgstr "frente a ERPlora desde %(price)s"
 
 msgid "* Estimated costs for SMBs with 10–25 employees. Public vendor pricing, 2026."
 msgstr "* Costes estimados para pymes de 10–25 empleados. Precios públicos de los proveedores en 2026."
@@ -3249,14 +3249,14 @@ msgid "Collaborate"
 msgstr "Colabora"
 
 #, python-format
-msgid "≈ €%(price)s/year · %(months)s month free"
-msgid_plural "≈ €%(price)s/year · %(months)s months free"
-msgstr[0] "≈ %(price)s €/año · %(months)s mes gratis"
-msgstr[1] "≈ %(price)s €/año · %(months)s meses gratis"
+msgid "≈ %(price)s/year · %(months)s month free"
+msgid_plural "≈ %(price)s/year · %(months)s months free"
+msgstr[0] "≈ %(price)s/año · %(months)s mes gratis"
+msgstr[1] "≈ %(price)s/año · %(months)s meses gratis"
 
 #, python-format
-msgid "≈ €%(price)s/year"
-msgstr "≈ %(price)s €/año"
+msgid "≈ %(price)s/year"
+msgstr "≈ %(price)s/año"
 
 msgid "Unlimited devices"
 msgstr "Dispositivos ilimitados"
@@ -3711,8 +3711,8 @@ msgid "Neither. You pay one fixed price per hub, the price of its plan. Every pl
 msgstr "Ni lo uno ni lo otro. Pagas un precio fijo por hub, el de su plan. Todos los planes incluyen todas las apps, así que activar o desactivar una app nunca cambia tu factura. No cobramos por uso —ni comisiones por transacción ni tarifas medidas—, así que tu factura es previsible todos los meses."
 
 #, python-format
-msgid "Get a full ERPlora Hub on the %(plan)s plan — free for 12 months (valued at €%(price)s/year)."
-msgstr "Consigue un Hub de ERPlora completo con el plan %(plan)s, gratis durante 12 meses (valorado en %(price)s €/año)."
+msgid "Get a full ERPlora Hub on the %(plan)s plan — free for 12 months (valued at %(price)s/year)."
+msgstr "Consigue un Hub de ERPlora completo con el plan %(plan)s, gratis durante 12 meses (valorado en %(price)s/año)."
 
 msgid "Get a full ERPlora Hub free for 12 months."
 msgstr "Consigue un Hub de ERPlora completo, gratis durante 12 meses."

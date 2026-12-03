@@ -90,8 +90,8 @@ class TestPolicyAdmin:
 
         progress = str(policy_admin.oss_progress(policy))
 
-        assert "1234.56" in progress
-        assert "10000.00" in progress
+        assert "€1,234.56" in progress
+        assert "€10,000.00" in progress
 
     def test_the_singleton_respects_the_permission_to_add(self):
         """No row yet is not a licence: a staff member without ``add_fiscalpolicy`` cannot add it."""

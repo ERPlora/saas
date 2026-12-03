@@ -17,6 +17,7 @@ from django.utils.formats import date_format, number_format
 from django.utils.translation import gettext as _
 
 from base.emails import branded_message
+from base.money import format_euros
 from base.navigation import BILLING
 from billing.models import PaymentFailure
 from billing.money import from_cents
@@ -29,10 +30,6 @@ logger = logging.getLogger(__name__)
 
 class MailNotSent(Exception):
     """The mail could not leave: not sent, so it is sent again later (``reconcile_platform_invoices``)."""
-
-
-def _money(euros) -> str:
-    return f"{number_format(euros, decimal_pos=2, force_grouping=True)} €"
 
 
 def send_invoice_issued(invoice) -> bool:
@@ -68,13 +65,13 @@ def send_invoice_issued(invoice) -> bool:
             "",
             _("Date: %(date)s")
             % {"date": date_format(invoice.issued_on, "DATE_FORMAT")},
-            _("Tax base: %(amount)s") % {"amount": _money(invoice.net)},
+            _("Tax base: %(amount)s") % {"amount": format_euros(invoice.net)},
             _("VAT (%(rate)s %%): %(amount)s")
             % {
                 "rate": number_format(invoice.tax_rate, decimal_pos=2),
-                "amount": _money(invoice.tax),
+                "amount": format_euros(invoice.tax),
             },
-            _("Total: %(amount)s") % {"amount": _money(invoice.total)},
+            _("Total: %(amount)s") % {"amount": format_euros(invoice.total)},
             "",
             attached,
         ]
@@ -116,7 +113,7 @@ def send_payment_failed(hub, failure: PaymentFailure, *, to: str, language: str,
         subject = _("We could not charge the plan of %(business)s") % {"business": hub.name}
         lines = [
             _("We could not charge %(amount)s for the plan of %(business)s.")
-            % {"amount": _money(amount), "business": hub.name},
+            % {"amount": format_euros(amount), "business": hub.name},
         ]
         if failure.reason == PaymentFailure.Reason.CARD_DECLINED:
             lines.append(
@@ -142,7 +139,7 @@ def send_business_suspended(hub, *, to: str, language: str, amount) -> None:
         subject = _("%(business)s is suspended") % {"business": hub.name}
         lines = [
             _("%(business)s is suspended because an invoice of %(amount)s was not paid.")
-            % {"business": hub.name, "amount": _money(amount)},
+            % {"business": hub.name, "amount": format_euros(amount)},
             _("Your data is safe: as soon as the invoice is paid, the business works again."),
             "",
             _("Pay it from Billing: %(url)s") % {"url": _billing_url(hub)},
@@ -166,7 +163,7 @@ def send_checkout_refunded(hub, *, to: str, language: str, amount) -> None:
                     "You paid for %(business)s after it was handed over to another account. As you no longer own "
                     "it, the payment was not applied: we cancelled that plan and refunded the %(amount)s in full."
                 )
-                % {"business": hub.name, "amount": _money(amount)},
+                % {"business": hub.name, "amount": format_euros(amount)},
                 _("The refund reaches your card within 5 to 10 days."),
                 "",
                 _("Its rectifying invoice is in Billing: %(url)s") % {"url": _billing_url(hub)},
@@ -219,8 +216,8 @@ def send_oss_notice(notice) -> None:
     values = {
         "year": notice.year,
         "last_year": notice.year - 1,
-        "amount": _money(from_cents(notice.accumulated_cents)),
-        "threshold": _money(from_cents(notice.threshold_cents)),
+        "amount": format_euros(from_cents(notice.accumulated_cents)),
+        "threshold": format_euros(from_cents(notice.threshold_cents)),
         "percent": OSS_WARNING_PERCENT,
         "invoice": notice.invoice.number,
     }

@@ -7,6 +7,7 @@ the source, and the webhook and the operations are its only writers. Promo codes
 from django.contrib import admin
 from django.utils.translation import gettext as _
 
+from base.money import format_euros
 from billing.models import (
     CheckoutAttempt,
     InvoiceCounter,
@@ -65,11 +66,11 @@ class OssNoticeAdmin(ReadOnlyAdmin):
 
     @admin.display(description=_("accumulated"), ordering="accumulated_cents")
     def accumulated(self, obj):
-        return f"{from_cents(obj.accumulated_cents)} €"
+        return format_euros(from_cents(obj.accumulated_cents))
 
     @admin.display(description=_("threshold"), ordering="threshold_cents")
     def threshold(self, obj):
-        return f"{from_cents(obj.threshold_cents)} €"
+        return format_euros(from_cents(obj.threshold_cents))
 
 
 @admin.register(PromoRedemption)
