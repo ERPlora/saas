@@ -297,17 +297,20 @@ def _pending_only(target: HubMember) -> None:
     output=MemberRowOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Sends a pending invitation to a business again, by its id in `hubs__member__list`, valid for 7 more days.",
+        description="Sends a pending invitation to a business (the email to join it) again, by its id in "
+                    "`hubs__member__list`, valid for 7 more days.",
         asks={
             "en": (
                 "resend the invitation to Marta",
                 "Luis didn't get the invite, send it again",
                 "send the invite again",
+                "Marta lost the email to join, repeat it",
             ),
             "es": (
                 "reenvía la invitación a Marta",
                 "a Luis no le llegó la invitación, mándasela otra vez",
                 "vuelve a mandar la invitación a perito@correo.com",
+                "a Marta se le perdió el correo para unirse, repíteselo",
             ),
         },
     ),

@@ -44,7 +44,8 @@ from hubs.schemas.common import ByIdIn
     expose_api=True,
     ai=AI(
         description="Lists the businesses of this account: name, address, status and plan. The rest of one is in "
-                    "`hubs__business__get`; its people and invitations, in `hubs__member__list`.",
+                    "`hubs__business__get`; its people and invitations, in `hubs__member__list`; the invitations to others' "
+                    "businesses, in `hubs__invitation__list_mine`.",
         asks={
             "en": ("what businesses do I have?", "list my shops", "show all my businesses"),
             "es": ("¿qué negocios tengo?", "enséñame mis negocios", "¿cuántos locales tengo?"),

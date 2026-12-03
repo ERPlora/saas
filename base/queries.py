@@ -144,7 +144,7 @@ def assistant_usage(ctx: OperationContext, data: AssistantUsageIn) -> dict[str, 
     ai=AI(
         description=(
             "Finds the tools for a task when none of the tools you were given does it: describe the task in a few "
-            "words («change the theme», «list my invoices», «who has access to a business»). Returns up to "
+            "words («list my invoices», «who has access to a business», «invitations I got»). Returns up to "
             f"{shared.FOUND} tools, best first, with what each does; from your next step you can call them: they are "
             "not the answer yet. Search before you say that something cannot be done here, that there is none or that it "
             "is not yours; if none fits, search again in other words."
