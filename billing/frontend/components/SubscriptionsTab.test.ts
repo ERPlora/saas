@@ -6,17 +6,14 @@ import { applySurface } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-vi.mock('@ionic/vue', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@ionic/vue')>()),
-  IonModal: (await import('../../../hubs/frontend/__tests__/ion-modal-stub')).IonModalStub,
-}));
+vi.mock('@ionic/vue', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).ionicWithModalStub(original));
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
 import { errorFrame, HELLO, resultFrame } from '../../../hubs/frontend/__tests__/mount-hubs';
-import { invoicePage, subscriptionPage, subscriptionRow, unpaidRow } from '../__tests__/billing-fixtures';
+import { subscriptionPage, subscriptionRow } from '../__tests__/billing-fixtures';
 import { APPS, PLANS, plan } from '../__tests__/fixtures';
 import { accessibleName, apiError, closeRowMenu, describeCall, flush, mountBilling, type StreamCall } from '../__tests__/mount-billing';
 import CancelPlanDialog from './CancelPlanDialog.vue';
@@ -101,7 +98,6 @@ async function setup(locale: 'en' | 'es' = 'en', answer: (call: ReturnType<typeo
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const testid = (id: string) => s.wrapper.find(`[data-testid="${id}"]`);
   const show = async (rows = [BAKERY_SUB, PLAZA_SUB], rev = 1) => {
-    await push('billing.invoice.list', invoicePage([unpaidRow('i9')]), rev);
     await push('billing.subscription.list', subscriptionPage(rows), rev);
   };
   const cells = (index: number) => s.wrapper.findAll('[data-testid="subscriptions-row"]')[index].findAll('[role="cell"]').map((cell) => cell.text());
@@ -264,19 +260,24 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.prop('fill')).toBe(true);
   });
 
-  it('«Cancel plan» opens its dialog with that row, its modules’ names, Free and its unpaid invoice', async () => {
+  it('«Cancel plan» opens its dialog for that business, with its modules’ names, Free and that it owes', async () => {
     const s = await setup();
-    await s.show();
+    const module = { interval: 'month', price_cents: 900, source: 'purchase', valid_until: null } as const;
+    await s.show([{ ...PLAZA_SUB, modules: [{ slug: 'booking', ...module }, { slug: 'retired', ...module }] }]);
     await s.testid('subscriptions-row-plaza-menu').trigger('click');
     await flush();
     await s.testid('subscriptions-row-plaza-cancel_plan').trigger('click');
     await flush();
     const dialog = s.wrapper.findComponent(CancelPlanDialog);
     expect(dialog.props('open')).toBe(true);
-    expect(dialog.props('row')).toMatchObject(PLAZA_SUB);
-    expect(dialog.props('moduleNames')).toMatchObject({ booking: 'Bookings', loyalty: 'Loyalty' });
+    expect(dialog.props('target')).toEqual({
+      business: PLAZA_SUB.business,
+      planName: 'Starter',
+      endsAt: PLAZA_SUB.next_invoice!.date,
+      modules: ['Bookings', 'retired'],
+      owes: true,
+    });
     expect(dialog.props('freePlan')).toMatchObject({ slug: 'free', max_users: 3, max_devices: 1 });
-    expect(dialog.props('unpaid')).toMatchObject({ id: 'i9' });
   });
 
   it('a business handed over with its plan on the previous owner’s card: «Keep it with my card» leads and the row says whose card pays it', async () => {
@@ -436,14 +437,6 @@ describe('SubscriptionsTab: a list that does not load says so, never «All your 
     again.push(HELLO);
     again.push(resultFrame(s.client.stream.subscriptions('billing.subscription.list')[0].id, subscriptionPage([BAKERY_SUB, PLAZA_SUB]), 1));
     await flush();
-    expect(s.wrapper.findAll('[data-testid="subscriptions-row"]')).toHaveLength(2);
-    expect(s.prop('error')).toBeUndefined();
-  });
-
-  it('the unpaid invoices failing do not block the subscriptions', async () => {
-    const s = await setup();
-    s.call.push(errorFrame(s.client.stream.subscriptions('billing.invoice.list')[0].id, 'internal_error'));
-    await s.push('billing.subscription.list', subscriptionPage([BAKERY_SUB, PLAZA_SUB]));
     expect(s.wrapper.findAll('[data-testid="subscriptions-row"]')).toHaveLength(2);
     expect(s.prop('error')).toBeUndefined();
   });

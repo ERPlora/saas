@@ -1,0 +1,3 @@
+{% load i18n icons %}
+{% comment %} A cell of the tables against other products that is only a mark: the icon for the eye and its word for a screen reader. {% endcomment %}
+{% if yes %}<span class="yes" role="img" aria-label="{% trans "Yes" %}">{% icon "lucide:check" %}</span>{% else %}<span class="no" role="img" aria-label="{% trans "No" %}">{% icon "lucide:x" %}</span>{% endif %}

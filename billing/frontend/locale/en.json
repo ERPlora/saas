@@ -152,9 +152,7 @@
       "equivalent": "Equivalent to",
       "perMonth": "{price}/month + VAT",
       "chargedToday": "Charged today, with VAT",
-      "modules": "Its modules are billed {period} too.",
-      "confirm": "Switch to annual",
-      "confirmMonthly": "Switch to monthly"
+      "modules": "Its modules are billed {period} too."
     },
     "checkout": {
       "titlePlan": "Upgrade to {plan}",
@@ -211,9 +209,7 @@
       "undo": "Until then you can undo it with «Keep the plan».",
       "unpaid": "The unpaid invoice stays pending: cancelling does not cancel it.",
       "confirm": "Cancel plan",
-      "back": "Back",
-      "done": "Plan cancelled: {plan} until {date}",
-      "doneNoDate": "Plan cancelled: {plan} until the end of the period"
+      "back": "Back"
     },
     "cancelModule": {
       "title": "Cancel the module",

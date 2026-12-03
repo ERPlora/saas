@@ -412,7 +412,8 @@ decir ese texto).
   `hubs.billing_profile.get/update`; Embedded Checkout con `createEmbeddedCheckoutPage({fetchClientSecret})`; al
   terminar, «Pagando…» y la página del negocio con un aviso). Negocio que paga → un diálogo por módulo con su
   prorrateo (`ProrationDialog`: `billing.checkout.start` → `billing.checkout.confirm`/`billing.plan.change`) y
-  `AnnualSwitchDialog` (total con IVA). «Bajar a Gratis» = `billing.plan.cancel` con confirmación; «Mantener»
+  `AnnualSwitchDialog` (total con IVA); los dos confirman con el mismo botón (`planChangeLabel`). «Bajar a Gratis»
+  abre el `CancelPlanDialog` de Suscripciones (`billing.plan.cancel`); «Mantener»
   (`billing.plan.keep`, `billing.module.keep`, sin cobro hoy). Con una factura sin pagar, nada que cobre en ese
   negocio. Código promocional: `billing.promo.check`.
 - «Cancelar el módulo» (`ModuleCard` lo emite, `CancelModuleDialog` lo confirma con un `ConfirmDialog`
@@ -616,8 +617,9 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   módulos a precio neto (nombres de `apps.app.list`), «(hasta el …)» en una línea, bajada programada
   (`scheduled_change`: «Cambia a … el …»), próxima factura con IVA y estado. Acciones del servidor: su primera fija
   («Ver la factura», «Mantener el plan» o «Cambiar plan», que nunca coinciden), «Ver facturas» y «Cancelar plan» en
-  «⋮», con un diálogo que habla de ese negocio: fechas, módulos que se apagan, límites de Gratis frente a las
-  personas que tiene (`hubs.business.get`) y la factura sin pagar que sigue pendiente.
+  «⋮», con un diálogo (el mismo que abre la Tienda) que habla de ese negocio: fechas, módulos que se apagan, límites
+  de Gratis frente a las personas que tiene (`hubs.business.get`) y la factura sin pagar que sigue pendiente
+  (`billing.invoice.list`).
 - **Datos de pago** (`PaymentTab`, `PaymentMethodCard`, `BillingProfileCard`, `BillingProfileModal`): por pagador,
   la tarjeta (`billing.payment_method.get`; si Stripe no contesta, se dice) con su último cobro fallido y «Cambiar
   tarjeta» (solo web); y los datos de facturación (`hubs.billing_profile.get/update` por el primer negocio que paga),

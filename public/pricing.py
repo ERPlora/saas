@@ -232,6 +232,8 @@ def plan_card(plan) -> dict[str, Any]:
         "display_features": [*own_features, *trial],
         "own_features": own_features,
         "price_label": f"€{floatformat(plan.price_monthly, '-2')}",
+        # Every business starts on Free: only its button promises a free start.
+        "cta_label": _("Get started") if plan.price_monthly else _("Start free"),
         "months_free": annual_months_free(plan),
         "period": plan_period(plan),
         "url": reverse("public:pricing_detail", args=[plan.slug]),

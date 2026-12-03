@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5f7b2beb60c6b29b68c7e95176d3116c41303f9f87ad6d226a5ddd6f0e649b01 -->
+<!-- generated from WORKBOOK.md sha256:4de99928b7f21abd6584034ed206fb8ad1011cc6658967f45d5733a6cc5eae29 -->
 
 ## What it is for and who it is for
 
@@ -266,7 +266,7 @@ Steps:
 3. The table of what one would pay separately lists only functions the apps cover and its total is the sum of its rows.
 In: nothing; the pages' text, checked against the product's apps.
 Out: nothing saved.
-If it fails: accounting, payroll, support tickets, TicketBAI, the 303, 390 and 347 tax returns, warehouses with lots and expiry dates and bank reconciliation are not advertised, because no app does them; an own domain is advertised only on the plans that include it and only for the business's public website, never for the app, which stays at its erplora.com address (HUBS-F17): the card of each of those plans, its column in the Plans and prices table and the terms of use, which name those plans, say so; with no plan on sale that includes one, none of those pages names it; the industries strip names the businesses served today (hospitality, retail, hair and beauty, professional services). The comparisons with other products may name what those do.
+If it fails: an online shop, accounting, payroll, support tickets, TicketBAI, the 303, 390 and 347 tax returns, warehouses with lots and expiry dates and bank reconciliation are not advertised, because no app does them; an own domain is advertised only on the plans that include it and only for the business's public website, never for the app, which stays at its erplora.com address (HUBS-F17): the card of each of those plans, its column in the Plans and prices table and the terms of use, which name those plans, say so; with no plan on sale that includes one, none of those pages names it; the industries strip names the businesses served today (hospitality, retail, hair and beauty, professional services). The comparisons with other products may name what those do.
 Involved: hubs (the copy of each plan and whether it includes an own domain; HUBS-F17)
 
 ### PUBLIC-F08 Read what the web says about security, data and availability
@@ -279,7 +279,7 @@ Steps:
 3. To "Where is my data stored?" the answer is the European Union, on Amazon Web Services, in its Ireland region; of the AI it says only "The AI has no direct access to the database.", without naming which AI it is, who serves it or where, which the privacy policy says; and the link "Read the privacy policy". The home says the same of the AI, in its "AI assistant" cell, and nothing else.
 In: nothing; the pages' text, checked against the infrastructure and the privacy policy.
 Out: nothing saved.
-If it fails: no availability agreement with a percentage, 24/7 support, regular audits, penetration test reports, end-to-end encryption or sign-in with GitHub is promised, and never "your data never leaves the EU", which would contradict the privacy policy. No marketing page names the AI model, its provider or where it is served. No page or plan promises going back to a moment of the last 14 days without saying that what was already sent to the tax agency is kept: a business that invoices with VeriFactu is not given back whole, it gets back what it lost from a copy of that moment.
+If it fails: no availability agreement with a percentage, 24/7 support, regular audits, penetration test reports, end-to-end encryption or sign-in with GitHub is promised, and never "your data never leaves the EU" or "EU-only data", which would contradict the privacy policy. No marketing page names the AI model, its provider or where it is served. No page or plan promises going back to a moment of the last 14 days without saying that what was already sent to the tax agency is kept: a business that invoices with VeriFactu is not given back whole, it gets back what it lost from a copy of that moment.
 Involved: hubs (the database line of the plans' cards, with the same promise)
 
 ### PUBLIC-F09 See compliance by country
@@ -318,7 +318,7 @@ Steps:
 3. They create the account and their business, which is born on the Free plan; the paid plan is chosen afterwards, from the panel.
 In: nothing: the button carries no parameters.
 Out: nothing on the web; the account and the business are created by the sign-up.
-If it fails: the free plan's card says "Start free" and a paid plan's "Get started", because every business starts on Free. Choosing a plan or an industry on the web does not preselect it at sign-up. On a phone, the header's links are in the three-bar menu, which opens from the first moment, even if the page has not finished loading or its script never arrives. With the menu open, the Tab key goes round inside it and the page behind cannot be reached until it closes, with the cross, the backdrop or Esc.
+If it fails: the free plan's card and its row in the plans table say "Start free" and a paid plan's "Get started", because every business starts on Free. Choosing a plan or an industry on the web does not preselect it at sign-up. On a phone, the header's links are in the three-bar menu, which opens from the first moment, even if the page has not finished loading or its script never arrives. With the menu open, the Tab key goes round inside it and the page behind cannot be reached until it closes, with the cross, the backdrop or Esc.
 Involved: accounts (the entrance and the sign-up), hubs (the business on Free)
 
 ### PUBLIC-F12 Reach a "coming soon" page or a retired address
@@ -407,7 +407,7 @@ Actor: visitor
 Screen: Contact
 Steps:
 1. On "Get in Touch", "Contact Information" shows the support address and "Chat with us" (WhatsApp); "Response time" says "Within 4 business hours".
-2. The footer, Support, the home page's contact block, the error pages and the sign-in's error screen give the same support address, and the form, the sent notice and the home page ("4 h") give the same reply time.
+2. The footer, Support, the home page's contact block, the terms of use, the error pages and the sign-in's error screen give the same support address, and the form, the sent notice and the home page ("4 h") give the same reply time.
 In: nothing.
 Out: nothing saved.
 If it fails: no page promises round-the-clock attention or another reply time; the support address, the chat and the reply time are written in one place, so they cannot contradict each other.

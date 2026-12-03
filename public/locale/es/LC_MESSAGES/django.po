@@ -2078,10 +2078,10 @@ msgid "High availability on AWS"
 msgstr "Alta disponibilidad en AWS"
 
 msgid "GDPR compliant"
-msgstr "Cumple con GDPR"
+msgstr "Cumple con el RGPD"
 
-msgid "Cookie consent (django-cookie-consent)"
-msgstr "Consentimiento de cookies (django-cookie-consent)"
+msgid "Cookie consent"
+msgstr "Consentimiento de cookies"
 
 msgid "Rate limiting per IP and WAF"
 msgstr "Límite de peticiones por IP y WAF"
@@ -2092,11 +2092,29 @@ msgstr "Políticas de retención de datos"
 msgid "Read section 7"
 msgstr "Leer la cláusula 7"
 
-msgid "Explore ERPlora features: lightning-fast POS, modular architecture, continuous backups, multi-currency support, real-time analytics, and more."
-msgstr "Explora las características de ERPlora: POS ultrarrápido, arquitectura modular, copias de seguridad continuas, soporte multi-moneda, analíticas en tiempo real y más."
+msgid "Point of sale"
+msgstr "Punto de venta (TPV)"
 
-msgid "Lightning-fast POS, modular architecture, continuous backups, multi-currency support, and real-time analytics."
-msgstr "POS ultrarrápido, arquitectura modular, copias de seguridad continuas, soporte multi-moneda y analíticas en tiempo real."
+msgid "Take cash, card or a split payment, at the counter or at the table. Every sale issues its receipt or invoice and updates your stock."
+msgstr "Cobra en efectivo, con tarjeta o repartido entre varios medios, en el mostrador o en la mesa. Cada venta saca su tique o su factura y actualiza tus existencias."
+
+msgid "Product and service catalogue"
+msgstr "Catálogo de productos y servicios"
+
+msgid "Your products and services with their prices, categories and stock. Import your products from a CSV file."
+msgstr "Tus productos y servicios con sus precios, categorías y existencias. Importa tus productos desde un archivo CSV."
+
+msgid "The app for your counter"
+msgstr "La app del mostrador"
+
+msgid "It opens your ERPlora, prints your receipts and opens the cash drawer. Free for Windows, Linux and Android."
+msgstr "Abre tu ERPlora, imprime los tiques y abre el cajón portamonedas. Gratis para Windows, Linux y Android."
+
+msgid "Ask it in your own words, typing or by voice: it answers with your business's data and does the task for you. Before it changes anything, it asks you to confirm."
+msgstr "Pídeselo con tus palabras, por escrito o por voz: responde con los datos de tu negocio y hace la tarea por ti. Antes de cambiar algo, te pide que lo confirmes."
+
+msgid "What ERPlora does: point of sale, product and service catalogue, AI assistant and the app for your counter, with only the apps you need."
+msgstr "Qué hace ERPlora: punto de venta, catálogo de productos y servicios, asistente de IA y la aplicación del mostrador, solo con las apps que necesitas."
 
 msgid "Platform"
 msgstr "Plataforma"
@@ -2442,11 +2460,11 @@ msgid "Free plan with no card required; paid plans come with a free trial of %(m
 msgstr "Plan Gratis sin tarjeta; los planes de pago incluyen de %(min_days)d a %(max_days)d días de prueba gratis, según el plan, al crear un Hub. Cancela cuando quieras."
 
 msgid "Not on paid plans right now, but you can start free with no card — the Free plan is free forever, so you can try it with your own data before you commit."
-msgstr "Ahora mismo no en los planes de pago, pero puedes empezar gratis sin tarjeta —el plan Free es gratis para siempre—, así que lo pruebas con tus propios datos antes de comprometerte."
+msgstr "Ahora mismo no en los planes de pago, pero puedes empezar gratis sin tarjeta —el plan Gratis es gratis para siempre—, así que lo pruebas con tus propios datos antes de comprometerte."
 
 #, python-format
 msgid "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a free trial of %(min_days)d to %(max_days)d days, depending on the plan, using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
-msgstr "Sí. Empieza gratis sin tarjeta —el plan Free es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(min_days)d a %(max_days)d días, según el plan, con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
+msgstr "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(min_days)d a %(max_days)d días, según el plan, con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
 
 msgid "Can I switch plans at any time?"
 msgstr "¿Puedo cambiar de plan en cualquier momento?"
@@ -2817,9 +2835,6 @@ msgstr "Inventario"
 msgid "CRM"
 msgstr "CRM"
 
-msgid "E-commerce + POS"
-msgstr "E-commerce + TPV"
-
 msgid "Typical stack total"
 msgstr "Total del stack típico"
 
@@ -2827,8 +2842,8 @@ msgstr "Total del stack típico"
 msgid "vs. ERPlora from €%(price)s"
 msgstr "frente a ERPlora desde €%(price)s"
 
-msgid "* Estimated costs for SMBs with 10–25 employees. Public vendor pricing as of May 2026."
-msgstr "* Costes estimados para pymes de 10–25 empleados. Precios públicos de los proveedores a mayo de 2026."
+msgid "* Estimated costs for SMBs with 10–25 employees. Public vendor pricing, 2026."
+msgstr "* Costes estimados para pymes de 10–25 empleados. Precios públicos de los proveedores en 2026."
 
 msgid "See the full comparison"
 msgstr "Ver la comparativa completa"
@@ -3342,8 +3357,8 @@ msgstr "localización de pago"
 msgid "third-party"
 msgstr "de terceros"
 
-msgid "Spanish-language support, EU-only data"
-msgstr "Soporte en español, datos solo en la UE"
+msgid "Spanish-language support"
+msgstr "Soporte en español"
 
 msgid "via partner"
 msgstr "vía partner"
@@ -3679,8 +3694,8 @@ msgstr[1] "Plan Gratis sin tarjeta; los planes de pago incluyen %(days)d días d
 #, python-format
 msgid "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a %(days)d-day free trial using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
 msgid_plural "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a %(days)d-day free trial using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
-msgstr[0] "Sí. Empieza gratis sin tarjeta —el plan Free es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)d día con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
-msgstr[1] "Sí. Empieza gratis sin tarjeta —el plan Free es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)d días con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
+msgstr[0] "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)d día con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
+msgstr[1] "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)d días con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
 
 msgid "Yes. Moving up is immediate and the difference is prorated; moving down takes effect at the end of the period you have already paid for. There's no penalty or commitment period, and moving down deletes nothing and turns nothing off: your apps and their data stay as they are. If you are over the new plan's limits, you keep what you have: apps turned on stay on, and your users and files stay; you just can't add more until you are under the limit."
 msgstr "Sí. Subir de plan es inmediato y la diferencia se prorratea; bajar se aplica al final del periodo que ya has pagado. No hay penalización ni periodo de compromiso, y bajar de plan no borra ni desactiva nada: tus apps y sus datos se quedan como están. Si superas los límites del plan nuevo, conservas lo que tienes: las apps activadas siguen activadas, y tus usuarios y tus archivos se quedan; solo no podrás añadir más hasta estar por debajo del límite."
@@ -4115,9 +4130,6 @@ msgstr "Alta en pausa por mantenimiento"
 #: templates/public/demo/index.html
 msgid "Your demo will be ready in a few minutes. We will keep checking automatically."
 msgstr "Tu demo estará lista en unos minutos. Seguiremos comprobándolo automáticamente."
-
-msgid "November 21, 2026"
-msgstr "21 de noviembre de 2026"
 
 msgid "Anthropic Ireland, Limited (Ireland) — Anthropic API:"
 msgstr "Anthropic Ireland, Limited (Irlanda) — API de Anthropic:"

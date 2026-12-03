@@ -142,6 +142,10 @@ def test_the_pricing_look_lives_in_a_stylesheet_not_in_the_page():
     assert "{% static 'public/pricing.css' %}" in source("index.html")
 
 
+#: It writes no text of its own: the label of its button comes with the plan (``pricing.plan_card``).
+WITHOUT_MESSAGES = {"_card_cta.html"}
+
+
 @pytest.mark.parametrize(
     "template",
     [*sorted(PRICING_TEMPLATES.glob("*.html")), VAT_NOTE],
@@ -154,7 +158,7 @@ def test_every_message_of_a_pricing_template_has_its_spanish_entry(template):
         catalog = gettext.GNUTranslations(compiled)._catalog
     messages = template_messages(template)
 
-    assert messages, f"{template.name} has no translatable message"
+    assert bool(messages) != (template.name in WITHOUT_MESSAGES), f"{template.name}: {messages}"
     assert [m for m in messages if not catalog.get(m)] == []
 
 
