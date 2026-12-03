@@ -121,9 +121,9 @@ function seed(): Seeded {
   return seeded;
 }
 
-/** What every turn offers (`base.assistant.ALWAYS`): a read may run them before its own tool. */
+/** What every turn offers (`base.assistant.ALWAYS` and the search of the rest): a read may run them before its own tool. */
 const alwaysOffered = async (): Promise<string[]> =>
-  JSON.parse(await djangoPrintWarm('import json\nfrom base.assistant import ALWAYS\nprint(json.dumps(list(ALWAYS)))')) as string[];
+  JSON.parse(await djangoPrintWarm('import json\nfrom base.assistant import ALWAYS, FIND_TOOLS\nprint(json.dumps([*ALWAYS, FIND_TOOLS]))')) as string[];
 
 /** The catalogue the panel offers the account on `surface` in `language` (`manage.py export_assistant_catalog`). */
 function catalog(language: string, surface: string): CatalogTool[] {

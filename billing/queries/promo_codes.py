@@ -61,8 +61,14 @@ def redeemable_promo(
                 "is the code SUMMER26 valid?",
                 "does this promo code still work?",
                 "what do I get with code WELCOME?",
+                "is it cheaper with this coupon?",
             ),
-            "es": ("¿sirve el código VERANO26?", "¿este cupón sigue valiendo?", "¿qué me da el código de bienvenida?"),
+            "es": (
+                "¿sirve el código VERANO26?",
+                "¿este cupón sigue valiendo?",
+                "¿qué me da el código de bienvenida?",
+                "¿me sale más barato con este cupón?",
+            ),
         },
     ),
 )

@@ -24,7 +24,12 @@ from hubs.schemas.plan_catalog import PlanListIn, PlanListOut
         description="The plans ERPlora sells, with their prices and what each one includes.",
         asks={
             "en": ("what plans do you have?", "how much is Standard?", "what does the Starter plan include?"),
-            "es": ("¿qué planes hay?", "¿cuánto cuesta el Standard?", "¿qué incluye el plan Starter?"),
+            "es": (
+                "¿qué planes hay?",
+                "¿cuánto cuesta el Standard?",
+                "¿qué incluye el plan Starter?",
+                "¿qué opciones hay para contratar ERPlora?",
+            ),
         },
     ),
 )
