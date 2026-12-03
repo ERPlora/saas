@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:4e38d51328dccb94a83f59e3fedc8f1f4582872c94964df8ba1c07e261072efc -->
+<!-- generated from WORKBOOK.md sha256:5c89edba6dd37b83ca9bbdfe1755b39acd70f41f814d7257fe0634d3fedb030b -->
 
 ## What it is for and who it is for
 
@@ -68,7 +68,7 @@ Who uses it:
 
 ### Home
 The headline "One ERP. Infinite configurations. Yours." with "Start free", "Try the demo" and "Downloads"; below, the
-strip "Made for small businesses", what a typical set of tools costs against ERPlora, the platform, the apps, the
+strip "Made for businesses that grow", what a typical set of tools costs against ERPlora, the platform, the apps, the
 counter app, the plans, a comparison, the closing call and the contact.
 
 ### Plans and prices

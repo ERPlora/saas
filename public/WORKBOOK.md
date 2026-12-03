@@ -76,7 +76,7 @@ Quién la usa:
 
 ### Portada
 El titular «Un ERP. Infinitas configuraciones. Tuyo.» con «Empieza gratis», «Prueba la demo» y «Descargas»; debajo,
-la franja «Hecho para pequeños negocios», lo que cuesta un conjunto típico de herramientas frente a ERPlora, la
+la franja «Hecho para negocios que crecen», lo que cuesta un conjunto típico de herramientas frente a ERPlora, la
 plataforma, las apps, la app del mostrador, los planes, una comparativa, la llamada final y el contacto.
 
 ### Planes y precios
