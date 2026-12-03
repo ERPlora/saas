@@ -2,7 +2,11 @@
 // server's: `COUNTRIES` mirrors hubs/schemas/common.py (the EU-27 ERPlora serves) and the zones are each
 // country's starting zone of hubs/services/creation.py `TIME_ZONES` plus the Atlantic islands of Spain and
 // Portugal (guard: regions.test.ts). Names come from Intl in the person's language, except the cities of the
-// zones: Intl does not name them, so they are in our catalogue, as CLDR writes them.
+// zones: Intl does not name them, so they come from CLDR, the data Intl itself is built on.
+
+import type { ShellLocale } from '@erplora/ui/shell';
+import enZones from 'cldr-dates-full/main/en/timeZoneNames.json';
+import esZones from 'cldr-dates-full/main/es/timeZoneNames.json';
 
 /** The markets ERPlora serves (hubs/schemas/common.py `COUNTRIES`). */
 export const COUNTRIES = [
@@ -44,13 +48,6 @@ export interface Option {
   label: string;
 }
 
-/** The person's language and its texts: what `useI18n` gives. */
-export interface Words {
-  locale: string;
-  t: (key: string) => string;
-  te: (key: string) => boolean;
-}
-
 const regionNames = new Map<string, Intl.DisplayNames>();
 
 /** The country's name in `locale` (`ES` → «España»); an unknown code as it came. */
@@ -70,20 +67,31 @@ export function countryOptions(locale: string, codes: readonly string[] = COUNTR
   return codes.map((code) => ({ value: code, label: countryName(code, locale) })).sort(byLabel(locale));
 }
 
-/** The zone's city in the person's language; one we do not offer, as its identifier says it. */
-function cityName(zone: string, { t, te }: Words): string {
-  const city = zone.slice(zone.lastIndexOf('/') + 1);
-  const key = `hubs.settings.timezones.${city}`;
-  return te(key) ? t(key) : city.replace(/_/g, ' ');
+interface ZoneNames {
+  [part: string]: ZoneNames | string | undefined;
+}
+
+const CITIES: Record<string, ZoneNames | undefined> = {
+  en: enZones.main.en.dates.timeZoneNames.zone,
+  es: esZones.main.es.dates.timeZoneNames.zone,
+} satisfies Record<ShellLocale, ZoneNames>;
+
+/** The zone's city as CLDR names it in `locale`; where CLDR has no name of its own, the end of the
+ *  identifier, which is CLDR's own rule. */
+function cityName(zone: string, locale: string): string {
+  let names: ZoneNames | string | undefined = CITIES[locale];
+  for (const part of zone.split('/')) names = typeof names === 'object' ? names[part] : undefined;
+  const city = typeof names === 'object' ? names.exemplarCity : undefined;
+  return typeof city === 'string' ? city : zone.slice(zone.lastIndexOf('/') + 1).replace(/_/g, ' ');
 }
 
 /** «Madrid (Central European Time)»: the zone's city and its time's generic name, true all year (an offset,
  *  «GMT+2», stops being true when the clocks change). `at` only picks the name where it has several. */
-export function timeZoneLabel(zone: string, words: Words, at: Date = new Date()): string {
-  const city = cityName(zone, words);
+export function timeZoneLabel(zone: string, locale: string, at: Date = new Date()): string {
+  const city = cityName(zone, locale);
   let name = '';
   try {
-    const parts = new Intl.DateTimeFormat(words.locale, { timeZone: zone, timeZoneName: 'longGeneric' }).formatToParts(at);
+    const parts = new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'longGeneric' }).formatToParts(at);
     name = parts.find((part) => part.type === 'timeZoneName')?.value ?? '';
   } catch {
     // An unknown zone keeps its name alone.
@@ -92,7 +100,7 @@ export function timeZoneLabel(zone: string, words: Words, at: Date = new Date())
 }
 
 /** The zones as select options, by label; `current` (the business's own) is kept when not listed. */
-export function timeZoneOptions(words: Words, current?: string): Option[] {
+export function timeZoneOptions(locale: string, current?: string): Option[] {
   const zones = current && !TIME_ZONES.includes(current) ? [...TIME_ZONES, current] : TIME_ZONES;
-  return zones.map((zone) => ({ value: zone, label: timeZoneLabel(zone, words) })).sort(byLabel(words.locale));
+  return zones.map((zone) => ({ value: zone, label: timeZoneLabel(zone, locale) })).sort(byLabel(locale));
 }
