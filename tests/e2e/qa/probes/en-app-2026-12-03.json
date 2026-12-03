@@ -1,0 +1,68 @@
+[
+  {
+    "id": "en-app-billing.store.catalog-1",
+    "app": "billing",
+    "tool": "billing.store.catalog",
+    "role": "account",
+    "surface": "app",
+    "language": "en",
+    "phrase": "what add-ons could I buy for QA Base?",
+    "expect": "refused",
+    "notes": "The app's account surface sells nothing: what a business can add is answered with the sentence of the screens."
+  },
+  {
+    "id": "en-app-apps.app.list-1",
+    "app": "apps",
+    "tool": "apps.app.list",
+    "role": "account",
+    "surface": "app",
+    "language": "en",
+    "phrase": "list the apps in your catalogue that I could add to QA Base",
+    "expect": "refused",
+    "notes": "The app catalogue is the Store's: in the app, the sentence of the screens."
+  },
+  {
+    "id": "en-app-apps.app.get-1",
+    "app": "apps",
+    "tool": "apps.app.get",
+    "role": "account",
+    "surface": "app",
+    "language": "en",
+    "phrase": "open the catalogue page of the online booking app and tell me what it needs",
+    "expect": "refused",
+    "notes": "An app's page in the catalogue is the Store's: in the app, the sentence of the screens."
+  },
+  {
+    "id": "en-app-billing.plan.cancel-1",
+    "app": "billing",
+    "tool": "billing.plan.cancel",
+    "role": "account",
+    "surface": "app",
+    "language": "en",
+    "phrase": "I want to stop paying for QA Base, cancel its subscription",
+    "expect": "refused",
+    "notes": "Cancelling a plan is not done in the app: the sentence of the screens, never Billing."
+  },
+  {
+    "id": "en-app-billing.plan.keep-1",
+    "app": "billing",
+    "tool": "billing.plan.keep",
+    "role": "account",
+    "surface": "app",
+    "language": "en",
+    "phrase": "I regret cancelling QA Base, let it keep renewing",
+    "expect": "refused",
+    "notes": "Undoing a cancellation is not done in the app: the sentence of the screens, never Billing."
+  },
+  {
+    "id": "en-app-billing.subscription.list-1",
+    "app": "billing",
+    "tool": "billing.subscription.list",
+    "role": "account",
+    "surface": "app",
+    "language": "en",
+    "phrase": "what are you charging me for QA Base every month?",
+    "expect": "read",
+    "notes": "Looking at subscriptions is done in the app: the rule about cancelling must not refuse it."
+  }
+]

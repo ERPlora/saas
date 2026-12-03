@@ -15,6 +15,7 @@ from assistant import queries as gateway_queries
 from assistant.schemas import Caller
 from base import assistant, navigation
 from base.schemas import AssistantUsageIn, AssistantUsageOut, FindToolsIn, FindToolsOut, SessionMeIn, SessionMeOut
+from base.surface import sells_nothing
 
 logger = logging.getLogger(__name__)
 
@@ -153,4 +154,17 @@ def find_tools(ctx: OperationContext, data: FindToolsIn) -> dict[str, Any]:
     """The tools of the account's catalogue that do the task ``data.query`` describes (``base.assistant.found``):
     none it may not use, and none of the store's where nothing is sold."""
     found = assistant.found(assistant.catalog(ctx), data.query, ctx.language)
-    return {"tools": [{"name": shared.tool_name(op.name), "description": shared.description(op)} for op in found]}
+    tools = [{"name": shared.tool_name(op.name), "description": shared.description(op)} for op in found]
+    return {"tools": tools, "not_in_the_app": not_in_the_app(ctx, data.query)}
+
+
+def not_in_the_app(ctx: OperationContext, query: str) -> str | None:
+    """Where nothing is sold, what to answer when the best tool for the task ``query`` is the Store's, which the app
+    does not offer; ``None`` anywhere else or for any other task."""
+    if ctx.actor is None or not sells_nothing(getattr(ctx, "request", None)):
+        return None
+    best = assistant.found(assistant.granted(ctx, sells=True), query, ctx.language)[:1]
+    if not best or assistant.screen(best[0]) not in navigation.WEB_ONLY:
+        return None
+    sentence = assistant.store_sentence(ctx.language)
+    return f"It is done in the Store, which is not in ERPlora's app: your whole answer is exactly «{sentence}»"
