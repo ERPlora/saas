@@ -152,9 +152,7 @@
       "equivalent": "Equivale a",
       "perMonth": "{price}/mes + IVA",
       "chargedToday": "Se cobra hoy, con IVA",
-      "modules": "Sus módulos también pasan a pago {period}.",
-      "confirm": "Cambiar a anual",
-      "confirmMonthly": "Cambiar a mensual"
+      "modules": "Sus módulos también pasan a pago {period}."
     },
     "checkout": {
       "titlePlan": "Mejorar a {plan}",
@@ -211,9 +209,7 @@
       "undo": "Hasta entonces puedes deshacerlo con «Mantener el plan».",
       "unpaid": "La factura sin pagar sigue pendiente: cancelar no la anula.",
       "confirm": "Cancelar plan",
-      "back": "Volver",
-      "done": "Plan cancelado: {plan} hasta el {date}",
-      "doneNoDate": "Plan cancelado: {plan} hasta el final del periodo"
+      "back": "Volver"
     },
     "cancelModule": {
       "title": "Cancelar el módulo",
