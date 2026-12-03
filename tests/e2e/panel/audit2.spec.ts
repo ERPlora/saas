@@ -176,8 +176,8 @@ test.describe('the chrome', () => {
 
   test('an address that does not exist speaks of the panel, offers support and leads to Businesses', async ({ page }) => {
     await signIn(page.request, panelAccount('several'));
-    // «Contact Support» writes to the address the private half's own error page gives (ACCOUNTS-F42).
-    await page.goto('/accounts/no-such-page/');
+    // «Contact Support» writes to the same address as the entrance's error page (PUBLIC-F18).
+    await page.goto('/login/error?code=invalid_hub');
     const support = await page.getByRole('link', { name: 'Contact Support' }).getAttribute('href');
     expect(support).toMatch(/^mailto:.+@/);
     await page.goto('/no-such-page');
