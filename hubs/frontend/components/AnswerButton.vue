@@ -15,7 +15,6 @@ defineProps<{
 
 <template>
   <ion-button
-    :class="{ 'is-decline': answer === 'decline' }"
     :fill="answer === 'decline' ? 'outline' : 'solid'"
     :aria-label="label"
     :title="label"
@@ -34,11 +33,3 @@ defineProps<{
     />
   </ion-button>
 </template>
-
-<style scoped src="./buttons.css"></style>
-<style scoped>
-.is-decline {
-  --color: var(--ion-text-color);
-  --border-color: color-mix(in oklab, var(--ion-text-color) 35%, transparent);
-}
-</style>

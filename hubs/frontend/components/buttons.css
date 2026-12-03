@@ -13,25 +13,3 @@ ion-button > ion-icon[slot='start'] {
 ion-button.link-button {
   --color: var(--ion-color-primary);
 }
-/* The main action of its card or dialog, only its icon: a square a finger hits, centred beside a text button, or as
-   wide as its card and as tall as the text button under it. */
-ion-button.icon-main {
-  align-self: center;
-  min-width: 44px;
-  min-height: 44px;
-}
-ion-button.icon-main[expand='block'] {
-  min-height: 50px;
-}
-ion-button.icon-main > ion-icon[slot='icon-only'] {
-  font-size: 1.5rem;
-}
-/* Two answers side by side, as wide as their card. */
-.button-pair {
-  display: flex;
-  gap: 8px;
-}
-.button-pair > ion-button {
-  flex: 1 1 0;
-  margin: 0;
-}

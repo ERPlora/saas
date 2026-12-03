@@ -155,7 +155,7 @@ onIonViewWillEnter(entered);
                 </p>
               </div>
             </div>
-            <div class="button-pair">
+            <div class="icon-pair">
               <AnswerButton
                 data-testid="invitation-accept"
                 answer="accept"

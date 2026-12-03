@@ -353,7 +353,6 @@ async function recover(): Promise<void> {
   </AppPage>
 </template>
 
-<style scoped src="../components/buttons.css"></style>
 <style scoped src="../components/panel-card.css"></style>
 <style scoped>
 .page-stack {

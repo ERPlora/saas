@@ -208,7 +208,6 @@ const openName = (business: BusinessRowOut) =>
   </div>
 </template>
 
-<style scoped src="./buttons.css"></style>
 <style scoped>
 .launch-main {
   margin-top: 16px;

@@ -69,6 +69,18 @@ describe('panel-chrome.css', () => {
     expect(rule('ion-button:where(.icon-action)')).toBe('min-height: 36px;');
     expect(CSS.indexOf('ion-button:where(.icon-action)')).toBeLessThan(CSS.indexOf(`@media ${TOUCH}`));
   });
+
+  // The launcher's «Open» came out 36 px tall over the 50 px of «Go to the panel», the second action.
+  it('the main action of a card that is only its icon (`icon-main`) stands as tall as the text button beside it', () => {
+    expect(rule('ion-button.icon-main')).toBe('align-self: center; min-width: 44px; min-height: 44px;');
+    expect(rule("ion-button.icon-main[expand='block']")).toBe('min-height: 50px;');
+    expect(rule("ion-button.icon-main > ion-icon[slot='icon-only']")).toBe('font-size: 1.5rem;');
+  });
+
+  it('two answers side by side (`icon-pair`) share the width of their card alike', () => {
+    expect(rule('.icon-pair')).toBe('display: flex; gap: 8px;');
+    expect(rule('.icon-pair > ion-button')).toBe('flex: 1 1 0; margin: 0;');
+  });
 });
 
 describe('the icon-only square', () => {

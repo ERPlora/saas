@@ -12,7 +12,7 @@ const emit = defineEmits<{ accept: [invitation: InvitationOut]; decline: [invita
 </script>
 
 <template>
-  <div class="button-pair launch-main">
+  <div class="icon-pair launch-main">
     <AnswerButton
       data-testid="launch-accept"
       answer="accept"

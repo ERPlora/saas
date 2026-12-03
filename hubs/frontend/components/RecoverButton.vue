@@ -65,5 +65,3 @@ async function recover(): Promise<void> {
     />
   </ion-button>
 </template>
-
-<style scoped src="./buttons.css"></style>

@@ -48,6 +48,33 @@ ion-button:where(.icon-action) {
   min-height: 36px;
 }
 
+/* The main action of its card or dialog, only its icon: a square a finger hits, centred beside a text button, or as
+   wide as its card and as tall as the text button under it. */
+ion-button.icon-main {
+  align-self: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+ion-button.icon-main[expand='block'] {
+  min-height: 50px;
+}
+ion-button.icon-main > ion-icon[slot='icon-only'] {
+  font-size: 1.5rem;
+}
+/* Two answers side by side, as wide as their card; the one that declines is neutral. */
+.icon-pair {
+  display: flex;
+  gap: 8px;
+}
+.icon-pair > ion-button {
+  flex: 1 1 0;
+  margin: 0;
+}
+.icon-pair > ion-button[fill='outline'] {
+  --color: var(--ion-text-color);
+  --border-color: color-mix(in oklab, var(--ion-text-color) 35%, transparent);
+}
+
 /* On a phone or a touch screen every target is 44 px: buttons of any size,
    icon-only ones in a toolbar also wide (the shared theme widens the others), the menu and back buttons, segments and
    tabs, chips. Ionic's native button inherits the host's `min-height`. A button in a toolbar (Back, a dialog's ✕) is

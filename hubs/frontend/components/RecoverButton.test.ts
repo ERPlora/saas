@@ -8,8 +8,8 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../__tests__/mod
 
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 
-import { describeCall, flush, ionProps, mountHubs } from '../__tests__/mount-hubs';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
+import { describeCall, flush, ionProps, mountHubs } from '../__tests__/mount-hubs';
 import RecoverButton from './RecoverButton.vue';
 
 const DELETED = {
