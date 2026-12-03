@@ -29,7 +29,7 @@ import { carriedText } from '../discount-text';
 import { formatDate } from '../format';
 import { formatAmount } from '../invoices';
 import { isFree } from '../store';
-import CancelPlanDialog from './CancelPlanDialog.vue';
+import CancelPlanDialog, { type PlanToCancel } from './CancelPlanDialog.vue';
 import CheckoutModal, { type CheckoutPurchase } from './CheckoutModal.vue';
 
 /** A row as the table keys and searches it: by its business. */
@@ -58,12 +58,11 @@ const { isWeb, surface } = useSurface();
 const keep = useCommand('billing.plan.keep');
 
 const live = useLive('billing.subscription.list', { limit: 100 });
-const unpaidLive = useLive('billing.invoice.list', { status: 'open', limit: 100 });
 const rows = computed<Row[]>(() =>
   (live.data.value?.rows ?? []).map((row) => ({ ...row, id: row.business.id ?? row.business.name, name: row.business.name })),
 );
 /** Loading, failed (the query, the stream, or nothing in time) or a real answer: never «All your businesses
- *  are on Free» on a failure. The unpaid invoices only feed «Cancel plan». */
+ *  are on Free» on a failure. */
 const state = useLiveState(live, { isEmpty: (data) => data.rows.length === 0 });
 const loadError = computed(() => (state.failed.value ? text(state.error.value) || t('billing.load.reason') : undefined));
 
@@ -180,13 +179,12 @@ const actions = computed<DataTableAction<Row>[]>(() => [
 ]);
 
 // ── Actions ─────────────────────────────────────────────────────────────────────────────────────
-const cancelling = shallowRef<Row | null>(null);
+const cancelling = shallowRef<PlanToCancel | null>(null);
 const cancelOpen = shallowRef(false);
 const keeping = shallowRef<string | null>(null);
 /** «Keep it with my card»: the business and its plan, for the secure payment. */
 const keepingWithCard = shallowRef<{ business: { id: string; name: string }; purchase: CheckoutPurchase } | null>(null);
 const takeOverOpen = shallowRef(false);
-const unpaidOf = (row: Row | null) => (row?.unpaid_invoice_id ? (unpaidLive.data.value?.rows.find((invoice) => invoice.id === row.unpaid_invoice_id) ?? null) : null);
 
 function onAction({ actionId: picked, row }: DataTableActionEvent<Row>): void {
   const id = row.business.id;
@@ -196,7 +194,13 @@ function onAction({ actionId: picked, row }: DataTableActionEvent<Row>): void {
   else if (actionId === 'view_invoices') void router.push({ path: `${BILLING}/invoices`, query: { business: id } });
   else if (actionId === 'view_invoice') void router.push({ path: `${BILLING}/invoices`, query: { business: id, status: 'open' } });
   else if (actionId === 'cancel_plan') {
-    cancelling.value = row;
+    cancelling.value = {
+      business: { id, name: row.name },
+      planName: row.plan.name,
+      endsAt: row.next_invoice?.date ?? row.ends_at,
+      modules: row.modules.map((module) => moduleNames.value[module.slug] ?? module.slug),
+      owes: row.unpaid_invoice_id !== null,
+    };
     cancelOpen.value = true;
   } else if (actionId === 'keep_plan') void keepPlan(row, id);
   else if (actionId === 'take_over') {
@@ -364,10 +368,8 @@ async function keepPlan(row: Row, id: string): Promise<void> {
   <WebOnly>
     <CancelPlanDialog
       v-model:open="cancelOpen"
-      :row="cancelling"
-      :module-names="moduleNames"
+      :target="cancelling"
       :free-plan="freePlan"
-      :unpaid="unpaidOf(cancelling)"
     />
     <CheckoutModal
       v-if="keepingWithCard"

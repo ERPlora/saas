@@ -16,7 +16,7 @@
       <div class="grid md:grid-cols-3 gap-5 items-stretch max-w-5xl mx-auto">
         {% for plan in plans %}
           <div class="ep-reveal" data-reveal="up" data-reveal-delay="{{ forloop.counter0|add:forloop.counter0 }}00">
-            {% include "public/components/pricing_card.html" with name=plan.name price=plan.price_label period=plan.period description=plan.description features=plan.display_features featured=plan.featured_label badge=plan.featured_label cta_template="public/landing/home/_plan_cta.html" %}
+            {% include "public/components/pricing_card.html" with name=plan.name price=plan.price_label period=plan.period description=plan.description features=plan.display_features featured=plan.featured_label badge=plan.featured_label cta_template="public/pricing/_card_cta.html" %}
           </div>
         {% endfor %}
       </div>
