@@ -416,6 +416,18 @@ class TestTheNewOwnersPayer:
         assert hub.billing_profile_id != old and hub.billing_profile.owner == team["admin"]
         assert BillingProfile.objects.get(pk=old).billing_name == "Olga SL"
 
+    def test_one_detail_of_the_new_owner_takes_nothing_from_the_old_owners_payer(self, business, team):
+        self.handed_over(business, team)
+        old = Hub.objects.get(pk=business.pk).billing_profile_id
+
+        saved = billing_profiles.billing_profile_update(
+            ctx_for(team["admin"]), BillingProfileIn(hub_id=business.id, billing_email="adela@example.com")
+        )
+
+        assert (saved.billing_name, saved.tax_id, saved.billing_email) == ("", "", "adela@example.com")
+        kept = BillingProfile.objects.get(pk=old)
+        assert (kept.billing_name, kept.tax_id) == ("Olga SL", "B12345674")
+
     def test_a_new_owner_at_the_free_limit_cannot_accept(self, business, team):
         from hubs.models import Plan, Subscription
 
