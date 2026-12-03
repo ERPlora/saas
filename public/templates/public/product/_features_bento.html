@@ -1,8 +1,24 @@
 {% load i18n %}
-{% comment %} The five cells of the platform's bento on /features/ (public/components/bento.html): what it gives, never the stack it is built with. {% endcomment %}
+{% comment %}
+  The cells of the bento on /features/ (public/components/bento.html): first what the product does (the point of sale,
+  the catalogue, the counter app and the assistant), then how the platform runs; never the stack it is built with.
+  The widths fill every row both in the six columns of a desktop and in the four of a tablet.
+{% endcomment %}
+{% trans "Point of sale" as heading %}
+{% trans "Take cash, card or a split payment, at the counter or at the table. Every sale issues its receipt or invoice and updates your stock." as body %}
+{% include "public/components/bento_item.html" with cols=4 rows=1 tone="primary" icon="calculator-outline" heading=heading body=body only %}
+{% trans "Product and service catalogue" as heading %}
+{% trans "Your products and services with their prices, categories and stock. Import your products from a CSV file." as body %}
+{% include "public/components/bento_item.html" with cols=2 rows=1 icon="lucide:tag" heading=heading body=body only %}
+{% trans "The app for your counter" as heading %}
+{% trans "It opens your ERPlora, prints your receipts and opens the cash drawer. Free for Windows, Linux and Android." as body %}
+{% include "public/components/bento_item.html" with cols=2 rows=1 icon="lucide:printer" heading=heading body=body only %}
+{% trans "AI assistant" as heading %}
+{% trans "Ask it in your own words, typing or by voice: it answers with your business's data and does the task for you. Before it changes anything, it asks you to confirm." as body %}
+{% include "public/components/bento_item.html" with cols=4 rows=1 tone="primary" icon="lucide:sparkles" heading=heading body=body only %}
 {% trans "Lightning fast" as heading %}
 {% trans "Process transactions in milliseconds, with live updates on every device." as body %}
-{% include "public/components/bento_item.html" with cols=4 rows=1 tone="primary" icon="lucide:zap" heading=heading body=body only %}
+{% include "public/components/bento_item.html" with cols=2 rows=1 icon="lucide:zap" heading=heading body=body only %}
 {% trans "Modular" as heading %}
 {% trans "Install only the apps you need and add more as you grow." as body %}
 {% include "public/components/bento_item.html" with cols=2 rows=1 icon="lucide:layers" heading=heading body=body only %}
@@ -14,4 +30,4 @@
 {% include "public/components/bento_item.html" with cols=2 rows=1 icon="lucide:smartphone" heading=heading body=body only %}
 {% trans "Enterprise security" as heading %}
 {% trans "Server-side sessions in secure cookies, sign-in with Google and a WAF on AWS." as body %}
-{% include "public/components/bento_item.html" with cols=2 rows=1 tone="success" icon="lucide:shield-check" heading=heading body=body only %}
+{% include "public/components/bento_item.html" with cols=4 rows=1 tone="success" icon="lucide:shield-check" heading=heading body=body only %}

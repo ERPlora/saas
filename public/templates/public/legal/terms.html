@@ -24,7 +24,7 @@
   {% include "public/partials/page_hero.html" with hero_eyebrow=hero_eyebrow hero_title=hero_title hero_description=hero_description hero_compact=True %}
 {% endblock %}
 
-{% block updated %}{% trans "November 21, 2026" %}{% endblock %}
+{% block updated %}{% trans "December 3, 2026" %}{% endblock %}
 
 {% block legal_text %}
 
@@ -74,7 +74,7 @@
           of their credentials and for all activity carried out under their account.
           Any unauthorized use must be reported immediately to
           {% endblocktrans %}
-          <a href="mailto:soporte@erplora.com" class="text-primary">soporte@erplora.com</a>.
+          <a href="mailto:{{ SUPPORT_EMAIL }}" class="text-primary">{{ SUPPORT_EMAIL }}</a>.
         </p>
 
         <h2>{% trans "3. Subscriptions and payments" %}</h2>
