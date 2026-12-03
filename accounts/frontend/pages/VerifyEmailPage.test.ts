@@ -252,7 +252,7 @@ describe('VerifyEmailPage: «Send a new code»', () => {
     expect(wrapper.getComponent(IonInput).classes()).not.toContain('ion-invalid');
   });
 
-  it('says no more codes can be sent when the server refuses another one (409) and the sign-up still waits', async () => {
+  it('stays and says it could not send one when the server refuses it (409) and the sign-up still waits', async () => {
     fakeAllauth({ 'GET /auth/session': pendingEmailVerification, 'POST /auth/email/verify/resend': conflict });
     const { click, notice, failure, router } = await mountPage();
     await click('verify-email-resend');
@@ -261,14 +261,25 @@ describe('VerifyEmailPage: «Send a new code»', () => {
     expect(router.currentRoute.value.path).toBe('/verify-email');
   });
 
-  it('goes back to the sign-in when the waiting sign-up is gone (409 and nothing pending)', async () => {
+  it('goes back to the sign-in, keeping next and saying why, when the waiting sign-up is gone (409 and nothing pending)', async () => {
     fakeAllauth({
       'GET /auth/session': [pendingEmailVerification, anonymous],
       'POST /auth/email/verify/resend': conflict,
     });
-    const { click, router } = await mountPage();
+    const { click, router } = await mountPage({ path: '/verify-email?next=%2Fhub-login%2F%3Fhub%3Da' });
     await click('verify-email-resend');
     expect(router.currentRoute.value.path).toBe('/launch');
+    expect(router.currentRoute.value.query).toEqual({ next: '/hub-login/?hub=a', notice: 'code_expired' });
+  });
+
+  it('leaves for next when the address was proven meanwhile in another tab (409 and signed in)', async () => {
+    fakeAllauth({
+      'GET /auth/session': [pendingEmailVerification, signedIn],
+      'POST /auth/email/verify/resend': conflict,
+    });
+    const { click } = await mountPage({ path: '/verify-email?next=%2Faccount' });
+    await click('verify-email-resend');
+    expect(assign).toHaveBeenCalledExactlyOnceWith('/account');
   });
 
   it('says to wait when codes were asked for too often (429)', async () => {

@@ -22,6 +22,7 @@ from itertools import count
 from types import SimpleNamespace
 
 import pytest
+from allauth.account.internal.flows import code_verification
 from allauth.account.models import EmailAddress
 from allauth.core.internal import ratelimit
 from django.conf import settings
@@ -44,6 +45,9 @@ CONFIRM_CODE = f"{BROWSER}/auth/code/confirm"
 NEWCOMER = "new@example.com"
 #: The sign-ups one address may start in an hour (``UNIFIED_SIGNUP_RATELIMIT``).
 SIGNUPS_AN_HOUR = 10
+#: How long a sign-up waits for its code (allauth's default), and the least time between two codes of an account.
+SIGNUP_WAITS_SECONDS = 15 * 60
+RESEND_EVERY_SECONDS = 10
 
 User = get_user_model()
 
@@ -82,12 +86,13 @@ def invited(db):
 
 @pytest.fixture
 def wait(monkeypatch):
-    """``wait(seconds)`` moves the clock of allauth's rate limits forward, as if that long went by."""
+    """``wait(seconds)`` moves the clock of allauth's rate limits and mailed codes forward, as if that long went by."""
     offset = 0.0
     clock = SimpleNamespace(
         time=lambda: time.time() + offset, monotonic=time.monotonic, sleep=time.sleep
     )
     monkeypatch.setattr(ratelimit, "time", clock)
+    monkeypatch.setattr(code_verification, "time", clock)
 
     def advance(seconds: float) -> None:
         nonlocal offset
@@ -373,6 +378,28 @@ class TestCreateAccountCreatesTheAccount:
         assert response.status_code == 200
         assert len(mail.outbox) == 2
         assert _post(browser, VERIFY_EMAIL, {"key": _code(mail.outbox[1])}).status_code == 200
+
+    def test_as_many_codes_as_asked_for_while_the_sign_up_waits_one_every_10_seconds(self, browser, wait):
+        """The 10 s are the only limit: a person whose mail does not come is never left without a way to ask again."""
+        _create_account(browser, NEWCOMER)
+        answers = []
+        for _ in range(SIGNUP_WAITS_SECONDS // RESEND_EVERY_SECONDS - 1):
+            wait(RESEND_EVERY_SECONDS + 0.001)
+            answers.append(_post(browser, RESEND_CODE).status_code)
+
+        assert set(answers) == {200}
+        assert len(mail.outbox) == 1 + len(answers)
+        assert _post(browser, VERIFY_EMAIL, {"key": _code(mail.outbox[-1])}).status_code == 200
+
+    def test_once_the_sign_up_stops_waiting_no_code_is_sent_and_nothing_waits(self, browser, wait):
+        _create_account(browser, NEWCOMER)
+        wait(SIGNUP_WAITS_SECONDS + 1)
+
+        response = _post(browser, RESEND_CODE)
+
+        assert response.status_code == 409
+        assert len(mail.outbox) == 1
+        assert _pending(browser.get(SESSION)) == []
 
 
 class TestCreateAccountNeverSignsIn:

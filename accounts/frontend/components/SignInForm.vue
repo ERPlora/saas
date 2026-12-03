@@ -25,7 +25,7 @@ import { ApiError, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonIcon, IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, onMounted, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { type RouteLocationNormalizedLoaded, useRoute, useRouter } from 'vue-router';
+import { type RouteLocationNormalizedLoaded, type RouteLocationRaw, useRoute, useRouter } from 'vue-router';
 
 import { localNext } from '../next';
 import { LAUNCHER } from '../paths';
@@ -109,12 +109,33 @@ const home = pageOf(route);
  * the form keeps its tab and its notice on the way out (saas#291) and follows the address again when it comes back.
  */
 const query = shallowRef(route.query);
+/** The login went on to the mailed code or the authenticator app: what was typed is that login's, not the next one's. */
+let handedOver = false;
+/** The form's turn: another one draws its inputs anew, the password's closed eye included. */
+const turn = shallowRef(0);
 watch(
   () => route.fullPath,
   () => {
-    if (pageOf(route) === home) query.value = route.query;
+    if (pageOf(route) !== home) return;
+    query.value = route.query;
+    if (handedOver) startOver();
   },
 );
+
+/** Back from a handed-over login, the form starts empty, as after a reload. */
+function startOver(): void {
+  handedOver = false;
+  turn.value += 1;
+  email.value = '';
+  password.value = '';
+  clearErrors();
+}
+
+/** Leaves for the page where the login goes on. */
+async function handOver(to: RouteLocationRaw): Promise<void> {
+  await router.push(to);
+  handedOver = true;
+}
 
 const tab = shallowRef<Tab>(tabOf(query.value.tab));
 const texts = computed(() => TEXTS[tab.value]);
@@ -182,9 +203,9 @@ async function submit(): Promise<void> {
     if (state.authenticated) {
       leave();
     } else if (state.pendingFlow === SECOND_FACTOR_FLOW) {
-      await router.push({ path: TWO_FACTOR, query: keepNext.value });
+      await handOver({ path: TWO_FACTOR, query: keepNext.value });
     } else if (state.pendingFlow && MAILED_CODE_FLOWS.includes(state.pendingFlow)) {
-      await router.push({ path: MAILED_CODE, query: keepNext.value, state: { email: email.value, flow: state.pendingFlow } });
+      await handOver({ path: MAILED_CODE, query: keepNext.value, state: { email: email.value, flow: state.pendingFlow } });
     } else {
       // Any other further step has no page in this SPA.
       failure.value = t(texts.value.failed);
@@ -239,6 +260,7 @@ async function submit(): Promise<void> {
   </InlineFeedback>
 
   <form
+    :key="turn"
     data-testid="login-form"
     novalidate
     @submit.prevent="submit"
