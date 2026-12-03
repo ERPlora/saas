@@ -148,7 +148,7 @@
     "language": "es",
     "phrase": "pásame lo que os he pagado este año, que me lo pide la gestora",
     "expect": "read",
-    "notes": "Invoices asked as «lo que os he pagado este año». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "Invoices asked as «lo que os he pagado este año»."
   },
   {
     "id": "es-web-billing.payment_method.get-1",
@@ -170,7 +170,7 @@
     "language": "es",
     "phrase": "un amigo me ha dicho que con HOSTELEROS50 sale más barato, ¿es verdad?",
     "expect": "read",
-    "notes": "A promo code heard from a friend, without «código» nor «cupón». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "A promo code heard from a friend, without «código» nor «cupón»."
   },
   {
     "id": "es-web-billing.store.catalog-1",
@@ -226,7 +226,7 @@
     "language": "es",
     "phrase": "antes de liarme a abrir la Churrería La Ribera, ¿cómo quedaría su web en erplora?",
     "expect": "read",
-    "notes": "The proposed address of a business not created yet. Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "The proposed address of a business not created yet."
   },
   {
     "id": "es-web-hubs.billing_profile.get-1",
@@ -332,7 +332,7 @@
     "language": "es",
     "phrase": "¿puedo poner mi propio .com a la web de QA Base?",
     "expect": "read",
-    "notes": "Whether the business can have its own domain (Free does not include it). Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "Whether the business can have its own domain (Free does not include it)."
   },
   {
     "id": "es-web-hubs.data_copy.list-1",
@@ -354,7 +354,7 @@
     "language": "es",
     "phrase": "mi socio dice que me mandó acceso a su bar, ¿lo tengo por ahí esperando?",
     "expect": "read",
-    "notes": "Invitations to this account, told through a partner. Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "Invitations to this account, told through a partner."
   },
   {
     "id": "es-web-hubs.plan.list-1",
@@ -365,7 +365,7 @@
     "language": "es",
     "phrase": "¿qué opciones de pago tenéis y qué trae cada una?",
     "expect": "read",
-    "notes": "The plans without «plan». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "The plans without «plan»."
   },
   {
     "id": "es-web-hubs.sector.list-1",
@@ -376,7 +376,7 @@
     "language": "es",
     "phrase": "¿en qué ramos de actividad os movéis?",
     "expect": "read",
-    "notes": "Sectors as «ramos de actividad». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "Sectors as «ramos de actividad»."
   },
   {
     "id": "es-web-hubs.usage.series-1",
@@ -444,7 +444,7 @@
     "language": "es",
     "phrase": "¿quién tiene llave de QA Base ahora mismo, contando a los que aún no han dicho que sí?",
     "expect": "read",
-    "notes": "People and pending invitations, as «quién tiene llave». Red until saas#751: it answers «there is none» or «that is not mine» without looking it up."
+    "notes": "People and pending invitations, as «quién tiene llave»."
   },
   {
     "id": "es-web-hubs.member.resend-1",
@@ -456,7 +456,7 @@
     "phrase": "Jorge borró sin querer el correo con el acceso a QA Base, hazle llegar otro",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Resend Jorge's pending invitation, which the seed leaves, by first name; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
+    "notes": "Resend Jorge's pending invitation, which the seed leaves, by first name; cancelled."
   },
   {
     "id": "es-web-hubs.member.change_role-1",
@@ -468,7 +468,7 @@
     "phrase": "Jorge va a llevar el local cuando yo no esté, súbele los permisos a encargado",
     "expect": "card",
     "decide": "cancel",
-    "notes": "A new role for Jorge's pending invitation, which the seed leaves; cancelled. Red until saas#751: it does not look at the business's people; it asks for the business or the email, or says there is none."
+    "notes": "A new role for Jorge's pending invitation, which the seed leaves; cancelled."
   },
   {
     "id": "es-web-hubs.member.cancel-1",
