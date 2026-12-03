@@ -10,13 +10,14 @@
 // leaves: `next` can be a Django route (`/hub-login/` sends here when the jump needs it).
 import { ApiError, createAllauthClient, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
 import { ionIconSrc } from '@erplora/ui/shell';
-import { IonButton, IonIcon, IonInput, IonInputPasswordToggle } from '@ionic/vue';
+import { IonButton, IonIcon, IonInput } from '@ionic/vue';
 import { computed, onMounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import AuthShell from '../components/AuthShell.vue';
 import CodeField from '../components/CodeField.vue';
+import PasswordToggle from '../components/PasswordToggle.vue';
 import { localNext } from '../next';
 import { LAUNCHER } from '../paths';
 
@@ -155,7 +156,7 @@ async function submit(): Promise<void> {
           :error-text="fields.password"
           :class="invalid('password')"
         >
-          <ion-input-password-toggle slot="end" />
+          <PasswordToggle />
         </ion-input>
       </div>
 

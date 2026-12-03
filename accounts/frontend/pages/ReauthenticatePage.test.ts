@@ -70,7 +70,7 @@ describe('ReauthenticatePage: with the password (account/reauthenticate.html)', 
       '••••••••••',
       'current-password',
     ]);
-    expect(wrapper.find('ion-input-password-toggle[slot="end"]').exists()).toBe(true);
+    expect(wrapper.find('ion-input [data-testid="password-toggle"]').exists()).toBe(true);
     const submit = button('reauth-submit')!;
     expect([submit.props('type'), submit.props('color'), submit.props('size'), submit.text()]).toEqual([
       'submit',

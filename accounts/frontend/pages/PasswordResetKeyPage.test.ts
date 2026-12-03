@@ -77,7 +77,7 @@ describe('PasswordResetKeyPage: the page of the template', () => {
       'md',
     ]);
     expect([password.props('labelPlacement'), password.props('autocomplete')]).toEqual(['floating', 'new-password']);
-    expect(wrapper.find('ion-input-password-toggle[slot="end"]').exists()).toBe(true);
+    expect(wrapper.find('ion-input [data-testid="password-toggle"]').exists()).toBe(true);
     const submit = button('password-reset-key-submit')!;
     expect([submit.props('type'), submit.props('color'), submit.props('size'), submit.props('expand'), submit.text()]).toEqual([
       'submit',
