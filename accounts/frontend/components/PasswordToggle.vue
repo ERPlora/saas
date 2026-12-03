@@ -24,6 +24,7 @@ function toggle(): void {
     slot="end"
     data-testid="password-toggle"
     type="button"
+    color="primary"
     fill="clear"
     shape="round"
     :aria-label="$t(label)"
