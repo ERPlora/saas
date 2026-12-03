@@ -1,4 +1,4 @@
-// The account's businesses on the entry: one is a card with «Open X», several a list with «Open» on each. The page
+// The account's businesses on the entry: one is a card with a wide «Open», several a list with «Open» on each. The page
 // holds the opening, so the piece only says which business is opening and hands «Open» back to it.
 // clock: data only — no code under test compares these dates with now.
 import { describe, expect, it, vi } from 'vitest';
@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { business } from '../__tests__/businesses';
 import { setUpLaunchPage } from '../__tests__/launch-page';
 import { ionProps, mountHubs } from '../__tests__/mount-hubs';
-import { iconAction, labelled } from '../../../frontend/__tests__/icon-action';
+import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import LaunchBusinesses from './LaunchBusinesses.vue';
 
 setUpLaunchPage();
@@ -24,22 +24,22 @@ async function setup(rows: unknown[], opening: string | null = null) {
 }
 
 describe('LaunchBusinesses', () => {
-  it('one business is a card whose large «Open X» hands the business to the page', async () => {
+  it('one business is a card whose wide «Open» hands the business to the page', async () => {
     const s = await setup([BAKERY]);
     expect(s.wrapper.findAll('[data-testid="launch-business"]')).toHaveLength(1);
     expect(s.wrapper.find('.launch-list').exists()).toBe(false);
     const [open] = s.opens();
-    expect(iconAction(open.element)).toEqual(labelled('Open Panadería López'));
-    expect(ionProps(open, 'size', 'fill', 'disabled')).toEqual({ size: 'large', fill: 'solid', disabled: false });
+    expect(iconAction(open.element)).toEqual(iconOnly('Open Panadería López'));
+    expect(ionProps(open, 'expand', 'fill', 'disabled')).toEqual({ expand: 'block', fill: 'solid', disabled: false });
     await open.trigger('click');
     expect(s.handed()).toEqual([[BAKERY]]);
   });
 
-  it('one business that owes puts paying first: «Open» is the second action, outlined and of normal size', async () => {
+  it('one business that owes puts paying first: «Open» is the second action, outlined', async () => {
     const s = await setup([OWED]);
     expect(s.wrapper.find('[data-testid="unpaid-pay"]').exists()).toBe(true);
     const [open] = s.opens();
-    expect(ionProps(open, 'size', 'fill')).toEqual({ size: undefined, fill: 'outline' });
+    expect(ionProps(open, 'fill')).toEqual({ fill: 'outline' });
     expect(open.classes()).toContain('launch-second');
   });
 
@@ -53,10 +53,10 @@ describe('LaunchBusinesses', () => {
     warn.mockRestore();
   });
 
-  it('while the page opens the only business, its button says so, spins and cannot be pressed', async () => {
+  it('while the page opens the only business, its button is named so, spins and cannot be pressed', async () => {
     const s = await setup([BAKERY], 'bakery');
     const [open] = s.opens();
-    expect(iconAction(open.element)).toEqual(labelled('Opening Panadería López…'));
+    expect(iconAction(open.element)).toEqual(iconOnly('Opening Panadería López…'));
     expect(open.find('ion-spinner').exists()).toBe(true);
     expect(ionProps(open, 'disabled')).toEqual({ disabled: true });
   });
@@ -72,7 +72,7 @@ describe('LaunchBusinesses', () => {
     const tiles = s.wrapper.get('.launch-list').findAll('[data-testid="launch-business"]');
     expect(tiles.map((tile) => tile.get('h2').text())).toEqual(['Bar La Plaza', 'Panadería López']);
     expect(tiles.map((tile) => tile.find('.tag-recent').exists())).toEqual([true, false]);
-    expect(s.opens().map((open) => iconAction(open.element))).toEqual([labelled('Open', 'Open Bar La Plaza'), labelled('Open', 'Open Panadería López')]);
+    expect(s.opens().map((open) => iconAction(open.element))).toEqual([iconOnly('Open Bar La Plaza'), iconOnly('Open Panadería López')]);
     await s.opens()[1].trigger('click');
     expect(s.handed()).toEqual([[BAKERY_BEFORE]]);
   });
