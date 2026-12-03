@@ -93,6 +93,19 @@ describe('SignInForm: coming back to it after its login was handed over', () => 
     ]);
   });
 
+  it('empties itself once: what is typed after coming back stays when the tab changes', async () => {
+    fakeAllauth({ 'POST /auth/login': pendingLoginCode });
+    const mounted = await mountForm();
+    await mounted.signIn('typo@exmaple.com', 'first');
+    await arriveAt(mounted, '/launch');
+
+    await mounted.input('email').setValue('owner@example.com');
+    mounted.chooseTab('signup');
+    await flushPromises();
+
+    expect(typed(mounted)).toEqual(['owner@example.com', '']);
+  });
+
   it('keeps what was typed when nothing was handed over («Forgot your password?» and back, a tab)', async () => {
     const mounted = await mountForm();
     await mounted.input('email').setValue('owner@example.com');
