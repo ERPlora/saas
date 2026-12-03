@@ -355,6 +355,15 @@ def test_the_tax_id_sent_alone_is_read_in_the_country_of_the_payer(business, own
     assert stored(business) == PAYER | {"tax_id": "B27593136"}
 
 
+def test_a_tax_id_not_sent_keeps_the_spelling_it_has(business, owner, payer):
+    """One stored before its spelling was unified: another detail changes, and this one is not rewritten."""
+    BillingProfile.objects.update(tax_id="b-1234567-4")
+
+    update(owner, business, billing_email="administracion@example.com")
+
+    assert stored(business) == PAYER | {"billing_email": "administracion@example.com", "tax_id": "b-1234567-4"}
+
+
 def test_a_postal_code_sent_alone_is_one_of_the_country_of_the_payer(business, owner, payer):
     with pytest.raises(InvalidPayload) as refused:
         update(owner, business, billing_postal_code="3500")
