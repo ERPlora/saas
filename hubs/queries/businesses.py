@@ -43,7 +43,7 @@ from hubs.schemas.common import ByIdIn
     output=BusinessListOut,
     expose_api=True,
     ai=AI(
-        description="Lists the businesses of this account: name, address, status and plan.",
+        description="Lists the businesses of this account with only their name, address, status and plan.",
         asks={
             "en": ("what businesses do I have?", "list my shops", "show all my businesses"),
             "es": ("¿qué negocios tengo?", "enséñame mis negocios", "¿cuántos locales tengo?"),
