@@ -393,7 +393,7 @@ test.describe('billing', () => {
     // No Stripe here: the server says it cannot show the card now, never invents one.
     await expect(page.getByTestId('payment-card-detail')).toHaveText('We cannot show the card right now: try again in a few minutes.');
     await expect(page.getByTestId('profile-name')).toHaveText('Panadería López S.L.');
-    await expect(page.locator('.kv')).toContainText('B12345678');
+    await expect(page.locator('.kv')).toContainText('B12345674');
     await expect(page.locator('.kv')).toContainText('C/ Mayor 12, 28013 Madrid');
     await page.getByTestId('profile-edit').click();
     await expect(page.getByTestId('vies-status')).toHaveText('Valid tax ID.');
