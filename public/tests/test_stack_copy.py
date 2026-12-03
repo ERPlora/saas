@@ -8,10 +8,7 @@ of the public templates (template comments and scripts aside: they are for devel
 Spanish in the catalog and the help guides, so the next «Built on Django» is caught wherever
 somebody writes it.
 
-The guarantees a buyer asks about are not the stack: ``/security/`` keeps TLS, PBKDF2 and AWS, and
-it is not touched here. Its «Cookie consent (django-cookie-consent)» is the one exemption, and it
-retires itself as in ``test_backup_promise.py``: once the page no longer says it, the exemption has
-to leave the list.
+The guarantees a buyer asks about are not the stack: ``/security/`` keeps TLS, PBKDF2 and AWS.
 """
 
 import re
@@ -37,10 +34,6 @@ TEMPLATE_COMMENT = re.compile(
 )
 SCRIPT = re.compile(r"<script\b.*?</script>", re.S | re.IGNORECASE)
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
-#: ``(template, sentence)`` still allowed to name a piece of the stack, see the module docstring.
-EXEMPT: tuple[tuple[str, str], ...] = (
-    ("public/product/_security_lists.html", "Cookie consent (django-cookie-consent)"),
-)
 
 
 def names_the_stack(text: str) -> list[str]:
@@ -58,11 +51,7 @@ def template_offenders() -> dict[str, list[str]]:
     found = {}
     for path in sorted(PUBLIC_TEMPLATES.rglob("*.html")):
         name = str(path.relative_to(PUBLIC_TEMPLATES))
-        source = copy_of(path.read_text(encoding="utf-8"))
-        for template, sentence in EXEMPT:
-            if template == name:
-                source = source.replace(sentence, "")
-        if hits := names_the_stack(source):
+        if hits := names_the_stack(copy_of(path.read_text(encoding="utf-8"))):
             found[name] = hits
     return found
 
@@ -74,11 +63,10 @@ def test_no_public_template_names_the_stack():
 
 
 def test_no_message_of_the_public_catalog_names_the_stack():
-    exempt = {sentence for _, sentence in EXEMPT}
     offenders = [
         (msgid, msgstr)
         for msgid, msgstr in catalog_entries()
-        if msgid and msgid not in exempt and names_the_stack(f"{msgid} {msgstr}")
+        if msgid and names_the_stack(f"{msgid} {msgstr}")
     ]
 
     assert offenders == []
@@ -91,14 +79,6 @@ def test_no_help_guide_names_the_stack(guide):
     assert names_the_stack(guide.read_text(encoding="utf-8")) == []
 
 
-def test_the_exemptions_still_earn_their_place():
-    """Self-retiring: an exemption whose template no longer says it must leave the list."""
-    for template, sentence in EXEMPT:
-        assert sentence in copy_of(
-            (PUBLIC_TEMPLATES / template).read_text(encoding="utf-8")
-        ), template
-
-
 @pytest.mark.parametrize(
     "sentence",
     [
@@ -107,6 +87,7 @@ def test_the_exemptions_still_earn_their_place():
         "✓ Vue 3 (Reactivity & Interactivity)",
         "✓ PostgreSQL 18",
         "Built with Django 6.1 and modern web components.",
+        "Cookie consent (django-cookie-consent)",
         "A cloud-native architecture on AWS",
         "Managed PostgreSQL, with continuous backups",
         "(Django): keeps you logged in.",

@@ -22,6 +22,7 @@ from public.tests.pricing_pages import (
     get,
     html_of,
     make_plan,
+    plan_table,
     upgrade_section,
     visible_markup,
 )
@@ -153,6 +154,25 @@ def test_pricing_page_publishes_no_uptime_sla(client, seeded):
 
     match = re.search(r"\d{2}[.,]\d+\s*%\s*(uptime|SLA|disponibilidad)", html, re.I)
     assert match is None, match and match.group(0)
+
+
+@pytest.mark.parametrize(
+    ("language", "start_free", "get_started"),
+    [("en", "Start free", "Get started"), ("es", "Empieza gratis", "Empezar")],
+)
+def test_only_the_free_plan_says_start_free(no_plans, client, language, start_free, get_started):
+    """Every business starts on Free and is upgraded later, so a paid plan does not promise a free start: the card and
+    the row of the table say the same, as on the home (PUBLIC-F11)."""
+    make_plan("free", price_monthly=Decimal("0"))
+    make_plan("starter")
+
+    html = html_of(client, language=language)
+    cards = [card.split("</a>", 1)[0] for card in html.split('class="ep-pricing-card__name">')[1:]]
+    rows = [row.split("</tr>", 1)[0] for row in plan_table(html).split("<strong>")[1:]]
+
+    for free, starter in (cards, rows):
+        assert start_free in free and get_started not in free
+        assert get_started in starter and start_free not in starter
 
 
 # --- Internal plans are never public -----------------------------------------------------------
