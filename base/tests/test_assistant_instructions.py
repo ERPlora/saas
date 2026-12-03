@@ -76,6 +76,22 @@ class TestTheInstructions:
         assert "without calling any tool" in first_rule
         assert "even when a search finds no tool for it" in first_rule
 
+    @pytest.mark.parametrize(
+        "looked_up",
+        ["what a business of this account is charged now", "the card or payment method on file", "the tax its fee"],
+    )
+    def test_where_nothing_is_sold_what_the_account_has_and_pays_is_read_and_answered(self, looked_up):
+        """Asked in the app what it is charged each month for a business, which card it has on file or what tax its fee
+        would carry, the real model answered only the Store's sentence, even after reading the subscriptions: the rule
+        leaves them out before it says that sentence, and has them answered from what their tools return."""
+        text = assistant_instructions.instructions(
+            language="en", account=assistant.Account("Lena"), screens={}, sells=False
+        )
+
+        first_rule = " ".join(text.split("\n- ")[1].split())
+        assert 0 <= first_rule.find(looked_up) < first_rule.index("your whole answer")
+        assert "answer from what they return" in first_rule
+
     @pytest.mark.parametrize("language", ["es", "en"])
     def test_where_it_sells_a_paid_plan_is_linked_to_the_store_and_to_no_other_screen(self, account, language):
         """No tool puts a business on a paid plan; asked for it, the real model sent people to Billing or Businesses."""

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { item, observed } from './__tests__/assistant-battery';
-import { BATTERY_A, realProviderMode, renderReport, verdictOf } from './assistant-battery';
+import { BATTERY_A, realProviderMode, realSecrets, renderReport, verdictOf } from './assistant-battery';
 import { citationOf, parseFrames, summarizeTurns } from './assistant-turns';
 
 /** One server-sent event of the turn, as `assistant.turn.sse` writes it. */
@@ -175,6 +175,19 @@ describe('realProviderMode', () => {
   it('refuses to run on GitHub Actions: the real model and its keys never go to the CI', () => {
     expect(() => realProviderMode({ QA_REAL_PROVIDER: '1', GITHUB_ACTIONS: 'true' })).toThrow(/never in the CI/);
     expect(realProviderMode({ GITHUB_ACTIONS: 'true' })).toBe(false);
+  });
+});
+
+describe('realSecrets', () => {
+  it('takes every API key of the runner, whichever provider answers, and nothing else', () => {
+    const env = {
+      ANTHROPIC_API_KEY: 'sk-ant-key-0001',
+      OPENAI_API_KEY: 'sk-openai-key-0001',
+      DASHSCOPE_API_KEY: ' ',
+      QA_ANSWER_KEY_ENV: 'ANTHROPIC_API_KEY',
+      HOME: '/Users/qa',
+    };
+    expect(realSecrets(env)).toEqual(['sk-ant-key-0001', 'sk-openai-key-0001']);
   });
 });
 
