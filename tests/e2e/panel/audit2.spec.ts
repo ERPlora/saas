@@ -3,7 +3,7 @@
 //     the hints read ≥ 4.5:1, light and dark (text colour against the colours painted under it);
 //   - «Skip to content» inside a landmark of its own, pointing at an element that exists;
 //   - at 390 px a business's title is not cut; a manager's deep link says it has no permission;
-//     an address that does not exist speaks of the panel and leads to Businesses;
+//     an address that does not exist speaks of the panel, leads to Businesses and offers support;
 //   - the one-Free-business limit before the form; a Free business is offered the plans sold at
 //     sign-up, and the Store opens on a business that can buy; unpaid invoices have no PDF;
 //   - the grouped notice of Businesses in Billing's order, with amounts; a deleted business is
@@ -20,7 +20,7 @@ import { runSeed } from './django';
 import { expect, test } from './fixtures';
 import { bell, expectBell, featureNotice } from './notices';
 import { watchPageErrors } from './page-events';
-import { settled } from './screen';
+import { expectNoSidewaysScroll, settled, VIEWPORTS } from './screen';
 import { apiPost, signIn, signInAs } from './session';
 
 const SHOTS_DIR = process.env.SHOTS_DIR ?? '/tmp/panel-fix3';
@@ -174,12 +174,22 @@ test.describe('the chrome', () => {
     await page.screenshot({ path: join(SHOTS_DIR, 'business-forbidden-390-light.png') });
   });
 
-  test('an address that does not exist speaks of the panel and leads to Businesses', async ({ page }) => {
+  test('an address that does not exist speaks of the panel, offers support and leads to Businesses', async ({ page }) => {
     await signIn(page.request, panelAccount('several'));
+    // «Contact Support» writes to the address the private half's own error page gives (ACCOUNTS-F42).
+    await page.goto('/accounts/no-such-page/');
+    const support = await page.getByRole('link', { name: 'Contact Support' }).getAttribute('href');
+    expect(support).toMatch(/^mailto:.+@/);
     await page.goto('/no-such-page');
     const notFound = shown(page).getByTestId('not-found');
     await expect(notFound).toContainText('The address you opened is not part of the panel.');
     await expect(notFound).not.toContainText('hub');
+    await expect(notFound.getByRole('link', { name: 'Contact Support' })).toHaveAttribute('href', support!);
+    for (const viewport of [...VIEWPORTS, { width: 1280, height: 665 }]) {
+      await page.setViewportSize(viewport);
+      await expectNoSidewaysScroll(page, `not found at ${viewport.width}`);
+      await expect(shown(page).getByTestId('not-found-support')).toBeInViewport({ ratio: 1 });
+    }
     await shown(page).getByTestId('not-found-home').click();
     await expect(page).toHaveURL(/\/dashboard\/businesses$/);
   });

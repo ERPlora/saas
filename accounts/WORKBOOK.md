@@ -214,7 +214,9 @@ una tableta o un móvil se abre con el botón del menú de la barra superior.
 En la web pública, con su menú y su pie: «Página no encontrada» y «La página que buscas no existe o ha cambiado de
 dirección.», o «Algo ha fallado» y «Algo ha fallado por nuestra parte. Vuelve a intentarlo en unos minutos.», con
 «Volver a la página de inicio». En la parte privada (la cuenta y la entrada): «No hemos podido encontrar esta página»
-o «Algo ha ido mal por nuestra parte», con «Inicio» y «Contactar Soporte».
+o «Algo ha ido mal por nuestra parte», con «Inicio» y «Contactar Soporte». En el panel, con su menú: «Esta página no
+existe» y «La dirección que has abierto no forma parte del panel. Puede ser un enlace antiguo o mal copiado: tus
+negocios, la facturación y tu cuenta están en el menú.», con «Ir a mis negocios» y «Contactar Soporte».
 
 ### Página de mantenimiento
 «503 · Mantenimiento», «Volvemos enseguida», «Estamos mejorando ERPlora. Vuelve en unos minutos; tus datos están a
@@ -860,7 +862,7 @@ Actor: cualquiera
 Pantalla: Página de error, el admin de erplora.com
 Pasos:
 1. Quien llega a una dirección de la web pública que no existe ve «Página no encontrada» y «La página que buscas no existe o ha cambiado de dirección.», con el menú y el pie de la web y «Volver a la página de inicio».
-2. En la parte privada (la cuenta, la entrada) ve «No hemos podido encontrar esta página», con «Inicio» y «Contactar Soporte».
+2. En la parte privada (la cuenta, la entrada) ve «No hemos podido encontrar esta página», con «Inicio» y «Contactar Soporte». En el panel, con la sesión abierta, ve «Esta página no existe» dentro del panel, con su menú, «Ir a mis negocios» y «Contactar Soporte», que escribe al mismo correo de soporte (PUBLIC-F18); sin sesión, la dirección lleva a la **Entrada**.
 3. Si erplora.com falla, la web pública enseña «Algo ha fallado» y «Algo ha fallado por nuestra parte. Vuelve a intentarlo en unos minutos.»; la parte privada, «Algo ha ido mal por nuestra parte». Las dos, en el idioma de quien visita.
 4. El personal ve el admin con el nombre de ERPlora: «ERPlora Cloud» arriba y «Administración» en su portada.
 Entra: la dirección pedida y el idioma de quien visita.

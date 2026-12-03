@@ -10,6 +10,7 @@ vi.mock('@erplora/ui/sdk', async (original) => (await import('./__tests__/main-d
 
 import { ApiError, createAllauthClient } from '@erplora/ui/sdk';
 
+import { embedSupportEmail } from '../accounts/frontend/__tests__/support-email';
 import { assign, fakeShell, importBoot, main, ME, renderShellHtml, setUpMain, shellOptions } from './__tests__/main-boot';
 import { sdk } from './__tests__/main-doubles';
 
@@ -137,6 +138,13 @@ describe('the panel', () => {
     fakeShell();
     await main.boot({});
     expect(shellOptions().homePath).toBe('/dashboard/businesses');
+  });
+
+  it('a page that does not exist offers «Contact Support» at the address the server embeds, the one of every error page', async () => {
+    fakeShell();
+    embedSupportEmail('help@erplora.test');
+    await main.boot({});
+    expect(shellOptions().supportHref).toBe('mailto:help@erplora.test');
   });
 
   it('a page that does not exist speaks of the panel, not of a hub', () => {
