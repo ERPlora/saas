@@ -139,6 +139,14 @@ def test_features_starts_with_what_the_product_does(client, language, headings):
     assert cells[:4] == headings
 
 
+def test_the_features_grid_does_not_wait_for_a_scroll_to_show(client):
+    """Stacked on a phone, the nine cells are so tall that less of the grid than the scroll reveal asks for fits on
+    the first screen: wrapped in one reveal, the page opened with nothing under its heading."""
+    html = page(client, "/features/")
+
+    assert "ep-reveal" not in html[html.index("</h1>") : html.index('class="ep-bento ')]
+
+
 def test_features_in_spanish(client):
     html = page(client, "/features/", "es")
 

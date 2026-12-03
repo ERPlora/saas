@@ -22,9 +22,8 @@
 
   <section class="ep-section--compact ep-section--divider">
     <div class="ep-container ep-section-content">
-      <div class="ep-reveal" data-reveal="up">
-        {% include "public/components/bento.html" with items_template="public/product/_features_bento.html" cols=6 only %}
-      </div>
+      {% comment %} No scroll reveal: stacked on a phone the grid is too tall to reach the reveal's threshold on the first screen. {% endcomment %}
+      {% include "public/components/bento.html" with items_template="public/product/_features_bento.html" cols=6 only %}
     </div>
   </section>
 

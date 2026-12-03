@@ -148,7 +148,7 @@ WITHOUT_MESSAGES = {"_card_cta.html"}
 
 @pytest.mark.parametrize(
     "template",
-    [*(path for path in sorted(PRICING_TEMPLATES.glob("*.html")) if path.name not in WITHOUT_MESSAGES), VAT_NOTE],
+    [*sorted(PRICING_TEMPLATES.glob("*.html")), VAT_NOTE],
     ids=lambda path: path.name,
 )
 def test_every_message_of_a_pricing_template_has_its_spanish_entry(template):
@@ -158,7 +158,7 @@ def test_every_message_of_a_pricing_template_has_its_spanish_entry(template):
         catalog = gettext.GNUTranslations(compiled)._catalog
     messages = template_messages(template)
 
-    assert messages, f"{template.name} has no translatable message"
+    assert bool(messages) != (template.name in WITHOUT_MESSAGES), f"{template.name}: {messages}"
     assert [m for m in messages if not catalog.get(m)] == []
 
 
