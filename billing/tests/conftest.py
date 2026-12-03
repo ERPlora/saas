@@ -235,7 +235,8 @@ def inventory(db):
 
 def pay(hub, *, plan="starter", interval="month", modules=(), status="active", cancel_at_period_end=False,
         sub_id="sub_1", customer="cus_1", **extra):
-    """The business as its Stripe subscription leaves it once paid (what the webhook applies)."""
+    """The business as its Stripe subscription leaves it once paid: its payer became a customer to open the checkout,
+    and the webhook applies the rest."""
     from datetime import timedelta
 
     from django.utils import timezone
@@ -245,8 +246,10 @@ def pay(hub, *, plan="starter", interval="month", modules=(), status="active", c
     from hubs.schemas.subscriptions import ModuleRightIn, SubscriptionApplyIn
 
     now = timezone.now()
+    system = hub_callbacks.system_ctx_for(hub.id)
+    subscription_sync.subscription_apply(system, SubscriptionApplyIn(hub_id=hub.id, stripe_customer_id=customer))
     subscription_sync.subscription_apply(
-        hub_callbacks.system_ctx_for(hub.id),
+        system,
         SubscriptionApplyIn(
             hub_id=hub.id,
             plan=plan,

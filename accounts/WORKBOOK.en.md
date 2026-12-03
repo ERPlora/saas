@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:50c3531d2b87c86d6931b2e1df478ce4f014e2738a9578d2415d5968dd88a7f0 -->
+<!-- generated from WORKBOOK.md sha256:928b7fcd38bc7be4ef03e48024a170d362196540ffb2991b099932a599577aba -->
 
 ## What it is for and who it is for
 
@@ -191,7 +191,9 @@ it opens with the menu button of the top bar.
 On the public web, with its menu and its footer: "Page not found" and "The page you are looking for does not exist or
 has moved.", or "Something went wrong" and "Something went wrong on our side. Please try again in a few minutes.", with
 "Back to the home page". In the private part (the account and the entrance): "We couldn't find this page" or
-"Something went wrong on our end", with "Home" and "Contact Support".
+"Something went wrong on our end", with "Home" and "Contact Support". In the panel, with its menu: "This page does not
+exist" and "The address you opened is not part of the panel. It may be an old or mistyped link: your businesses,
+billing and account are in the menu.", with "Go to my businesses" and "Contact Support".
 
 ### Maintenance page
 "503 · Maintenance", "We will be back soon", "We are improving ERPlora. Come back in a few minutes; your data is
@@ -837,7 +839,7 @@ Actor: anyone
 Screen: Error page, erplora.com's admin
 Steps:
 1. Whoever reaches an address of the public web that does not exist sees "Page not found" and "The page you are looking for does not exist or has moved.", with the web's menu and footer and "Back to the home page".
-2. In the private part (the account, the entrance) they see "We couldn't find this page", with "Home" and "Contact Support".
+2. In the private part (the account, the entrance) they see "We couldn't find this page", with "Home" and "Contact Support". In the panel, with the session open, they see "This page does not exist" inside the panel, with its menu, "Go to my businesses" and "Contact Support", which writes to the same support email (PUBLIC-F18); without a session, the address leads to the **Entrance**.
 3. If erplora.com fails, the public web shows "Something went wrong" and "Something went wrong on our side. Please try again in a few minutes."; the private part, "Something went wrong on our end". Both in the visitor's language.
 4. The staff sees the admin with ERPlora's name: "ERPlora Cloud" at the top and "Administration" on its front page.
 In: the address asked for and the visitor's language.

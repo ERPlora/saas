@@ -9,22 +9,11 @@ import { IonButton } from '@ionic/vue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { mountAccountPage, SIGNED_IN } from '../__tests__/mount-account-page';
-import { SUPPORT_EMAIL_ID } from '../support';
+import { embedSupportEmail } from '../__tests__/support-email';
 import LoginErrorPage from './LoginErrorPage.vue';
 
-/** The support address the SaaS embeds beside spa-config (base/spa.py, `SUPPORT_EMAIL`; PUBLIC-F18). */
-function embedSupport(email: string | null): void {
-  document.getElementById(SUPPORT_EMAIL_ID)?.remove();
-  if (email === null) return;
-  const script = document.createElement('script');
-  script.type = 'application/json';
-  script.id = SUPPORT_EMAIL_ID;
-  script.textContent = JSON.stringify(email);
-  document.body.append(script);
-}
-
-beforeEach(() => embedSupport('help@erplora.test'));
-afterEach(() => embedSupport(null));
+beforeEach(() => embedSupportEmail('help@erplora.test'));
+afterEach(() => embedSupportEmail(null));
 
 type Options = Parameters<typeof mountAccountPage>[1];
 
@@ -153,7 +142,7 @@ describe('LoginErrorPage: too many jumps (ACCOUNTS-F28)', () => {
 
 describe('LoginErrorPage: the way back', () => {
   it('«Contact Support» writes to the support address of the SaaS, and without one offers no address (PUBLIC-F18)', async () => {
-    embedSupport(null);
+    embedSupportEmail(null);
     const page = await mountError('code=invalid_hub');
     expect(page.links).toEqual([]);
   });
