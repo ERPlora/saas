@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:3fb71175f8c366010dfb62bd88edbbadec5a5a4ac954ff94f17879ccc332e399 -->
+<!-- generated from WORKBOOK.md sha256:de9a77706fbfc6b3a41660e199a736a324c3dc20c83b340f6545e9290e122a18 -->
 
 ## What it is for and who it is for
 
@@ -278,7 +278,7 @@ Actor: owner
 Screen: Store, Secure payment
 Steps:
 1. In **Store › Plans**, with the business chosen at the top, the owner sees each plan with its price without VAT and its first features, such as its users and its devices; "Show all features" unfolds the rest, among them, when they fall beyond the fifth line, the apps it can have turned on at once and its own domain. The owner picks "Monthly" or "Annual" (which says how much is saved) and taps "Upgrade to …".
-2. The secure payment opens: the billing details if they are missing and then Stripe's card form inside the dialog, titled "Upgrade to …" with "For … · renews every month" (or every year).
+2. The secure payment opens: the billing details if they are missing and then Stripe's card form inside the dialog, in the language of their account even if the browser has another one, titled "Upgrade to …" with "For … · renews every month" (or every year).
 3. Enter the card; if the bank asks for authentication, Stripe shows it in the same form.
 4. When done, "Paying…" until the business's page arrives, which says "… is now on …" and whose Plan card changes as soon as Stripe confirms it. The business keeps working all the time.
 In: the chosen plan (only those offered to that business; the internal ones, only to one the staff marked), the period, the billing details and the promo code if there is one.
@@ -496,7 +496,7 @@ Actor: paying account
 Screen: Billing › Payment details, Bell notices
 Steps:
 1. In **Billing › Payment details**, the "Payment method" card says which card pays which businesses and, if the last charge failed, when and for which business.
-2. Tap the "Change card" icon (or "Change card" on the bell's notice of a business with an unpaid invoice): Stripe's secure page of that account opens, which only allows changing the card and seeing the receipts.
+2. Tap the "Change card" icon (or "Change card" on the bell's notice of a business with an unpaid invoice): Stripe's secure page of that account opens, in the account's language, which only allows changing the card and seeing the receipts.
 3. Back, the panel returns to Billing and, if there was a declined invoice, its bell notice says "Card changed: you can pay it now." and "Pay the invoice · …" comes back.
 In: the paying account of the business.
 Out: the new card in Stripe; plan changes are never made there.
