@@ -10,7 +10,7 @@ from apps.icons import FALLBACK_ICON_SVG
 from apps.models import Module
 from billing.queries.subscriptions import scheduled_change_of
 from billing.schemas.store import StoreCatalogIn, StoreCatalogOut
-from hubs.queries import access_control, plan_catalog
+from hubs.queries import access_control, payers, plan_catalog
 from hubs.services import refusals
 from hubs.models import HubMember, Plan, Subscription, SubscriptionItem
 
@@ -76,19 +76,6 @@ def module_for_price(price_id: str):
 
 # --- The Store ----------------------------------------------------------------------------------------
 
-#: Statuses of a Stripe subscription that bill nothing any more (``billing.services.stripe_sales.ENDED_STATUSES``).
-_ENDED_STATUSES = frozenset({"canceled", "incomplete_expired"})
-
-
-def is_paying(subscription: Subscription | None) -> bool:
-    """Stripe bills the business already: it has a subscription there that has not ended."""
-    return (
-        subscription is not None
-        and bool(subscription.stripe_subscription_id)
-        and subscription.status not in _ENDED_STATUSES
-    )
-
-
 def offered_plans(hub, paying: bool):
     """The paid plans on sale ``hub`` may move to (the catalogue, ``hubs/0013``): the ones sold at sign-up
     while Stripe does not bill it (Free), the ``upgrade_only`` ones too once it pays. Free is not bought (a paid
@@ -142,7 +129,7 @@ def _store_subscription(subscription: Subscription | None) -> dict | None:
         "plan": subscription.plan.slug,
         "billing_interval": subscription.billing_interval,
         "status": subscription.status,
-        "paying": is_paying(subscription),
+        "paying": payers.has_paid_plan(subscription),
         "cancel_at_period_end": subscription.cancel_at_period_end,
         "current_period_end": subscription.current_period_end,
         "trial_plan": subscription.trial_plan.slug if subscription.trial_plan_id else None,
@@ -198,7 +185,7 @@ def store_catalog(ctx: OperationContext, params: StoreCatalogIn) -> dict:
     language = ctx.language or ""
     modules = _store_modules(subscription, language)
     current = _store_subscription(subscription)
-    offered = list(offered_plans(member.hub, is_paying(subscription)))
+    offered = list(offered_plans(member.hub, payers.has_paid_plan(subscription)))
     return {
         "hub_id": member.hub_id,
         "subscription": current,
