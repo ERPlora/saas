@@ -10,7 +10,9 @@ business's and goes with it; the payment method does not. So:
   (``billing_cycle_anchor``, no proration), so nothing is charged today and nobody pays twice;
 - once that checkout completes (the webhook), the business moves to the new subscription and the previous one ends
   at once, without a refund (its period is the one the business is using);
-- without it, the plan ends on that date and the business goes back to Free, as any cancelled plan.
+- without it, the plan ends on that date and the business goes back to Free, as any cancelled plan;
+- the business handed back to whoever its plan is still charged to is theirs again, payer included: they keep the plan
+  with the card that paid it («Keep the plan», in Billing and in the Store).
 
 Stripe is the double at its boundary (``billing.tests.stripe_double``); the operations of hubs and billing are the
 real ones.
@@ -27,8 +29,9 @@ from live.errors import NotFound, OperationError, PermissionDenied
 from billing import queries
 from billing.models import CheckoutAttempt, PromoRedemption
 from billing.schemas.common import HubIn
+from billing.schemas.payment_methods import PaymentMethodIn
 from billing.schemas.subscriptions import SubscriptionListIn
-from billing.services import checkout_webhooks, hand_overs, live_rates, subscription_webhooks
+from billing.services import checkout_webhooks, hand_overs, live_rates, plan_changes, subscription_webhooks
 from billing.stripe_coupons import coupon_id
 from billing.tests.conftest import code_of, ctx_for, pay
 from billing.tests.stripe_captured import captured
@@ -37,14 +40,16 @@ from billing.tests.stripe_double import (
     checkout_session,
     connection_error,
     item,
+    listing,
     subscription,
 )
-from hubs.services import billing_profiles, ownership
-from hubs.models import Hub, HubMember, HubOwnershipTransfer, Subscription
+from hubs.queries import payers
+from hubs.services import billing_profiles, member_management, ownership
+from hubs.models import BillingProfile, Hub, HubMember, HubOwnershipTransfer, Subscription
 from hubs.schemas.common import ByIdIn
 from hubs.schemas.ownership import OwnershipTransferIn
-from hubs.schemas.payers import BillingProfileIn
-from hubs.tests.conftest import add_member
+from hubs.schemas.payers import BillingProfileGetIn, BillingProfileIn
+from hubs.tests.conftest import add_member, create_business
 from hubs.tests.conftest import ctx_for as hub_ctx
 
 pytestmark = pytest.mark.django_db
@@ -269,6 +274,38 @@ class TestTheNewOwnerKeepsThePlan:
         (row,) = rows(heir, paid)
         assert row["actions"][0] == "take_over"
 
+    def test_a_notice_of_stripe_does_not_give_the_new_owner_the_previous_payers_card(self, shop, owner, heir,
+                                                                                    stripe_double):
+        paid = handed_over(shop, owner, heir, stripe_double)
+
+        subscription_webhooks.subscription_updated(subscription(items=lines(), cancel_at_period_end=True))
+
+        assert Hub.objects.get(pk=paid.pk).billing_profile.stripe_customer_id == ""
+        assert rows(heir, paid)[0]["actions"][0] == "take_over"
+        refused("billing.payer_required", lambda: plan_changes.plan_keep(ctx_for(heir), HubIn(hub_id=paid.id)))
+
+    def test_a_notice_of_stripe_does_not_show_the_new_owner_what_else_the_previous_payer_pays(
+        self, shop, owner, heir, stripe_double
+    ):
+        handed_over(shop, owner, heir, stripe_double)
+        other = pay(create_business(owner, name="Bar Norte"), sub_id="sub_other")
+
+        subscription_webhooks.subscription_updated(subscription(items=lines(), cancel_at_period_end=True))
+
+        assert rows(heir, other) == []
+
+    def test_the_customer_of_the_previous_payer_is_not_taken_though_it_names_the_new_one(self, shop, owner, heir,
+                                                                                       stripe_double):
+        """What was saved on the previous payer's customer while the new owner's payer had it noted down."""
+        paid = handed_over(shop, owner, heir, stripe_double)
+        stripe_double.answer("customers.search", listing([{"id": "cus_1", "object": "customer"}]))
+
+        take_over(heir, paid)
+
+        assert stripe_double.last("checkout.sessions.create").params["customer"] == "cus_new"
+        assert Hub.objects.get(pk=paid.pk).billing_profile.stripe_customer_id == "cus_new"
+        assert stripe_double.calls_to("customers.update") == []
+
     def test_its_modules_go_with_it(self, shop, owner, heir, inventory, stripe_double):
         paid = handed_over(shop, owner, heir, stripe_double, "inventory")
 
@@ -425,6 +462,14 @@ class TestTheRow:
         assert row["can"]["take_over"] is True
         assert row["can"]["change_plan"] is False
 
+    def test_the_previous_payer_sees_it_while_their_card_is_the_one_charged(self, shop, owner, heir, stripe_double):
+        paid = handed_over(shop, owner, heir, stripe_double)
+
+        (row,) = rows(owner, paid)
+
+        assert row["actions"] == ["view_invoices"]
+        assert row["paid_by_another_account"] is False
+
     def test_before_saying_who_pays_it_is_offered_too(self, shop, owner, heir, stripe_double):
         paid = on_starter(shop, stripe_double)
         hand_over(paid, owner, heir)
@@ -443,6 +488,7 @@ class TestTheRow:
 
     def test_once_kept_the_row_is_the_owners_own(self, shop, owner, heir, stripe_double):
         paid = handed_over(shop, owner, heir, stripe_double)
+        take_over(heir, paid)
         stripe_holds(stripe_double)
         checkout_webhooks.checkout_completed(completed_takeover(paid))
 
@@ -450,6 +496,104 @@ class TestTheRow:
 
         assert row["actions"] == ["change_plan", "cancel_plan", "view_invoices"]
         assert row["paid_by_another_account"] is False
+
+
+# --- The business comes back to whoever pays it ---------------------------------------------------------
+
+
+def given_back(shop, owner, heir, stripe_double, *, details, checkout):
+    """Handed over to ``heir``, who may say who pays and may leave the payment half done, and back to ``owner``,
+    whose card Stripe still charges the plan to."""
+    paid = on_starter(shop, stripe_double)
+    hand_over(paid, owner, heir)
+    stripe_double.answer("subscriptions.retrieve", subscription(items=lines(), cancel_at_period_end=True))
+    if details:
+        says_who_pays(heir, paid)
+    if checkout:
+        take_over(heir, paid)
+    hand_over(paid, heir, owner)
+    return Hub.objects.select_related("billing_profile").get(pk=paid.pk)
+
+
+@pytest.mark.parametrize(
+    ("details", "checkout"),
+    [(False, False), (True, False), (True, True)],
+    ids=["without-details", "with-details", "with-a-payment-left-half-done"],
+)
+class TestTheBusinessComesBackToWhoPaysIt:
+    def test_billing_says_it_is_the_owners_and_offers_to_keep_the_plan(self, shop, owner, heir, stripe_double,
+                                                                       details, checkout):
+        back = given_back(shop, owner, heir, stripe_double, details=details, checkout=checkout)
+
+        (row,) = rows(owner, back)
+
+        assert row["paid_by_another_account"] is False
+        assert row["cancelling"] is True
+        assert row["actions"] == ["keep_plan", "change_plan", "view_invoices"]
+
+    def test_the_plan_is_kept_with_the_card_that_paid_it(self, shop, owner, heir, stripe_double, details, checkout):
+        """``billing.plan.keep`` is what both Billing and the Store call."""
+        back = given_back(shop, owner, heir, stripe_double, details=details, checkout=checkout)
+        stripe_double.answer("subscriptions.update", subscription(items=lines()))
+
+        plan_changes.plan_keep(ctx_for(owner), HubIn(hub_id=back.id))
+
+        update = stripe_double.last("subscriptions.update")
+        assert (update.args, update.params) == (("sub_1",), {"cancel_at_period_end": False})
+        assert local(back).cancel_at_period_end is False
+
+    def test_its_payment_details_are_the_owners_again(self, shop, owner, heir, stripe_double, details, checkout):
+        back = given_back(shop, owner, heir, stripe_double, details=details, checkout=checkout)
+
+        stripe_double.answer("customers.retrieve", {"id": "cus_1", "invoice_settings": {}})
+        payer = payers.billing_profile_get(hub_ctx(owner), BillingProfileGetIn(hub_id=back.id))
+        methods = queries.payment_method_get(ctx_for(owner), PaymentMethodIn(hub_id=back.id)).methods
+
+        assert (payer.billing_name, payer.paid_by_another_account) == ("Panadería López SL", False)
+        assert [[business.id for business in method.businesses] for method in methods] == [[back.id]]
+
+    def test_whoever_gave_it_back_never_paid_it_and_can_be_taken_out(self, shop, owner, heir, stripe_double, details,
+                                                                     checkout):
+        back = given_back(shop, owner, heir, stripe_double, details=details, checkout=checkout)
+        member = HubMember.objects.get(hub=back, user=heir)
+
+        assert payers.still_pays(member) is False
+        assert payers.still_pays(HubMember.objects.get(hub=back, user=owner)) is True
+        member_management.member_remove(hub_ctx(owner), ByIdIn(id=member.id))
+
+        assert not HubMember.objects.filter(pk=member.pk).exists()
+
+
+class TestBillingAndTheStoreReadTheSamePayer:
+    def test_where_the_store_sends_to_billing_billing_keeps_the_plan(self, shop, owner, heir, stripe_double):
+        """The payer of the business is the owner's, but not the one whose card Stripe charges: the Store's «Keep the
+        plan» sends to Billing, and Billing opens the payment instead of sending back."""
+        back = given_back(shop, owner, heir, stripe_double, details=True, checkout=True)
+        new_payer = BillingProfile.objects.create(
+            owner=owner, billing_name="Panadería López SL", billing_country="ES", billing_postal_code="28001"
+        )
+        Hub.objects.filter(pk=back.pk).update(billing_profile=new_payer)
+
+        refused("billing.payer_required", lambda: plan_changes.plan_keep(ctx_for(owner), HubIn(hub_id=back.id)))
+
+        assert rows(owner, back)[0]["actions"][0] == "take_over"
+        assert take_over(owner, back)["flow"] == "checkout"
+
+    def test_a_plan_the_heir_kept_with_their_card_is_theirs_when_the_business_comes_back(self, shop, owner, heir,
+                                                                                         stripe_double):
+        paid = handed_over(shop, owner, heir, stripe_double)
+        stripe_holds(stripe_double)
+        take_over(heir, paid)
+        checkout_webhooks.checkout_completed(completed_takeover(paid))
+        stripe_double.answer(
+            "subscriptions.update", subscription("sub_2", customer="cus_new", items=lines(), cancel_at_period_end=True)
+        )
+
+        hand_over(paid, heir, owner)
+
+        assert stripe_double.last("subscriptions.update").args == ("sub_2",)
+        (row,) = rows(owner, paid)
+        assert (row["paid_by_another_account"], row["actions"][0]) == (True, "take_over")
 
 
 # --- The discount of a promo code goes with the business ------------------------------------------------

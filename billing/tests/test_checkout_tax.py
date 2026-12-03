@@ -96,6 +96,7 @@ class TestOverTheSimplifiedInvoiceLimit:
         )
 
         assert error.status == 409
+        assert "Above €400 with VAT" in error.message
         assert stripe_double.calls == []
 
     def test_the_same_plan_monthly_fits_a_simplified_invoice(

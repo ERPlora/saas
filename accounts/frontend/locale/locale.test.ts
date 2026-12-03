@@ -78,6 +78,9 @@ const NEW_IN_THE_VUE_PAGES = new Set([
   'accounts.loginError.passExpired.badge',
   'accounts.loginError.passExpired.heading',
   'accounts.loginError.passExpired.message',
+  // The eye of a password field: Ionic's own says it only in English.
+  'accounts.passwordToggle.show',
+  'accounts.passwordToggle.hide',
 ]);
 
 /**

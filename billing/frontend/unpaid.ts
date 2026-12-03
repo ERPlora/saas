@@ -32,7 +32,7 @@ const LIMIT = 100;
 const isUnpaid = (business: BusinessRowOut) => business.status === 'past_due' || business.status === 'suspended';
 
 /** The oldest invoice not collected of each business: its grace counts from it. */
-function oldestByBusiness(rows: readonly InvoiceRowOut[]): Map<string, InvoiceRowOut> {
+export function oldestByBusiness(rows: readonly InvoiceRowOut[]): Map<string, InvoiceRowOut> {
   const oldest = new Map<string, InvoiceRowOut>();
   for (const invoice of rows) {
     const id = invoice.business.id;

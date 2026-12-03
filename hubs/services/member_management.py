@@ -191,7 +191,8 @@ def member_invite(ctx: OperationContext, data: MemberInviteIn) -> dict:
     output=MemberRowOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Gives a member or a pending invitation of a business another role below one's own.",
+        description="Gives a member or a pending invitation of a business, by its id in `hubs__member__list`, another role below "
+                    "one's own.",
         asks={
             "en": ("make Marta an admin", "change Luis's role to employee", "give Ana manager rights at the salon"),
             "es": ("cámbiale el rol a Marta", "haz a Luis encargado", "pon a Ana de administradora en la peluquería"),
@@ -224,8 +225,8 @@ def member_change_role(ctx: OperationContext, data: MemberRoleIn) -> dict:
     output=RemovedOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Takes a person out of one business: their access to it ends; their account and other businesses "
-                    "stay.",
+        description="Takes a person out of one business, by their id in `hubs__member__list`: their access to it ends; their "
+                    "account and other businesses stay.",
         asks={
             "en": (
                 "remove Luis from the bar",
@@ -296,7 +297,7 @@ def _pending_only(target: HubMember) -> None:
     output=MemberRowOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Sends a pending invitation to a business again, valid for 7 more days.",
+        description="Sends a pending invitation to a business again, by its id in `hubs__member__list`, valid for 7 more days.",
         asks={
             "en": (
                 "resend the invitation to Marta",
@@ -334,7 +335,7 @@ def member_resend(ctx: OperationContext, data: ByIdIn) -> dict:
     output=RemovedOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Withdraws an invitation to a business nobody answered yet.",
+        description="Withdraws an invitation to a business nobody answered yet, by its id in `hubs__member__list`.",
         asks={
             "en": ("cancel the invitation to perito@correo.com", "withdraw Luis's invite", "never mind inviting Marta"),
             "es": (

@@ -276,7 +276,7 @@ Pasos:
 3. La tabla de lo que se pagaría por separado solo lista funciones que las apps cubren y su total es la suma de sus filas.
 Entra: nada; el texto de las páginas, contrastado con las apps del producto.
 Sale: nada guardado.
-Si falla: no se anuncia contabilidad, nóminas, tickets de soporte, TicketBAI, los modelos 303, 390 y 347, almacenes con lotes y caducidades ni conciliación bancaria, porque ninguna app los hace; el dominio propio se anuncia solo en los planes que lo incluyen y solo para la web pública del negocio, nunca para la aplicación, que sigue en su dirección de erplora.com (HUBS-F17): lo dicen la tarjeta de cada uno de esos planes, su columna en la tabla de Planes y precios y los términos de uso, que nombran esos planes; sin ningún plan a la venta que lo incluya, no lo nombra ninguna de esas páginas; la franja de sectores nombra los negocios que se sirven hoy (hostelería, comercio, peluquería y estética, servicios profesionales). Las comparativas con otros productos pueden nombrar lo que hacen ellos.
+Si falla: no se anuncia tienda online, contabilidad, nóminas, tickets de soporte, TicketBAI, los modelos 303, 390 y 347, almacenes con lotes y caducidades ni conciliación bancaria, porque ninguna app los hace; el dominio propio se anuncia solo en los planes que lo incluyen y solo para la web pública del negocio, nunca para la aplicación, que sigue en su dirección de erplora.com (HUBS-F17): lo dicen la tarjeta de cada uno de esos planes, su columna en la tabla de Planes y precios y los términos de uso, que nombran esos planes; sin ningún plan a la venta que lo incluya, no lo nombra ninguna de esas páginas; la franja de sectores nombra los negocios que se sirven hoy (hostelería, comercio, peluquería y estética, servicios profesionales). Las comparativas con otros productos pueden nombrar lo que hacen ellos.
 Implicados: hubs (los textos de cada plan y si incluye dominio propio; HUBS-F17)
 
 ### PUBLIC-F08 Leer lo que la web dice de seguridad, datos y disponibilidad
@@ -289,7 +289,7 @@ Pasos:
 3. A «¿Dónde se almacenan mis datos?» la respuesta es la Unión Europea, en Amazon Web Services, en su región de Irlanda; de la IA dice solo «La IA no tiene acceso directo a la base de datos.», sin nombrar qué IA es, quién la sirve ni dónde, que lo dice la política de privacidad; y el enlace «Lee la política de privacidad». La portada dice lo mismo de la IA, en su celda «Asistente de IA», y nada más.
 Entra: nada; el texto de las páginas, contrastado con la infraestructura y la política de privacidad.
 Sale: nada guardado.
-Si falla: no se promete un acuerdo de disponibilidad con porcentaje, soporte 24/7, auditorías periódicas, informes de pruebas de intrusión, cifrado de extremo a extremo ni entrar con GitHub, y nunca «tus datos nunca salen de la UE», que contradiría la política de privacidad. Ninguna página comercial nombra el modelo de IA, su proveedor ni dónde se sirve. Ninguna página ni plan promete volver a un momento de los últimos 14 días sin decir que lo ya enviado a Hacienda se conserva: a un negocio que factura con VeriFactu no se le devuelve entero, se le recupera lo que perdió desde una copia de ese momento.
+Si falla: no se promete un acuerdo de disponibilidad con porcentaje, soporte 24/7, auditorías periódicas, informes de pruebas de intrusión, cifrado de extremo a extremo ni entrar con GitHub, y nunca «tus datos nunca salen de la UE» ni «datos solo en la UE», que contradirían la política de privacidad. Ninguna página comercial nombra el modelo de IA, su proveedor ni dónde se sirve. Ninguna página ni plan promete volver a un momento de los últimos 14 días sin decir que lo ya enviado a Hacienda se conserva: a un negocio que factura con VeriFactu no se le devuelve entero, se le recupera lo que perdió desde una copia de ese momento.
 Implicados: hubs (la línea de la base de datos de las fichas de los planes, con la misma promesa)
 
 ### PUBLIC-F09 Ver el cumplimiento por país
@@ -328,7 +328,7 @@ Pasos:
 3. Crea la cuenta y su negocio, que nace en el plan Gratis; el plan de pago se elige después, desde el panel.
 Entra: nada: el botón no lleva parámetros.
 Sale: nada en la web; la cuenta y el negocio los crea el alta.
-Si falla: la tarjeta del plan gratuito dice «Empieza gratis» y la de un plan de pago «Empezar», porque todo negocio empieza en Gratis. Elegir un plan o un sector en la web no lo preselecciona en el alta. En el móvil, los enlaces de la cabecera están en el menú de las tres rayas, que se abre desde el primer momento, aunque la página no haya terminado de cargar o su script no llegue nunca. Con el menú abierto, el tabulador da la vuelta dentro de él y la página de detrás no se alcanza hasta cerrarlo, con la cruz, el fondo o Esc.
+Si falla: la tarjeta del plan gratuito y su fila en la tabla de planes dicen «Empieza gratis» y las de un plan de pago «Empezar», porque todo negocio empieza en Gratis. Elegir un plan o un sector en la web no lo preselecciona en el alta. En el móvil, los enlaces de la cabecera están en el menú de las tres rayas, que se abre desde el primer momento, aunque la página no haya terminado de cargar o su script no llegue nunca. Con el menú abierto, el tabulador da la vuelta dentro de él y la página de detrás no se alcanza hasta cerrarlo, con la cruz, el fondo o Esc.
 Implicados: accounts (la entrada y el alta), hubs (el negocio en Gratis)
 
 ### PUBLIC-F12 Llegar a una página «Muy pronto» o a una dirección retirada
@@ -417,7 +417,7 @@ Actor: visitante
 Pantalla: Contacto
 Pasos:
 1. En «Contáctanos», «Información de Contacto» enseña el correo de soporte y «Escríbenos» (WhatsApp); «Tiempo de respuesta» dice «En un plazo de 4 horas laborables».
-2. El pie, Soporte, el bloque de contacto de la portada, las páginas de error y la pantalla de error de la entrada dan el mismo correo de soporte, y el formulario, el aviso de enviado y la portada («4 h») dan el mismo plazo.
+2. El pie, Soporte, el bloque de contacto de la portada, los términos de uso, las páginas de error y la pantalla de error de la entrada dan el mismo correo de soporte, y el formulario, el aviso de enviado y la portada («4 h») dan el mismo plazo.
 Entra: nada.
 Sale: nada guardado.
 Si falla: ninguna página promete atención a todas horas ni otro plazo; el correo de soporte, el chat y el plazo se escriben en un solo sitio, así que no pueden contradecirse.
@@ -520,7 +520,7 @@ Actor: visitante
 Pantalla: Textos legales
 Pasos:
 1. En la aplicación instalada (y en la cuenta que la aplicación abre en el navegador), la pantalla de entrada y la de comprobar el correo enlazan los términos y la privacidad.
-2. Al pulsar uno, el texto se abre como en el visor de una aplicación: solo el texto y «Volver», sin el menú, el pie ni los botones de alta de la web.
+2. Al pulsar uno, el texto se abre como en el visor de una aplicación: solo el texto y la flecha «Volver», sin el menú, el pie ni los botones de alta de la web.
 3. Los textos que ese texto enlaza se abren igual mientras dure la sesión de la aplicación; «Volver» lleva a la pantalla de la aplicación que lo abrió, o a su inicio si el texto se abrió suelto. «Volver» responde desde el primer momento: pulsado antes de que la página termine de cargar, lleva al inicio de la aplicación.
 Entra: desde qué parte de la aplicación se abre.
 Sale: la marca de aplicación en la sesión de esa ventana.
@@ -678,6 +678,9 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   `pricing.py` (F02–F04), `industries.py` (F05), `product.py` (F06, F08), `compliance.py` (F09), `company.py` (F10),
   `store.py` (redirecciones de F12), `language.py` (F13), `seo.py`, `sitemaps.py` y `structured_data.py` (F14).
   Plantillas en `public/templates/public/`, catálogo en `public/locale/es/`.
+- Importes (F01, F02, F05, F10): todos con `|euros` (`templatetags/money.py`, sobre `base.money.format_euros`), que
+  escribe «€29.99» o «29,99 €» según el idioma y quita los céntimos de un importe entero; ninguna plantilla ni
+  traducción lleva el «€» puesto a mano (`tests/test_guardrails_amounts.py`).
 - Demo (F27–F37): `demo.py`
   sirve `/demo/` (y la misma vista en `/try/`, canónica `/demo/`; GET, nunca crea), `/demo/start/` (POST con CSRF,
   `DEMO_SPAWN_RATELIMIT` por dirección solo si el navegador no tiene demo viva) y `/demo/enter/` (el salto con el
@@ -708,11 +711,13 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
 - Modo aplicación (F26): la entrada de la SPA (`hubs/frontend/pages/LaunchPage.vue`, `VerifyEmailPage.vue`) enlaza
   los textos con `accounts/frontend/legal.ts` (`?surface=<superficie>` fuera de la web); `context_processors.app_surface`
   lo guarda en la sesión (`public.surface`; `?surface=web` lo quita) y `public_base.html` pinta `partials/app_bar.html`
-  en lugar del menú, sin pie, aviso ni analítica. Su «Volver» es un `<a>` de verdad a `/shell/?surface=<superficie>`, con
-  el aspecto del `ion-button` claro al que sustituye (`components/app-bar.css`): un `ion-button` no es un enlace hasta que
-  `frontend/public.ts` lo define, y pulsado antes, en un dispositivo lento, no hace nada. Cuando el script ya
-  corrió, `setupAppBack` vuelve por el historial a la pantalla que abrió el texto. El e2e lo prueba también con los
-  scripts de la página retenidos (`public-web-2.spec.ts`, PUBLIC-F26 «on a slow device»).
+  en lugar del menú, sin pie, aviso ni analítica. Su «Volver» es una flecha sola, con su nombre y su título
+  (`public/tests/test_templates_buttons.py` vigila que ninguna plantilla ponga texto junto a una flecha atrás o una ✕),
+  y es un `<a>` de verdad a `/shell/?surface=<superficie>`, con el aspecto del `ion-button` claro al que sustituye
+  (`components/app-bar.css`): un `ion-button` no es un enlace hasta que `frontend/public.ts` lo define, y pulsado antes,
+  en un dispositivo lento, no hace nada. Cuando el script ya corrió, `setupAppBack` vuelve por el historial a la pantalla
+  que abrió el texto. El e2e lo prueba también con los scripts de la página retenidos (`public-web-2.spec.ts`, PUBLIC-F26
+  «on a slow device»).
 - Botones que llevan a otra página (F11, y todas las páginas públicas): un `<a class="ep-button …">` de verdad, con el
   aspecto del `ion-button` iOS. Solo lo escribe `public/components/button.html`; cada página lo pide en una línea con
   `{% button %}` (`public/templatetags/buttons.py`, con `href`, `label`, `fill`, `size`, `color`, `block` e iconos
@@ -751,7 +756,9 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   todas las apps. La web no lee la marca `premium` (reservada, sin uso hoy).
 - Promesas (F07, F08): la tabla de la portada es `landing.TYPICAL_STACK` (total sumado); las listas de frases
   prohibidas están en `public/tests/test_product.py` (`UNSHIPPED_CLAIMS`, `UNVERIFIED_SECURITY_CLAIMS` y
-  `APP_TIER_CLAIMS`, los niveles de apps). El
+  `APP_TIER_CLAIMS`, los niveles de apps). `public/tests/test_site_consistency.py` lee todas las páginas ya pintadas, en
+  los dos idiomas: un solo correo de soporte, el plan gratuito por su nombre en el idioma de la página, ninguna librería y
+  ninguna promesa de que los datos no salen de la UE. El
   balanceador acepta TLS 1.2 y 1.3 (`ssl_policy` de ERPlora/aws).
 - Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El dictado y las
   huellas de búsqueda del asistente (`assistant/media.py`: `whisper-1` y `text-embedding-3-small`) van al proveedor de

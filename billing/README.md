@@ -33,7 +33,8 @@ pago); detalle en «Facturas de ERPlora (L3-C)».
   Reutiliza una prueba vigente; si no, consulta y anota una fila (evento `billing.vat_check.completed`).
   `status`: `verified` · `invalid` · `unavailable` · `national` · `outside_vies`. `reverse_charge` es lo que
   hará la venta, con la misma regla que el motor (`vat.reverse_charge_applies`: ROI, país de la UE distinto
-  del emisor, país informado y prueba de VIES). Errores: 422 `invalid_payload` (`fields.vat_number`), 429
+  del emisor, país informado y prueba de VIES). Un NIF, NIE o CIF español se comprueba con python-stdnum, su
+  carácter de control incluido. Errores: 422 `invalid_payload` (`fields.vat_number`), 429
   `billing.vat_check_throttled` o `billing.vat_check_in_progress` (una comprobación por persona a la vez),
   503 `billing.vat_check_not_recorded`. VIES caído es un 200 `unavailable`.
 - `billing.tax.preview` — `GET /api/billing/tax-preview?country=&postal_code=&vat_number=&net=&category=plan|module`
@@ -412,7 +413,8 @@ decir ese texto).
   `hubs.billing_profile.get/update`; Embedded Checkout con `createEmbeddedCheckoutPage({fetchClientSecret})`; al
   terminar, «Pagando…» y la página del negocio con un aviso). Negocio que paga → un diálogo por módulo con su
   prorrateo (`ProrationDialog`: `billing.checkout.start` → `billing.checkout.confirm`/`billing.plan.change`) y
-  `AnnualSwitchDialog` (total con IVA). «Bajar a Gratis» = `billing.plan.cancel` con confirmación; «Mantener»
+  `AnnualSwitchDialog` (total con IVA); los dos confirman con el mismo botón (`planChangeLabel`). «Bajar a Gratis»
+  abre el `CancelPlanDialog` de Suscripciones (`billing.plan.cancel`); «Mantener»
   (`billing.plan.keep`, `billing.module.keep`, sin cobro hoy). Con una factura sin pagar, nada que cobre en ese
   negocio. Código promocional: `billing.promo.check`.
 - «Cancelar el módulo» (`ModuleCard` lo emite, `CancelModuleDialog` lo confirma con un `ConfirmDialog`
@@ -616,8 +618,9 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   módulos a precio neto (nombres de `apps.app.list`), «(hasta el …)» en una línea, bajada programada
   (`scheduled_change`: «Cambia a … el …»), próxima factura con IVA y estado. Acciones del servidor: su primera fija
   («Ver la factura», «Mantener el plan» o «Cambiar plan», que nunca coinciden), «Ver facturas» y «Cancelar plan» en
-  «⋮», con un diálogo que habla de ese negocio: fechas, módulos que se apagan, límites de Gratis frente a las
-  personas que tiene (`hubs.business.get`) y la factura sin pagar que sigue pendiente.
+  «⋮», con un diálogo (el mismo que abre la Tienda) que habla de ese negocio: fechas, módulos que se apagan, límites
+  de Gratis frente a las personas que tiene (`hubs.business.get`) y la factura sin pagar que sigue pendiente
+  (`billing.invoice.list`).
 - **Datos de pago** (`PaymentTab`, `PaymentMethodCard`, `BillingProfileCard`, `BillingProfileModal`): por pagador,
   la tarjeta (`billing.payment_method.get`; si Stripe no contesta, se dice) con su último cobro fallido y «Cambiar
   tarjeta» (solo web); y los datos de facturación (`hubs.billing_profile.get/update` por el primer negocio que paga),
@@ -628,6 +631,10 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
 - **Importes**: `formatAmount` (`invoices.ts`, también en los avisos de impago de Negocios) y `formatCents`/`formatEuros`
   (`format.ts`, la Tienda) escriben con `formatMoney` de `@erplora/ui`, el mismo de la tarjeta del asistente: millares
   desde cuatro cifras («1.234,56 €», saas#228). No hay `Intl.NumberFormat` propio para el dinero.
+  Lo que escribe el servidor (la web pública, los correos, el admin) sale igual de `format_euros` (`base/money.py`;
+  `|euros` en una plantilla), y `tests/test_guardrails_amounts.py` caza un «€» puesto a mano. El precio que Stripe mete
+  en el texto de una línea («a €29.99/mes») lo reescribe `line_text` al leer la factura: la línea guarda, y el negocio
+  de plataforma recibe, el texto de Stripe tal cual.
 - **e2e**: `tests/e2e/panel/billing.spec.ts` con `billing_seed.py` (cuatro negocios: facturas pagada y emitida,
   pagada emitiéndose, no cobrada con tarjeta rechazada y no cobrada con fallo blando; Gratis sin facturas).
   `tests/e2e/panel/billing-downgrade.spec.ts` recorre la bajada programada (BILLING-F11, BILLING-F14, HUBS-F32, HUBS-F34) sobre

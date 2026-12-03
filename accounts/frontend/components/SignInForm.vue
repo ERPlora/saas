@@ -22,7 +22,7 @@
 // comes back to the redirect URI registered with it, `/auth/google/callback/`.
 import { InlineFeedback } from '@erplora/ui/components';
 import { ApiError, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
-import { IonButton, IonIcon, IonInput, IonInputPasswordToggle, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
+import { IonButton, IonIcon, IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, onMounted, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { type RouteLocationNormalizedLoaded, useRoute, useRouter } from 'vue-router';
@@ -30,6 +30,7 @@ import { type RouteLocationNormalizedLoaded, useRoute, useRouter } from 'vue-rou
 import { localNext } from '../next';
 import { LAUNCHER } from '../paths';
 import { createProtectedAllauthClient } from '../recaptcha';
+import PasswordToggle from './PasswordToggle.vue';
 import RecaptchaNotice from './RecaptchaNotice.vue';
 
 const PASSWORD_RESET = '/password/reset';
@@ -282,7 +283,7 @@ async function submit(): Promise<void> {
         :error-text="fields.password"
         :class="invalid('password')"
       >
-        <ion-input-password-toggle slot="end" />
+        <PasswordToggle />
       </ion-input>
     </div>
 

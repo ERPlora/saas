@@ -31,6 +31,7 @@ from hubs.services.refusals import refuse_to_change
                 "rename the bar to Bar Manolo 2",
                 "change the salon's time zone to the Canaries",
                 "the café's language should be English",
+                "switch the salon to Spanish",
             ),
             "es": (
                 "cámbiale el nombre al bar",

@@ -15,6 +15,7 @@ from live.context import OperationContext
 from live.errors import NotFound, OperationError, Unauthorized
 from live.operations import AI, INTERNAL, operation
 
+from billing.line_text import line_text
 from billing.models import Invoice, PaymentFailure
 from billing.money import from_cents
 from billing.schemas.invoices import (
@@ -219,6 +220,7 @@ def invoice_get(ctx: OperationContext, data: InvoiceByIdIn) -> dict:
     declined = _cards_declined([invoice.stripe_invoice_id])
     with translation.override(ctx.language):
         row = _invoice_row(invoice, user, declined)
+        lines = [(line, line_text(line.description)) for line in invoice.lines.order_by("position")]
     rectified = invoice.rectifies
     return {
         **row,
@@ -239,7 +241,7 @@ def invoice_get(ctx: OperationContext, data: InvoiceByIdIn) -> dict:
         "lines": [
             {
                 "position": line.position,
-                "description": line.description,
+                "description": text,
                 "item_kind": line.item_kind,
                 "item_slug": line.item_slug,
                 "quantity": line.quantity,
@@ -252,7 +254,7 @@ def invoice_get(ctx: OperationContext, data: InvoiceByIdIn) -> dict:
                 "total_cents": line.total_cents,
                 "discount_cents": line.discount_cents,
             }
-            for line in invoice.lines.order_by("position")
+            for line, text in lines
         ],
         "rectifies": {"id": rectified.id, "number": rectified.number} if rectified is not None else None,
         "qr": invoice.qr,

@@ -341,6 +341,15 @@ def test_stripe_itself_replaces_the_customer_of_a_live_subscription(business):
     assert subscription_of(business).stripe_customer_id == "cus_2"
 
 
+def test_what_stripe_says_of_a_subscription_gives_the_payer_no_customer(business):
+    """It may be the card of the payer before a hand-over."""
+    apply(business, **paid_starter())
+
+    business.billing_profile.refresh_from_db()
+    assert subscription_of(business).stripe_customer_id == "cus_1"
+    assert business.billing_profile.stripe_customer_id == ""
+
+
 def test_the_first_customer_of_a_new_payer_is_told_though_the_subscription_keeps_its_own(business):
     apply(business, **paid_starter())
     profile = BillingProfile.objects.get(pk=business.billing_profile_id)

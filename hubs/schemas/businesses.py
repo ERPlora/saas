@@ -31,7 +31,7 @@ class PlanRefOut(Schema):
 
 
 class BusinessListIn(PageIn):
-    search: str | None = Field(None, max_length=120)
+    search: str | None = Field(None, max_length=120, description="Of a business's name or address, never a person's.")
 
 
 class BusinessRowCanOut(Schema):

@@ -14,6 +14,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from base.money import format_euros
 from billing import queries
 from billing.models import (
     CompanyConfig,
@@ -182,8 +183,8 @@ class FiscalPolicyAdmin(SingletonAdminMixin, admin.ModelAdmin):
     def oss_progress(self, obj):
         year = timezone.localdate().year
         if not queries.oss_total_is_known(obj, year):
-            return _("Unknown: carry this year's amounts from the old SaaS below (threshold %(threshold)s €)") % {
-                "threshold": obj.oss_threshold
+            return _("Unknown: carry this year's amounts from the old SaaS below (threshold %(threshold)s)") % {
+                "threshold": format_euros(obj.oss_threshold)
             }
         total = from_cents(queries.cross_border_b2c_cents(obj, year))
         applies = (
@@ -191,7 +192,7 @@ class FiscalPolicyAdmin(SingletonAdminMixin, admin.ModelAdmin):
             if queries.uses_destination_rate(obj)
             else _("issuer rate")
         )
-        return format_html("{} / {} € → {}", total, obj.oss_threshold, applies)
+        return format_html("{} / {} → {}", format_euros(total), format_euros(obj.oss_threshold), applies)
 
 
 @admin.register(VatCheck)

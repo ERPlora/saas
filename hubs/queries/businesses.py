@@ -5,6 +5,7 @@ from typing import Any
 from uuid import UUID
 
 from django.db.models import Case, Exists, IntegerField, OuterRef, Q, Value, When
+from django.db.models.functions import Concat
 from django.utils import timezone, translation
 from live.context import OperationContext
 from live.operations import AI, operation
@@ -42,7 +43,8 @@ from hubs.schemas.common import ByIdIn
     output=BusinessListOut,
     expose_api=True,
     ai=AI(
-        description="Lists the businesses of this account: name, address, status and plan.",
+        description="Lists the businesses of this account: name, address, status and plan. The rest of one is in "
+                    "`hubs__business__get`; its people and invitations, in `hubs__member__list`.",
         asks={
             "en": ("what businesses do I have?", "list my shops", "show all my businesses"),
             "es": ("¿qué negocios tengo?", "enséñame mis negocios", "¿cuántos locales tengo?"),
@@ -70,8 +72,11 @@ def business_list(ctx: OperationContext, data: BusinessListIn) -> dict[str, Any]
         )
     )
     if data.search:
-        members = members.filter(
-            Q(hub__name__icontains=data.search) | Q(hub__slug__icontains=data.search)
+        # The address as the list shows it. Its end is the same in every row, so it only counts for a text
+        # with a dot: "com" looks for a name, not for every ".com".
+        shared_end = host_of("") if "." in data.search else ""
+        members = members.annotate(address=Concat("hub__slug", Value(shared_end))).filter(
+            Q(hub__name__icontains=data.search) | Q(address__icontains=data.search)
         )
     ordered = members.order_by("opened", "-last_opened_at", "hub__name", "hub__id")
     total = ordered.count()
@@ -141,14 +146,19 @@ def _plan_of(hub: Hub, now: datetime) -> dict[str, Any] | None:
     output=BusinessDetailOut,
     expose_api=True,
     ai=AI(
-        description="One business of this account with its people, plan and address.",
+        description="All the details of one business of this account: address, plan, status, seats, language and usage.",
         asks={
             "en": (
                 "show me Bar Manolo",
-                "who has access to the salon and on what plan?",
+                "give me all the details of my business",
                 "what's the address of the café?",
             ),
-            "es": ("enséñame Bar Manolo", "¿qué plan tiene el café?", "¿cuál es la dirección de la peluquería?"),
+            "es": (
+                "enséñame Bar Manolo",
+                "¿qué plan tiene el café?",
+                "¿cuál es la dirección de la peluquería?",
+                "dame todos los detalles de mi negocio",
+            ),
         },
     ),
 )

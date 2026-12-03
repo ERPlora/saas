@@ -90,6 +90,10 @@
       "useDifferentEmail": "Usar otro correo electrónico",
       "signInCodeHelp": "El código dura 3 minutos. ¿No te ha llegado? Vuelve a iniciar sesión y te enviaremos uno nuevo."
     },
+    "passwordToggle": {
+      "show": "Mostrar contraseña",
+      "hide": "Ocultar contraseña"
+    },
     "passwordReset": {
       "title": "Restablecer contraseña",
       "subtitle": "Restablece tu contraseña",

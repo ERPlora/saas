@@ -1,5 +1,5 @@
 {% extends "public/public_base.html" %}
-{% load buttons i18n icons %}
+{% load buttons i18n icons money %}
 {% comment %}
   /pricing/<slug>/ — the plan with its net price, the ex-VAT note and its trial; what it includes; and the other
   plans on sale. The trial is the pill: the features list the plan's own lines (the cards of /pricing/ end
@@ -23,7 +23,7 @@
                         {% if plan.description %}<p class="text-fg/60 mb-6">{{ plan.description }}</p>{% endif %}
 
                         <div class="mb-6">
-                            <span class="text-5xl font-bold">{{ plan.price_monthly|floatformat:2 }} &euro;</span>
+                            <span class="text-5xl font-bold">{{ plan.price_monthly|euros }}</span>
                             <span class="text-fg/60 ml-2">{{ plan.period }}</span>
                             {% include "public/partials/_vat_note.html" with class="text-sm text-fg/60 mt-2 mb-0" %}
                         </div>
@@ -66,7 +66,7 @@
                     <ion-card-content class="p-5">
                         <h3 class="font-semibold mb-1">{{ other.name }}</h3>
                         {% if other.description %}<p class="text-sm text-fg/60 mb-2">{{ other.description|truncatechars:80 }}</p>{% endif %}
-                        <div class="text-lg font-bold">{{ other.price_monthly|floatformat:2 }} &euro;<span class="text-sm font-normal text-fg/60">{{ other.period }}</span></div>
+                        <div class="text-lg font-bold">{{ other.price_monthly|euros }}<span class="text-sm font-normal text-fg/60">{{ other.period }}</span></div>
                     </ion-card-content>
                 </ion-card>
                 {% endfor %}

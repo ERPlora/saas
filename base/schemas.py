@@ -213,6 +213,9 @@ class FoundToolOut(Schema):
 
 class FindToolsOut(Schema):
     tools: list[FoundToolOut] = Field(description="The tools found, best first.")
+    not_in_the_app: str | None = Field(
+        None, description="In ERPlora's app, where nothing is sold: what to answer when the task is the Store's."
+    )
 
 
 class AssistantReportIn(ReportFields):

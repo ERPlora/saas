@@ -59,7 +59,7 @@ describe('SignInForm: the form of the template', () => {
       'md',
     ]);
     expect(password.props('autocomplete')).toBe('current-password');
-    expect(wrapper.find('ion-input-password-toggle[slot="end"]').exists()).toBe(true);
+    expect(wrapper.find('ion-input [data-testid="password-toggle"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="login-submit"]').text()).toBe('Sign in');
   });
 
@@ -369,8 +369,8 @@ describe('SignInForm: signing in', () => {
   it('makes «Sign in» and «Continue with Google» the large buttons of the template (touch targets over 44 px)', async () => {
     fakeAllauth({ 'GET /auth/session': anonymous });
     const { wrapper } = await mountForm({ googleEnabled: true });
-    const sizes = wrapper.findAllComponents(IonButton).map((button) => button.props('size'));
-    expect(sizes).toEqual(['large', 'large']);
+    const submits = wrapper.findAllComponents(IonButton).filter((button) => button.props('type') === 'submit');
+    expect(submits.map((button) => button.props('size'))).toEqual(['large', 'large']);
   });
 });
 

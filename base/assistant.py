@@ -34,7 +34,7 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse, StreamingHttpResponse
 from django.utils import translation
-from django.utils.translation import get_language_info, gettext
+from django.utils.translation import gettext
 from live import assistant as shared
 from live.assistant import LEFT_OUT, MAX_ROUNDS, MAX_TOOLS, PlainWords, ToolOutcome, tool_spec  # noqa: F401
 from live.context import OperationContext, Scope
@@ -63,12 +63,15 @@ ALWAYS = ("hubs.business.list", "assistant.docs.search")
 #: Store is one and is «la tienda» alone (its screen's name, ``app_words``), and the English panel calls it «Store».
 #: «Cuenta» needs no group here: it is the Account screen's name, so it already names the person's account. Rejecting a
 #: business or an invitation offered to the person is declining it: no tool of the panel has a «reject» action.
-#: Withdrawing an invitation or an offer the person sent is cancelling it: none has a «withdraw» action either.
+#: Withdrawing an invitation or an offer the person sent is cancelling it: none has a «withdraw» action either. Who has
+#: access to a business is its members; what was paid, the invoices; the token of an integration, an API key.
 SYNONYMS = (
     ("negocio", "business", "shop", "mi tienda", "mis tiendas", "nuestra tienda", "otra tienda", "nueva tienda",
      "tienda nueva", "tienda vieja"),
-    ("decline", "reject", "rechazar"),
-    ("cancel", "withdraw", "retirar"),
+    ("decline", "reject", "rechazar"), ("cancel", "withdraw", "retirar"),
+    ("member", "miembro", "people", "person", "persona", "access", "acceso"),
+    ("usage", "uso", "consumo"), ("invoice", "pagado", "paid"), ("apikey", "token"),
+    ("sector", "actividad", "industria", "industry", "trade"),
 )
 #: The tool a how-to question («how do I…?», «¿cómo invito…?») is for (``relevant``'s ``howto``): the search in
 #: ERPlora's documentation, which then reaches it on being such a question, not only on being always offered.
@@ -220,10 +223,19 @@ def card(op: Operation, arguments: dict, ctx: OperationContext) -> dict:
 # ── The instructions of a turn ───────────────────────────────────────────────────────────────────────────────────
 
 
-def account_label(user: Any) -> str:
-    """The account as the instructions name it: its name and email, or its email."""
-    name = user.get_full_name()
-    return f"{name} ({user.email})" if name else user.email
+@dataclass(frozen=True)
+class Account:
+    """The account a turn serves, as its instructions name it: its name and email (or its email), and its businesses'
+    names, which a person writes without saying they are businesses («switch Base Camp to Spanish»)."""
+
+    label: str
+    businesses: tuple[str, ...] = ()
+
+
+def account_of(ctx: OperationContext) -> Account:
+    """``ctx``'s account and its businesses as its own list gives them (``business_names``)."""
+    name, email = ctx.actor.get_full_name(), ctx.actor.email
+    return Account(f"{name} ({email})" if name else email, tuple(business_names(ctx).values()))
 
 
 def screens(ctx: OperationContext, request: HttpRequest | None = None) -> dict[str, str]:
@@ -237,59 +249,10 @@ def screens(ctx: OperationContext, request: HttpRequest | None = None) -> dict[s
         }
 
 
-def nothing_sold_here(language: str) -> str:
-    """The rule of a turn where nothing is sold, with the sentences the panel paints there."""
+def store_sentence(language: str) -> str:
+    """What the panel paints where nothing is sold, in place of the Store and its plans."""
     with translation.override(language):
-        buy = gettext("To change your plan or add modules, go to erplora.com in your browser.")
-        pay = gettext("To pay it, go to erplora.com in your browser.")
-    return (
-        "\n- FIRST RULE: this account is open inside ERPlora's app, where nothing is sold or charged. For any question "
-        "about buying or changing a plan, prices, modules, promo codes or coupons, paying or the card, even only how "
-        "they work and even if the documentation explains it, your whole answer is exactly this sentence, with nothing "
-        f"before or after it, no link and no screen: «{buy}» If it is about paying an unpaid invoice, exactly this one: "
-        f"«{pay}» Only looking at invoices and subscriptions and editing the fiscal details are done here."
-    )
-
-
-def instructions(
-    *, language: str, account: str, screens: dict[str, str], docs: bool = False, sells: bool = True
-) -> str:
-    """The system message of every turn (the gateway's only one): who it serves, in which language, the rules of its
-    tools and money, and the screens it may link. ``docs``: the documentation search is among its tools; ``sells``:
-    this is not the app's account surface, where nothing is sold."""
-    try:
-        language_name = get_language_info(language)["name"]
-    except KeyError:
-        language_name = language
-    links = "\n".join(f"- [{name}]({path})" for path, name in screens.items())
-    unsold = "" if sells else nothing_sold_here(language)
-    how_to = (
-        "- For how-to questions about ERPlora, search its documentation with `assistant__docs__search` and cite it.\n"
-        if docs
-        else ""
-    )
-    return f"""You are the assistant of erplora.com's panel for the account «{account}»: its businesses, what it pays
-ERPlora and its account. Answer in {language_name}, short and plain. Use Markdown: bold, lists and tables.
-{unsold}
-- Only help with this account, its businesses as erplora.com manages them, and ERPlora. For anything that happens
-  inside a business (sales, products, people on the till), say to open the business and ask its assistant there.
-  To anything else, say kindly that you only help with ERPlora, in one sentence, and do not answer it.
-- Read before you answer: use the tools to look up businesses, plans, invoices and ids. Never invent a record, an
-  id or a date, and never invent a plan, a price or an invoice: if no tool returned it, say you do not know.
-{how_to}- To change something, call its tool as soon as you have the data it needs: the person sees a card and confirms it
-  there, once, before it runs. That card is the only question: never ask in your text whether to go ahead and never
-  write a summary of the change for them to approve. In your text, ask only for a datum its tool requires, that no tool
-  gives and the person has not said, and never invent it. Whether a change is allowed is for its tool to say: never refuse a change
-  yourself when you have its tool. If the tool comes back «not confirmed» or with an error, nothing changed: say so,
-  and never say it was done. A «not confirmed» is the person's answer and its card is gone: do not tell them to
-  confirm it, and do not call that tool again unless they ask anew.
-- Amounts: a datum whose name ends in `_cents` is in cents of its currency (euros unless it says another): write it
-  in that currency with two decimals. Plan prices are net, VAT excluded.
-- When the person should go to a screen, link it with its path, only one of these:
-{links}
-- The tools you are given are only the ones nearest the person's words: the rest of this account's you find with
-  `{shared.tool_name(FIND_TOOLS)}`. Never say that something {"" if sells else "else "}cannot be done here, nor that you have no tool
-  for it, before you search for it; if your searches find none, say on which screen it is done."""
+        return gettext("To change your plan or add modules, go to erplora.com in your browser.")
 
 
 # ── What the tools wait on the network for, before the turn's transaction ───────────────────────────────────────

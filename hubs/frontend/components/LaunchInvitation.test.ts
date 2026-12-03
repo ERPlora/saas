@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { INVITATION } from '../__tests__/businesses';
 import { setUpLaunchPage } from '../__tests__/launch-page';
 import { ionProps, mountHubs } from '../__tests__/mount-hubs';
+import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import LaunchInvitation from './LaunchInvitation.vue';
 
 setUpLaunchPage();
@@ -18,7 +19,8 @@ async function setup(accepting: string | null = null) {
 describe('LaunchInvitation', () => {
   it('«Accept and enter» and «Decline» hand the invitation to the page', async () => {
     const s = await setup();
-    expect(s.button('launch-accept').text()).toBe('Accept and enter');
+    expect(iconAction(s.button('launch-accept').element)).toEqual(iconOnly('Accept and enter'));
+    expect(iconAction(s.button('launch-decline').element)).toEqual(iconOnly('Decline'));
     await s.button('launch-accept').trigger('click');
     await s.button('launch-decline').trigger('click');
     expect(s.wrapper.emitted('accept')).toEqual([[INVITATION]]);

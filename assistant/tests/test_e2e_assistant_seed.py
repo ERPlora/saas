@@ -5,6 +5,8 @@ asks for. ``clear`` leaves nothing of it behind: the account, its business, its 
 """
 
 import importlib.util
+import json
+import re
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -198,6 +200,43 @@ def test_real_answers_with_the_model_under_test_alone_at_its_address_and_prices(
     assert made["fallback"] == "none"
     assert made["answer"]["fallback"] is None
     assert (made["answer"]["price_in"], made["answer"]["price_out"]) == (0.4, 1.2)
+
+
+PROBES = Path(__file__).resolve().parents[2] / "tests" / "e2e" / "qa" / "probes"
+#: The tools whose probes act on an invitation already sent: it has to be waiting before any probe is asked.
+ON_AN_INVITATION = {"hubs.member.resend", "hubs.member.change_role", "hubs.member.cancel"}
+
+
+def _probes_on_an_invitation() -> list[dict]:
+    corpus = [probe for path in sorted(PROBES.glob("*.json")) for probe in json.loads(path.read_text())]
+    return [probe for probe in corpus if probe["tool"] in ON_AN_INVITATION]
+
+
+def test_real_leaves_waiting_the_invitation_every_probe_on_one_acts_on(seed):
+    """A probe never depends on what another probe wrote: a failed probe restarts the worker, whose seed starts again."""
+    made = seed.real(seed.answer_choice({}))
+
+    now = timezone.now()
+    waiting = HubMember.objects.filter(hub__slug=made["slug"], accepted_at__isnull=True, invitation_expires_at__gt=now)
+    names = [member.user.first_name for member in waiting.select_related("user")]
+    probes = _probes_on_an_invitation()
+    assert probes
+    named = {probe["id"]: [name for name in names if re.search(rf"\b{name}\b", probe["phrase"])] for probe in probes}
+    assert [probe_id for probe_id, found in named.items() if len(found) != 1] == []
+
+
+def test_the_probes_on_an_invitation_leave_it_waiting_for_the_next_one(seed):
+    assert [probe["id"] for probe in _probes_on_an_invitation() if probe.get("decide", "cancel") != "cancel"] == []
+
+
+def test_clear_takes_away_the_invitations_real_leaves_and_their_accounts(seed):
+    made = seed.real(seed.answer_choice({}))
+    invited = list(HubMember.objects.filter(hub__slug=made["slug"], accepted_at__isnull=True).values_list("user_id", flat=True))
+
+    seed.clear()
+
+    assert invited
+    assert not get_user_model().objects.filter(pk__in=invited).exists()
 
 
 def test_real_refuses_an_address_the_admin_would_refuse(seed):

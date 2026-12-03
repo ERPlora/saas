@@ -90,7 +90,7 @@ def subscription_apply(ctx: OperationContext, data: SubscriptionApplyIn) -> dict
     if changes or changed:
         subscription.save()
         changed = True
-    changed |= _remember_customer(hub, sent.get("stripe_customer_id"))
+    changed |= _remember_customer(hub, sent)
     if "modules" in sent:
         changed |= _apply_modules(subscription, data.modules or [])
     changed |= sync_plan_modules(subscription)
@@ -138,8 +138,11 @@ def _as_written(field: str, value):
     return "" if value is None and field in CLEARED_TO_EMPTY else value
 
 
-def _remember_customer(hub: Hub, customer: str | None) -> bool:
-    """The payer keeps its first customer of Stripe; another one is only logged. ``True`` if it was written."""
+def _remember_customer(hub: Hub, sent: dict) -> bool:
+    """The payer gets its customer of Stripe once, sent alone when it is created for it
+    (``billing.services.stripe_customers.ensure_customer``). The one a subscription charges is never given to it: after
+    a hand-over it is the previous payer's. Another customer is only logged. ``True`` if it was written."""
+    customer = sent.get("stripe_customer_id")
     profile = hub.billing_profile
     if not customer or profile is None or profile.stripe_customer_id == customer:
         return False
@@ -150,6 +153,8 @@ def _remember_customer(hub: Hub, customer: str | None) -> bool:
             profile.stripe_customer_id,
             customer,
         )
+        return False
+    if "stripe_subscription_id" in sent:
         return False
     BillingProfile.objects.filter(pk=profile.pk).update(stripe_customer_id=customer, updated_at=timezone.now())
     return True

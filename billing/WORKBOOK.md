@@ -295,7 +295,7 @@ Actor: propietario
 Pantalla: Tienda, Pago seguro
 Pasos:
 1. En **Tienda › Planes**, con el negocio elegido arriba, el propietario ve cada plan con su precio sin IVA y sus primeras características, como sus usuarios y sus dispositivos; «Ver todas las características» despliega el resto, entre ellas, cuando caen más allá de la quinta línea, las apps que puede tener activadas a la vez y el dominio propio. Elige «Mensual» o «Anual» (que dice cuánto se ahorra) y pulsa «Mejorar a …».
-2. Se abre el pago seguro: los datos de facturación si faltan y después el formulario de tarjeta de Stripe dentro del diálogo, titulado «Mejorar a …» con «Para … · se renueva cada mes» (o cada año).
+2. Se abre el pago seguro: los datos de facturación si faltan y después el formulario de tarjeta de Stripe dentro del diálogo, en el idioma de su cuenta aunque el navegador tenga otro, titulado «Mejorar a …» con «Para … · se renueva cada mes» (o cada año).
 3. Mete la tarjeta; si el banco pide autenticación, la muestra Stripe en el mismo formulario.
 4. Al terminar, «Pagando…» hasta que llega la página del negocio, que avisa «… ya está en …» y cuya tarjeta Plan cambia en cuanto Stripe lo confirma. El negocio sigue funcionando todo el tiempo.
 Entra: el plan elegido (solo los que se ofrecen a ese negocio; los internos, solo a uno que el personal marcó), el periodo, los datos de facturación y el código promocional si lo hay.
@@ -502,7 +502,7 @@ Pantalla: Facturación › Suscripciones
 Pasos:
 1. En **Facturación › Suscripciones** hay una fila por negocio que paga: el plan y sus aplicaciones de pago a precio sin IVA (una cancelada dice «(hasta el …)» y deja de salir cuando termina), la próxima factura con IVA (con una bajada programada, la del plan y el periodo nuevos, con sus aplicaciones al precio de ese periodo; al mantener el plan, vuelve a la del actual) y el estado. Un negocio eliminado sale «En eliminación», como su página, sin próxima factura ni nada que cambiar, hasta que la pasada siguiente termina su suscripción en Stripe; después deja de salir.
 2. Cada fila lleva sus acciones: la principal a la vista («Ver la factura» si hay una sin cobrar; si no, «Mantenerlo con mi tarjeta», «Cambiar plan» o «Mantener el plan») y en «⋮» «Ver facturas» y «Cancelar plan».
-Entra: las suscripciones de los negocios que paga la cuenta o de los que es propietaria.
+Entra: las suscripciones de los negocios que paga la cuenta (también uno traspasado, mientras su tarjeta sea la que se cobra) o de los que es propietaria.
 Sale: nada.
 Si falla: sin negocios de pago, «Todos tus negocios están en Gratis» con «Ver planes»; sin los datos de quien paga, la próxima factura no puede calcular su IVA y se dice. Un propietario cuyo plan cobra la tarjeta de otra cuenta (la del propietario anterior tras un traspaso) ve «Se paga con la tarjeta de otra cuenta»: no lo cambia ni lo cancela, lo mantiene con su tarjeta (HUBS-F28).
 Implicados: hubs (HUBS-F28: el plan de un negocio traspasado; HUBS-F18: un negocio eliminado)
@@ -513,7 +513,7 @@ Actor: cuenta que paga
 Pantalla: Facturación › Datos de pago, Avisos de la campana
 Pasos:
 1. En **Facturación › Datos de pago**, la tarjeta «Método de pago» dice qué tarjeta paga qué negocios y, si el último cobro falló, cuándo y de qué negocio.
-2. Pulsa el icono «Cambiar tarjeta» (o «Cambiar tarjeta» en el aviso de la campana de un negocio con la factura sin pagar): se abre la página segura de Stripe de esa cuenta, que solo permite cambiar la tarjeta y ver los recibos.
+2. Pulsa el icono «Cambiar tarjeta» (o «Cambiar tarjeta» en el aviso de la campana de un negocio con la factura sin pagar): se abre la página segura de Stripe de esa cuenta, en el idioma de la cuenta, que solo permite cambiar la tarjeta y ver los recibos.
 3. Al volver, el panel vuelve a Facturación y, si había una factura rechazada, su aviso de la campana dice «Tarjeta cambiada: ya puedes pagarla.» y «Pagar la factura · …» vuelve.
 Entra: la cuenta que paga el negocio.
 Sale: la tarjeta nueva en Stripe; los cambios de plan nunca se hacen allí.

@@ -169,11 +169,16 @@ def ranked(members):
     output=MemberListOut,
     expose_api=True,
     ai=AI(
-        description="The people of one business and its pending invitations, with their roles; for its owner and "
-                    "administrators.",
+        description="The people with access to one business and its pending invitations, with their ids and roles; for its "
+                    "owner and administrators.",
         asks={
             "en": ("who has access to the bar?", "show the people of my salon", "list the team and pending invites"),
-            "es": ("¿quién tiene acceso al bar?", "¿quiénes están en la peluquería?", "enséñame el equipo del negocio"),
+            "es": (
+                "¿quién tiene acceso al bar?",
+                "¿quiénes están en la peluquería?",
+                "enséñame el equipo del negocio",
+                "¿qué invitaciones del negocio siguen pendientes?",
+            ),
         },
     ),
 )

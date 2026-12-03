@@ -5,8 +5,15 @@ import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { computed, shallowRef } from 'vue';
 
 import type { ChargePreviewOut, CheckoutStartIn } from '../../frontend/sdk-types/store';
+import type { Speak } from './discount-text';
 
 export type ChargePreviewState = 'idle' | 'loading' | 'ready' | 'checkout' | 'error';
+
+/** The button that confirms a change of plan or of its billing: what it charges now, or just the change when that is nothing. */
+export function planChangeLabel({ t, money }: Speak, preview: ChargePreviewOut | null): string {
+  const due = preview?.amount_due_cents ?? 0;
+  return due ? t('billing.proration.payAndChange', { amount: money(due) }) : t('billing.proration.change');
+}
 
 export function useChargePreview() {
   const start = useCommand('billing.checkout.start');
