@@ -54,8 +54,8 @@ export interface ProfileOut {
 
 /** `accounts.ProfileUpdateIn`. */
 export interface ProfileUpdateIn {
-  first_name: string;
-  last_name: string;
+  first_name?: string | null;
+  last_name?: string | null;
 }
 
 /** `accounts.ProfileDeletedOut`. */

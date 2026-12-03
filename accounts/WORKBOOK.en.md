@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:928b7fcd38bc7be4ef03e48024a170d362196540ffb2991b099932a599577aba -->
+<!-- generated from WORKBOOK.md sha256:f0331b0da42b7d9ae3d1326dababa40579433bce7b5112ff17da182b2530e94b -->
 
 ## What it is for and who it is for
 
@@ -553,10 +553,10 @@ Steps:
 3. They tap "Save changes": "Changes saved", and the user menu and the businesses they enter call them that.
 4. The "Change photo" icon uploads a photo (JPEG, PNG or WebP), kept clean of the camera's hidden data; the "Remove photo" icon goes back to the initials.
 5. The email changes with the "Change your email" icon: if their last sign-in is not recent, first they confirm it is them with their password ("Confirm it's you", over the email window); a code arrives at the new address and, once typed, that one becomes the one to sign in with and the page says so ("Your email is now …", even when the profile already shows the new address before the answer); the old one gets a notice of the change. Proving with its code the address it already had says "Your email is verified".
-In: first and last name, the photo, or the new email and its code.
-Out: the profile changed, in the panel and in every business entered afterwards. Every account has its profile from the start, with nothing to fill in. The same is read and saved from any program with the person's session.
+In: the first name, the last name or both, the photo, or the new email and its code.
+Out: the profile changed, in the panel and in every business entered afterwards. Every account has its profile from the start, with nothing to fill in. The same is read and saved from any program with the person's session. Whoever sends only the first name or only the last name, a program or the panel's assistant (see ASSISTANT-F25), leaves the other as it is.
 If it fails: an empty first name is not saved ("Write your first name."); a photo that is no image or is too big says why and keeps the one there was; a new email that is not valid or that another account already uses is shown under the field, with "Check the highlighted details." on top until it is corrected; a network failure, "We could not reach ERPlora…" and nothing changes. The billing details are not here: they belong to **Billing**.
-Involved: hubs (the businesses get the name at sign-in)
+Involved: hubs (the businesses get the name at sign-in), ASSISTANT-F25
 
 ### ACCOUNTS-F22 Choose the language and the appearance
 Status: done

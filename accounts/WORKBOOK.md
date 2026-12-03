@@ -576,10 +576,10 @@ Pasos:
 3. Pulsa «Guardar cambios»: «Cambios guardados», y el menú de usuario y los negocios en los que entre la nombran así.
 4. El icono «Cambiar foto» sube una foto (JPEG, PNG o WebP), que se guarda limpia de los datos ocultos de la cámara; el icono «Quitar foto» vuelve a las iniciales.
 5. El correo se cambia con el icono «Cambiar tu correo»: si su última entrada no es reciente, antes confirma que es ella con su contraseña («Confirma que eres tú», sobre la ventana del correo); le llega un código a la dirección nueva y, al escribirlo, esa pasa a ser la de entrar y la página lo dice («Tu correo ahora es …», aunque el perfil ya enseñe la dirección nueva antes de la respuesta); a la antigua le llega un aviso del cambio. Confirmar con su código la dirección que ya tenía dice «Tu correo está verificado».
-Entra: nombre y apellidos, la foto o el correo nuevo y su código.
-Sale: el perfil cambiado, en el panel y en cada negocio en el que entre después. Toda cuenta tiene su perfil desde que nace, sin rellenar nada. Lo mismo se lee y se guarda desde cualquier programa con la sesión de la persona.
+Entra: el nombre, los apellidos o los dos, la foto o el correo nuevo y su código.
+Sale: el perfil cambiado, en el panel y en cada negocio en el que entre después. Toda cuenta tiene su perfil desde que nace, sin rellenar nada. Lo mismo se lee y se guarda desde cualquier programa con la sesión de la persona. Quien manda solo el nombre o solo los apellidos, un programa o el asistente del panel (ver ASSISTANT-F25), deja el otro como está.
 Si falla: un nombre vacío no se guarda («Escribe tu nombre.»); una foto que no es imagen o es demasiado grande dice por qué y no cambia la que había; un correo nuevo que no vale o que ya usa otra cuenta sale debajo del campo, con «Revisa los datos marcados.» arriba hasta que lo corriges; un fallo de red, «No hemos podido conectar con ERPlora…» y no cambia nada. Los datos de facturación no están aquí: son de **Facturación**.
-Implicados: hubs (los negocios reciben el nombre al entrar)
+Implicados: hubs (los negocios reciben el nombre al entrar), ASSISTANT-F25
 
 ### ACCOUNTS-F22 Elegir el idioma y la apariencia
 Estado: hecho
