@@ -14,6 +14,7 @@
 //   - the video of an app's page, its player imported only when the page has one (frontend/app-videos.ts);
 //   - reCAPTCHA Enterprise on the forms that ask it (`data-recaptcha-action`: the contact form, the demo), invisible:
 //     the token of each submit in `recaptcha_token` (frontend/recaptcha.ts);
+//   - the names of the search boxes for a screen reader, in the language of the page (frontend/search-boxes.ts);
 //   - the door of a demo being prepared, which asks how it is going until it can go in (frontend/demo-wait.ts).
 // No CDN and no runtime icon fetch: icons are SVG painted on the server by `{% icon %}`.
 import '@ionic/core/css/core.css';
@@ -54,6 +55,7 @@ import { defineCustomElement as defineToggle } from '@ionic/core/components/ion-
 import { mountVideos } from './app-videos';
 import { waitForDemo } from './demo-wait';
 import { protectForms } from './recaptcha';
+import { nameSearchBoxes } from './search-boxes';
 
 // One stylesheet per component partial of public/templates/public/components/ (and the hero,
 // navbar and footer partials).
@@ -231,6 +233,7 @@ export function setupAppBack(doc: Document, history: BackHistory | undefined = d
 export function boot(doc: Document): void {
   setupColorScheme(doc);
   registerIonic();
+  nameSearchBoxes(doc);
   setupAppBack(doc);
   setupReveal(doc, doc.defaultView?.IntersectionObserver);
   presentServerMessages(doc);

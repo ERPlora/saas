@@ -28,7 +28,7 @@
   {% else %}
   <section class="ep-section ep-section--compact ep-section--soft ep-section--divider ep-store-filters-section">
     <form class="ep-store-search" method="get" action="{% url 'public:store' %}" role="search">
-      <ion-searchbar class="ep-search" name="q" value="{{ q }}" placeholder="{% trans 'Search apps' %}" aria-label="{% trans 'Search apps' %}" debounce="0"></ion-searchbar>
+      <ion-searchbar class="ep-search" name="q" value="{{ q }}" placeholder="{% trans 'Search apps' %}" aria-label="{% trans 'Search apps' %}" data-clear-label="{% trans 'Clear search' %}" debounce="0"></ion-searchbar>
       {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
     </form>
     <nav class="ep-store-filters" aria-label="{% trans 'Filter by category' %}">

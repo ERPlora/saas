@@ -9,12 +9,13 @@
 // server signs the person in.
 import { InlineFeedback } from '@erplora/ui/components';
 import { ApiError, type AuthState, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
-import { IonButton, IonInput, IonInputPasswordToggle, IonSpinner } from '@ionic/vue';
+import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
 import { computed, onMounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import AuthShell from '../components/AuthShell.vue';
+import PasswordToggle from '../components/PasswordToggle.vue';
 import { passwordStrength } from '../password';
 import { LAUNCHER } from '../paths';
 import { createProtectedAllauthClient } from '../recaptcha';
@@ -186,7 +187,7 @@ async function submit(): Promise<void> {
           :error-text="fields.password"
           :class="[invalid('password'), `strength-${strength}`]"
         >
-          <ion-input-password-toggle slot="end" />
+          <PasswordToggle />
         </ion-input>
       </div>
 

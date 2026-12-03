@@ -90,6 +90,10 @@
       "useDifferentEmail": "Use a different email",
       "signInCodeHelp": "The code lasts 3 minutes. Didn't get it? Sign in again and we will email you a new one."
     },
+    "passwordToggle": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
     "passwordReset": {
       "title": "Reset Password",
       "subtitle": "Reset your password",
