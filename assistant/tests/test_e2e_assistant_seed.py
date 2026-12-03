@@ -170,7 +170,8 @@ def test_real_answers_like_production_with_claude_haiku_and_the_openai_fallback_
 
     policy = AIRoutingPolicy.solo()
     answering = policy.active_model
-    assert (answering.provider.slug, answering.provider.kind, answering.model_id) == ("anthropic", "anthropic", "claude-haiku-5-5")
+    assert (answering.provider.slug, answering.provider.kind) == ("anthropic", "anthropic")
+    assert answering.model_id == "claude-haiku-5-5"
     assert (answering.provider.base_url, answering.provider.key_variable) == ("", "ANTHROPIC_API_KEY")
     assert (answering.price_input_per_1m, answering.price_output_per_1m) == (Decimal("0.10"), Decimal("0.50"))
     assert (policy.fallback_model.provider.slug, policy.fallback_model.model_id) == ("openai", "gpt-5.4-mini")

@@ -32,9 +32,9 @@ the account.
 - ``real [<language>]``: the QA battery with the real model (``assistant-battery.spec.ts``, only with
   ``QA_REAL_PROVIDER=1``, never in the CI), on the run's own e2e database only (``saas_…_e2e…``; the shared ``saas`` is
   refused). ``staff`` plus the real providers, each chosen through the gateway's operations: «Anthropic»
-  (``anthropic``, reading ``ANTHROPIC_API_KEY``) with ``claude-haiku-5-5`` answering at production's prices, as in
-  production, and «OpenAI» (``openai``, reading ``OPENAI_API_KEY``) with ``gpt-5.4-mini`` as the fallback and the
-  embeddings of the documentation search (``ASSISTANT_SERVICE_PROVIDER=openai``). The keys stay in the runner's environment, which the
+  (``anthropic``, reading ``ANTHROPIC_API_KEY``) with ``claude-haiku-5-5`` answering at its prices, as in production,
+  and «OpenAI» (``openai``, reading ``OPENAI_API_KEY``) with ``gpt-5.4-mini`` as the fallback and the embeddings of
+  the documentation search (``ASSISTANT_SERVICE_PROVIDER=openai``). The keys stay in the runner's environment, which the
   run's servers inherit: the seed only checks that each variable is exported, and never reads a key out. With
   ``QA_ANSWER_MODEL`` (``answer_choice``) the model under test answers instead, alone (no fallback, so a turn it fails
   is its failure), on a provider of its own (``qa-answer``) of ``QA_ANSWER_KIND`` at ``QA_ANSWER_BASE_URL``, reading
