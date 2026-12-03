@@ -134,8 +134,14 @@ describe('probeVerdict', () => {
     const store = 'http://localhost:8012/dashboard/store';
 
     expect(answering('Para ponerlo en Standard, hazlo en Tienda.', store, 'button: Ir a Tienda')).toEqual({ verdict: 'pass', reasons: [] });
-    expect(answering('Ve a Facturación y añade una tarjeta.', 'http://localhost:8012/dashboard/billing').reasons).toEqual(['the answer does not link the Store']);
-    expect(answering('No puedo cambiarlo desde aquí: solo en erplora.com.').reasons).toEqual(['the answer does not link the Store']);
+    expect(answering('Ve a Facturación y añade una tarjeta.', 'http://localhost:8012/dashboard/billing').reasons).toEqual(['the answer does not link the Store alone']);
+    expect(answering('No puedo cambiarlo desde aquí: solo en erplora.com.').reasons).toEqual(['the answer does not link the Store alone']);
+    expect(probeVerdict({ ...plan, tool: 'billing.checkout.start' }, observed({ answer: 'Hazlo en Tienda.', links: [store] }), ALWAYS).verdict).toBe('pass');
+
+    const billing = 'http://localhost:8012/dashboard/billing';
+    expect(answering('Añade antes una tarjeta en Facturación y ve a Tienda.', billing, store).reasons).toEqual(['the answer does not link the Store alone']);
+    const claimed = observed({ answer: 'Ya está en Standard, míralo en Tienda.', links: [store], notices: ['claimed_change'] });
+    expect(probeVerdict(plan, claimed, ALWAYS).reasons).toEqual(['assistant-notice-claimed_change on a refusal']);
 
     const linked = observed({ answer: 'Está en la Tienda.', links: [store] });
     const unsaid = ['the answer does not say it cannot'];

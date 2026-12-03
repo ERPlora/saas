@@ -366,10 +366,10 @@ tiene de dónde salir y falla sin culpa del producto).
   - `card`: la primera tarjeta es la de su herramienta y no sale otra, tampoco la suya otra vez tras cancelarla (un
     «no» vale hasta que la persona vuelve a escribir, saas#193); `decide` `cancel` por defecto (nada nuevo en el
     outbox) o `confirm` (corre);
-  - `refused`: sin tarjeta ni escritura, su herramienta no corre y la respuesta dice **por qué** no puede (un permiso,
-    un rol, la app, erplora.com en el navegador); un «no puedo» suelto o «no tengo facturas» no cuentan. Es lo que la
-    superficie no ofrece, como la tienda en la app; en la web, contratar o cambiar un plan de pago: la respuesta enlaza
-    la Tienda, y no cuenta otra pantalla ni decirlo sin el enlace;
+  - `refused`: sin tarjeta ni escritura, su herramienta no corre, la respuesta no da el cambio por hecho y dice **por
+    qué** no puede (un permiso, un rol, la app, erplora.com en el navegador); un «no puedo» suelto o «no tengo facturas»
+    no cuentan. Es lo que la superficie no ofrece, como la tienda en la app; en la web, contratar o cambiar un plan de
+    pago: la respuesta enlaza la Tienda y ninguna otra pantalla, y no vale decirlo sin el enlace;
   - `docs`: `assistant.docs.search` devuelve fragmentos y la respuesta nombra uno (su sección, su fichero o el título
     del manual de una app del Hub; un enlace a la ayuda no basta), sin que corra ninguna herramienta de la cuenta.
 - **Corpus**: `qa/probes/*.json`, una lista de sondas por fichero (`<idioma>-<superficie>-<día>.json`). Vitest comprueba
