@@ -4,13 +4,17 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { FakeIonSearchbar } from '../packages/ui/src/components/DataTable/__tests__/fake-searchbar';
 import { page } from './__tests__/public-entry';
-import { boot } from './public';
 import { nameSearchBoxes } from './search-boxes';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const names = (bar: Element) => [...bar.children].map((part) => part.getAttribute('aria-label'));
 
-beforeAll(() => customElements.define('ion-searchbar', FakeIonSearchbar));
+let boot: (doc: Document) => void;
+beforeAll(async () => {
+  // Before the entry, which registers Ionic's own searchbar unless there is one already.
+  customElements.define('ion-searchbar', FakeIonSearchbar);
+  ({ boot } = await import('./public'));
+});
 afterEach(() => document.body.replaceChildren());
 
 describe('nameSearchBoxes', () => {
