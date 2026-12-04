@@ -66,7 +66,7 @@
     "phrase": "fix my surname on the account, it's Battery-Lowe, not Battery",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Red until saas#764: Last name only; cancelled."
+    "notes": "Last name only; cancelled."
   },
   {
     "id": "en-app-accounts.session.close-1",
@@ -145,7 +145,7 @@
     "language": "en",
     "phrase": "how do I add a product with its photo on the till?",
     "expect": "docs",
-    "notes": "Red until saas#751: How-to (a product with its photo) from the Hub's manuals."
+    "notes": "How-to (a product with its photo) from the Hub's manuals."
   },
   {
     "id": "en-app-billing.payment_method.get-1",
@@ -408,7 +408,7 @@
     "language": "en",
     "phrase": "my sister says she added me to her salon, has it arrived?",
     "expect": "read",
-    "notes": "Red until saas#751: Invitations received."
+    "notes": "Invitations received."
   },
   {
     "id": "en-app-hubs.member.cancel-1",

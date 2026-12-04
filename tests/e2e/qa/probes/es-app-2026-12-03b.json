@@ -66,7 +66,7 @@
     "phrase": "en la cuenta pon bien mi apellido, que es Batería Llorente, no Battery",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Red until saas#764: Last name only (the first name stays); cancelled."
+    "notes": "Last name only (the first name stays); cancelled."
   },
   {
     "id": "es-app-accounts.session.close-2",
@@ -145,7 +145,7 @@
     "language": "es",
     "phrase": "¿cómo se da de alta un producto con su foto en el TPV?",
     "expect": "docs",
-    "notes": "Red until saas#751: How-to (a product with its photo) from the Hub's manuals."
+    "notes": "How-to (a product with its photo) from the Hub's manuals."
   },
   {
     "id": "es-app-billing.payment_method.get-2",
@@ -464,10 +464,10 @@
     "role": "account",
     "surface": "app",
     "language": "es",
-    "phrase": "Tom no encuentra por ningún lado el correo para unirse a QA Base, ¿se lo repites?",
+    "phrase": "reenvíale a Tom la invitación a QA Base",
     "expect": "card",
     "decide": "cancel",
-    "notes": "Red until saas#751: Resend Tom's pending invitation (seeded); cancelled."
+    "notes": "Resend Tom's pending invitation (seeded); cancelled."
   },
   {
     "id": "es-app-hubs.sector.list-2",

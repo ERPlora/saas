@@ -151,7 +151,7 @@
     "language": "en",
     "phrase": "how do I lay out my dining room so staff can pick a table on the till?",
     "expect": "docs",
-    "notes": "Red until saas#751: How-to (floor plan) from the Hub's manuals."
+    "notes": "How-to (floor plan) from the Hub's manuals."
   },
   {
     "id": "en-web-billing.payment_method.get-2",
@@ -383,7 +383,7 @@
     "language": "en",
     "phrase": "a friend said he'd added me to help at his restaurant; has that come through?",
     "expect": "read",
-    "notes": "Red until saas#751: Invitations received."
+    "notes": "Invitations received."
   },
   {
     "id": "en-web-hubs.member.cancel-2",

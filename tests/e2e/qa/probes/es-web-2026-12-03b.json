@@ -151,7 +151,7 @@
     "language": "es",
     "phrase": "si una mesa quiere pagar a medias, ¿cómo se divide la cuenta en el TPV?",
     "expect": "docs",
-    "notes": "Red until saas#751: How-to (split the bill) from the Hub's manuals."
+    "notes": "How-to (split the bill) from the Hub's manuals."
   },
   {
     "id": "es-web-billing.invoice.list-2",
@@ -380,7 +380,7 @@
     "language": "es",
     "phrase": "un amigo me dijo que me había metido en su restaurante para ayudarle; ¿me ha llegado eso?",
     "expect": "read",
-    "notes": "Red until saas#751: Invitations received, as «me había metido en su restaurante»."
+    "notes": "Invitations received, as «me había metido en su restaurante»."
   },
   {
     "id": "es-web-hubs.member.cancel-2",
