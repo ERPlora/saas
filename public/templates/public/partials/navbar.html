@@ -25,12 +25,12 @@
             <img class="ep-navbar__logo" src="{% static 'public/img/logo.png' %}" alt="" width="28" height="28">
             <span class="ep-navbar__name">ERPlora</span>
         </a>
-        <button type="button" class="ep-navbar__burger" aria-label="{% trans 'Menu' %}" aria-controls="ep-navbar-panel" aria-expanded="false" data-navbar-toggle>
+        <button type="button" class="ep-navbar__burger" aria-label="{% trans 'Menu' %}" title="{% trans 'Menu' %}" aria-controls="ep-navbar-panel" aria-expanded="false" data-navbar-toggle>
             <span class="ep-navbar__burger-lines" aria-hidden="true"></span>
         </button>
         <div class="ep-navbar__panel" id="ep-navbar-panel" data-navbar-panel>
             <div class="ep-navbar__panel-head">
-                <button type="button" class="ep-navbar__close" aria-label="{% trans 'Close' %}" data-navbar-close>
+                <button type="button" class="ep-navbar__close" aria-label="{% trans 'Close' %}" title="{% trans 'Close' %}" data-navbar-close>
                     <span class="ep-navbar__close-cross" aria-hidden="true"></span>
                 </button>
             </div>

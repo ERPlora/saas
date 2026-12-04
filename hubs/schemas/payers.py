@@ -29,19 +29,19 @@ def postal_code_problem(country: str, postal_code: str) -> str | None:
 
 
 class BillingProfileIn(Schema):
-    """Who ERPlora invoices for this business. With ``same_as_business``, its name and country are
-    copied from the business: a copy, not a sync. The postal code must be one of the payer's country
-    (``postal_code_problem``)."""
+    """Who ERPlora invoices for this business. Only the details sent change: ``null`` leaves one as it is, an empty
+    one is cleared. With ``same_as_business``, its name and country are copied from the business: a copy, not a
+    sync. The postal code must be one of the payer's country (``postal_code_problem``)."""
 
     hub_id: UUID
-    billing_name: str = Field("", max_length=255)
-    tax_id: str = Field("", max_length=50)
-    billing_address: str = Field("", max_length=500)
-    billing_city: str = Field("", max_length=100)
-    billing_postal_code: Annotated[str, StringConstraints(strip_whitespace=True)] = Field("", max_length=20)
-    billing_country: BillingCountry | Literal[""] = ""
-    billing_email: Email | Literal[""] = ""
-    same_as_business: bool = False
+    billing_name: str | None = Field(None, max_length=255)
+    tax_id: str | None = Field(None, max_length=50)
+    billing_address: str | None = Field(None, max_length=500)
+    billing_city: str | None = Field(None, max_length=100)
+    billing_postal_code: Annotated[str, StringConstraints(strip_whitespace=True)] | None = Field(None, max_length=20)
+    billing_country: BillingCountry | Literal[""] | None = None
+    billing_email: Email | Literal[""] | None = None
+    same_as_business: bool | None = None
 
 
 class BillingProfileOut(Schema):

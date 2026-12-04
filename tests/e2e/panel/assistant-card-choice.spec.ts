@@ -6,10 +6,10 @@
 // flow: ASSISTANT-F25, ACCOUNTS-F21 — the card of a write names its one datum.
 import type { Page } from '@playwright/test';
 
-import { ask, DESKTOP_FIRST, localAssistant, openPanel } from './assistant-chat';
+import { seeCard } from './assistant-card';
+import { localAssistant } from './assistant-chat';
 import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
-import { expectNoSidewaysScroll, settled, shot } from './screen';
 
 const LANGUAGES = ['es', 'en'] as const;
 const PREFERENCE = {
@@ -20,26 +20,8 @@ const SURNAME = {
   es: { ask: 'Mi apellido es Batería Llorente', line: 'Cambiar el perfil en Cuenta: Apellidos: Batería Llorente', name: 'Batería Llorente' },
   en: { ask: 'My surname is Battery-Lowe', line: 'Change profile in Account: Last name: Battery-Lowe', name: 'Battery-Lowe' },
 } as const;
-const [DESKTOP, ...NARROWER] = DESKTOP_FIRST;
-const SIZES = [DESKTOP, { width: 1280, height: 665 }, ...NARROWER];
 
 const { seed } = localAssistant();
-
-/** The card `words` opens, seen whole at every size (screenshots `<name>-<width>-<language>`). */
-async function seeCard(page: Page, words: { ask: string; line: string }, name: string, language: string) {
-  await openPanel(page);
-  await ask(page, words.ask);
-  const card = page.getByTestId('assistant-confirm');
-  await expect(card).toBeVisible();
-  for (const size of SIZES) {
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await expect(card.getByText(words.line, { exact: true })).toBeVisible();
-    await expectNoSidewaysScroll(page, `${size.width}: nothing scrolls sideways`);
-    await settled(page);
-    await page.screenshot({ path: shot(`${name}-${size.width}-${language}`) });
-  }
-  return card;
-}
 
 const read = async (page: Page, path: string) => (await (await page.request.get(path)).json()) as Record<string, string>;
 

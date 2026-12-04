@@ -383,9 +383,9 @@ def test_the_mobile_menu_is_a_native_button_with_its_labels(client):
     assert burger.startswith('<button type="button"')
     assert 'aria-controls="ep-navbar-panel"' in burger
     assert 'aria-expanded="false"' in burger
-    assert 'aria-label="Menu"' in burger
+    assert 'aria-label="Menu" title="Menu"' in burger
     assert close.startswith('<button type="button"')
-    assert 'aria-label="Close"' in close
+    assert 'aria-label="Close" title="Close"' in close
     assert 'id="ep-navbar-panel"' in navbar
 
 

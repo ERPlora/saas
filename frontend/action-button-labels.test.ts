@@ -2,10 +2,19 @@
 // Only an action whose icon does not say it alone paints its label, and a datum (a count, an amount, a price) stays
 // beside its icon. These read the panel's sources: a DataTable row action that paints its text (`showLabel`) or an
 // `ion-button` that paints text beside its icon fails here unless it is listed below with why, and so does an
-// exception that is no longer used: the lists only shrink. Every icon-only button carries its name and its title,
-// and holds its icon in the `icon-only` slot, which the shared theme makes a square; the panel's `icon-action` only
-// lifts a small button that shows a datum beside its icon to the height of those squares.
+// exception that is no longer used: the lists only shrink. Every icon-only `ion-button` holds its icon in the
+// `icon-only` slot, which the shared theme makes a square; the panel's `icon-action` only lifts a small button that
+// shows a datum beside its icon to the height of those squares.
+//
+// In the panel and in the public web, whatever is pressed and is only its icon (a button, a link, a tab of a segment, the
+// menu button Ionic paints) carries its name and its title; the pieces of `@erplora/ui` check the same of themselves.
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { untitledIconButtons } from '@erplora/ui/testing';
 import { describe, expect, it } from 'vitest';
+
+import { SAAS_DIR } from './__tests__/public-entry';
 
 /** `<file>#<action id>` → why its icon cannot stand alone. */
 const LABELLED_ROW_ACTIONS: Record<string, string> = {
@@ -114,6 +123,19 @@ function iconButtons(): IconButton[] {
     );
 }
 
+/** Each button of `files` that is only its icon without its name or its title, as `<file>: <opening tag>`. */
+const untitled = (files: { file: string; source: string }[]) =>
+  files.flatMap(({ file, source }) => untitledIconButtons(source).map((tag) => `${file}: ${tag.replace(/\s+/g, ' ')}`));
+
+/** A Django template as the markup it paints: `{% icon %}` is an icon, a tag that paints words is words, the rest is nothing. */
+function painted(template: string): string {
+  return template
+    .replace(/\{% comment[^%]*%\}[\s\S]*?\{% endcomment %\}|\{#.*?#\}/g, '')
+    .replace(/\{% icon [^%]*%\}/g, '<ion-icon></ion-icon>')
+    .replace(/\{% (?:trans|translate|include|button|now|cycle) [^%]*%\}/g, 'words')
+    .replace(/\{%[^%]*%\}/g, '');
+}
+
 describe('action buttons of the panel', () => {
   it('row actions paint their text (`showLabel`) only where the icon does not say it alone', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(50);
@@ -126,12 +148,14 @@ describe('action buttons of the panel', () => {
     expect([...new Set(labelled.map(({ file, id }) => `${file}#${id}`))].sort()).toEqual(Object.keys(LABELLED_BUTTONS).sort());
   });
 
-  it('that are only their icon carry its name and its title, and hold it in the `icon-only` slot the theme squares', () => {
+  it('that are only their icon carry its name and its title', () => {
+    expect(untitled(panelFiles())).toEqual([]);
+  });
+
+  it('that are only their icon hold it in the `icon-only` slot the theme squares', () => {
     const iconOnly = iconButtons().filter((button) => button.text === '');
     expect(iconOnly.length).toBeGreaterThan(5);
-    const unnamed = iconOnly.filter(({ attributes }) => !/[\s:]aria-label=/.test(attributes) || !/[\s:]title=/.test(attributes));
     const unslotted = iconOnly.filter(({ iconOnlySlot }) => !iconOnlySlot);
-    expect(unnamed.map(({ file, id }) => `${file}#${id}`)).toEqual([]);
     expect(unslotted.map(({ file, id }) => `${file}#${id}`)).toEqual([]);
   });
 
@@ -140,5 +164,27 @@ describe('action buttons of the panel', () => {
     expect(marked.length).toBeGreaterThan(0);
     const needless = marked.filter(({ attributes, text }) => text === '' || !/\ssize="small"/.test(attributes));
     expect(needless.map(({ file, id }) => `${file}#${id}`)).toEqual([]);
+  });
+});
+
+describe('action buttons of the public web', () => {
+  const found = (source: string) => untitled([{ file: 'a.html', source: painted(source) }]);
+
+  it('reads a Django template as the page paints it', () => {
+    const burger = `<button type="button" aria-label="{% trans 'Menu' %}" aria-expanded="false"><span aria-hidden="true"></span></button>`;
+    expect(found(burger)).toEqual(['a.html: <button type="button" aria-label="words" aria-expanded="false">']);
+    expect(found(burger.replace('aria-expanded', `title="{% trans 'Menu' %}" aria-expanded`))).toEqual([]);
+    expect(found(`<a href="{% url 'home' %}" aria-label="X">{% icon "logo-x" %}</a>`)).toEqual(['a.html: <a href="" aria-label="X">']);
+    expect(found(`<a href="{% url 'home' %}">{% icon "home" %} {% trans "Home" %}</a>`)).toEqual([]);
+    expect(found(`<ion-button{% if a == b %} data-current{% endif %}>{{ name }}</ion-button>`)).toEqual([]);
+    expect(found(`<button{% if a == b %} data-current{% endif %}>{% icon "close" %}</button>`)).toEqual(['a.html: <button data-current>']);
+    expect(found(`{% comment %}<button></button>{% endcomment %}{# <button></button> #}`)).toEqual([]);
+  });
+
+  it('that are only their icon carry its name and its title', () => {
+    const templates = globSync('{*/templates,templates}/**/*.html', { cwd: SAAS_DIR });
+    expect(templates.length).toBeGreaterThan(50);
+    const files = templates.map((file) => ({ file, source: painted(readFileSync(join(SAAS_DIR, file), 'utf8')) }));
+    expect(untitled(files)).toEqual([]);
   });
 });

@@ -613,11 +613,11 @@ Actor: visitante
 Pantalla: Demo
 Pasos:
 1. Quien vuelve a la pantalla de la demo cuando la suya ya terminó ve una vez «Esta demo ha terminado. Empieza otra.».
-2. Quien entra en la dirección de una demo terminada ve «La demo ha terminado» con «Crear otra demo», que le trae a esta misma pantalla.
+2. Quien entra en la dirección de una demo terminada ve «La demo ha terminado» con «Crear otra demo», que le trae a esta misma pantalla. Si la de ese navegador es otra y sigue en marcha, la pantalla se la ofrece: «Tu demo está en marcha» y «Volver a mi demo» (PUBLIC-F28).
 3. La pantalla no arranca sola: «Empezar otra demo» pide una nueva (con la demo apagada no crea nada, PUBLIC-F30), y «Empieza gratis» lleva al alta.
-Entra: cuándo termina la demo de ese navegador.
+Entra: cuándo termina la demo de ese navegador y, si llega de la dirección de una terminada, lo que dice el Hub de la suya.
 Sale: el navegador olvida su demo terminada: la siguiente visita ve la pantalla normal.
-Si falla: una demo puede terminar antes de su hora (el equipo la retira); «Volver a mi demo» lo descubre y trae aquí.
+Si falla: una demo puede terminar antes de su hora (el equipo la retira); «Volver a mi demo» lo descubre y trae aquí. Si el Hub no contesta, el navegador conserva su demo.
 Implicados: el Hub (la página de la demo terminada)
 
 ### PUBLIC-F34 Retirar las demos que vencen
@@ -739,6 +739,8 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   el tabulador da la vuelta dentro de él y lo demás de la página queda `inert` hasta cerrarlo: también la marca y
   las tres rayas, que el panel y el fondo tapan, y lo que llegue con el panel ya abierto en una conexión lenta. Vitest lo
   cubre en la CI, que no corre los e2e, y PUBLIC-F11 lo recorre en el navegador, en esos mismos dos estados.
+  Las tres rayas y la cruz llevan su nombre también como título, como todo lo que es solo un icono (los enlaces a las redes
+  del pie): lo vigila en todas las plantillas `frontend/action-button-labels.test.ts`, que mira también el panel.
 - Precios (F02–F04): los planes se leen con `hubs.plan.list`; el ahorro anual es `annual_months_free` (12 menos los
   meses que paga el precio anual, redondeado hacia abajo) y la cabecera usa `common_months_free`. El cobro es
   `billing.services.stripe_sales.plan_sale` y la comprobación de los precios de Stripe al guardar un plan, `plan_price_problems`

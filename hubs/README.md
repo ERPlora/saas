@@ -342,7 +342,8 @@ Lo que hace y por qué, en `WORKBOOK.md` (HUBS-F17 y «Para quien lo mantiene»)
 - `hubs.billing_profile.update` escribe el NIF con la puerta de `billing` (`validate_vat_for_profile`: forma
   de facturación y veredicto de VIES anotado; uno que VIES no conoce se guarda como identificación) y exige
   cinco dígitos al código postal español (`schemas.postal_code_problem`). Sin país del pagador, el NIF se lee
-  en el del negocio.
+  en el del negocio. Solo cambia lo que se manda: lo omitido (o nulo) se queda y lo vacío se borra; se comprueba el
+  pagador que resulta, y el de otra cuenta se lee vacío.
 
 ## Lo que añadió L4-A (2026-10-14): uso de cada negocio
 
@@ -582,16 +583,18 @@ Plan: `knowledge/raw/plans/2026-10-17-demo-hubs-fase-1.md` (§1.6 y §1.8). Una 
   respuesta que no nombra un hub `demo-…` con su `expires_at` (con zona) no se sigue nunca: estado `unavailable`.
 - **Estados de `/demo/`** (siempre 200, `data-testid="demo-state-<estado>"`): `off` (`DEMO_ENABLED=False`),
   `idle`, `ready` (demo viva: «Back to my demo» y los minutos que le quedan), `expired` (la sesión guardaba una
-  vencida, que se borra al decirlo, el Hub respondió 410/404, o se llega desde la página 410 de la demo), `full`,
+  vencida, que se borra al decirlo, el Hub respondió 410/404, o se llega desde la página 410 de una demo sin tener
+  otra en marcha), `full`,
   `throttled`, `unavailable` (Hub caído u otra negativa, que se registra en el log) y `failed` (el callback del Hub
   no aceptó el código: `/demo/?state=failed`). El `?state=` de la dirección solo elige uno de esos mensajes; nunca
   hace pasar por `ready` a quien no tiene demo.
-- **Caducidad antes de su hora** (`demo_expire`, «Expire now» del admin del Hub): la sesión solo sabe
-  `expires_at`, así que la página 410 de la demo enlaza a `/demo/?state=expired`, que **borra** `session["demo"]` y
-  pinta `expired`. `/demo/` no consulta al Hub en ninguna visita: es una página pública (rastreadores, recargas) y
-  una llamada firmada por visita no compensa, porque quien vuelve directo a `/demo/` y pulsa «Back to my demo» ya
-  aterriza en `expired` (`/demo/enter/` oye el 410). Un enlace `?state=expired` engañoso no cuesta nada: el token
-  `demo_owner` se queda y «Try the demo» devuelve la misma demo si seguía viva.
+- **La página 410 de una demo terminada** enlaza a `/demo/?state=expired`, que no dice cuál terminó: puede ser la de
+  este navegador, antes de su hora (`demo_expire`, «Expire now» del admin del Hub; la sesión solo sabe `expires_at`),
+  u otra. Si la sesión guarda una viva, se pregunta por ella al Hub (`GET /internal/hubs/{id}`): terminada
+  (`ENDED_STATUSES`, 404 o 410) → **borra** `session["demo"]` y pinta `expired`; si no, o si el Hub no contesta, se
+  conserva y se pinta `ready` o `preparing`. Es la única visita de `/demo/` que consulta al Hub: es una página pública
+  (rastreadores, recargas), y quien vuelve directo a `/demo/` y pulsa «Back to my demo» ya aterriza en `expired`
+  (`/demo/enter/` oye el 410).
 - **Límites**: `DEMO_ENABLED` (interruptor único) y `DEMO_SPAWN_RATELIMIT` (`3/h` por dirección, django-ratelimit
   sobre la caché como el formulario de contacto, y **solo demos nuevas**: la función de la tasa devuelve `None`
   si el navegador ya tiene una viva). El tope global de demos vivas y «una por navegador» los aplica el Hub. El

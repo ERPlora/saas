@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:66db230f22fe4af6aab2b75d949cc1ae2c3098621b939c7510f8f2dac1429b06 -->
+<!-- generated from WORKBOOK.md sha256:ec70f832b2d302d19131f3f0edc6a6ea4e03a6ceb2c89617bcaa051a0bf791c0 -->
 
 ## What it is for and who it is for
 
@@ -350,7 +350,7 @@ Steps:
 4. Once in, they go where they were going or to the **Entrance** with their session; with the authenticator app, they first go through **Two-step verification**.
 In: what Google confirms (email, first and last name) and where they were going.
 Out: the Google account linked and, if new, the account, without a password (set with "Forgot your password?") and with the language of the page, as in ACCOUNTS-F01; signing in to an account that already exists does not change its language. Google does not ask for the email's code: it already proves it.
-If it fails: "Cancel" at Google goes back to the **Entrance**; a Google error or an email Google does not confirm leads to the sign-in's error page, without creating or linking anything. Linking Google to an open session without signing in with it is not allowed: it says that Google is only linked by signing in with the Google account of the email.
+If it fails: "Cancel" at Google is no error: it goes back to the **Entrance**. A Google error or an email Google does not confirm leads to the sign-in's error page, with "Back to sign in" and, as every error of that page, "Contact Support" (PUBLIC-F18), without creating or linking anything. Linking Google to an open session without signing in with it is not allowed: the same page says that Google is only linked by signing in with the Google account of the email.
 Involved: none
 
 ### ACCOUNTS-F07 Recover a forgotten password
