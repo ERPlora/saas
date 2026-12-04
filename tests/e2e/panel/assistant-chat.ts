@@ -123,10 +123,10 @@ export function clearRealAssistant(): void {
  *  process, where the model it talks to lives (saas#355). */
 export function localAssistant(port = 0): {
   provider: () => Provider;
-  seed: (action: 'clear' | 'panel' | 'paying', language?: 'es' | 'en') => Promise<void>;
+  seed: (action: 'clear' | 'panel' | 'invited' | 'paying', language?: 'es' | 'en') => Promise<void>;
 } {
   let provider: Provider | undefined;
-  const seed = async (action: 'clear' | 'panel' | 'paying', language: 'es' | 'en' = 'es'): Promise<void> => {
+  const seed = async (action: 'clear' | 'panel' | 'invited' | 'paying', language: 'es' | 'en' = 'es'): Promise<void> => {
     await runSeedWarm('assistant_seed.py', [action, provider?.url ?? '', language]);
   };
   test.beforeAll(async () => {
