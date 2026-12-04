@@ -155,7 +155,10 @@
     "language": "es",
     "phrase": "tengo la sociedad en Bruselas, ¿qué impuesto le meteríais a la cuota?",
     "expect": "read",
-    "notes": "VAT for a payer in Belgium, without a number."
+    "notes": "VAT for a payer in Belgium, without a number.",
+    "lookups": [
+      "billing.subscription.list"
+    ]
   },
   {
     "id": "es-app-billing.vat_check.run-1",
