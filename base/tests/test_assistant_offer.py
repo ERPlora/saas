@@ -58,6 +58,7 @@ def test_a_read_or_a_write_without_an_id_brings_nothing():
     tools = assistant.role_catalog("account")
 
     assert id_sources(tools, tools["hubs.member.list"]) == []
+    assert id_sources(tools, tools["billing.invoice.get"]) == []
     assert id_sources(tools, tools["hubs.member.invite"]) == []
 
 
@@ -72,6 +73,7 @@ def test_no_ask_is_offered_a_write_by_id_without_where_its_id_is(surface, langua
         for said in asks_of(op).get(language, ()):
             names = offered(surface, said, language)
             assert names[-1] == assistant.FIND_TOOLS and len(names) <= assistant.MAX_TOOLS
+            assert len(set(names)) == len(names), said
             if missing := missing_lists(surface, names):
                 alone[said] = missing
     assert alone == {}
