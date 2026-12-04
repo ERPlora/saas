@@ -170,7 +170,8 @@ def ranked(members):
     expose_api=True,
     ai=AI(
         description="The people with access to one business and its pending invitations, with their ids and roles; for its "
-                    "owner and administrators.",
+                    "owner and administrators. What a row's `actions` allow is done with `hubs__member__resend`, "
+                    "`hubs__member__cancel`, `hubs__member__change_role` or `hubs__member__remove`.",
         asks={
             "en": ("who has access to the bar?", "show the people of my salon", "list the team and pending invites"),
             "es": (

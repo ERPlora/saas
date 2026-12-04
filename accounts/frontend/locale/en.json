@@ -52,10 +52,6 @@
         "heading": "We could not sign you in with Google",
         "message": "Something went wrong while signing in with Google. Try again, or sign in with your email and password."
       },
-      "loginCancelled": {
-        "heading": "Sign-in cancelled",
-        "message": "You cancelled signing in with Google. Try again, or sign in with your email and password."
-      },
       "googleLinkRefused": {
         "heading": "Google was not linked",
         "message": "Google can only be linked by signing in with the Google account of your email."

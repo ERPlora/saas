@@ -149,6 +149,22 @@ describe('answerTo', () => {
     expect(said(answer.frames)).toBe('You have no business called E2E Asistente Panel.');
   });
 
+  it.each([
+    [SPANISH, 'El correo de facturación de E2E Asistente Panel es nuevo@example.com', { billing_email: 'nuevo@example.com' }],
+    [ENGLISH, 'The billing email of E2E Asistente Panel is new@example.com', { billing_email: 'new@example.com' }],
+    [SPANISH, 'Quita el NIF de facturación de E2E Asistente Panel', { tax_id: '' }],
+    [ENGLISH, 'Remove the billing tax ID of E2E Asistente Panel', { tax_id: '' }],
+  ])('asks to change only the billing detail asked, once it knows the business (case %#)', (system, question, change) => {
+    const rows = JSON.stringify({ rows: [{ id: 'b0', name: 'Bar Lena' }, { id: 'b1', name: 'E2E Asistente Panel' }], total: 2 });
+
+    expect(asked(answerTo([system, { role: 'user', content: question }]).frames)?.name).toBe('hubs__business__list');
+    expect(asked(answerTo(answered(system, question, 'hubs__business__list', rows)).frames)).toEqual({
+      name: 'hubs__billing_profile__update',
+      arguments: JSON.stringify({ hub_id: 'b1', ...change }),
+    });
+    expect(asked(answerTo(answered(system, question, 'hubs__business__list', '{"rows":[]}')).frames)).toBeNull();
+  });
+
   it('says the plan was not cancelled when the person said no', () => {
     const refused = JSON.stringify({ error: { code: 'base.assistant_not_confirmed', message: 'Not confirmed.' } });
     const question = 'Cancela el plan de E2E Asistente Panel';
@@ -188,6 +204,16 @@ describe('answerTo', () => {
     });
     expect(asked(answerTo([ENGLISH, { role: 'user', content: 'Switch the panel to Spanish' }]).frames)?.arguments).toBe(
       JSON.stringify({ language: 'es' }),
+    );
+  });
+
+  it('asks to change only the surname', () => {
+    expect(asked(answerTo([SPANISH, { role: 'user', content: 'Mi apellido es Batería Llorente' }]).frames)).toEqual({
+      name: 'accounts__profile__update',
+      arguments: JSON.stringify({ last_name: 'Batería Llorente' }),
+    });
+    expect(asked(answerTo([ENGLISH, { role: 'user', content: 'My surname is Battery-Lowe' }]).frames)?.arguments).toBe(
+      JSON.stringify({ last_name: 'Battery-Lowe' }),
     );
   });
 

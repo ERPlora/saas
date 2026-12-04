@@ -24,6 +24,7 @@ the account.
 - ``panel <address> [<language>]``: ``gpt-e2e-large`` answering, as in ``gateway``, and ``e2e-assistant-owner``: an
   account like any other (no staff), in ``language`` (``es`` by default), owner of one working business on the Free
   plan, «E2E Asistente Panel». Prints one line of JSON for the spec: the owner's email, the business and its address.
+- ``invited <address> [<language>]``: ``panel`` with ``INVITED`` invited to its business and not answered yet.
 - ``paying <address> [<language>]``: ``panel`` with its business paying Starter by the month with its owner's card and
   an invoice of it not collected yet (Stripe ids ``cus_``/``sub_``/``in_e2e_assistant_…``, never sent to Stripe): what
   the spec asks the assistant to cancel, so its card shows what cancelling will do (BILLING-F13). ``clear`` also removes
@@ -219,6 +220,16 @@ def panel(address: str, language: str = "es") -> dict:
     answering(address)
     owner, hub = _owner_with_business("owner", ("Lena", "Panel"), "E2E Asistente Panel", "panel", language)
     return {"owner": owner.email, "business": hub.name, "slug": hub.slug}
+
+
+def invited(address: str, language: str = "es") -> dict:
+    """``panel`` with ``INVITED`` invited to its business and not answered yet."""
+    from hubs.models import Hub
+
+    made = panel(address, language)
+    hub = Hub.objects.get(slug=made["slug"])
+    _invited(hub, hub.members.get().user)
+    return made
 
 
 def paying(address: str, language: str = "es") -> dict:
@@ -476,6 +487,7 @@ def main(action: str, address: str, language: str) -> None:
         "models": lambda: models(address),
         "gateway": lambda: gateway(address),
         "panel": lambda: panel(address, language),
+        "invited": lambda: invited(address, language),
         "paying": lambda: paying(address, language),
         "real": lambda: real(choice, language),
     }

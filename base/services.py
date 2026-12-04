@@ -8,6 +8,7 @@ are the gateway's (``assistant.services``), called as the platform for the sessi
 
 import json
 import logging
+from dataclasses import dataclass
 
 from django.conf import settings
 from django.utils import translation
@@ -142,14 +143,33 @@ def _waiting(ctx: OperationContext, op, arguments: dict, card: dict):
     return None, {**card, "preview": preview}
 
 
-def _answer_write(ctx: OperationContext, op, call, arguments: dict, decision):
+@dataclass(frozen=True)
+class _Turn:
+    """What each call of a turn is answered with: the tools it may run and the conversation so far, whose reads name
+    the rows a write picks on its card (``base.assistant.card``)."""
+
+    tools: dict
+    conversation: list[dict]
+
+
+def _arguments(op, call) -> dict | None:
+    """The data the model sent with ``call`` when ``op`` is a write and they are an object, else ``None``."""
+    try:
+        arguments = None if op.kind == "query" else json.loads(call.arguments or "{}")
+    except ValueError:
+        return None
+    return arguments if isinstance(arguments, dict) else None
+
+
+def _answer_write(ctx: OperationContext, op, call, decision, conversation: list[dict]):
     """``(outcome, card)`` of the write ``call``, which runs only with the person's yes to its card. No card for data
     the write would refuse: the model hears which (``invalid_payload``) and asks again with them corrected, in the same
     turn."""
+    arguments = _arguments(op, call)
     refused = assistant.shared.invalid_arguments(op, arguments)
     if refused is not None:
         return refused, None
-    card = assistant.card(op, arguments, ctx)
+    card = assistant.card(op, arguments, ctx, conversation)
     if decision is None or decision.call_id != call.call_id:
         return _waiting(ctx, op, arguments, card)
     declined = _declined(card, decision)
@@ -158,21 +178,17 @@ def _answer_write(ctx: OperationContext, op, call, arguments: dict, decision):
     return assistant.shared.run_tool(ctx, op, call.arguments), None
 
 
-def _answer(ctx: OperationContext, tools: dict, call, decision, *, stopped: bool):
+def _answer(ctx: OperationContext, turn: _Turn, call, decision, *, stopped: bool):
     """Run one pending ``call`` (a read alone; a write with the person's yes, ``_answer_write``) → ``(outcome, card)``:
     the card when the write still waits for its answer."""
-    op = assistant.shared.operation_of(call.name, tools)
+    op = assistant.shared.operation_of(call.name, turn.tools)
     if op is None:
         return assistant.shared.refusal("refused", "not_available", NOT_AVAILABLE), None
     if stopped:
         return assistant.shared.stopped(), None
-    try:
-        arguments = None if op.kind == "query" else json.loads(call.arguments or "{}")
-    except ValueError:
-        arguments = None
-    if not isinstance(arguments, dict):
+    if _arguments(op, call) is None:
         return assistant.shared.run_tool(ctx, op, call.arguments), None
-    return _answer_write(ctx, op, call, arguments, decision)
+    return _answer_write(ctx, op, call, decision, turn.conversation)
 
 
 @operation(
@@ -211,7 +227,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
             append.append({"role": "tool", "tool_call_id": call.call_id, "content": content})
             pending.pop(0)
             continue
-        outcome, card = _answer(ctx, runs, call, decision, stopped=stopped)
+        outcome, card = _answer(ctx, _Turn(runs, data.messages), call, decision, stopped=stopped)
         if outcome is None:
             break
         if decision is not None and decision.call_id == call.call_id:

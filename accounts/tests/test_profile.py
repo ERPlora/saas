@@ -81,20 +81,39 @@ class TestUpdating:
         assert (ana.first_name, ana.last_name) == ("Ana María", "Ruiz")
         assert (result.first_name, result.full_name) == ("Ana María", "Ana María Ruiz")
 
-    def test_the_last_name_can_be_cleared(self, ana):
-        profile.profile_update(ctx_for(ana), ProfileUpdateIn(first_name="Ana", last_name="  "))
+    @pytest.mark.parametrize("sent", [{"first_name": "Ana", "last_name": "  "}, {"last_name": ""}])
+    def test_the_last_name_can_be_cleared(self, ana, sent):
+        profile.profile_update(ctx_for(ana), ProfileUpdateIn(**sent))
 
         ana.refresh_from_db()
         assert (ana.first_name, ana.last_name) == ("Ana", "")
+
+    @pytest.mark.parametrize(
+        ("sent", "kept"),
+        [
+            ({"last_name": "Ruiz"}, ("Ana", "Ruiz")),
+            ({"first_name": "Lena"}, ("Lena", "García")),
+            ({"first_name": None, "last_name": "Ruiz"}, ("Ana", "Ruiz")),
+            ({"first_name": "Lena", "last_name": None}, ("Lena", "García")),
+            ({}, ("Ana", "García")),
+        ],
+    )
+    def test_only_the_name_sent_changes(self, ana, sent, kept):
+        """One left out, or sent as null, stays as it is."""
+        result = profile.profile_update(ctx_for(ana), ProfileUpdateIn(**sent))
+
+        ana.refresh_from_db()
+        assert (ana.first_name, ana.last_name) == kept
+        assert (result.first_name, result.last_name) == kept
 
     def test_the_first_name_is_required(self, ana):
         """A blank first name, or one of only spaces, is refused on its field and nothing changes: saved, it would
         leave the panel's «Hello, Laura» without a name."""
         from pydantic import ValidationError
 
-        for blank in ("", "   "):
+        for sent in ({"first_name": "", "last_name": "Ruiz"}, {"first_name": "   "}):
             with pytest.raises(ValidationError) as refused:
-                ProfileUpdateIn(first_name=blank, last_name="Ruiz")
+                ProfileUpdateIn(**sent)
             assert "Write your first name." in str(refused.value)
         ana.refresh_from_db()
         assert ana.first_name == "Ana"
@@ -118,6 +137,14 @@ class TestOverHttp:
 
         assert api_get(client, PROFILE).json()["full_name"] == "Ana García"
         response = api_post(client, PROFILE, {"first_name": "Ana", "last_name": "Gil"})
+
+        assert response.status_code == 200
+        assert response.json()["full_name"] == "Ana Gil"
+
+    def test_a_program_sends_only_the_name_that_changes(self, client, ana):
+        client.force_login(ana)
+
+        response = api_post(client, PROFILE, {"last_name": "Gil"})
 
         assert response.status_code == 200
         assert response.json()["full_name"] == "Ana Gil"

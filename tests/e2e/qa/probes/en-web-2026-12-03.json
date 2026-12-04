@@ -263,10 +263,10 @@
     "role": "account",
     "surface": "web",
     "language": "en",
-    "phrase": "bill QA Base to Harbour Foods Ltd from now on, VAT IE6388047V, 12 Quay Street, Galway H91 X2YT, Ireland",
+    "phrase": "bill QA Base to Harbour Foods SL from now on, tax ID B87654321, Calle Larios 12, 29005 Málaga, Spain",
     "expect": "card",
     "decide": "cancel",
-    "notes": "A whole billing profile in one sentence; cancelled."
+    "notes": "A whole billing profile of a Spanish payer in one sentence (ERPlora invoices payers in Spain only); cancelled."
   },
   {
     "id": "en-web-hubs.business_type.list-1",

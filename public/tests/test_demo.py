@@ -1,6 +1,6 @@
 """``/demo/``, ``/demo/start/`` and ``/demo/enter/``: the door to a demo hub (public/demo.py).
 
-The SaaS keeps no row of a demo. ``/demo/`` only reads the browser's session and never creates one; ``/demo/start/``
+The SaaS keeps no row of a demo. ``/demo/`` reads the browser's session and never creates one; ``/demo/start/``
 (POST, limited per address) asks the Hub for a demo of this browser (``POST /internal/demos``) and jumps to its
 ``/auth/login``, which comes back to ``/demo/enter/`` with its ``state``; there the SaaS checks that this browser
 owns that demo, asks for a one-time code (``POST /internal/demos/{slug}/codes``) and posts it to the demo's
@@ -173,12 +173,39 @@ def test_a_failed_entry_offers_the_live_demo_again(client, hub_double):
     assert f'href="{hub_start_url(slug)}"' in html
 
 
+# --- ``?state=expired``: the Hub's 410 page of any ended demo links here ---------------------------------
+
+
 @pytest.mark.django_db
-def test_the_hubs_ended_page_clears_a_demo_the_browser_still_holds(client, hub_double):
-    # The Hub's 410 page links here when a demo ended before its hour (``demo_expire``, «Expire now»): the session
-    # still holds it as live, and only this address tells the door otherwise. The Hub is not asked.
-    start(client, hub_double)
-    calls = len(hub_double.calls)
+def test_another_demos_ended_page_keeps_the_live_demo_of_this_browser(client, hub_double, settings):
+    # The ended demo is not named: the Hub is asked about this browser's, which is still on.
+    settings.DEMO_SPAWN_RATELIMIT = "1/h"
+    slug = start(client, hub_double)
+
+    html = page(client.get(DOOR, {"state": "expired"}))
+
+    assert state_of(html) == "ready"
+    assert f'href="{hub_start_url(slug)}"' in html
+    assert 'data-testid="demo-start"' not in html
+    assert client.session["demo"]["slug"] == slug
+    assert state_of(page(client.get(DOOR))) == "ready"
+    # With its connection at the limit, «Try the demo» still gives this browser its demo.
+    assert start(client, hub_double) == slug
+
+
+@pytest.mark.django_db
+def test_another_demos_ended_page_keeps_the_demo_being_prepared(client, hub_double):
+    slug = start(client, hub_double, ready=False)
+
+    assert state_of(page(client.get(DOOR, {"state": "expired"}))) == "preparing"
+    assert client.session["demo"]["slug"] == slug
+
+
+@pytest.mark.django_db
+def test_the_hubs_ended_page_clears_the_demo_that_ended_before_its_hour(client, hub_double):
+    # ``demo_expire`` and «Expire now»: the session still holds it as live.
+    slug = start(client, hub_double)
+    hub_double.demos[slug]["expires_at"] = datetime.now(UTC) - timedelta(seconds=1)
 
     html = page(client.get(DOOR, {"state": "expired"}))
 
@@ -187,20 +214,85 @@ def test_the_hubs_ended_page_clears_a_demo_the_browser_still_holds(client, hub_d
     assert 'data-testid="demo-start"' in html
     assert "Back to my demo" not in html
     assert "demo" not in client.session
-    assert len(hub_double.calls) == calls
     assert state_of(page(client.get(DOOR))) == "idle"
 
 
 @pytest.mark.django_db
-def test_a_demo_said_ended_by_mistake_is_given_back_by_the_hub(client, hub_double):
-    # ``?state=expired`` is only a link: the browser keeps the token that names it to the Hub, so «Try the demo»
-    # gets its demo back if it was still on, and spends no new one.
+def test_a_browser_whose_demo_was_cleared_is_the_same_browser_to_the_hub(client, hub_double):
+    # Only the demo is forgotten: the token that names this browser to the Hub stays.
     slug = start(client, hub_double)
+    hub_double.demos[slug]["expires_at"] = datetime.now(UTC) - timedelta(seconds=1)
     page(client.get(DOOR, {"state": "expired"}))
 
-    assert start(client, hub_double) == slug
+    assert start(client, hub_double) != slug
     first, again = demo_calls(hub_double)
     assert first.body["session_key"] == again.body["session_key"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("ended",["expired", "cancelled", "archiving", "dropping", "purged"])
+def test_every_status_of_an_ended_demo_clears_it(client, hub_double, ended):
+    slug = start(client, hub_double)
+    hub_double.demos[slug]["status"] = ended
+
+    assert state_of(page(client.get(DOOR, {"state": "expired"}))) == "expired"
+    assert "demo" not in client.session
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("refusal", [404, 410])
+def test_a_demo_the_hub_no_longer_has_is_cleared(client, hub_double, refusal):
+    start(client, hub_double)
+    hub_double.answer("GET", r"^/internal/hubs/[0-9a-f-]+$", refusal, {"error": {"code": "base.hub_gone"}})
+
+    assert state_of(page(client.get(DOOR, {"state": "expired"}))) == "expired"
+    assert "demo" not in client.session
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("code", "body"), [(503, None), (401, {"error": {"code": "base.signature"}}), (200, []), (200, {})])
+def test_a_hub_that_does_not_say_it_ended_keeps_the_demo(client, hub_double, code, body):
+    slug = start(client, hub_double)
+    hub_double.answer("GET", r"^/internal/hubs/[0-9a-f-]+$", code, body)
+
+    assert state_of(page(client.get(DOOR, {"state": "expired"}))) == "ready"
+    assert client.session["demo"]["slug"] == slug
+
+
+@pytest.mark.django_db
+def test_a_demo_kept_without_its_id_is_not_asked_about(client, hub_double):
+    # A session of before the Hub named the demo's id.
+    slug = start(client, hub_double)
+    session = client.session
+    session["demo"] = {"slug": slug, "expires_at": session["demo"]["expires_at"]}
+    session.save()
+    calls = len(hub_double.calls)
+
+    assert state_of(page(client.get(DOOR, {"state": "expired"}))) == "ready"
+    assert len(hub_double.calls) == calls
+
+
+@pytest.mark.django_db
+def test_with_the_demo_switched_off_the_ended_page_does_not_ask_the_hub(client, hub_double, settings):
+    start(client, hub_double)
+    calls = len(hub_double.calls)
+    settings.DEMO_ENABLED = False
+
+    assert state_of(page(client.get(DOOR, {"state": "expired"}))) == "off"
+    assert len(hub_double.calls) == calls
+
+
+@pytest.mark.django_db
+def test_only_an_ended_page_with_a_live_demo_asks_the_hub(client, hub_double):
+    # A crawler or a reload never does.
+    assert state_of(page(client.get(DOOR, {"state": "expired"}))) == "expired"
+    start(client, hub_double)
+    calls = len(hub_double.calls)
+
+    for state in ["", "failed", "throttled", "not_ready"]:
+        page(client.get(DOOR, {"state": state}))
+
+    assert len(hub_double.calls) == calls
 
 
 @pytest.mark.django_db

@@ -122,14 +122,15 @@ def test_a_purged_business_is_unknown(client, internal, business):
     assert error_code(response) == "hub_unknown"
 
 
-def test_erploras_own_business_stays_unknown_with_its_row_here(client, internal, plans):
-    """It has no plan, so it has no messages to spend, not even the Free plan's."""
+def test_erploras_own_business_is_named_by_its_address_or_by_its_id(client, internal, plans):
+    """It has no plan, yet its people use the assistant on an allowance of their own (``test_platform_business``)."""
     own = platform_row()
 
-    for named in (own.slug, str(own.id)):
-        response = door(client, USAGE, {"hub": named})
+    by_slug = door(client, USAGE, {"hub": own.slug})
+    by_id = door(client, USAGE, {"hub": str(own.id)})
 
-        assert (response.status_code, error_code(response)) == (404, "hub_unknown")
+    assert by_slug.status_code == by_id.status_code == 200
+    assert by_slug.json() == by_id.json()
 
 
 @pytest.mark.parametrize("status", [Hub.Status.PREPARING, Hub.Status.SUSPENDED, Hub.Status.DELETING])

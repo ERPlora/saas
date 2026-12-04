@@ -177,6 +177,35 @@ test.describe('in English', () => {
 test.describe('in Spanish', () => {
   test.use({ locale: 'es-ES' });
 
+  test('PUBLIC-F33 the page of another ended demo keeps the live one; the one of its own forgets it', async ({ page }) => {
+    next = ['ready'];
+    const violations = watchCsp(page);
+    await demoDoor(page);
+    await page.goto('/demo/');
+    await page.getByTestId('demo-start').click();
+    await page.waitForURL(/^http:\/\/demo-[0-9a-f]{8}\.localhost(:\d+)?\/auth\/login/, { timeout: 15_000 });
+
+    const [demo] = [...demos.values()].slice(-1);
+    mkdirSync(ARTIFACTS, { recursive: true });
+    for (const [width, height] of [[1440, 900], [1280, 665], [820, 1180], [375, 667]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/demo/?state=expired');
+      const card = page.getByTestId('demo-state-ready');
+      await expect(card).toContainText('Tu demo está en marcha');
+      await expect(card.getByText('Volver a mi demo')).toBeVisible();
+      await expect(card.getByText('Volver a mi demo')).toHaveAttribute('href', new RegExp(demo.slug));
+      await page.screenshot({ path: join(ARTIFACTS, `demo-kept-es-${width}x${height}.png`), fullPage: true });
+    }
+
+    demo.statuses = ['expired'];
+    demo.asked = 0;
+    await page.goto('/demo/?state=expired');
+    await expect(page.getByTestId('demo-state-expired')).toContainText('Esta demo ha terminado. Empieza otra.');
+    await page.goto('/demo/');
+    await expect(page.getByTestId('demo-state-idle')).toBeVisible();
+    expect(violations()).toEqual([]);
+  });
+
   test('the waiting door and the one not ready yet speak Spanish', async ({ page }) => {
     next = ['requested'];
     const violations = watchCsp(page);

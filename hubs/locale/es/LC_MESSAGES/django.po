@@ -1816,3 +1816,7 @@ msgstr "En el Hub, este identificador no es el negocio propio de ERPlora, listo 
 #: services/platform_business.py
 msgid "No active account with a proven address has this email."
 msgstr "Ninguna cuenta activa con la dirección confirmada tiene este correo."
+
+#: schemas/ownership.py
+msgid "Offered to"
+msgstr "Ofrecido a"
