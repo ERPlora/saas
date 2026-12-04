@@ -498,6 +498,57 @@ class TestTheRow:
         assert row["paid_by_another_account"] is False
 
 
+def card_on(live, last4, brand="visa"):
+    """The subscription ``live`` as Stripe expands it with the card that pays it."""
+    card = {"brand": brand, "last4": last4, "exp_month": 12, "exp_year": 2030}
+    return {**live, "default_payment_method": {"id": f"pm_{last4}", "object": "payment_method", "card": card}}
+
+
+def payment_details(user):
+    return queries.payment_method_get(ctx_for(user), PaymentMethodIn()).methods
+
+
+class TestThePaymentDetails:
+    """Billing → Payment details shows an account only its own cards: a plan still charged to the previous payer's
+    card is not paid with the new owner's, whose own card is there once they keep the plan with it."""
+
+    def checkout_left_without_a_card(self, shop, owner, heir, stripe_double):
+        """Handed over; the new owner opens «Keep it with my card» (their payer becomes a Stripe customer) and
+        closes it without a card, while Stripe still charges the plan to the previous payer's card."""
+        paid = handed_over(shop, owner, heir, stripe_double)
+        take_over(heir, paid)
+        stripe_double.answer("subscriptions.retrieve", card_on(subscription(items=lines(), cancel_at_period_end=True),
+                                                               "4242"))
+        stripe_double.answer("customers.retrieve", {"id": "cus_new", "object": "customer", "invoice_settings": {}})
+        return paid
+
+    def test_the_new_owner_is_not_shown_the_previous_payers_card(self, shop, owner, heir, stripe_double):
+        paid = self.checkout_left_without_a_card(shop, owner, heir, stripe_double)
+        asked = len(stripe_double.calls_to("subscriptions.retrieve"))
+
+        (method,) = payment_details(heir)
+
+        assert method.card is None
+        assert [business.id for business in method.businesses] == [paid.id]
+        assert len(stripe_double.calls_to("subscriptions.retrieve")) == asked, "a plan charged to another card is not read"
+
+    def test_once_kept_with_their_card_it_is_the_one_shown(self, shop, owner, heir, stripe_double,
+                                                          django_capture_on_commit_callbacks):
+        """Seen just before (and kept a few minutes), the card is read again once the plan moves to their card."""
+        paid = self.checkout_left_without_a_card(shop, owner, heir, stripe_double)
+        assert payment_details(heir)[0].card is None
+        stripe_holds(stripe_double)
+        with django_capture_on_commit_callbacks(execute=True):
+            checkout_webhooks.checkout_completed(completed_takeover(paid))
+        stripe_double.answer("subscriptions.retrieve", card_on(subscription("sub_2", customer="cus_new", items=lines()),
+                                                               "5454", "mastercard"))
+
+        (method,) = payment_details(heir)
+
+        assert (method.card.brand, method.card.last4) == ("mastercard", "5454")
+        assert [business.id for business in method.businesses] == [paid.id]
+
+
 # --- The business comes back to whoever pays it ---------------------------------------------------------
 
 

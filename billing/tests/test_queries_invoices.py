@@ -345,17 +345,22 @@ class TestTheDetail:
         assert detail["qr"] == "https://aeat.example/qr"
         assert detail["rectifies"] is None
 
-    def test_a_line_reads_its_price_in_the_readers_language_and_keeps_stripes_text(self, owner, business):
-        """The text goes to the platform hub, and from there to the tax agency, as Stripe wrote it: only the page formats it."""
-        invoice = issue(business, 1)
-        invoice.lines.update(description="1 × ERPlora Hub - Starter (a €29.99/mes)")
+    @pytest.mark.parametrize("reader", ["es", "en"])
+    def test_a_line_reads_whole_in_the_invoices_language_and_keeps_stripes_text(self, owner, business, reader):
+        """Stripe wrote the words in the invoice's language, so its price and its date follow them, whoever reads it.
+        The text goes to the platform hub, and from there to the tax agency, as Stripe wrote it: only the page formats it."""
+        stripes = "Tiempo restante en ERPlora Hub - Starter después del 04 Dec 2026 (a €29.99/mes)"
+        invoice = issue(business, 1, language="es")
+        invoice.lines.update(description=stripes)
 
-        read = queries.invoice_get(ctx_for(owner, "es"), InvoiceByIdIn(id=invoice.id))
+        read = queries.invoice_get(ctx_for(owner, reader), InvoiceByIdIn(id=invoice.id))
 
-        assert read.lines[0].description == "1 × ERPlora Hub - Starter (a 29,99\xa0€/mes)"
+        assert read.lines[0].description == (
+            "Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026 (a 29,99\xa0€/mes)"
+        )
         with translation.override("es"):
             sent = platform_payload(invoice)
-        assert sent["lines"][0]["description"] == "1 × ERPlora Hub - Starter (a €29.99/mes)"
+        assert sent["lines"][0]["description"] == stripes
 
     def test_a_credit_note_names_what_it_rectifies(self, owner, business):
         original = issue(business, 1)
