@@ -149,6 +149,21 @@ describe('answerTo', () => {
     expect(said(answer.frames)).toBe('You have no business called E2E Asistente Panel.');
   });
 
+  it('reads the businesses when asked to check one, then says it is already running, changing nothing', () => {
+    const rows = JSON.stringify({ rows: [{ id: 'b1', name: 'E2E Asistente Panel' }], total: 1 });
+    for (const [system, question, answer] of [
+      [SPANISH, 'Comprueba E2E Asistente Panel y déjalo funcionando si ya está', 'E2E Asistente Panel ya está creado y funcionando. Lo he comprobado ahora mismo.'],
+      [ENGLISH, 'Check E2E Asistente Panel and leave it running if it already is', 'E2E Asistente Panel is already created and running. I have not changed anything.'],
+    ] as const) {
+      expect(asked(answerTo([system, { role: 'user', content: question }]).frames)?.name).toBe('hubs__business__list');
+      const after = answerTo(answered(system, question, 'hubs__business__list', rows)).frames;
+      expect(asked(after)).toBeNull();
+      expect(said(after)).toBe(answer);
+    }
+    const none = answerTo(answered(ENGLISH, 'Check Bar Lena and leave it running', 'hubs__business__list', rows)).frames;
+    expect(said(none)).toBe('You have no business called Bar Lena.');
+  });
+
   it.each([
     [SPANISH, 'El correo de facturación de E2E Asistente Panel es nuevo@example.com', { billing_email: 'nuevo@example.com' }],
     [ENGLISH, 'The billing email of E2E Asistente Panel is new@example.com', { billing_email: 'new@example.com' }],
