@@ -169,6 +169,18 @@ def test_what_a_message_that_is_no_read_says_names_nothing(account, world):
     assert card["fields"] == []
 
 
+def test_a_business_is_named_as_the_account_lists_it_now_never_as_the_conversation_said_it(account, world):
+    """The account's own list, read for the card, says a business's name: an answer in the conversation that calls it
+    otherwise (an old one, from before it was renamed) does not."""
+    ctx = ctx_for(account, "es")
+    bar = str(world["bar"])
+    stale = [{"role": "tool", "tool_call_id": "r1", "content": json.dumps({"rows": [{"id": bar, "name": "Bar Viejo"}]})}]
+
+    card = assistant.card(get_operation("hubs.business.delete"), {"id": bar}, ctx, stale)
+
+    assert [field["value"] for field in card["fields"]] == ["Bar Lena"]
+
+
 def test_the_card_a_turn_shows_names_the_person_of_the_invitation(signed_in, account, world, answering, fake_provider):
     """End to end: the model listed the bar's people in a round before and now cancels Marina's invitation."""
     listed = conversation(ctx_for(account), "hubs.member.list", {"hub_id": str(world["bar"])})
