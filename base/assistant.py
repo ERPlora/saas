@@ -50,6 +50,7 @@ from assistant import turn as gateway
 from assistant.schemas import Caller
 from base import navigation
 from base.assistant_frames import ALLOWANCE, GatewayAnswer
+from base.assistant_offer import with_id_sources
 from base.assistant_rows import listed_names
 from base.operations import ACCOUNT_ROLE
 from base.surface import sells_nothing
@@ -176,10 +177,12 @@ def ranking() -> dict[str, Any]:
 def relevant(
     tools: dict[str, Operation], texts: Iterable[str], language: str, *, searched: Iterable[str] = ()
 ) -> list[Operation]:
-    """The tools of what ``texts`` ask, best first, in ``PLACES`` (``ranking``), and the search of the rest last
-    (``FIND_TOOLS``); what the model ``searched`` for goes right after ``ALWAYS`` (``live.assistant.offered``)."""
+    """The tools of what ``texts`` ask, best first, in ``PLACES`` (``ranking``), each write by id with the read of its
+    id (``with_id_sources``), and the search of the rest last (``FIND_TOOLS``); what the model ``searched`` for goes
+    right after ``ALWAYS`` (``live.assistant.offered``)."""
     search = shared.ToolSearch(get_operation(FIND_TOOLS), PLACES)
-    return shared.offered(tools, texts, language, search=search, searched=searched, **ranking())
+    offered = shared.offered(tools, texts, language, search=search, searched=searched, **ranking())
+    return with_id_sources(tools, offered, PLACES)
 
 
 def found(tools: dict[str, Operation], query: str, language: str) -> list[Operation]:
