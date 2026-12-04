@@ -69,6 +69,12 @@ def test_what_is_said_in_other_words_is_found_by_searching(language, query, tool
     assert tool in found[:NEAR], found
 
 
+def test_sending_an_invitation_again_says_whom_it_is_for():
+    """Asked «Tom no encuentra el correo para unirse, ¿se lo repites?», the real model gave Tom's address and offered in
+    its text to send the invitation again."""
+    assert "did not get it or cannot find it" in shared.description(get(RESEND))
+
+
 def test_the_list_of_businesses_says_where_the_invitations_received_are():
     """It is read first when a person asks whether they were added to one: its rows are not what they were invited to."""
     assert shared.tool_name(MINE) in shared.description(get("hubs.business.list"))
