@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from functools import partial
 from datetime import datetime
 
+from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 
@@ -224,6 +225,9 @@ def apply_state(hub: Hub, state: dict) -> bool:
     applied = subscription_sync.subscription_apply(
         hub_callbacks.system_ctx_for(hub.id), SubscriptionApplyIn(hub_id=hub.id, **state)
     )
+    if customer := state.get("stripe_customer_id"):
+        # Billing shows the card of the subscription charged to this customer: it is read again once this is saved.
+        transaction.on_commit(partial(cache.delete, queries.card_cache_key(customer)), robust=True)
     if state.get("standing") in ("grace", "suspended"):
         # Whatever put the business in dunning (a failure, Stripe's ``unpaid``, the sweep), its payer is told
         # once, after the COMMIT; a mail that cannot leave is sent by the next ``sweep_unpaid``.

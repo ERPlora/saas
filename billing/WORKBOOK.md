@@ -512,7 +512,7 @@ Estado: hecho
 Actor: cuenta que paga
 Pantalla: Facturación › Datos de pago, Avisos de la campana
 Pasos:
-1. En **Facturación › Datos de pago**, la tarjeta «Método de pago» dice qué tarjeta paga qué negocios y, si el último cobro falló, cuándo y de qué negocio.
+1. En **Facturación › Datos de pago**, la tarjeta «Método de pago» dice qué tarjeta paga qué negocios y, si el último cobro falló, cuándo y de qué negocio. Solo enseña las tarjetas de la propia cuenta: un negocio recibido en un traspaso cuyo plan aún se cobra en la tarjeta del pagador anterior no sale pagado con la suya, y sin tarjeta propia dice «Aún no hay ninguna tarjeta guardada.» hasta que la pone al mantener el plan (HUBS-F28).
 2. Pulsa el icono «Cambiar tarjeta» (o «Cambiar tarjeta» en el aviso de la campana de un negocio con la factura sin pagar): se abre la página segura de Stripe de esa cuenta, en el idioma de la cuenta, que solo permite cambiar la tarjeta y ver los recibos.
 3. Al volver, el panel vuelve a Facturación y, si había una factura rechazada, su aviso de la campana dice «Tarjeta cambiada: ya puedes pagarla.» y «Pagar la factura · …» vuelve.
 Entra: la cuenta que paga el negocio.
