@@ -12,6 +12,7 @@
 //   asks for the write `billing__plan__cancel` (whose card first says what cancelling will do), and says when the
 //   person said no;
 // - the panel in the other language (`panel en inglés`, `panel to Spanish`): asks for `accounts__preferences__update`;
+// - the surname of the account (`mi apellido es`, `my surname is`): asks for `accounts__profile__update` with it alone;
 // - what a currency is worth (`dólar`, `dollar`): asks for erplora.com's `currency_rate`, then gives it naming no source;
 // - a law (`ley`, `law`): asks for erplora.com's `web_search`, then answers naming no source; a law and the businesses,
 //   searches the web and then reads the businesses, so the turn goes on after the web (assistant-report.spec.ts);
@@ -140,6 +141,8 @@ const BUSINESSES = /negocios|businesses/i;
 const LAW = /\b(?:ley|law)\b/i;
 /** The panel in the other language: «Ponme el panel en inglés», «Switch the panel to Spanish». */
 const OTHER_LANGUAGE = /\bpanel (?:en inglés|to Spanish)/i;
+/** The account's surname: «Mi apellido es Batería Llorente», «My surname is Battery-Lowe». */
+const SURNAME = /\b(?:mi apellido es|my surname is)\s+(.+)/i;
 
 interface ToolTurn {
   /** What the tool answered. */
@@ -209,6 +212,8 @@ function answerToQuestion(question: string, es: boolean): Answer {
   if (create) return call('hubs__business__create', { name: create[1].trim(), country: 'ES' });
   if (cancelOf(question)) return call('hubs__business__list', {});
   if (OTHER_LANGUAGE.test(question)) return call('accounts__preferences__update', { language: es ? 'en' : 'es' });
+  const surname = SURNAME.exec(question);
+  if (surname) return call('accounts__profile__update', { last_name: surname[1].trim() });
   // A law first: asked with the businesses too, the businesses come after the search (`afterSearch`).
   if (LAW.test(question)) return call('web_search', { query: question, language: es ? 'es' : 'en' });
   if (BUSINESSES.test(question)) return call('hubs__business__list', {});
