@@ -220,7 +220,7 @@ def invoice_get(ctx: OperationContext, data: InvoiceByIdIn) -> dict:
     declined = _cards_declined([invoice.stripe_invoice_id])
     with translation.override(ctx.language):
         row = _invoice_row(invoice, user, declined)
-        lines = [(line, line_text(line.description)) for line in invoice.lines.order_by("position")]
+    lines = [(line, line_text(line.description, invoice.language)) for line in invoice.lines.order_by("position")]
     rectified = invoice.rectifies
     return {
         **row,
