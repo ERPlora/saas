@@ -739,6 +739,8 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   el tabulador da la vuelta dentro de él y lo demás de la página queda `inert` hasta cerrarlo: también la marca y
   las tres rayas, que el panel y el fondo tapan, y lo que llegue con el panel ya abierto en una conexión lenta. Vitest lo
   cubre en la CI, que no corre los e2e, y PUBLIC-F11 lo recorre en el navegador, en esos mismos dos estados.
+  Las tres rayas y la cruz llevan su nombre también como título, como todo lo que es solo un icono (los enlaces a las redes
+  del pie): lo vigila en todas las plantillas `frontend/action-button-labels.test.ts`, que mira también el panel.
 - Precios (F02–F04): los planes se leen con `hubs.plan.list`; el ahorro anual es `annual_months_free` (12 menos los
   meses que paga el precio anual, redondeado hacia abajo) y la cabecera usa `common_months_free`. El cobro es
   `billing.services.stripe_sales.plan_sale` y la comprobación de los precios de Stripe al guardar un plan, `plan_price_problems`
