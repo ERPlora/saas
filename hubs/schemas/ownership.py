@@ -4,7 +4,9 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
+from pydantic import Field
 
 from hubs.schemas.common import HubRefOut
 
@@ -26,8 +28,8 @@ class TransferRefOut(Schema):
 
 class OwnershipTransferIn(Schema):
     hub_id: UUID
-    #: The member the business is offered to (already on it).
-    member_id: UUID
+    #: The member the business is offered to (already on it). Its title is what the assistant's card calls it.
+    member_id: UUID = Field(title=gettext_noop("Offered to"))
 
 
 class OwnershipTransferOut(Schema):

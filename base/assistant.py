@@ -13,7 +13,8 @@ write and its word, the tool run as the person); this module gives them the pane
   (``export_assistant_catalog``), each with what people type to ask for it (its ``asks``,
   ``base/tests/test_assistant_asks.py``).
 - **A write never runs without the person's yes**: its card (``card``) names where it happens by the panel's screen
-  (``screen``) and a business by its name (``PanelWords``), never by its id.
+  (``screen``) and a business by its name (``PanelWords``), another row as the read that listed it said it
+  (``base.assistant_rows``), never by its id.
 - **The gateway is in this process** (``assistant.turn``): no ``/internal`` call nor signature. ``turn_frames``
   streams the turn as the Hub's panel reads it (``executed``, ``confirm``, ``text``, ``usage``, ``error``, ``done``);
   what the gateway refuses before the model (the account's allowance, its budget of turns, a conversation too big,
@@ -49,6 +50,7 @@ from assistant import turn as gateway
 from assistant.schemas import Caller
 from base import navigation
 from base.assistant_frames import ALLOWANCE, GatewayAnswer
+from base.assistant_rows import listed_names
 from base.operations import ACCOUNT_ROLE
 from base.surface import sells_nothing
 
@@ -195,8 +197,8 @@ def searched(messages: Iterable[dict]) -> list[str]:
 
 @dataclass(frozen=True)
 class PanelWords(PlainWords):
-    """``live.assistant.PlainWords`` (amounts in euros, moments at UTC) with a business named by its name, as the
-    account's own list answers it (``names``: id → name), and where it happens by the panel's screen."""
+    """``live.assistant.PlainWords`` (amounts in euros, moments at UTC) with a row named by ``names`` (id → its words),
+    and where it happens by the panel's screen."""
 
     names: dict[str, str] = field(default_factory=dict)
 
@@ -215,9 +217,11 @@ def business_names(ctx: OperationContext) -> dict[str, str]:
     return {str(row.id): row.name for row in answer.rows}
 
 
-def card(op: Operation, arguments: dict, ctx: OperationContext) -> dict:
-    """What the account sees before the write ``op`` runs with ``arguments`` (``live.assistant.card``)."""
-    return shared.card(op, arguments, ctx.language, PanelWords(op, ctx.language, names=business_names(ctx)))
+def card(op: Operation, arguments: dict, ctx: OperationContext, conversation: Iterable[dict] = ()) -> dict:
+    """What the account sees before the write ``op`` runs with ``arguments`` (``live.assistant.card``): a business by
+    its name, and another row by how the read that listed it in ``conversation`` said it (``listed_names``)."""
+    names = {**listed_names(conversation), **business_names(ctx)}
+    return shared.card(op, arguments, ctx.language, PanelWords(op, ctx.language, names=names))
 
 
 # ── The instructions of a turn ───────────────────────────────────────────────────────────────────────────────────
