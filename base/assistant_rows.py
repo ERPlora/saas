@@ -7,9 +7,9 @@ import json
 from collections.abc import Iterable
 from typing import Any
 
-#: What a row is said by, the first it carries that says something: its name, its person's email, the business it is
-#: of (an invitation, an ownership offer) and the person a business is offered to.
-SAID_BY = ("name", "email", "hub", "to_email")
+#: What a row is said by, the first it carries that says something: its name (a person's, their email when they have
+#: none), the business it is of (an invitation, an ownership offer) and the person a business is offered to.
+SAID_BY = ("name", "hub", "to_email")
 
 
 def words_of(row: dict) -> str | None:

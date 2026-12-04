@@ -14,6 +14,7 @@ from accounts.models import ApiKey
 from assistant.tests.conftest import answering, fake_provider, openai_key, provider
 from assistant.tests.doors import frames
 from base import assistant
+from base.assistant_rows import words_of
 from base.tests.test_assistant_turn import account, ask, post_turn, signed_in, types
 from hubs.models import HubMember, HubOwnershipTransfer
 from hubs.schemas.ownership import OwnershipTransferIn
@@ -194,3 +195,7 @@ def test_the_card_of_an_offer_says_to_whom_in_the_persons_language(account, worl
         ("Negocio", "Bar Lena"),
         ("Ofrecido a", "Tom Ruiz"),
     ]
+
+
+def test_a_row_with_an_empty_name_is_said_by_what_it_carries_next():
+    assert words_of({"id": "x", "name": "", "hub": {"id": "y", "name": "Café Luna"}}) == "Café Luna"
