@@ -207,6 +207,16 @@ describe('answerTo', () => {
     );
   });
 
+  it('asks to change only the surname', () => {
+    expect(asked(answerTo([SPANISH, { role: 'user', content: 'Mi apellido es Batería Llorente' }]).frames)).toEqual({
+      name: 'accounts__profile__update',
+      arguments: JSON.stringify({ last_name: 'Batería Llorente' }),
+    });
+    expect(asked(answerTo([ENGLISH, { role: 'user', content: 'My surname is Battery-Lowe' }]).frames)?.arguments).toBe(
+      JSON.stringify({ last_name: 'Battery-Lowe' }),
+    );
+  });
+
   it('answers the last question, after the tool the model asked last', () => {
     const rows = JSON.stringify({ rows: [{ id: 'b0', name: 'Bar Lena' }], total: 1 });
     const call = (id: string, name: string): Message => ({ role: 'assistant', content: '', tool_calls: [{ id, type: 'function', function: { name } }] });
