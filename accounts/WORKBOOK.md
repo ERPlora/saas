@@ -1138,7 +1138,7 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   pruebas, solo de servidor, en `accounts/tests/test_app_sign_in.py`.
 - Pruebas: cada test cita su clave en el nombre o el docstring, y cada e2e su flujo. Los e2e: F01–F13 en
   `tests/e2e/panel/accounts-flows.spec.ts`; F14–F20 en `tests/e2e/panel/accounts-security.spec.ts`; F21–F27 en
-  `tests/e2e/panel/accounts-profile.spec.ts`; F28–F38 en `tests/e2e/panel/accounts-jump.spec.ts`,
+  `tests/e2e/panel/accounts-profile.spec.ts` (la «Ayuda» de F25, en `accounts-help.spec.ts`); F28–F38 en `tests/e2e/panel/accounts-jump.spec.ts`,
   `accounts-keys.spec.ts` y `accounts-report.spec.ts`, y F39–F48 en `tests/e2e/panel/accounts-platform.spec.ts` (menú
   y mantenimiento), `tests/e2e/public-errors.spec.ts` (404 y 500) y `tests/e2e/panel/accounts-mails.spec.ts` (F46:
   tres correos leídos de la carpeta de correo y pintados a tres tamaños); el segundo factor se juega en el gemelo del panel con el interruptor encendido (`PANEL_MFA_URL`).
