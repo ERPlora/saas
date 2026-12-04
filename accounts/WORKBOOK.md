@@ -631,7 +631,7 @@ Pantalla: Menú de usuario
 Pasos:
 1. Arriba del menú lateral (en el móvil, dentro del menú) está la tarjeta de la persona: sus iniciales, su nombre y su correo.
 2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Soporte», «Reportar un problema», «Ayuda», «Tema» y «Cerrar sesión».
-3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Reportar un problema», a ACCOUNTS-F38; «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
+3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Reportar un problema», a ACCOUNTS-F38; «Ayuda» abre el Centro de ayuda de la web pública (PUBLIC-F15) en otra pestaña, y en la app instalada en el navegador; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
 Entra: la sesión.
 Sale: nada guardado.
 Si falla: sin sesión no hay menú: el panel lleva a la **Entrada**.
