@@ -110,8 +110,7 @@ class TestTheInstructions:
         """With «but not for how it is done there», the real model still sent half the how-to questions to the business."""
         rule = self.rule(sells, "its assistant there")
 
-        assert "how it is done there" in rule
-        assert shared.tool_name(DOCS) in rule.partition("how it is done there")[2]
+        assert f"how it is done there, search first with `{shared.tool_name(DOCS)}`" in rule
 
     def test_a_change_asked_as_a_question_is_asked_for(self, sells):
         """Asked «¿se lo repites?», the real model offered in its text to send the invitation again instead of its card."""
