@@ -17,7 +17,7 @@ from accounts.schemas import ProfileOut, ProfileUpdateIn
     output=ProfileOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Changes the account's first and last name.",
+        description="Changes the account's first name, last name or both.",
         asks={
             "en": ("change my name to Lena Ruiz", "my surname is wrong, it's García", "update my last name"),
             "es": ("cambia mi nombre a Lena Ruiz", "mi apellido está mal, es García", "ponme de apellido Martínez"),
@@ -25,11 +25,12 @@ from accounts.schemas import ProfileOut, ProfileUpdateIn
     ),
 )
 def profile_update(ctx: OperationContext, data: ProfileUpdateIn) -> dict:
-    """The names, trimmed: the first one is required, an empty last one clears it. The sign-in email
-    has its own door, ``accounts.email.change``."""
+    """Change the names sent, trimmed, and nothing else: an empty last name clears it. The sign-in email has its own
+    door, ``accounts.email.change``."""
     user = account_lookup.account_of(ctx)
-    user.first_name = data.first_name.strip()
-    user.last_name = data.last_name.strip()
-    user.save(update_fields=["first_name", "last_name"])
+    names = {field: name.strip() for field, name in data.model_dump(exclude_none=True).items()}
+    for field, name in names.items():
+        setattr(user, field, name)
+    user.save(update_fields=list(names))
     record_event(ctx, events.PROFILE_UPDATED)
     return account_profile.profile_of(user, ctx.request)

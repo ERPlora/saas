@@ -90,14 +90,18 @@ class ProfileOut(Schema):
 
 
 class ProfileUpdateIn(StrictIn):
-    first_name: str = Field(max_length=150)
-    last_name: str = Field(max_length=150)
+    """Only what is sent changes."""
+
+    first_name: str | None = Field(None, max_length=150)
+    last_name: str | None = Field(None, max_length=150)
 
     @field_validator("first_name")
     @classmethod
-    def _first_name_given(cls, value: str) -> str:
-        """The first name is required (a blank one would leave the panel's «Hello, Laura» without a name);
-        the last name may be cleared."""
+    def _first_name_given(cls, value: str | None) -> str | None:
+        """A first name sent is never blank (it would leave the panel's «Hello, Laura» without a name); the last name
+        may be cleared."""
+        if value is None:
+            return None
         value = value.strip()
         if not value:
             raise ValueError(gettext("Write your first name."))
