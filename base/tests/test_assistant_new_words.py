@@ -105,7 +105,19 @@ class TestTheInstructions:
         rule = self.rule(sells, "its assistant there")
 
         assert "data inside a business" in rule and "what happens inside a business" not in rule
-        assert "not for how it is done" in rule.partition("its assistant there")[0]
+
+    def test_how_it_is_done_inside_a_business_is_searched_for_before_sending_anyone_there(self, sells):
+        """With «but not for how it is done there», the real model still sent half the how-to questions to the business."""
+        rule = self.rule(sells, "its assistant there")
+
+        assert "how it is done there" in rule
+        assert shared.tool_name(DOCS) in rule.partition("how it is done there")[2]
+
+    def test_a_change_asked_as_a_question_is_asked_for(self, sells):
+        """Asked «¿se lo repites?», the real model offered in its text to send the invitation again instead of its card."""
+        rule = self.rule(sells, "To change something")
+
+        assert "even when asked as a question" in rule.partition("call its tool")[0]
 
     def test_what_is_inside_a_business_is_asked_of_its_assistant_and_never_of_the_panel(self, sells):
         rule = self.rule(sells, "its assistant there")
@@ -119,3 +131,4 @@ class TestTheInstructions:
 
         assert shared.tool_name(DOCS) not in text
         assert "its assistant there" in " ".join(text.split())
+        assert "how it is done there" not in " ".join(text.split())
