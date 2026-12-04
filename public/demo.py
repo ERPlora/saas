@@ -73,6 +73,8 @@ RECAPTCHA_FIELD = "recaptcha_token"
 RECAPTCHA_ACTION = "demo_request"
 #: The Hub's refusal when its cap of live demos is reached.
 DEMO_FULL = "base.demo_full"
+#: The Hub's HTTP statuses for a demo it no longer has.
+GONE_STATUSES = frozenset({404, 410})
 #: How often one browser may ask how its demo is going (its page asks once a second): past it, the answer is «still
 #: preparing» without reaching the Hub.
 STATUS_RATE = "90/m"
@@ -146,6 +148,21 @@ def _remember(request: HttpRequest, demo: dict[str, Any], *, ready: bool) -> Non
     }
 
 
+def _ended_at_hub(demo: dict[str, Any]) -> bool:
+    """Whether the Hub says ``demo`` is over. When it cannot tell, the demo is kept: «Back to my demo» finds it out."""
+    if demo["id"] is None:
+        return False
+    try:
+        answer = hub_client.get_hub(demo["id"])
+    except HubRefused as refused:
+        logger.info("demo.door.hub_refused hub=%s status=%s code=%s", demo["slug"], refused.status, refused.code)
+        return refused.status in GONE_STATUSES
+    except HubUnavailable as away:
+        logger.warning("demo.door.hub_unavailable hub=%s %s", demo["slug"], away)
+        return False
+    return isinstance(answer.body, dict) and answer.body.get("status") in hub_client.ENDED_STATUSES
+
+
 def _door(outcome: str | None = None) -> HttpResponseRedirect:
     door = reverse("public:demo")
     return HttpResponseRedirect(f"{door}?state={outcome}" if outcome else door)
@@ -169,33 +186,40 @@ def _spawn_rate(group, request: HttpRequest) -> str | None:
     return settings.DEMO_SPAWN_RATELIMIT
 
 
+def _door_state(live: dict[str, Any] | None, asked: str | None, *, ended: bool) -> str:
+    """``off``, ``expired`` (``ended``: the demo this browser kept is over), the outcome ``asked`` in the address,
+    ``idle``, ``ready`` or ``preparing``."""
+    if not settings.DEMO_ENABLED:
+        return "off"
+    if ended:
+        return "expired"
+    if asked in OUTCOMES:
+        return asked
+    if live is None:
+        return "idle"
+    return "ready" if live["ready"] else "preparing"
+
+
 @require_safe
 def index(request: HttpRequest) -> HttpResponse:
     """The door, always 200: ``off``, ``idle``, ``ready``, or an outcome of a try (``OUTCOMES``).
 
-    ``?state=expired`` is also where the Hub's 410 page of a demo sends the visitor: a demo can end before its hour
-    (``manage.py demo_expire``, «Expire now» in the Hub admin) and the session, which only knows ``expires_at``,
-    would still offer it as live, so that address forgets it. The Hub is not asked on any visit: the door is a public
-    page (crawlers, reloads) and a demo that ended is found out anyway on «Back to my demo» (``enter`` hears 410). A
-    link that says ``expired`` by mistake costs nothing: the browser keeps its token, and «Try the demo» gets its
-    demo back from the Hub while it lasts.
+    ``?state=expired`` is also where the Hub's 410 page of any ended demo sends the visitor. The one this browser keeps
+    may be another, still on, or have ended before its hour (``manage.py demo_expire``, «Expire now» in the Hub admin)
+    while the session, which only knows ``expires_at``, holds it as live: the Hub is asked which. It is asked on no
+    other visit, the door being a public page (crawlers, reloads).
     """
     asked = request.GET.get("state")
-    live = None if asked == "expired" else _live_demo(request)
+    live = _live_demo(request)
+    if live is not None and asked == "expired" and settings.DEMO_ENABLED:
+        # Said of this browser's demo only if the Hub says so; of another one, the door offers the live one.
+        asked = None
+        live = None if _ended_at_hub(live) else live
     ended = live is None and SESSION_DEMO in request.session
     if ended:
         # Said once: the next visit is a fresh door.
         del request.session[SESSION_DEMO]
-    if not settings.DEMO_ENABLED:
-        state = "off"
-    elif ended:
-        state = "expired"
-    elif asked in OUTCOMES:
-        state = asked
-    elif live is None:
-        state = "idle"
-    else:
-        state = "ready" if live["ready"] else "preparing"
+    state = _door_state(live, asked, ended=ended)
     context: dict[str, Any] = {"demo_state": state, "demo": None}
     if live is not None and state != "off":
         seconds = (live["expires_at"] - timezone.now()).total_seconds()
@@ -318,7 +342,7 @@ def _status_asked(request: HttpRequest, live: dict[str, Any]) -> JsonResponse:
     try:
         answer = hub_client.get_hub(live["id"])
     except HubRefused as refused:
-        if refused.status in (404, 410):
+        if refused.status in GONE_STATUSES:
             return _status_ended(request, slug, refused.status)
         logger.error("demo.status.bad_answer hub=%s status=%s code=%s", slug, refused.status, refused.code)
         return _status_at_door("unavailable")
@@ -382,7 +406,7 @@ def enter(request: HttpRequest) -> HttpResponse:
 
 def _enter_refused(request: HttpRequest, slug: str, refused: HubRefused) -> HttpResponseRedirect:
     """The door, after the Hub refused the demo's code: a demo that ended or is not this browser's is forgotten."""
-    if refused.status in (404, 410):
+    if refused.status in GONE_STATUSES:
         del request.session[SESSION_DEMO]
         logger.info("demo.enter.ended hub=%s status=%s", slug, refused.status)
         return _door("expired")

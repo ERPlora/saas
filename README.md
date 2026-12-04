@@ -28,7 +28,7 @@ Solo lo que necesita el salto al Hub (PLAN-SAAS §2.1 y §3.1, pasos 4–6; PLAN
   el primero, la invitación pendiente, abrir uno o elegir entre varios). Con sesión y un `next` del propio
   sitio, va directo a `next`, como el login de plantilla. `GET /launch/` (la dirección de antes) solo redirige a `/launch`.
 - `/login/error?code=…` (página Ionic Vue `LoginErrorPage.vue`): todo inicio de sesión o salto
-  rechazado (`invalid_hub`, `not_a_member`, `authentication_error`, `login_cancelled`), con los textos
+  rechazado (`invalid_hub`, `not_a_member`, `google_link_refused`, `authentication_error`), con los textos
   de las plantillas que sustituye.
 - `GET /hub-login/?hub=<slug>&next=<ruta>`: slug no válido → `/login/error?code=invalid_hub` (regla
   compartida con el Hub, `live.slugs`: una etiqueta DNS de 3 a 63 caracteres —1 en local, por los

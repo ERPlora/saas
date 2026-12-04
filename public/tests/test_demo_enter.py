@@ -51,7 +51,6 @@ def test_the_door_and_the_entry_may_send_their_form_to_a_demos_host(client, hub_
     door's «Try the demo» posts here and is answered with a 302 to the demo's host, the entry posts to that host."""
     slug = start(client, hub_double)
 
-    # In this order: ``?state=expired`` forgets the demo, and then there is nothing to enter.
     for response in (enter(client, slug), client.get(DOOR), client.get(DOOR, {"state": "expired"})):
         assert form_action(response) == ["'self'", settings.HUB_ORIGIN_PATTERN]
     assert form_action(client.get("/")) == ["'self'"]

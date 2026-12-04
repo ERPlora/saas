@@ -405,16 +405,27 @@ class TestTheNewOwnersPayer:
         assert (payer.billing_name, payer.tax_id, payer.paid_by_another_account) == ("", "", True)
         assert Hub.objects.get(pk=business.pk).billing_profile.billing_name == "Olga SL"  # still paying
 
-    def test_saving_a_payer_gives_the_business_one_of_the_new_owner(self, business, team):
+    def saved_by_the_new_owner(self, business, team, **details):
+        """What the new owner saves of the payer, and the old owner's payer as it stays."""
         self.handed_over(business, team)
         old = Hub.objects.get(pk=business.pk).billing_profile_id
+        data = BillingProfileIn(hub_id=business.id, **details)
+        saved = billing_profiles.billing_profile_update(ctx_for(team["admin"]), data)
+        return saved, BillingProfile.objects.get(pk=old)
 
-        saved = billing_profiles.billing_profile_update(ctx_for(team["admin"]), BillingProfileIn(hub_id=business.id, billing_name="Adela SL"))
+    def test_saving_a_payer_gives_the_business_one_of_the_new_owner(self, business, team):
+        saved, old = self.saved_by_the_new_owner(business, team, billing_name="Adela SL")
 
         hub = Hub.objects.get(pk=business.pk)
         assert (saved.billing_name, saved.paid_by_another_account) == ("Adela SL", False)
-        assert hub.billing_profile_id != old and hub.billing_profile.owner == team["admin"]
-        assert BillingProfile.objects.get(pk=old).billing_name == "Olga SL"
+        assert hub.billing_profile_id != old.pk and hub.billing_profile.owner == team["admin"]
+        assert old.billing_name == "Olga SL"
+
+    def test_one_detail_of_the_new_owner_takes_nothing_from_the_old_owners_payer(self, business, team):
+        saved, old = self.saved_by_the_new_owner(business, team, billing_email="adela@example.com")
+
+        assert (saved.billing_name, saved.tax_id, saved.billing_email) == ("", "", "adela@example.com")
+        assert (old.billing_name, old.tax_id) == ("Olga SL", "B12345674")
 
     def test_a_new_owner_at_the_free_limit_cannot_accept(self, business, team):
         from hubs.models import Plan, Subscription
