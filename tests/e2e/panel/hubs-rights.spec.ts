@@ -155,7 +155,7 @@ for (const run of [
       notice: /^\d+ business(es)? on this plan gets? the change within 15 minutes\.$/,
       columns: ['Identifier', 'Monthly price', 'Trial days', 'Only as an upgrade'],
       labels: ['Monthly price', 'Level of modules', 'Support', 'People', 'Devices'],
-      saved: /Starter · \d+\.\d{2} €\/month/,
+      saved: /Starter · €\d+\.\d{2}\/month/,
     },
   },
   {
@@ -166,7 +166,8 @@ for (const run of [
       notice: /^\d+ negocios? con este plan recibe(n)? el cambio en los próximos 15 minutos\.$/,
       columns: ['Identificador', 'Precio al mes', 'Días de prueba', 'Solo como mejora'],
       labels: ['Precio al mes', 'Nivel de módulos', 'Soporte', 'Personas', 'Dispositivos'],
-      saved: /Starter · \d+,\d{2} €\/mes/,
+      // Spanish puts a no-break space between the amount and «€», so the two never wrap apart.
+      saved: /Starter · \d+,\d{2}\u00a0€\/mes/,
     },
   },
 ]) {
