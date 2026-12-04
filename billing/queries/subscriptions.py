@@ -368,12 +368,10 @@ def payment_method_get(ctx: OperationContext, data: PaymentMethodIn) -> dict:
         customers.setdefault(hub.billing_profile.stripe_customer_id, []).append(hub)
     methods = []
     for customer, businesses in customers.items():
+        # A plan still charged to another customer (the previous payer's card, after a hand-over) is not paid
+        # with this one, and its card is not this account's to show.
         billed = [
-            hub
-            for hub in businesses
-            if getattr(hub, "subscription", None) is not None
-            and hub.subscription.stripe_subscription_id
-            and hub.subscription.status not in ENDED_SUBSCRIPTIONS
+            hub for hub in businesses if payers.charged_to(getattr(hub, "subscription", None), hub.billing_profile)
         ]
         paying = billed[0].subscription.stripe_subscription_id if billed else ""
         card, unavailable = _card_of(customer, paying)

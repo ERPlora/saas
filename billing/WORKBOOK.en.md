@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:90f3ae1dbd5326713aef76df4694845df5dab51ae081da3acd8ed7962d2a5e58 -->
+<!-- generated from WORKBOOK.md sha256:6181a2f15c200d0792edd903363613306dc9c780cc8de6d9f16ea12dcf42c42a -->
 
 ## What it is for and who it is for
 
@@ -495,7 +495,7 @@ Status: done
 Actor: paying account
 Screen: Billing › Payment details, Bell notices
 Steps:
-1. In **Billing › Payment details**, the "Payment method" card says which card pays which businesses and, if the last charge failed, when and for which business.
+1. In **Billing › Payment details**, the "Payment method" card says which card pays which businesses and, if the last charge failed, when and for which business. It only shows the account's own cards: a business received in a hand-over whose plan is still charged to the previous payer's card is not shown as paid with theirs, and without a card of their own it says "No card saved yet." until they add it when keeping the plan (HUBS-F28).
 2. Tap the "Change card" icon (or "Change card" on the bell's notice of a business with an unpaid invoice): Stripe's secure page of that account opens, in the account's language, which only allows changing the card and seeing the receipts.
 3. Back, the panel returns to Billing and, if there was a declined invoice, its bell notice says "Card changed: you can pay it now." and "Pay the invoice · …" comes back.
 In: the paying account of the business.
