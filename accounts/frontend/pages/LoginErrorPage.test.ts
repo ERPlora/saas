@@ -1,7 +1,7 @@
 // `/login/error?code=…`: the one page of every refused sign-in or jump to a hub, ported from the
 // templates `accounts/hub_link_invalid.html` (invalid_hub), `accounts/hub_access_denied.html`
-// (not_a_member) and allauth's `socialaccount/authentication_error.html` and `login_cancelled.html`,
-// and the refused «connect» of Google (google_link_refused: the message the adapter used to leave).
+// (not_a_member) and allauth's `socialaccount/authentication_error.html`, and the refused «connect» of
+// Google (google_link_refused: the message the adapter used to leave).
 // Same texts, in the auth frame of the sign-in, with the way back: to the sign-in (keeping `next`),
 // or to the launcher when there is a session. `google_no_account` is gone: an unknown Google
 // address now creates its account, as an unknown address on the sign-in does.
@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { mountAccountPage, SIGNED_IN } from '../__tests__/mount-account-page';
 import { embedSupportEmail } from '../__tests__/support-email';
+import en from '../locale/en.json';
 import LoginErrorPage from './LoginErrorPage.vue';
 
 beforeEach(() => embedSupportEmail('help@erplora.test'));
@@ -86,23 +87,12 @@ describe('LoginErrorPage: the texts of each template', () => {
     expect(page.primary()).toEqual(['Back to sign in', '/launch']);
   });
 
-  it('login_cancelled: the Google sign-in was cancelled; back to the sign-in', async () => {
-    const page = await mountError('code=login_cancelled');
-    expect(page.heading()).toBe('Sign-in cancelled');
-    expect(page.message()).toBe(
-      'You cancelled signing in with Google. Try again, or sign in with your email and password.',
-    );
-    expect(page.primary()).toEqual(['Back to sign in', '/launch']);
-    expect(document.title).toBe('Sign-in cancelled - ERPlora Cloud');
-  });
-
   it('google_link_refused: Google is linked by signing in with it; back home (the launcher, signed in)', async () => {
     const page = await mountError('code=google_link_refused&next=%2Faccount%2Fsecurity', { session: SIGNED_IN });
     expect(page.badge().exists()).toBe(false);
     expect(page.heading()).toBe('Google was not linked');
     expect(page.message()).toBe('Google can only be linked by signing in with the Google account of your email.');
     expect(page.primary()).toEqual(['Home', '/launch']);
-    expect(page.links).toEqual([]);
     expect(document.title).toBe('Google was not linked - ERPlora Cloud');
   });
 
@@ -114,6 +104,24 @@ describe('LoginErrorPage: the texts of each template', () => {
       expect(page.wrapper.text()).not.toContain('stranger');
     },
   );
+});
+
+describe('LoginErrorPage: every error offers the support address (PUBLIC-F18)', () => {
+  // Read from the catalogue, so a new error is checked the day it gets its text.
+  const errors = Object.entries(en.accounts.loginError).flatMap(([copy, texts]) =>
+    typeof texts === 'string' ? [] : [[copy.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`), texts.heading]],
+  );
+
+  it.each(errors)('%s', async (code, heading) => {
+    const page = await mountError(`code=${code}&hub=a`);
+    expect(page.heading()).toBe(heading);
+    expect(page.links.at(-1)).toEqual(['Contact Support', 'mailto:help@erplora.test']);
+  });
+
+  it.each(['', 'code=no_access'])('a code it does not know (%s)', async (query) => {
+    const page = await mountError(query);
+    expect(page.links).toEqual([['Contact Support', 'mailto:help@erplora.test']]);
+  });
 });
 
 describe('LoginErrorPage: too many jumps (ACCOUNTS-F28)', () => {
@@ -155,7 +163,7 @@ describe('LoginErrorPage: the way back', () => {
   it.each(['https://evil.example.com/', '//evil.example.com', '/\\evil.example.com'])(
     'never carries a next that leaves the site (%s)',
     async (next) => {
-      const page = await mountError(`code=login_cancelled&next=${encodeURIComponent(next)}`);
+      const page = await mountError(`code=authentication_error&next=${encodeURIComponent(next)}`);
       expect(page.primary()).toEqual(['Back to sign in', '/launch']);
     },
   );

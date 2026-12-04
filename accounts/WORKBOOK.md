@@ -373,7 +373,7 @@ Pasos:
 4. Dentro, va adonde iba o a la **Entrada** con su sesión; con la app autenticadora, primero pasa por **Verificación en dos pasos**.
 Entra: lo que Google confirma (correo, nombre y apellidos) y adónde iba.
 Sale: la cuenta de Google enlazada y, si es nueva, la cuenta, sin contraseña (se pone con «¿Olvidaste tu contraseña?») y con el idioma de la página, como en ACCOUNTS-F01; entrar en una cuenta que ya existe no cambia su idioma. Google no pide el código del correo: ya lo prueba él.
-Si falla: «Cancelar» en Google vuelve a la **Entrada**; un error de Google o un correo que Google no confirma lleva a la página de error de la entrada, sin crear ni enlazar nada. Enlazar Google a una sesión abierta sin entrar con él no se permite: dice que Google solo se vincula entrando con la cuenta de Google del correo.
+Si falla: «Cancelar» en Google no es un error: vuelve a la **Entrada**. Un error de Google o un correo que Google no confirma lleva a la página de error de la entrada, con «Volver a iniciar sesión» y, como todos los errores de esa página, «Contactar Soporte» (PUBLIC-F18), sin crear ni enlazar nada. Enlazar Google a una sesión abierta sin entrar con él no se permite: la misma página dice que Google solo se vincula entrando con la cuenta de Google del correo.
 Implicados: ninguno
 
 ### ACCOUNTS-F07 Recuperar la contraseña olvidada

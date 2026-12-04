@@ -370,6 +370,7 @@ for (const size of VIEWPORTS) {
 
         await expect(page).toHaveURL(/\/login\/error\?code=authentication_error/);
         await expect(page.getByRole('heading', { name: 'We could not sign you in with Google' })).toBeVisible();
+        await expect(page.getByTestId('login-error-links').getByRole('link', { name: 'Contact Support' })).toHaveAttribute('href', /^mailto:.+@/);
         await settled(page);
         expect(await sidewaysScroll(page), `the error page scrolls sideways at ${size.width}`).toEqual([]);
         expect((await sessionOf(page.request)).user).toBeNull();
