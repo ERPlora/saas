@@ -342,7 +342,8 @@ Lo que hace y por qué, en `WORKBOOK.md` (HUBS-F17 y «Para quien lo mantiene»)
 - `hubs.billing_profile.update` escribe el NIF con la puerta de `billing` (`validate_vat_for_profile`: forma
   de facturación y veredicto de VIES anotado; uno que VIES no conoce se guarda como identificación) y exige
   cinco dígitos al código postal español (`schemas.postal_code_problem`). Sin país del pagador, el NIF se lee
-  en el del negocio.
+  en el del negocio. Solo cambia lo que se manda: lo omitido (o nulo) se queda y lo vacío se borra; se comprueba el
+  pagador que resulta, y el de otra cuenta se lee vacío.
 
 ## Lo que añadió L4-A (2026-10-14): uso de cada negocio
 

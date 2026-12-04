@@ -194,7 +194,7 @@ export interface BillingProfileGetIn {
   hub_id: string;
 }
 
-/** `hubs.BillingProfileIn`: who ERPlora invoices for the business (`''` = not given). */
+/** `hubs.BillingProfileIn`: who ERPlora invoices for the business; one left out stays, `''` clears it. */
 export interface BillingProfileIn {
   hub_id: string;
   billing_name?: string;

@@ -11,6 +11,8 @@
 // - «cancel the plan of <business>» (`cancela el plan de`, `cancel the plan of`): reads the businesses for its id, then
 //   asks for the write `billing__plan__cancel` (whose card first says what cancelling will do), and says when the
 //   person said no;
+// - one billing detail of a business (`correo de facturación de`, `billing email of`, `quita el NIF de facturación de`, `remove
+//   the billing tax ID of`): reads the businesses for its id, then asks for `hubs__billing_profile__update` with it alone;
 // - the panel in the other language (`panel en inglés`, `panel to Spanish`): asks for `accounts__preferences__update`;
 // - the surname of the account (`mi apellido es`, `my surname is`): asks for `accounts__profile__update` with it alone;
 // - what a currency is worth (`dólar`, `dollar`): asks for erplora.com's `currency_rate`, then gives it naming no source;
@@ -87,6 +89,14 @@ function businessNames(result: string): string[] {
 function cancelOf(question: string): string | null {
   const match = /\b(?:cancela|cancel)\b.*?\bplan\s+(?:de|of)\s+«?([^»?.]+)»?/i.exec(question);
   return match ? match[1].trim() : null;
+}
+
+/** The business and the one billing detail the question asks to change or to clear, or null. */
+function payerChangeOf(question: string): { business: string; change: Record<string, string> } | null {
+  const email = /\b(?:correo de facturación de|billing email of)\s+(.+?)\s+(?:es|is)\s+(\S+@\S+)$/i.exec(question);
+  if (email) return { business: email[1], change: { billing_email: email[2] } };
+  const cleared = /\b(?:quita el NIF de facturación de|remove the billing tax ID of)\s+(.+)$/i.exec(question);
+  return cleared && { business: cleared[1], change: { tax_id: '' } };
 }
 
 /** The id of the business called `name` among those `hubs.business.list` answered, or null. */
@@ -166,12 +176,21 @@ function afterSearch({ result, question, es }: ToolTurn): Answer {
   return text(es ? 'La ley entra en vigor este mes.' : 'The law takes effect this month.');
 }
 
+const noBusinessCalled = (name: string, es: boolean): Answer =>
+  text(es ? `No tienes ningún negocio llamado ${name}.` : `You have no business called ${name}.`);
+
 function afterBusinesses({ result, question, es }: ToolTurn): Answer {
   const cancelled = cancelOf(question);
   if (cancelled) {
     const id = businessId(result, cancelled);
     if (id) return call('billing__plan__cancel', { hub_id: id });
-    return text(es ? `No tienes ningún negocio llamado ${cancelled}.` : `You have no business called ${cancelled}.`);
+    return noBusinessCalled(cancelled, es);
+  }
+  const payer = payerChangeOf(question);
+  if (payer) {
+    const id = businessId(result, payer.business);
+    if (id) return call('hubs__billing_profile__update', { hub_id: id, ...payer.change });
+    return noBusinessCalled(payer.business, es);
   }
   const names = businessNames(result);
   if (!names.length) return text(es ? 'Todavía no tienes ningún negocio.' : 'You have no business yet.');
@@ -210,7 +229,7 @@ const AFTER_TOOL = new Map<string, (turn: ToolTurn) => Answer>([
 function answerToQuestion(question: string, es: boolean): Answer {
   const create = /\b(?:crea|create)\b.*?(?:llamado|called)\s+«?([^»?.]+)»?/i.exec(question);
   if (create) return call('hubs__business__create', { name: create[1].trim(), country: 'ES' });
-  if (cancelOf(question)) return call('hubs__business__list', {});
+  if (cancelOf(question) || payerChangeOf(question)) return call('hubs__business__list', {});
   if (OTHER_LANGUAGE.test(question)) return call('accounts__preferences__update', { language: es ? 'en' : 'es' });
   const surname = SURNAME.exec(question);
   if (surname) return call('accounts__profile__update', { last_name: surname[1].trim() });
