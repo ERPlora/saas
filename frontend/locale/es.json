@@ -3,6 +3,7 @@
     "userMenu": {
       "account": "Cuenta",
       "reportProblem": "Reportar un problema",
+      "help": "Ayuda",
       "themeNotSaved": "No se ha podido guardar la apariencia en tu cuenta."
     },
     "support": "Soporte",

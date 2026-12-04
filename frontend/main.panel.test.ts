@@ -9,6 +9,7 @@ vi.mock('@erplora/ui/components', async (original) => (await import('./__tests__
 vi.mock('@erplora/ui/sdk', async (original) => (await import('./__tests__/main-doubles')).sdkDouble(original));
 
 import { ApiError, createAllauthClient } from '@erplora/ui/sdk';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { embedSupportEmail } from '../accounts/frontend/__tests__/support-email';
 import { assign, fakeShell, importBoot, main, ME, renderShellHtml, setUpMain, shellOptions } from './__tests__/main-boot';
@@ -25,7 +26,7 @@ describe('the panel', () => {
     await shellOptions().userMenu!.logout!();
   }
 
-  it('hands the shell the user menu: Account, Support, Report a problem, Help at /help and Sign out', async () => {
+  it('hands the shell the user menu: Account, Support, Report a problem, Help and Sign out', async () => {
     fakeShell();
     await main.boot({});
     const { userMenu } = shellOptions();
@@ -34,9 +35,22 @@ describe('the panel', () => {
       // SUPPORT-F01 and ACCOUNTS-F38: nothing is sold there, so both show on the app surfaces too.
       { id: 'support', labelKey: 'saas.support', icon: 'ion:headset-outline', to: '/dashboard/support' },
       { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', to: '/dashboard/report-a-problem' },
+      // The Help center is a page of the public web: a link that loads it in a tab of its own (the system browser in
+      // the installed app, which only opens full addresses of erplora.com).
+      { id: 'help', labelKey: 'saas.userMenu.help', icon: 'ion:help-circle-outline', href: `${document.location.origin}/help/` },
     ]);
-    expect(userMenu?.helpPath).toBe('/help');
+    expect(userMenu?.helpPath).toBeUndefined();
     expect(userMenu?.logout).toBeTypeOf('function');
+  });
+
+  it('opens with its own router only pages of the panel, never a page of the public web it does not have', () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: importBoot.routes });
+    const { homePath, userMenu } = importBoot;
+    const routed = [homePath, userMenu?.helpPath, ...(userMenu?.items ?? []).map((item) => item.to)].filter(
+      (path): path is string => path !== undefined,
+    );
+    expect(routed).toContain('/dashboard/account');
+    expect(routed.filter((path) => router.resolve(path).matched.length === 0)).toEqual([]);
   });
 
   it('signs out through allauth.headless (DELETE of the session), then loads the launcher, the sign-in', async () => {
@@ -111,9 +125,13 @@ describe('the panel', () => {
     expect(shellOptions().home).toBeUndefined();
   });
 
-  it("translates the user menu's Account, Support and Report a problem in en and es (the entry's own catalogue, frontend/locale)", () => {
-    const messages = importBoot.messages as Record<string, { saas: { userMenu: { account: string; reportProblem: string }; support: string } }>;
+  it("translates the user menu's Account, Support, Report a problem and Help in en and es (the entry's own catalogue, frontend/locale)", () => {
+    const messages = importBoot.messages as Record<
+      string,
+      { saas: { userMenu: { account: string; reportProblem: string; help: string }; support: string } }
+    >;
     expect([messages.en.saas.userMenu.account, messages.es.saas.userMenu.account]).toEqual(['Account', 'Cuenta']);
+    expect([messages.en.saas.userMenu.help, messages.es.saas.userMenu.help]).toEqual(['Help', 'Ayuda']);
     expect([messages.en.saas.support, messages.es.saas.support]).toEqual(['Support', 'Soporte']);
     expect([messages.en.saas.userMenu.reportProblem, messages.es.saas.userMenu.reportProblem]).toEqual([
       'Report a problem',

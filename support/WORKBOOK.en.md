@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:7a0bfbfdbb5641f6e2f57b23c227acbaaec4db276d7eef5d02cee08e35aed1c0 -->
+<!-- generated from WORKBOOK.md sha256:d548b984b50e96a7a2d09ddcd39c6ece2490311220268d3dad53a3d9cd630e13 -->
 
 ## What it is for and who it is for
 
@@ -87,7 +87,7 @@ Actor: any person with an account
 Screen: Support (in the panel)
 Steps:
 1. In the **User menu**, "Support" (also in the account opened from the app): they see the last messages of their conversation, including what they wrote from a business or from their email, and read further back with "See earlier messages". Seeing an answer marks the conversation as read.
-2. Writes, attaches files if they want and sends: Enter sends it and Shift+Enter starts a new line; on a touch screen the paper plane ("Send") sends it. The message appears in the conversation at once.
+2. Writes, attaches files if they want and sends: Enter sends it and Shift+Enter starts a new line; on a touch screen the paper plane ("Send") sends it. The message appears in the conversation at once. With a keyboard and a mouse the cursor stays in the box to write the next one; on a touch screen the keyboard closes and the box stays at the bottom, with the message in view.
 3. The team's answer appears in the same conversation, without reloading, and a copy reaches their email.
 4. Photos and videos are seen in the conversation; any other file is downloaded with its name.
 In: the text, the files or both.

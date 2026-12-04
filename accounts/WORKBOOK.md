@@ -631,7 +631,7 @@ Pantalla: Menú de usuario
 Pasos:
 1. Arriba del menú lateral (en el móvil, dentro del menú) está la tarjeta de la persona: sus iniciales, su nombre y su correo.
 2. Al pulsarla se abre el **Menú de usuario**: «Cuenta», «Soporte», «Reportar un problema», «Ayuda», «Tema» y «Cerrar sesión».
-3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Reportar un problema», a ACCOUNTS-F38; «Ayuda», a la ayuda; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
+3. «Cuenta» lleva a **Cuenta › Perfil**, desde donde están **Seguridad**, **Preferencias** y **Claves de API**; «Soporte», a la conversación con soporte (SUPPORT-F01); «Reportar un problema», a ACCOUNTS-F38; «Ayuda» abre el Centro de ayuda de la web pública (PUBLIC-F15) en otra pestaña, y en la app instalada en el navegador; «Tema», a ACCOUNTS-F24; «Cerrar sesión», a ACCOUNTS-F09.
 Entra: la sesión.
 Sale: nada guardado.
 Si falla: sin sesión no hay menú: el panel lleva a la **Entrada**.
@@ -1138,7 +1138,7 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   pruebas, solo de servidor, en `accounts/tests/test_app_sign_in.py`.
 - Pruebas: cada test cita su clave en el nombre o el docstring, y cada e2e su flujo. Los e2e: F01–F13 en
   `tests/e2e/panel/accounts-flows.spec.ts`; F14–F20 en `tests/e2e/panel/accounts-security.spec.ts`; F21–F27 en
-  `tests/e2e/panel/accounts-profile.spec.ts`; F28–F38 en `tests/e2e/panel/accounts-jump.spec.ts`,
+  `tests/e2e/panel/accounts-profile.spec.ts` (la «Ayuda» de F25, en `accounts-help.spec.ts`); F28–F38 en `tests/e2e/panel/accounts-jump.spec.ts`,
   `accounts-keys.spec.ts` y `accounts-report.spec.ts`, y F39–F48 en `tests/e2e/panel/accounts-platform.spec.ts` (menú
   y mantenimiento), `tests/e2e/public-errors.spec.ts` (404 y 500) y `tests/e2e/panel/accounts-mails.spec.ts` (F46:
   tres correos leídos de la carpeta de correo y pintados a tres tamaños); el segundo factor se juega en el gemelo del panel con el interruptor encendido (`PANEL_MFA_URL`).

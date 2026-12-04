@@ -3,6 +3,7 @@
     "userMenu": {
       "account": "Account",
       "reportProblem": "Report a problem",
+      "help": "Help",
       "themeNotSaved": "Couldn't save the appearance to your account."
     },
     "support": "Support",
