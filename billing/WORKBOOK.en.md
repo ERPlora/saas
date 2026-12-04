@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:6181a2f15c200d0792edd903363613306dc9c780cc8de6d9f16ea12dcf42c42a -->
+<!-- generated from WORKBOOK.md sha256:edb37f221abab6af35946368224f34bcd8f5bb21538d32cc597776c9ea1bd6d8 -->
 
 ## What it is for and who it is for
 
@@ -659,7 +659,7 @@ Actor: owner, paying account
 Screen: Invoice
 Steps:
 1. In **Billing › Invoices**, the person taps "View invoice" on a row.
-2. The page says its number (or "Invoice … (not collected)"), the date, the business, the charge and its VeriFactu status; "What it charges", one line per item with its period, "Prorated" if it is, its base and its VAT, and its "Discount" if a code lowered it; the taxable base, the VAT and the total; and "Made out to", with the payer's details as they were that day.
+2. The page says its number (or "Invoice … (not collected)"), the date, the business, the charge and its VeriFactu status; "What it charges", one line per item with its period, "Prorated" if it is, its base and its VAT, and its "Discount" if a code lowered it (the text of each line, whole in the invoice's language: the price and the date Stripe writes inside it come out as that language writes them, "Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026", although the line keeps its text as it came); the taxable base, the VAT and the total; and "Made out to", with the payer's details as they were that day.
 3. From it they download the PDF of an issued invoice, pay an uncollected one or, on a credit note, open the invoice it corrects. While it is being issued, the page turns by itself into its number and its QR.
 4. The arrow at the top goes back to Invoices.
 In: an invoice of the account.
