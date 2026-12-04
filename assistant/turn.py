@@ -403,7 +403,7 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
                 "assistant.quota_exceeded",
                 "The assistant's messages of this period are spent.",
                 retriable=False,
-                upgrade_required=True,
+                upgrade_required=not caller.is_platform,
                 used=claim.used,
                 limit=claim.limit,
                 resets_at=claim.resets_at.isoformat() if claim.resets_at else None,

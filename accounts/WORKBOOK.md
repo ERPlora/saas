@@ -314,11 +314,11 @@ Pantalla: Revisa tu correo
 Pasos:
 1. Tras crear la cuenta (o al entrar con un correo que nunca se confirmó, ACCOUNTS-F03) la pantalla dice «Revisa tu correo electrónico» y «Te hemos enviado un código a …».
 2. La persona escribe las seis cifras y pulsa «Verificar».
-3. Si no le llegó, pulsa «Enviar un código nuevo» (pasados unos segundos del anterior); si se equivocó de dirección, «Usar otro correo electrónico» vuelve a la **Entrada** sin nada de la dirección equivocada.
+3. Si no le llegó, pulsa «Enviar un código nuevo» las veces que haga falta, una cada 10 segundos, durante los 15 minutos que se le espera; si se equivocó de dirección, «Usar otro correo electrónico» vuelve a la **Entrada** sin nada de la dirección equivocada. Vuelva por donde vuelva, la **Entrada** está vacía, sin correo ni contraseña en ninguna de sus dos pestañas.
 4. Con el código bueno queda confirmada y dentro, sin volver a escribir la contraseña: va adonde iba o a la **Entrada** con su sesión.
 Entra: el código de seis cifras.
 Sale: el correo confirmado y la sesión abierta.
-Si falla: un código equivocado sale debajo del campo y se puede volver a escribir; tras 3 fallos o pasado su tiempo, el código deja de valer y la **Entrada** dice «Tu código ha caducado o se ha escrito mal demasiadas veces…»; un código nuevo antes de tiempo se frena.
+Si falla: un código equivocado sale debajo del campo y se puede volver a escribir; tras 3 fallos o pasado su tiempo, el código deja de valer y la **Entrada** dice «Tu código ha caducado o se ha escrito mal demasiadas veces…»; un código nuevo antes de tiempo se frena; pasados los 15 minutos, «Enviar un código nuevo» no manda ninguno y también lleva a la **Entrada** con ese aviso.
 Implicados: ninguno
 
 ### ACCOUNTS-F03 Confirmar el correo antes de usar el panel
@@ -441,7 +441,7 @@ Pasos:
 2. Cada contraseña equivocada gasta del presupuesto de su cuenta y del de la dirección de red (5 en 5 minutos cada uno); agotado, ni la buena entra hasta que pasa el plazo. Una entrada buena devuelve su intento: el dueño no gasta presupuesto.
 3. Antes de mirar la contraseña, cada dirección de red tiene 30 entradas por minuto.
 4. Los códigos del correo admiten 3 intentos; el de la entrada dura 3 minutos. Además, cada dirección de red tiene 10 códigos rechazados en 5 minutos, del correo o de la app autenticadora; uno bueno no gasta.
-5. Los enlaces de restablecer, 10 por hora por dirección de red y 5 por hora por cuenta; el formulario del enlace, 20 envíos por minuto por dirección; un código nuevo, uno cada 10 segundos por cuenta; las altas, 10 por hora por dirección; el cambio de contraseña, 5 por minuto por cuenta.
+5. Los enlaces de restablecer, 10 por hora por dirección de red y 5 por hora por cuenta; el formulario del enlace, 20 envíos por minuto por dirección; un código nuevo, uno cada 10 segundos por cuenta y sin otro tope; las altas, 10 por hora por dirección; el cambio de contraseña, 5 por minuto por cuenta.
 Entra: el correo que se prueba, la dirección de red de quien llama y, con la comprobación encendida, el visto bueno de Google.
 Sale: la respuesta de freno, la misma exista o no la cuenta y con el mismo número de intentos: «Demasiados intentos fallidos. Inténtelo más tarde.» en la **Entrada** o «Demasiados intentos. Espera unos minutos y vuelve a intentarlo.»; con la comprobación encendida, si Google no ve una persona, «No hemos podido comprobar que eres una persona. Vuelve a intentarlo.» y no se hace nada.
 Si falla: si la memoria compartida de los contadores no responde, el freno se abre (la puerta sigue usable) y queda un aviso en el registro. Con la comprobación encendida, si Google no contesta, entrar, el código de la entrada y el de la app autenticadora siguen (ya los guardan la contraseña, el código y los frenos) y queda un error en el registro; el resto de formularios se rechaza con el mensaje de arriba.
@@ -576,10 +576,10 @@ Pasos:
 3. Pulsa «Guardar cambios»: «Cambios guardados», y el menú de usuario y los negocios en los que entre la nombran así.
 4. El icono «Cambiar foto» sube una foto (JPEG, PNG o WebP), que se guarda limpia de los datos ocultos de la cámara; el icono «Quitar foto» vuelve a las iniciales.
 5. El correo se cambia con el icono «Cambiar tu correo»: si su última entrada no es reciente, antes confirma que es ella con su contraseña («Confirma que eres tú», sobre la ventana del correo); le llega un código a la dirección nueva y, al escribirlo, esa pasa a ser la de entrar y la página lo dice («Tu correo ahora es …», aunque el perfil ya enseñe la dirección nueva antes de la respuesta); a la antigua le llega un aviso del cambio. Confirmar con su código la dirección que ya tenía dice «Tu correo está verificado».
-Entra: nombre y apellidos, la foto o el correo nuevo y su código.
-Sale: el perfil cambiado, en el panel y en cada negocio en el que entre después. Toda cuenta tiene su perfil desde que nace, sin rellenar nada. Lo mismo se lee y se guarda desde cualquier programa con la sesión de la persona.
+Entra: el nombre, los apellidos o los dos, la foto o el correo nuevo y su código.
+Sale: el perfil cambiado, en el panel y en cada negocio en el que entre después. Toda cuenta tiene su perfil desde que nace, sin rellenar nada. Lo mismo se lee y se guarda desde cualquier programa con la sesión de la persona. Quien manda solo el nombre o solo los apellidos, un programa o el asistente del panel (ver ASSISTANT-F25), deja el otro como está.
 Si falla: un nombre vacío no se guarda («Escribe tu nombre.»); una foto que no es imagen o es demasiado grande dice por qué y no cambia la que había; un correo nuevo que no vale o que ya usa otra cuenta sale debajo del campo, con «Revisa los datos marcados.» arriba hasta que lo corriges; un fallo de red, «No hemos podido conectar con ERPlora…» y no cambia nada. Los datos de facturación no están aquí: son de **Facturación**.
-Implicados: hubs (los negocios reciben el nombre al entrar)
+Implicados: hubs (los negocios reciben el nombre al entrar), ASSISTANT-F25
 
 ### ACCOUNTS-F22 Elegir el idioma y la apariencia
 Estado: hecho

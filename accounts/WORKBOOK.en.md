@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:928b7fcd38bc7be4ef03e48024a170d362196540ffb2991b099932a599577aba -->
+<!-- generated from WORKBOOK.md sha256:66db230f22fe4af6aab2b75d949cc1ae2c3098621b939c7510f8f2dac1429b06 -->
 
 ## What it is for and who it is for
 
@@ -291,11 +291,11 @@ Screen: Check your email
 Steps:
 1. After creating the account (or when signing in with an email that was never confirmed, ACCOUNTS-F03) the screen says "Check your email" and "We emailed a code to …".
 2. The person types the six digits and taps "Verify".
-3. If it did not arrive, they tap "Send a new code" (a few seconds after the previous one); if they got the address wrong, "Use a different email" goes back to the **Entrance** with nothing of the wrong address.
+3. If it did not arrive, they tap "Send a new code" as many times as needed, one every 10 seconds, during the 15 minutes it is waited for; if they got the address wrong, "Use a different email" goes back to the **Entrance** with nothing of the wrong address. Whichever way they come back, the **Entrance** is empty, with no email or password on either of its two tabs.
 4. With the right code the email is confirmed and they are in, without typing the password again: they go where they were going or to the **Entrance** with their session.
 In: the six-digit code.
 Out: the email confirmed and the session open.
-If it fails: a wrong code appears under the field and can be typed again; after 3 failures or once its time is up, the code stops working and the **Entrance** says "Your code expired or was typed wrong too many times…"; a new code asked for too soon is held back.
+If it fails: a wrong code appears under the field and can be typed again; after 3 failures or once its time is up, the code stops working and the **Entrance** says "Your code expired or was typed wrong too many times…"; a new code asked for too soon is held back; once the 15 minutes are over, "Send a new code" sends none and also goes to the **Entrance** with that notice.
 Involved: none
 
 ### ACCOUNTS-F03 Confirm the email before using the panel
@@ -418,7 +418,7 @@ Steps:
 2. Each wrong password spends from its account's budget and from the network address's (5 in 5 minutes each); once spent, not even the right one gets in until the time is up. A right sign-in gives its attempt back: the owner spends no budget.
 3. Before looking at the password, each network address has 30 sign-ins a minute.
 4. The email's codes allow 3 attempts; the sign-in one lasts 3 minutes. On top of that, each network address has 10 refused codes in 5 minutes, from the email or from the authenticator app; a right one spends nothing.
-5. Reset links, 10 an hour per network address and 5 an hour per account; the link's form, 20 submissions a minute per address; a new code, one every 10 seconds per account; sign-ups, 10 an hour per address; the password change, 5 a minute per account.
+5. Reset links, 10 an hour per network address and 5 an hour per account; the link's form, 20 submissions a minute per address; a new code, one every 10 seconds per account with no other limit; sign-ups, 10 an hour per address; the password change, 5 a minute per account.
 In: the email being tried, the network address of the caller and, with the check switched on, Google's approval.
 Out: the throttle's answer, the same whether the account exists or not and after the same number of attempts: "Too many failed login attempts. Try again later." on the **Entrance** or "Too many attempts. Please wait a few minutes and try again."; with the check switched on, if Google does not see a person, "We could not check that you are a person. Try again." and nothing is done.
 If it fails: if the shared memory of the counters does not answer, the throttle opens (the door stays usable) and a warning is left in the log. With the check switched on, if Google does not answer, signing in, the sign-in's code and the authenticator app's go on (the password, the code and the throttles already guard them) and an error is left in the log; the other forms are refused with the message above.
@@ -553,10 +553,10 @@ Steps:
 3. They tap "Save changes": "Changes saved", and the user menu and the businesses they enter call them that.
 4. The "Change photo" icon uploads a photo (JPEG, PNG or WebP), kept clean of the camera's hidden data; the "Remove photo" icon goes back to the initials.
 5. The email changes with the "Change your email" icon: if their last sign-in is not recent, first they confirm it is them with their password ("Confirm it's you", over the email window); a code arrives at the new address and, once typed, that one becomes the one to sign in with and the page says so ("Your email is now …", even when the profile already shows the new address before the answer); the old one gets a notice of the change. Proving with its code the address it already had says "Your email is verified".
-In: first and last name, the photo, or the new email and its code.
-Out: the profile changed, in the panel and in every business entered afterwards. Every account has its profile from the start, with nothing to fill in. The same is read and saved from any program with the person's session.
+In: the first name, the last name or both, the photo, or the new email and its code.
+Out: the profile changed, in the panel and in every business entered afterwards. Every account has its profile from the start, with nothing to fill in. The same is read and saved from any program with the person's session. Whoever sends only the first name or only the last name, a program or the panel's assistant (see ASSISTANT-F25), leaves the other as it is.
 If it fails: an empty first name is not saved ("Write your first name."); a photo that is no image or is too big says why and keeps the one there was; a new email that is not valid or that another account already uses is shown under the field, with "Check the highlighted details." on top until it is corrected; a network failure, "We could not reach ERPlora…" and nothing changes. The billing details are not here: they belong to **Billing**.
-Involved: hubs (the businesses get the name at sign-in)
+Involved: hubs (the businesses get the name at sign-in), ASSISTANT-F25
 
 ### ACCOUNTS-F22 Choose the language and the appearance
 Status: done

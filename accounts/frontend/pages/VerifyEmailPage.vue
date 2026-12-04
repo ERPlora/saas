@@ -10,7 +10,7 @@
 // or goes on to the 2FA step when the account has the authenticator app. The address comes from the
 // sign-in in the history state (allauth's session does not say it; never in the URL): after a reload in
 // another tab the lead says «your email address». «Send a new code» asks allauth for another one where it
-// sends one (`verify_email`; 409 when it sends no more); a sign-in code is renewed by signing in again
+// sends one (`verify_email`; 409 once nothing waits: the sign-in says why); a sign-in code is renewed by signing in again
 // (allauth resends it only with the passwordless sign-in on, which stays off). «Use a different email»
 // ends the waiting login first: allauth would resume the stage otherwise (the template posted the logout
 // for the same reason). A code sent with nothing waiting (expired, too many wrong codes) answers 409: back
@@ -24,7 +24,7 @@ import { ionIconSrc, useSurface } from '@erplora/ui/shell';
 import { IonButton, IonIcon, onIonViewWillEnter } from '@ionic/vue';
 import { computed, onMounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { type RouteLocationNormalizedLoaded, useRoute, useRouter } from 'vue-router';
+import { type LocationQueryRaw, type RouteLocationNormalizedLoaded, useRoute, useRouter } from 'vue-router';
 
 import AuthShell from '../components/AuthShell.vue';
 import CodeField from '../components/CodeField.vue';
@@ -79,11 +79,11 @@ function leave(): void {
   location.assign(next.value ?? LAUNCHER);
 }
 
-/** Signed in → on to `next`; the second factor next → its page; nothing waiting → the sign-in. */
-function follow(state: AuthState): boolean {
+/** Signed in → on to `next`; the second factor next → its page; nothing waiting → the sign-in (with `why`). */
+function follow(state: AuthState, why: LocationQueryRaw = {}): boolean {
   if (state.authenticated) leave();
   else if (state.pendingFlow === SECOND_FACTOR_FLOW) void router.replace({ path: TWO_FACTOR, query: keepNext.value });
-  else if (!state.pendingFlow || !CODE_FLOWS.includes(state.pendingFlow)) void router.replace({ path: LAUNCHER, query: keepNext.value });
+  else if (!state.pendingFlow || !CODE_FLOWS.includes(state.pendingFlow)) void router.replace({ path: LAUNCHER, query: { ...keepNext.value, ...why } });
   else {
     flow.value = state.pendingFlow;
     return false;
@@ -149,7 +149,7 @@ async function resend(): Promise<void> {
     await auth.resendEmailVerification();
     notice.value = t('accounts.verifyEmail.resent');
   } catch (error) {
-    // 409: no more codes for this sign-up, or nothing waits any more (then `follow` leaves).
+    // 409: the sign-up does not wait any more (15 minutes, or proven in another tab).
     if (error instanceof ApiError && error.status === 409 && (await followSession())) return;
     failure.value = fallback(error, t('accounts.verifyEmail.resendFailed'));
   } finally {
@@ -160,7 +160,7 @@ async function resend(): Promise<void> {
 /** Reads the session and follows it: `true` when the page was left, `false` when it still waits (or unknown). */
 async function followSession(): Promise<boolean> {
   try {
-    return follow(await auth.getSession());
+    return follow(await auth.getSession(), CODE_EXPIRED);
   } catch {
     return false;
   }
