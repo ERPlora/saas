@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:ec70f832b2d302d19131f3f0edc6a6ea4e03a6ceb2c89617bcaa051a0bf791c0 -->
+<!-- generated from WORKBOOK.md sha256:f12f0ccf32a20930d2620e9d69031bed7eb5c5043d42f42a0dffc170b14adcc7 -->
 
 ## What it is for and who it is for
 
@@ -608,7 +608,7 @@ Screen: User menu
 Steps:
 1. At the top of the side menu (on a phone, inside the menu) is the person's card: their initials, their name and their email.
 2. Tapping it opens the **User menu**: "Account", "Support", "Report a problem", "Help", "Theme" and "Sign out".
-3. "Account" leads to **Account › Profile**, from where **Security**, **Preferences** and **API keys** are reached; "Support", to the conversation with support (SUPPORT-F01); "Report a problem", to ACCOUNTS-F38; "Help", to the help; "Theme", to ACCOUNTS-F24; "Sign out", to ACCOUNTS-F09.
+3. "Account" leads to **Account › Profile**, from where **Security**, **Preferences** and **API keys** are reached; "Support", to the conversation with support (SUPPORT-F01); "Report a problem", to ACCOUNTS-F38; "Help" opens the Help center of the public web (PUBLIC-F15) in another tab, and in the installed app in the browser; "Theme", to ACCOUNTS-F24; "Sign out", to ACCOUNTS-F09.
 In: the session.
 Out: nothing saved.
 If it fails: without a session there is no menu: the panel leads to the **Entrance**.

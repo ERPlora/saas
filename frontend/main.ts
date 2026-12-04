@@ -7,8 +7,8 @@
 // app's `routes.ts` only imports types; its pages load with `() => import(…)`. Guards: main.guards.test.ts.
 // The apps live at the project root, next to `base/` (there is no `apps/` folder); a glob takes literal
 // strings only, so every app with a `frontend/` is named in both globs (guard: main.guards.test.ts).
-// The menu comes from the server (`base/navigation.py`); the entry adds the user menu (Account, Help,
-// Sign out) and the surface the server keeps in the session. What the account chose (Account →
+// The menu comes from the server (`base/navigation.py`); the entry adds the user menu (Account, Support, Report a
+// problem, Help, Sign out) and the surface the server keeps in the session. What the account chose (Account →
 // Preferences, in `base.session.me`) is painted before the first paint: its theme mode, its transparency
 // effects and its own language; the user menu's theme is kept in the account.
 // The panel's assistant (ASSISTANT-F25): the shared chat configured as the panel's (`panelAssistant`, with the
@@ -56,18 +56,26 @@ import type { SessionMeOut } from './sdk-types/base';
 import { onSessionChanged } from './session-changed';
 import { installSkipLink } from './skip-link';
 
-/** «Help» of the user menu. */
-const HELP_PATH = '/help';
+/** The Help center: a page of the public web, which the panel's router does not have. */
+const HELP_CENTER = '/help/';
 /** The panel's home (the shell's Home: the menu's brand, «not found», «not in the app»): `/` is the public web,
  *  a Django page the SPA does not have. Businesses, under `/dashboard` with the rest of the panel. */
 const HOME_PATH = BUSINESSES;
-/** The SaaS's entries of the user menu, before Help and Sign out. */
-const USER_MENU_ITEMS: ShellUserMenuItem[] = [
-  { id: 'account', labelKey: 'saas.userMenu.account', icon: 'ion:person-outline', to: ACCOUNT },
-  // The support chat (SUPPORT-F01) and «Report a problem» (ACCOUNTS-F38): they sell nothing, so the app surfaces keep them.
-  { id: 'support', labelKey: 'saas.support', icon: 'ion:headset-outline', to: SUPPORT },
-  { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', to: REPORT_PROBLEM },
-];
+
+/**
+ * The SaaS's entries of the user menu, before the theme and Sign out. A `to` is a page of the panel; Help is a link that
+ * loads the Help center in a tab of its own, by its full address: the installed app hands only those to the system
+ * browser.
+ */
+function userMenuItems(doc: Document): ShellUserMenuItem[] {
+  return [
+    { id: 'account', labelKey: 'saas.userMenu.account', icon: 'ion:person-outline', to: ACCOUNT },
+    // The support chat (SUPPORT-F01) and «Report a problem» (ACCOUNTS-F38): they sell nothing, so the app surfaces keep them.
+    { id: 'support', labelKey: 'saas.support', icon: 'ion:headset-outline', to: SUPPORT },
+    { id: 'report', labelKey: 'saas.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', to: REPORT_PROBLEM },
+    { id: 'help', labelKey: 'saas.userMenu.help', icon: 'ion:help-circle-outline', href: new URL(HELP_CENTER, doc.location.origin).href },
+  ];
+}
 /**
  * The places whose script URLs the page's `default` Trusted Types policy admits. Stripe.js's loader
  * sets its chunks' `src` as plain strings (the Store's Embedded Checkout, `billing/frontend/stripe-js.ts`).
@@ -243,7 +251,7 @@ export async function boot(
     homePath: HOME_PATH,
     supportHref: supportMailto(doc),
     surface: serverSurface(doc),
-    userMenu: { items: USER_MENU_ITEMS, helpPath: HELP_PATH, logout: () => signOut(auth) },
+    userMenu: { items: userMenuItems(doc), logout: () => signOut(auth) },
     trustedScriptOrigins: recaptchaSiteKey(doc)
       ? [...TRUSTED_SCRIPT_ORIGINS, ...RECAPTCHA_SCRIPT_ORIGINS]
       : [...TRUSTED_SCRIPT_ORIGINS],
