@@ -613,11 +613,11 @@ Actor: visitante
 Pantalla: Demo
 Pasos:
 1. Quien vuelve a la pantalla de la demo cuando la suya ya terminó ve una vez «Esta demo ha terminado. Empieza otra.».
-2. Quien entra en la dirección de una demo terminada ve «La demo ha terminado» con «Crear otra demo», que le trae a esta misma pantalla.
+2. Quien entra en la dirección de una demo terminada ve «La demo ha terminado» con «Crear otra demo», que le trae a esta misma pantalla. Si la de ese navegador es otra y sigue en marcha, la pantalla se la ofrece: «Tu demo está en marcha» y «Volver a mi demo» (PUBLIC-F28).
 3. La pantalla no arranca sola: «Empezar otra demo» pide una nueva (con la demo apagada no crea nada, PUBLIC-F30), y «Empieza gratis» lleva al alta.
-Entra: cuándo termina la demo de ese navegador.
+Entra: cuándo termina la demo de ese navegador y, si llega de la dirección de una terminada, lo que dice el Hub de la suya.
 Sale: el navegador olvida su demo terminada: la siguiente visita ve la pantalla normal.
-Si falla: una demo puede terminar antes de su hora (el equipo la retira); «Volver a mi demo» lo descubre y trae aquí.
+Si falla: una demo puede terminar antes de su hora (el equipo la retira); «Volver a mi demo» lo descubre y trae aquí. Si el Hub no contesta, el navegador conserva su demo.
 Implicados: el Hub (la página de la demo terminada)
 
 ### PUBLIC-F34 Retirar las demos que vencen
