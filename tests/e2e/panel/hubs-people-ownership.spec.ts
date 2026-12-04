@@ -53,8 +53,22 @@ async function withStripe(code: string[]): Promise<string> {
   );
 }
 
-/** Business `id` pays Starter monthly with the card of `customer`, as the webhook of its checkout leaves it. */
+/**
+ * The payer of business `id` is Stripe's `customer`, as opening a payment for it leaves it (`ensure_customer`, with
+ * Stripe answering the new customer): a subscription's webhook never gives its customer to the payer.
+ */
+async function becomesCustomer(id: string, customer: string): Promise<void> {
+  await withStripe([
+    'from billing.services import stripe_customers',
+    'from hubs.models import Hub',
+    `double.answer("customers.create", {"id": "${customer}", "object": "customer"})`,
+    `assert stripe_customers.ensure_customer(Hub.objects.get(pk="${id}")) == "${customer}", double.paths()`,
+  ]);
+}
+
+/** Business `id` pays Starter monthly with the card of `customer`, as its checkout leaves it: the payment, then its webhook. */
 async function paysStarter(id: string, customer: string, sub: string): Promise<void> {
+  await becomesCustomer(id, customer);
   await djangoPrintWarm(
     [
       'from datetime import timedelta',
@@ -186,6 +200,7 @@ test('HUBS-F28: a business handed over on a paid plan: the new owner keeps it wi
   const opened: unknown[] = [];
   await theirs.route('**/api/billing/plan/take-over', async (route) => {
     opened.push(route.request().postDataJSON());
+    await becomesCustomer(id, newCustomer);
     await route.fulfill({ json: { flow: 'checkout', session_id: 'cs_test_e2e_keep', client_secret: 'cs_test_e2e_keep_secret', publishable_key: 'pk_test_e2e', preview: null } });
   });
   await theirs.goto('/dashboard/billing/subscriptions');
