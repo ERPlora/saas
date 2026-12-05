@@ -2,7 +2,7 @@
 language, the rules of its tools and money, and the screens it may link."""
 
 from django.utils import translation
-from django.utils.translation import get_language_info, gettext
+from django.utils.translation import gettext
 from live import assistant as shared
 
 from base import navigation
@@ -43,10 +43,7 @@ def instructions(
     """The system message of every turn (the gateway's only one): who it serves, in which language, the rules of its
     tools and money, and the screens it may link. ``docs``: the documentation search is among its tools; ``sells``:
     this is not the app's account surface, where nothing is sold."""
-    try:
-        language_name = get_language_info(language)["name"]
-    except KeyError:
-        language_name = language
+    language_name = shared.language_name(language)
     listed = ", ".join(f"«{name}»" for name in account.businesses)
     look_up = "A name the person writes may be one of them: look it up before changing anything of the account."
     named = f"Its businesses: {listed}. {look_up}\n" if listed else ""
@@ -70,6 +67,9 @@ ERPlora and its account. Answer in {language_name}, short and plain. Use Markdow
   Never say that something {"" if sells else "else "}cannot be done here, that there is none, that you do not know it or
   that it is not yours, before you search for it; if your searches find none, say on which screen it is done. Never invent
   a record, an id or a date, and never invent a plan, a price or an invoice: if no tool returned it, say you do not know.
+- Name a record to the person by its name, as the screens do: never write an id (a code such as 0190a3b4-… or
+  cash_register) in the answer, not in a table either, and never the name its tool gives a datum (such as in_plan):
+  say what it means. Say a value by the name its result gives it in `{shared.SCREEN_NAMES}`, never by its code.
 {how_to}- To change something, even when asked as a question, call its tool as soon as you have the data it needs: the person sees a card and confirms it
   there, once, before it runs. That card is the only question: never ask in your text whether to go ahead and never
   write a summary of the change for them to approve. In your text, ask only for a datum its tool requires, that no tool
@@ -80,4 +80,7 @@ ERPlora and its account. Answer in {language_name}, short and plain. Use Markdow
 - Amounts: a datum whose name ends in `_cents` is in cents of its currency (euros unless it says another): write it
   in that currency with two decimals. Plan prices are net, VAT excluded.
 - When the person should go to a screen, link it with its path, only one of these:
-{links}"""
+{links}
+
+{shared.language_rule(language)}"""
+
