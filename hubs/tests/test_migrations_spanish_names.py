@@ -4,7 +4,6 @@ Every deploy runs ``seed_taxonomy``, which only creates the missing rows: the ro
 «Despacho Abogados» keep it unless a migration rewrites them. A name staff changed in the admin is theirs.
 """
 
-import json
 from importlib import import_module
 from io import StringIO
 
@@ -12,7 +11,6 @@ import pytest
 from django.apps import apps as global_apps
 from django.core.management import call_command
 
-from hubs.management.commands.seed_taxonomy import TAXONOMY_FILE
 from hubs.models import BusinessType
 from hubs.tests.data_migrations import _imported_modules, _SchemaEditor
 from hubs.tests.test_taxonomy_spanish_names import FIRST_SEEDED
@@ -36,22 +34,20 @@ def spanish_names() -> dict[str, str]:
     return dict(BusinessType.objects.values_list("code", "name_es"))
 
 
-def seed_names() -> dict[str, str]:
-    return {row["code"]: row["name_es"] for row in json.loads(TAXONOMY_FILE.read_text(encoding="utf-8"))["activities"]}
-
-
 @pytest.fixture
-def seeded_before():
-    """The taxonomy as production keeps it: seeded before the names had their «de»."""
+def seeded_before() -> dict[str, str]:
+    """The taxonomy as production keeps it, seeded before the names had their «de»; the names the seed writes now."""
     call_command("seed_taxonomy", stdout=StringIO())
+    seed_names = spanish_names()
     for code, name in FIRST_SEEDED.items():
         BusinessType.objects.filter(code=code).update(name_es=name)
+    return seed_names
 
 
 def test_every_business_type_seeded_without_its_de_gets_the_name_the_seed_writes(seeded_before):
     forwards()
 
-    assert spanish_names() == seed_names()
+    assert spanish_names() == seeded_before
 
 
 def test_a_name_staff_changed_in_the_admin_is_kept_both_ways(seeded_before):
@@ -75,5 +71,5 @@ def test_it_can_be_run_twice_and_reads_nothing_of_the_code(seeded_before):
     forwards()
     forwards()
 
-    assert spanish_names() == seed_names()
+    assert spanish_names() == seeded_before
     assert not [name for name in _imported_modules(migration()) if name.startswith("hubs")]
