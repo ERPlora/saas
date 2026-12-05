@@ -11,6 +11,7 @@ import { type APIRequestContext, type Page, request as playwrightRequest } from 
 import { panelAccount } from './accounts';
 import { seedPanel } from './businesses';
 import { djangoPrintWarm, warmDjango } from './django';
+import { leaveMistypedEmail } from './fields';
 import { expect, test } from './fixtures';
 import { startHubDouble } from './hub';
 import { waitForMail } from './mail';
@@ -433,11 +434,7 @@ test('ACCOUNTS-F21 · a mistyped new email says why on its field once left, and 
     await page.setViewportSize({ width, height });
     await page.goto('/dashboard/account/profile');
     await page.getByTestId('profile-email-change').click();
-    await field.locator('input').fill('nope@@x.com');
-    await expect(field.locator('.error-text')).toBeHidden();
-    await field.locator('input').blur();
-    await expect(field).toHaveClass(/ion-invalid/);
-    await expect(field.locator('.error-text')).toHaveText('Enter a valid email address.');
+    await leaveMistypedEmail(field, 'Enter a valid email address.');
     await expect(page.getByTestId('email-change-error')).toHaveText('Check the highlighted details.');
     await expect(page.getByTestId('email-change-submit')).toHaveJSProperty('disabled', true);
     await page.evaluate(() => document.fonts.ready);

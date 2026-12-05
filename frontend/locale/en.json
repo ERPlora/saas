@@ -19,6 +19,10 @@
       "notFoundHeading": "We could not find this",
       "notFoundBody": "It may not exist, or you may not have access to it."
     },
+    "email": {
+      "invalid": "Enter a valid email address.",
+      "checkMarked": "Check the highlighted details."
+    },
     "skipLink": "Skip to content",
     "skipNav": "Shortcuts",
     "assistant": {

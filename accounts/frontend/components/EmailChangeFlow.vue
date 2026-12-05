@@ -15,7 +15,7 @@ import { IonButton, IonInput } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { looksLikeEmail } from '../../../frontend/email';
+import { useMistypedEmail } from '../../../frontend/email';
 import type { ProfileOut } from '../../../frontend/sdk-types/accounts';
 import { sessionChanged } from '../../../frontend/session-changed';
 import { useErrorText } from '../error-text';
@@ -50,20 +50,15 @@ const sentTo = shallowRef('');
 const codeError = shallowRef('');
 /** Why the dialog went back to the address (the code ran out of tries). */
 const notice = shallowRef('');
-/** The person left the address field or pressed Enter in it: from then on a mistyped address is said, until fixed. */
-const addressLeft = shallowRef(false);
-/** Why «Send code» stays off, said once the person left the field (an empty one says nothing). */
-const addressTypo = computed(() =>
-  step.value === 'address' && addressLeft.value && address.value.trim() && !looksLikeEmail(address.value)
-    ? t('accounts.account.email.invalidAddress')
-    : '',
-);
+/** Why «Send code» stays off, said once the person left the address field (an empty one says nothing). */
+const { sendable: addressSendable, fieldError: addressTypo, dialogError: typoError, leave: leaveAddress, reset: resetAddress } =
+  useMistypedEmail(address);
 
 function reset(): void {
   code.value = '';
   codeError.value = '';
   notice.value = '';
-  addressLeft.value = false;
+  resetAddress();
   change.error.value = null;
   verify.error.value = null;
 }
@@ -142,13 +137,13 @@ function submit(): void {
 /** What the dialog says on top: a mistyped address to check, why it went back, or the command's refusal (never
  *  «Confirm it's you»). */
 const dialogError = computed(() => {
-  if (addressTypo.value) return { message: t('accounts.account.email.checkMarked') };
+  if (typoError.value) return typoError.value;
   if (notice.value) return { message: notice.value };
   const error = step.value === 'code' ? (verify.error.value ?? change.error.value) : change.error.value;
   return reauthRequestOf(error) ? null : forDialog(error);
 });
 /** The address step waits for an address that looks like one: a typo never opens «Confirm it's you». */
-const incomplete = computed(() => (step.value === 'address' ? !looksLikeEmail(address.value) : !code.value.trim()));
+const incomplete = computed(() => (step.value === 'address' ? !addressSendable.value : !code.value.trim()));
 </script>
 
 <template>
@@ -179,8 +174,8 @@ const incomplete = computed(() => (step.value === 'address' ? !looksLikeEmail(ad
           :helper-text="$t('accounts.account.email.addressHint')"
           :error-text="addressTypo || fieldErrors.email"
           :class="{ 'ion-invalid ion-touched': !!(addressTypo || fieldErrors.email) }"
-          @ion-blur="addressLeft = true"
-          @keydown.enter="addressLeft = true"
+          @ion-blur="leaveAddress"
+          @keydown.enter="leaveAddress"
         />
       </template>
       <template v-else>

@@ -9,6 +9,7 @@
 // the panel creates it; the people join it through the operations (invite, then accept), never written by hand.
 import { createAccountWarm } from './accounts';
 import { djangoPrintWarm } from './django';
+import { leaveMistypedEmail } from './fields';
 import { expect, test } from './fixtures';
 import { type HubCall, type HubDouble, startHubDouble } from './hub';
 import { waitForMail } from './mail';
@@ -29,7 +30,7 @@ import {
   shown,
   snapshots,
 } from './people';
-import { captureAtEverySize } from './screen';
+import { captureAtEverySize, dialogInPlace } from './screen';
 import { apiPost, signInAs } from './session';
 
 const atEverySize = captureAtEverySize('APP-HUBS-3');
@@ -37,6 +38,12 @@ const atEverySize = captureAtEverySize('APP-HUBS-3');
 /** The ends of sessions the Hub received for `id`. */
 const revocations = (hub: HubDouble, id: string): HubCall[] =>
   hub.calls.filter((call) => call.method === 'POST' && call.path === '/internal/sessions/revoke' && call.body.hub_id === id);
+
+/** What a dialog says of an email that is not valid, in each language of the account: on top and under the field. */
+const INVALID_EMAIL = [
+  { language: 'en', notice: 'Check the highlighted details.', reason: 'Enter a valid email address.' },
+  { language: 'es', notice: 'Revisa los datos marcados.', reason: 'Introduce un correo válido.' },
+];
 
 let hub: HubDouble;
 
@@ -52,10 +59,7 @@ test.afterAll(async () => {
 test('HUBS-F24: an address the schema refuses says why on its field, and on top to look at it until it is corrected, in the language of the account', async ({ page }) => {
   const errors = watchPageErrors(page);
   const id = await businessOf(page, await account('invite-refused', 'Olga', 'Ruiz'), 'Bar Refused');
-  for (const { language, notice, reason } of [
-    { language: 'en', notice: 'Check the highlighted details.', reason: 'Enter a valid email address.' },
-    { language: 'es', notice: 'Revisa los datos marcados.', reason: 'Introduce un correo válido.' },
-  ]) {
+  for (const { language, notice, reason } of INVALID_EMAIL) {
     expect((await apiPost(page.request, '/api/accounts/preferences', { language })).status()).toBe(200);
     await page.goto(`/dashboard/businesses/${id}/members`);
     await shown(page).getByTestId('members-add').click();
@@ -67,6 +71,37 @@ test('HUBS-F24: an address the schema refuses says why on its field, and on top 
     await expect(page.getByTestId('invite-email')).toContainText(reason);
     await page.getByTestId('invite-email').locator('input').fill(`${PREFIX}corrected-${Date.now()}@example.com`);
     await expect(modal.getByTestId('invite-modal-error')).toBeHidden();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('HUBS-F24: a mistyped address says why on its field once left, and on top, until it is fixed, in the language of the account', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  const id = await businessOf(page, await account('invite-mistyped', 'Olga', 'Ruiz'), 'Bar Mistyped');
+  const modal = page.getByTestId('invite-modal');
+  const field = page.getByTestId('invite-email');
+  for (const { language, notice, reason } of INVALID_EMAIL) {
+    expect((await apiPost(page.request, '/api/accounts/preferences', { language })).status()).toBe(200);
+    await atEverySize(
+      page,
+      `mistyped-email-${language}`,
+      async () => {
+        await page.goto(`/dashboard/businesses/${id}/members`);
+        await shown(page).getByTestId('members-add').click();
+        await leaveMistypedEmail(field, reason);
+        await expect(modal.getByTestId('invite-modal-error')).toHaveText(notice);
+        await expect(page.getByTestId('invite-modal-submit')).toHaveJSProperty('disabled', true);
+        await dialogInPlace(page, 'invite-modal-submit');
+      },
+      {
+        after: async () => {
+          await field.locator('input').fill(`${PREFIX}fixed@example.com`);
+          await expect(field.locator('.error-text')).toBeHidden();
+          await expect(modal.getByTestId('invite-modal-error')).toBeHidden();
+          await expect(page.getByTestId('invite-modal-submit')).toHaveJSProperty('disabled', false);
+        },
+      },
+    );
   }
   expect(errors).toEqual([]);
 });
