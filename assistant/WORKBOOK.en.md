@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:4e090388858999561b7dfca52af969f6af1c7f13df0aea94d4c7dd4b9b184b00 -->
+<!-- generated from WORKBOOK.md sha256:7b5f0f865b49d35a2d5adb1c9ccfb8313bcde034376dd2a68ba2abf67ecd5de8 -->
 
 ## What it is for and who uses it
 
@@ -338,7 +338,8 @@ Steps:
 3. It takes a message from the business's allowance and sends the turn to the model that answers (or to its fallback, if its provider fails before answering anything).
 4. It sends the answer back live, piece by piece, and each tool of the business the model asks for; at the end, the whole answer with its consumption, what the business has left of its allowance and the close.
 5. If the model asked for tools of the business, the turn ends there with a continuation pass: the Hub runs them and sends the conversation back with their results and that pass, and that return spends no other message.
-In: the business, the conversation, the instructions, the business's tools and, when answering some tools, its continuation pass.
+6. If the Hub needs the answer in a fixed shape (the data it reads from an invoice or a receipt), it names one of its tools as the one the model has to call: erplora.com passes it to the provider as required, and in that turn it offers none of its own tools nor tells the model of them. A model that cannot call tools does not answer that turn: its fallback does. Without a required tool, the turn is the usual one.
+In: the business, the conversation, the instructions, the business's tools, the one the model has to call if the Hub names it and, when answering some tools, its continuation pass.
 Out: the text as it arrives, the tools the business has to run, the turn's consumption and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`). erplora.com's log keeps one line for each call to the model (`assistant.turn.model_call`) with who asked for it, the provider and the model that answered, how many tools it carried, the characters of their specifications, of the instructions, of the conversation and of the tools' results, and the input tokens (all the input), those read from and written to the provider's cache and the output ones; it serves to measure what each change to what the model is sent saves.
 If it fails: what is known before calling the model is a refusal and spends no message (see ASSISTANT-F15); if the provider fails after starting, the turn ends with a failure notice that says whether it is worth repeating; if the turn did not answer anything, its message goes back to the allowance, also if the Hub cuts the connection halfway. A continuation pass already used, expired (15 minutes), of another business or of other tools is not valid: that return spends a message.
 Involved: ASSISTANT-F06, ASSISTANT-F13, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F19
@@ -380,7 +381,7 @@ Steps:
 2. If something does not fit, it refuses the turn without calling the model and without spending any message, with a code the Hub translates to its text and whether it is worth repeating.
 3. If the allowance is spent, the refusal says how many messages were used out of how many, when they come back and that a plan up is needed for more; in ERPlora's own business, which has no plan to go up to, it does not offer it.
 In: the turn.
-Out: a refusal with its code: allowance spent, no model to answer, provider not configured, conversation or attachment too big, or a form that is not the expected one.
+Out: a refusal with its code: allowance spent, no model to answer, provider not configured, no model that can call the required tool (`assistant.tool_choice_unsupported`), conversation or attachment too big, or a form that is not the expected one.
 If it fails: an unexpected failure is sent back as an internal error worth repeating, without details; neither the provider's key nor its words ever go out.
 Involved: ASSISTANT-F12, ASSISTANT-F13, ASSISTANT-F18, ASSISTANT-F19
 

@@ -105,6 +105,8 @@ class OpenAIProvider(Provider):
                 {"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}}
                 for t in req.tools
             ]
+        if req.tool_choice:
+            body["tool_choice"] = {"type": "function", "function": {"name": req.tool_choice}}
         return f"{self.base_url}/chat/completions", self.headers(), body
 
     async def parse_stream(self, response: httpx.Response, req: TurnRequest) -> AsyncIterator[ProviderEvent]:

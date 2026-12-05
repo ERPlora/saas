@@ -95,6 +95,7 @@ async def test_a_function_call_comes_out_as_a_tool_call(fake_provider):
             ]
         }
     ]
+    assert "toolConfig" not in fake_provider.requests[0].body
 
 
 async def test_the_conversation_is_translated_to_gemini_contents(fake_provider):
@@ -304,3 +305,19 @@ async def test_the_list_leaves_out_what_does_not_chat_and_fills_in_what_it_does_
 
     assert [(m.model_id, m.display_name, m.context_window) for m in models] == [("gemini-2.5-flash", "gemini-2.5-flash", 0)]
     assert len(fake_provider.requests) == 1
+
+
+async def test_a_tool_the_turn_obliges_is_the_only_function_it_may_call(fake_provider):
+    fake_provider.reply("POST", STREAM, sse=[chunk({"functionCall": {"name": "record_expense", "args": {"total": 1210}}}, finish="STOP")])
+    tool = ToolSpec(name="record_expense", description="Record the expense read", parameters={"type": "object", "properties": {}})
+    asked = TurnRequest(model_id="gemini-2.5-pro", messages=[{"role": "user", "content": "Read it"}], tools=[tool], tool_choice="record_expense")
+
+    events = await collect(client(fake_provider), asked)
+
+    assert fake_provider.requests[0].body["toolConfig"] == {
+        "functionCallingConfig": {"mode": "ANY", "allowedFunctionNames": ["record_expense"]}
+    }
+    assert [(e.type, e.payload) for e in events] == [
+        ("tool_call", {"call_id": "gemini_call_0", "name": "record_expense", "arguments": '{"total": 1210}'}),
+        ("finish", {"reason": "tool_use"}),
+    ]

@@ -51,3 +51,13 @@ async def test_a_refused_key_says_deepseek(fake_provider):
     events = [e async for e in client(fake_provider).stream_turn(TurnRequest(model_id="deepseek-chat", messages=[]))]
 
     assert events[0].payload == {"message": "deepseek: Authentication Fails", "retriable": False, "status": 401}
+
+
+async def test_a_tool_the_turn_obliges_goes_as_openai_names_it(fake_provider):
+    fake_provider.reply("POST", "/chat/completions", sse=[openai_chunk(finish="stop"), "[DONE]"])
+    tool = ToolSpec(name="record_expense", description="d", parameters={"type": "object", "properties": {}})
+    asked = TurnRequest(model_id="deepseek-chat", messages=[{"role": "user", "content": "Hi"}], tools=[tool], tool_choice="record_expense")
+
+    [e async for e in client(fake_provider).stream_turn(asked)]
+
+    assert fake_provider.requests[0].body["tool_choice"] == {"type": "function", "function": {"name": "record_expense"}}
