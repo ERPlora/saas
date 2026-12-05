@@ -585,7 +585,7 @@ class TestThePaymentMethod:
             "exp_year": 2028,
         }
         assert method["businesses"] == [{"id": str(shop.id), "name": "Panadería López"}]
-        assert (method["unavailable"], method["last_failure"]) == (False, None)
+        assert (method["unavailable"], method["last_failure"], method["billed"]) == (False, None, True)
 
     def test_a_free_business_on_the_same_payer_is_not_said_to_be_paid_with_it(
         self, owner, shop, stripe_double
@@ -666,6 +666,17 @@ class TestThePaymentMethod:
         [method] = self.methods(owner)
 
         assert method["last_failure"]["business"] == "Panadería López"
+
+    def test_before_the_first_payment_no_business_is_billed(self, owner, shop, stripe_double):
+        """The billing details are saved (the payer is a Stripe customer) but the payment was closed unpaid: the
+        business is still on Free and Stripe charges nothing to this payer."""
+        BillingProfile.objects.filter(pk=shop.billing_profile_id).update(stripe_customer_id="cus_1")
+        stripe_double.answer("customers.retrieve", {"id": "cus_1", "object": "customer", "invoice_settings": {}})
+
+        [method] = self.methods(owner)
+
+        assert (method["card"], method["billed"]) == (None, False)
+        assert method["businesses"] == [{"id": str(shop.id), "name": "Panadería López"}]
 
     def test_a_business_without_a_stripe_customer_has_no_card_yet(
         self, owner, shop, stripe_double
