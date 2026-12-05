@@ -149,7 +149,7 @@ last access, with a search by business or by email and a filter by role; it is o
 | Error | "We could not load your businesses" with "Retry"; a business that could not be prepared: "Not prepared" and "We could not prepare it. We keep retrying; if it keeps failing, contact us.". |
 | Preparing | The row says "Preparing" and "We are preparing it. It opens by itself when it is ready."; "Open" waits. |
 | Offline | "Reconnecting… what you see may be a few seconds old." while the live connection comes back. |
-| No permission | A business of another account does not exist for that person: it is neither listed nor opened. A manager, an employee or the accountant who reaches the page of their business sees "You do not have permission to manage this business". |
+| No permission | A business of another account does not exist for that person: it is neither listed nor opened, and its address says "We could not find this business", without "Retry". A manager, an employee or the accountant who reaches the page of their business sees "You do not have permission to manage this business". |
 
 ## Flows
 

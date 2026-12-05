@@ -166,7 +166,7 @@ con buscador por negocio o por correo y filtro por rol; solo se consulta.
 | Error | «No hemos podido cargar tus negocios» con «Reintentar»; un negocio que no se pudo preparar: «Sin preparar» y «No hemos podido prepararlo. Seguimos reintentándolo; si sigue fallando, avísanos.». |
 | Preparando | La fila dice «Preparando» y «Lo estamos preparando. Se abre solo cuando esté listo.»; «Abrir» espera. |
 | Sin conexión | «Reconectando… lo que ves puede tener unos segundos de retraso.» mientras vuelve la conexión en vivo. |
-| Sin permiso | Un negocio de otra cuenta no existe para esa persona: no se lista ni se abre. Un encargado, un empleado o la gestoría que llega a la página de su negocio ve «No tienes permiso para gestionar este negocio». |
+| Sin permiso | Un negocio de otra cuenta no existe para esa persona: no se lista ni se abre, y su dirección dice «No encontramos este negocio», sin «Reintentar». Un encargado, un empleado o la gestoría que llega a la página de su negocio ve «No tienes permiso para gestionar este negocio». |
 
 ## Flujos
 

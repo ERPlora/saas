@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A business's page (`/dashboard/businesses/:id/:tab`): the live
-// `hubs.business.get` (owner and admins; anybody else gets the server's 403/404 as an error), a header
+// `hubs.business.get` (owner and admins; anybody else gets the server's 403/404, said as such), a header
 // with the business's name, address, status, plan and role and «Open» (solid on the Summary, outlined
 // elsewhere; gone while suspended or deleted), and four sections in the footer tabbar, each at
 // its own address: Summary · Members · Modules · Settings. Deleted, a banner says until when it can be
@@ -140,9 +140,9 @@ async function recover(): Promise<void> {
       <LoadFailed
         v-if="loadFailed"
         :heading="$t('hubs.business.loadError')"
-        :message="$t('hubs.business.loadErrorBody')"
         :error="load.error.value"
         :forbidden-heading="$t('hubs.business.forbidden')"
+        :not-found-heading="$t('hubs.business.notFound')"
         testid="business-error"
         retry-testid="business-retry"
         @retry="load.retry()"

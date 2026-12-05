@@ -93,7 +93,7 @@ describe('RepresentationCard: the query', () => {
 
   it('a failure: why, and «Retry»', async () => {
     const s = await setup(null);
-    s.call.push(errorFrame(subId(s.client, OP), 'not_found'));
+    s.call.push(errorFrame(subId(s.client, OP), 'server_error'));
     await flush();
     expect(s.testid('representation-error').text()).toContain('We could not load the authorisation');
     expect(s.testid('representation-retry').exists()).toBe(true);

@@ -77,6 +77,25 @@ describe('LoadFailed', () => {
     expect(mountIt({ error: { code: 'permission_denied', status: 0 } }, 'es').text()).toContain('No tienes permiso para ver esto');
   });
 
+  it('a 404 (`not_found`) says it is not found, never «check your connection», and offers no «Retry»', () => {
+    for (const error of [{ code: 'not_found', status: 0 }, { code: 'not_found', status: 404 }]) {
+      const wrapper = mountIt({ error, heading: 'We could not load this invoice', message: 'Maybe the connection dropped.' });
+      expect(wrapper.text()).toContain('We could not find this');
+      expect(wrapper.text()).toContain('It may not exist, or you may not have access to it.');
+      expect(wrapper.text()).not.toContain('connection');
+      expect(wrapper.text()).not.toContain('We could not load');
+      expect(wrapper.find('[data-testid="load-failed"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="load-failed-retry"]').exists()).toBe(false);
+    }
+  });
+
+  it('a page names what is not found; in Spanish too', () => {
+    const named = mountIt({ error: { code: 'not_found', status: 0 }, notFoundHeading: 'No encontramos esta factura' }, 'es');
+    expect(named.text()).toContain('No encontramos esta factura');
+    expect(named.text()).toContain('Puede que no exista o que no tengas acceso.');
+    expect(mountIt({ error: { code: 'not_found', status: 0 } }, 'es').text()).toContain('No encontramos lo que buscas');
+  });
+
   it('any other failure keeps the connection hint and «Retry»', () => {
     const wrapper = mountIt({ error: { code: 'network_error', status: 0 } });
     expect(wrapper.text()).toContain('Check your connection and try again.');

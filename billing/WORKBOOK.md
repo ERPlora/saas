@@ -142,7 +142,7 @@ al propietario, el botón para mejorarlo o cambiarlo.
 | Stripe no responde | La tarjeta: «Ahora no podemos enseñarte la tarjeta: inténtalo en unos minutos»; un pago: el aviso de que no se ha cobrado nada. |
 | Factura sin pagar | La campana de la barra superior, en rojo con su número; en su panel, el aviso de cada negocio con el importe, hasta cuándo funciona y «Pagar la factura · …»; con la tarjeta rechazada, «Cambiar tarjeta». |
 | En la app | Se ve todo lo que no cobra; donde habría un botón de pago, «entra en erplora.com desde el navegador», sin enlace. |
-| Sin permiso | Un negocio que no es tuyo no aparece; por la API, «No encontrado». |
+| Sin permiso | Un negocio que no es tuyo no aparece; la página de una factura de otra cuenta dice «No encontramos esta factura», sin «Reintentar»; por la API, «No encontrado». |
 
 ## Flujos
 
@@ -681,7 +681,7 @@ Pasos:
 4. La flecha de arriba vuelve a Facturas.
 Entra: una factura de la cuenta.
 Sale: nada.
-Si falla: una factura de otra cuenta no se encuentra; si no carga, «No hemos podido cargar esta factura» con «Reintentar»; una que aún se emite dice que su PDF estará cuando termine. En la app se ve, pero no se paga.
+Si falla: una factura de otra cuenta, o que no existe, dice «No encontramos esta factura» y «Puede que no exista o que no tengas acceso.», sin «Reintentar» (la flecha de arriba vuelve a Facturas); si no carga, «No hemos podido cargar esta factura» con «Reintentar»; una que aún se emite dice que su PDF estará cuando termine. En la app se ve, pero no se paga.
 Implicados: ninguno
 
 ### BILLING-F37 Olvidar los avisos de Stripe de más de 30 días
