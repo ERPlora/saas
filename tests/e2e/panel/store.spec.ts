@@ -171,6 +171,28 @@ test.describe('store', () => {
     expect(errors).toEqual([]);
   });
 
+  // BILLING-F08 and F09: once paid, the Store left behind in the stack loses its `?business=` and falls back to the
+  // account's first business. The dialog still on screen keeps naming the business paid for, every time it is drawn.
+  test('while «Paying…» the dialog names only the business paid for, never another one of the account', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    const paid = await businessIdOf(page.request, 'Prueba ERPlora');
+    await gotoWithCheckout(page, `/dashboard/store/plans?business=${paid}`);
+    await page.getByTestId('plan-starter').getByTestId('plan-upgrade').click();
+    const header = page.getByTestId('checkout-modal').getByTestId('checkout-for');
+    await expect(header).toHaveText('For Prueba ERPlora · renews every month');
+    await header.evaluate((node) => {
+      const drawn: string[] = [];
+      (window as unknown as { checkoutFor: string[] }).checkoutFor = drawn;
+      new MutationObserver(() => drawn.push(node.textContent?.trim() ?? '')).observe(node, { characterData: true, childList: true, subtree: true });
+    });
+    await payInStripe(page);
+    await expect(page).toHaveURL(new RegExp(`/dashboard/businesses/${paid}/summary$`));
+    await expect(toast(page, 'Prueba ERPlora is now on Starter')).toBeVisible();
+    const drawn = await page.evaluate(() => (window as unknown as { checkoutFor: string[] }).checkoutFor);
+    expect(drawn.filter((text) => text !== 'For Prueba ERPlora · renews every month')).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
   // saas#434 (BILLING-F07, F08, F27): the internal plan is offered only to the business ERPlora's staff marked in the
   // admin, and it is bought like any plan; the catalog of every other business leaves it out.
   test('only the business ERPlora marked is offered «Payment Test», and it pays it like any plan (saas#434)', async ({ page }) => {
