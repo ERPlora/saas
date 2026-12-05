@@ -5,6 +5,9 @@
 // (`billing.checkout.start` and `.confirm`, `billing.portal.open`, `billing.payment_method.get`) are played at the
 // API's edge, and Stripe.js is the double of stripe.ts (`playStripe`); everything else (the billing details saved
 // included) is the real server. Each test names its flow of billing/WORKBOOK.md in its title.
+import type { Page } from '@playwright/test';
+
+import type { PaymentMethodRowOut } from '../../../frontend/sdk-types/billing-subscriptions';
 import { panelAccount, qaAccount } from './accounts';
 import { businessIdOf } from './businesses';
 import { expect, seededAndSignedIn, test } from './fixtures';
@@ -14,6 +17,17 @@ import { addAppInCheckout, gotoWithCheckout, payInStripe, playStripePortal, STRI
 
 seededAndSignedIn('billing_apps_seed.py', qaAccount('BILLING_APPS', panelAccount('billing-apps')));
 const atEverySize = captureAtEverySize('APP-BILLING-3');
+
+/** `billing.payment_method.get` (it asks Stripe for the card) answers one payer of `businessId`. */
+async function playPayer(page: Page, businessId: string, payer: Pick<PaymentMethodRowOut, 'billed' | 'card'>): Promise<void> {
+  const method: PaymentMethodRowOut = {
+    businesses: [{ id: businessId, name: 'Panadería López' }],
+    ...payer,
+    unavailable: false,
+    last_failure: null,
+  };
+  await page.route('**/api/billing/payment-method', (route) => route.fulfill({ json: { methods: [method] } }));
+}
 
 test.describe('billing part 3: the screens of the old pricing, payment, billing details and purchase', () => {
   test('BILLING-F08: the plans of the Store, with their monthly and their annual price', async ({ page }) => {
@@ -109,20 +123,7 @@ test.describe('billing part 3: the screens of the old pricing, payment, billing 
   test('BILLING-F24: «Change card» opens Stripe’s page of that payer', async ({ page }) => {
     const errors = watchPageErrors(page);
     const bakery = await businessIdOf(page.request, 'Panadería López');
-    await page.route('**/api/billing/payment-method', (route) =>
-      route.fulfill({
-        json: {
-          methods: [
-            {
-              businesses: [{ id: bakery, name: 'Panadería López' }],
-              card: { brand: 'visa', last4: '4242', exp_month: 8, exp_year: 2028 },
-              unavailable: false,
-              last_failure: null,
-            },
-          ],
-        },
-      }),
-    );
+    await playPayer(page, bakery, { billed: true, card: { brand: 'visa', last4: '4242', exp_month: 8, exp_year: 2028 } });
     const opened = await playStripePortal(page);
     await page.goto('/dashboard/billing/payment');
     const change = page.getByTestId('payment-change');
@@ -133,6 +134,23 @@ test.describe('billing part 3: the screens of the old pricing, payment, billing 
     await change.click();
     await page.waitForURL(STRIPE_PORTAL_URL);
     expect(opened).toEqual([{ hub_id: bakery }]);
+    expect(errors).toEqual([]);
+  });
+
+  test('BILLING-F24: before the first payment there is no card to change', async ({ page }) => {
+    // The billing details were saved and the payment closed unpaid: the payer is a Stripe customer with no card,
+    // and its business is still on Free.
+    const errors = watchPageErrors(page);
+    const bakery = await businessIdOf(page.request, 'Panadería López');
+    await playPayer(page, bakery, { billed: false, card: null });
+    await page.goto('/dashboard/billing/payment');
+    await atEverySize(page, 'BILLING-G29', async () => {
+      await expect(page.getByTestId('payment-card')).toHaveText('No card saved yet.');
+      await expect(page.getByTestId('profile-name').or(page.getByTestId('profile-empty'))).toBeVisible();
+    });
+    for (const id of ['payment-card-detail', 'payment-change', 'payment-secure']) {
+      await expect(page.getByTestId(id), id).toHaveCount(0);
+    }
     expect(errors).toEqual([]);
   });
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The card of one payer: brand and last four, when it expires, which businesses it pays and the last charge that
 // failed. «Change card» (Stripe's Customer Portal, `portal.ts`) only on the web; inside the apps, how to change it,
-// without a button nor a link.
+// without a button nor a link. Before the first payment there is nothing to change: it only says there is no card.
 import { StatusPill } from '@erplora/ui/components';
 import { HubIcon, useSurface, WebOnly } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonSpinner } from '@ionic/vue';
@@ -20,6 +20,8 @@ const props = defineProps<{
 const { t, locale } = useI18n();
 const portal = useCardPortal();
 
+/** No card and no plan charged to this payer (the payment was closed unpaid): nothing pays nor can be changed. */
+const nothingYet = computed(() => !props.method.card && !props.method.unavailable && !props.method.billed);
 const hubId = computed(() => props.method.businesses.find((business) => business.id)?.id ?? null);
 const businesses = computed(() =>
   new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(props.method.businesses.map((business) => business.name)),
@@ -66,6 +68,7 @@ const { surface } = useSurface();
             {{ title }}
           </h2>
           <p
+            v-if="!nothingYet"
             class="card-text small"
             data-testid="payment-card-detail"
           >
@@ -85,7 +88,7 @@ const { surface } = useSurface();
         />
         <span class="card-text small">{{ failure }}</span>
       </p>
-      <WebOnly>
+      <WebOnly v-if="!nothingYet">
         <div
           v-if="hubId"
           class="card-actions"

@@ -386,6 +386,7 @@ def payment_method_get(ctx: OperationContext, data: PaymentMethodIn) -> dict:
                 # The card pays the businesses Stripe bills; a Free one on the same payer is not paid with it.
                 # With none billed, the ones it is kept for.
                 "businesses": [{"id": hub.id, "name": hub.name} for hub in billed or businesses],
+                "billed": bool(billed),
                 "card": card,
                 "unavailable": unavailable,
                 "last_failure": {"at": failure.failed_at, "business": failure.hub.name} if failure else None,
