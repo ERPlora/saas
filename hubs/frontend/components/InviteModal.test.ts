@@ -1,6 +1,7 @@
 // «Invite» (mockups `business.html` «members-invite»): a dialog with the email, the role (only those the
 // account may hand out) and an optional message; `hubs.member.invite`, a toast naming who was invited.
-// With every place of the plan taken it says so and does not send, save to a role that takes no place.
+// With every place of the plan taken it says so and does not send, save to a role that takes no place. A mistyped
+// email is said under its field once the person leaves it, and on top, until it is fixed.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
 
@@ -21,7 +22,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-async function setup(api: () => Response, extra: Record<string, unknown> = {}) {
+async function setup(api: () => Response, extra: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const open = ref(true);
   const Host = {
     render: () =>
@@ -36,7 +37,7 @@ async function setup(api: () => Response, extra: Record<string, unknown> = {}) {
         'onUpdate:open': (v: boolean) => (open.value = v),
       }),
   };
-  const m = await mountHubs(Host, { api });
+  const m = await mountHubs(Host, { api, locale });
   await flush();
   const q = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement & Record<string, unknown>;
   async function fire(id: string, event: string, value: string) {
@@ -45,6 +46,18 @@ async function setup(api: () => Response, extra: Record<string, unknown> = {}) {
   }
   return { ...m, open, q, fire };
 }
+
+/** The person leaves the email field (a tab or a tap elsewhere: Ionic's `ionBlur`). */
+async function leaveEmail(s: Awaited<ReturnType<typeof setup>>) {
+  s.q('invite-email').dispatchEvent(new CustomEvent('ionBlur'));
+  await flush();
+}
+
+/** What the email field says under it (Vue leaves `''` where an error text was) and how it is painted. */
+const emailMark = (s: Awaited<ReturnType<typeof setup>>) => ({
+  text: (ionProps({ element: s.q('invite-email') }, 'errorText').errorText as string | undefined) || '',
+  marks: ['ion-invalid', 'ion-touched'].filter((c) => s.q('invite-email').classList.contains(c)),
+});
 
 /** The dialog once the server refused the invitation for the plan's places (someone took the last one meanwhile). */
 async function refusedForSeats() {
@@ -92,6 +105,76 @@ describe('InviteModal', () => {
     s.q('invite-modal-submit').click();
     await flush();
     expect(s.calls()).toHaveLength(1);
+  });
+
+  describe('a mistyped email is said under its field once the person leaves it or presses Enter, until it is fixed', () => {
+    const SAID = { text: 'Enter a valid email address.', marks: ['ion-invalid', 'ion-touched'] };
+    const SILENT = { text: '', marks: [] };
+
+    it.each(['nope@x', 'nope@@x.com'])('leaving «%s» marks the field and says on top to check it; nothing is sent', async (typo) => {
+      const s = await setup(() => Response.json(member('jorge')));
+      await s.fire('invite-email', 'ionInput', typo);
+      await leaveEmail(s);
+      expect(emailMark(s)).toEqual(SAID);
+      expect(s.q('invite-modal-error')?.textContent).toContain('Check the highlighted details.');
+      expect(s.q('invite-modal-submit').disabled).toBe(true);
+      expect(s.calls()).toEqual([]);
+    });
+
+    it('says nothing while the email is still being typed, nor for an empty field', async () => {
+      const s = await setup(() => Response.json(member('jorge')));
+      await s.fire('invite-email', 'ionInput', 'jorge@');
+      expect(emailMark(s)).toEqual(SILENT);
+      expect(s.q('invite-modal-error')).toBeNull();
+      await s.fire('invite-email', 'ionInput', '');
+      await leaveEmail(s);
+      expect(emailMark(s)).toEqual(SILENT);
+      expect(s.q('invite-modal-error')).toBeNull();
+    });
+
+    it('Enter on a mistyped email says it too, and sends nothing', async () => {
+      const s = await setup(() => Response.json(member('jorge')));
+      await s.fire('invite-email', 'ionInput', 'nope@x');
+      s.q('invite-email').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await flush();
+      expect(emailMark(s)).toEqual(SAID);
+      expect(s.q('invite-modal-error')?.textContent).toContain('Check the highlighted details.');
+      expect(s.calls()).toEqual([]);
+    });
+
+    it('stays while it is still wrong and goes once the email is fixed', async () => {
+      const s = await setup(() => Response.json(member('jorge')));
+      await s.fire('invite-email', 'ionInput', 'nope@x');
+      await leaveEmail(s);
+      await s.fire('invite-email', 'ionInput', 'nope@x.co@');
+      expect(emailMark(s)).toEqual(SAID);
+      expect(s.q('invite-modal-error')?.textContent).toContain('Check the highlighted details.');
+      await s.fire('invite-email', 'ionInput', 'nope@x.com');
+      expect(emailMark(s)).toEqual(SILENT);
+      expect(s.q('invite-modal-error')).toBeNull();
+      expect(s.q('invite-modal-submit').disabled).toBe(false);
+    });
+
+    it('opening the dialog again starts clean', async () => {
+      const s = await setup(() => Response.json(member('jorge')));
+      await s.fire('invite-email', 'ionInput', 'nope@x');
+      await leaveEmail(s);
+      s.open.value = false;
+      await flush();
+      s.open.value = true;
+      await flush();
+      await s.fire('invite-email', 'ionInput', 'nope@x');
+      expect(emailMark(s)).toEqual(SILENT);
+      expect(s.q('invite-modal-error')).toBeNull();
+    });
+
+    it('speaks Spanish', async () => {
+      const s = await setup(() => Response.json(member('jorge')), {}, 'es');
+      await s.fire('invite-email', 'ionInput', 'nope@x');
+      await leaveEmail(s);
+      expect(emailMark(s).text).toBe('Introduce un correo válido.');
+      expect(s.q('invite-modal-error')?.textContent).toContain('Revisa los datos marcados.');
+    });
   });
 
   it('puts an email the server refuses on its field and keeps the dialog', async () => {

@@ -5,7 +5,7 @@
 // toast names who was invited. With every place of the plan taken (the list's `seats`, or the server's
 // 409 `hubs.seat_limit` when somebody took the last one meanwhile) it says so and sends nothing more, save to a
 // role that takes no place (the list's `free_roles`, the accountancy firm); it waits
-// for an email that looks like one; a
+// for an email that looks like one, and once the person leaves the field says a mistyped one there and on top; a
 // 422 puts its message on its field; anything else stays in the dialog, said in the person's language.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
@@ -14,7 +14,7 @@ import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { looksLikeEmail } from '../../../frontend/email';
+import { useMistypedEmail } from '../../../frontend/email';
 import type { InvitableRole, SeatsOut } from '../../../frontend/sdk-types/hubs';
 import { useErrorText } from '../error-text';
 
@@ -47,11 +47,12 @@ const full = computed(
     ((props.seats.limit !== null && props.seats.used >= props.seats.limit) || invite.error.value?.code === 'hubs.seat_limit'),
 );
 /** «Send invitation» waits for an address: the server still checks it. */
-const sendable = computed(() => looksLikeEmail(email.value));
+const { sendable, fieldError: emailTypo, dialogError: typoError, leave: leaveEmail, reset: resetEmail } = useMistypedEmail(email);
 
 watch(open, (isOpen) => {
   if (!isOpen) return;
   email.value = '';
+  resetEmail();
   message.value = '';
   role.value = props.invitableRoles.includes('hub_employee') ? 'hub_employee' : (props.invitableRoles.at(-1) ?? 'hub_employee');
   invite.error.value = null;
@@ -78,7 +79,7 @@ const value = (event: CustomEvent<{ value?: unknown }>) => String(event.detail.v
     :submit-label="$t('hubs.members.inviteModal.submit')"
     submit-icon="ion:mail-outline"
     :pending="invite.pending.value"
-    :error="forDialog(invite.error.value)"
+    :error="typoError ?? forDialog(invite.error.value)"
     :submit-disabled="full || !sendable"
     @submit="send"
   >
@@ -102,9 +103,11 @@ const value = (event: CustomEvent<{ value?: unknown }>) => String(event.detail.v
           required
           :label="$t('hubs.members.inviteModal.email')"
           :value="email"
-          :error-text="fieldErrors.email"
-          :class="{ 'ion-invalid': !!fieldErrors.email, 'ion-touched': !!fieldErrors.email }"
+          :error-text="emailTypo || fieldErrors.email"
+          :class="{ 'ion-invalid ion-touched': !!(emailTypo || fieldErrors.email) }"
           @ion-input="email = value($event)"
+          @ion-blur="leaveEmail"
+          @keydown.enter="leaveEmail"
         />
         <ion-select
           data-testid="invite-role"
