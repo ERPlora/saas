@@ -178,7 +178,7 @@
     {
       "code": "cleaning_company",
       "name_en": "Cleaning Company",
-      "name_es": "Empresa Limpieza",
+      "name_es": "Empresa de limpieza",
       "phrase_en": "cleaning company",
       "phrase_es": "empresa de limpieza",
       "description_en": "Cleaning company with recurring contracts, team routes, material consumption tracking, checklists, and client satisfaction",
@@ -234,7 +234,7 @@
     {
       "code": "maintenance_company",
       "name_en": "Maintenance & SAT",
-      "name_es": "Empresa Mantenimiento / SAT",
+      "name_es": "Empresa de mantenimiento / SAT",
       "phrase_en": "maintenance company",
       "phrase_es": "empresa de mantenimiento",
       "description_en": "Maintenance and technical service company with SLA contracts, tickets, technician dispatch, van inventory, and work reports",
@@ -724,7 +724,7 @@
     {
       "code": "beauty_center",
       "name_en": "Beauty Center",
-      "name_es": "Centro Estética / Belleza",
+      "name_es": "Centro de estética / belleza",
       "phrase_en": "beauty center",
       "phrase_es": "centro de estética",
       "description_en": "Beauty center with cabin scheduling, session packages, consent forms",
@@ -871,7 +871,7 @@
     {
       "code": "law_firm",
       "name_en": "Law Firm",
-      "name_es": "Despacho Abogados",
+      "name_es": "Despacho de abogados",
       "phrase_en": "law firm",
       "phrase_es": "despacho de abogados",
       "description_en": "Law firm with case management, legal timesheet, court deadlines, document management, and client billing",
@@ -927,7 +927,7 @@
     {
       "code": "vacation_rental_mgmt",
       "name_en": "Vacation Rental Management",
-      "name_es": "Gestión Apartamentos Turísticos",
+      "name_es": "Gestión de apartamentos turísticos",
       "phrase_en": "vacation rental management company",
       "phrase_es": "empresa de gestión de apartamentos turísticos",
       "description_en": "Vacation rental management company managing multiple properties with channel manager, cleaning coordination, owner payouts, and guest services",
@@ -992,7 +992,7 @@
     {
       "code": "pet_shop",
       "name_en": "Pet Store",
-      "name_es": "Tienda Mascotas",
+      "name_es": "Tienda de mascotas",
       "phrase_en": "pet store",
       "phrase_es": "tienda de mascotas",
       "description_en": "Pet store with pet profiles, food subscriptions, weight sales, grooming",
