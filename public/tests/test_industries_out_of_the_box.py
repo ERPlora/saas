@@ -51,6 +51,8 @@ def restaurant():
         "restaurant",
         name_en="Restaurant",
         name_es="Restaurante",
+        phrase_en="restaurant",
+        phrase_es="restaurante",
         sector=hospitality,
         vertical="restaurant",
     )
@@ -129,7 +131,7 @@ def test_the_apps_block_says_who_they_are_made_for_and_how_they_are_turned_on(
         (
             "en",
             (
-                "Yes. Our catalogue has 2 apps made for a restaurant — among them Kitchen Display, "
+                "Yes. Our catalogue has 2 apps made for your restaurant — among them Kitchen Display, "
                 "Tables — and they all work on the same data."
             ),
         ),

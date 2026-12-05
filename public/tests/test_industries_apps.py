@@ -121,15 +121,15 @@ def test_with_apps_nothing_is_said_to_be_on_the_way(client):
 @pytest.mark.parametrize(
     ("headers", "heading"),
     [
-        ({}, "Start your Hair salon with ERPlora"),
-        ({"accept-language": "es"}, "Arranca tu Peluquería con ERPlora"),
+        ({}, "Start your hair salon with ERPlora"),
+        ({"accept-language": "es"}, "Arranca tu peluquería con ERPlora"),
     ],
 )
-def test_the_closing_band_names_the_business_type_as_the_taxonomy_writes_it(
+def test_the_closing_band_names_the_business_type_inside_its_sentence(
     client, salon, headers, heading
 ):
-    """The band says «Start your Hair Salon with ERPlora», the name as it is, not lower-cased like the question of
-    the H1 («… for your hair salon»)."""
+    """The band reads «Start your hair salon with ERPlora» with the type's phrase, as the H1 does: the label
+    («Servicios IT», «Instalador (Fontanero, Electricista, Clima)») is written for a list, not for «tu …»."""
     band = _main(_page(client, headers=headers).content.decode())
     band = band[band.index('class="ep-cta-band') :]
 

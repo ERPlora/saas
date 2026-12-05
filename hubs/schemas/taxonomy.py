@@ -45,6 +45,8 @@ class BusinessTypeOut(Schema):
     color: str
     sector: SectorRefOut | None
     vertical: str
+    #: The name as it reads after «your» («IT services company»), "" when staff have not written it.
+    phrase: str
     #: When the row last changed (the public sitemap's ``lastmod``).
     updated_at: datetime
 

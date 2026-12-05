@@ -246,11 +246,11 @@ Actor: visitante
 Pantalla: Sectores
 Pasos:
 1. La persona abre «Industrias» y ve «ERPlora para tu negocio.» con los tipos de negocio, que puede filtrar por sector.
-2. Abre uno y ve el titular con la pregunta que escribiría en un buscador («Software TPV y ERP para tu peluquería»), un arranque con el precio de entrada y cuántas apps hay, las apps pensadas para ese tipo de negocio, con cómo se activan (la plantilla que propone el Inicio del negocio, o una a una), y sus preguntas frecuentes. Nunca dice que el negocio las trae de serie: todo negocio nace con todas las apps apagadas.
+2. Abre uno y ve el titular con la pregunta que escribiría en un buscador («Software TPV y ERP para tu peluquería»; en un tipo cuya plantilla no trae el TPV, como una asesoría, «Software de gestión para tu asesoría fiscal y contable»), un arranque con el precio de entrada y cuántas apps hay, las apps pensadas para ese tipo de negocio, con cómo se activan (la plantilla que propone el Inicio del negocio, o una a una), y sus preguntas frecuentes. Las frases nombran el tipo de negocio como se dice detrás de «tu» («Apps pensadas para tu despacho de abogados», «Arranca tu empresa de servicios informáticos con ERPlora»), nunca con su nombre de la lista. Nunca dice que el negocio las trae de serie: todo negocio nace con todas las apps apagadas.
 3. Abajo tiene los enlaces a precios, a la tienda de apps, al producto y al cumplimiento, y «Empieza gratis» y «Explorar apps».
 Entra: los sectores y tipos de negocio activos y las apps publicadas de su sector.
 Sale: nada guardado; los datos estructurados de la aplicación y de las preguntas frecuentes.
-Si falla: un tipo de negocio que no existe o está inactivo da «Página no encontrada»; un código retirado lleva para siempre al vigente. Sin apps para ese tipo de negocio no se pinta el bloque de apps. La página no nombra leyes de un país: el cumplimiento tiene su propia página (PUBLIC-F09).
+Si falla: un tipo de negocio que no existe o está inactivo da «Página no encontrada»; un código retirado lleva para siempre al vigente. Sin apps para ese tipo de negocio no se pinta el bloque de apps. Un tipo de negocio sin su nombre para frase se nombra «tu negocio». La página no nombra leyes de un país: el cumplimiento tiene su propia página (PUBLIC-F09).
 Implicados: hubs (la taxonomía y los planes), apps (el catálogo)
 
 ### PUBLIC-F06 Leer Características, Seguridad y Actualizaciones

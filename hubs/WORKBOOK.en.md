@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:588b7c60ef04e3c7813db7e728aa9ca9a6ad09af445403068f62bbcdf1095616 -->
+<!-- generated from WORKBOOK.md sha256:ae76f7c09a671b85e70f8353e97b90c2aeaab969faf9482a7ebfaf5c8beb2f0f -->
 
 ## What it is for and who it is for
 
@@ -111,7 +111,7 @@ the change within 15 minutes.".
 ### admin › Businesses › Sectors and Business types
 The two lists of the sign-up's taxonomy for the staff, with search and filters, and the form of each one: the code,
 the name and the description in English and in Spanish, the icon, the colour, the order and whether it is active; on
-a business type, also its sector and its template ("Vertical").
+a business type, also its name in a sentence in both languages, its sector and its template ("Vertical").
 
 ### Members
 The "Members" tab of each business, for the owner and the administrators: the "Team" table with "Name" (one's own
@@ -670,11 +670,11 @@ Screen: admin › Businesses › Sectors and Business types
 Steps:
 1. On every deploy, erplora.com creates the sectors and business types missing from its starting list (12 sectors and 70 types), without touching what the staff already changed.
 2. The staff open "Sectors" or "Business types" in the admin, search by code or name and filter by "Active" (the types, also by "Sector" and by "Vertical"); they change whether it is active from the list itself and, on a sector, also its order.
-3. In the form they write the name and the description in English and in Spanish, the icon, the colour and whether it is active; on a sector, also its order; on a business type, its sector and its "Vertical", the template a business of that type is born with. A business type has no order: it comes in alphabetical order in each language (HUBS-F37).
+3. In the form they write the name and the description in English and in Spanish, the icon, the colour and whether it is active; on a sector, also its order; on a business type, its name in a sentence in English and in Spanish (as it reads after "your" and after "tu": "law firm", "despacho de abogados"; the sentences of its sector page name it with it), its sector and its "Vertical", the template a business of that type is born with. A business type has no order: it comes in alphabetical order in each language (HUBS-F37).
 4. They save: the business sign-up, the pages of each sector and whoever reads them through the API get them in their language (HUBS-F37).
 In: what the staff write.
 Out: the sector or the business type, with each text in English and in Spanish.
-If it fails: a Spanish name or description without its accents or copied from the English is not saved and the field says how to fix it; neither are two business types with the same name in one language; a template no app builds is not accepted. An account without the staff mark does not enter the admin.
+If it fails: a Spanish name, description or name in a sentence without its accents or copied from the English is not saved and the field says how to fix it; neither are two business types with the same name in one language; a template no app builds is not accepted. An account without the staff mark does not enter the admin.
 Involved: public (the pages of each sector), apps (the templates each app builds), accounts (the business sign-up)
 
 ### HUBS-F37 Read the sectors and the business types
@@ -683,7 +683,7 @@ Actor: anyone, integration
 Screen: none; Create business and the pages of each sector use them
 Steps:
 1. Anyone, without signing in, asks for the list of sectors or the list of business types, all of them or a sector's.
-2. erplora.com answers with the active ones: the sectors, in the order the staff set; the business types, in alphabetical order of their name in the language of whoever asks, not grouped by sector; each with its code, its name and its description in the language of whoever asks (English when the Spanish is missing), its icon and its colour; each business type, with its sector and its template.
+2. erplora.com answers with the active ones: the sectors, in the order the staff set; the business types, in alphabetical order of their name in the language of whoever asks, not grouped by sector; each with its code, its name and its description in the language of whoever asks (English when the Spanish is missing), its icon and its colour; each business type, with its sector, its template and its name in a sentence in the language of whoever asks (empty while the staff have not written it).
 3. The Create business form fills its "Business type (optional)" with it, and the public website, its sector pages.
 In: the language of whoever asks and, if they want, a sector.
 Out: both lists; nothing is stored.
