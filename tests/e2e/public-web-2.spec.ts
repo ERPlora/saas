@@ -260,6 +260,24 @@ test('PUBLIC-F16 a contact page the browser brings back from its cache sends aga
   await expect.poll(sends).toBe(2);
 });
 
+test('PUBLIC-F16 a message stopped by the form’s own checks leaves «Get in touch» ready to send', async ({ page }) => {
+  const clean = await watch(page);
+  rmSync(PUBLIC_MAIL_DIR, { recursive: true, force: true });
+  await fillContactForm(page);
+  await fill(page, 'message', '');
+  const button = page.locator('#contact-form ion-button[type="submit"]');
+
+  await button.click();
+  await expect(page.locator('#contact-form ion-textarea[name="message"]')).toHaveClass(/ion-invalid/);
+  await expect(button).not.toHaveAttribute('disabled');
+
+  await fill(page, 'message', 'Now it says what I need.');
+  await button.click();
+  await expect(page.locator('ion-toast')).toContainText('within 4 business hours');
+  expect(mails()).toHaveLength(1);
+  await clean('/contact/ after its checks');
+});
+
 test('PUBLIC-F19 no tracker configured: no notice, only technical cookies, and the choice per group', async ({
   page,
   context,
