@@ -2,7 +2,9 @@
 model called the read without its schema, failed («hub_id: Field required») and answered in text without the card.
 
 Asked «Tom no encuentra por ningún lado el correo para unirse a QA Base, ¿se lo repites?», a turn offered
-``hubs.member.resend`` but not ``hubs.member.list``, where Tom's id is.
+``hubs.member.resend`` but not ``hubs.member.list``, where Tom's id is. Asked «I'm not giving QA Estudio to Pablo after
+all; call off the offer», it offered ``hubs.ownership.cancel`` but not ``hubs.business.get``, where the offer is: the
+model read only the people of the business and said no offer was open.
 """
 
 import pytest
@@ -39,6 +41,14 @@ def test_sending_an_invitation_again_comes_with_the_people_of_the_business():
     assert names.index("hubs.member.list") == names.index("hubs.member.resend") + 1
 
 
+@pytest.mark.parametrize("surface", SURFACES)
+def test_withdrawing_an_ownership_offer_comes_with_the_business_where_the_offer_is(surface):
+    said = "I'm not giving QA Estudio to Pablo after all; call off the offer"
+    names = offered(surface, said, "en")
+
+    assert names.index("hubs.business.get") == names.index("hubs.ownership.cancel") + 1
+
+
 @pytest.mark.parametrize(
     ("write", "source"),
     [
@@ -46,9 +56,14 @@ def test_sending_an_invitation_again_comes_with_the_people_of_the_business():
         ("hubs.member.cancel", "hubs.member.list"),
         ("hubs.invitation.accept", "hubs.invitation.list_mine"),
         ("accounts.session.close", "accounts.session.list"),
+        ("hubs.ownership.cancel", "hubs.business.get"),
+        ("hubs.ownership.accept", "hubs.business.list"),
+        ("hubs.ownership.decline", "hubs.business.list"),
+        ("hubs.custom_domain.remove", "hubs.business.list"),
+        ("hubs.custom_domain.request", "hubs.business.list"),
     ],
 )
-def test_the_source_of_an_id_is_the_list_of_its_records(write, source):
+def test_the_source_of_an_id_is_the_read_that_gives_it(write, source):
     tools = assistant.role_catalog("account")
 
     assert id_sources(tools, tools[write]) == [source]
@@ -60,6 +75,16 @@ def test_a_read_or_a_write_without_an_id_brings_nothing():
     assert id_sources(tools, tools["hubs.member.list"]) == []
     assert id_sources(tools, tools["billing.invoice.get"]) == []
     assert id_sources(tools, tools["hubs.member.invite"]) == []
+
+
+@pytest.mark.parametrize("surface", SURFACES)
+def test_every_write_by_id_has_a_read_that_gives_its_id(surface):
+    """A write whose id is not in a list of its own records says in its description which read gives it."""
+    tools = assistant.role_catalog("account", surface=surface)
+    writes = [name for name, op in tools.items() if op.kind == "command" and "id" in op.input.model_fields]
+
+    assert writes
+    assert [name for name in writes if not id_sources(tools, tools[name])] == []
 
 
 @pytest.mark.parametrize("surface", SURFACES)
