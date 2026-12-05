@@ -92,7 +92,7 @@ Actor: cualquier persona con cuenta
 Pantalla: Soporte (en el panel)
 Pasos:
 1. En el **Menú de usuario**, «Soporte» (también en la cuenta abierta desde la aplicación): ve los últimos mensajes de su conversación, también lo que escribió desde un negocio o desde su correo, y lee hacia atrás con «Ver mensajes anteriores». Al ver una respuesta, la conversación queda leída.
-2. Escribe, adjunta archivos si quiere y envía: Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»). El mensaje aparece en la conversación al momento.
+2. Escribe, adjunta archivos si quiere y envía: Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»). El mensaje aparece en la conversación al momento. Con teclado y ratón el cursor se queda en el cuadro para escribir el siguiente; en una pantalla táctil el teclado se cierra y el cuadro queda abajo, con el mensaje a la vista.
 3. La respuesta del equipo aparece en la misma conversación, sin recargar, y le llega copia a su correo.
 4. Las fotos y los vídeos se ven en la conversación; cualquier otro archivo se descarga con su nombre.
 Entra: el texto, los archivos o las dos cosas.
