@@ -81,6 +81,7 @@ def business_type_list(
             **_entry(business_type, ctx.language),
             "sector": _sector_ref(business_type.sector, ctx.language),
             "vertical": business_type.vertical,
+            "phrase": business_type.phrase(ctx.language),
         }
         for business_type in business_types
     ]

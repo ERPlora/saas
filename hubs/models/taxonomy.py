@@ -47,10 +47,13 @@ class TaxonomyEntry(TranslatedFields):
     def description(self, language: str | None = None) -> str:
         return self.translated("description", language)
 
+    #: The Spanish columns this ``clean()`` measures.
+    SPANISH_COPY = ("name_es", "description_es")
+
     def clean(self):
         super().clean()
         complaints = {}
-        for field in ("name_es", "description_es"):
+        for field in self.SPANISH_COPY:
             text = getattr(self, field)
             if complaint := spanish_copy_complaint(text) or untranslated_copy_complaint(text):
                 complaints[field] = complaint
@@ -101,10 +104,29 @@ class BusinessType(TaxonomyEntry):
         ],
         help_text=_("Template a new hub of this type starts from (hair_salon, restaurant…); blank for none."),
     )
+    # The name is a label to pick from a list («IT Services», «Installer (Plumbing, Electric, HVAC)»); the industry
+    # page's sentences need it as it reads after «your» and «tu».
+    phrase_en = models.CharField(
+        _("name in a sentence (English)"),
+        max_length=200,
+        blank=True,
+        help_text=_("How the name reads after «your» on its industry page: «hair salon», «IT services company»."),
+    )
+    phrase_es = models.CharField(
+        _("name in a sentence (Spanish)"),
+        max_length=200,
+        blank=True,
+        help_text=_("How the name reads after «tu» on its industry page: «peluquería», «empresa de limpieza»."),
+    )
+
+    SPANISH_COPY = (*TaxonomyEntry.SPANISH_COPY, "phrase_es")
 
     class Meta(TaxonomyEntry.Meta):
         verbose_name = _("business type")
         verbose_name_plural = _("business types")
+
+    def phrase(self, language: str | None = None) -> str:
+        return self.translated("phrase", language)
 
     def clean(self):
         """Two business types may not share a visible name in the same language, and a ``vertical`` is

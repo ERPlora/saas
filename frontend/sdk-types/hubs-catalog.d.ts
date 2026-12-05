@@ -20,6 +20,8 @@ export interface BusinessTypeOut {
   color: string;
   sector: SectorRefOut | null;
   vertical: string;
+  /** The name as it reads after «your» («IT services company»), "" when staff have not written it. */
+  phrase: string;
   updated_at: string;
 }
 

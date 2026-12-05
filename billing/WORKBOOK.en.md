@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:edb37f221abab6af35946368224f34bcd8f5bb21538d32cc597776c9ea1bd6d8 -->
+<!-- generated from WORKBOOK.md sha256:e0d1a37bc1f035d9879952e79581021318c24f584c6d154b8941b5fe58075d94 -->
 
 ## What it is for and who it is for
 
@@ -125,7 +125,7 @@ to upgrade or change it.
 | Stripe not answering | The card: "We cannot show you the card right now: try again in a few minutes"; a payment: the notice that nothing has been charged. |
 | Unpaid invoice | The bell of the top bar, red with its number; in its panel, the notice of each business with the amount, until when it works and "Pay the invoice · …"; with the card declined, "Change card". |
 | In the app | Everything that does not charge is shown; where a payment button would be, "go to erplora.com in the browser", without a link. |
-| No permission | A business that is not yours does not appear; through the API, "Not found". |
+| No permission | A business that is not yours does not appear; the page of an invoice of another account says "We could not find this invoice", without "Retry"; through the API, "Not found". |
 
 ## Flows
 
@@ -664,7 +664,7 @@ Steps:
 4. The arrow at the top goes back to Invoices.
 In: an invoice of the account.
 Out: nothing.
-If it fails: an invoice of another account is not found; if it does not load, "We could not load this invoice" with "Retry"; one still being issued says its PDF will be there when it ends. In the app it is seen, but not paid.
+If it fails: an invoice of another account, or one that does not exist, says "We could not find this invoice" and "It may not exist, or you may not have access to it.", without "Retry" (the arrow at the top goes back to Invoices); if it does not load, "We could not load this invoice" with "Retry"; one still being issued says its PDF will be there when it ends. In the app it is seen, but not paid.
 Involved: none
 
 ### BILLING-F37 Forget Stripe's notices older than 30 days

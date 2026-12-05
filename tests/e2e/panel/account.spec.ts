@@ -11,6 +11,7 @@ import { type APIRequestContext, type Page, request as playwrightRequest } from 
 import { panelAccount } from './accounts';
 import { seedPanel } from './businesses';
 import { djangoPrintWarm, warmDjango } from './django';
+import { leaveMistypedEmail } from './fields';
 import { expect, test } from './fixtures';
 import { startHubDouble } from './hub';
 import { waitForMail } from './mail';
@@ -422,6 +423,27 @@ test('an email the server refuses says why on its field, and on top to look at i
   await page.screenshot({ path: shot('refused-email-en') });
   await page.getByTestId('email-change-address').locator('input').fill('e2e-first-other@example.com');
   await expect(page.getByTestId('email-change-error')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('ACCOUNTS-F21 · a mistyped new email says why on its field once left, and on top, until it is fixed', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await signIn(page.request, panelAccount('first'));
+  const field = page.getByTestId('email-change-address');
+  for (const { width, height } of VIEWPORTS) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/dashboard/account/profile');
+    await page.getByTestId('profile-email-change').click();
+    await leaveMistypedEmail(field, 'Enter a valid email address.');
+    await expect(page.getByTestId('email-change-error')).toHaveText('Check the highlighted details.');
+    await expect(page.getByTestId('email-change-submit')).toHaveJSProperty('disabled', true);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: shot(`SAAS-801-mistyped-email-${width}`) });
+    await field.locator('input').fill('nope@x.com');
+    await expect(field.locator('.error-text')).toBeHidden();
+    await expect(page.getByTestId('email-change-error')).toBeHidden();
+    await expect(page.getByTestId('email-change-submit')).toHaveJSProperty('disabled', false);
+  }
   expect(errors).toEqual([]);
 });
 

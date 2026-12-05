@@ -75,7 +75,7 @@ class BusinessTypeAdmin(admin.ModelAdmin):
     autocomplete_fields = ["sector"]
     ordering = ["code"]
     fieldsets = (
-        (None, {"fields": ("code", *TAXONOMY_COPY, "sector", "vertical")}),
+        (None, {"fields": ("code", *TAXONOMY_COPY, "phrase_en", "phrase_es", "sector", "vertical")}),
         (_("Display"), {"fields": ("icon", "color", "is_active")}),
     )
 

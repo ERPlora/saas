@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:4b0f7ad3e49df5f659e1335ddae855e389346851b94ca6fec3153bb1f116a24f -->
+<!-- generated from WORKBOOK.md sha256:733c42916253e295bba33b2423b692eef43bd4ba16882b03eac24bb5cc362080 -->
 
 ## What it is for and who it is for
 
@@ -236,11 +236,11 @@ Actor: visitor
 Screen: Industries
 Steps:
 1. The person opens "Industries" and sees "ERPlora for your business." with the business types, which they can filter by sector.
-2. They open one and see the headline with the question they would type into a search engine ("POS and ERP software for your hair salon"), an opening with the entry price and how many apps there are, the apps made for that business type, with how they are turned on (the template the business's Home suggests, or one at a time), and its frequently asked questions. It never says the business comes with them out of the box: every business is born with every app off.
+2. They open one and see the headline with the question they would type into a search engine ("POS and ERP software for your hair salon"; for a type whose template brings no point of sale, such as an accountancy, "ERP software for your accounting firm"), an opening with the entry price and how many apps there are, the apps made for that business type, with how they are turned on (the template the business's Home suggests, or one at a time), and its frequently asked questions. Its sentences name the business type as it reads after "your" ("Apps made for your law firm", "Start your IT services company with ERPlora"), never by its name in the list. It never says the business comes with them out of the box: every business is born with every app off.
 3. At the bottom they have the links to pricing, the app store, the product and compliance, and "Get started free" and "Browse apps".
 In: the active sectors and business types and the published apps of their sector.
 Out: nothing saved; the structured data of the application and of the frequently asked questions.
-If it fails: a business type that does not exist or is inactive gives "Page not found"; a retired code leads for good to the current one. Without apps for that business type the apps block is not painted. The page names no country's laws: compliance has its own page (PUBLIC-F09).
+If it fails: a business type that does not exist or is inactive gives "Page not found"; a retired code leads for good to the current one. Without apps for that business type the apps block is not painted. A business type without its name for a sentence is called "your business". The page names no country's laws: compliance has its own page (PUBLIC-F09).
 Involved: hubs (the taxonomy and the plans), apps (the catalogue)
 
 ### PUBLIC-F06 Read Features, Security and Updates

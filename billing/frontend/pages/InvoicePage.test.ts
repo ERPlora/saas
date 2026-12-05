@@ -5,7 +5,7 @@
 //   - who it is made out to, as on the day it was issued;
 //   - a credit note says its type and reason and links the invoice it rectifies;
 //   - «Download PDF» once issued and «Pay» (web only) while it is not collected;
-//   - loading, and a failure (or an invoice that is not the account's) said with «Retry».
+//   - loading, a failure said with «Retry», and an invoice that is not the account's said as not found.
 // clock: data only — no code under test compares these dates with now.
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -177,10 +177,30 @@ describe('InvoicePage', () => {
     const loading = await setup(null);
     expect(loading.el('invoice-loading').exists()).toBe(true);
     const failed = await setup(null);
-    failed.stream.push(errorFrame(subId(failed.client, 'billing.invoice.get'), 'not_found'));
+    failed.stream.push(errorFrame(subId(failed.client, 'billing.invoice.get'), 'server_error'));
     await flush();
     expect(failed.el('invoice-error').text()).toContain('We could not load this invoice');
     expect(failed.el('invoice-retry').exists()).toBe(true);
+  });
+
+  it('an invoice of another account (`not_found`) is not found: no connection hint, no «Retry», Back to Invoices', async () => {
+    const s = await setup(null);
+    s.stream.push(errorFrame(subId(s.client, 'billing.invoice.get'), 'not_found'));
+    await flush();
+    expect(s.el('invoice-error').text()).toContain('We could not find this invoice');
+    expect(s.el('invoice-error').text()).not.toContain('connection');
+    expect(s.el('invoice-retry').exists()).toBe(false);
+    await s.el('topbar-back').trigger('click');
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/dashboard/billing/invoices');
+  });
+
+  it('says it is not found in Spanish', async () => {
+    const s = await setup(null, { locale: 'es' });
+    s.stream.push(errorFrame(subId(s.client, 'billing.invoice.get'), 'not_found'));
+    await flush();
+    expect(s.el('invoice-error').text()).toContain('No encontramos esta factura');
+    expect(s.el('invoice-error').text()).toContain('Puede que no exista o que no tengas acceso.');
   });
 
   it('speaks Spanish', async () => {

@@ -8,7 +8,11 @@
 * available is not turned on: every business is born with every app off and turns them on with the
   template its Home suggests or one at a time, so no copy says a business «comes with» its apps;
 * every app is «included in every plan»: there is no fee per app and no tier of apps;
-* the taxonomy has no catch-all «Other» row, so every page names its business type;
+* the taxonomy has no catch-all «Other» row, so every page names its business type. Inside a sentence it is named
+  by its phrase («your IT services company»), never by its label, which is written for a list; a type whose phrase
+  staff have not written yet is «your business»;
+* the point of sale is offered only to a business that uses one: a page whose template's apps leave it out (an
+  accountancy, an installer) sells the rest of the ERP;
 * the taxonomy's icons are data: one that is not baked into the public icons paints the default.
 
 The structure is the one market references converge on: the buyer's literal question as the
@@ -52,6 +56,8 @@ DEFAULT_ICON = "ion:business-outline"
 RELATED_LIMIT = 8
 #: How many app names an FAQ answer quotes.
 EXAMPLES_LIMIT = 3
+#: The Hub's «Sales & POS» app.
+POINT_OF_SALE_APP = "sale"
 #: ``#rgb``, ``#rgba``, ``#rrggbb`` or ``#rrggbbaa``: the only colour that reaches a style attribute.
 HEX_COLOUR = re.compile(r"^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
@@ -134,9 +140,20 @@ def index(request: HttpRequest) -> HttpResponse:
 # --- /industries/<slug>/: the copy --------------------------------------------------------------
 
 
-def _headline(subject: str) -> str:
+def _subject(business_type) -> str:
+    return business_type.phrase or _("business")
+
+
+def _uses_point_of_sale(apps: list[dict[str, Any]]) -> bool:
+    """Without the apps of a template the page offers the whole catalogue, the point of sale included."""
+    return not apps or any(app["id"] == POINT_OF_SALE_APP for app in apps)
+
+
+def _headline(subject: str, point_of_sale: bool) -> str:
     """H1 = the phrase the buyer types into a search box, not the taxonomy label."""
-    return _("POS and ERP software for your %(business)s") % {"business": subject}
+    if point_of_sale:
+        return _("POS and ERP software for your %(business)s") % {"business": subject}
+    return _("ERP software for your %(business)s") % {"business": subject}
 
 
 def _price_sentence(plan) -> str:
@@ -149,17 +166,22 @@ def _price_sentence(plan) -> str:
     }
 
 
-def _lead(subject: str, app_count: int, plan) -> str:
+def _lead(subject: str, app_count: int, plan, point_of_sale: bool) -> str:
     """The answer in the first two sentences, the part a model quotes verbatim.
 
     Every clause is a product fact or a live figure: the app count is dropped with an empty
     catalogue and the price with no plan on sale, since a lead that boasts «0 apps» or invents a
     price is worse than a shorter one.
     """
-    lead = _(
-        "ERPlora is one modular cloud app that runs your %(business)s: point of sale, "
-        "catalogue and stock, customers and invoicing, from any device."
-    ) % {"business": subject}
+    if point_of_sale:
+        lead = _(
+            "ERPlora is one modular cloud app that runs your %(business)s: point of sale, "
+            "catalogue and stock, customers and invoicing, from any device."
+        ) % {"business": subject}
+    else:
+        lead = _("ERPlora is one modular cloud app that runs your %(business)s from any device.") % {
+            "business": subject
+        }
     if app_count:
         lead += " " + _(
             "You turn on only the apps you need — %(count)s in the catalogue — and they share "
@@ -203,16 +225,16 @@ def faq_items(subject: str, apps: list[dict[str, Any]], plan) -> list[dict[str, 
 
     if apps:
         fit_answer = ngettext(
-            "Yes. Our catalogue has %(count)s app made for a %(business)s — %(examples)s — and "
+            "Yes. Our catalogue has %(count)s app made for your %(business)s — %(examples)s — and "
             "it works on the same data as everything else.",
-            "Yes. Our catalogue has %(count)s apps made for a %(business)s — among them "
+            "Yes. Our catalogue has %(count)s apps made for your %(business)s — among them "
             "%(examples)s — and they all work on the same data.",
             len(apps),
         ) % {**business, "count": len(apps), "examples": _examples(apps)}
     else:
         fit_answer = (
             _(
-                "Yes. A %(business)s uses the same apps as every other business we serve — point "
+                "Yes. Your %(business)s uses the same apps as every other business we serve — point "
                 "of sale, catalogue, customers and invoicing — and you turn on the ones you need."
             )
             % business
@@ -220,7 +242,7 @@ def faq_items(subject: str, apps: list[dict[str, Any]], plan) -> list[dict[str, 
     items.append(
         {
             "key": "fit",
-            "question": _("Is ERPlora a good fit for a %(business)s?") % business,
+            "question": _("Is ERPlora a good fit for your %(business)s?") % business,
             "answer": fit_answer,
         }
     )
@@ -240,7 +262,7 @@ def faq_items(subject: str, apps: list[dict[str, Any]], plan) -> list[dict[str, 
         items.append(
             {
                 "key": "price",
-                "question": _("How much does ERPlora cost for a %(business)s?")
+                "question": _("How much does ERPlora cost for your %(business)s?")
                 % business,
                 "answer": price_answer,
             }
@@ -248,7 +270,7 @@ def faq_items(subject: str, apps: list[dict[str, Any]], plan) -> list[dict[str, 
 
     if apps:
         first_steps = _(
-            "Start with the apps made for a %(business)s — %(examples)s — and turn on more from "
+            "Start with the apps made for your %(business)s — %(examples)s — and turn on more from "
             "the catalogue when the business asks for them."
         ) % {**business, "examples": _examples(apps)}
     else:
@@ -346,11 +368,12 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
             "public:industries_detail", slug=business_type.code, permanent=True
         )
 
-    subject = (business_type.name or business_type.code).lower()
+    subject = _subject(business_type)
     apps = _vertical_apps(request, business_type.vertical)
+    point_of_sale = _uses_point_of_sale(apps)
     catalogue_size = len(run_operation_sync(request, "apps.app.list").apps)
     plan = _entry_plan(request)
-    lead = _lead(subject, catalogue_size, plan)
+    lead = _lead(subject, catalogue_size, plan, point_of_sale)
     faq = faq_items(subject, apps, plan)
 
     icon = _IconPicker()
@@ -375,7 +398,7 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
                 "name": business_type.name,
                 "vertical": business_type.vertical,
                 "subject": subject,
-                "headline": _headline(subject),
+                "headline": _headline(subject, point_of_sale),
                 "lead": lead,
                 "sector_name": sector.name if sector else "",
             },

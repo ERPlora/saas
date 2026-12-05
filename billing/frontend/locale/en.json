@@ -321,6 +321,7 @@
       "total": "Total",
       "recipient": "Made out to",
       "loadError": "We could not load this invoice",
+      "notFound": "We could not find this invoice",
       "view": "View invoice"
     },
     "subscriptions": {

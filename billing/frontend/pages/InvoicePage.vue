@@ -8,7 +8,7 @@
 //   - a credit note: its VeriFactu type and reason, and the invoice it rectifies, one tap away;
 //   - «Download PDF» once the platform hub issued it, «Pay» (web only) while it is not collected.
 // The server decides who sees it (its payer that day and the business's current owner): anybody else gets the
-// server's 404, said as «could not load» with «Retry», as any failure.
+// server's 404, said as not found, without «Retry»; any other failure is «could not load» with «Retry».
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage, HubIcon, toastError, toastInfo, WebOnly } from '@erplora/ui/shell';
 import { type ApiError, useLive } from '@erplora/ui/sdk';
@@ -108,6 +108,7 @@ async function downloadPdf(): Promise<void> {
         v-if="loadFailed"
         :heading="$t('billing.invoicePage.loadError')"
         :error="load.error.value"
+        :not-found-heading="$t('billing.invoicePage.notFound')"
         testid="invoice-error"
         retry-testid="invoice-retry"
         @retry="load.retry()"

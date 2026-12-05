@@ -237,6 +237,17 @@ def test_the_admin_cannot_type_a_folded_spanish_description(model_name):
 
 
 @pytest.mark.django_db
+def test_the_admin_cannot_type_a_folded_spanish_phrase():
+    """The phrase reads inside the Spanish industry page («tu peluquería»): it is Spanish copy too."""
+    row = registry.get_model("hubs", "BusinessType")(
+        code="hair_salon", name_en="Hair Salon", name_es="Peluquería", phrase_en="hair salon", phrase_es="peluqueria"
+    )
+    with pytest.raises(ValidationError) as raised:
+        row.full_clean()
+    assert "phrase_es" in raised.value.message_dict
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("model_name", CATALOG_MODELS)
 def test_the_english_columns_are_not_measured_against_spanish(model_name):
     """«Barber Shop» and «Menu» are English: only the ``_es`` columns are Spanish copy."""
@@ -264,5 +275,5 @@ def test_the_seeded_copy_passes_the_admin_guard(model_name):
             "description_es": row.get("description_es", ""),
         }
         if model_name == "BusinessType":
-            fields["vertical"] = row.get("vertical", "")
+            fields.update(vertical=row.get("vertical", ""), phrase_en=row["phrase_en"], phrase_es=row["phrase_es"])
         registry.get_model("hubs", model_name)(**fields).full_clean(validate_unique=False)

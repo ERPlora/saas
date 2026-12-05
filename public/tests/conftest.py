@@ -146,7 +146,12 @@ def salon(sector):
     """No description on purpose: the taxonomy usually has none, and the page still owes the reader
     an answer in its first two sentences."""
     return make_business_type(
-        "hair_salon", name_en="Hair salon", name_es="Peluquería", sector=sector
+        "hair_salon",
+        name_en="Hair salon",
+        name_es="Peluquería",
+        phrase_en="hair salon",
+        phrase_es="peluquería",
+        sector=sector,
     )
 
 

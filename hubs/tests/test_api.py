@@ -42,6 +42,8 @@ def catalog():
         name_es="Restaurante",
         description_en="Full-service restaurant",
         description_es="Restaurante con servicio de mesa",
+        phrase_en="restaurant",
+        phrase_es="restaurante",
         icon="restaurant-outline",
         color="#e74c3c",
         sector=hospitality,
@@ -161,6 +163,7 @@ class TestBusinessTypeList:
             "color": "#e74c3c",
             "sector": {"code": "hospitality", "name": "Hospitality & Food"},
             "vertical": "restaurant",
+            "phrase": "restaurant",
         }
         assert rows["bar"]["vertical"] == ""
 

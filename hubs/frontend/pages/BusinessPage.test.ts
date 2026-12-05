@@ -145,11 +145,21 @@ describe('BusinessPage: the frame', () => {
   it('loading: a skeleton; an error: why, and «Retry»', async () => {
     const s = await setup('summary', null);
     expect(s.testid('business-loading').exists()).toBe(true);
-    s.call.push(errorFrame(subId(s.client, 'hubs.business.get'), 'not_found'));
+    s.call.push(errorFrame(subId(s.client, 'hubs.business.get'), 'server_error'));
     await flush();
     expect(s.testid('business-error').text()).toContain('We could not load this business');
-    expect(s.testid('business-error').text()).toContain('Maybe you no longer have access to it, or there is a connection problem.');
+    expect(s.testid('business-error').text()).toContain('Check your connection and try again.');
     expect(s.testid('business-retry').exists()).toBe(true);
+  });
+
+  it('a business of another account (`not_found`) is not found: no connection hint, no «Retry»', async () => {
+    const s = await setup('summary', null, 'es');
+    s.call.push(errorFrame(subId(s.client, 'hubs.business.get'), 'not_found'));
+    await flush();
+    expect(s.testid('business-error').text()).toContain('No encontramos este negocio');
+    expect(s.testid('business-error').text()).toContain('Puede que no exista o que no tengas acceso.');
+    expect(s.testid('business-error').text()).not.toContain('conexión');
+    expect(s.testid('business-retry').exists()).toBe(false);
   });
 
   it('a role that may not manage it (a manager’s deep link): no permission, not a connection problem', async () => {

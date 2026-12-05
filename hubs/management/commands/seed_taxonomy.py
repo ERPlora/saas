@@ -17,11 +17,17 @@ from hubs.models import BusinessType, Sector
 
 TAXONOMY_FILE = Path(__file__).resolve().parents[2] / "data" / "taxonomy.json"
 TEXT_FIELDS = ("name_en", "name_es", "description_en", "description_es", "icon", "color")
+#: What only a business type carries: its template and the name its industry page reads inside a sentence.
+BUSINESS_TYPE_FIELDS = ("vertical", "phrase_en", "phrase_es")
 
 
 def _defaults(row: dict) -> dict:
     texts = {field: row.get(field, "") for field in TEXT_FIELDS}
     return {**texts, "display_order": row.get("display_order", 0), "is_active": True}
+
+
+def _business_type_defaults(row: dict, sector: Sector) -> dict:
+    return {**_defaults(row), "sector": sector, **{field: row.get(field, "") for field in BUSINESS_TYPE_FIELDS}}
 
 
 def _write(model, rows: list[dict], defaults_of, update: bool) -> int:
@@ -69,7 +75,7 @@ class Command(BaseCommand):
             created_types = _write(
                 BusinessType,
                 business_types,
-                lambda row: {**_defaults(row), "sector": by_code[row["sector"]], "vertical": row.get("vertical", "")},
+                lambda row: _business_type_defaults(row, by_code[row["sector"]]),
                 update,
             )
 

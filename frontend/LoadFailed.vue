@@ -3,7 +3,8 @@
 // says what could not be loaded and offers «Retry» (the page reopens its live data). Pages pass their own
 // heading; without one it speaks of the page. Never an empty state on a failure, never a spinner for ever.
 // A refusal for the person's role (403 or the live `permission_denied`) is not a connection problem: it says so
-// and offers no «Retry», which would only be refused again.
+// and offers no «Retry», which would only be refused again. Nor is a 404 (`not_found`, what the server answers for
+// a record of another account): it says it is not found, also without «Retry»; the page's back arrow leads out.
 import { InlineFeedback } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -19,6 +20,8 @@ const props = withDefaults(
     error?: { code: string; status: number } | null;
     /** What may not be seen, when the role is refused («You do not have permission to manage this business»). */
     forbiddenHeading?: string;
+    /** What is not found, on a 404 («We could not find this invoice»). */
+    notFoundHeading?: string;
     /** `data-testid` of the notice and of its button. */
     testid?: string;
     retryTestid?: string;
@@ -28,6 +31,7 @@ const props = withDefaults(
     message: undefined,
     error: null,
     forbiddenHeading: undefined,
+    notFoundHeading: undefined,
     testid: 'load-failed',
     retryTestid: 'load-failed-retry',
   },
@@ -36,6 +40,7 @@ const props = withDefaults(
 defineEmits<{ retry: [] }>();
 
 const forbidden = computed(() => props.error?.code === 'permission_denied' || props.error?.status === 403);
+const notFound = computed(() => props.error?.code === 'not_found');
 </script>
 
 <template>
@@ -47,6 +52,15 @@ const forbidden = computed(() => props.error?.code === 'permission_denied' || pr
     :data-testid="testid"
   >
     {{ $t('saas.load.forbiddenBody') }}
+  </InlineFeedback>
+  <InlineFeedback
+    v-else-if="notFound"
+    tone="danger"
+    icon="ion:search-outline"
+    :heading="notFoundHeading ?? $t('saas.load.notFoundHeading')"
+    :data-testid="testid"
+  >
+    {{ $t('saas.load.notFoundBody') }}
   </InlineFeedback>
   <InlineFeedback
     v-else

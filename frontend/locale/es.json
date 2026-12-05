@@ -15,7 +15,13 @@
       "body": "Comprueba la conexión y vuelve a intentarlo.",
       "retry": "Reintentar",
       "forbiddenHeading": "No tienes permiso para ver esto",
-      "forbiddenBody": "Tu rol no lo permite. Si lo necesitas, pídeselo al propietario."
+      "forbiddenBody": "Tu rol no lo permite. Si lo necesitas, pídeselo al propietario.",
+      "notFoundHeading": "No encontramos lo que buscas",
+      "notFoundBody": "Puede que no exista o que no tengas acceso."
+    },
+    "email": {
+      "invalid": "Introduce un correo válido.",
+      "checkMarked": "Revisa los datos marcados."
     },
     "skipLink": "Saltar al contenido",
     "skipNav": "Atajos",

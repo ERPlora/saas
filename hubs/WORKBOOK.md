@@ -127,7 +127,7 @@ el cambio en los próximos 15 minutos.».
 ### admin › Negocios › Sectores y Tipos de negocio
 Las dos listas de la taxonomía del alta para el personal, con buscador y filtros, y la ficha de cada una: el código,
 el nombre y la descripción en inglés y en español, el icono, el color, el orden y si está activo; en un tipo de
-negocio, además, su sector y su plantilla («Vertical»).
+negocio, además, su nombre en una frase en los dos idiomas, su sector y su plantilla («Vertical»).
 
 ### Miembros
 La pestaña «Miembros» de cada negocio, para el propietario y los administradores: la tabla «Equipo» con «Nombre»
@@ -166,7 +166,7 @@ con buscador por negocio o por correo y filtro por rol; solo se consulta.
 | Error | «No hemos podido cargar tus negocios» con «Reintentar»; un negocio que no se pudo preparar: «Sin preparar» y «No hemos podido prepararlo. Seguimos reintentándolo; si sigue fallando, avísanos.». |
 | Preparando | La fila dice «Preparando» y «Lo estamos preparando. Se abre solo cuando esté listo.»; «Abrir» espera. |
 | Sin conexión | «Reconectando… lo que ves puede tener unos segundos de retraso.» mientras vuelve la conexión en vivo. |
-| Sin permiso | Un negocio de otra cuenta no existe para esa persona: no se lista ni se abre. Un encargado, un empleado o la gestoría que llega a la página de su negocio ve «No tienes permiso para gestionar este negocio». |
+| Sin permiso | Un negocio de otra cuenta no existe para esa persona: no se lista ni se abre, y su dirección dice «No encontramos este negocio», sin «Reintentar». Un encargado, un empleado o la gestoría que llega a la página de su negocio ve «No tienes permiso para gestionar este negocio». |
 
 ## Flujos
 
@@ -687,11 +687,11 @@ Pantalla: admin › Negocios › Sectores y Tipos de negocio
 Pasos:
 1. En cada despliegue, erplora.com crea los sectores y tipos de negocio que falten de su lista de partida (12 sectores y 70 tipos), sin tocar lo que el personal ya cambió.
 2. El personal abre «Sectores» o «Tipos de negocio» en el admin, busca por código o nombre y filtra por «Activo» (los tipos, también por «Sector» y por «Vertical»); cambia si está activo desde la misma lista y, en un sector, también su orden.
-3. En la ficha escribe el nombre y la descripción en inglés y en español, el icono, el color y si está activo; en un sector, además, su orden; en un tipo de negocio, su sector y su «Vertical», la plantilla con la que nace un negocio de ese tipo. Un tipo de negocio no tiene orden: sale por orden alfabético en cada idioma (HUBS-F37).
+3. En la ficha escribe el nombre y la descripción en inglés y en español, el icono, el color y si está activo; en un sector, además, su orden; en un tipo de negocio, su nombre en una frase en inglés y en español (como se dice detrás de «your» y de «tu»: «law firm», «despacho de abogados»; con él lo nombran las frases de su página de sector), su sector y su «Vertical», la plantilla con la que nace un negocio de ese tipo. Un tipo de negocio no tiene orden: sale por orden alfabético en cada idioma (HUBS-F37).
 4. Guarda: el alta del negocio, las páginas de cada sector y quien los lea por la API los reciben en su idioma (HUBS-F37).
 Entra: lo que escribe el personal.
 Sale: el sector o el tipo de negocio, con cada texto en inglés y en español.
-Si falla: un nombre o una descripción en español sin sus tildes o copiados del inglés no se guardan y el campo dice cómo corregirlos; dos tipos de negocio con el mismo nombre en un idioma tampoco; una plantilla que ninguna aplicación construye no se acepta. Una cuenta sin la marca de personal no entra en el admin.
+Si falla: un nombre, una descripción o un nombre en una frase en español sin sus tildes o copiados del inglés no se guardan y el campo dice cómo corregirlos; dos tipos de negocio con el mismo nombre en un idioma tampoco; una plantilla que ninguna aplicación construye no se acepta. Una cuenta sin la marca de personal no entra en el admin.
 Implicados: public (las páginas de cada sector), apps (las plantillas que construye cada aplicación), accounts (el alta del negocio)
 
 ### HUBS-F37 Leer los sectores y los tipos de negocio
@@ -700,7 +700,7 @@ Actor: cualquiera, integración
 Pantalla: ninguna; las usan Crear negocio y las páginas de cada sector
 Pasos:
 1. Cualquiera, sin entrar, pide la lista de sectores o la de tipos de negocio, todos o los de un sector.
-2. erplora.com contesta con los activos: los sectores, en el orden que puso el personal; los tipos de negocio, por orden alfabético de su nombre en el idioma de quien pide, sin agrupar por sector; cada uno con su código, su nombre y su descripción en el idioma de quien pide (el inglés si falta el español), su icono y su color; cada tipo de negocio, con su sector y su plantilla.
+2. erplora.com contesta con los activos: los sectores, en el orden que puso el personal; los tipos de negocio, por orden alfabético de su nombre en el idioma de quien pide, sin agrupar por sector; cada uno con su código, su nombre y su descripción en el idioma de quien pide (el inglés si falta el español), su icono y su color; cada tipo de negocio, con su sector, su plantilla y su nombre en una frase en el idioma de quien pide (vacío si el personal aún no lo ha escrito).
 3. El formulario de Crear negocio llena con ella su «Tipo de negocio (opcional)» y la web pública, sus páginas de sectores.
 Entra: el idioma de quien pide y, si quiere, un sector.
 Sale: las dos listas; nada se guarda.
