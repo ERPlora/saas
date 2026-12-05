@@ -18,7 +18,8 @@ export function setUpStoreShop(): void {
   });
 }
 
-type Answer = (call: { method: string; path: string; query: Record<string, string>; body: unknown }) => Response | undefined;
+/** The server's answer to a call; a promise holds it back (a request still on its way). */
+type Answer = (call: { method: string; path: string; query: Record<string, string>; body: unknown }) => Response | Promise<Response> | undefined;
 
 /** The server: catalogs by business (Panadería pays Starter, Café is on Free, Bar La Plaza owes). */
 const CATALOGS: Record<string, ReturnType<typeof catalog>> = {

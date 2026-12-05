@@ -185,6 +185,28 @@ describe('StoreShop', () => {
     expect(s.el('plan-keep').exists()).toBe(false);
   });
 
+  it('two quick taps on «Keep the plan» keep it once: one request, one notice, and the button waits meanwhile', async () => {
+    const cancelled = catalog('bakery', { subscription: subscription({ cancel_at_period_end: true }) });
+    let answerKeep!: (response: Response) => void;
+    const s = await setup({
+      answer: ({ path }) => {
+        if (path === '/api/billing/store') return Response.json(cancelled);
+        if (path === '/api/billing/plan/keep') return new Promise<Response>((resolve) => (answerKeep = resolve));
+        return undefined;
+      },
+    });
+    const keep = s.el('plan-keep').element as HTMLElement;
+    keep.click();
+    keep.click();
+    await flush();
+    expect((s.el('plan-keep').element as unknown as { disabled: boolean }).disabled).toBe(true);
+    expect(s.el('plan-keep').find('ion-spinner').exists()).toBe(true);
+    answerKeep(Response.json({ hub_id: 'bakery', plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: false, current_period_end: '2026-10-31T12:00:00Z', trial_end: null, modules: [] }));
+    await flush();
+    expect(s.calls().filter((call) => call.path === '/api/billing/plan/keep')).toHaveLength(1);
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
+  });
+
   it('a downgrade that waits: its own card names the plan it moves to, and «Keep the plan» undoes it', async () => {
     const STANDARD = plan('standard', 'Standard', '59.99', '599.90');
     const waiting = catalog('bakery', {

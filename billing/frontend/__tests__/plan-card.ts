@@ -18,6 +18,7 @@ export async function card(props: {
   subscription?: unknown;
   block?: Block | null;
   scheduledPlanName?: string;
+  keeping?: boolean;
   locale?: 'en' | 'es';
 }) {
   const { locale, ...rest } = props;
