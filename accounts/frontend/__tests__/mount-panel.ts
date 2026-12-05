@@ -204,6 +204,19 @@ export async function typeInto(el: Element | null, value: string): Promise<void>
   await flush();
 }
 
+/** The person leaves an Ionic field, as a tab or a tap elsewhere does (its `ionBlur`). */
+export async function leaveField(el: Element | null): Promise<void> {
+  if (!el) throw new Error('no field');
+  el.dispatchEvent(new CustomEvent('ionBlur'));
+  await flush();
+}
+
+/** The classes that paint an Ionic field as wrong. */
+export const fieldMarks = (el: Element | null): string[] => ['ion-invalid', 'ion-touched'].filter((c) => el?.classList.contains(c));
+
+/** The text under an Ionic field; Vue leaves `''` where an error text was. */
+export const fieldErrorText = (el: Element | null): string => (ionProps(el, 'errorText').errorText as string | undefined) || '';
+
 /** Picks `value` in an `ion-select`, `ion-segment` or `ion-toggle`/`ion-checkbox` (`checked`). */
 export async function choose(el: Element | null, detail: { value?: unknown; checked?: boolean }): Promise<void> {
   if (!el) throw new Error('no control');

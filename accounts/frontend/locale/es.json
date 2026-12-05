@@ -254,7 +254,9 @@
         "verified": "Tu correo está verificado",
         "changed": "Tu correo ahora es {email}",
         "wrongCode": "Ese código no es correcto. Intentos que quedan: {left}.",
-        "codeSpent": "Ese código ya no sirve: pide otro."
+        "codeSpent": "Ese código ya no sirve: pide otro.",
+        "invalidAddress": "Introduce un correo válido.",
+        "checkMarked": "Revisa los datos marcados."
       },
       "photo": {
         "change": "Cambiar foto",

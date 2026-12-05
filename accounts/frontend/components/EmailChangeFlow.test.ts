@@ -14,7 +14,20 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/fr
 import { toastSuccess } from '@erplora/ui/shell';
 
 import { fakeAllauth, ok } from '../__tests__/allauth-server';
-import { type ApiCall, apiError, describeCall, flush, ionProps, mountDialog, profile, reauthRequired, typeInto } from '../__tests__/mount-panel';
+import {
+  type ApiCall,
+  apiError,
+  describeCall,
+  fieldErrorText,
+  fieldMarks,
+  flush,
+  ionProps,
+  leaveField,
+  mountDialog,
+  profile,
+  reauthRequired,
+  typeInto,
+} from '../__tests__/mount-panel';
 import type { ProfileOut } from '../../../frontend/sdk-types/accounts';
 import { onSessionChanged } from '../../../frontend/session-changed';
 import EmailChangeFlow from './EmailChangeFlow.vue';
@@ -68,6 +81,82 @@ describe('EmailChangeFlow', () => {
     expect(s.q('reauth-modal')?.querySelector('.ion-delegate-host') ?? null).toBeNull();
     await typeInto(s.q('email-change-address'), 'laura@new.example');
     expect(ionProps(s.q('email-change-submit'), 'disabled')).toEqual({ disabled: false });
+  });
+
+  describe('a mistyped address is said under its field once the person leaves it or presses Enter, until it is fixed (saas#801)', () => {
+    async function pressEnter(el: Element | null): Promise<void> {
+      if (!el) throw new Error('no field');
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await flush();
+    }
+
+    it.each(['nope@x', 'nope@@x.com'])('leaving «%s» marks the field and says on top to check it; nothing is sent', async (typo) => {
+      const s = await setup(() => reauthRequired());
+      await typeInto(s.q('email-change-address'), typo);
+      await leaveField(s.q('email-change-address'));
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('Enter a valid email address.');
+      expect(fieldMarks(s.q('email-change-address'))).toEqual(['ion-invalid', 'ion-touched']);
+      expect(s.q('email-change-error')?.textContent).toContain('Check the highlighted details.');
+      expect(ionProps(s.q('email-change-submit'), 'disabled')).toEqual({ disabled: true });
+      expect(s.calls()).toEqual([]);
+    });
+
+    it('says nothing while the address is still being typed, nor for an empty field', async () => {
+      const s = await setup(() => Response.json(profile()));
+      await typeInto(s.q('email-change-address'), 'laura@');
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('');
+      expect(fieldMarks(s.q('email-change-address'))).toEqual([]);
+      expect(s.q('email-change-error')).toBeNull();
+      await typeInto(s.q('email-change-address'), '');
+      await leaveField(s.q('email-change-address'));
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('');
+      expect(s.q('email-change-error')).toBeNull();
+    });
+
+    it('Enter on a mistyped address says it too, and sends nothing', async () => {
+      const s = await setup(() => reauthRequired());
+      await typeInto(s.q('email-change-address'), 'nope@x');
+      await pressEnter(s.q('email-change-address'));
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('Enter a valid email address.');
+      expect(s.q('email-change-error')?.textContent).toContain('Check the highlighted details.');
+      expect(s.calls()).toEqual([]);
+    });
+
+    it('stays while it is still wrong and goes once the address is fixed', async () => {
+      const s = await setup(() => Response.json(profile()));
+      await typeInto(s.q('email-change-address'), 'nope@x');
+      await leaveField(s.q('email-change-address'));
+      await typeInto(s.q('email-change-address'), 'nope@x.c');
+      await typeInto(s.q('email-change-address'), 'nope@x.co@');
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('Enter a valid email address.');
+      expect(s.q('email-change-error')?.textContent).toContain('Check the highlighted details.');
+      await typeInto(s.q('email-change-address'), 'nope@x.com');
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('');
+      expect(fieldMarks(s.q('email-change-address'))).toEqual([]);
+      expect(s.q('email-change-error')).toBeNull();
+      expect(ionProps(s.q('email-change-submit'), 'disabled')).toEqual({ disabled: false });
+    });
+
+    it('opening the dialog again starts clean', async () => {
+      const s = await setup(() => Response.json(profile()));
+      await typeInto(s.q('email-change-address'), 'nope@x');
+      await leaveField(s.q('email-change-address'));
+      s.open.value = false;
+      await flush();
+      s.open.value = true;
+      await flush();
+      await typeInto(s.q('email-change-address'), 'nope@x');
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('');
+      expect(s.q('email-change-error')).toBeNull();
+    });
+
+    it('speaks Spanish', async () => {
+      const s = await setup(() => Response.json(profile()), 'change', profile(), 'es');
+      await typeInto(s.q('email-change-address'), 'nope@x');
+      await leaveField(s.q('email-change-address'));
+      expect(fieldErrorText(s.q('email-change-address'))).toBe('Introduce un correo válido.');
+      expect(s.q('email-change-error')?.textContent).toContain('Revisa los datos marcados.');
+    });
   });
 
   it('confirms it’s you first when the server asks, then sends the code', async () => {

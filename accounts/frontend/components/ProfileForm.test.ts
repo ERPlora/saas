@@ -4,15 +4,12 @@
 // offers to type it.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@ionic/vue', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@ionic/vue')>()),
-  IonModal: (await import('../__tests__/ion-modal-stub')).IonModalStub,
-}));
+vi.mock('@ionic/vue', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).ionicWithModalStub(original));
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 
-import { apiError, flush, ionProps, mountPanel, profile, typeInto } from '../__tests__/mount-panel';
+import { apiError, fieldErrorText, fieldMarks, flush, ionProps, leaveField, mountPanel, profile, typeInto } from '../__tests__/mount-panel';
 import type { ProfileOut } from '../../../frontend/sdk-types/accounts';
 import { onSessionChanged } from '../../../frontend/session-changed';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
@@ -77,35 +74,28 @@ describe('ProfileForm', () => {
 
   describe('an account with no first name yet: the field says it once the person has been in it or changed the form, never on opening', () => {
     const nameless = () => profile({ first_name: '', full_name: 'Martín Pérez' });
-    /** The person leaves the field, as a tab or a click elsewhere does (Ionic's `ionBlur`). */
-    async function leave(el: Element | null): Promise<void> {
-      if (!el) throw new Error('no field');
-      el.dispatchEvent(new CustomEvent('ionBlur'));
-      await flush();
+    function asksForTheName(field: Element | null): void {
+      expect(fieldErrorText(field)).toBe('Write your first name.');
+      expect(fieldMarks(field)).toEqual(['ion-invalid', 'ion-touched']);
     }
-    const marked = (el: Element | null) => ['ion-invalid', 'ion-touched'].filter((c) => el?.classList.contains(c));
-    /** The text under the field; Vue leaves `''` where an error text was. */
-    const said = (el: Element | null) => (ionProps(el, 'errorText').errorText as string | undefined) || '';
 
     it('opening the profile says nothing yet, and «Save changes» still waits for the name', async () => {
       const s = await setup(nameless());
-      expect(said(s.q('profile-first-name'))).toBe('');
-      expect(marked(s.q('profile-first-name'))).toEqual([]);
+      expect(fieldErrorText(s.q('profile-first-name'))).toBe('');
+      expect(fieldMarks(s.q('profile-first-name'))).toEqual([]);
       expect(ionProps(s.q('profile-save'), 'disabled')).toEqual({ disabled: true });
     });
 
     it('leaving the field empty says it under the field', async () => {
       const s = await setup(nameless());
-      await leave(s.q('profile-first-name'));
-      expect(ionProps(s.q('profile-first-name'), 'errorText')).toEqual({ errorText: 'Write your first name.' });
-      expect(marked(s.q('profile-first-name'))).toEqual(['ion-invalid', 'ion-touched']);
+      await leaveField(s.q('profile-first-name'));
+      asksForTheName(s.q('profile-first-name'));
     });
 
     it('writing only spaces says it under the field', async () => {
       const s = await setup(nameless());
       await typeInto(s.q('profile-first-name'), '  ');
-      expect(ionProps(s.q('profile-first-name'), 'errorText')).toEqual({ errorText: 'Write your first name.' });
-      expect(marked(s.q('profile-first-name'))).toEqual(['ion-invalid', 'ion-touched']);
+      asksForTheName(s.q('profile-first-name'));
     });
 
     it('trying to save says it under the field and saves nothing', async () => {
@@ -113,25 +103,23 @@ describe('ProfileForm', () => {
       await typeInto(s.q('profile-last-name'), 'Gómez');
       s.q('profile-save')?.click();
       await flush();
-      expect(ionProps(s.q('profile-first-name'), 'errorText')).toEqual({ errorText: 'Write your first name.' });
-      expect(marked(s.q('profile-first-name'))).toEqual(['ion-invalid', 'ion-touched']);
+      asksForTheName(s.q('profile-first-name'));
       expect(s.calls()).toEqual([]);
     });
 
     it('leaving the field with a name written says nothing', async () => {
       const s = await setup(nameless());
       await typeInto(s.q('profile-first-name'), 'Jorge');
-      await leave(s.q('profile-first-name'));
-      expect(said(s.q('profile-first-name'))).toBe('');
-      expect(marked(s.q('profile-first-name'))).toEqual([]);
+      await leaveField(s.q('profile-first-name'));
+      expect(fieldErrorText(s.q('profile-first-name'))).toBe('');
+      expect(fieldMarks(s.q('profile-first-name'))).toEqual([]);
       expect(ionProps(s.q('profile-save'), 'disabled')).toEqual({ disabled: false });
     });
 
     it('changing only the last name says why «Save changes» stays off', async () => {
       const s = await setup(profile({ first_name: '', last_name: '', full_name: '' }));
       await typeInto(s.q('profile-last-name'), 'Gómez');
-      expect(ionProps(s.q('profile-first-name'), 'errorText')).toEqual({ errorText: 'Write your first name.' });
-      expect(marked(s.q('profile-first-name'))).toEqual(['ion-invalid', 'ion-touched']);
+      asksForTheName(s.q('profile-first-name'));
       expect(ionProps(s.q('profile-save'), 'disabled')).toEqual({ disabled: true });
     });
 
@@ -140,14 +128,14 @@ describe('ProfileForm', () => {
       await flush();
       await typeInto(s.q('profile-last-name'), 'Gómez');
       expect(ionProps(s.q('profile-first-name'), 'errorText')).toEqual({ errorText: 'Escribe tu nombre.' });
-      expect(marked(s.q('profile-first-name'))).toEqual(['ion-invalid', 'ion-touched']);
+      expect(fieldMarks(s.q('profile-first-name'))).toEqual(['ion-invalid', 'ion-touched']);
     });
 
     it('in Spanish, once left empty: «Escribe tu nombre.»', async () => {
       const s = await mountPanel(ProfileForm, { props: { profile: nameless() }, locale: 'es' });
       await flush();
-      expect(marked(s.q('profile-first-name'))).toEqual([]);
-      await leave(s.q('profile-first-name'));
+      expect(fieldMarks(s.q('profile-first-name'))).toEqual([]);
+      await leaveField(s.q('profile-first-name'));
       expect(ionProps(s.q('profile-first-name'), 'errorText')).toEqual({ errorText: 'Escribe tu nombre.' });
     });
   });
