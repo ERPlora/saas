@@ -254,6 +254,7 @@ def test_the_seeded_copy_passes_the_admin_guard(model_name):
     """
     make_app("appointment", verticals=["hair_salon"])
     make_app("table", verticals=["restaurant"])
+    make_app("invoice", verticals=["hair_salon", "invoicing", "restaurant"])
     for row in _seed()[CATALOG_MODELS[model_name]]:
         fields = {
             "code": row["code"],
