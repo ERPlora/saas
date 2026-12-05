@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:bae67531b061a5641c0c90bdfcf092199d8b70191ce05b4acd9f14e88542a8cb -->
+<!-- generated from WORKBOOK.md sha256:3849480874d2e66ffe7e9437a31a37cb2195962db221c1af93298f71e59e6e47 -->
 
 ## What it is for and who it is for
 
@@ -344,7 +344,7 @@ Steps:
 3. The rest of the pages read in the chosen language while the choice lasts (a year).
 In: the chosen language and the page to go back to.
 Out: the language choice in the browser; an account's preference is not touched (it belongs to the panel).
-If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the home is shown.
+If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the person goes back to the page they came from; if that is not known either, to the home.
 Involved: none
 
 ### PUBLIC-F14 Search engines and assistants read the web
