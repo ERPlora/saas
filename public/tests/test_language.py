@@ -133,6 +133,18 @@ def test_an_external_next_is_refused(client, next_url):
 
 
 @pytest.mark.django_db
+def test_an_external_next_goes_back_to_the_page_it_came_from(client):
+    response = client.post(
+        URL,
+        {"language": "es", "next": "https://example.com/x"},
+        HTTP_HOST=HOST,
+        HTTP_REFERER=f"http://{HOST}/pricing/",
+    )
+
+    assert (response.status_code, response.url) == (302, f"http://{HOST}/pricing/")
+
+
+@pytest.mark.django_db
 def test_an_external_referer_is_refused(client):
     response = client.post(
         URL, {"language": "es"}, HTTP_HOST=HOST, HTTP_REFERER="https://example.com/x"
