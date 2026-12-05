@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:e0d1a37bc1f035d9879952e79581021318c24f584c6d154b8941b5fe58075d94 -->
+<!-- generated from WORKBOOK.md sha256:fd515cfcb08a0247659ae956b313c89ebfdb3cd37d7a1d8b49a99d86cab5a0d1 -->
 
 ## What it is for and who it is for
 
@@ -69,6 +69,11 @@ features" unfolds the rest in every card at once and "Show fewer" folds them aga
 business has an unpaid invoice, the notice with "Pay the invoice" comes at the top and nothing is sold to that
 business.
 
+Under the plans, if there are plans the business cannot move to yet, "…: available after moving to …" and, to a
+business that does not pay yet, "Do you have a promo code?": it opens the "Promo code" field with "Apply" and,
+once the code is in, the "Remove the code" icon. The code goes in before "Upgrade to …": the secure payment opens
+already with it (BILLING-F12).
+
 **Modules** shows each paid app with its icon, its name, its summary and its price without VAT at the
 business's period, and the one thing the business can do with it: "Add · …" (the "+" icon with its price), "You have it" (or "Included in
 your plan"), "Cancel module", "Keep · no charge today" on a cancelled one or "Activating… in …" right after
@@ -76,8 +81,8 @@ buying it. One no longer sold is only seen by the business that pays it, with "N
 
 ### Secure payment
 Dialog that opens when upgrading a business that does not pay yet: first "Who do we invoice?" (only the first
-time), then Stripe's card form inside the dialog, with "Have a promo code?". When done, "Paying…" and the
-business's page.
+time), then Stripe's card form inside the dialog, already with the promo code put in the Store, if one was; the
+dialog does not ask for codes. When done, "Paying…" and the business's page.
 
 ### Change plan
 Dialog of a business that already pays: what is charged today prorated, the VAT, the total and what will be
@@ -120,7 +125,7 @@ to upgrade or change it.
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" or the table's skeleton while the data arrives; "Working out what is charged today…" in a plan change. |
-| Empty | Invoices: "No invoices yet" and "See plans"; Subscriptions: "All your businesses are on Free"; Payment details: "No card saved yet". |
+| Empty | Invoices: "No invoices yet" and "See plans"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in and no card yet, "Payment method" says "No card saved yet.", without "Pays …" or "Change card". |
 | Error | "We could not load …" with "Retry"; a payment that does not open says "Nothing has been charged" with "Retry". If it could not be checked whether there are unpaid invoices, the bell's panel says "Could not load notifications" with "Retry". |
 | Stripe not answering | The card: "We cannot show you the card right now: try again in a few minutes"; a payment: the notice that nothing has been charged. |
 | Unpaid invoice | The bell of the top bar, red with its number; in its panel, the notice of each business with the amount, until when it works and "Pay the invoice · …"; with the card declined, "Change card". |
@@ -329,16 +334,16 @@ Involved: the business (receives its plan), ASSISTANT-F25 (asked of the panel's 
 ### BILLING-F12 Give trial days or a discount with a promo code
 Status: done
 Actor: ERPlora staff, owner
-Screen: Admin › Discounts, Admin › Promo codes, Secure payment, Billing › Subscriptions
+Screen: Admin › Discounts, Admin › Promo codes, Store › Plans, Secure payment, Billing › Subscriptions
 Steps:
 1. A person of ERPlora creates a discount in the admin: a percentage (1 to 100) or an amount in euros, one of the two; how long it lasts (the first payment, a number of months, 1 to 36, or forever); the plans it applies to (none = every paid plan; never an app), whether it is active and a note. Below, its codes: the code, whether it is active, until when it is valid, how many uses and a note. A code can also give trial days (1 to 365) instead of a discount.
-2. The owner, in the secure payment of a business that does not pay yet, taps "Have a promo code?", types it and taps "Apply". With trial days: "Code …: n days free before the first charge.". With a discount: "Code …: Free for 6 months.", "Code …: 20% off on the first payment." or "Code …: €10.00 off forever.".
+2. The owner, in **Store › Plans** of a business that does not pay yet, taps "Do you have a promo code?", under the plans, types it and taps "Apply", before "Upgrade to …": the secure payment opens already with it, and the "Remove the code" icon removes it. With trial days: "Code …: n days free before the first charge.". With a discount: "Code …: Free for 6 months.", "Code …: 20% off on the first payment." or "Code …: €10.00 off forever.".
 3. With trial days, pay: the first charge comes when those days end.
 4. With a discount, the secure payment warns, next to the card, "Free for 6 months. Then €29.99/month + VAT. Your card is not charged today." (without "Then" if it is forever, and without the last sentence if something is charged today); give the card and the plan starts now. Each invoice carries its discount on the plan's line, also the €0 one, numbered and registered in VeriFactu as any other; when the discount ends the regular price is charged without doing anything.
 5. While it lasts, **Billing › Subscriptions** says "Free until …" (or "€10.00 off forever") and the next invoice with the discount. Moving up a plan keeps it; moving down too, on the renewal; an app is charged in full. If the business changes hands and the new owner keeps the plan with their card, the discount goes on: one forever, as it was; one for a number of months, for the whole months it has left (none if less than one); one on the first payment, already spent, does not come back.
 In: the code (case and spaces do not matter).
 Out: the trial days on the subscription, or the discount in Stripe and when it ends; the use counted once per business and per payer.
-If it fails: an unknown, inactive, expired or used-up code (or one whose discount is turned off) says "This code is not valid or has already been used" and does not stop paying without it; trying codes has a cap per person; a code never goes past its number of uses: the use is held when the secure payment opens and given back if that payment is not completed. If the code stops being valid between checking it and paying, the payment does not start and says "This code is not valid or has already been used: remove it to pay without it.". A discount for a number of months only goes with monthly billing: with yearly, the payment does not start and says "This code’s discount lasts a number of months: choose monthly billing to use it."; a plan the discount does not name says "This code does not apply to the plan chosen."; in a change of plan, "This code gives a discount to a business that starts paying a plan, not to a change of plan.". While one for months lasts, moving to yearly says "This business has a discount until …: it can move to yearly billing after that date." and changes nothing. Moving to a plan the discount does not cover (it does not name it, or it was made after the code) is allowed: that plan is charged in full and Subscriptions no longer shows the discount. Cancelling is always allowed, and the plan ends at the end of the period. In the admin, once a code is used, its discount no longer changes its terms, and neither the discount nor the code can be deleted (they are turned off).
+If it fails: an unknown, inactive, expired or used-up code (or one whose discount is turned off) says under the field "This code is not valid, or it was already used." and does not stop paying without it; trying codes has a cap per person; a code never goes past its number of uses: the use is held when the secure payment opens and given back if that payment is not completed. If the code stops being valid between checking it and paying, the payment does not start and says "This code is not valid or has already been used: remove it to pay without it.". A discount for a number of months only goes with monthly billing: with yearly, the payment does not start and says "This code’s discount lasts a number of months: choose monthly billing to use it."; a plan the discount does not name says "This code does not apply to the plan chosen."; in a change of plan, "This code gives a discount to a business that starts paying a plan, not to a change of plan.". While one for months lasts, moving to yearly says "This business has a discount until …: it can move to yearly billing after that date." and changes nothing. Moving to a plan the discount does not cover (it does not name it, or it was made after the code) is allowed: that plan is charged in full and Subscriptions no longer shows the discount. Cancelling is always allowed, and the plan ends at the end of the period. In the admin, once a code is used, its discount no longer changes its terms, and neither the discount nor the code can be deleted (they are turned off).
 Involved: ERPlora's platform business (issues the discounted invoices, also the €0 ones, BILLING-F25)
 
 ### BILLING-F13 Cancel the plan at the end of the period
