@@ -28,6 +28,9 @@ class PaymentMethodRowOut(Schema):
     """The card of one payer (a Stripe customer) and the businesses it pays."""
 
     businesses: list[InvoiceBusinessOut]
+    #: Stripe charges a plan of one of ``businesses`` to this payer; without it, they are the businesses its billing
+    #: details are kept for (before the first payment, or a plan still charged to the previous payer).
+    billed: bool
     #: ``None`` when Stripe has no card for it, or did not answer (``unavailable``).
     card: CardOut | None
     unavailable: bool

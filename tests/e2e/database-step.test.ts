@@ -128,6 +128,8 @@ interface Run {
   output: string;
   /** The blocks it ran on, in order: one more each time another process took a port of the block. */
   blocks: number[];
+  /** How many runs lost a port of their block, each one followed by a run on a new block. */
+  moves: number;
 }
 
 describe("a stack's database step, under Playwright", () => {
@@ -151,19 +153,19 @@ describe("a stack's database step, under Playwright", () => {
   const log = () => (existsSync(join(work, 'log')) ? readFileSync(join(work, 'log'), 'utf8').trim().split('\n') : []);
 
   /** A run of Playwright on `base`'s block; on a port another process took meanwhile, again on a new block. */
-  async function run(env: Record<string, string>, databaseTimeoutMs?: number): Promise<Run> {
+  async function run(env: Record<string, string>, databaseTimeoutMs?: number, attempts = BLOCK_ATTEMPTS): Promise<Run> {
     writeFileSync(join(work, 'playwright.config.ts'), configSource(work, databaseTimeoutMs));
     const blocks = [base];
-    for (;;) {
+    for (let moves = 0; ; moves += 1) {
       const { status, output } = await runOnBlock(env);
-      if (!PORT_TAKEN.test(output) || blocks.length === BLOCK_ATTEMPTS) return { status, output, blocks };
+      if (!PORT_TAKEN.test(output) || blocks.length === attempts) return { status, output, blocks, moves };
       rmSync(join(work, 'log'), { force: true });
       base = await freeBase();
       blocks.push(base);
     }
   }
 
-  function runOnBlock(env: Record<string, string>): Promise<Omit<Run, 'blocks'>> {
+  function runOnBlock(env: Record<string, string>): Promise<Omit<Run, 'blocks' | 'moves'>> {
     return new Promise((done) => {
       const child = spawn(PLAYWRIGHT, ['test', '-c', join(work, 'playwright.config.ts')], {
         cwd: SAAS_DIR,
@@ -190,11 +192,14 @@ describe("a stack's database step, under Playwright", () => {
     });
   }
 
-  /** The run reached its specs on a second block, chosen after `chosen` lost a port. */
-  function ranOnAnotherBlock({ status, output, blocks }: Run, chosen: number): void {
+  /** The run started on `chosen` and reached its specs on another block, however many more lost a port on the way:
+   *  a port taken by chance on the machine is one more block, as it should be. */
+  function ranOnAnotherBlock({ status, output, blocks, moves }: Run, chosen: number): void {
     expect(status, output).toBe(0);
     expect(output).toContain('1 passed');
-    expect(blocks).toEqual([chosen, base]);
+    expect(blocks).toHaveLength(moves + 1);
+    expect(blocks[0]).toBe(chosen);
+    expect(blocks.at(-1)).toBe(base);
     expect(base).not.toBe(chosen);
   }
 
@@ -289,6 +294,18 @@ describe("a stack's database step, under Playwright", () => {
     await anotherServer(chosen + 1, 404);
 
     ranOnAnotherBlock(await run({}), chosen);
+  }, TEST_LIMIT_MS);
+
+  it('moves on again when the next block loses a port too, and ends on the first one that keeps them all', async () => {
+    const chosen = base;
+    await anotherServer(chosen + 1, 200);
+
+    // Two blocks lose a port on purpose: one attempt more keeps the slack the other tests have for a port the machine
+    // takes by chance.
+    const result = await run({ FAKE_TAKE_VITE_PORT_ONCE: join(work, 'taken') }, undefined, BLOCK_ATTEMPTS + 1);
+
+    expect(result.blocks.length, result.output).toBeGreaterThanOrEqual(3);
+    ranOnAnotherBlock(result, chosen);
   }, TEST_LIMIT_MS);
 
   it('gives up after three blocks when each one loses a port, with the error of the last', async () => {

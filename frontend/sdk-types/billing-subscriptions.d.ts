@@ -109,6 +109,7 @@ export interface LastFailureOut {
 /** `billing.PaymentMethodRowOut`: the card of one payer and the businesses it pays. */
 export interface PaymentMethodRowOut {
   businesses: InvoiceBusinessOut[];
+  billed: boolean;
   card: CardOut | null;
   unavailable: boolean;
   last_failure: LastFailureOut | null;

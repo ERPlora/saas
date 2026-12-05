@@ -83,6 +83,11 @@ recoge. Un negocio que el personal de ERPlora marcó en el admin (BILLING-F27) v
 al final, el plan interno «Prueba de pago (interno)»; ningún otro negocio lo ve. Si el negocio tiene una factura sin pagar, arriba sale el aviso con «Pagar la factura» y no se
 vende nada a ese negocio.
 
+Debajo de los planes, si hay planes a los que el negocio aún no puede pasar, «…: disponibles al pasar a …» y, a un
+negocio que aún no paga, «¿Tienes un código promocional?»: abre el campo «Código promocional» con «Aplicar» y,
+puesto el código, el icono «Quitar el código». El código se pone antes de «Mejorar a …»: el pago seguro se abre ya
+con él (BILLING-F12).
+
 **Módulos** enseña cada aplicación de pago con su icono, su nombre, su resumen y su precio sin IVA al
 periodo del negocio, y lo único que el negocio puede hacer con ella: «Añadir · …» (el icono «+» con su precio), «Ya lo tienes» (o
 «Incluido en tu plan»), «Cancelar el módulo», «Mantener · sin cobro hoy» en una cancelada o «Activando… en
@@ -91,8 +96,9 @@ vende».
 
 ### Pago seguro
 Diálogo que se abre al mejorar un negocio que aún no paga: primero «¿A nombre de quién facturamos?» (solo
-la primera vez), después el formulario de tarjeta de Stripe dentro del diálogo, con «¿Tienes un código
-promocional?». Al terminar, «Pagando…» y la página del negocio.
+la primera vez), después el formulario de tarjeta de Stripe dentro del diálogo, ya con el código promocional
+que se puso en la Tienda, si se puso alguno; el diálogo no pide códigos. Al terminar, «Pagando…» y la página del
+negocio.
 
 ### Cambiar de plan
 Diálogo de un negocio que ya paga: lo que se cobra hoy prorrateado, el IVA, el total y lo que se cobrará
@@ -137,7 +143,7 @@ al propietario, el botón para mejorarlo o cambiarlo.
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | «Cargando…» o el esqueleto de la tabla mientras llegan los datos; «Calculando lo que se cobra hoy…» en un cambio de plan. |
-| Vacío | Facturas: «Aún no hay facturas» y «Ver planes»; Suscripciones: «Todos tus negocios están en Gratis»; Datos de pago: «Aún no hay ninguna tarjeta guardada». |
+| Vacío | Facturas: «Aún no hay facturas» y «Ver planes»; Suscripciones: «Todos tus negocios están en Gratis»; Datos de pago de una cuenta que nunca ha pagado: «Método de pago» dice «Aún no hay ninguno: se pide en el primer pago de un plan o un módulo.» y «Datos de facturación», «Aún no hay: se piden con el primer pago, para que la factura salga a tu nombre o al de tu empresa.»; con los datos de facturación ya puestos y aún sin tarjeta, «Método de pago» dice solo «Aún no hay ninguna tarjeta guardada.», sin «Paga …» ni «Cambiar tarjeta». |
 | Error | «No hemos podido cargar …» con «Reintentar»; un pago que no se abre dice «No se ha cobrado nada» con «Reintentar». Si no se pudo comprobar si hay facturas sin pagar, el panel de la campana dice «No se pudieron cargar los avisos» con «Reintentar». |
 | Stripe no responde | La tarjeta: «Ahora no podemos enseñarte la tarjeta: inténtalo en unos minutos»; un pago: el aviso de que no se ha cobrado nada. |
 | Factura sin pagar | La campana de la barra superior, en rojo con su número; en su panel, el aviso de cada negocio con el importe, hasta cuándo funciona y «Pagar la factura · …»; con la tarjeta rechazada, «Cambiar tarjeta». |
@@ -346,16 +352,16 @@ Implicados: el negocio (recibe su plan), ASSISTANT-F25 (pedido al asistente del 
 ### BILLING-F12 Dar días de prueba o un descuento con un código promocional
 Estado: hecho
 Actor: personal de ERPlora, propietario
-Pantalla: Admin › Descuentos, Admin › Códigos promocionales, Pago seguro, Facturación › Suscripciones
+Pantalla: Admin › Descuentos, Admin › Códigos promocionales, Tienda › Planes, Pago seguro, Facturación › Suscripciones
 Pasos:
 1. Una persona de ERPlora crea un descuento en el admin: un porcentaje (de 1 a 100) o un importe en euros, uno de los dos; cuánto dura (el primer pago, unos meses, de 1 a 36, o para siempre); los planes a los que se aplica (ninguno = todos los de pago; nunca a una aplicación), si está activo y una nota. Debajo, sus códigos: el código, si está activo, hasta cuándo vale, cuántos usos y una nota. Un código también puede dar días de prueba (de 1 a 365) en lugar de un descuento.
-2. El propietario, en el pago seguro de un negocio que aún no paga, pulsa «¿Tienes un código promocional?», lo escribe y pulsa «Aplicar». Con días de prueba: «Código …: n días gratis antes del primer cobro.». Con un descuento: «Código …: Gratis durante 6 meses.», «Código …: 20 % de descuento en el primer pago.» o «Código …: 10,00 € de descuento para siempre.».
+2. El propietario, en **Tienda › Planes** de un negocio que aún no paga, pulsa «¿Tienes un código promocional?», debajo de los planes, lo escribe y pulsa «Aplicar», antes de «Mejorar a …»: el pago seguro se abre ya con él, y el icono «Quitar el código» lo quita. Con días de prueba: «Código …: n días gratis antes del primer cobro.». Con un descuento: «Código …: Gratis durante 6 meses.», «Código …: 20 % de descuento en el primer pago.» o «Código …: 10,00 € de descuento para siempre.».
 3. Con días de prueba, paga: el primer cobro llega al acabar esos días.
 4. Con un descuento, el pago seguro avisa, junto a la tarjeta, «Gratis durante 6 meses. Después, 29,99 €/mes + IVA. Hoy no se carga nada en tu tarjeta.» (sin «Después» si es para siempre, y sin la última frase si hoy se cobra algo); da su tarjeta y el plan empieza ya. Cada factura lleva su descuento en la línea del plan, también la de 0 €, numerada y registrada en VeriFactu como cualquier otra; al acabar el descuento se cobra el precio normal sin hacer nada.
 5. Mientras dura, **Facturación › Suscripciones** dice «Gratis hasta el …» (o «10,00 € de descuento para siempre») y la próxima factura con el descuento. Subir de plan lo conserva; bajar de plan también, en la renovación; una aplicación se cobra entera. Si el negocio cambia de dueño y el nuevo mantiene el plan con su tarjeta, el descuento sigue: uno para siempre, igual; uno de unos meses, durante los meses enteros que le quedan (ninguno si le queda menos de uno); uno del primer pago, ya gastado, no vuelve.
 Entra: el código (sin distinguir mayúsculas ni espacios).
 Sale: los días de prueba en la suscripción, o el descuento en Stripe y cuándo acaba; el uso contado una vez por negocio y por quien paga.
-Si falla: un código desconocido, inactivo, caducado o agotado (o cuyo descuento está apagado) dice «Este código no es válido o ya se ha usado» y no impide pagar sin él; probar códigos tiene un tope por persona; un código nunca pasa de su número de usos: el uso se reserva al abrir el pago seguro y se devuelve si ese pago no se completa. Si el código deja de valer entre comprobarlo y pagar, el pago no empieza y dice «Este código no es válido o ya se ha usado: quítalo para pagar sin él.». Un descuento de unos meses solo va con la facturación mensual: con la anual, el pago no empieza y dice «El descuento de este código dura unos meses: elige la facturación mensual para usarlo.»; un plan que el descuento no nombra dice «Este código no se aplica al plan elegido.»; en un cambio de plan, «Este código da un descuento a un negocio que empieza a pagar un plan, no a un cambio de plan.». Mientras dura uno de unos meses, pasar a anual dice «Este negocio tiene un descuento hasta el …: podrá pasar a la facturación anual después.» y no cambia nada. Cambiar a un plan que el descuento no cubre (no lo nombra, o se creó después del código) sí se puede: ese plan se cobra entero y Suscripciones ya no enseña el descuento. Cancelar siempre se puede, y el plan acaba al final del periodo. En el admin, usado un código, su descuento ya no cambia de condiciones, y ni el descuento ni el código se borran (se desactivan).
+Si falla: un código desconocido, inactivo, caducado o agotado (o cuyo descuento está apagado) dice debajo del campo «Este código no es válido o ya se ha usado.» y no impide pagar sin él; probar códigos tiene un tope por persona; un código nunca pasa de su número de usos: el uso se reserva al abrir el pago seguro y se devuelve si ese pago no se completa. Si el código deja de valer entre comprobarlo y pagar, el pago no empieza y dice «Este código no es válido o ya se ha usado: quítalo para pagar sin él.». Un descuento de unos meses solo va con la facturación mensual: con la anual, el pago no empieza y dice «El descuento de este código dura unos meses: elige la facturación mensual para usarlo.»; un plan que el descuento no nombra dice «Este código no se aplica al plan elegido.»; en un cambio de plan, «Este código da un descuento a un negocio que empieza a pagar un plan, no a un cambio de plan.». Mientras dura uno de unos meses, pasar a anual dice «Este negocio tiene un descuento hasta el …: podrá pasar a la facturación anual después.» y no cambia nada. Cambiar a un plan que el descuento no cubre (no lo nombra, o se creó después del código) sí se puede: ese plan se cobra entero y Suscripciones ya no enseña el descuento. Cancelar siempre se puede, y el plan acaba al final del periodo. En el admin, usado un código, su descuento ya no cambia de condiciones, y ni el descuento ni el código se borran (se desactivan).
 Implicados: el negocio de plataforma de ERPlora (emite las facturas con descuento, también las de 0 €, BILLING-F25)
 
 ### BILLING-F13 Cancelar el plan al final del periodo

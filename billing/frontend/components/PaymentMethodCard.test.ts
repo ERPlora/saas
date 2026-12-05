@@ -49,12 +49,30 @@ describe('PaymentMethodCard', () => {
   });
 
   it('Stripe away, or no card: it says so', async () => {
-    expect((await card(paymentMethod({ card: null, unavailable: true }))).q('payment-card-detail').text()).toBe(
-      'We cannot show the card right now: try again in a few minutes.',
-    );
+    for (const billed of [true, false]) {
+      expect((await card(paymentMethod({ card: null, unavailable: true, billed }))).q('payment-card-detail').text()).toBe(
+        'We cannot show the card right now: try again in a few minutes.',
+      );
+    }
+    // A plan Stripe bills without a card on file: it still says what it pays, and the card can be put there.
     const none = await card(paymentMethod({ card: null }));
     expect(none.q('payment-card').text()).toBe('No card saved yet.');
     expect(none.q('payment-card-detail').text()).toBe('Pays Panadería López and Bar La Plaza');
+    expect(none.q('payment-change').exists()).toBe(true);
+  });
+
+  it.each([
+    ['web', 'en', 'No card saved yet.'],
+    ['web', 'es', 'Aún no hay ninguna tarjeta guardada.'],
+    ['desktop', 'es', 'Aún no hay ninguna tarjeta guardada.'],
+  ] as const)('before the first payment, on the %s surface in %s, it only says there is no card yet', async (surface, locale, text) => {
+    applySurface(surface);
+    const s = await card(paymentMethod({ card: null, billed: false }), locale);
+    expect(s.q('payment-card').text()).toBe(text);
+    // Nothing to change and nothing paid: no «Pays …» naming a business on Free, no «Change card», no word on how.
+    for (const id of ['payment-card-detail', 'payment-change', 'payment-secure', 'payment-app']) {
+      expect(s.q(id).exists(), id).toBe(false);
+    }
   });
 
   it.each(['desktop', 'mobile', 'account'] as const)('on the %s surface it says how to change it, without a button nor a link', async (surface) => {

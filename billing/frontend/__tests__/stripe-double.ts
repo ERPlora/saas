@@ -1,6 +1,8 @@
 // A stand-in for Stripe.js (`window.Stripe`) in the Store's tests: the Embedded Checkout cannot run
 // without Stripe, so the double records the publishable key, the client secret the page hands over, the
 // container it mounts into, and lets a test complete the payment (`complete()`) or fail the mount.
+import { vi } from 'vitest';
+
 export interface EmbeddedCheckoutDouble {
   mountedOn: Element | string | null;
   destroyed: boolean;
@@ -56,4 +58,13 @@ export function stripeDouble(): StripeDouble {
     },
   };
   return double;
+}
+
+/**
+ * `../stripe-js` with `loadStripeJs` a spy the tests point at their double. `vi.mock` is hoisted in each test file, so
+ * the file keeps its own call and hands this factory over:
+ *   vi.mock('../stripe-js', async (original) => (await import('../__tests__/stripe-double')).stripeJsWithLoadSpy(original));
+ */
+export async function stripeJsWithLoadSpy(original: <T>() => Promise<T>) {
+  return { ...(await original<typeof import('../stripe-js')>()), loadStripeJs: vi.fn() };
 }
