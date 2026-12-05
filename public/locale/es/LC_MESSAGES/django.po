@@ -1639,8 +1639,8 @@ msgstr "El catálogo es dinámico. Estamos preparando la mejor configuración de
 
 #: templates/public/industries/detail.html
 #, python-format
-msgid "Questions we get about %(name)s"
-msgstr "Preguntas que nos hacen sobre %(name)s"
+msgid "Questions about ERPlora for your %(business)s"
+msgstr "Preguntas sobre ERPlora para tu %(business)s"
 
 #: templates/public/industries/detail.html
 msgid "Read on"

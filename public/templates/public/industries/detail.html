@@ -12,7 +12,7 @@
     vertical, no block;
   - the FAQ renders the same list as the FAQPage JSON-LD (public.industries.faq_items), with the
     bare ion-accordion of /pricing/;
-  - the closing band names the business type inside its sentence, as the headline does;
+  - the FAQ's heading and the closing band name the business type inside their sentence, as the headline does;
   - the onward links are /pricing/, /apps/, /features/ and /compliance/. The page is pan-European:
     it names no country's tax law.
 {% endcomment %}
@@ -62,7 +62,7 @@
     <div class="ep-container ep-section-content">
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "FAQ" %}</span>
-        <h2 class="ep-section-title">{% blocktrans trimmed with name=industry.name %}Questions we get about {{ name }}{% endblocktrans %}</h2>
+        <h2 class="ep-section-title">{% blocktrans trimmed with business=industry.subject %}Questions about ERPlora for your {{ business }}{% endblocktrans %}</h2>
       </header>
       <ion-accordion-group value="{{ faq_items.0.key }}">
         {% for item in faq_items %}

@@ -30,6 +30,7 @@ ACRONYM = re.compile(r"^[A-Z]{2,}$")
 HEADLINE = {"en": "POS and ERP software for your {}", "es": "Software TPV y ERP para tu {}"}
 FIT_QUESTION = {"en": "Is ERPlora a good fit for your {}?", "es": "¿ERPlora encaja en tu {}?"}
 CLOSING_BAND = {"en": "Start your {} with ERPlora", "es": "Arranca tu {} con ERPlora"}
+FAQ_HEADING = {"en": "Questions about ERPlora for your {}", "es": "Preguntas sobre ERPlora para tu {}"}
 
 
 def _activities() -> list[dict]:
@@ -90,7 +91,7 @@ def test_the_phrase_check_catches_the_labels_that_were_lowercased_into_the_page(
 
 
 def test_every_page_of_the_taxonomy_names_its_type_with_its_phrase(client, taxonomy):
-    """The headline, the FAQ and the closing band of every business type, in English and Spanish."""
+    """The headline, the FAQ and its heading and the closing band of every business type, in English and Spanish."""
     wrong = {}
     for row in taxonomy:
         for language in LANGUAGES:
@@ -99,12 +100,14 @@ def test_every_page_of_the_taxonomy_names_its_type_with_its_phrase(client, taxon
             seen = {
                 "headline": _text(main, "<h1", "</h1>"),
                 "fit": FIT_QUESTION[language].format(phrase) in main,
+                "faq heading": _text(main, '<section id="faq"', "</h2>").endswith(FAQ_HEADING[language].format(phrase)),
                 "closing band": CLOSING_BAND[language].format(phrase) in main,
                 "article": language == "en" and f" a {phrase}" in strip_tags(main),
             }
             expected = {
                 "headline": HEADLINE[language].format(phrase),
                 "fit": True,
+                "faq heading": True,
                 "closing band": True,
                 "article": False,
             }
