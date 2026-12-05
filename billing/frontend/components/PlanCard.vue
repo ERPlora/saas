@@ -10,7 +10,7 @@
 //     only stops the next charges.
 import { CollapsibleChecklist, StatusPill } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonCard, IonCardContent, IonNote } from '@ionic/vue';
+import { IonButton, IonCard, IonCardContent, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -31,6 +31,8 @@ const props = defineProps<{
   block: Block | null;
   /** The name of the plan a downgrade that waits moves the business to (`subscription.scheduled_change`). */
   scheduledPlanName?: string;
+  /** «Keep the plan» is on its way: its button waits, with a spinner. */
+  keeping?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -95,8 +97,8 @@ function freeAction(): PlanAction | null {
 
 /** The card of the plan the business pays keeps a cancellation or a downgrade that waits, or switches its billing. */
 function ownPlanAction(): PlanAction | null {
-  if (cancelling.value) return { kind: 'keep', disabled: !!props.block, hint: unpaid.value };
-  if (scheduled.value) return { kind: 'keep', disabled: false, hint: '' };
+  if (cancelling.value) return { kind: 'keep', disabled: !!props.block || props.keeping, hint: unpaid.value };
+  if (scheduled.value) return { kind: 'keep', disabled: props.keeping, hint: '' };
   if (props.period !== props.subscription?.billing_interval) return charging('switch');
   return null;
 }
@@ -287,7 +289,14 @@ function run(): void {
             :data-testid="`plan-${action.kind}`"
             @click="run"
           >
+            <ion-spinner
+              v-if="keeping && action.kind === 'keep'"
+              slot="start"
+              name="crescent"
+              aria-hidden="true"
+            />
             <HubIcon
+              v-else
               slot="start"
               :name="ICONS[action.kind]"
               aria-hidden="true"

@@ -203,7 +203,7 @@ const planToCancel = computed<PlanToCancel | null>(() =>
 
 async function keepThePlan(): Promise<void> {
   const hub = business.value;
-  if (!hub) return;
+  if (!hub || keepPlan.pending.value) return;
   try {
     const out = await keepPlan.run({ hub_id: hub.id });
     apply(out);
@@ -215,10 +215,13 @@ async function keepThePlan(): Promise<void> {
 
 /** A bought module ends with its period: its «Cancel module» dialog is open while it is set. */
 const moduleToCancel = shallowRef<SaleModule | null>(null);
+/** The module whose «Keep» is on its way: one keep at a time. */
+const keepingModule = shallowRef<string | null>(null);
 
 async function keepTheModule(module: SaleModule): Promise<void> {
   const hub = business.value;
-  if (!hub) return;
+  if (!hub || keepingModule.value) return;
+  keepingModule.value = module.slug;
   try {
     const out = await keepModule.run({ hub_id: hub.id, module: module.slug });
     apply(out);
@@ -226,6 +229,8 @@ async function keepTheModule(module: SaleModule): Promise<void> {
     toastSuccess(date ? t('billing.modules.kept', { module: module.name, date }) : t('billing.modules.keptNoDate', { module: module.name }));
   } catch {
     toastInfo(text(keepModule.error.value));
+  } finally {
+    keepingModule.value = null;
   }
 }
 </script>
@@ -358,6 +363,7 @@ async function keepTheModule(module: SaleModule): Promise<void> {
           :subscription="subscription"
           :block="block"
           :scheduled-plan-name="scheduledPlanName"
+          :keeping="keepPlan.pending.value"
           @upgrade="upgrade"
           @change="change"
           @switch="switchBilling"
@@ -401,6 +407,7 @@ async function keepTheModule(module: SaleModule): Promise<void> {
             :interval="interval"
             :block="block"
             :activating="activating.has(`${business?.id}:${module.slug}`)"
+            :keeping="keepingModule === module.slug"
             :business-name="business?.name ?? ''"
             :renewal="renewal"
             @add="addModule(module)"

@@ -23,7 +23,10 @@ const BOOKING: SaleModule = {
 };
 const nb = (text: string) => text.replace(/ €/g, ' €');
 
-async function card(module: Partial<SaleModule> = {}, extra: { interval?: 'month' | 'year'; block?: Block | null; activating?: boolean; renewal?: string | null; locale?: 'en' | 'es' } = {}) {
+async function card(
+  module: Partial<SaleModule> = {},
+  extra: { interval?: 'month' | 'year'; block?: Block | null; activating?: boolean; keeping?: boolean; renewal?: string | null; locale?: 'en' | 'es' } = {},
+) {
   const { locale, ...props } = extra;
   const m = await mountBilling(ModuleCard, {
     locale,
@@ -87,6 +90,14 @@ describe('ModuleCard', () => {
     expect(s.el('module-keep').text()).toBe('Keep · no charge today');
     await s.el('module-keep').trigger('click');
     expect(s.wrapper.emitted('keep')).toHaveLength(1);
+  });
+
+  it('while it is being kept, «Keep» waits with a spinner and a tap does nothing', async () => {
+    const s = await card({ owned: true, source: 'purchase', validUntil: '2026-10-31T12:00:00Z' }, { keeping: true });
+    expect(s.disabled('module-keep')).toBe(true);
+    expect(s.el('module-keep').find('ion-spinner').exists()).toBe(true);
+    await s.el('module-keep').trigger('click');
+    expect(s.wrapper.emitted('keep')).toBeUndefined();
   });
 
   it('with an unpaid invoice nothing charges, and it says why', async () => {

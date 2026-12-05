@@ -94,6 +94,47 @@ describe('StoreShop', () => {
     expect(s.el('module-loyalty').find('[data-testid="module-owned"]').exists()).toBe(true);
   });
 
+  it('two quick taps on «Keep · no charge today» keep the module once: one request, one notice, and only its button waits meanwhile', async () => {
+    const cancelled = { owned: true, source: 'purchase', valid_until: '2026-10-31T12:00:00Z' } as const;
+    const both = catalog('bakery', { modules: [storeModule('booking', 900, cancelled), storeModule('loyalty', 600, cancelled)] });
+    let answerKeep!: (response: Response) => void;
+    const s = await setup({
+      tab: 'modules',
+      answer: ({ path }) => {
+        if (path === '/api/billing/store') return Response.json(both);
+        if (path === '/api/billing/module/keep') return new Promise<Response>((resolve) => (answerKeep = resolve));
+        return undefined;
+      },
+    });
+    const keep = s.el('module-loyalty').find('[data-testid="module-keep"]').element as HTMLElement;
+    keep.click();
+    keep.click();
+    await flush();
+    const waiting = s.el('module-loyalty').find('[data-testid="module-keep"]');
+    expect((waiting.element as unknown as { disabled: boolean }).disabled).toBe(true);
+    expect(waiting.find('ion-spinner').exists()).toBe(true);
+    expect(s.el('module-booking').find('[data-testid="module-keep"]').find('ion-spinner').exists()).toBe(false);
+    answerKeep(Response.json({ hub_id: 'bakery', plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: false, current_period_end: '2026-10-31T12:00:00Z', trial_end: null, modules: [{ slug: 'loyalty', source: 'purchase', valid_until: null }] }));
+    await flush();
+    expect(s.calls().filter((call) => call.path === '/api/billing/module/keep')).toHaveLength(1);
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it('after a refused keep, the module’s «Keep» works again', async () => {
+    const s = await setup({
+      tab: 'modules',
+      answer: ({ path }) => (path === '/api/billing/module/keep' ? apiError(409, 'billing.plan_change_pending', 'Undo the scheduled plan change first.') : undefined),
+    });
+    const keep = () => s.el('module-loyalty').find('[data-testid="module-keep"]');
+    await keep().trigger('click');
+    await flush();
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect((keep().element as unknown as { disabled: boolean }).disabled).toBe(false);
+    await keep().trigger('click');
+    await flush();
+    expect(s.calls().filter((call) => call.path === '/api/billing/module/keep')).toHaveLength(2);
+  });
+
   it('«Cancel module» confirms with the date it ends, cancels it, and it can be kept until then', async () => {
     const owned = catalog('bakery', { modules: [storeModule('booking', 900, { owned: true, source: 'purchase' })] });
     const s = await setup({
