@@ -84,12 +84,18 @@
             return true;
         }
 
+        // One message per send: once it is on its way, the button is disabled and a second tap sends nothing.
+        var button = form.querySelector('ion-button[type="submit"]');
         form.addEventListener('submit', function (e) {
-            if (form.dataset.verified === '1') return;  // the second submit, already checked
             e.preventDefault();
             if (!validate()) return;
-            form.dataset.verified = '1';
+            button.disabled = true;
             form.submit();
+        });
+
+        // The browser's back-forward cache brings the page back as it was left: ready to send again.
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) button.disabled = false;
         });
 
         // Clears the invalid state while typing.
