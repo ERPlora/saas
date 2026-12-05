@@ -254,7 +254,9 @@
         "verified": "Your email is verified",
         "changed": "Your email is now {email}",
         "wrongCode": "That code is not right. Tries left: {left}.",
-        "codeSpent": "That code no longer works: ask for a new one."
+        "codeSpent": "That code no longer works: ask for a new one.",
+        "invalidAddress": "Enter a valid email address.",
+        "checkMarked": "Check the highlighted details."
       },
       "photo": {
         "change": "Change photo",

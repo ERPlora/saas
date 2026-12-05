@@ -425,6 +425,31 @@ test('an email the server refuses says why on its field, and on top to look at i
   expect(errors).toEqual([]);
 });
 
+test('ACCOUNTS-F21 · a mistyped new email says why on its field once left, and on top, until it is fixed', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await signIn(page.request, panelAccount('first'));
+  const field = page.getByTestId('email-change-address');
+  for (const { width, height } of VIEWPORTS) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/dashboard/account/profile');
+    await page.getByTestId('profile-email-change').click();
+    await field.locator('input').fill('nope@@x.com');
+    await expect(field.locator('.error-text')).toBeHidden();
+    await field.locator('input').blur();
+    await expect(field).toHaveClass(/ion-invalid/);
+    await expect(field.locator('.error-text')).toHaveText('Enter a valid email address.');
+    await expect(page.getByTestId('email-change-error')).toHaveText('Check the highlighted details.');
+    await expect(page.getByTestId('email-change-submit')).toHaveJSProperty('disabled', true);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: shot(`SAAS-801-mistyped-email-${width}`) });
+    await field.locator('input').fill('nope@x.com');
+    await expect(field.locator('.error-text')).toBeHidden();
+    await expect(page.getByTestId('email-change-error')).toBeHidden();
+    await expect(page.getByTestId('email-change-submit')).toHaveJSProperty('disabled', false);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('the email changes with the code mailed to the new address', async ({ page }) => {
   const errors = watchPageErrors(page);
   const next = 'e2e-first-new@example.com';
