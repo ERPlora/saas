@@ -176,7 +176,8 @@
       "icon": "ion:sparkles-outline",
       "color": "#006064",
       "display_order": 1,
-      "sector": "construction"
+      "sector": "construction",
+      "vertical": "invoicing"
     },
     {
       "code": "construction_company",
@@ -187,7 +188,8 @@
       "icon": "ion:construct-outline",
       "color": "#e65100",
       "display_order": 2,
-      "sector": "construction"
+      "sector": "construction",
+      "vertical": "invoicing"
     },
     {
       "code": "home_services",
@@ -198,7 +200,8 @@
       "icon": "ion:home-outline",
       "color": "#bf360c",
       "display_order": 3,
-      "sector": "construction"
+      "sector": "construction",
+      "vertical": "invoicing"
     },
     {
       "code": "installer",
@@ -209,7 +212,8 @@
       "icon": "ion:flash-outline",
       "color": "#f57f17",
       "display_order": 4,
-      "sector": "construction"
+      "sector": "construction",
+      "vertical": "invoicing"
     },
     {
       "code": "maintenance_company",
@@ -220,7 +224,8 @@
       "icon": "ion:build-outline",
       "color": "#4e342e",
       "display_order": 5,
-      "sector": "construction"
+      "sector": "construction",
+      "vertical": "invoicing"
     },
     {
       "code": "driving_school",
@@ -724,7 +729,8 @@
       "icon": "ion:calculator-outline",
       "color": "#1b5e20",
       "display_order": 1,
-      "sector": "professional_services"
+      "sector": "professional_services",
+      "vertical": "invoicing"
     },
     {
       "code": "consulting",
@@ -735,7 +741,8 @@
       "icon": "ion:briefcase-outline",
       "color": "#1a237e",
       "display_order": 2,
-      "sector": "professional_services"
+      "sector": "professional_services",
+      "vertical": "invoicing"
     },
     {
       "code": "it_services",
@@ -746,7 +753,8 @@
       "icon": "ion:laptop-outline",
       "color": "#0d47a1",
       "display_order": 3,
-      "sector": "professional_services"
+      "sector": "professional_services",
+      "vertical": "invoicing"
     },
     {
       "code": "law_firm",
@@ -757,7 +765,8 @@
       "icon": "ion:library-outline",
       "color": "#212121",
       "display_order": 4,
-      "sector": "professional_services"
+      "sector": "professional_services",
+      "vertical": "invoicing"
     },
     {
       "code": "marketing_agency",
@@ -768,7 +777,8 @@
       "icon": "ion:megaphone-outline",
       "color": "#ff6b35",
       "display_order": 5,
-      "sector": "professional_services"
+      "sector": "professional_services",
+      "vertical": "invoicing"
     },
     {
       "code": "property_management",
@@ -779,7 +789,8 @@
       "icon": "ion:business-outline",
       "color": "#004d40",
       "display_order": 1,
-      "sector": "real_estate"
+      "sector": "real_estate",
+      "vertical": "invoicing"
     },
     {
       "code": "real_estate_agency",
@@ -790,7 +801,8 @@
       "icon": "ion:home-outline",
       "color": "#1b5e20",
       "display_order": 2,
-      "sector": "real_estate"
+      "sector": "real_estate",
+      "vertical": "invoicing"
     },
     {
       "code": "vacation_rental_mgmt",

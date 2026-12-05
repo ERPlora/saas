@@ -149,7 +149,8 @@ def _answer(ctx: OperationContext, transfer_id: UUID, party: str) -> HubOwnershi
     input=ByIdIn,
     output=OwnershipTransferOut,
     ai=AI(
-        description="Accepts the offer to become the owner of a business; the previous owner stays as administrator.",
+        description="Accepts the offer to become the owner of a business, by its id in the `ownership_offers` of "
+                    "`hubs__business__list`; the previous owner stays as administrator.",
         asks={
             "en": ("accept ownership of the bar", "yes, I'll take over the salon", "accept the transfer of Café Luna"),
             "es": (
@@ -223,7 +224,8 @@ def _resolve(transfer: HubOwnershipTransfer, status: str) -> None:
     output=OwnershipTransferOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Declines the offer to become the owner of a business; nothing changes.",
+        description="Declines the offer to become the owner of a business, by its id in the `ownership_offers` of "
+                    "`hubs__business__list`; nothing changes.",
         asks={
             "en": (
                 "decline the ownership of the bar",
@@ -255,7 +257,8 @@ def ownership_decline(ctx: OperationContext, data: ByIdIn) -> dict:
     output=OwnershipTransferOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="The owner withdraws an offer of the business nobody answered yet.",
+        description="The owner withdraws an offer of the business nobody answered yet, by its id: the business's "
+                    "`pending_transfer` in `hubs__business__get`.",
         asks={
             "en": (
                 "cancel the transfer of the bar",

@@ -27,6 +27,18 @@ VERTICALS = {
     "tapas_bar": "restaurant",
     "hair_salon": "hair_salon",
     "barber_shop": "hair_salon",
+    "accounting_firm": "invoicing",
+    "consulting": "invoicing",
+    "it_services": "invoicing",
+    "law_firm": "invoicing",
+    "marketing_agency": "invoicing",
+    "construction_company": "invoicing",
+    "home_services": "invoicing",
+    "installer": "invoicing",
+    "maintenance_company": "invoicing",
+    "cleaning_company": "invoicing",
+    "property_management": "invoicing",
+    "real_estate_agency": "invoicing",
 }
 
 
