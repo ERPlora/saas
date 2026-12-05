@@ -165,8 +165,18 @@ class TestWhatItWrites:
         name = "Spanish" if language == "es" else "English"
         assert last_rule.startswith(f"Write everything you say in {name}, also what you say before or between your tools")
         assert ("results are in English: tell what they say in Spanish" in last_rule) == (language == "es")
-        # The panel shows as the answer only its last message: what it writes beside a tool leaves the bubble.
-        assert last_rule.endswith("Only your last message, the one that calls no tool, reaches the person: write your whole answer there.")
+
+    @pytest.mark.parametrize("sells", [True, False])
+    @pytest.mark.parametrize("language", ["es", "en"])
+    def test_they_say_only_its_last_message_reaches_the_person(self, language, sells):
+        """The panel keeps as the answer only the model's last message, the one that calls no tool: what it writes beside
+        a tool leaves the bubble, so the whole answer goes there."""
+        text = assistant_instructions.instructions(
+            language=language, account=assistant.Account("Lena"), screens={}, sells=sells
+        )
+
+        rules = [" ".join(rule.split()) for rule in text.split("\n- ")]
+        assert "Only your last message, the one that calls no tool, reaches the person: write your whole answer there." in rules
 
     @pytest.mark.parametrize("sells", [True, False])
     def test_they_never_name_a_record_or_a_datum_by_its_code(self, sells):
