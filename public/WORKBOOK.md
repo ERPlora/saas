@@ -211,7 +211,7 @@ Pasos:
 4. Después, la tabla de lo incluido en cada plan (también los de mejora), con las apps activadas a la vez de cada uno, el mismo tope que aplica el Hub («Ilimitadas» sin tope), y su «Dominio propio» («Para tu web» o «No incluido»); las comparativas con otros ERP y las preguntas frecuentes, donde la de cambiar de plan explica que bajar no apaga ninguna app: con más apps activadas que el tope nuevo, se quedan activadas y no se pueden activar más hasta estar por debajo, y la del IVA («¿Estos precios llevan el IVA incluido?») dice que los precios son sin IVA y que, por ahora, solo se vende a quien se factura en España: el IVA sale de la dirección de facturación; península y Baleares suman el 21 %; Canarias, Ceuta y Melilla van sin IVA y solo a empresas y profesionales, que dan su NIF y declaran ellas el IGIC o el IPSI. Nada se ofrece por contacto.
 Entra: los planes a la venta, también los de mejora (activos y no internos), en el orden que les da el personal.
 Sale: nada guardado; los datos estructurados de las preguntas frecuentes, salidos de la misma lista que el desplegable.
-Si falla: sin planes a la venta, la página lo dice y no pinta tablas ni «Más capacidad»; sin planes de mejora, no hay «Más capacidad». Si el precio anual no ahorra ningún mes entero, la tarjeta dice solo el precio del año, sin «meses gratis». Un plan sin mensajes de asistente o de WhatsApp no los nombra; uno sin dominio propio tampoco lo nombra, y si ningún plan a la venta lo incluye, la tabla no tiene esa columna. Ni la pregunta del IVA ni la nota de debajo de los precios dicen que se vende a un país al que el pago no vende (VIES, inversión del sujeto pasivo, Reino Unido).
+Si falla: sin planes a la venta, la página lo dice, ofrece «Contáctanos» y no pinta tablas ni «Más capacidad»; sin planes de mejora, no hay «Más capacidad». Si el precio anual no ahorra ningún mes entero, la tarjeta dice solo el precio del año, sin «meses gratis». Un plan sin mensajes de asistente o de WhatsApp no los nombra; uno sin dominio propio tampoco lo nombra, y si ningún plan a la venta lo incluye, la tabla no tiene esa columna. Ni la pregunta del IVA ni la nota de debajo de los precios dicen que se vende a un país al que el pago no vende (VIES, inversión del sujeto pasivo, Reino Unido).
 Implicados: hubs (los planes), billing (el cobro, PUBLIC-F04; a quién se vende, BILLING-F02)
 
 ### PUBLIC-F03 Ver el detalle de un plan
@@ -311,7 +311,7 @@ Actor: visitante
 Pantalla: Sobre nosotros, Colabora
 Pasos:
 1. «Sobre Nosotros» cuenta la misión, cómo se guardan los datos de cada negocio y que todas las apps son de ERPlora.
-2. «Colabora» explica el programa en cuatro pasos y ofrece un negocio completo gratis durante un año, valorado en lo que cuesta un año del plan de pago más barato (su precio anual), con los sectores y tipos de negocio que hay hoy; «Solicitar Ahora» lleva al contacto con el asunto del programa.
+2. «Colabora» explica el programa en tres pasos y ofrece un negocio completo gratis durante un año, valorado en lo que cuesta un año del plan de pago más barato (su precio anual), con los sectores y tipos de negocio que hay hoy; «Solicitar Ahora» lleva al contacto con el asunto del programa.
 3. La dirección antigua de la empresa lleva para siempre a «Sobre Nosotros»; Blog, Empleos y Prensa son páginas «Muy pronto» (PUBLIC-F12).
 Entra: los planes a la venta y la taxonomía (sectores y tipos de negocio activos).
 Sale: nada guardado; la solicitud llega como mensaje del formulario de contacto.
@@ -403,7 +403,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Contacto
 Pasos:
-1. «Contacto» del menú y del pie, «Contactar con soporte» de Soporte y los botones de contacto de Planes y precios y de Sectores abren el formulario.
+1. «Contacto» del menú y del pie, «Contactar con soporte» de Soporte y «Contáctanos» de Sectores abren el formulario; Planes y precios solo lo ofrece cuando no hay ningún plan a la venta (PUBLIC-F02).
 2. Desde Colabora, «Únete al Programa» y «Solicitar Ahora» lo abren con el tema del programa de colaboradores; desde Seguridad, «Contactar con el Equipo de Seguridad» lo abre con el tema de seguridad.
 3. El tema viaja con el mensaje: el equipo lo lee en el asunto del correo.
 Entra: la página de la que se llega.
