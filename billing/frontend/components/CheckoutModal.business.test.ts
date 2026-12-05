@@ -12,6 +12,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 
 import { completeWhileThePageIsOnItsWay, happy, type Handler, PLAN, playStripeJsEachTest, PROFILE, setup } from '../__tests__/checkout-modal';
 import { flush } from '../__tests__/mount-billing';
+import { loadStripeJs } from '../stripe-js';
 
 const stripe = playStripeJsEachTest();
 
@@ -67,6 +68,22 @@ describe('CheckoutModal, for the business it was opened for', () => {
     await flush();
     const writes = s.calls().filter((c) => c.method !== 'GET');
     expect(writes.map((c) => (c.body as { hub_id: string }).hub_id)).toEqual(['cafe', 'cafe']);
+  });
+
+  it('after a payment that could not open, «Retry» and the payment are still the business’s it names', async () => {
+    vi.mocked(loadStripeJs).mockImplementationOnce(() => Promise.reject(new Error('Stripe.js could not be loaded')));
+    const shown = reactive({ business: CAFE });
+    const s = await setup(happy, PLAN, shown);
+    shown.business = NORTE;
+    await flush();
+    s.q('checkout-retry')?.click();
+    await flush();
+    await flush();
+    expect(s.calls().slice(-2).map((c) => c.body ?? c.query)).toEqual([{ hub_id: 'cafe' }, { hub_id: 'cafe', ...STARTER_YEARLY }]);
+    stripe.complete();
+    await flush();
+    expect(s.router.currentRoute.value.fullPath).toBe('/dashboard/businesses/cafe/summary');
+    expect(toastSuccess).toHaveBeenCalledWith('Café Central is now on Starter');
   });
 
   it('opened again after the Store picked another business, it is that business’s payment', async () => {
