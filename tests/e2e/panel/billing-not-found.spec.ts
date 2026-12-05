@@ -4,11 +4,12 @@
 import { createAccountWarm, panelAccount, qaAccount, removeAccountsWarm } from './accounts';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { watchPageErrors } from './page-events';
-import { settled, shot, sidewaysScroll } from './screen';
+import { captureAtEverySize } from './screen';
 import { signInAs } from './session';
 
 const BILLING = qaAccount('BILLING', panelAccount('billing'));
 const PREFIX = 'e2e-invoice-stranger-';
+const atEverySize = captureAtEverySize('billing-not-found');
 
 seededAndSignedInWarm('billing_seed.py', BILLING);
 test.afterAll(() => removeAccountsWarm(PREFIX));
@@ -32,12 +33,7 @@ test('BILLING-F36: an invoice of another account is not found, without «Retry»
   await expect(notice).not.toContainText('conexión');
   await expect(page.getByTestId('invoice-retry')).toHaveCount(0);
 
-  for (const [width, height] of [[1440, 900], [820, 1180], [375, 667]] as const) {
-    await page.setViewportSize({ width, height });
-    await settled(page);
-    expect(await sidewaysScroll(page), `${width}x${height}`).toEqual([]);
-    await page.screenshot({ path: shot(`billing-invoice-not-found-${width}x${height}`), fullPage: true });
-  }
+  await atEverySize(page, 'invoice', () => expect(notice).toBeVisible());
 
   await page.getByTestId('topbar-back').click();
   await expect(page).toHaveURL(/\/dashboard\/billing\/invoices$/);
