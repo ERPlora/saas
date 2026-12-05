@@ -92,6 +92,8 @@ class TurnRequest:
     system: str = ""
     max_tokens: int = 4096
     temperature: float | None = None
+    #: The name of one of ``tools`` the model has to call (how a caller gets an answer of a fixed shape).
+    tool_choice: str | None = None
 
 
 @dataclass(frozen=True)

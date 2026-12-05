@@ -177,6 +177,14 @@ class AIModel(models.Model):
     )
     supports_tools = models.BooleanField(_("tools"), default=True)
     supports_vision = models.BooleanField(_("images"), default=False)
+    supports_tool_choice = models.BooleanField(
+        _("forced tool"),
+        default=True,
+        help_text=_(
+            "Off for a model that refuses to be made to call a given tool, such as one that reasons by default: a turn "
+            "that needs an answer of a fixed shape skips it."
+        ),
+    )
     is_available = models.BooleanField(
         _("available"), default=True, help_text=_("Off: it can neither be tried nor answer.")
     )
