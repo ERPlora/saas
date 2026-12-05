@@ -379,7 +379,7 @@ class Turn:
 async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
     """The checks before the model is called, each a refusal that counts nothing: the conversation (413, 422), the
     route (503 ``assistant.no_model`` or ``assistant.provider_not_configured``; a turn that obliges a tool leaves out
-    the models that cannot call tools, and with none left is 503 ``assistant.tool_choice_unsupported``) and, unless
+    the models that cannot be obliged, and with none left is 503 ``assistant.tool_choice_unsupported``) and, unless
     it answers the tools the caller was asked for, a message of the allowance (429 ``assistant.quota_exceeded``).
     ``data`` carries the turn's ``messages``, ``instructions``, ``tools``, ``continuation`` and ``tool_choice``
     (``assistant.schemas.TurnIn``, or the panel's); ``answer_kept``, which every door has to say: whether its caller
@@ -398,7 +398,7 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
             raise
         logger.warning("assistant.turn.no_route code=%s", refused.code)
         raise Refused(503, refused.code, refused.message, retriable=False) from None
-    candidates = [candidate for candidate in route.candidates if forced is None or candidate.supports_tools]
+    candidates = [candidate for candidate in route.candidates if forced is None or candidate.supports_tool_choice]
     if not candidates:
         raise Refused(503, "assistant.tool_choice_unsupported", "No model that answers can call a tool.", retriable=False)
     claim = None

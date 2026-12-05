@@ -99,6 +99,8 @@ class RouteCandidate(Schema):
     price_cache_write_per_1m: Decimal | None = None
     supports_tools: bool
     supports_vision: bool
+    #: Whether it can be made to call a given tool: it calls tools and accepts a forced one.
+    supports_tool_choice: bool
 
 
 class RouteOut(Schema):

@@ -1,8 +1,10 @@
 """A turn that obliges the model to call one tool of the Hub (``tool_choice``), on both doors (ASSISTANT-F12 and
 ASSISTANT-F13): how the Hub gets an answer of a fixed shape, such as the data read from an invoice. The tool is sent to
 the provider as the one it has to call, erplora.com offers none of its own tools nor speaks of them in that turn, and
-the turn spends one message, as any other. A model that cannot call tools is not asked: the fallback answers, and with
-neither the turn is refused before the model, spending nothing. Without ``tool_choice`` the turn is the usual one."""
+the turn spends one message, as any other. A model that calls no tools, or refuses a forced one (one that reasons by
+default), is not asked: the fallback answers if it can, with neither the turn is refused before the model, spending
+nothing, and a passing failure of the one asked reaches the Hub as worth repeating, not as a refusal of a fallback that
+was never fit to answer. Without ``tool_choice`` the turn is the usual one, its fallback included."""
 
 import pytest
 from django.test import Client
@@ -93,10 +95,21 @@ def test_the_live_door_obliges_the_same(client, internal, business, answering, f
     assert sent(fake_provider)[0]["tool_choice"] == {"type": "function", "function": {"name": "record_expense"}}
 
 
-def test_a_model_that_cannot_call_tools_leaves_the_turn_to_its_fallback(client, internal, business, answering, fake_provider):
-    AIModel.objects.filter(pk=answering.pk).update(supports_tools=False)
-    backup = AIModel.objects.create(provider=answering.provider, model_id="gpt-backup", display_name="Backup")
+#: What keeps a model out of a turn that obliges a tool: it calls no tools, or it refuses a forced one.
+CANNOT_BE_OBLIGED = ["supports_tools", "supports_tool_choice"]
+
+
+def with_backup(answering, **flags) -> AIModel:
+    """The policy's fallback, a second model of the same provider."""
+    backup = AIModel.objects.create(provider=answering.provider, model_id="gpt-backup", display_name="Backup", **flags)
     AIRoutingPolicy.objects.filter(slot=AIRoutingPolicy.SLOT).update(fallback_model=backup)
+    return backup
+
+
+@pytest.mark.parametrize("flag", CANNOT_BE_OBLIGED)
+def test_a_model_that_cannot_be_obliged_leaves_the_turn_to_its_fallback(flag, client, internal, business, answering, fake_provider):
+    AIModel.objects.filter(pk=answering.pk).update(**{flag: False})
+    with_backup(answering)
     fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("record_expense", "{}"))
 
     response = door(client, JSON, reading(business))
@@ -106,9 +119,34 @@ def test_a_model_that_cannot_call_tools_leaves_the_turn_to_its_fallback(client, 
     assert (messages_spent(business, "gpt-test"), messages_spent(business, "gpt-backup")) == (0, 1)
 
 
+def test_a_passing_failure_with_no_fallback_that_accepts_it_reaches_the_hub_as_retriable(client, internal, business, answering, fake_provider):
+    with_backup(answering, supports_tool_choice=False)
+    fake_provider.reply("POST", COMPLETIONS, status=529, json={"error": {"message": "Overloaded"}})
+
+    response = door(client, JSON, reading(business))
+
+    assert response.status_code == 502
+    error = response.json()["error"]
+    assert (error["code"], error["retriable"]) == ("assistant.provider_unavailable", True)
+    assert error["quota"]["used"] == 0
+    assert [asked["model"] for asked in sent(fake_provider)] == ["gpt-test"]
+
+
+def test_a_fallback_that_refuses_a_forced_tool_still_answers_a_turn_that_obliges_none(client, internal, business, answering, fake_provider):
+    with_backup(answering, supports_tool_choice=False)
+    fake_provider.reply("POST", COMPLETIONS, status=529, json={"error": {"message": "Overloaded"}})
+    fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("record_expense", "{}"))
+
+    response = door(client, JSON, reading(business, tool_choice=None))
+
+    assert response.status_code == 200
+    assert [asked["model"] for asked in sent(fake_provider)] == ["gpt-test", "gpt-backup"]
+
+
+@pytest.mark.parametrize("flag", CANNOT_BE_OBLIGED)
 @pytest.mark.parametrize("path", [JSON, STREAM])
-def test_without_a_model_that_can_call_tools_the_turn_is_refused_spending_nothing(path, client, internal, business, answering, fake_provider):
-    AIModel.objects.filter(pk=answering.pk).update(supports_tools=False)
+def test_without_a_model_that_can_be_obliged_the_turn_is_refused_spending_nothing(path, flag, client, internal, business, answering, fake_provider):
+    AIModel.objects.filter(pk=answering.pk).update(**{flag: False})
 
     response = door(client, path, reading(business))
 
