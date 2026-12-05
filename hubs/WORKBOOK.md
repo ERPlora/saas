@@ -164,7 +164,7 @@ con buscador por negocio o por correo y filtro por rol; solo se consulta.
 | Cargando | La lista y la Entrada enseñan su esqueleto; «Crear mi negocio» se apaga mientras va la petición. |
 | Vacío | Sin negocios, la lista y la Entrada son el formulario «Crea tu primer negocio» («Gratis y sin tarjeta: solo el nombre y el país.»). Una búsqueda sin resultados: «Nada coincide con la búsqueda» con «Mostrar todo». |
 | Error | «No hemos podido cargar tus negocios» con «Reintentar»; un negocio que no se pudo preparar: «Sin preparar» y «No hemos podido prepararlo. Seguimos reintentándolo; si sigue fallando, avísanos.». |
-| Preparando | La fila dice «Preparando» y «Lo estamos preparando. Se abre solo cuando esté listo.»; «Abrir» espera. |
+| Preparando | La fila dice «Preparando» y «Listo en unos segundos»; «Abrir» espera hasta que el negocio está listo. |
 | Sin conexión | «Reconectando… lo que ves puede tener unos segundos de retraso.» mientras vuelve la conexión en vivo. |
 | Sin permiso | Un negocio de otra cuenta no existe para esa persona: no se lista ni se abre, y su dirección dice «No encontramos este negocio», sin «Reintentar». Un encargado, un empleado o la gestoría que llega a la página de su negocio ve «No tienes permiso para gestionar este negocio». |
 
