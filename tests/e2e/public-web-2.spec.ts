@@ -190,6 +190,76 @@ test('PUBLIC-F16 a refused message comes back with what was typed', async ({ pag
   await clean('/contact/ refused');
 });
 
+/** Opens the contact form and fills what it asks. */
+async function fillContactForm(page: Page) {
+  await page.goto('/contact/');
+  await fill(page, 'first_name', 'Anne');
+  await fill(page, 'last_name', 'Garcia');
+  await fill(page, 'email', 'anne@example.com');
+  await fill(page, 'message', 'Two taps, one message.');
+}
+
+test('PUBLIC-F16 a double tap on «Get in touch» sends the message once', async ({ page }) => {
+  const clean = await watch(page);
+  rmSync(PUBLIC_MAIL_DIR, { recursive: true, force: true });
+  await fillContactForm(page);
+  const posts: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/contact/submit/') posts.push(request.url());
+  });
+  // The message is held on its way, as on a slow network, so that the second tap lands while it travels.
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/contact/submit/', async (route: Route) => {
+    await released;
+    // The browser drops a message on its way when a newer one replaces it: there is nothing left to continue.
+    await route.continue().catch(() => undefined);
+  });
+  // A finger taps where the button is: raw input, which the held page change does not wait for as a locator does.
+  const button = page.locator('#contact-form ion-button[type="submit"]');
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  if (!box) throw new Error('the contact form has no «Get in touch» on screen');
+  const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+  await tap();
+  await expect.poll(() => posts.length).toBe(1);
+  await tap();
+  await page.waitForTimeout(500); // time for the browser to set off a second message
+  release();
+
+  await expect(page).toHaveURL(/\/contact\/#contacto$/);
+  await expect(page.locator('ion-toast')).toContainText('within 4 business hours');
+  expect(posts).toHaveLength(1);
+  expect(mails()).toHaveLength(1);
+  await clean('/contact/ double tap');
+});
+
+test('PUBLIC-F16 a contact page the browser brings back from its cache sends again', async ({ page }) => {
+  // The page stays put: each send is counted instead of leaving it.
+  await page.addInitScript(() => {
+    const counted = window as unknown as { sends: number };
+    counted.sends = 0;
+    HTMLFormElement.prototype.submit = function () {
+      counted.sends += 1;
+    };
+  });
+  await fillContactForm(page);
+  const button = page.locator('#contact-form ion-button[type="submit"]');
+  const sends = () => page.evaluate(() => (window as unknown as { sends: number }).sends);
+
+  await button.click();
+  await expect.poll(sends).toBe(1);
+  await expect(button).toHaveAttribute('disabled');
+
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await expect(button).not.toHaveAttribute('disabled');
+  await button.click();
+  await expect.poll(sends).toBe(2);
+});
+
 test('PUBLIC-F19 no tracker configured: no notice, only technical cookies, and the choice per group', async ({
   page,
   context,
