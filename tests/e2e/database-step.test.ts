@@ -151,12 +151,12 @@ describe("a stack's database step, under Playwright", () => {
   const log = () => (existsSync(join(work, 'log')) ? readFileSync(join(work, 'log'), 'utf8').trim().split('\n') : []);
 
   /** A run of Playwright on `base`'s block; on a port another process took meanwhile, again on a new block. */
-  async function run(env: Record<string, string>, databaseTimeoutMs?: number): Promise<Run> {
+  async function run(env: Record<string, string>, databaseTimeoutMs?: number, attempts = BLOCK_ATTEMPTS): Promise<Run> {
     writeFileSync(join(work, 'playwright.config.ts'), configSource(work, databaseTimeoutMs));
     const blocks = [base];
     for (;;) {
       const { status, output } = await runOnBlock(env);
-      if (!PORT_TAKEN.test(output) || blocks.length === BLOCK_ATTEMPTS) return { status, output, blocks };
+      if (!PORT_TAKEN.test(output) || blocks.length === attempts) return { status, output, blocks };
       rmSync(join(work, 'log'), { force: true });
       base = await freeBase();
       blocks.push(base);
@@ -297,9 +297,11 @@ describe("a stack's database step, under Playwright", () => {
     const chosen = base;
     await anotherServer(chosen + 1, 200);
 
-    const result = await run({ FAKE_TAKE_VITE_PORT_ONCE: join(work, 'taken') });
+    // Two blocks lose a port on purpose: one attempt more keeps the slack the other tests have for a port the machine
+    // takes by chance.
+    const result = await run({ FAKE_TAKE_VITE_PORT_ONCE: join(work, 'taken') }, undefined, BLOCK_ATTEMPTS + 1);
 
-    expect(result.blocks, result.output).toHaveLength(3);
+    expect(result.blocks.length, result.output).toBeGreaterThanOrEqual(3);
     ranOnAnotherBlock(result, chosen);
   }, TEST_LIMIT_MS);
 
