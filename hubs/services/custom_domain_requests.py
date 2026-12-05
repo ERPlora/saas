@@ -82,7 +82,8 @@ def _hostname_of(typed: str) -> str:
     ai=AI(
         description=(
             "Connects a domain of the owner's (www.theirbusiness.com, never a root domain) to the public website of a "
-            "business whose plan includes it, and gives the two DNS records to create. Only its owner."
+            "business whose plan includes it, by its id in `hubs__business__list`, and gives the two DNS records to "
+            "create. Only its owner."
         ),
         asks={
             "en": ("connect www.barmanolo.com to my website", "I want my own domain on the salon's website"),
@@ -160,8 +161,8 @@ def _ask_for_a_certificate(row: CustomDomain) -> None:
     output=CustomDomainStatusOut,
     ai=AI(
         description=(
-            "Disconnects the own domain of a business: its website stops being served on it and stays at its address on "
-            "erplora.com. Only its owner."
+            "Disconnects the own domain of a business, by its id in `hubs__business__list`: its website stops being "
+            "served on it and stays at its address on erplora.com. Only its owner."
         ),
         asks={
             "en": ("disconnect my domain from the website", "remove www.barmanolo.com from the bar"),
