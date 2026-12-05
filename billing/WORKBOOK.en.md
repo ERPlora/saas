@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:fd515cfcb08a0247659ae956b313c89ebfdb3cd37d7a1d8b49a99d86cab5a0d1 -->
+<!-- generated from WORKBOOK.md sha256:d29f9f3a8d5f43fff51a8b65e013c9a0b360bc98c1bbff388b02908b60d496cb -->
 
 ## What it is for and who it is for
 
@@ -125,7 +125,7 @@ to upgrade or change it.
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" or the table's skeleton while the data arrives; "Working out what is charged today…" in a plan change. |
-| Empty | Invoices: "No invoices yet" and "See plans"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in and no card yet, "Payment method" says "No card saved yet.", without "Pays …" or "Change card". |
+| Empty | Invoices: "No invoices yet" and "See plans"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in and no card yet, "Payment method" only says "No card saved yet.", without "Pays …" or "Change card". |
 | Error | "We could not load …" with "Retry"; a payment that does not open says "Nothing has been charged" with "Retry". If it could not be checked whether there are unpaid invoices, the bell's panel says "Could not load notifications" with "Retry". |
 | Stripe not answering | The card: "We cannot show you the card right now: try again in a few minutes"; a payment: the notice that nothing has been charged. |
 | Unpaid invoice | The bell of the top bar, red with its number; in its panel, the notice of each business with the amount, until when it works and "Pay the invoice · …"; with the card declined, "Change card". |
