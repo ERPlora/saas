@@ -111,3 +111,19 @@ def test_every_row_says_when_it_last_changed(hospitality):
     assert datetime.fromisoformat(sectors[0]["updated_at"]) == hospitality.updated_at
     restaurant = BusinessType.objects.get(code="restaurant")
     assert datetime.fromisoformat(business_types[0]["updated_at"]) == restaurant.updated_at
+
+
+@pytest.mark.parametrize(("language", "phrase"), [("en", "IT services company"), ("es", "empresa de servicios informáticos")])
+def test_a_business_type_reads_its_phrase_in_the_callers_language(language, phrase):
+    """The name as it reads after «your» or «tu», for the sentences of the industry pages."""
+    BusinessType.objects.create(
+        code="it_services",
+        name_en="IT Services",
+        name_es="Servicios IT",
+        phrase_en="IT services company",
+        phrase_es="empresa de servicios informáticos",
+    )
+
+    (row,) = taxonomy.business_type_list(_anonymous(language), BusinessTypeListIn()).business_types
+
+    assert row.phrase == phrase

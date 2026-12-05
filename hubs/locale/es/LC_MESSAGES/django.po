@@ -665,6 +665,30 @@ msgstr ""
 "Plantilla de la que parte un hub nuevo de este tipo (hair_salon, "
 "restaurant…); vacío si no tiene."
 
+#: models/taxonomy.py
+msgid "name in a sentence (English)"
+msgstr "nombre en una frase (inglés)"
+
+#: models/taxonomy.py
+msgid "name in a sentence (Spanish)"
+msgstr "nombre en una frase (español)"
+
+#: models/taxonomy.py
+msgid ""
+"How the name reads after «your» on its industry page: «hair salon», «IT "
+"services company»."
+msgstr ""
+"Cómo se lee el nombre detrás de «your» en su página de sector: «hair "
+"salon», «IT services company»."
+
+#: models/taxonomy.py
+msgid ""
+"How the name reads after «tu» on its industry page: «peluquería», «empresa "
+"de limpieza»."
+msgstr ""
+"Cómo se lee el nombre detrás de «tu» en su página de sector: «peluquería», "
+"«empresa de limpieza»."
+
 #: models.py:333 models.py:468
 msgid "business type"
 msgstr "tipo de negocio"

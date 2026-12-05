@@ -12,6 +12,7 @@ import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
+from hubs.management.commands.seed_taxonomy import TAXONOMY_FILE
 from hubs.models import BusinessType, Sector
 
 pytestmark = pytest.mark.django_db
@@ -97,6 +98,16 @@ def test_seed_sets_the_vertical_of_the_types_that_have_one():
 
     seeded = dict(BusinessType.objects.exclude(vertical="").values_list("code", "vertical"))
     assert seeded == VERTICALS
+
+
+def test_seed_writes_the_phrase_every_business_type_reads_with_inside_a_sentence():
+    """The industry pages say «your IT services company», «tu despacho de abogados»: the seed writes both."""
+    _seed()
+
+    rows = json.loads(TAXONOMY_FILE.read_text(encoding="utf-8"))["activities"]
+    seeded = {code: (en, es) for code, en, es in BusinessType.objects.values_list("code", "phrase_en", "phrase_es")}
+    assert seeded == {row["code"]: (row["phrase_en"], row["phrase_es"]) for row in rows}
+    assert seeded["it_services"] == ("IT services company", "empresa de servicios informáticos")
 
 
 def test_seed_keeps_what_staff_edited_in_the_admin():

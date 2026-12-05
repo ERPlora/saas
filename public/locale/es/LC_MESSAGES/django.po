@@ -1451,6 +1451,15 @@ msgstr "Software TPV y ERP para tu %(business)s"
 
 #: industries.py
 #, python-format
+msgid "ERP software for your %(business)s"
+msgstr "Software de gestión para tu %(business)s"
+
+#: industries.py
+msgid "business"
+msgstr "negocio"
+
+#: industries.py
+#, python-format
 msgid "Plans start at %(price)s per month per hub, VAT excluded."
 msgstr "Los planes empiezan en %(price)s al mes por hub, IVA no incluido."
 
@@ -1466,6 +1475,11 @@ msgstr "ERPlora es una sola aplicación modular en la nube con la que llevas tu 
 
 #: industries.py
 #, python-format
+msgid "ERPlora is one modular cloud app that runs your %(business)s from any device."
+msgstr "ERPlora es una sola aplicación modular en la nube con la que llevas tu %(business)s desde cualquier dispositivo."
+
+#: industries.py
+#, python-format
 msgid "You turn on only the apps you need — %(count)s in the catalogue — and they share one database, one interface and one login."
 msgstr "Activas solo las apps que necesitas —%(count)s en el catálogo— y todas comparten una base de datos, una interfaz y un único inicio de sesión."
 
@@ -1475,19 +1489,19 @@ msgstr "Activas solo las apps que necesitas, y todas comparten una base de datos
 
 #: industries.py
 #, python-format
-msgid "Yes. Our catalogue has %(count)s app made for a %(business)s — %(examples)s — and it works on the same data as everything else."
-msgid_plural "Yes. Our catalogue has %(count)s apps made for a %(business)s — among them %(examples)s — and they all work on the same data."
+msgid "Yes. Our catalogue has %(count)s app made for your %(business)s — %(examples)s — and it works on the same data as everything else."
+msgid_plural "Yes. Our catalogue has %(count)s apps made for your %(business)s — among them %(examples)s — and they all work on the same data."
 msgstr[0] "Sí. Nuestro catálogo tiene %(count)s app pensada para tu %(business)s —%(examples)s— y trabaja sobre los mismos datos que todo lo demás."
 msgstr[1] "Sí. Nuestro catálogo tiene %(count)s apps pensadas para tu %(business)s —entre ellas %(examples)s— y todas trabajan sobre los mismos datos."
 
 #: industries.py
 #, python-format
-msgid "Yes. A %(business)s uses the same apps as every other business we serve — point of sale, catalogue, customers and invoicing — and you turn on the ones you need."
+msgid "Yes. Your %(business)s uses the same apps as every other business we serve — point of sale, catalogue, customers and invoicing — and you turn on the ones you need."
 msgstr "Sí. Tu %(business)s usa las mismas apps que cualquier otro negocio al que servimos —TPV, catálogo, clientes y facturación— y activas las que necesitas."
 
 #: industries.py
 #, python-format
-msgid "Is ERPlora a good fit for a %(business)s?"
+msgid "Is ERPlora a good fit for your %(business)s?"
 msgstr "¿ERPlora encaja en tu %(business)s?"
 
 #: industries.py
@@ -1502,12 +1516,12 @@ msgstr "El plan %(plan)s es gratis y permanente, y no pide tarjeta. Los planes d
 
 #: industries.py
 #, python-format
-msgid "How much does ERPlora cost for a %(business)s?"
+msgid "How much does ERPlora cost for your %(business)s?"
 msgstr "¿Cuánto cuesta ERPlora para tu %(business)s?"
 
 #: industries.py
 #, python-format
-msgid "Start with the apps made for a %(business)s — %(examples)s — and turn on more from the catalogue when the business asks for them."
+msgid "Start with the apps made for your %(business)s — %(examples)s — and turn on more from the catalogue when the business asks for them."
 msgstr "Empieza con las apps pensadas para tu %(business)s —%(examples)s— y activa más del catálogo cuando el negocio te las pida."
 
 #: industries.py
@@ -1625,8 +1639,8 @@ msgstr "El catálogo es dinámico. Estamos preparando la mejor configuración de
 
 #: templates/public/industries/detail.html
 #, python-format
-msgid "Questions we get about %(name)s"
-msgstr "Preguntas que nos hacen sobre %(name)s"
+msgid "Questions about ERPlora for your %(business)s"
+msgstr "Preguntas sobre ERPlora para tu %(business)s"
 
 #: templates/public/industries/detail.html
 msgid "Read on"
