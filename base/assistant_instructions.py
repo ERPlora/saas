@@ -2,7 +2,7 @@
 language, the rules of its tools and money, and the screens it may link."""
 
 from django.utils import translation
-from django.utils.translation import get_language_info, gettext
+from django.utils.translation import gettext
 from live import assistant as shared
 
 from base import navigation
@@ -43,7 +43,7 @@ def instructions(
     """The system message of every turn (the gateway's only one): who it serves, in which language, the rules of its
     tools and money, and the screens it may link. ``docs``: the documentation search is among its tools; ``sells``:
     this is not the app's account surface, where nothing is sold."""
-    language_name = _language_name(language)
+    language_name = shared.language_name(language)
     listed = ", ".join(f"«{name}»" for name in account.businesses)
     look_up = "A name the person writes may be one of them: look it up before changing anything of the account."
     named = f"Its businesses: {listed}. {look_up}\n" if listed else ""
@@ -82,24 +82,5 @@ ERPlora and its account. Answer in {language_name}, short and plain. Use Markdow
 - When the person should go to a screen, link it with its path, only one of these:
 {links}
 
-{language_rule(language)}"""
+{shared.language_rule(language)}"""
 
-
-def language_rule(language: str) -> str:
-    """The closing rule, the Hub's: everything the model writes in the person's language, also the sentence it writes
-    before or between its tools, which otherwise follows the English of what it has just read."""
-    name = _language_name(language)
-    read = "" if language.startswith("en") else (
-        f". These instructions, your tools and their results are in English: tell what they say in {name}"
-    )
-    return (
-        f"- Write everything you say in {name}, also what you say before or between your tools{read}, with no word of"
-        " another language or alphabet; a record's name, as its data writes it."
-    )
-
-
-def _language_name(language: str) -> str:
-    try:
-        return get_language_info(language)["name"]
-    except KeyError:
-        return language
