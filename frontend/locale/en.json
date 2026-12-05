@@ -15,7 +15,9 @@
       "body": "Check your connection and try again.",
       "retry": "Retry",
       "forbiddenHeading": "You do not have permission to see this",
-      "forbiddenBody": "Your role does not allow it. If you need it, ask the owner."
+      "forbiddenBody": "Your role does not allow it. If you need it, ask the owner.",
+      "notFoundHeading": "We could not find this",
+      "notFoundBody": "It may not exist, or you may not have access to it."
     },
     "skipLink": "Skip to content",
     "skipNav": "Shortcuts",

@@ -207,7 +207,7 @@
     },
     "business": {
       "loadError": "We could not load this business",
-      "loadErrorBody": "Maybe you no longer have access to it, or there is a connection problem.",
+      "notFound": "We could not find this business",
       "forbidden": "You do not have permission to manage this business",
       "tabsLabel": "Business sections",
       "tabs": {

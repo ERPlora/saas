@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:ae76f7c09a671b85e70f8353e97b90c2aeaab969faf9482a7ebfaf5c8beb2f0f -->
+<!-- generated from WORKBOOK.md sha256:129d4fa4e15522c8111a95a71c56dca5c1cad7f8a3599f9f201eed858c2ae4fb -->
 
 ## What it is for and who it is for
 
@@ -149,7 +149,7 @@ last access, with a search by business or by email and a filter by role; it is o
 | Error | "We could not load your businesses" with "Retry"; a business that could not be prepared: "Not prepared" and "We could not prepare it. We keep retrying; if it keeps failing, contact us.". |
 | Preparing | The row says "Preparing" and "We are preparing it. It opens by itself when it is ready."; "Open" waits. |
 | Offline | "Reconnecting… what you see may be a few seconds old." while the live connection comes back. |
-| No permission | A business of another account does not exist for that person: it is neither listed nor opened. A manager, an employee or the accountant who reaches the page of their business sees "You do not have permission to manage this business". |
+| No permission | A business of another account does not exist for that person: it is neither listed nor opened, and its address says "We could not find this business", without "Retry". A manager, an employee or the accountant who reaches the page of their business sees "You do not have permission to manage this business". |
 
 ## Flows
 

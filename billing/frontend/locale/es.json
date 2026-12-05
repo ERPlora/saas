@@ -321,6 +321,7 @@
       "total": "Total",
       "recipient": "A nombre de",
       "loadError": "No hemos podido cargar esta factura",
+      "notFound": "No encontramos esta factura",
       "view": "Ver la factura"
     },
     "subscriptions": {
