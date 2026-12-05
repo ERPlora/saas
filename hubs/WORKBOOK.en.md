@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:129d4fa4e15522c8111a95a71c56dca5c1cad7f8a3599f9f201eed858c2ae4fb -->
+<!-- generated from WORKBOOK.md sha256:b7174b4c7b7d4524e737edcf5f703ee685b4d2c19a3e0712e177b89b8689c288 -->
 
 ## What it is for and who it is for
 
@@ -403,7 +403,7 @@ Steps:
 3. They press "Change address": "The business now opens at …" appears and the page shows the new one.
 In: the new address; the owner's session.
 Out: the business at its new address, which the business receives as soon as it is saved, and the way in from erplora.com and from the installed app towards it; the old one stays reserved for it. Records `hubs.business.address_changed`.
-If it fails: a reserved address, "This address is reserved. Choose another one."; one another business has, "This address is taken. Choose another one."; one with capitals, spaces or hyphens at the start or the end, the error on the field and "Check the highlighted details." on top, which goes away as soon as it is corrected and comes back if the next try is refused. The same address changes nothing. Only the owner changes it; a deleted business does not.
+If it fails: a reserved address, "This address is reserved. Choose another one."; one another business has, "This address is taken. Choose another one."; one with a hyphen at the start or the end, a space in the middle, an ñ, accents or other symbols, or shorter than three characters, the error on the field and "Check the highlighted details." on top, which goes away as soon as it is corrected and comes back if the next try is refused. Capitals and spaces at the start or the end are not an error: "Your business will open at:" already shows the address in lowercase and without those spaces, and that is the one saved. The same address changes nothing. Only the owner changes it; a deleted business does not.
 Involved: the business (receives its new address), accounts (the way in at the new address)
 
 ### HUBS-F17 Connect an own domain to the business's website

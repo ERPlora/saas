@@ -420,7 +420,7 @@ Pasos:
 3. Pulsa «Cambiar dirección»: sale «El negocio se abre ahora en …» y la página enseña la nueva.
 Entra: la nueva dirección; la sesión del propietario.
 Sale: el negocio en su nueva dirección, que el negocio recibe en cuanto se guarda, y la entrada desde erplora.com y desde la aplicación instalada hacia ella; la antigua queda reservada para él. Anota `hubs.business.address_changed`.
-Si falla: una dirección reservada, «Esta dirección está reservada. Elige otra.»; una que tiene otro negocio, «Esta dirección ya está ocupada. Elige otra.»; una con mayúsculas, espacios o guiones al principio o al final, el error en el campo y «Revisa los datos marcados.» arriba, que se quita en cuanto la corriges y vuelve si el siguiente intento se rechaza. La misma dirección no cambia nada. Solo el propietario la cambia; un negocio eliminado no.
+Si falla: una dirección reservada, «Esta dirección está reservada. Elige otra.»; una que tiene otro negocio, «Esta dirección ya está ocupada. Elige otra.»; una con un guion al principio o al final, un espacio en medio, la ñ, tildes u otros signos, o con menos de tres caracteres, el error en el campo y «Revisa los datos marcados.» arriba, que se quita en cuanto la corriges y vuelve si el siguiente intento se rechaza. Las mayúsculas y los espacios al principio o al final no son un error: «Tu negocio se abrirá en:» ya enseña la dirección en minúsculas y sin esos espacios, y es la que se guarda. La misma dirección no cambia nada. Solo el propietario la cambia; un negocio eliminado no.
 Implicados: el negocio (recibe su nueva dirección), accounts (la entrada a la nueva dirección)
 
 ### HUBS-F17 Conectar un dominio propio a la web del negocio
