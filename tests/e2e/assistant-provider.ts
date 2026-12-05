@@ -14,7 +14,8 @@
 // - one billing detail of a business (`correo de facturación de`, `billing email of`, `quita el NIF de facturación de`, `remove
 //   the billing tax ID of`): reads the businesses for its id, then asks for `hubs__billing_profile__update` with it alone;
 // - check a business and leave it running if it already is (`comprueba <business> y`, `check <business> and`): reads
-//   the businesses, then says it is already created and running, changing nothing (assistant-read-only.spec.ts);
+//   the businesses with a working note in English beside the read (`WORKING_NOTE`, as the real model writes it whatever
+//   the person's language), then says it is already created and running, changing nothing (assistant-read-only.spec.ts);
 // - withdraw the invitation of a person (`quita la invitación de`, `withdraw the invitation of`): reads the businesses,
 //   then the people of the first (`hubs__member__list`), and asks for `hubs__member__cancel` with that person's row;
 // - the panel in the other language (`panel en inglés`, `panel to Spanish`): asks for `accounts__preferences__update`;
@@ -33,6 +34,9 @@ export const NEW_BUSINESS = 'E2E Panel Nuevo';
 
 /** What any dictation says (panel/assistant-dictation.spec.ts). */
 export const DICTATION = 'Dos cafés y una tostada';
+
+/** What the model writes beside the read of a check, in English also for a person in Spanish: never the answer. */
+export const WORKING_NOTE = "The business is still in preparing status, so I'll check its real provisioning status.";
 
 /** The one page the search finds: an address too long for a phone's width (panel/assistant-web-tools.spec.ts). */
 export const LONG_ADDRESS =
@@ -174,6 +178,9 @@ const call = (name: string, args: Record<string, unknown>): Answer => ({
   ],
 });
 
+/** `answer`, a tool call, with `note` written before it, as a model writes what it is about to do. */
+const noted = (note: string, answer: Answer): Answer => ({ ...answer, frames: [...text(note).frames.slice(0, -2), ...answer.frames] });
+
 /** A question about the businesses, and one about a law. */
 const BUSINESSES = /negocios|businesses/i;
 const LAW = /\b(?:ley|law)\b/i;
@@ -272,7 +279,8 @@ const AFTER_TOOL = new Map<string, (turn: ToolTurn) => Answer>([
 function answerToQuestion(question: string, es: boolean): Answer {
   const create = /\b(?:crea|create)\b.*?(?:llamado|called)\s+«?([^»?.]+)»?/i.exec(question);
   if (create) return call('hubs__business__create', { name: create[1].trim(), country: 'ES' });
-  if (cancelOf(question) || payerChangeOf(question) || invitationOf(question) || checkOf(question)) return call('hubs__business__list', {});
+  if (checkOf(question)) return noted(WORKING_NOTE, call('hubs__business__list', {}));
+  if (cancelOf(question) || payerChangeOf(question) || invitationOf(question)) return call('hubs__business__list', {});
   if (OTHER_LANGUAGE.test(question)) return call('accounts__preferences__update', { language: es ? 'en' : 'es' });
   const surname = SURNAME.exec(question);
   if (surname) return call('accounts__profile__update', { last_name: surname[1].trim() });

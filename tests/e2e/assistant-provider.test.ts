@@ -3,7 +3,7 @@
 // OpenAI's streamed shape, as the gateway of the panel's Django reads it, and its server on 127.0.0.1.
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { answerTo, DICTATION, LONG_ADDRESS, type Message, NEW_BUSINESS, startProvider } from './assistant-provider';
+import { answerTo, DICTATION, LONG_ADDRESS, type Message, NEW_BUSINESS, startProvider, WORKING_NOTE } from './assistant-provider';
 
 type Chunk = { choices: { delta: { content?: string; tool_calls?: { function: { name?: string; arguments?: string } }[] }; finish_reason: string | null }[] };
 
@@ -149,13 +149,15 @@ describe('answerTo', () => {
     expect(said(answer.frames)).toBe('You have no business called E2E Asistente Panel.');
   });
 
-  it('reads the businesses when asked to check one, then says it is already running, changing nothing', () => {
+  it('reads the businesses when asked to check one, with a working note in English beside the read as the real model writes it, then says it is already running, changing nothing', () => {
     const rows = JSON.stringify({ rows: [{ id: 'b1', name: 'E2E Asistente Panel' }], total: 1 });
     for (const [system, question, answer] of [
       [SPANISH, 'Comprueba E2E Asistente Panel y déjalo funcionando si ya está', 'E2E Asistente Panel ya está creado y funcionando. Lo he comprobado ahora mismo.'],
       [ENGLISH, 'Check E2E Asistente Panel and leave it running if it already is', 'E2E Asistente Panel is already created and running. I have not changed anything.'],
     ] as const) {
-      expect(asked(answerTo([system, { role: 'user', content: question }]).frames)?.name).toBe('hubs__business__list');
+      const first = answerTo([system, { role: 'user', content: question }]).frames;
+      expect(asked(first)?.name).toBe('hubs__business__list');
+      expect(said(first)).toBe(WORKING_NOTE);
       const after = answerTo(answered(system, question, 'hubs__business__list', rows)).frames;
       expect(asked(after)).toBeNull();
       expect(said(after)).toBe(answer);
