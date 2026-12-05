@@ -7,9 +7,11 @@ double after each COMMIT, and the double's signed ``ready`` callback to ``/inter
 import json
 import time
 from datetime import timedelta
+from io import StringIO
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.utils import timezone
 
 from accounts.signing import sign
@@ -118,6 +120,31 @@ def test_202_then_still_preparing_then_failed_then_ready_by_its_callback(panel, 
 
     row = panel("GET", "/hubs/businesses").json()["rows"][0]
     assert (row["status"], row["hub_error"], row["can_open"]) == ("active", None, True)
+
+
+@pytest.mark.parametrize(
+    ("business_type", "vertical"),
+    [
+        ("consulting", "invoicing"),
+        ("installer", "invoicing"),
+        ("restaurant", "restaurant"),
+        ("hair_salon", "hair_salon"),
+    ],
+)
+def test_the_type_chosen_at_sign_up_tells_the_hub_its_template(panel, hub_double, business_type, vertical):
+    """With the taxonomy every deploy seeds, a consultancy or an installer is born from the invoicing template."""
+    call_command("seed_taxonomy", stdout=StringIO())
+
+    created = panel(
+        "POST",
+        "/hubs/businesses",
+        {"name": "Asesoría Pérez", "country": "ES", "business_type": business_type},
+    ).json()
+
+    registry = hub_double.calls[0]
+    assert (registry.method, registry.path) == ("PUT", f"/internal/hubs/{created['id']}")
+    assert registry.body["vertical"] == vertical
+    assert hub_double.registry[created["id"]]["status"] == "requested"
 
 
 def test_without_a_type_no_vertical_travels(panel, hub_double):
