@@ -1,5 +1,5 @@
 // The Members of a business: the live
-// `hubs.member.list` in a server-side DataTable (cards up to 900 px) with name, email, role, status and
+// `hubs.member.list` in a server-side DataTable with name, email, role, status and
 // last access; per row ONLY the actions the server computed (`actions`): a member's «Change role» and «Remove», an
 // invitation's «Resend» and «Cancel invitation», and the rest in «⋮»; «Invite» when the
 // account may invite; the places of the plan, a pending ownership offer with «Withdraw», and what
@@ -24,9 +24,9 @@ import InviteModal from './InviteModal.vue';
 import MembersTab from './MembersTab.vue';
 import TransferDialog from './TransferDialog.vue';
 
-// The DataTable's test helpers: a row's actions wherever they are, and a phone's viewport.
-import { offeredRowActions } from '@erplora/ui/testing/data-table';
-import { viewport } from '../../../packages/ui/src/components/DataTable/__tests__/harness';
+// The DataTable's test helpers: its columns, a row's cells and a row's actions wherever they are.
+import { columnHeaders, offeredRowActions, rowCells } from '@erplora/ui/testing/data-table';
+import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 
 const BUSINESS = {
   id: 'h1',
@@ -98,15 +98,15 @@ describe('MembersTab: before the business answers', () => {
 });
 
 describe('MembersTab: the list', () => {
-  it('follows hubs.member.list of the business in a server-side table titled «Team», cards up to 900 px', async () => {
+  it('follows hubs.member.list of the business in a server-side table titled «Team»', async () => {
     const s = await setup();
     expect(s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params)).toEqual([{ hub_id: 'h1', limit: 50, offset: 0 }]);
     await s.show(page());
     // The list counts the invited too: its count is of the people of the team, not of members («Members 5» with 4
     // members and 1 invitation).
-    expect(s.table().props()).toMatchObject({ serverSide: true, title: 'Team', total: 3, views: ['table', 'cards'], cardBreakpoint: 900, addable: true, testid: 'members' });
+    expect(s.table().props()).toMatchObject({ serverSide: true, title: 'Team', total: 3, addable: true, testid: 'members' });
     expect(s.prop<(count: number) => string>('entityLabel')).toEqual({ one: 'person', many: 'people' });
-    expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => c.label)).toEqual(['Name', 'Email', 'Role', 'Status', 'Last access']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Email', 'Role', 'Status', 'Last access']);
   });
 
   it('marks the account’s own row, paints the statuses, and the invitation’s date', async () => {
@@ -121,7 +121,7 @@ describe('MembersTab: the list', () => {
     expect(rows[2].get('[data-testid="member-last"]').element.tagName).toBe('DIV');
   });
 
-  it('gives the table the actions to fold: an invitation’s own two first, «Transfer ownership» only in «⋮»', async () => {
+  it('gives the table its actions (an invitation’s own two first, «Transfer ownership» only in «⋮») and its columns', async () => {
     const s = await setup();
     await s.show(page());
     expect(s.prop<Array<Record<string, unknown>>>('actions').map((a) => [a.id, !!a.menuOnly])).toEqual([
@@ -131,13 +131,10 @@ describe('MembersTab: the list', () => {
       ['remove', false],
       ['transfer', true],
     ]);
-    expect(s.prop<Array<{ key: string; priority?: string }>>('columns').map((c) => [c.key, c.priority ?? 'normal'])).toEqual([
-      ['name', 'high'],
-      ['email', 'normal'],
-      ['role_label', 'normal'],
-      ['status', 'normal'],
-      ['last_opened_at', 'low'],
-    ]);
+    // Each person is named by the first column, «You» on the account's own; a narrow table keeps the status and the
+    // role longest, and the email goes first.
+    expect(['laura', 'jorge'].map((id) => rowCells(s.wrapper, id)[0])).toEqual(['Laura MartínYou', 'jorge@example.com']);
+    expect(keptLongestFirst(s.wrapper)).toEqual(['status', 'role_label', 'last_opened_at', 'email']);
     expect(s.prop('entityLabel')).toEqual({ one: 'person', many: 'people' });
     expect(s.wrapper.find('.row-action').exists()).toBe(false);
   });
@@ -333,40 +330,5 @@ describe('MembersTab: actions', () => {
     await s.result(call, 'hubs.member.list', page());
     expect(accessibleName(s.wrapper.get('[data-testid="members-row-carlos-change_role"]'))).toBe('Cambiar rol: Carlos Ruiz');
     expect(s.wrapper.find('[data-testid="members-seats"]').text()).toBe('3 de 5 plazas del plan');
-  });
-});
-
-describe('MembersTab: on a phone', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('each person is a card of the table: the name (with «You») heading it, the status, then email, role and last access with their icons', async () => {
-    viewport(true);
-    const s = await setup();
-    await s.show(page());
-    const cards = s.wrapper.findAll('.data-table__card');
-    expect(cards.map((card) => card.get('.data-table__card-title').text())).toEqual(['Laura MartínYou', 'Carlos Ruiz', 'jorge@example.com']);
-    expect(cards.map((card) => card.get('.data-table__card-status').text())).toEqual(['Active', 'Active', 'Pending']);
-    const lines = cards[2].findAll('.data-table__card-meta');
-    expect(lines.map((line) => line.attributes('data-column'))).toEqual(['email', 'role_label', 'last_opened_at']);
-    expect(lines.map((line) => line.get('.data-table__card-meta-value').text())).toEqual([
-      'jorge@example.com',
-      'Employee',
-      expect.stringMatching(/^Invited on Oct 11, 2026/),
-    ]);
-    expect(lines.every((line) => line.find('.data-table__card-meta-icon').exists())).toBe(true);
-    expect(s.wrapper.find('.card-line').exists()).toBe(false);
-  });
-
-  it('a card’s main button is its first action, and «⋮» holds the rest', async () => {
-    viewport(true);
-    const s = await setup();
-    await s.show(page());
-    expect(s.actionsOf('carlos')).toEqual(['change_role', 'menu']);
-    expect(s.actionsOf('jorge')).toEqual(['resend', 'menu']);
-    expect(offeredRowActions(s.wrapper, 'jorge')).toEqual(['resend', 'cancel', 'change_role']);
-    // It is its icon alone; its name and its title add whom it affects.
-    const main = s.testid('members-row-carlos-change_role');
-    expect([main.text(), accessibleName(main), main.attributes('title')]).toEqual(['', 'Change role: Carlos Ruiz', 'Change role: Carlos Ruiz']);
-    expect(s.testid('members-row-jorge-resend').text()).toBe('');
   });
 });

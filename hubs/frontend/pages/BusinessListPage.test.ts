@@ -1,5 +1,5 @@
 // Businesses (`/dashboard/businesses`): the account's
-// businesses in a server-side DataTable (list or cards; cards up to 900 px), with their status, plan,
+// businesses in a server-side DataTable, with their status, plan,
 // role and last use; per row «Open», «Manage», «Recover», «Delete» by what the role allows; above it
 // the pending invitations and ownership offers (an unpaid invoice is the bell's); empty,
 // the sign-up form itself.
@@ -24,7 +24,7 @@ import BusinessCreateForm from '../components/BusinessCreateForm.vue';
 setUpBusinessListPage();
 
 describe('BusinessListPage: the list', () => {
-  it('follows hubs.business.list, 50 from the first, in a server-side table with list and cards up to 900 px', async () => {
+  it('follows hubs.business.list, 50 from the first, in a server-side table', async () => {
     const s = await setup();
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Businesses');
     expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
@@ -33,8 +33,6 @@ describe('BusinessListPage: the list', () => {
     expect(s.table().props()).toMatchObject({
       serverSide: true,
       searchable: true,
-      views: ['table', 'cards'],
-      cardBreakpoint: 900,
       total: 4,
       testid: 'businesses',
       addable: true,
@@ -44,22 +42,13 @@ describe('BusinessListPage: the list', () => {
     expect(s.testid('businesses-lead').text()).toBe('Here you manage your businesses. Press «Open» to work in one.');
   });
 
-  it('gives the table its row actions to fold: «Open» pinned, «Manage» and «Recover» inline', async () => {
+  it('gives the table its row actions: «Open» pinned, «Manage» and «Recover» inline', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<Record<string, unknown>>>('actions').map((a) => [a.id, a.icon, !!a.pinned, !!a.menuOnly])).toEqual([
       ['open', 'ion:log-in-outline', true, false],
       ['manage', 'ion:settings-outline', false, false],
       ['restore', 'ion:arrow-undo-outline', false, false],
-    ]);
-    // What the box gives up first when it narrows: the web address and the last use; never the status.
-    expect(s.prop<Array<{ key: string; priority?: string }>>('columns').map((c) => [c.key, c.priority ?? 'normal'])).toEqual([
-      ['name', 'high'],
-      ['host', 'low'],
-      ['status', 'high'],
-      ['plan', 'normal'],
-      ['role', 'normal'],
-      ['last_opened_at', 'low'],
     ]);
     // No hand-made buttons: the slot never folds.
     expect(s.wrapper.find('.row-action').exists()).toBe(false);

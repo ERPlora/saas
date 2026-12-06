@@ -1,15 +1,14 @@
 <script setup lang="ts">
-// The Members of a business: the
-// live `hubs.member.list` in a server-side DataTable (cards up to 900 px) — name (the account's own row
-// marked), email, role, status and last access — and, per row, ONLY the actions the server computed
-// for the account (`actions`: change role, remove, resend, cancel the invitation, transfer the ownership), two
-// as buttons and the rest in «⋮». «Invite» when the account may invite (`invitable_roles`). Under the table,
-// the places of the plan and what each role may do; above it, a pending ownership offer the owner can
-// withdraw. Each action is a dialog of its own; «Resend» needs none. The list fills the section (a nested
-// `.panel-fill` of the business's page); rows per page only when there are more members than the shortest
-// page. The list needs only the business's id, so it is asked for when the tab mounts, with the page's own
-// query (one `/api/live` stream); the tab shows once the business is there, since its pending offer and its
-// dialogs need it.
+// The Members of a business: the live `hubs.member.list` in a server-side DataTable — name (the account's own row
+// marked), email, role, status and last access, a narrow table keeping the status and the role longest — and, per
+// row, ONLY the actions the server computed for the account (`actions`: change role, remove, resend, cancel the
+// invitation, transfer the ownership), two as buttons and the rest in «⋮». «Invite» when the account may invite
+// (`invitable_roles`). Under the table, the places of the plan and what each role may do; above it, a pending
+// ownership offer the owner can withdraw. Each action is a dialog of its own; «Resend» needs none. The list fills the
+// section (a nested `.panel-fill` of the business's page); rows per page only when there are more members than the
+// shortest page. The list needs only the business's id, so it is asked for when the tab mounts, with the page's own
+// query (one `/api/live` stream); the tab shows once the business is there, since its pending offer and its dialogs
+// need it.
 import {
   businessStatusPill,
   DataTable,
@@ -45,7 +44,6 @@ const props = defineProps<{
 }>();
 
 const PAGE_SIZES = [10, 25, 50, 100];
-const CARD_BREAKPOINT = 900;
 
 /** How each server action is painted: its icon, its short text (also its name for a screen reader) and its tone. */
 const ACTIONS: Record<MemberAction, { icon: string; label: string; danger?: boolean }> = {
@@ -94,18 +92,11 @@ watch(live.data, (now) => {
 });
 
 const columns = computed(() => [
-  { key: 'name', label: t('hubs.members.columns.name'), cell: 'name', width: 'minmax(10rem,1.4fr)', priority: 'high' },
-  { key: 'email', label: t('hubs.members.columns.email'), cell: 'email', width: 'minmax(10rem,1.4fr)', cardIcon: 'ion:mail-outline' },
-  { key: 'role_label', label: t('hubs.members.columns.role'), width: 'minmax(6rem,0.9fr)', cardIcon: 'ion:shield-outline' },
-  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', width: 'minmax(6rem,0.8fr)' },
-  {
-    key: 'last_opened_at',
-    label: t('hubs.members.columns.lastAccess'),
-    cell: 'last',
-    width: 'minmax(8rem,1fr)',
-    priority: 'low',
-    cardIcon: 'ion:time-outline',
-  },
+  { key: 'name', label: t('hubs.members.columns.name'), cell: 'name', minWidth: '10rem' },
+  { key: 'email', label: t('hubs.members.columns.email'), cell: 'email', priority: 4, minWidth: '10rem' },
+  { key: 'role_label', label: t('hubs.members.columns.role'), priority: 2, minWidth: '6rem' },
+  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', priority: 1, minWidth: '6rem' },
+  { key: 'last_opened_at', label: t('hubs.members.columns.lastAccess'), cell: 'last', priority: 3, minWidth: '8rem' },
 ] satisfies DataTableColumn<MemberRowOut>[]);
 const labels = computed(() => ({
   add: t('hubs.members.invite'),
@@ -221,8 +212,6 @@ async function withdrawOffer(id: string): Promise<void> {
       :page-size="pageSize"
       :page-size-options="PAGE_SIZES"
       :page-size-chooser="(live.data.value?.total ?? 0) > PAGE_SIZES[0]"
-      :views="['table', 'cards']"
-      :card-breakpoint="CARD_BREAKPOINT"
       :loading="load.loading.value"
       :error="loadError"
       :addable="invitableRoles.length > 0"
@@ -230,9 +219,6 @@ async function withdrawOffer(id: string): Promise<void> {
       :entity-label="entityLabel"
       :columns="columns"
       :actions="actions"
-      :card-title="(row: MemberRowOut) => row.name"
-      card-title-column="name"
-      :card-icon="() => 'ion:person-outline'"
       @page-change="goToPage"
       @load-more="windowPages += 1"
       @page-size-change="setPageSize"
