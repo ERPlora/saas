@@ -218,6 +218,14 @@ class UsageRecordIn(Schema):
     cost_usd: Decimal = Field(default=Decimal("0"), ge=0)
 
 
+class ForCallIn(Schema):
+    """A tool the chat asked the Hub for, whose work needs the model again (the calculation of a report's block): the
+    ``continuation`` the chat's turn gave with it and the call's id."""
+
+    continuation: str = Field(min_length=1, max_length=4096)
+    call_id: str = Field(min_length=1, max_length=256)
+
+
 class TurnIn(CallerIn):
     """A turn of the Hub: the whole conversation (its browser owns it), the ``instructions`` that are its only system
     message, the tools it offers and, answering the tools it was asked for, the ``continuation`` it got with them."""
@@ -225,6 +233,8 @@ class TurnIn(CallerIn):
     messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
     instructions: str = Field(default="", max_length=200_000)
     tools: list[dict[str, Any]] = Field(default_factory=list, max_length=256)
+    #: The Hub's own turn for a tool the chat asked for: it costs no message, once per call (``assistant.continuation``).
+    for_call: ForCallIn | None = None
     continuation: str | None = Field(default=None, max_length=4096)
 
 
