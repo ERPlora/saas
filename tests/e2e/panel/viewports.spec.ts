@@ -132,7 +132,7 @@ for (const name of ['businesses-default', 'business-default-members']) {
       page.on('pageerror', (error) => errors.push(String(error)));
       for (const width of TABLE_WIDTHS) {
         await capture(page, screen, path, width, `${name}-fit-${width}-light.png`, errors);
-        await expect(page.locator('.data-table__scroll--overflow')).toHaveCount(0);
+        expect(await sidewaysScroll(page), `${name} scrolls sideways at ${width} px`).toEqual([]);
       }
     });
   });
