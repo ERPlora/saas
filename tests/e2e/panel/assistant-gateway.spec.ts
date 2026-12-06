@@ -1,8 +1,8 @@
 // The assistant's doors of the Hub (assistant/WORKBOOK.md, ASSISTANT-F11 to F24),
 // called by HTTP as the Hub calls them: signed with the shared secret (accounts.signing, v1 and v2), against the
 // panel's own Django and the rows of assistant_seed.py («gateway»). The provider is assistant.tests.fake_provider, a
-// real HTTP server on 127.0.0.1 that speaks OpenAI's API (the turn streamed in three pieces, two fingerprints and a
-// dictation): no test reaches a real provider and no real key is ever typed. Then «Assistant usage» in erplora.com's
+// real HTTP server on 127.0.0.1 that speaks OpenAI's API (the turn streamed in three pieces and a dictation): no test
+// reaches a real provider and no real key is ever typed. Then «Assistant usage» in erplora.com's
 // admin at the three sizes (390×844, 834×1112, 1440×900), in English and in Spanish.
 //
 // The CI runs it on every push (job `e2e` of test.yml, e2e-specs.sh): a change to a door touches no screen, so nobody runs it by hand.
@@ -11,7 +11,6 @@
 // flow: ASSISTANT-F13 — the same turn answered at once.
 // flow: ASSISTANT-F15 — a turn refused with its code before the model is called.
 // flow: ASSISTANT-F18 — each turn spends one message of the plan; a demo has its own few.
-// flow: ASSISTANT-F20 — the fingerprints of the Hub's texts, in their order.
 // flow: ASSISTANT-F21 — a dictation turned into its text.
 // flow: ASSISTANT-F22 — asked to read an answer aloud, the door says it cannot, and the caller uses the device's voice.
 // flow: ASSISTANT-F23 — the report of an answer, mailed once.
@@ -169,24 +168,6 @@ test('ASSISTANT-F18: a demo has its own few messages, which never come back', as
   const usage = await call(request, '/internal/assistant/usage', { hub: made.demo });
 
   expect(await usage.json()).toEqual({ used: 1, limit: 10, resets_at: null, demo: true });
-});
-
-test('ASSISTANT-F20: the fingerprints of the Hub\'s texts come back in their order', async ({ request }) => {
-  const made = seed('gateway');
-
-  const response = await call(request, '/internal/assistant/embeddings', {
-    hub: made.bar,
-    texts: ['Appointments: book, move and cancel', 'Sales: charge at the till'],
-  });
-
-  expect(response.status()).toBe(200);
-  expect(await response.json()).toEqual({
-    embeddings: [
-      [0.1, 0.2, 0.3],
-      [0.4, 0.5, 0.6],
-    ],
-    model: 'text-embedding-3-small',
-  });
 });
 
 test('ASSISTANT-F21: a dictation is turned into its text', async ({ request }) => {

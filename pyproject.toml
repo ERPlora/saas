@@ -35,8 +35,8 @@ dependencies = [
     # The assistant's attachments (assistant/attachments.py): the text of a Word document and of a spreadsheet.
     "python-docx>=1.2",
     "openpyxl>=3.1",
-    # The panel's assistant searches ERPlora's documentation by its fingerprints (assistant.DocChunk): pgvector's
-    # VectorField and CosineDistance; the extension `vector` in Postgres (Aurora, compose, CI).
+    # Only the migrations assistant/0004 and 0005 use it (the fingerprint column of assistant.DocChunk that 0013
+    # removes): a new database still runs them, with the extension `vector` in Postgres (Aurora, compose, CI).
     "pgvector>=0.5",
     # The payer's Spanish tax ID (NIF, NIE or CIF) with its control character.
     "python-stdnum>=2.2",

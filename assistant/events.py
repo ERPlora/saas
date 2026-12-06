@@ -31,7 +31,7 @@ USAGE_WARNED = "assistant.usage.warned"
 REPORT_SENT = "assistant.report.sent"
 
 #: A source of the documentation the panel's assistant searches was indexed again (``index_docs``):
-#: ``{"source", "chunks", "embedded", "deleted"}`` (counts; never a text).
+#: ``{"source", "chunks", "written", "deleted"}`` (counts; never a text).
 DOCS_INDEXED = "assistant.docs.indexed"
 
 ALL = [

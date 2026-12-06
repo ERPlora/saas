@@ -1,5 +1,5 @@
 """What the panel's assistant knows of ERPlora: the documentation,
-cut into the excerpts ``assistant.docs.search`` returns and ``index_docs`` keeps with their fingerprints.
+cut into the excerpts ``assistant.docs.search`` returns and ``index_docs`` keeps.
 
 - ``chunk_markdown`` cuts a document at its ``##`` and ``###`` headings (a FAQ's questions are ``###``), names each
   excerpt by its path of headings («FAQ > Access > Why…?») and windows a long section into excerpts of ``MAX_WORDS``
@@ -38,9 +38,6 @@ from public import help as public_help
 #: The words of an excerpt, and how many of them the next one repeats.
 MAX_WORDS = 220
 OVERLAP_WORDS = 50
-#: What of an excerpt its fingerprint is computed from, at most: well under the 8192 tokens the model reads at once,
-#: so one huge «word» (an address, a picture written inline) never makes the provider refuse the whole batch.
-MAX_EMBEDDING_CHARS = 6000
 SOURCES = ("help", "app_doc", "workbook", "plans")
 #: The languages the documentation is written in.
 LANGUAGES = ("en", "es")
@@ -90,11 +87,6 @@ class Chunk:
     def content_hash(self) -> str:
         """What tells one excerpt from another (``assistant.models.content_hash``)."""
         return content_hash(self.source, self.path, self.lang, self.heading, self.text)
-
-    @property
-    def embedding_text(self) -> str:
-        """What its fingerprint is computed from: its headings weigh as much as its words."""
-        return (f"{self.heading}\n{self.text}" if self.heading else self.text)[:MAX_EMBEDDING_CHARS]
 
 
 def _windows(words: list[str], max_words: int, overlap_words: int) -> list[list[str]]:

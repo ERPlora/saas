@@ -325,14 +325,10 @@ describe('startProvider', () => {
     expect((await fetch(`${provider.url}/models`, { method: 'POST', body: '{}' })).status).toBe(404);
   });
 
-  it('embeds each input, and plays the rates as Frankfurter does', async () => {
+  it('plays the rates as Frankfurter does', async () => {
     const provider = await startProvider(0);
     close = provider.close;
-    const embed = async (input: unknown) =>
-      (await (await fetch(`${provider.url}/embeddings`, { method: 'POST', body: JSON.stringify({ input }) })).json()) as { data: { index: number }[] };
 
-    expect((await embed(['a', 'b'])).data.map((row) => row.index)).toEqual([0, 1]);
-    expect((await embed('a')).data.map((row) => row.index)).toEqual([0]);
     expect(await (await fetch(`${provider.url}/latest?from=USD&to=EUR`)).json()).toMatchObject({ base: 'USD', rates: { EUR: 0.88755 } });
   });
 

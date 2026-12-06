@@ -5,10 +5,9 @@ from config.settings.core import config
 ASSISTANT_TRY_RATELIMIT = config("ASSISTANT_TRY_RATELIMIT", default="10/m")
 # The Hub's doors of the assistant (/internal/assistant/*, /internal/speech/*), per business or demo,
 # counted after the signature and the business pass (django-ratelimit, over the default cache): the turn's doors
-# (live, JSON and the allowance), the embeddings, the searches in the documentation, each voice door on its own and
-# the reports of an answer.
+# (live, JSON and the allowance), the searches in the documentation, each voice door on its own and the reports of an
+# answer.
 ASSISTANT_TURN_RATELIMIT = config("ASSISTANT_TURN_RATELIMIT", default="600/h")
-ASSISTANT_EMBED_RATELIMIT = config("ASSISTANT_EMBED_RATELIMIT", default="600/h")
 ASSISTANT_DOCS_RATELIMIT = config("ASSISTANT_DOCS_RATELIMIT", default="600/h")
 ASSISTANT_TRANSCRIBE_RATELIMIT = config("ASSISTANT_TRANSCRIBE_RATELIMIT", default="120/h")
 ASSISTANT_SYNTHESIZE_RATELIMIT = config("ASSISTANT_SYNTHESIZE_RATELIMIT", default="120/h")
@@ -24,7 +23,7 @@ ASSISTANT_DEMO_MESSAGES = config("ASSISTANT_DEMO_MESSAGES", default=10, cast=int
 ASSISTANT_ACCOUNT_MESSAGES = config("ASSISTANT_ACCOUNT_MESSAGES", default=30, cast=int)
 # ERPlora's own business's messages a month in its Hub: fixed, since it has no plan.
 ASSISTANT_PLATFORM_MESSAGES = config("ASSISTANT_PLATFORM_MESSAGES", default=5000, cast=int)
-# The provider (its identifier in the admin, of OpenAI's API) whose key computes the embeddings and the dictation.
+# The provider (its identifier in the admin, of OpenAI's API) whose key transcribes the dictation.
 ASSISTANT_SERVICE_PROVIDER = config("ASSISTANT_SERVICE_PROVIDER", default="openai")
 
 # The AI gateway (assistant/): each provider's key, read from here only, never kept in the database. A provider

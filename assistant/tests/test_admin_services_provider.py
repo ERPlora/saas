@@ -1,7 +1,7 @@
 """The warning of «AI providers» when the services' provider cannot be used.
 
-The documentation search, the fingerprints of the indexes and the dictation all go through one provider: the one whose
-identifier is ``ASSISTANT_SERVICE_PROVIDER`` («openai»), of OpenAI's API, enabled and with its key in the environment.
+The dictation goes through one provider: the one whose identifier is ``ASSISTANT_SERVICE_PROVIDER`` («openai»), of
+OpenAI's API, enabled and with its key in the environment; the documentation search needs none.
 When it cannot be used, the list of providers says what is missing and where it is put, and says nothing when it works.
 """
 
@@ -13,7 +13,7 @@ from assistant.tests.conftest import API_KEY
 pytestmark = pytest.mark.django_db
 
 PROVIDERS = "/admin/assistant/aiprovider/"
-BROKEN = "The documentation search and the dictation do not work"
+BROKEN = "The dictation does not work"
 
 
 @pytest.fixture
@@ -107,7 +107,7 @@ def test_the_warning_speaks_spanish_to_a_spanish_member(client, ai_admin, provid
 
     page = client.get(PROVIDERS, HTTP_ACCEPT_LANGUAGE="es").content.decode()
 
-    assert "La búsqueda en la documentación y el dictado no funcionan" in page
+    assert "El dictado no funciona" in page
     assert "no tiene clave en el entorno" in page and "OPENAI_API_KEY" in page
 
 

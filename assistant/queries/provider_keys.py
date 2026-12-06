@@ -2,8 +2,8 @@
 
 - ``assistant.provider.connection``: what the client of a provider needs to list its models: its
   API, its address and its key (a ``SecretStr``).
-- ``assistant.service.connection``: the address and the key of the services' provider, which computes the
-  embeddings and transcribes the dictation.
+- ``assistant.service.connection``: the address and the key of the services' provider, which transcribes the
+  dictation.
 """
 
 from django.conf import settings
@@ -59,15 +59,15 @@ def provider_connection(ctx: OperationContext, data: ProviderRef) -> dict:
     ai=INTERNAL,  # platform
 )
 def service_connection(ctx: OperationContext, data: NoInput) -> dict:
-    """The address and the key of the services' provider (``ASSISTANT_SERVICE_PROVIDER``), which computes the
-    embeddings and transcribes the dictation (the platform only). 409 ``assistant.provider_not_configured`` if it does not exist, is
-    off, speaks another API than OpenAI's or has no key in the environment."""
+    """The address and the key of the services' provider (``ASSISTANT_SERVICE_PROVIDER``), which transcribes the
+    dictation (the platform only). 409 ``assistant.provider_not_configured`` if it does not exist, is off, speaks another
+    API than OpenAI's or has no key in the environment."""
     platform_only(ctx)
     service = services_provider()
     if service is None:
         with translation.override(ctx.language):
             raise Conflict(
-                _("The provider of the embeddings and the voice is not configured: add OpenAI with its key."),
+                _("The provider of the dictation is not configured: add OpenAI with its key."),
                 code="assistant.provider_not_configured",
             )
     return service
