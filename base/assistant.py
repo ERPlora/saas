@@ -323,6 +323,7 @@ async def started_turn(request: HttpRequest, caller: Caller, plan: dict) -> gate
         messages=plan["messages"],
         instructions=plan["instructions"],
         tools=plan["tools"],
+        for_call=None,
         continuation=plan["continuation"],
     )
     await sync_to_async(gateway.spend)(request, "turn", settings.ASSISTANT_TURN_RATELIMIT, caller)

@@ -354,7 +354,7 @@ Pasos:
 3. El resto de páginas se leen en el idioma elegido mientras dure la elección (un año).
 Entra: el idioma elegido y la página de vuelta.
 Sale: la elección del idioma en el navegador; la preferencia de una cuenta no se toca (es del panel).
-Si falla: un idioma que no está en la lista no cambia nada; una página de vuelta que no es de erplora.com se ignora y se vuelve a la portada.
+Si falla: un idioma que no está en la lista no cambia nada; una página de vuelta que no es de erplora.com se ignora y se vuelve a la página de la que se venía; si tampoco se sabe cuál es, a la portada.
 Implicados: ninguno
 
 ### PUBLIC-F14 Que buscadores y asistentes lean la web
