@@ -2,15 +2,18 @@
 # pre-push of the SaaS, switched on once per clone with `git config core.hooksPath .githooks` (README).
 #   1. The machine's global pre-push runs first, with the same arguments and input: a repository's core.hooksPath
 #      hides it, and its checks would stop running unnoticed.
-#   2. Every pushed commit is checked out in a temporary worktree and `scripts/checks.sh fast` runs there, with the
-#      Python environment of this checkout, which also lends its node_modules and submodules: what is checked is what
-#      is pushed, never the working tree.
+#   2. Every pushed commit is checked out in a temporary worktree in the user's cache folder and `scripts/checks.sh
+#      fast` runs there, with the Python environment of this checkout, which also lends its node_modules and
+#      submodules: what is checked is what is pushed, never the working tree.
 # A red check stops the push, and nothing switches it off. Tests: tests/test_githooks.py.
 set -u
 
 zero=0000000000000000000000000000000000000000
 hook_dir=$(cd "$(dirname "$0")" && pwd -P)
-scratch=$(mktemp -d "${TMPDIR:-/tmp}/saas-pre-push.XXXXXX") || exit 1
+# In the user's cache folder, never in TMPDIR: pnpm keeps one store per disk, and in a tree on a tmpfs /tmp it would
+# run from the one there, which the system clears at will. Not inside .git either: Vite refuses to load files there.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/saas-pre-push"
+mkdir -p "$cache" && scratch=$(mktemp -d "$cache/push.XXXXXX") || exit 1
 tree=
 cleanup() {
   [ -n "$tree" ] && git worktree remove --force "$tree" > /dev/null 2>&1

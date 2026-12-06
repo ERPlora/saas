@@ -595,12 +595,14 @@ Corren todas, y cualquier rojo hace fallar el comando; su salida dice qué fiche
 (la suite entera, el build y las pruebas de navegador) la hace la CI.
 
 El gancho `.githooks/pre-push` corre primero el `pre-push` global de la máquina, con los mismos argumentos y la misma
-entrada, y después `scripts/checks.sh fast` sobre cada commit que se sube, sacado en un worktree temporal con el
-entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`), que además le presta su `node_modules`
-y `packages/ui` (en el commit que registra lo que se sube): se comprueba lo que se sube, nunca el árbol de trabajo. Un
-rojo para el push, y no hay variable para saltárselo; sin el entorno (`uv sync`) también se para, y si a ESLint, a los
-tipos o a Vitest les falta `node_modules` o `packages/ui`, el comando lo dice (`pnpm install`, `git submodule update
---init`) y falla.
+entrada, y después `scripts/checks.sh fast` sobre cada commit que se sube, sacado en un worktree temporal en la carpeta
+de caché del usuario (`${XDG_CACHE_HOME:-~/.cache}/saas-pre-push`), nunca en `TMPDIR`: pnpm guarda un almacén por
+disco, y en un `/tmp` de otro disco, como el tmpfs de Linux, usaría uno que el sistema limpia a medias; dentro de `.git`
+Vite no carga los ficheros. Corre con el entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`),
+que además le presta su `node_modules` y `packages/ui` (en el commit que registra lo que se sube): se comprueba lo que
+se sube, nunca el árbol de trabajo. Un rojo para el push, y no hay variable para saltárselo; sin el entorno (`uv sync`)
+también se para, y si a ESLint, a los tipos o a Vitest les falta `node_modules` o `packages/ui`, el comando lo dice
+(`pnpm install`, `git submodule update --init`) y falla.
 `commit-msg`, `pre-commit` y `applypatch-msg` pasan el turno a los ganchos globales del mismo nombre, que
 `core.hooksPath` dejaría de correr. La suite de la CI vuelve a pasar estos tests al fusionar, así que un clon sin el
 gancho no se salta nada. Sus tests: `tests/test_githooks.py` y `tests/test_checks.py`.
