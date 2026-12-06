@@ -126,6 +126,17 @@ def stripe_double(stripe_keys, monkeypatch):
     return double
 
 
+@pytest.fixture
+def stripe_schedules(stripe_double, issuer_identity):
+    """Stripe answering the subscription schedules a downgrade that waits for the end of the period uses."""
+    from billing.tests.stripe_double import schedule
+
+    stripe_double.answer("subscription_schedules.create", schedule())
+    stripe_double.answer("subscription_schedules.update", schedule())
+    stripe_double.answer("subscription_schedules.release", schedule(status="released"))
+    return stripe_double
+
+
 # --- Businesses that buy -----------------------------------------------------------------------------
 
 #: The Stripe prices of the paid plans, as the admin fills them (``Plan.stripe_price_id*``).

@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from billing import queries
 from billing.models import PaymentFailure
+from billing.queries.subscriptions import next_invoice_of
 from billing.services import downgrades, stripe_sales, stripe_sync, unpaid_notices
 from billing.stripe_period import subscription_period
 from hubs.queries import plan_catalog
@@ -42,6 +43,7 @@ def subscription_out(hub_id) -> dict:
             for item in subscription.items.order_by("module_slug")
         ],
         "scheduled_change": queries.scheduled_change_of(hub_id),
+        "next_invoice": next_invoice_of(hub_id),
     }
 
 
