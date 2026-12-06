@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:d29f9f3a8d5f43fff51a8b65e013c9a0b360bc98c1bbff388b02908b60d496cb -->
+<!-- generated from WORKBOOK.md sha256:3fe2b14df2b07963c3136673e038b6d058f36e97441925430aed2d072c45f97a -->
 
 ## What it is for and who it is for
 
@@ -367,7 +367,7 @@ Steps:
 1. On the row of a business with its plan cancelled or with a downgrade scheduled ("Changes to … on …"), the owner taps "Keep the plan". In the Store, the card of the current plan says "Cancelled: … until … and then Free" or "Downgrade scheduled: … until … and then …", with "Keep the plan"; the card of the plan it moves to says "The business moves to … on …", with no button.
 2. Notice: "… stays on …" or "… is kept: it renews on …". The row has a next invoice again.
 In: the subscription with its end marked or with its downgrade scheduled.
-Out: the subscription renews again in Stripe, with the status Stripe says (`billing.plan.kept`); a scheduled downgrade is undone and the row stops saying "Changes to … on …".
+Out: the subscription renews again in Stripe, with the status Stripe says (`billing.plan.kept`); a scheduled downgrade is undone and the row stops saying "Changes to … on …". The answer carries the next invoice of the plan it stays on, with its date and its amount with VAT, as the row does: it is the one the panel's assistant gives after keeping the plan (ASSISTANT-F25), never the undone downgrade's.
 If it fails: with an unpaid invoice, a cancelled plan is not kept: it is paid first (a plan is not recovered without paying it). A scheduled downgrade is undone even with an unpaid invoice: it charges nothing and hands back no plan that was lost. Keeping a plan that was neither cancelled nor had a downgrade changes nothing.
 Involved: none
 
@@ -419,7 +419,7 @@ Actor: owner, integration
 Screen: none
 Steps:
 1. With their session, the owner (or an integration of their account, with a Billing read key) asks for the list of subscriptions: one row per business Stripe charges, with plan, modules, next invoice and status (the one Stripe gave in its last notice, BILLING-F21, or in the nightly pass, BILLING-F38). They can ask for only one business's or only those with one status.
-2. They ask to cancel the plan at the end of the period or to keep it, with the same rules as the screen.
+2. They ask to cancel the plan at the end of the period or to keep it, with the same rules as the screen. The answer says how the subscription is left and its next invoice, as the list does (none if the plan ends).
 In: the account's session.
 Out: the same as BILLING-F13 and BILLING-F14.
 If it fails: a business that is not that account's is not found (filtering by it gives the empty list); keeping a plan with an unpaid invoice is refused; without a session, "You are not signed in". Those of every business are seen only by ERPlora staff, in the admin (BILLING-F27).
