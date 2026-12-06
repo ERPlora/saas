@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:fc7d54c2157e8f47ffcf677bde86e32fcdff8171e5f07bc5815cf5db2165e26e -->
+<!-- generated from WORKBOOK.md sha256:a1f4b1b565c2d510271f9a1a1b31f3487280cf5f9223ff3a19907a26275edf84 -->
 
 ## What it is for and who uses it
 
@@ -351,10 +351,11 @@ Steps:
 1. When the Hub does not need to see the answer as it arrives (a task of the Hub itself, a message that is not painted), it sends the same turn as in ASSISTANT-F12 to the door that answers at once. That is how the "Ask the assistant" step of one of the business's automations arrives, with nobody in front: one more turn, which differs from the chat only in not searching the web, because this answer is kept (step 2).
 2. erplora.com does the same as live: it prepares the conversation, takes the message from the allowance, calls the model (or its fallback) and runs its own tools, except the web search: the Hub keeps this answer (in the run and in the log of its step) and Brave's terms do not allow keeping its results, even in part. Here it is not offered and the model is not told of it.
 3. It sends back at once the whole answer, the tools the business has to run with their continuation pass, the consumption and the allowance left.
-In: the same as the live turn.
+4. When a tool the chat asked for needs the model to do its work in the Hub (the calculation of a Reports block, REPORTS-F02), the Hub opens a turn of its own for it, through either door, with that tool's mark: the continuation pass the chat's turn gave it and the call it works for. That turn is the same request of the person: it spends no message, even if the chat's was the last one of the month. Correcting what it wrote, answering its tools with its pass, does not either.
+In: the same as the live turn and, if it does the work of a tool of the chat, its mark.
 Out: the whole answer with its consumption, its continuation pass and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`).
-If it fails: the refusals before the model, the same as live; if the provider fails, a gateway error with its reason, whether it is worth repeating and the allowance left, and the message goes back to the allowance if nothing was answered. An automation's step spends the same as the chat: its first turn, one message; the turns that answer all its tools (also those that were not made) with their continuation pass, none; if they answer after the pass's 15 minutes (a change that waited for a person's yes), one. If the model asks to search the web although it is not offered, nothing is searched: it gets the reason to say so, the Hub sees nothing and nothing of what each business has for searching is spent.
-Involved: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F18 and, in the Hub, FLOW-F39
+If it fails: the refusals before the model, the same as live; if the provider fails, a gateway error with its reason, whether it is worth repeating and the allowance left, and the message goes back to the allowance if nothing was answered. An automation's step spends the same as the chat: its first turn, one message; the turns that answer all its tools (also those that were not made) with their continuation pass, none; if they answer after the pass's 15 minutes (a change that waited for a person's yes), one. If the model asks to search the web although it is not offered, nothing is searched: it gets the reason to say so, the Hub sees nothing and nothing of what each business has for searching is spent. A tool's mark serves only once per tool: one already used, expired (the pass's 15 minutes), of another business or of a tool the chat did not ask for does not serve, and that turn spends a message; using it does not use up the pass, which still serves for the chat's return. A mark missing the pass or the call is refused saying what is missing.
+Involved: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F18 and, in the Hub, FLOW-F39 and REPORTS-F02
 
 ### ASSISTANT-F14 Use erplora.com's tools and the business's
 Status: done

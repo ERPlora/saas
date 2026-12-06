@@ -118,7 +118,7 @@ class TestTheStart:
         fake = scripted("[DONE]")
         turn()
         assert fake.spent == [(REQUEST, "turn", settings.ASSISTANT_TURN_RATELIMIT, CALLER)]
-        data = {key: PLAN[key] for key in ("messages", "instructions", "tools", "continuation")}
+        data = {**{key: PLAN[key] for key in ("messages", "instructions", "tools", "continuation")}, "for_call": None}
         assert fake.started == [(CALLER, data, False)]
 
     def test_a_budget_spent_is_a_lone_error_and_the_turn_never_starts(self, scripted):
