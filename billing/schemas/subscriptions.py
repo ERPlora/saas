@@ -9,7 +9,7 @@ from ninja import Field, Schema
 
 from billing.schemas.common import Interval, InvoiceBusinessOut
 from billing.schemas.discounts import SubscriptionDiscountOut
-from billing.schemas.subscription_changes import ScheduledChangeOut
+from billing.schemas.subscription_changes import NextInvoiceOut, ScheduledChangeOut
 
 
 class SubscriptionListIn(Schema):
@@ -37,13 +37,6 @@ class SubscriptionModuleRowOut(Schema):
     source: Literal["plan", "purchase"]
     #: Cancelled: it works until then.
     valid_until: datetime | None
-
-
-class NextInvoiceOut(Schema):
-    date: datetime | None
-    #: With VAT, as the payer's place prices it; ``None`` while that place is unknown.
-    total_cents: int | None
-    currency: str
 
 
 class SubscriptionCanOut(Schema):
