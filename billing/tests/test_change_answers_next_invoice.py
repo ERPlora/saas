@@ -18,22 +18,14 @@ from billing.schemas.common import HubIn
 from billing.schemas.subscription_changes import PlanChangeIn
 from billing.services import plan_changes
 from billing.tests.conftest import code_of, ctx_for, pay
-from billing.tests.stripe_double import item, schedule, subscription
+from billing.tests.stripe_double import item, subscription
 from hubs.models import Subscription
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("stripe_schedules")]
 
 #: The fixture's prices with the 21 % VAT of a payer in Madrid.
 STANDARD_WITH_VAT = 6654
 STARTER_WITH_VAT = 3629
-
-
-@pytest.fixture(autouse=True)
-def _stripe(stripe_double, issuer_identity):
-    stripe_double.answer("subscription_schedules.create", schedule())
-    stripe_double.answer("subscription_schedules.update", schedule())
-    stripe_double.answer("subscription_schedules.release", schedule(status="released"))
-    return stripe_double
 
 
 def standard_lines() -> list[dict]:
