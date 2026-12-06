@@ -118,7 +118,7 @@ const columns = computed(() => [
   { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', sortable: false, priority: 3, minWidth: '9rem' },
   { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', sortable: false, priority: 4 },
   { key: 'next_invoice', label: t('billing.subscriptions.columns.next'), cell: 'next', sortable: false, priority: 2 },
-  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', priority: 1, minWidth: '6rem' },
+  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', priority: 1 },
 ] satisfies DataTableColumn<Row>[]);
 
 const labels = computed(() => ({ loadError: t('billing.subscriptions.loadError'), retry: t('billing.subscriptions.retry') }));

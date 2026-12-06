@@ -174,7 +174,7 @@ const columns = computed(() => [
     minWidth: '6.5rem',
     format: (_: unknown, row: InvoiceRowOut) => formatAmount(row.total_cents, row.currency, locale.value),
   },
-  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1, minWidth: '6.5rem' },
+  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1 },
 ] satisfies DataTableColumn<InvoiceRowOut>[]);
 
 const labels = computed(() => ({ loadError: t('billing.invoices.loadError'), retry: t('billing.invoices.retry') }));

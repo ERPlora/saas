@@ -109,7 +109,7 @@ watch(live.data, (now) => {
 const columns = computed(() => [
   { key: 'name', label: t('hubs.list.columns.name'), cell: 'name' },
   { key: 'host', label: t('hubs.list.columns.host'), cell: 'host', priority: 5, minWidth: '9rem' },
-  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1, minWidth: '7rem' },
+  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1 },
   {
     key: 'plan',
     label: t('hubs.list.columns.plan'),

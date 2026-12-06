@@ -95,7 +95,7 @@ const columns = computed(() => [
   { key: 'name', label: t('hubs.members.columns.name'), cell: 'name' },
   { key: 'email', label: t('hubs.members.columns.email'), cell: 'email', priority: 4 },
   { key: 'role_label', label: t('hubs.members.columns.role'), priority: 2, minWidth: '7rem' },
-  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', priority: 1, minWidth: '6.5rem' },
+  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', priority: 1 },
   { key: 'last_opened_at', label: t('hubs.members.columns.lastAccess'), cell: 'last', priority: 3 },
 ] satisfies DataTableColumn<MemberRowOut>[]);
 const labels = computed(() => ({

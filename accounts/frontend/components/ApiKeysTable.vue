@@ -45,7 +45,7 @@ const date = (value: string | null) => (value ? formatDateTime(value, locale.val
 
 const columns = computed(() => [
   { key: 'name', label: t('accounts.account.keys.columns.name'), cell: 'name' },
-  { key: 'prefix', label: t('accounts.account.keys.columns.prefix'), cell: 'prefix', sortable: false, priority: 2, minWidth: '11rem' },
+  { key: 'prefix', label: t('accounts.account.keys.columns.prefix'), cell: 'prefix', sortable: false, priority: 2 },
   { key: 'scopes', label: t('accounts.account.keys.columns.permissions'), cell: 'scopes', priority: 4 },
   {
     key: 'created_at',
