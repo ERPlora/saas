@@ -5,7 +5,7 @@
 // A test that opens a dialog mocks Ionic's overlay with this folder's `ion-modal-stub`, as `mount-hubs.ts` shows.
 import { createShellI18n, provideSession, type SessionMe } from '@erplora/ui/shell';
 import { LIVE_CLIENT_KEY, type LiveClient, type OpName } from '@erplora/ui/sdk';
-import { PopoverStub } from '@erplora/ui/testing/data-table';
+import { PopoverStub } from '@erplora/ui/testing/ionic';
 import { mount } from '@vue/test-utils';
 import { type Component, createApp, h, ref, shallowRef } from 'vue';
 import { createMemoryHistory, createRouter, type RouterHistory } from 'vue-router';

@@ -13,7 +13,7 @@
 //   }));
 import { createShellI18n, provideSession, type SessionMe } from '@erplora/ui/shell';
 import { LIVE_CLIENT_KEY } from '@erplora/ui/sdk';
-import { PopoverStub } from '@erplora/ui/testing/data-table';
+import { PopoverStub } from '@erplora/ui/testing/ionic';
 import { mount } from '@vue/test-utils';
 import { type Component, createApp, ref, shallowRef } from 'vue';
 import { createMemoryHistory, createRouter, type RouteLocationRaw, type Router } from 'vue-router';

@@ -2,9 +2,7 @@
 // clear button «reset», in English on a Spanish page, so each one takes the two texts its template wrote.
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-// By its file: the library's public entry for it, `@erplora/ui/testing/data-table`, loads the DataTable, which
-// registers Ionic's own searchbar before this test can put the stand-in in its place.
-import { FakeIonSearchbar } from '../packages/ui/src/testing/ionicStandIns';
+import { FakeIonSearchbar } from '@erplora/ui/testing/ionic';
 import { page } from './__tests__/public-entry';
 import { nameSearchBoxes } from './search-boxes';
 
