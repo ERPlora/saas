@@ -242,7 +242,7 @@ Pasos:
 1. En la ficha del proveedor, pulsa «Elegir modelos del proveedor»: erplora.com pregunta a la API del proveedor, con su clave, qué modelos de conversación tiene.
 2. Marca los que se quedan (ya salen marcados los que tiene) y pulsa «Guardar la elección».
 3. Vuelve a la ficha con el resumen, por ejemplo «Local: 1 nuevos, 0 se quedan, 1 quitados, 0 en uso por el modelo que contesta.»: los marcados quedan disponibles y los no marcados se quitan, salvo los que usa el modelo que contesta, que se quedan.
-4. En la ficha o en «Modelos de IA», escribe el precio de entrada y de salida de cada modelo (dólares por millón de tokens), corrige su nombre o su contexto, o lo apaga.
+4. En la ficha o en «Modelos de IA», escribe el precio de entrada y de salida de cada modelo (dólares por millón de tokens), corrige su nombre o su contexto, desmarca «Herramienta obligada» si el modelo no admite que se le obligue a llamar a una herramienta (uno que razona por defecto, como Qwen 3.7 Plus), o lo apaga.
 Entra: el proveedor con su clave en el entorno; la elección de modelos; los precios.
 Sale: los modelos del proveedor, exactamente los elegidos más los que están en uso (`assistant.model.selected`, con cuántos se crearon, se quedaron, se quitaron y se protegieron).
 Si falla: sin su clave en el entorno, «Este proveedor no tiene clave en el entorno: rellena la variable que dice su ficha.» y no se pregunta nada al proveedor; si el proveedor rechaza la clave o no contesta, «El proveedor no ha dado sus modelos:» con su motivo; si no tiene modelos de conversación, «El proveedor no tiene modelos de conversación en su lista.»; sin permiso para ver proveedores y para añadir y quitar modelos, el admin no deja entrar; un modelo en uso por el modelo que contesta no se puede borrar.
@@ -267,7 +267,7 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. Cada turno del asistente lee de nuevo qué modelo contesta y cuál es su reserva, con la clave de cada proveedor que hay en el entorno; así, otra elección vale ya en el turno siguiente, sin reiniciar nada, y una clave cambiada en el entorno, en cuanto se despliega.
-2. Se salta el modelo apagado, el de un proveedor apagado y el de un proveedor sin clave en el entorno; el turno empieza por el primero que queda y dice qué modelo contesta.
+2. Se salta el modelo apagado, el de un proveedor apagado y el de un proveedor sin clave en el entorno; en un turno que obliga a una herramienta, también el que no llama a herramientas o no admite la obligada. El turno empieza por el primero que queda y dice qué modelo contesta.
 3. Si su proveedor falla antes de contestar nada (caído, saturado, limitando el ritmo o rechazando la clave), el turno pasa al modelo de reserva y avisa del cambio con su motivo; si ya había empezado a contestar, el turno termina con el fallo, porque la persona ya ha visto el principio de la respuesta.
 4. Al probar un modelo desde el admin, el turno va solo a ese modelo, sin reserva.
 Entra: el modelo que contesta y su reserva (o el modelo que se prueba) y las claves de sus proveedores.
@@ -353,7 +353,8 @@ Pasos:
 3. Toma un mensaje del cupo del negocio y manda el turno al modelo que contesta (o a su reserva, si su proveedor falla antes de contestar nada).
 4. Devuelve la respuesta en directo, trozo a trozo, y cada herramienta del negocio que el modelo pide; al final, la respuesta entera con su consumo, lo que le queda al negocio del cupo y el cierre.
 5. Si el modelo pidió herramientas del negocio, el turno acaba ahí con un pase de continuación: el Hub las ejecuta y vuelve a mandar la conversación con sus resultados y ese pase, y esa vuelta no gasta otro mensaje.
-Entra: el negocio, la conversación, las instrucciones, las herramientas del negocio y, si contesta a unas herramientas, su pase de continuación.
+6. Si el Hub necesita la respuesta con forma fija (los datos que lee de una factura o de un tique), nombra una de sus herramientas como la que el modelo tiene que llamar: erplora.com se la pasa al proveedor como obligada y en ese turno no ofrece sus propias herramientas ni le habla de ellas. Un modelo que no llama a herramientas o que no admite la obligada no contesta ese turno: lo contesta su reserva si la admite, y si no queda ninguno que la admita y el que contesta falla de forma pasajera, el aviso de fallo dice que vale la pena repetir. Sin herramienta obligada, el turno es el de siempre, también con su reserva.
+Entra: el negocio, la conversación, las instrucciones, las herramientas del negocio, la que el modelo tiene que llamar si el Hub la nombra y, si contesta a unas herramientas, su pase de continuación.
 Sale: el texto según llega, las herramientas que el negocio tiene que ejecutar, el consumo del turno y el cupo que queda (`assistant.message.claimed`; lo gastado, `assistant.usage.recorded`). En el registro de erplora.com queda una línea por cada llamada al modelo (`assistant.turn.model_call`) con quién la pidió, el proveedor y el modelo que contestó, cuántas herramientas llevaba, los caracteres de sus especificaciones, de las instrucciones, de la conversación y de los resultados de las herramientas, y los tokens de entrada (toda la entrada), los leídos y escritos en la caché del proveedor y los de salida; sirve para medir lo que ahorra cada cambio en lo que se le manda al modelo.
 Si falla: lo que se sabe antes de llamar al modelo es un rechazo y no gasta ningún mensaje (ver ASSISTANT-F15); si el proveedor falla después de empezar, el turno acaba con un aviso de fallo que dice si vale la pena repetir; si el turno no llegó a contestar nada, su mensaje se devuelve al cupo, también si el Hub corta la conexión a medias. Un pase de continuación usado, caducado (15 minutos), de otro negocio o de otras herramientas no vale: esa vuelta gasta un mensaje.
 Implicados: ASSISTANT-F06, ASSISTANT-F13, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F19
@@ -396,7 +397,7 @@ Pasos:
 2. Si algo no cuadra, rechaza el turno sin llamar al modelo y sin gastar ningún mensaje, con un código que el Hub traduce a su texto y si vale la pena repetir.
 3. Si el cupo está agotado, el rechazo dice cuántos mensajes se han usado de cuántos, cuándo vuelven y que hay que subir de plan para tener más; en el negocio propio de ERPlora, que no tiene plan al que subir, no lo propone.
 Entra: el turno.
-Sale: un rechazo con su código: cupo agotado, sin modelo que conteste, proveedor sin configurar, conversación o adjunto demasiado grandes, o forma que no es la esperada.
+Sale: un rechazo con su código: cupo agotado, sin modelo que conteste, proveedor sin configurar, ningún modelo que admita la herramienta obligada (`assistant.tool_choice_unsupported`), conversación o adjunto demasiado grandes, o forma que no es la esperada.
 Si falla: un fallo que no se esperaba se devuelve como un error interno que vale la pena repetir, sin detalles; nunca sale la clave del proveedor ni sus palabras.
 Implicados: ASSISTANT-F12, ASSISTANT-F13, ASSISTANT-F18, ASSISTANT-F19
 
@@ -637,7 +638,9 @@ Implicados: ASSISTANT-F25, ASSISTANT-F26, ACCOUNTS-F23
   y la recorre con `assistant.routing.stream`; el coste sale de `usage_cost.cost` con los precios del modelo que
   contestó (los de su caché, si los tiene; si no, el de entrada). La migración `0012_prompt_cache` puso a Claude Haiku 5.5
   de Anthropic los precios de su caché (leer 0,01 y escribir 0,125 USD por millón). No hay siembra de proveedores: los da el admin. La migración `0010_haiku_answers` puso, donde ya contestaba un
-  modelo, Claude Haiku 5.5 a contestar con Qwen 3.7 Plus de reserva; en una base de datos nueva no crea nada.
+  modelo, Claude Haiku 5.5 a contestar con Qwen 3.7 Plus de reserva; en una base de datos nueva no crea nada. La migración
+  `0013_tool_choice` marcó qué modelos admiten una herramienta obligada (`AIModel.supports_tool_choice`): los que llaman
+  a herramientas, menos Qwen 3.7 Plus, que razona por defecto y entonces su API la rechaza.
 
 ### Las puertas del Hub (`assistant/internal.py`, ASSISTANT-F11…F23, F28)
 

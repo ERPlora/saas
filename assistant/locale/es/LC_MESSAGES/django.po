@@ -237,6 +237,20 @@ msgstr "herramientas"
 msgid "images"
 msgstr "imágenes"
 
+#: models.py:180
+msgid "forced tool"
+msgstr "herramienta obligada"
+
+#: models.py:183
+msgid ""
+"Off for a model that refuses to be made to call a given tool, such as one "
+"that reasons by default: a turn that needs an answer of a fixed shape skips "
+"it."
+msgstr ""
+"Desmarcada en un modelo que no admite que se le obligue a llamar a una "
+"herramienta concreta, como uno que razona por defecto: un turno que necesita "
+"una respuesta con forma fija lo salta."
+
 #: models.py:193
 msgid "available"
 msgstr "disponible"
