@@ -66,6 +66,7 @@ def route_candidate(model: AIModel, api_key: str) -> dict:
         "price_cache_write_per_1m": model.price_cache_write_per_1m,
         "supports_tools": model.supports_tools,
         "supports_vision": model.supports_vision,
+        "supports_tool_choice": model.supports_tools and model.supports_tool_choice,
     }
 
 

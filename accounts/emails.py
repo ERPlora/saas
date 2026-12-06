@@ -1,6 +1,6 @@
 """The mails of accounts, each in its recipient's language: the code that proves an address (Account → Profile,
 «Change email») and the notice to the old address once the account changed it (Google, GitHub and Stripe send
-one, so a change nobody asked for does not go unnoticed).
+one, so a change nobody asked for does not go unnoticed), and the welcome of a new account.
 
 Each leaves branded, as text and as HTML (``base.emails``, ACCOUNTS-F46). A mail that cannot leave is logged
 and reported to the caller (``False``), never raised; the code itself is never logged.
@@ -16,6 +16,7 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 
 from base.emails import branded_message
+from base.navigation import SUPPORT
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +75,31 @@ def send_api_key_created(email: str, name: str, scopes: list[str], *, language: 
             % {"support": settings.SUPPORT_EMAIL},
         ]
     return _send("api_key_created", partial(branded_message, subject, lines, [email], language=language))
+
+
+def send_welcome(email: str, *, language: str) -> bool:
+    """Welcome a new account once it can be used (ACCOUNTS-F51): the free setup and support, the ways to ask for them,
+    and replies going to support, so answering the mail is already getting in touch."""
+    with translation.override(language):
+        subject = _("Welcome to ERPlora")
+        lines = [
+            _("Welcome to ERPlora, and thank you for signing up."),
+            "",
+            _(
+                "We will do the initial setup with you and get your business up and running, free of charge, and you "
+                "have free support for whatever you need. You only have to get in touch:"
+            ),
+            "",
+            _("Support chat in your panel: %(url)s") % {"url": f"https://{settings.PUBLIC_HOST}{SUPPORT}"},
+            _("WhatsApp: %(url)s") % {"url": settings.SUPPORT_WHATSAPP_URL},
+            _("Email: %(email)s") % {"email": settings.SUPPORT_EMAIL},
+            "",
+            _("Or simply reply to this email."),
+            "",
+            _("The ERPlora team"),
+        ]
+    welcome = partial(branded_message, subject, lines, [email], language=language, reply_to=[settings.SUPPORT_EMAIL])
+    return _send("welcome", welcome)
 
 
 def send_support_report(user, *, subject: str, description: str, context: list[tuple[str, str]]) -> bool:

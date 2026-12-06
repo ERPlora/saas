@@ -99,6 +99,8 @@ class RouteCandidate(Schema):
     price_cache_write_per_1m: Decimal | None = None
     supports_tools: bool
     supports_vision: bool
+    #: Whether it can be made to call a given tool: it calls tools and accepts a forced one.
+    supports_tool_choice: bool
 
 
 class RouteOut(Schema):
@@ -228,7 +230,9 @@ class ForCallIn(Schema):
 
 class TurnIn(CallerIn):
     """A turn of the Hub: the whole conversation (its browser owns it), the ``instructions`` that are its only system
-    message, the tools it offers and, answering the tools it was asked for, the ``continuation`` it got with them."""
+    message, the tools it offers and, answering the tools it was asked for, the ``continuation`` it got with them. With
+    ``tool_choice``, the name of one of its tools, the model has to call that one, and erplora.com offers none of its
+    own: an answer of a fixed shape, such as the data read from a document."""
 
     messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
     instructions: str = Field(default="", max_length=200_000)
@@ -236,6 +240,7 @@ class TurnIn(CallerIn):
     #: The Hub's own turn for a tool the chat asked for: it costs no message, once per call (``assistant.continuation``).
     for_call: ForCallIn | None = None
     continuation: str | None = Field(default=None, max_length=4096)
+    tool_choice: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class ServiceConnectionOut(Schema):

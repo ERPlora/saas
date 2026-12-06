@@ -30,10 +30,8 @@ CREDENTIALS_SPA_PAGES = (
 
 
 #: How soon support answers, in business hours: the contact form, the contact page and the home state this number
-#: and no other. The address is ``SUPPORT_EMAIL`` (settings).
+#: and no other. The address and the chat are ``SUPPORT_EMAIL`` and ``SUPPORT_WHATSAPP_URL`` (settings).
 SUPPORT_REPLY_HOURS = 4
-#: The support chat (WhatsApp), the only place the web writes it.
-SUPPORT_WHATSAPP_URL = "https://wa.me/34643759040"
 
 
 #: The surfaces of the installed app (``surface.ts`` of packages/ui): a public page opened from one of them, with
@@ -84,7 +82,7 @@ def public_site(request: HttpRequest) -> dict:
         # The visible support contact (footer, help, landing): one source each.
         "SUPPORT_EMAIL": settings.SUPPORT_EMAIL,
         "SUPPORT_REPLY_HOURS": SUPPORT_REPLY_HOURS,
-        "SUPPORT_WHATSAPP_URL": SUPPORT_WHATSAPP_URL,
+        "SUPPORT_WHATSAPP_URL": settings.SUPPORT_WHATSAPP_URL,
         # Opened from the installed app: no menu, footer, cookie notice nor measurement, and a way back (PUBLIC-F26).
         "app_surface": app_surface(request),
         # Clarity records the screen: only an anonymous visitor on the public half. The boundary

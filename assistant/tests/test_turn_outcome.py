@@ -21,6 +21,7 @@ def candidate(model_id: str, price_in: str, price_out: str) -> RouteCandidate:
         price_output_per_1m=Decimal(price_out),
         supports_tools=True,
         supports_vision=False,
+        supports_tool_choice=True,
     )
 
 

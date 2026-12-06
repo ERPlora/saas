@@ -23,6 +23,7 @@ def prices(read: str | None = None, write: str | None = None) -> RouteCandidate:
         price_cache_write_per_1m=None if write is None else Decimal(write),
         supports_tools=True,
         supports_vision=False,
+        supports_tool_choice=True,
     )
 
 

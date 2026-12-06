@@ -696,7 +696,7 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   `live.slugs` (`validate_hub_slug(allow_demo=…)`) y `hubs.queries.addresses.base_slug` lo normaliza (F37).
 - Por flujo, F15–F26: `help.py` y `resources.py` (F15; `/documentation/` es un 301 a `/help/`), `landing.py`
   (F16–F18: `contact_submit` con `reply_to`, el borrador `CONTACT_DRAFT_KEY` en la sesión y los temas
-  `CONTACT_TOPICS`), `context_processors.py` (F18: `SUPPORT_EMAIL` de settings, `SUPPORT_WHATSAPP_URL` y
+  `CONTACT_TOPICS`), `context_processors.py` (F18: `SUPPORT_EMAIL` y `SUPPORT_WHATSAPP_URL` de settings, y
   `SUPPORT_REPLY_HOURS`), `partials/cookie_banner.html`, `partials/analytics.html`, `cookies.py` e
   `init_cookie_groups` (F19), `legal.py` (F20), `declaracion.py` (F21), `store.py` (F22, F23, F38), `appdist.py` y
   `downloads.py` (F24, F25; la versión es `public.app.release`, que lee `downloads/app/latest/latest.json` del

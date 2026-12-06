@@ -49,7 +49,7 @@ from django.http import HttpRequest, JsonResponse
 from django_ratelimit.core import get_usage
 from live.errors import OperationError
 
-from assistant import call_log, history, queries, routing, services
+from assistant import call_log, history, queries, routing, server_tools, services
 from assistant.continuation import caller_key, continuation_token, costs_no_message, tool_budget
 from assistant.providers.base import ToolSpec, TurnRequest
 from assistant.schemas import Caller, ClaimIn, ClaimOut, MessageReleaseIn, RouteCandidate, RouteIn, UsageRecordIn
@@ -123,12 +123,13 @@ def sanitized(messages: list[dict]) -> list[dict]:
     return cleaned
 
 
-def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = False) -> list[dict]:
+def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = False, ours: bool = True) -> list[dict]:
     """The conversation the model sees, or ``TurnRefused``: 422 for a message of an unknown role, 413 for a text
     over ``MAX_TEXT_BYTES`` or an attachment over its limit (``attachments.check``). Its documents are turned into
     their text (``attachments.expand``): CPU work, which the door runs off its event loop. The system message is the
-    caller's instructions and what erplora.com's own tools need of the model (``server_tools.rules``)."""
-    from assistant import attachments, server_tools
+    caller's instructions and, when they are offered (``ours``), what erplora.com's own tools need of the model
+    (``server_tools.rules``)."""
+    from assistant import attachments
 
     check_roles(messages)
     attachments.check(messages)
@@ -136,7 +137,8 @@ def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = Fals
         raise TurnRefused(413, "payload_too_large", f"The conversation's text exceeds {MAX_TEXT_BYTES} bytes.")
     client = [message for message in messages if message["role"] != "system"]
     conversation = history.window(sanitized(client))
-    system = "\n\n".join(part for part in (instructions, server_tools.rules(answer_kept=answer_kept)) if part)
+    rules = server_tools.rules(answer_kept=answer_kept) if ours else ""
+    system = "\n\n".join(part for part in (instructions, rules) if part)
     return [{"role": "system", "content": system}, *attachments.expand(conversation)]
 
 
@@ -227,8 +229,6 @@ async def run_ours(started: Turn, conversation: list, asked: Round, outcome: Out
     conversation in the order asked (a tool of the Hub among them gets ``NOT_RUN``); the ``web`` frame once, when one
     brought pages that may not be kept, and the ``sources`` of each that consulted any, for the caller to check the
     answer's addresses against."""
-    from assistant import server_tools
-
     conversation.append(assistant_message(asked.text, asked.calls))
     for call in asked.calls:
         if not server_tools.is_server_tool(call["name"]):
@@ -249,8 +249,6 @@ async def run_ours(started: Turn, conversation: list, asked: Round, outcome: Out
 
 def closing_frames(outcome: Outcome, theirs: list) -> list[dict]:
     """The last frames of a turn: the line of its sources, when the answer names none of them, and the Hub's tools."""
-    from assistant import server_tools
-
     frames: list[dict] = []
     line = server_tools.source_line(outcome.text, outcome.sources)
     if line:
@@ -269,15 +267,14 @@ async def run(started: Turn, outcome: Outcome) -> AsyncIterator[dict]:
     ``server_tools.MAX_ROUNDS`` times; on the last round they are not offered, so the model answers. An answer may ask
     for several tools: the Hub's, when none of ours is among them, all go to the Hub at once. A tool of the Hub named as
     one of ours is ours. An answer that names none of the sources they gave gets them written below it."""
-    from assistant import attachments, server_tools
+    from assistant import attachments
 
     conversation = list(started.messages)
     theirs_offered = [tool for tool in started.tools if not server_tools.is_server_tool(tool.name)]
     remaining = list(started.candidates)
-    ours = server_tools.specs(answer_kept=started.answer_kept)
     rounds = 0
     while True:
-        offered = theirs_offered + (ours if rounds < server_tools.MAX_ROUNDS else [])
+        offered = theirs_offered + (started.ours if rounds < server_tools.MAX_ROUNDS else [])
 
         def build(candidate: RouteCandidate) -> TurnRequest:
             return TurnRequest(
@@ -285,6 +282,7 @@ async def run(started: Turn, outcome: Outcome) -> AsyncIterator[dict]:
                 messages=attachments.for_model(conversation, vision=candidate.supports_vision),
                 tools=offered,
                 max_tokens=MAX_OUTPUT_TOKENS,
+                tool_choice=started.tool_choice,
             )
 
         asked = Round(remaining[0], call_log.Sizes.of(conversation, offered))
@@ -373,18 +371,24 @@ class Turn:
     claim: ClaimOut | None
     #: Whether the caller keeps what this turn answers (``server_tools``: what may not be kept is not used).
     answer_kept: bool
+    #: The tool of the caller the model has to call, if any.
+    tool_choice: str | None = None
+    #: erplora.com's own tools the turn offers: none to one that obliges a tool of the caller.
+    ours: list[ToolSpec] = field(default_factory=list)
 
 
 async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
     """The checks before the model is called, each a refusal that counts nothing: the conversation (413, 422), the
-    route (503 ``assistant.no_model`` or ``assistant.provider_not_configured``) and, unless it answers or does the
-    work of the tools the caller was asked for, a message of the allowance (429 ``assistant.quota_exceeded``). ``data``
-    carries the turn's ``messages``, ``instructions``, ``tools``, ``continuation`` and ``for_call``
-    (``assistant.schemas.TurnIn``, or the panel's);
-    ``answer_kept``, which every door has to say: whether its caller keeps what the turn answers."""
+    route (503 ``assistant.no_model`` or ``assistant.provider_not_configured``; a turn that obliges a tool leaves out
+    the models that cannot be obliged, and with none left is 503 ``assistant.tool_choice_unsupported``) and, unless
+    it answers or does the work of the tools the caller was asked for, a message of the allowance (429
+    ``assistant.quota_exceeded``). ``data`` carries the turn's ``messages``, ``instructions``, ``tools``,
+    ``continuation``, ``for_call`` and ``tool_choice`` (``assistant.schemas.TurnIn``, or the panel's); ``answer_kept``,
+    which every door has to say: whether its caller keeps what the turn answers."""
+    forced = data.tool_choice
     try:
         messages = await sync_to_async(prepare, thread_sensitive=False)(
-            data.messages, data.instructions, answer_kept=answer_kept
+            data.messages, data.instructions, answer_kept=answer_kept, ours=forced is None
         )
     except TurnRefused as refused:
         raise Refused(refused.status, refused.code, refused.message, fields=refused.fields, retriable=False) from None
@@ -395,9 +399,12 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
             raise
         logger.warning("assistant.turn.no_route code=%s", refused.code)
         raise Refused(503, refused.code, refused.message, retriable=False) from None
+    candidates = [candidate for candidate in route.candidates if forced is None or candidate.supports_tool_choice]
+    if not candidates:
+        raise Refused(503, "assistant.tool_choice_unsupported", "No model that answers can call a tool.", retriable=False)
     claim = None
     if not costs_no_message(caller, data, messages):
-        asked = ClaimIn(caller=caller, model=route.candidates[0].model_id)
+        asked = ClaimIn(caller=caller, model=candidates[0].model_id)
         claim = await sync_to_async(services.turn_usage.message_claim)(platform_context(), asked)
         if not claim.claimed:
             raise Refused(
@@ -411,7 +418,8 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
                 resets_at=claim.resets_at.isoformat() if claim.resets_at else None,
                 demo=claim.demo,
             )
-    return Turn(caller, messages, hub_tools(data.tools), list(route.candidates), claim, answer_kept)
+    ours = server_tools.specs(answer_kept=answer_kept) if forced is None else []
+    return Turn(caller, messages, hub_tools(data.tools), candidates, claim, answer_kept, forced, ours)
 
 
 def settle(started: Turn, outcome: Outcome) -> dict:

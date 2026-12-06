@@ -299,3 +299,27 @@ async def test_listing_with_a_refused_key_says_why(fake_provider):
         await client(fake_provider).list_models()
 
     assert refused.value.message == "anthropic: invalid x-api-key"
+
+
+async def test_a_tool_the_turn_obliges_goes_as_a_tool_choice_of_that_tool(fake_provider):
+    fake_provider.reply(
+        "POST",
+        "/v1/messages",
+        sse=stream(
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "tool_use", "id": "toolu_1", "name": "record_expense", "input": {}}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "input_json_delta", "partial_json": '{"total": 1210}'}},
+            {"type": "content_block_stop", "index": 0},
+            {"type": "message_delta", "delta": {"stop_reason": "tool_use"}},
+            {"type": "message_stop"},
+        ),
+    )
+    tool = ToolSpec(name="record_expense", description="Record the expense read", parameters={"type": "object", "properties": {}})
+    asked = TurnRequest(model_id="claude-haiku-4-5", messages=[{"role": "user", "content": "Read it"}], tools=[tool], tool_choice="record_expense")
+
+    events = await collect(client(fake_provider), asked)
+
+    assert fake_provider.requests[0].body["tool_choice"] == {"type": "tool", "name": "record_expense"}
+    assert [(e.type, e.payload) for e in events] == [
+        ("tool_call", {"call_id": "toolu_1", "name": "record_expense", "arguments": '{"total": 1210}'}),
+        ("finish", {"reason": "tool_use"}),
+    ]

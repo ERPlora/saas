@@ -155,3 +155,13 @@ def test_the_staff_route_a_model_only_with_the_policy_permission(routed, make_us
     with pytest.raises(PermissionDenied):
         queries.routing_policy.route_resolve(staff_ctx(member), RouteIn(model=routed["large"].pk))
     assert queries.routing_policy.route_resolve(staff_ctx(ai_admin), RouteIn(model=routed["large"].pk)).candidates
+
+
+def test_a_model_may_be_obliged_to_call_a_tool_only_if_it_calls_tools_and_accepts_it(routed):
+    AIModel.objects.filter(pk=routed["sonnet"].pk).update(supports_tool_choice=False)
+
+    assert [c.supports_tool_choice for c in route().candidates] == [True, False]
+
+    AIModel.objects.filter(pk=routed["large"].pk).update(supports_tools=False)
+
+    assert route().candidates[0].supports_tool_choice is False

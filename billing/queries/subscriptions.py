@@ -304,6 +304,19 @@ def _carried_discount(row: dict, subscription, redemption) -> dict | None:
     return {"code": redemption.promo.code, "ends_at": ends_at, "terms": discount_out(discount)}
 
 
+def next_invoice_of(hub_id) -> dict | None:
+    """The next invoice of a business as its row in Subscriptions says it, discount included: a change of its
+    subscription answers it, so whoever made the change is told what is paid from then on, not what was read before."""
+    subscription = (
+        Subscription.objects.select_related("hub__billing_profile", "plan").prefetch_related("items").get(hub_id=hub_id)
+    )
+    modules = Module.objects.in_bulk({item.module_slug for item in subscription.items.all()}, field_name="slug")
+    change = scheduled_change_of(hub_id)
+    next_plans = Plan.objects.in_bulk([change["plan"]], field_name="slug") if change else {}
+    row = _what_it_pays(subscription, modules, change, next_plans)
+    return with_discount([row], [subscription])[0]["next_invoice"]
+
+
 # --- Payment details --------------------------------------------------------------------------------
 
 
