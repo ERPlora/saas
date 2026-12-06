@@ -152,7 +152,6 @@ const columns = computed(() => [
     label: t('billing.invoices.columns.number'),
     cell: 'number',
     format: (_: unknown, row: InvoiceRowOut) => invoiceName(row),
-    minWidth: '9rem',
   },
   {
     key: 'date',
@@ -165,7 +164,6 @@ const columns = computed(() => [
     key: 'business',
     label: t('billing.invoices.columns.business'),
     priority: 4,
-    minWidth: '10rem',
     format: (_: unknown, row: InvoiceRowOut) => row.business.name,
   },
   {
@@ -176,20 +174,19 @@ const columns = computed(() => [
     minWidth: '6.5rem',
     format: (_: unknown, row: InvoiceRowOut) => formatAmount(row.total_cents, row.currency, locale.value),
   },
-  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1, minWidth: '7.5rem' },
+  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1, minWidth: '6.5rem' },
 ] satisfies DataTableColumn<InvoiceRowOut>[]);
 
 const labels = computed(() => ({ loadError: t('billing.invoices.loadError'), retry: t('billing.invoices.retry') }));
 const entityLabel = (count: number) => t('billing.invoices.entity', count);
 
-/** Per row, what the server says (`actions`): «Pay» stays when the others fold. */
+/** Per row, what the server says (`actions`). On a phone they fold into «⋮», «Pay» too, so the status fits. */
 const actions = computed<DataTableAction<InvoiceRowOut>[]>(() => [
   {
     id: 'pay',
     label: t('billing.invoices.pay'),
     icon: 'ion:card-outline',
     color: 'primary',
-    pinned: true,
     showLabel: true,
     hidden: (row) => !isWeb.value || !row.actions.includes('pay'),
     disabled: (row) => !row.can.pay || !!paying.value,

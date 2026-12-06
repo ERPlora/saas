@@ -3,12 +3,11 @@
 // The toolbar (filters, search and «Download Excel») is tested in InvoicesTab.toolbar.test.ts, and the files the
 // tab downloads in InvoicesTab.downloads.test.ts.
 import { applySurface } from '@erplora/ui/shell';
-import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
-import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
 import { errorFrame, HELLO, resultFrame } from '../../../hubs/frontend/__tests__/mount-hubs';
 import { invoicePage, invoiceRow, unpaidRow } from '../__tests__/billing-fixtures';
@@ -49,10 +48,23 @@ describe('InvoicesTab: the list', () => {
       testid: 'invoices',
     });
     expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Date', 'Business', 'Amount', 'Status']);
-    // A narrow table keeps the status and the amount longest; the business goes first.
-    expect(keptLongestFirst(s.wrapper)).toEqual(['status', 'total_cents', 'date', 'business']);
     expect((s.prop<(n: number) => string>('entityLabel'))(1)).toBe('invoice');
     expect((s.prop<(n: number) => string>('entityLabel'))(12)).toBe('invoices');
+  });
+
+  it('on a phone the table shows each invoice with its status; the rest waits under its row', async () => {
+    layOutBox(356, 390);
+    try {
+      const s = await setup();
+      await s.show();
+      expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Status']);
+      expect(Object.keys(await openRow(s.wrapper, '00123'))).toEqual(['Date', 'Business', 'Amount']);
+      // «Pay» is still offered, inside the row's «⋮».
+      expect(offeredRowActions(s.wrapper, 'i9')).toEqual(['pay', 'view']);
+      expect(s.wrapper.find('[data-testid="invoices-row-i9-pay"]').exists()).toBe(false);
+    } finally {
+      clearLayout();
+    }
   });
 
   it('names each invoice by its number (Stripe’s reference until it is paid), with its date, business, amount and status', async () => {
@@ -122,12 +134,13 @@ describe('InvoicesTab: the list', () => {
     expect(cell(es, 'c1').get('[data-testid="invoice-rectifies"]').text()).toBe('Rectifica ERP-2026-00123');
   });
 
-  it('per row, «Pay» (fixed and labelled) for one not collected, the PDF once issued and «View invoice», each named with its invoice', async () => {
+  it('per row, «Pay» (labelled) for one not collected, the PDF once issued and «View invoice», each named with its invoice', async () => {
     const s = await setup();
     await s.show();
     const actions = s.prop<Array<Record<string, unknown>>>('actions');
+    // Not pinned: on a phone «Pay» folds into «⋮» with the others, so the invoice's status fits beside its number.
     expect(actions.map((a) => [a.id, !!a.pinned, !!a.showLabel])).toEqual([
-      ['pay', true, true],
+      ['pay', false, true],
       ['pdf', false, false],
       ['view', false, false],
     ]);

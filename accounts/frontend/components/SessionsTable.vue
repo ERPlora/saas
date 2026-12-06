@@ -73,9 +73,9 @@ const columns = computed(() => [
     format: (_v: unknown, row: SessionRowOut) => device(row),
     sortable: false,
   },
-  { key: 'browser', label: t('accounts.account.sessions.columns.browser'), cell: 'browser', sortable: false, priority: 2, minWidth: '8rem' },
+  { key: 'browser', label: t('accounts.account.sessions.columns.browser'), cell: 'browser', sortable: false, priority: 2, minWidth: '6.5rem' },
   { key: 'ip', label: t('accounts.account.sessions.columns.ip'), sortable: false, priority: 3, minWidth: '7rem' },
-  { key: 'last_seen_at', label: t('accounts.account.sessions.columns.lastUsed'), cell: 'lastUsed', sortable: false, priority: 1, minWidth: '12rem' },
+  { key: 'last_seen_at', label: t('accounts.account.sessions.columns.lastUsed'), cell: 'lastUsed', sortable: false, priority: 1 },
 ] satisfies DataTableColumn<SessionRowOut>[]);
 
 const target = shallowRef<SessionRowOut | null>(null);

@@ -107,17 +107,16 @@ watch(live.data, (now) => {
 });
 
 const columns = computed(() => [
-  { key: 'name', label: t('hubs.list.columns.name'), cell: 'name', minWidth: '10rem' },
+  { key: 'name', label: t('hubs.list.columns.name'), cell: 'name' },
   { key: 'host', label: t('hubs.list.columns.host'), cell: 'host', priority: 5, minWidth: '9rem' },
-  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1, minWidth: '8rem' },
+  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1, minWidth: '7rem' },
   {
     key: 'plan',
     label: t('hubs.list.columns.plan'),
     format: (_: unknown, row: BusinessRowOut) => row.plan?.name ?? '—',
     priority: 2,
-    minWidth: '7rem',
   },
-  { key: 'role', label: t('hubs.list.columns.role'), cell: 'role', priority: 4, minWidth: '7rem' },
+  { key: 'role', label: t('hubs.list.columns.role'), cell: 'role', priority: 4 },
   {
     key: 'last_opened_at',
     label: t('hubs.list.columns.lastOpened'),
@@ -438,6 +437,8 @@ onIonViewWillEnter(entered);
 /* A business the account only works in: its name opens it, as a link would. */
 .business-name--open {
   border: 0;
+  padding: 0;
+  text-align: start;
   background: none;
   font: inherit;
   font-weight: 600;

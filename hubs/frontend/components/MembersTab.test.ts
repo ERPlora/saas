@@ -25,8 +25,7 @@ import MembersTab from './MembersTab.vue';
 import TransferDialog from './TransferDialog.vue';
 
 // The DataTable's test helpers: its columns, a row's cells and a row's actions wherever they are.
-import { columnHeaders, offeredRowActions, rowCells } from '@erplora/ui/testing/data-table';
-import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
+import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
 
 const BUSINESS = {
   id: 'h1',
@@ -62,6 +61,7 @@ const page = (rows = ROWS, extra: Record<string, unknown> = {}) => ({
 });
 
 afterEach(() => {
+  clearLayout();
   vi.mocked(toastSuccess).mockClear();
   vi.mocked(toastError).mockClear();
   document.body.innerHTML = '';
@@ -109,6 +109,14 @@ describe('MembersTab: the list', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Email', 'Role', 'Status', 'Last access']);
   });
 
+  it('on a phone the table shows each person with their status; the rest waits under the row', async () => {
+    layOutBox(356, 390);
+    const s = await setup();
+    await s.show(page());
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, 'laura'))).toEqual(['Email', 'Role', 'Last access']);
+  });
+
   it('marks the account’s own row, paints the statuses, and the invitation’s date', async () => {
     const s = await setup();
     await s.show(page());
@@ -131,10 +139,8 @@ describe('MembersTab: the list', () => {
       ['remove', false],
       ['transfer', true],
     ]);
-    // Each person is named by the first column, «You» on the account's own; a narrow table keeps the status and the
-    // role longest, and the email goes first.
+    // Each person is named by the first column, «You» on the account's own.
     expect(['laura', 'jorge'].map((id) => rowCells(s.wrapper, id)[0])).toEqual(['Laura MartínYou', 'jorge@example.com']);
-    expect(keptLongestFirst(s.wrapper)).toEqual(['status', 'role_label', 'last_opened_at', 'email']);
     expect(s.prop('entityLabel')).toEqual({ one: 'person', many: 'people' });
     expect(s.wrapper.find('.row-action').exists()).toBe(false);
   });

@@ -5,7 +5,7 @@
 // as «no keys».
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -30,7 +30,6 @@ import {
 } from '../__tests__/mount-panel';
 import type { ApiKeyRowOut } from '../../../frontend/sdk-types/accounts-security';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
-import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import ApiKeysTable from './ApiKeysTable.vue';
 
 function key(id: string, overrides: Partial<ApiKeyRowOut> = {}): ApiKeyRowOut {
@@ -52,6 +51,7 @@ const ZAPIER = key('k2', { name: 'Zapier', prefix: 'erps_live_m9Xaefgh', scopes:
 const OLD = key('k3', { name: 'Old export', expired: true, expires_at: '2026-09-01T08:00:00Z' });
 
 afterEach(() => {
+  clearLayout();
   vi.mocked(toastSuccess).mockClear();
   document.body.innerHTML = '';
 });
@@ -79,12 +79,23 @@ describe('ApiKeysTable', () => {
     expect(scopes).toContainEqual(['DIV', 'Businesses · read, Businesses · write']);
   });
 
-  it('names each key by its first column, and a narrow screen keeps its expiry and its prefix longest, the creation date going first', async () => {
+  it('names each key by its first column', async () => {
     const s = await setup();
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Prefix', 'Permissions', 'Created', 'Last used', 'Expires']);
     expect(rowCells(s.wrapper, 'k2')[0]).toBe('Zapier');
-    // The list keeps the beginning of each key: it is how its owner tells it apart from the secret it holds.
-    expect(keptLongestFirst(s.wrapper)).toEqual(['expires_at', 'prefix', 'last_used_at', 'scopes', 'created_at']);
+  });
+
+  it('on a phone the table shows each key with its expiry; the rest waits under its row', async () => {
+    layOutBox(356, 390);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Expires']);
+    expect(Object.keys(await openRow(s.wrapper, 'k1'))).toEqual(['Prefix', 'Permissions', 'Created', 'Last used']);
+  });
+
+  it('on a tablet the key keeps its prefix, how its owner tells it apart, and the creation date leaves first', async () => {
+    layOutBox(788, 820);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Prefix', 'Permissions', 'Last used', 'Expires']);
   });
 
   it('fills the page between the topbar and the tabbar: rows scroll inside, toolbar and footer stay', async () => {

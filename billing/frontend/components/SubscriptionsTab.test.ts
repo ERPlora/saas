@@ -3,7 +3,7 @@
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
 import { applySurface } from '@erplora/ui/shell';
-import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -12,7 +12,6 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/fr
 
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 
-import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
 import { errorFrame, HELLO, resultFrame } from '../../../hubs/frontend/__tests__/mount-hubs';
 import { subscriptionPage, subscriptionRow } from '../__tests__/billing-fixtures';
@@ -28,6 +27,7 @@ const viewport = (size: { width: number; height: number }) =>
 beforeEach(() => viewport({ width: 1440, height: 900 }));
 
 afterEach(() => {
+  clearLayout();
   viewport({ width: 1024, height: 768 });
   applySurface('web');
   vi.mocked(toastSuccess).mockClear();
@@ -109,14 +109,21 @@ async function setup(locale: 'en' | 'es' = 'en', answer: (call: ReturnType<typeo
 }
 
 describe('SubscriptionsTab: the list', () => {
+  it('on a phone the table shows each business with its leading action, which never folds; the rest waits under its row', async () => {
+    layOutBox(356, 390);
+    const s = await setup();
+    await s.show();
+    expect(columnHeaders(s.wrapper)).toEqual(['Business']);
+    expect(s.testid('subscriptions-row-bakery-lead').text()).toBe('Change plan');
+    expect(Object.keys(await openRow(s.wrapper, 'bakery'))).toEqual(['Plan', 'Modules', 'Next invoice', 'Status']);
+  });
+
   it('follows one row per business Stripe bills, named by its business, with the names of the modules', async () => {
     const s = await setup();
     expect(s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params)).toEqual([{ limit: 100 }]);
     await s.show();
     expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', searchKeys: ['name'] });
     expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Plan', 'Modules', 'Next invoice', 'Status']);
-    // A narrow table keeps the status and the next invoice longest; the modules go first.
-    expect(keptLongestFirst(s.wrapper)).toEqual(['status', 'next_invoice', 'plan', 'modules']);
     expect(s.calls().map((c) => [c.path, c.query])).toEqual([
       ['/api/apps', { premium: 'true' }],
       ['/api/plans', {}],

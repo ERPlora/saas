@@ -2,10 +2,9 @@
 // the link to its page; a narrowing table keeps the status longest and takes the web address away first, and what
 // leaves waits under the row.
 // clock: data only — no code under test compares these dates with now.
-import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import { business } from '../__tests__/businesses';
 import { accessibleName, describeCall, mountHubs } from '../__tests__/mount-hubs';
 import BusinessListPage from './BusinessListPage.vue';
@@ -34,6 +33,7 @@ async function setup() {
 }
 
 afterEach(() => {
+  clearLayout();
   document.body.innerHTML = '';
 });
 
@@ -45,9 +45,17 @@ describe('BusinessListPage: its columns', () => {
     expect(s.wrapper.find('[data-testid="businesses-row"][data-id="bakery"] > th [data-testid="business-name"]').exists()).toBe(true);
   });
 
-  it('a narrowing table keeps the status longest, then the plan and the last use; the web address goes first', async () => {
+  it('on a phone the table shows each business with its status; the rest waits under its row', async () => {
+    layOutBox(356, 390);
     const s = await setup();
-    expect(keptLongestFirst(s.wrapper)).toEqual(['status', 'plan', 'last_opened_at', 'role', 'host']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, 'bakery'))).toEqual(['Web address', 'Plan', 'Role', 'Last used']);
+  });
+
+  it('on a tablet only the web address leaves the table', async () => {
+    layOutBox(788, 820);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Status', 'Plan', 'Role', 'Last used']);
   });
 
   it('a business never used says «—» for its last use', async () => {

@@ -46,7 +46,7 @@ const date = (value: string | null) => (value ? formatDateTime(value, locale.val
 const columns = computed(() => [
   { key: 'name', label: t('accounts.account.keys.columns.name'), cell: 'name' },
   { key: 'prefix', label: t('accounts.account.keys.columns.prefix'), cell: 'prefix', sortable: false, priority: 2, minWidth: '11rem' },
-  { key: 'scopes', label: t('accounts.account.keys.columns.permissions'), cell: 'scopes', priority: 4, minWidth: '11rem' },
+  { key: 'scopes', label: t('accounts.account.keys.columns.permissions'), cell: 'scopes', priority: 4 },
   {
     key: 'created_at',
     label: t('accounts.account.keys.columns.created'),
@@ -61,7 +61,7 @@ const columns = computed(() => [
     priority: 3,
     minWidth: DATE_TIME_WIDTH,
   },
-  { key: 'expires_at', label: t('accounts.account.keys.columns.expires'), cell: 'expires', priority: 1, minWidth: DATE_TIME_WIDTH },
+  { key: 'expires_at', label: t('accounts.account.keys.columns.expires'), cell: 'expires', priority: 1 },
 ] satisfies DataTableColumn<ApiKeyRowOut>[]);
 
 const actions = computed<DataTableAction<ApiKeyRowOut>[]>(() => [

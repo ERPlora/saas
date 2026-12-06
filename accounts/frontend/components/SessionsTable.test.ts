@@ -5,7 +5,7 @@
 // results · 0 sessions».
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -28,7 +28,6 @@ import {
   session,
   subId,
 } from '../__tests__/mount-panel';
-import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import type { SessionListOut, SessionRowOut } from '../../../frontend/sdk-types/accounts-security';
 import SessionsTable from './SessionsTable.vue';
 
@@ -37,6 +36,7 @@ const PHONE = session(2, { device: 'iphone', browser: 'Safari', browser_version:
 const TILL = session(3, { device: 'android', browser: '', browser_version: '', app_version: '4.0', ip: '192.0.2.9' });
 
 afterEach(() => {
+  clearLayout();
   vi.mocked(toastSuccess).mockClear();
   vi.mocked(toastError).mockClear();
   document.body.innerHTML = '';
@@ -91,11 +91,17 @@ describe('SessionsTable', () => {
     expect(document.querySelector('.data-table__page-size-select')).toBeNull();
   });
 
-  it('names each session by its device, and a narrow screen keeps its last use longest and takes the IP away first', async () => {
+  it('names each session by its device', async () => {
     const s = await setup();
     expect(columnHeaders(s.wrapper)).toEqual(['Device', 'Browser', 'IP address', 'Last used']);
     expect(rowCells(s.wrapper, '3')[0]).toBe('Android');
-    expect(keptLongestFirst(s.wrapper)).toEqual(['last_seen_at', 'browser', 'ip']);
+  });
+
+  it('on a phone the table shows each session with its last use; the rest waits under its row', async () => {
+    layOutBox(356, 390);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Device', 'Last used']);
+    expect(Object.keys(await openRow(s.wrapper, '2'))).toEqual(['Browser', 'IP address']);
   });
 
   it('fills the page between the topbar and the tabbar: rows scroll inside, toolbar and footer stay', async () => {
