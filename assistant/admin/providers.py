@@ -31,26 +31,24 @@ CHOOSE_PERMISSIONS = ("assistant.view_aiprovider", "assistant.add_aimodel", "ass
 #: What the list of providers says when the services' provider cannot be used (``services_provider_state``).
 SERVICES_PROBLEMS = {
     "missing": gettext_lazy(
-        "The documentation search and the dictation do not work: there is no provider «%(slug)s». Add it with "
-        "OpenAI's API and OPENAI_API_KEY as its key variable."
+        "The dictation does not work: there is no provider «%(slug)s». Add it with OpenAI's API and OPENAI_API_KEY "
+        "as its key variable."
     ),
     "not_openai": gettext_lazy(
-        "The documentation search and the dictation do not work: the provider «%(slug)s» does not speak OpenAI's API. "
-        "Choose «OpenAI» as its API."
+        "The dictation does not work: the provider «%(slug)s» does not speak OpenAI's API. Choose «OpenAI» as its API."
     ),
     "off": gettext_lazy(
-        "The documentation search and the dictation do not work: the provider «%(slug)s» is off. Turn it on in its page."
+        "The dictation does not work: the provider «%(slug)s» is off. Turn it on in its page."
     ),
     "no_key": gettext_lazy(
-        "The documentation search and the dictation do not work: the provider «%(slug)s» has no key in the "
-        "environment. Put OpenAI's key in %(variable)s, in erplora.com's secret, and deploy."
+        "The dictation does not work: the provider «%(slug)s» has no key in the environment. Put OpenAI's key in "
+        "%(variable)s, in erplora.com's secret, and deploy."
     ),
 }
 
 
 def services_problem() -> str | None:
-    """What keeps the services' provider (the documentation search, the fingerprints and the dictation) from working,
-    and where it is put; ``None`` when it works."""
+    """What keeps the services' provider (the dictation) from working, and where it is put; ``None`` when it works."""
     provider, problem = queries.provider_keys.services_provider_state()
     if problem is None:
         return None

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:0c87fd8aecdb80e8571d0e55e4b6a71474ad551bb932b3b2d7829e6c7dafea5f -->
+<!-- generated from WORKBOOK.md sha256:6e8281f5fa6bd16077ce736f49eea4a9d3c31c8930eb8153f7c72527e73361ee -->
 
 ## What it is for and who uses it
 
@@ -10,8 +10,8 @@ which model answers and calls it. So the key never leaves erplora.com and the AI
 - One model answers and, if its provider fails, a fallback one.
 - Before a model answers it can be tried from the admin, with how long it takes, what it consumes and what it costs.
 - Each message a person writes to the assistant spends one of the monthly allowance of their business's plan (a demo
-  has 10 in its whole life); the rest (the tools, the attachments, the fingerprints, the voice) spends no messages,
-  but is measured.
+  has 10 in its whole life); the rest (the tools, the attachments, the voice) spends no messages, but is measured;
+  searching the documentation spends nothing.
 - erplora.com uses the conversation to call the model and forgets it: it keeps it nowhere.
 
 Who uses it:
@@ -57,6 +57,11 @@ Who uses it:
   (https://www.odoo.com/documentation/master/applications/essentials/in_app_purchase.html). Turning them off: the market
   is split (GitHub and Vercel allow it; in Userflow there is nothing to set up); here they cannot be turned off, for
   simplicity: two emails a month at most.
+- **Searching the help by its words** (ASSISTANT-F27, ASSISTANT-F28): the database's own full-text search, with each
+  language's dictionary so that a word finds its other forms and the headings weighing more than the text
+  (https://www.postgresql.org/docs/current/textsearch.html,
+  https://docs.djangoproject.com/en/stable/ref/contrib/postgres/search/), with no external service nor a key to
+  maintain.
 - **Changing plan, on its screen and not in the chat** (ASSISTANT-F25): the assistants of business software work with
   the business's data and none lists changing the subscription among what it does. Square AI does not touch the account
   (https://squareup.com/help/gb/en/article/8516-use-ask-ai-to-get-insights-about-your-business); Shopify Sidekick
@@ -77,8 +82,8 @@ Who uses it:
   does not answer and erplora.com works the same.
 - The prices per million tokens of each model are typed by the staff: the providers' APIs do not give them. Without
   a price, the trial says the consumption and a cost of zero.
-- The index's fingerprints and the dictation are done by the services' provider (OpenAI): it must be added, enabled
-  and with its key.
+- The dictation is done by the services' provider (OpenAI): it must be added, enabled and with its key. The
+  documentation search needs no provider: erplora.com's own database does it.
 - The reading aloud is the device's: erplora.com has no voice of its own nor a voice provider to add (ASSISTANT-F22),
   and the Hub and the panel read without asking it anything.
 - The message allowance of each plan ("AI assistant messages a month") is typed in the admin of "Plans".
@@ -166,7 +171,6 @@ offering it to someone else or cancelling its plan also ask to type "CONFIRM".
 | ASSISTANT-F17 | Do not keep the conversation | done |
 | ASSISTANT-F18 | Count the messages of each business's plan | done |
 | ASSISTANT-F19 | Read the attachments of a question | done |
-| ASSISTANT-F20 | Compute the fingerprint of some texts for the business's index | done |
 | ASSISTANT-F21 | Transcribe a voice dictation | done |
 | ASSISTANT-F22 | Read an answer aloud | done |
 | ASSISTANT-F23 | Receive the report of an answer of the assistant | done |
@@ -199,7 +203,7 @@ Steps:
 1. In "AI providers", the "Key" column of each provider says "In the environment" if its variable has a key, or "No key".
 2. On the provider's page, "Connection" says the same next to its "Key variable".
 3. Giving it a key, changing it or removing it is not done in the admin: it is done in the environment's secret (ASSISTANT-F09).
-4. If the services' provider (the one with the identifier "openai", which computes the fingerprints of the documentation search and transcribes the dictation) cannot be used, the list warns on top "The documentation search and the dictation do not work: …" with what it lacks and where that is put: that it does not exist (it is added with OpenAI's API and `OPENAI_API_KEY` as its key variable), that it speaks another API ("OpenAI" is chosen), that it is off (it is turned on in its page) or that its variable has no key (OpenAI's key is put in that variable, in erplora.com's secret, and erplora.com is deployed). With the provider ready, it warns of nothing.
+4. If the services' provider (the one with the identifier "openai", which transcribes the dictation) cannot be used, the list warns on top "The dictation does not work: …" with what it lacks and where that is put: that it does not exist (it is added with OpenAI's API and `OPENAI_API_KEY` as its key variable), that it speaks another API ("OpenAI" is chosen), that it is off (it is turned on in its page) or that its variable has no key (OpenAI's key is put in that variable, in erplora.com's secret, and erplora.com is deployed). With the provider ready, it warns of nothing.
 In: the provider and its key variable.
 Out: whether the provider has its key, and whether the services' provider can be used. Neither the list, the page, the notices nor the log ever carry the key or any part of it.
 If it fails: a provider without a key shows as "No key" and its models neither answer nor can be tried (ASSISTANT-F06); whoever may only look sees the same without being able to change the page; without permission, the admin does not let in.
@@ -319,7 +323,7 @@ Status: done
 Actor: the Hub's assistant of a business (or of a demo)
 Screen: none
 Steps:
-1. Every time a business's assistant asks erplora.com for something (a turn, the allowance left, some fingerprints, a dictation, a reading aloud or a report), the request is signed with the secret the Hub and erplora.com share, with its time, and says which business it is for: its address, its identifier or, for a demo, the demo's address.
+1. Every time a business's assistant asks erplora.com for something (a turn, the allowance left, a documentation search, a dictation, a reading aloud or a report), the request is signed with the secret the Hub and erplora.com share, with its time, and says which business it is for: its address, its identifier or, for a demo, the demo's address.
 2. erplora.com checks the signature and that it is not older than five minutes before reading anything else.
 3. It looks for the business: it must exist and be working (active, or with a payment pending in its grace days); a demo is recognised by its address, and ERPlora's own business (HUBS-F39), though it has no plan, like any other.
 4. With the business recognised, the request goes on: the rate limit, the allowance and what it asked for apply to that business and to no other.
@@ -391,7 +395,7 @@ Status: done
 Actor: the Hub's assistant of a business
 Screen: none
 Steps:
-1. Each door of the assistant has a maximum of requests per hour for each business (and for each demo): 600 turns and allowance queries, 600 batches of fingerprints, 120 dictations, 120 readings aloud and 60 reports.
+1. Each door of the assistant has a maximum of requests per hour for each business (and for each demo): 600 turns and allowance queries, 600 documentation searches, 120 dictations, 120 readings aloud and 60 reports.
 2. Only a request with a good signature and of a working business counts: a fake request spends nobody's limit.
 3. Over the maximum, the request is refused and it says how many seconds are left before asking again.
 In: each business's requests.
@@ -420,7 +424,7 @@ Steps:
 1. A business's allowance is that of the plan it has now ("AI assistant messages a month"); 0 is none, never unlimited. A demo has 10 messages in its whole life. ERPlora's own business (HUBS-F39), which has no plan nor charge, has 5,000 a month, fixed.
 2. Each message the person writes spends one when the turn starts, before calling the model; if two turns arrive at once with a single message free, only one passes.
 3. If the turn does not answer anything (the provider fails, the Hub cuts), the message goes back to the month it was taken from.
-4. Each turn adds its tokens and its cost to the business's month; the tools, the fingerprints, the dictations and the voice are measured but spend no messages.
+4. Each turn adds its tokens and its cost to the business's month; the tools, the dictations and the voice are measured but spend no messages.
 5. The Hub asks how much is left (how many were used, out of how many and when they come back) and shows it; the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC; a demo's does not come back.
 In: the business (or the demo) and its plan.
 Out: the message taken or given back and what was spent in the month (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
@@ -441,19 +445,6 @@ In: the question's images and documents.
 Out: what the model can read of each attachment, or a note if it cannot be read.
 If it fails: an attachment of more than about 9 MB or more than 20 attachments in a conversation refuse the turn as too big, cutting nothing and spending no message; a broken document, a protected one, one of a type that is not read or that would grow too much when opened is a note for the model, never a failed turn; a PDF the provider does not accept (for instance, with more pages than it reads at once) ends the turn with the notice that the provider refused the request, spending no message; an image or a document given by an address is not downloaded; the file's name reaches no log.
 Involved: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F25
-
-### ASSISTANT-F20 Compute the fingerprint of some texts for the business's index
-Status: done
-Actor: the Hub's assistant of a business
-Screen: none
-Steps:
-1. A Hub that keeps an index of its own with the fingerprint of each text sends erplora.com the texts it needs the fingerprint of, 1 to 256 at a time. Today's Hub keeps none: it searches ERPlora's documentation through erplora.com (see ASSISTANT-F28).
-2. erplora.com asks the services' provider for the fingerprints, always with the same fingerprint model, and gives them back in the order of the texts.
-3. The tokens and their cost add up to the business's month.
-In: the business and the texts.
-Out: one fingerprint per text, in their order, with the name of the model that computed them (`assistant.usage.recorded`).
-If it fails: without the services' provider configured (or without its key), it is refused saying the provider is not configured; if the provider refuses the request or does not answer, a gateway error that says whether it is worth repeating; an empty text or more than 256 are refused; it spends no messages of the allowance.
-Involved: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F24
 
 ### ASSISTANT-F21 Transcribe a voice dictation
 Status: done
@@ -507,7 +498,7 @@ Steps:
 In: the business, the demo or the account and the month.
 Out: what the business (or the account) spent in the month with each model, without being able to change it.
 If it fails: nobody can add, change nor delete a row, not even a superuser (deleting the month's row gave the business its whole allowance back); a team member without the permission to see it does not enter.
-Involved: ASSISTANT-F18, ASSISTANT-F20, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F26
+Involved: ASSISTANT-F18, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F26
 
 ### ASSISTANT-F25 Answer the panel's assistant of an account
 Status: done
@@ -548,13 +539,13 @@ Steps:
 1. The person asks the panel's assistant how something is done in ERPlora or what a plan includes ("How do I invite someone to my business?", "What does the Starter plan include?").
 2. The assistant always has the documentation search at hand, next to the account's list of businesses, and uses it for questions about how something is done, also inside a business ("how do I add a product?"), before sending the person to the business's assistant. In the account opened from the app it does not use it for what is of the Store (see ASSISTANT-F25).
 3. erplora.com searches erplora.com's public help, the documentation of each app of the Hub that is in the store, the user part of the panel's manuals (the account, the businesses, billing, the store and the website) and the plans on sale with their prices and what each one includes. In the account opened from the app it does not search the plans nor the manuals of billing, the store and the web.
-4. It returns up to 8 excerpts (12 at most, even if the model asks for more), the closest to the question, in the person's language; if fewer than three in their language really answer, the English ones join. Each excerpt says where it comes from and under which headings.
-5. The model answers with what those excerpts say and cites where they come from; a price or what a plan includes always comes from the plans on sale, never from memory.
+4. It searches by the words of the question, also in their other forms ("invito" finds "Invitar"), and returns up to 8 excerpts (12 at most, even if the model asks for more), first those that share more words with the question or have them in their headings, in the person's language; if fewer than three in their language answer it, the English ones join after them. Each excerpt says where it comes from and under which headings.
+5. The model answers with what those excerpts say and cites where they come from; a price or what a plan includes always comes from the plans on sale, never from memory. If it finds nothing, it searches again with other words that say the same.
 6. The documentation brings itself up to date every day at 06:50 UTC: a change in the help, in a manual, in an app's documentation or in a plan reaches the assistant with the next run, and the ERPlora team can launch it by hand to bring it forward.
 In: the question (up to 500 characters) and how many excerpts the model wants.
-Out: the excerpts with their source, where they come from, their headings, their text, their language and how close they are to the question; of the question only its fingerprint stays in the cache for a day (the same question again is not computed anew).
-If it fails: without the provider of the fingerprints configured, or if it fails, the search answers that the documentation cannot be searched now and the model tells the person; an account without the permission to ask the assistant does not search; while the documentation has not been indexed, it finds nothing and the model says it does not know instead of making it up.
-Involved: ASSISTANT-F20, ASSISTANT-F25, APPS-F02, HUBS-F05, PUBLIC-F15
+Out: the excerpts with their source, where they come from, their headings, their text, their language and how much they resemble the question; nothing of the question is kept. It needs no provider and spends no messages.
+If it fails: an account without the permission to ask the assistant does not search; a question without any word that says something ("and that?") finds nothing; while the documentation has not been indexed, it finds nothing and the model says it does not know instead of making it up.
+Involved: ASSISTANT-F25, APPS-F02, HUBS-F05, PUBLIC-F15
 
 ### ASSISTANT-F28 Search the documentation from the Hub
 Status: done
@@ -563,12 +554,12 @@ Screen: none
 Steps:
 1. A person of the business asks the Hub's assistant how something is done in ERPlora, what an option means or what a plan includes ("How do I open the cash register?", "What does the Starter plan include?").
 2. The Hub does not keep the documentation: it sends erplora.com the question, the business (or the demo) and the person's language.
-3. erplora.com computes the question's fingerprint and searches the same documentation as the panel's assistant (see ASSISTANT-F27): erplora.com's public help, the documentation of each app of the Hub, the user part of the panel's manuals and the plans on sale with their prices.
-4. It returns up to 8 excerpts (12 at most, even if more are asked for), the closest to the question, in the person's language; if fewer than three in their language really answer, the English ones join. Each excerpt says where it comes from and under which headings.
+3. erplora.com searches, as for the panel's assistant (see ASSISTANT-F27), the same documentation: erplora.com's public help, the documentation of each app of the Hub, the user part of the panel's manuals and the plans on sale with their prices.
+4. It searches by the words of the question, also in their other forms, and returns up to 8 excerpts (12 at most, even if more are asked for), first those that share more words with the question or have them in their headings, in the person's language; if fewer than three in their language answer it, the English ones join after them. Each excerpt says where it comes from and under which headings.
 5. The Hub's assistant answers only with what those excerpts say and cites where they come from; if there is none, it says the documentation does not cover it instead of making it up.
 In: the business or the demo, the question (up to 500 characters), the language (English or Spanish) and how many excerpts it wants.
-Out: the excerpts with their source, where they come from, their headings, their text, their language and how close they are to the question; of the question only its fingerprint stays in the cache for a day (the same question again is not computed anew). It spends no message of the allowance.
-If it fails: without the provider of the fingerprints configured, it answers that the documentation cannot be searched now because the provider is not configured; if the provider fails, to try again in a moment; with too many searches in a row from the same business, to wait a moment; a call that is not signed, from a business erplora.com does not know or from one that is not active is refused as at any door of the Hub; while the documentation has not been indexed, it finds nothing and the assistant says the documentation does not cover it.
+Out: the excerpts with their source, where they come from, their headings, their text, their language and how much they resemble the question; nothing of the question is kept. It needs no provider and spends no message of the allowance.
+If it fails: with too many searches in a row from the same business, to wait a moment; a call that is not signed, from a business erplora.com does not know or from one that is not active is refused as at any door of the Hub; while the documentation has not been indexed, it finds nothing and the assistant says the documentation does not cover it.
 Involved: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F27
 
 ### ASSISTANT-F29 Email an account that its messages with the panel's assistant are running out

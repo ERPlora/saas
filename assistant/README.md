@@ -5,11 +5,11 @@ flujos: [`WORKBOOK.md`](WORKBOOK.md) (y [`WORKBOOK.en.md`](WORKBOOK.en.md), la t
 su hash en la cabecera, el esquema de `translate_workbooks` del Hub). Portada en dos partes: la 1 (MIGRATION-TASK
 APP-ASSISTANT-1) con los proveedores, sus claves del entorno, los modelos, qué modelo contesta, la prueba de un modelo
 y la auditoría; la 2 (APP-ASSISTANT-2) con las puertas del Hub (`/internal/assistant/*` y
-`/internal/speech/*`): el turno, sus herramientas y sus adjuntos, el cupo por plan y el uso, las huellas del índice,
-la voz y las denuncias. El contrato de esas puertas, en «Para quien lo mantiene» del WORKBOOK. Desde la ronda
+`/internal/speech/*`): el turno, sus herramientas y sus adjuntos, el cupo por plan y el uso, la búsqueda en la
+documentación, la voz y las denuncias. El contrato de esas puertas, en «Para quien lo mantiene» del WORKBOOK. Desde la ronda
 2026-10-30e (PLAN-SAAS §23, plan `knowledge/raw/plans/2026-10-30-asistente-saas.md`) la pasarela contesta también, en
 proceso, al asistente del propio panel (`base/assistant.py`, `POST /api/assistant/turn`), con un cupo por cuenta y
-su propia documentación para buscar (`assistant.docs.search` sobre pgvector, ASSISTANT-F27), la misma que el Hub
+su propia documentación para buscar (`assistant.docs.search`, la búsqueda de texto completo de Postgres, ASSISTANT-F27), la misma que el Hub
 busca por `/internal/assistant/docs/search` (ASSISTANT-F28). El chat del panel
 (ASSISTANT-F25) viene del «Asistente Cloud» del panel viejo: preguntarle (SAAS_DASHBOARD-F220) y confirmar o cancelar
 la acción que propone (SAAS_DASHBOARD-F221, hoy la tarjeta «¿Ejecutar esta acción?»). Lo decidió Ioan el 30/10/2026
@@ -28,20 +28,20 @@ Completa desde el 2026-11-03. Lo que queda fuera, con su issue: `WORKBOOK.md`, �
 |---|---|
 | `apps.py` | `AssistantConfig`: `assistant.manage`, de la plataforma y del personal, y `assistant.ask`, de toda cuenta (el asistente del panel); registra la auditoría. |
 | `frontend/` | El chat del panel (ASSISTANT-F25): el del Hub, de `@erplora/ui/components`, configurado en `options.ts` (`SAAS_ASSISTANT`, con su frase bajo el cupo agotado en `spentNoteKey`); `components/AssistantTopbar.vue` (el botón de la barra) y `components/AssistantBackground.vue` (el panel con su vacío y sus atajos), que `frontend/main.ts` monta como `chrome`. Sus palabras, en `saas.assistant.*` del catálogo de la entrada (`frontend/locale`). |
-| `models.py` | `AIProvider` (una de las cuatro API, su dirección y la variable del entorno de la que lee su clave, `key_variable`, una de `KEY_VARIABLES`; `api_key` la lee en cada llamada), `AIModel` (precios, los de leer y escribir la caché del proveedor entre ellos, contexto, qué admite), `AIRoutingPolicy` (una fila: el modelo que contesta y su reserva), `AssistantUsage` (lo gastado por negocio, mes y modelo; una demo, una fila por modelo en su vida; una cuenta, una por mes y modelo, con las marcas `near_warned_at` y `spent_warned_at` de sus correos de ASSISTANT-F29) y `DocChunk` (un fragmento de la documentación con su huella, `vector(1536)`, sin índice aproximado: la búsqueda es exacta); `estimate_cost`, `content_hash`. |
+| `models.py` | `AIProvider` (una de las cuatro API, su dirección y la variable del entorno de la que lee su clave, `key_variable`, una de `KEY_VARIABLES`; `api_key` la lee en cada llamada), `AIModel` (precios, los de leer y escribir la caché del proveedor entre ellos, contexto, qué admite), `AIRoutingPolicy` (una fila: el modelo que contesta y su reserva), `AssistantUsage` (lo gastado por negocio, mes y modelo; una demo, una fila por modelo en su vida; una cuenta, una por mes y modelo, con las marcas `near_warned_at` y `spent_warned_at` de sus correos de ASSISTANT-F29) y `DocChunk` (un fragmento de la documentación y las palabras por las que se busca, `search`, que escribe `docs.index` con el diccionario de su idioma y lee un índice GIN); `estimate_cost`, `content_hash`. |
 | `crypto.py` | Fernet con `FERNET_KEY` (+ `FERNET_KEY_PREVIOUS` para leer en una rotación), el de la rotación de las credenciales de WhatsApp (`rotate_encryption_keys`). |
 | `schemas.py` | Entradas y salidas; la clave viaja como `SecretStr`. |
 | `queries/` | Lecturas (`@operation`, `kind="query"`), un módulo por entidad: `provider_keys` (la conexión de un proveedor y la del proveedor de servicios, con su clave del entorno), `routing_policy` (la política y la ruta de un turno), `callers` (quién llama desde el Hub), `usage` (el cupo que queda), `docs` (la búsqueda en la documentación y lo que ya tiene el índice) y `gates` (`staff_with` y `platform_only`, quién puede leer). |
 | `services/` | Escrituras (`@operation`, `kind="command"`), cada una con el permiso del modelo de Django que la respalda (o solo la plataforma), un módulo por entidad: `model_choice` (qué modelos se quedan, cuál contesta y la prueba desde el admin), `encryption` (`encrypted_columns` y la rotación), `turn_usage` (el cupo de mensajes y lo gastado), `answer_reports` (la denuncia de una respuesta), `documentation` (el índice de la documentación) y `platform_actor` (`platform_context`). |
 | `routing.py` | El turno a través de su ruta: prueba los modelos en orden y pasa a la reserva si el proveedor falla antes de contestar. |
-| `internal.py` | Las puertas del Hub, vistas asíncronas firmadas (`door`: método, tamaño, firma, contrato, quién llama y freno por negocio): el turno en directo y de una vez, el cupo, las huellas, la búsqueda en la documentación, el dictado, la lectura en voz alta y la denuncia. |
+| `internal.py` | Las puertas del Hub, vistas asíncronas firmadas (`door`: método, tamaño, firma, contrato, quién llama y freno por negocio): el turno en directo y de una vez, el cupo, la búsqueda en la documentación, el dictado, la lectura en voz alta y la denuncia. |
 | `usage_cost.py` | Lo gastado en una llamada: sus tokens (`Tokens`: toda la entrada y, de ella, lo que la caché leyó y escribió) y su coste con los precios del modelo (`cost`; sin precio de la caché, al de entrada). |
 | `turn.py` | El turno: prepara la conversación, ofrece las herramientas, emite los frames y lo gastado (`Outcome`); y el turno tal como lo sirve una puerta, sea la del Hub o la del panel (`start`, `frames`/`stream`, `settle`, `spend`, `Refused`). |
 | `history.py` | La conversación que lee el modelo (`window`): la petición en curso y la anterior enteras; de las más antiguas, lo que devolvieron sus herramientas como una nota corta (`CLEARED`) y solo las más recientes que caben en `BUDGET_TOKENS` (estimados a cuatro caracteres por token). Lo que cambia solo cambia cuando la persona escribe, así que la caché del proveedor sigue leyendo lo mismo dentro de una petición. |
 | `continuation.py` | El token de continuación de un solo uso (`continuation_token`, `is_continuation`), la marca con la que un turno del Hub hace el trabajo de una de esas herramientas sin gastar mensaje (`for_call`, `is_for_call`; una vez por herramienta), lo que decide que un turno no gaste (`costs_no_message`) y cómo se nombra al llamante en sus presupuestos (`caller_key`, `tool_budget`). |
 | `server_tools.py` | Las herramientas que ejecuta erplora.com: la fecha y la hora, el tipo de cambio (Frankfurter) y la búsqueda en la web (Brave Search, solo con `BRAVE_SEARCH_API_KEY` y solo en el chat, nunca en una automatización; encendida en producción desde el 2026-11-05, saas#277). |
 | `attachments.py` | Los adjuntos: imágenes y PDF tal cual al modelo que ve; Word/Excel/texto, y el PDF para el que no ve, a texto en memoria, con topes y el zip comprobado. El cuerpo de las puertas lo guarda en memoria el servidor (`config/asgi.py`, `BodiesInMemory`), nunca en el temporal en disco de Django. |
-| `media.py` | Huellas (`text-embedding-3-small`) y dictado (`whisper-1`) por la API de OpenAI del proveedor de servicios; la lectura en voz alta no tiene motor (`SPEECH_ENGINE`, PLAN-SAAS ronda 2026-11-04c). |
+| `media.py` | El dictado (`whisper-1`) por la API de OpenAI del proveedor de servicios; la lectura en voz alta no tiene motor (`SPEECH_ENGINE`, PLAN-SAAS ronda 2026-11-04c). |
 | `knowledge.py` | La documentación del asistente del panel (ASSISTANT-F27): `chunk_markdown` (corte por `##`/`###`, ventana de 220 palabras con solape de 50) y sus cuatro fuentes (ayuda pública, documentación de las apps del Hub por `apps.doc.list`, parte de usuario de los WORKBOOK del panel y los planes en venta por `hubs.plan.list`); `en_header`, la primera línea de un `WORKBOOK.en.md` (los mismos bytes que `base.catalog` del Hub para los comentarios en línea propia fuera de un bloque de código), que `tests/test_knowledge.py` exige en todos los del repo; sin ORM. |
 | `providers/` | Clientes `httpx` de OpenAI, Anthropic, Gemini y DeepSeek (`base.py`, `factory.py`): eventos normalizados, sin SDK; el de Anthropic pide a su caché lo que repite cada llamada de una petición (las herramientas, las instrucciones y la conversación) y su uso dice lo que la caché leyó y escribió; cada cliente toma el contexto TLS de `base.tls` (`trusted_context`): si el servidor no puede cargar sus certificados (`SSL_CERT_FILE`), el fallo es definitivo y nombra la variable y el fichero. |
 | `auditlog.py` | Registro de auditoría (django-auditlog) de los proveedores, los modelos y la política, sin `updated_at`. |
@@ -62,8 +62,7 @@ Completa desde el 2026-11-03. Lo que queda fuera, con su issue: `WORKBOOK.md`, �
 | Lo gastado por un negocio en un mes con cada modelo: mensajes del cupo, tokens del turno (toda la entrada y, de ella, los leídos y escritos en la caché del proveedor) y de las huellas, dictados, caracteres leídos y coste (USD) | BD `saas`, `assistant_assistantusage` (una fila por negocio, mes y modelo) | Con el negocio (al purgarlo); nunca a mano |
 | Lo gastado por una demo en toda su vida | BD `saas`, `assistant_assistantusage` (una fila por dirección `demo-…` y modelo) | Al nacer otra demo, las de más de un día |
 | Un token de continuación ya usado y una denuncia ya enviada (solo su clave) | Caché de Django | A los 15 minutos y a las 24 horas |
-| Fragmentos de la documentación del panel: fuente, ruta, idioma, títulos, texto, hash y huella | BD `saas`, `assistant_docchunk` | Al dejar de existir en su fuente (el siguiente `index_docs`) |
-| La huella de una pregunta a la documentación (sin la pregunta: la clave es su sha256) | Caché de Django | A las 24 horas |
+| Fragmentos de la documentación del panel: fuente, ruta, idioma, títulos, texto, hash y las palabras por las que se buscan | BD `saas`, `assistant_docchunk` | Al dejar de existir en su fuente (el siguiente `index_docs`) |
 
 No se guarda ninguna conversación, adjunto, audio ni texto leído: el turno pasa y se olvida (ASSISTANT-F17).
 
@@ -105,13 +104,13 @@ Todas llevan `ai=INTERNAL` (son la pasarela, no herramientas del asistente) salv
   proveedor de Anthropic) contestando y Qwen 3.7 Plus de reserva; lo que se elija después en el admin manda.
 - `rotate_encryption_keys [--dry-run]`: vuelve a cifrar con `FERNET_KEY` toda columna de `ROTATED_FIELD_CLASSES` (hoy
   el token y el PIN de WhatsApp); termina con error si alguna no se abre.
-- `index_docs [--full] [--dry-run]`: indexa la documentación del asistente del panel (ASSISTANT-F27); solo embebe lo
-  que cambió, en lotes de 64, con el proveedor de servicios; una línea por fuente con lo que costó; código 2 sin
-  proveedor. Programado a diario a las 06:50 UTC en `saas-cron` (`index-docs-daily`, ERPlora/aws#28); a mano, como
+- `index_docs [--dry-run]`: indexa la documentación del asistente del panel (ASSISTANT-F27); solo escribe lo que
+  cambió y borra lo que ya no existe, sin llamar a ningún proveedor; una línea por fuente con lo escrito y lo borrado.
+  Programado a diario a las 06:50 UTC en `saas-cron` (`index-docs-daily`, ERPlora/aws#28); a mano, como
   tarea suelta de `saas-cron` (`saas/README.md`, «Operación»).
 - `ASSISTANT_TRY_RATELIMIT` (por defecto `10/m`): pruebas de un modelo por persona del personal.
 - Freno por negocio de las puertas del Hub: `ASSISTANT_TURN_RATELIMIT` (`600/h`, turnos y cupo),
-  `ASSISTANT_EMBED_RATELIMIT` (`600/h`), `ASSISTANT_DOCS_RATELIMIT` (`600/h`, búsquedas en la documentación),
+  `ASSISTANT_DOCS_RATELIMIT` (`600/h`, búsquedas en la documentación),
   `ASSISTANT_TRANSCRIBE_RATELIMIT` (`120/h`),
   `ASSISTANT_SYNTHESIZE_RATELIMIT` (`120/h`) y `ASSISTANT_REPORT_RATELIMIT` (`60/h`), con la caché de Django.
 - `ASSISTANT_DEMO_MESSAGES` (`10`): los mensajes de una demo en toda su vida.
@@ -119,15 +118,15 @@ Todas llevan `ai=INTERNAL` (son la pasarela, no herramientas del asistente) salv
 - `ASSISTANT_ACCOUNT_MESSAGES` (`30`): los mensajes al mes de cada cuenta con el asistente del panel de erplora.com,
   fijos, aparte del cupo del plan de cada uno de sus negocios. El freno de turnos del panel es el mismo
   `ASSISTANT_TURN_RATELIMIT`, por cuenta.
-- `ASSISTANT_SERVICE_PROVIDER` (`openai`): el identificador del proveedor (de API OpenAI) que calcula las huellas
-  de la documentación (`index_docs` y las preguntas de `assistant.docs.search`, del panel y de la puerta del Hub) y
-  el dictado. La puerta `/internal/assistant/embeddings` sigue abierta, pero ningún Hub la llama: el Hub no guarda
-  índice.
+- `ASSISTANT_SERVICE_PROVIDER` (`openai`): el identificador del proveedor (de API OpenAI) que transcribe el dictado.
+  La búsqueda en la documentación no lo usa.
 - La lectura en voz alta no tiene ajuste ni proveedor: sin motor (`assistant.media.SPEECH_ENGINE`), `/internal/speech/synthesize`
   y `POST /api/assistant/speak` contestan 503 `assistant.speech_unavailable` y quien llama lee con la voz del dispositivo.
-- Postgres con la extensión `vector` (pgvector, imagen `pgvector/pgvector` en local y CI, donde la crea la migración
-  `assistant/0004_doc_chunks`). En Aurora no es de confianza (solo `rds_superuser`): la crea antes el arranque de
-  plataforma del Hub (`bootstrap_databases`, usuario maestro) en `saas` y `pre_saas`.
+- Postgres con la extensión `vector` (pgvector, imagen `pgvector/pgvector` en local y CI) solo para crear una base
+  nueva: las migraciones `assistant/0004_doc_chunks` y `0005_drop_doc_chunk_hnsw` la usan y la `0014_doc_chunk_text_search`
+  quita la columna de huellas. En Aurora no es de confianza (solo `rds_superuser`): la crea antes el arranque de
+  plataforma del Hub (`bootstrap_databases`, usuario maestro) en `saas` y `pre_saas`. Tras desplegar la `0014`, en
+  `pre` (sin `saas-cron`) se lanza `index_docs` una vez como tarea suelta; no hace falta ninguna clave.
 - `INTERNAL_SHARED_SECRET` (y `INTERNAL_SHARED_SECRET_PREVIOUS`): el secreto con que firma el Hub, el de todo
   `/internal`.
 - `FERNET_KEY` (y `FERNET_KEY_PREVIOUS` durante una rotación), para quien despliega: la de las credenciales de

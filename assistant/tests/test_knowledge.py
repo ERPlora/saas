@@ -117,15 +117,6 @@ class TestChunk:
         assert base.content_hash == Chunk("help", "docs/en/help/01.md", "en", "Guide", "Text.").content_hash
         assert base.content_hash not in {other.content_hash for other in others}
 
-    def test_what_is_embedded_carries_its_headings(self):
-        assert Chunk("help", "p", "en", "FAQ > Access", "Because.").embedding_text == "FAQ > Access\nBecause."
-
-    def test_what_is_embedded_never_passes_what_the_model_reads_at_once(self):
-        """One huge «word» (an address, a picture written inline) must not make the provider refuse the whole batch."""
-        chunk = Chunk("help", "p", "en", "FAQ", "x" * 50_000)
-
-        assert len(chunk.embedding_text) == knowledge.MAX_EMBEDDING_CHARS
-        assert chunk.embedding_text.startswith("FAQ\nxxx")
 
 
 # --- The sources -----------------------------------------------------------------------------------------------

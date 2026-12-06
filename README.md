@@ -466,11 +466,10 @@ El asistente del panel busca en la documentación de ERPlora (`assistant.docs.se
 índice que llena `index_docs` (`assistant/README.md`). Se programa a diario a las 06:50 UTC en `saas-cron`
 (`index-docs-daily`, ERPlora/aws#28); siempre tras el
 primer despliegue con la migración `assistant/0004_doc_chunks`, se lanza una vez a mano como tarea suelta de
-`erplora-prod-saas-cron` (la imagen desplegada, con la red del servicio `saas`). Necesita el proveedor de servicios
-(`ASSISTANT_SERVICE_PROVIDER`, «openai», con su clave en el admin): sin él sale con código 2 y no escribe nada. Es
-idempotente (solo embebe lo que cambió) y toma el advisory lock de su nombre. Tiene que acabar con `exitCode` 0; la
-salida, una línea por fuente con lo que costó (`assistant.index_docs source=… chunks=… embedded=… deleted=… tokens=…
-cost_usd=…`), queda en `/ecs/erplora-prod-saas-cron`:
+`erplora-prod-saas-cron` (la imagen desplegada, con la red del servicio `saas`). No llama a ningún proveedor ni
+necesita una clave: la búsqueda es la de texto completo de Postgres. Es idempotente (solo escribe lo que cambió) y toma
+el advisory lock de su nombre. Tiene que acabar con `exitCode` 0; la salida, una línea por fuente con lo escrito y lo
+borrado (`assistant.index_docs source=… chunks=… written=… deleted=…`), queda en `/ecs/erplora-prod-saas-cron`:
 
 ```bash
 NET=$(aws ecs describe-services --cluster erplora-prod --services saas --region eu-west-1 --query 'services[0].networkConfiguration' --output json)
@@ -481,14 +480,14 @@ aws ecs describe-tasks --cluster erplora-prod --tasks "$TASK" --region eu-west-1
 aws logs tail /ecs/erplora-prod-saas-cron --since 30m --region eu-west-1 | grep assistant.index_docs
 ```
 
-**Requisito en un entorno nuevo**: la extensión `vector` tiene que existir antes de `saas-migrate`. En Aurora no es de
+**Requisito en un entorno nuevo**: la extensión `vector` tiene que existir antes de `saas-migrate`, porque las
+migraciones `assistant/0004_doc_chunks` y `0005_drop_doc_chunk_hnsw` la usan aunque la búsqueda ya no lo haga. En Aurora no es de
 confianza (solo `rds_superuser`; el rol de `saas-migrate` no puede, «permission denied to create extension "vector"»):
 la crea, como usuario maestro, el arranque de plataforma del Hub (`bootstrap_databases`, PR
 `fix/bootstrap-saas-vector-extension`) en `saas` y `pre_saas`, desplegado antes que la migración
 `assistant/0004_doc_chunks`.
 
-`--dry-run` cuenta lo que embebería y borraría sin llamar al proveedor ni escribir; `--full` vuelve a embeber todo
-(otro modelo de huellas). En pre no hay `saas-cron`: lo mismo con el cluster `erplora-pre`, la familia
+`--dry-run` cuenta lo que escribiría y borraría sin escribir nada. En pre no hay `saas-cron`: lo mismo con el cluster `erplora-pre`, la familia
 `erplora-pre-saas-migrate` (contenedor `saas-migrate`) y la red de su servicio `saas-pre`.
 
 ### Lo que la gente pide al asistente del panel y su catálogo para la QA (`export_assistant_catalog`)

@@ -21,7 +21,6 @@ DOORS = [
     "/internal/assistant/chat/stream",
     "/internal/assistant/chat",
     "/internal/assistant/usage",
-    "/internal/assistant/embeddings",
     "/internal/assistant/docs/search",
     "/internal/assistant/report",
     "/internal/speech/transcribe",

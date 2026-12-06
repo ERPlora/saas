@@ -30,7 +30,7 @@ class Reply:
     headers: dict[str, str] = field(default_factory=dict)
     #: Seconds between two server-sent events (a stream that arrives piece by piece).
     delay: float = 0.0
-    #: The JSON answer computed from the request's body (a batch of embeddings answers as many vectors as texts).
+    #: The JSON answer computed from the request's body.
     answer: Callable[[Any], Any] | None = None
 
 
@@ -171,8 +171,8 @@ def openai_chunk(content: str | None = None, *, finish: str | None = None, tool_
 
 
 def serve_e2e(port: int) -> None:
-    """The e2e's provider: an OpenAI-compatible API under ``/v1`` with two chat models, an embeddings model it
-    leaves out, and an answer streamed in three pieces with its usage."""
+    """The e2e's provider: an OpenAI-compatible API under ``/v1`` with two chat models, an embeddings model the
+    admin leaves out, and an answer streamed in three pieces with its usage."""
     fake = FakeProvider(port)
     fake.reply(
         "GET",
@@ -200,18 +200,7 @@ def serve_e2e(port: int) -> None:
             "[DONE]",
         ],
     )
-    # The services' provider (assistant.media): two fingerprints, given in reverse so the order is the gateway's, and a
-    # dictation.
-    fake.reply(
-        "POST",
-        "/v1/embeddings",
-        always=True,
-        json={
-            "object": "list",
-            "data": [{"index": 1, "embedding": [0.4, 0.5, 0.6]}, {"index": 0, "embedding": [0.1, 0.2, 0.3]}],
-            "usage": {"prompt_tokens": 9, "total_tokens": 9},
-        },
-    )
+    # The services' provider (assistant.media): a dictation.
     fake.reply("POST", "/v1/audio/transcriptions", always=True, json={"text": "How many appointments do I have today?"})
     fake._server.serve_forever()
 
