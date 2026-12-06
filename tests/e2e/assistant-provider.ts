@@ -1,5 +1,5 @@
 // The AI provider of the panel's assistant's e2e (panel/assistant-panel.spec.ts, ASSISTANT-F25): a real HTTP server on
-// 127.0.0.1 that speaks OpenAI's API (`/v1/models`, streamed `/v1/chat/completions`, `/v1/embeddings`,
+// 127.0.0.1 that speaks OpenAI's API (`/v1/models`, streamed `/v1/chat/completions`,
 // `/v1/audio/transcriptions`, whose words are always `DICTATION`). The panel's
 // Django calls it through the gateway in its own process, as the model the seed sets to answer
 // (`assistant_seed.py panel http://127.0.0.1:<port>/v1`): no test reaches a real provider nor types a real key. What it
@@ -338,19 +338,9 @@ const SEARCH = {
   },
 };
 
-function embeddings(body: Record<string, unknown> | null) {
-  const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
-  return {
-    object: 'list',
-    data: inputs.map((_, index) => ({ index, embedding: [0.1, 0.2, 0.3] })),
-    usage: { prompt_tokens: 4, total_tokens: 4 },
-  };
-}
-
 /** What a route other than the chat answers; `undefined` for a path it does not serve. */
-function routeAnswer(method: string | undefined, path: string, body: Record<string, unknown> | null): unknown {
+function routeAnswer(method: string | undefined, path: string): unknown {
   if (method === 'GET' && path === '/v1/models') return MODELS;
-  if (path === '/v1/embeddings') return embeddings(body);
   if (path === '/v1/audio/transcriptions') return { text: DICTATION };
   if (path === '/v1/latest') return RATES;
   if (method === 'GET' && path === '/res/v1/web/search') return SEARCH;
@@ -379,7 +369,7 @@ export async function startProvider(port: number): Promise<Provider> {
     const body = await read(request);
     seen.push({ path, query, body });
     if (path === '/v1/chat/completions') return stream(response, answerTo((body?.messages as Message[] | undefined) ?? []));
-    const answer = routeAnswer(request.method, path, body);
+    const answer = routeAnswer(request.method, path);
     if (answer === undefined) return json(response, 404, { error: { message: `No route ${request.method} ${path}` } });
     json(response, 200, answer);
   });

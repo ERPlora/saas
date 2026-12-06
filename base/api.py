@@ -30,8 +30,6 @@ from base.schemas import AssistantReportIn, AssistantSpeakIn, AssistantTranscrib
 @bind(router, "base.assistant.turn", "/assistant/turn")
 @decorate_view(accept_body_up_to(TURN_BODY_BYTES))
 async def assistant_turn(request, data: AssistantTurnIn):
-    # The network wait of its tools (a documentation search's fingerprint) goes before the operation's transaction.
-    await assistant.prepare(data)
     account = request.user
     plan = await run_operation(request, services.assistant_turn, data)
     # Closing this very session in the turn leaves the request anonymous: its answer is still the account's that asked.

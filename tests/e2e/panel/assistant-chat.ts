@@ -102,10 +102,10 @@ export interface RealSeed {
 /** The real providers (their keys in the runner's environment, which the run's servers inherit: `ANTHROPIC_API_KEY`
  *  and `OPENAI_API_KEY`, or a model under test's in the variable `QA_ANSWER_KEY_ENV` names; `assistant_seed.py`,
  *  `answer_choice`) and the account owner of «QA Base» in `language`, then the documentation index (idempotent: only
- *  the excerpts that changed since the last run are embedded again) and its lines of this run. */
+ *  the excerpts that changed since the last run are written again) and its lines of this run. */
 export function seedRealAssistant(language = 'es'): { seed: RealSeed; indexed: string[] } {
   const seed = JSON.parse(uvRun(['python', 'tests/e2e/panel/assistant_seed.py', 'real', language]).split('\n').pop() ?? '{}') as RealSeed;
-  const indexed = uvRun(['python', 'manage.py', 'index_docs'], { ASSISTANT_SERVICE_PROVIDER: 'openai' })
+  const indexed = uvRun(['python', 'manage.py', 'index_docs'])
     .split('\n')
     .filter((line) => /^assistant\.index_docs source=/.test(line));
   return { seed, indexed };

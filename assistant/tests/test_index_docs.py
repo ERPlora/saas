@@ -1,31 +1,30 @@
 """``index_docs`` keeps the documentation the panel's assistant searches: every excerpt of the four sources
-(``assistant.knowledge``) in ``assistant.DocChunk`` with its fingerprint.
+(``assistant.knowledge``) in ``assistant.DocChunk``, read by Postgres's full-text search in its language.
 
-Idempotent by the hash of each excerpt: a second run embeds nothing, a changed section is the only one embedded again
-and an excerpt that no longer exists goes. The fingerprints come from the services' provider
-(``ASSISTANT_SERVICE_PROVIDER``), in batches of ``BATCH`` texts, and their cost is ERPlora's own (no
-``AssistantUsage``): each source ends with one line of what it cost. Without the provider it ends with exit code 2 and
-writes nothing; ``--dry-run`` counts and writes nothing; ``--full`` embeds every excerpt again. A run holds the
-advisory lock of its name: a second one returns at once. The provider is the local fake.
+Idempotent by the hash of each excerpt: a second run writes nothing, a changed section is the only one written again
+and an excerpt that no longer exists goes. It calls no provider, so it needs none configured: each source ends with
+one line of what it wrote and deleted. ``--dry-run`` counts and writes nothing. A run holds the advisory lock of its
+name: a second one returns at once.
 """
 
 import logging
 from io import StringIO
 
 import pytest
-from django.core.management import CommandError, call_command
+from django.contrib.postgres.search import SearchQuery
+from django.core.management import call_command
+from django.db import connection
 from live.models import OutboxEvent
 
 from assistant import knowledge
-from assistant.media import EMBEDDING_MODEL
-from assistant.models import EMBEDDING_DIMENSIONS, AssistantUsage, DocChunk
+from assistant.models import AssistantUsage, DocChunk
 from assistant.tests.conftest import answering, fake_provider, provider  # noqa: F401 - the gateway's fixtures
+from assistant.tests.excerpts import excerpt
 from base.tests.conftest import other_session  # noqa: F401 - a second session, as another saas-cron task
 from hubs.tests.conftest import plans  # noqa: F401 - the catalogue of plans
 
 pytestmark = pytest.mark.django_db
 
-EMBEDDINGS = "/v1/embeddings"
 LOCK_KEY = "hashtext('erplora.saas.index_docs')"
 
 GUIDE = """# Getting started
@@ -42,25 +41,6 @@ Type your PIN.
 """
 
 
-def vector(seed: int) -> list[float]:
-    return [1.0 if index == seed % EMBEDDING_DIMENSIONS else 0.001 for index in range(EMBEDDING_DIMENSIONS)]
-
-
-def embeddings_for(body) -> dict:
-    """The fake's answer to a batch: one vector per text, ten tokens each."""
-    texts = body["input"]
-    data = [{"object": "embedding", "index": index, "embedding": vector(index)} for index in range(len(texts))]
-    tokens = 10 * len(texts)
-    return {"object": "list", "data": data, "model": EMBEDDING_MODEL, "usage": {"prompt_tokens": tokens, "total_tokens": tokens}}
-
-
-@pytest.fixture
-def embedder(answering, fake_provider):
-    """OpenAI on the fake, with its key: every batch answered with its vectors."""
-    fake_provider.reply("POST", EMBEDDINGS, always=True, answer=embeddings_for)
-    return fake_provider
-
-
 @pytest.fixture
 def docs(settings, tmp_path, plans):
     """A project with one guide in English and nothing else to read but the plans of the database."""
@@ -73,11 +53,6 @@ def write(root, relative: str, text: str) -> None:
     path = root / relative
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
-
-
-def batches(fake_provider) -> list[int]:
-    """How many texts each call to the provider carried."""
-    return [len(seen.body["input"]) for seen in fake_provider.requests if seen.path == EMBEDDINGS]
 
 
 def run(*args) -> str:
@@ -95,7 +70,7 @@ def plan_excerpts() -> int:
 
 
 class TestTheFirstRun:
-    def test_every_excerpt_is_kept_with_its_fingerprint(self, docs, embedder):
+    def test_every_excerpt_is_kept(self, docs):
         run()
 
         rows = help_rows()
@@ -104,221 +79,97 @@ class TestTheFirstRun:
             ("docs/en/help/01-getting-started.md", "en", "Getting started > Signing in again", "Type your PIN."),
             ("docs/en/help/01-getting-started.md", "en", "Getting started > The first time", "Open erplora.com and choose Sign in."),
         ]
-        assert all(len(row.embedding) == EMBEDDING_DIMENSIONS for row in rows)
         assert {row.content_hash for row in rows} == {chunk.content_hash for chunk in knowledge.collect("help")}
         assert DocChunk.objects.filter(source="plans").count() == plan_excerpts() > 0
 
-    def test_what_is_embedded_is_each_excerpt_with_its_headings(self, docs, embedder):
+    def test_each_excerpt_is_searchable_by_the_words_of_its_text_and_its_headings(self, docs):
         run()
 
-        [help_batch] = [seen.body for seen in embedder.requests if "Type your PIN." in str(seen.body["input"])]
-        assert help_batch["model"] == EMBEDDING_MODEL
-        assert "Getting started > Signing in again\nType your PIN." in help_batch["input"]
+        def found(words: str) -> list[str]:
+            query = SearchQuery(words, config="english")
+            return sorted(DocChunk.objects.filter(source="help", search=query).values_list("text", flat=True))
 
-    def test_each_source_ends_with_what_it_cost(self, docs, embedder, caplog):
+        assert found("PIN") == ["Type your PIN."]
+        assert found("signing") == ["Open erplora.com and choose Sign in.", "Sign in with the email of your account.", "Type your PIN."]
+
+    def test_it_needs_no_provider_and_calls_none(self, docs, answering, fake_provider):
+        run()
+
+        assert DocChunk.objects.filter(source="help").count() == 3
+        assert fake_provider.requests == []
+
+    def test_each_source_ends_with_what_it_wrote(self, docs, caplog):
         with caplog.at_level(logging.INFO, logger="assistant"):
             output = run()
 
-        line = "assistant.index_docs source=help chunks=3 embedded=3 deleted=0 tokens=30 cost_usd=0.000001"
-        assert line in output
+        line = "assistant.index_docs source=help chunks=3 written=3 deleted=0"
+        assert f"{line}\n" in output
         assert line in caplog.text
         for source in ("app_doc", "workbook", "plans"):
             assert f"assistant.index_docs source={source} " in output
 
-    def test_the_cost_is_erploras_own_not_an_accounts(self, docs, embedder):
+    def test_it_spends_nothing_of_an_account(self, docs):
         run()
 
         assert not AssistantUsage.objects.exists()
 
-    def test_the_outbox_says_what_each_source_kept(self, docs, embedder):
+    def test_the_outbox_says_what_each_source_kept(self, docs):
         run()
 
         [event] = OutboxEvent.objects.filter(name="assistant.docs.indexed", payload__source="help")
-        assert event.payload == {"source": "help", "chunks": 3, "embedded": 3, "deleted": 0}
+        assert event.payload == {"source": "help", "chunks": 3, "written": 3, "deleted": 0}
 
 
 class TestTheNextRuns:
-    def test_a_second_run_embeds_nothing(self, docs, embedder):
+    def test_a_second_run_writes_nothing(self, docs):
         run()
-        first = len(batches(embedder))
+        before = {row.content_hash: row.indexed_at for row in help_rows()}
 
         output = run()
 
-        assert len(batches(embedder)) == first
-        assert "assistant.index_docs source=help chunks=3 embedded=0 deleted=0 tokens=0 cost_usd=0.000000" in output
-        assert DocChunk.objects.filter(source="help").count() == 3
+        assert "assistant.index_docs source=help chunks=3 written=0 deleted=0\n" in output
+        assert {row.content_hash: row.indexed_at for row in help_rows()} == before
 
-    def test_a_changed_section_is_the_only_one_embedded_again_and_its_old_excerpt_goes(self, docs, embedder):
+    def test_a_changed_section_is_the_only_one_written_again_and_its_old_excerpt_goes(self, docs):
         run()
         kept = {row.heading: row.pk for row in help_rows()}
         write(docs, "docs/en/help/01-getting-started.md", GUIDE.replace("Type your PIN.", "Type your four-digit PIN."))
 
         output = run()
 
-        assert "source=help chunks=3 embedded=1 deleted=1 " in output
+        assert "source=help chunks=3 written=1 deleted=1\n" in output
         rows = {row.heading: row for row in help_rows()}
         assert rows["Getting started > Signing in again"].text == "Type your four-digit PIN."
         assert rows["Getting started > Signing in again"].pk != kept["Getting started > Signing in again"]
         assert rows["Getting started > The first time"].pk == kept["Getting started > The first time"]
+        assert DocChunk.objects.filter(source="help", search=SearchQuery("four-digit", config="english")).count() == 1
 
-    def test_the_excerpts_of_a_removed_guide_go(self, docs, embedder):
+    def test_the_excerpts_of_a_removed_guide_go(self, docs):
         write(docs, "docs/es/help/05-faq.md", "# Preguntas\n\n## Acceso\n\nCon tu PIN.\n")
         run()
         (docs / "docs/es/help/05-faq.md").unlink()
 
         output = run()
 
-        assert "source=help chunks=3 embedded=0 deleted=1 " in output
+        assert "source=help chunks=3 written=0 deleted=1\n" in output
         assert {row.lang for row in help_rows()} == {"en"}
 
-    def test_the_same_excerpt_twice_in_a_source_is_kept_once(self, docs, embedder):
+    def test_the_same_excerpt_twice_in_a_source_is_kept_once(self, docs):
         write(docs, "docs/en/help/02-twice.md", "## Same\n\nWords.\n\n## Same\n\nWords.\n")
 
         run()
 
         assert DocChunk.objects.filter(source="help", path="docs/en/help/02-twice.md").count() == 1
-        embedded = [text for seen in embedder.requests for text in seen.body["input"]]
-        assert embedded.count("Same\nWords.") == 1
-
-    def test_full_embeds_every_excerpt_again(self, docs, embedder):
-        run()
-        before = {row.content_hash: row.indexed_at for row in help_rows()}
-        calls = len(batches(embedder))
-
-        output = run("--full")
-
-        assert len(batches(embedder)) == calls * 2
-        assert "source=help chunks=3 embedded=3 deleted=0 " in output
-        after = {row.content_hash: row.indexed_at for row in help_rows()}
-        assert after.keys() == before.keys()
-        assert all(after[key] > before[key] for key in before)
-
-    def test_full_writes_the_new_fingerprint_over_the_old(self, docs, answering, fake_provider):
-        fake_provider.reply("POST", EMBEDDINGS, always=True, answer=embeddings_for)
-        run()
-        fake_provider.reply(
-            "POST", EMBEDDINGS, always=True, answer=lambda body: {**embeddings_for(body), "data": [
-                {"object": "embedding", "index": index, "embedding": vector(7)} for index in range(len(body["input"]))
-            ]}
-        )
-
-        run("--full")
-
-        assert {row.embedding[7] for row in help_rows()} == {1.0}
-
-
-class TestTheBatches:
-    def test_the_provider_gets_at_most_64_texts_a_call(self, docs, embedder):
-        sections = "\n\n".join(f"## Section {number}\n\nWords of section {number}." for number in range(130))
-        write(docs, "docs/en/help/01-getting-started.md", f"# Long guide\n\n{sections}\n")
-
-        run()
-
-        help_calls = [len(seen.body["input"]) for seen in embedder.requests if seen.body["input"][0].startswith("Long guide")]
-        assert help_calls == [64, 64, 2]
-        assert DocChunk.objects.filter(source="help").count() == 130
-        assert max(batches(embedder)) == 64
-
-    def test_each_batch_is_written_before_the_next_is_embedded(self, docs, embedder, monkeypatch):
-        """The memory of a run is one batch of fingerprints, whatever a source has (saas-cron has 512 MB)."""
-        from assistant import services
-
-        sections = "\n\n".join(f"## Section {number}\n\nWords of section {number}." for number in range(130))
-        write(docs, "docs/en/help/01-getting-started.md", f"# Long guide\n\n{sections}\n")
-        written = []
-        index = services.documentation.docs_index
-
-        def spy(ctx, data):
-            if data.source == "help":
-                written.append((len(data.chunks), len(batches(embedder)), data.keep is not None))
-            return index(ctx, data)
-
-        monkeypatch.setattr(services.documentation, "docs_index", spy)
-
-        output = run()
-
-        # What the source keeps goes with the last batch: its excerpts that no longer exist are deleted only once
-        # every new one is written.
-        assert written == [(64, 1, False), (64, 2, False), (2, 3, True)]
-        assert "source=help chunks=130 embedded=130 deleted=0 tokens=1300 " in output
 
 
 class TestWhatStopsIt:
-    def test_without_the_services_provider_it_ends_with_code_2_and_writes_nothing(self, docs, provider):
-        with pytest.raises(CommandError, match="provider of the embeddings") as refused:
-            run()
-
-        assert refused.value.returncode == 2
-        assert not DocChunk.objects.exists()
-
-    def test_without_any_provider_too(self, docs):
-        with pytest.raises(CommandError) as refused:
-            run()
-
-        assert refused.value.returncode == 2
-
-    def test_a_dry_run_counts_and_writes_nothing(self, docs, embedder):
+    def test_a_dry_run_counts_and_writes_nothing(self, docs):
         output = run("--dry-run")
 
-        assert "(dry run) assistant.index_docs source=help chunks=3 embedded=3 deleted=0" in output
-        assert not DocChunk.objects.exists()
-        assert batches(embedder) == []
-
-    def test_a_dry_run_needs_no_provider(self, docs):
-        assert "(dry run) assistant.index_docs source=help chunks=3 embedded=3" in run("--dry-run")
-
-    def test_a_provider_that_fails_stops_the_run(self, docs, answering, fake_provider):
-        fake_provider.reply("POST", EMBEDDINGS, always=True, status=500, json={"error": {"message": "down"}})
-
-        with pytest.raises(CommandError, match="help") as failed:
-            run()
-
-        assert failed.value.returncode == 1
+        assert "(dry run) assistant.index_docs source=help chunks=3 written=3 deleted=0" in output
         assert not DocChunk.objects.exists()
 
-    def test_what_was_embedded_before_a_failure_stays_and_the_next_run_does_the_rest(
-        self, docs, answering, fake_provider
-    ):
-        sections = "\n\n".join(f"## Section {number}\n\nWords of section {number}." for number in range(70))
-        write(docs, "docs/en/help/01-getting-started.md", f"# Long guide\n\n{sections}\n")
-        fake_provider.reply("POST", EMBEDDINGS, answer=embeddings_for)
-        fake_provider.reply("POST", EMBEDDINGS, status=500, json={"error": {"message": "down"}})
-
-        with pytest.raises(CommandError, match="help"):
-            run()
-        assert DocChunk.objects.filter(source="help").count() == 64
-
-        fake_provider.reply("POST", EMBEDDINGS, always=True, answer=embeddings_for)
-        output = run()
-
-        assert "source=help chunks=70 embedded=6 deleted=0 " in output
-
-    def test_a_failure_leaves_a_changed_guide_searchable_with_its_old_excerpts(self, docs, answering, fake_provider):
-        def guide(word: str) -> str:
-            sections = "\n\n".join(f"## Section {number}\n\n{word} {number}." for number in range(70))
-            return f"# Long guide\n\n{sections}\n"
-
-        write(docs, "docs/en/help/01-getting-started.md", guide("Old"))
-        fake_provider.reply("POST", EMBEDDINGS, always=True, answer=embeddings_for)
-        run()
-        write(docs, "docs/en/help/01-getting-started.md", guide("New"))
-        fake_provider.reply("POST", EMBEDDINGS, answer=embeddings_for)
-        fake_provider.reply("POST", EMBEDDINGS, status=500, json={"error": {"message": "down"}})
-
-        with pytest.raises(CommandError, match="help"):
-            run()
-
-        texts = list(DocChunk.objects.filter(source="help").values_list("text", flat=True))
-        assert len([text for text in texts if text.startswith("Old")]) == 70
-        assert len([text for text in texts if text.startswith("New")]) == 64
-
-        fake_provider.reply("POST", EMBEDDINGS, always=True, answer=embeddings_for)
-        output = run()
-
-        assert "source=help chunks=70 embedded=6 deleted=70 " in output
-        assert all(text.startswith("New") for text in DocChunk.objects.filter(source="help").values_list("text", flat=True))
-
-    def test_a_second_run_returns_at_once_while_one_holds_the_lock(self, docs, embedder, other_session):
+    def test_a_second_run_returns_at_once_while_one_holds_the_lock(self, docs, other_session):
         other_session.execute(f"SELECT pg_advisory_lock({LOCK_KEY})")
         try:
             output = run()
@@ -326,15 +177,24 @@ class TestWhatStopsIt:
             other_session.execute(f"SELECT pg_advisory_unlock({LOCK_KEY})")
 
         assert "already running" in output
-        assert not DocChunk.objects.exists() and batches(embedder) == []
+        assert not DocChunk.objects.exists()
+
+
+def index_definitions() -> list[str]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT indexdef FROM pg_indexes WHERE tablename = 'assistant_docchunk'")
+        return [definition for (definition,) in cursor.fetchall()]
+
+
+def columns() -> set[str]:
+    with connection.cursor() as cursor:
+        return {column.name for column in connection.introspection.get_table_description(cursor, "assistant_docchunk")}
 
 
 class TestTheMigration:
-    def test_going_back_drops_the_table_and_keeps_the_extension_and_forward_brings_it_back(self, docs, embedder):
+    def test_going_back_drops_the_table_and_keeps_the_extension_and_forward_brings_it_back(self, docs):
         """In Aurora the extension is the master user's (the Hub's bootstrap creates it): ``saas_migrator`` cannot drop
         it, so going back leaves it where it is."""
-        from django.db import connection
-
         run()
         with connection.cursor() as cursor:
             cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
@@ -351,16 +211,40 @@ class TestTheMigration:
         assert "assistant_docchunk" in connection.introspection.table_names()
         assert not DocChunk.objects.exists()
 
-    def test_no_approximate_index_can_lose_an_excerpt(self):
-        """The search is exact, on purpose (``assistant.models.DocChunk``; ``TestTheIndexLosesNothing``)."""
-        from django.db import connection
-
+    def test_going_back_to_the_fingerprints_empties_the_index_and_forward_reads_the_words_again(self, docs):
+        """The fingerprints cannot be computed back: going back leaves an empty index for the next ``index_docs``."""
+        excerpt("en", "Type your PIN.", heading="Signing in")
         with connection.cursor() as cursor:
-            cursor.execute("SELECT indexdef FROM pg_indexes WHERE tablename = 'assistant_docchunk'")
-            definitions = [definition for (definition,) in cursor.fetchall()]
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
-        assert definitions, "the table's own indexes were not read"
-        assert not [each for each in definitions if " USING hnsw " in each or " USING ivfflat " in each]
+        call_command("migrate", "assistant", "0013_tool_choice", verbosity=0)
+        back = (columns(), DocChunk.objects.count())
+        call_command("migrate", "assistant", verbosity=0)
+
+        assert "embedding" in back[0] and "search" not in back[0]
+        assert back[1] == 0
+        assert "search" in columns() and "embedding" not in columns()
+
+    def test_an_excerpt_indexed_with_fingerprints_is_found_by_its_words_once_migrated(self, docs):
+        call_command("migrate", "assistant", "0013_tool_choice", verbosity=0)
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO assistant_docchunk (id, source, path, lang, heading, text, content_hash, embedding,"
+                " indexed_at) VALUES (gen_random_uuid(), 'help', 'docs/es/help/05-faq.md', 'es', 'Caja',"
+                " 'Abre la caja con el efectivo inicial.', 'before', %s::vector, now())",
+                ["[" + ",".join(["0"] * 1536) + "]"],
+            )
+        call_command("migrate", "assistant", verbosity=0)
+
+        found = DocChunk.objects.filter(search=SearchQuery("efectivo", config="spanish"))
+
+        assert [row.content_hash for row in found] == ["before"]
+
+    def test_the_words_have_an_index_and_no_fingerprint_is_left(self):
+        definitions = index_definitions()
+
+        assert [each for each in definitions if " USING gin (search)" in each]
+        assert not [each for each in definitions if "embedding" in each]
 
 
 class TestTheWrite:
@@ -372,21 +256,13 @@ class TestTheWrite:
         from assistant import services
         from assistant.schemas import DocChunkIn, DocsIndexIn
 
-        chunk = DocChunkIn(path="docs/en/help/01.md", lang="en", heading="Guide", text="Text.", embedding=vector(0))
+        chunk = DocChunkIn(path="docs/en/help/01.md", lang="en", heading="Guide", text="Text.")
 
         with pytest.raises(OperationError) as refused:
             services.documentation.docs_index(services.platform_actor.platform_context(), DocsIndexIn(source="help", keep=["0" * 64], chunks=[chunk]))
 
         assert (refused.value.status, refused.value.code) == (422, "assistant.docs_not_kept")
         assert not DocChunk.objects.exists()
-
-    def test_a_fingerprint_of_another_length_is_refused(self):
-        from pydantic import ValidationError
-
-        from assistant.schemas import DocChunkIn
-
-        with pytest.raises(ValidationError):
-            DocChunkIn(path="p", lang="en", heading="h", text="t", embedding=[0.1] * 3)
 
     @pytest.mark.parametrize("operation", ["assistant.docs.index", "assistant.docs.list"])
     def test_only_the_platform_runs_them(self, operation, make_user):
@@ -400,4 +276,4 @@ class TestTheWrite:
         ctx = type(ctx)(scope=ctx.scope, actor=ctx.actor, permissions=frozenset({"assistant.manage"}), language="en")
 
         with pytest.raises(PermissionDenied):
-            op(ctx, op.input(source="help"))
+            op(ctx, op.input(source="help", keep=[]) if operation == "assistant.docs.index" else op.input(source="help"))

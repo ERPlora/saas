@@ -1,31 +1,22 @@
 """The documentation of the panel's assistant.
 
-- ``assistant.docs.search``: the excerpts of ERPlora's documentation nearest to a how-to question, a tool of
-  the panel's assistant for every account; ``assistant.docs.list``, the hashes ``index_docs`` already has.
+- ``assistant.docs.search``: the excerpts of ERPlora's documentation that answer a how-to question, by Postgres's
+  full-text search, a tool of the panel's assistant for every account; ``assistant.docs.list``, the hashes
+  ``index_docs`` already has.
 """
 
-import hashlib
-import logging
+import re
 
-import httpx
-from asgiref.sync import sync_to_async
-from django.core.cache import cache
-from django.db.models import Q
-from django.utils import translation
-from django.utils.translation import gettext as _
-from live.context import OperationContext, Scope, system_context
-from live.errors import Conflict, OperationError
+from django.contrib.postgres.search import SearchQuery, SearchRank
+from django.db.models import F, Q
+from live.context import OperationContext
 from live.operations import AI, INTERNAL, operation
-from pgvector.django import CosineDistance
 
 from assistant import media
 from base.surface import sells_nothing
-from assistant.models import DocChunk
+from assistant.models import SEARCH_CONFIGS, DocChunk
 from assistant.queries.gates import platform_only
-from assistant.queries.provider_keys import service_connection, services_provider
-from assistant.schemas import DocsListOut, DocsSearchIn, DocsSearchOut, DocsSourceIn, NoInput
-
-logger = logging.getLogger("assistant.queries")
+from assistant.schemas import DocsListOut, DocsSearchIn, DocsSearchOut, DocsSourceIn
 
 
 @operation(
@@ -37,22 +28,19 @@ logger = logging.getLogger("assistant.queries")
     ai=INTERNAL,  # platform
 )
 def docs_list(ctx: OperationContext, data: DocsSourceIn) -> dict:
-    """The hash of every excerpt ``source`` has in the index: what ``index_docs`` does not embed again (the platform
+    """The hash of every excerpt ``source`` has in the index: what ``index_docs`` does not write again (the platform
     only)."""
     platform_only(ctx)
     return {"hashes": list(DocChunk.objects.filter(source=data.source).values_list("content_hash", flat=True))}
 
 
-#: An excerpt this close to the question (cosine distance: 0 is the same meaning, 1 nothing in common) answers it.
-CLOSE = 0.55
-#: With fewer close excerpts than this in the person's language, the English ones join.
+#: With fewer excerpts than this answering in the person's language, the English ones join.
 ENOUGH = 3
-#: How long the fingerprint of a question is kept.
-QUESTION_CACHE_SECONDS = 60 * 60 * 24
-#: The wait for a question's fingerprint: the panel's turn waits on it before its operation runs.
-SEARCH_TIMEOUT = httpx.Timeout(connect=5.0, read=10.0, write=5.0, pool=5.0)
-#: The longest question a search takes (``DocsSearchIn``).
-QUESTION_MAX = 500
+#: How a rank is scaled: by the length of the excerpt (1), so a long one does not win by repeating a word, and into
+#: 0 to 1 (32).
+RANK_NORMALIZATION = 1 | 32
+#: A word of the question: what is read of it, never a search syntax (quotes, «-», «or», parentheses).
+WORD = re.compile(r"\w+")
 
 
 #: The manuals that are about what ERPlora sells (paying, the store, the prices on the web): where nothing is sold they
@@ -67,56 +55,28 @@ def docs_language(language: str) -> str:
     return "es" if media.base_language(language or "") == "es" else "en"
 
 
-def question_key(query: str) -> str:
-    """Where the fingerprint of ``query`` is kept: by the hash of the question as it was asked, spaces and case
-    aside."""
-    asked = " ".join(query.split()).casefold()
-    return f"assistant:docs:question:{media.EMBEDDING_MODEL}:{hashlib.sha256(asked.encode()).hexdigest()}"
+def question(query: str, language: str) -> SearchQuery | None:
+    """Any of the words of ``query``, as the dictionary of ``language`` reads them; None without a word."""
+    words = WORD.findall(query)
+    if not words:
+        return None
+    return SearchQuery(" or ".join(words), search_type="websearch", config=SEARCH_CONFIGS[language])
 
 
-async def prepare_questions(questions: list[str]) -> None:
-    """The fingerprints of ``questions`` not kept yet, computed in one call and kept a day: what
-    ``assistant.docs.search`` reads. Called before any transaction opens (the panel's turn does it for every search
-    the model asked for), so no connection waits on the provider inside one. It never fails: without the services'
-    provider, or when it fails, the search itself says so (409 or 503)."""
-    wanted: dict[str, str] = {}
-    for question in questions:
-        question = (question or "").strip() if isinstance(question, str) else ""
-        if question and len(question) <= QUESTION_MAX:
-            wanted.setdefault(question_key(question), question)
-    if not wanted:
-        return
-    known = await cache.aget_many(list(wanted))
-    missing = {key: question for key, question in wanted.items() if key not in known}
-    if not missing:
-        return
-    try:
-        service = await sync_to_async(service_connection)(
-            system_context(Scope("platform", "assistant")), NoInput()
-        )
-    except OperationError as refused:
-        logger.warning("assistant.docs.question_not_prepared code=%s", refused.code)
-        return
-    try:
-        vectors, _tokens = await media.embed(service, list(missing.values()), timeout=SEARCH_TIMEOUT)
-    except media.MediaFailed as problem:
-        logger.warning("assistant.docs.question_not_prepared code=%s", problem.code)
-        return
-    await cache.aset_many(dict(zip(missing, vectors, strict=True)), QUESTION_CACHE_SECONDS)
-
-
-def nearest(vector: list[float], language: str, limit: int, *, sells: bool = True) -> list[DocChunk]:
-    """The ``limit`` excerpts of ``language`` nearest to ``vector``, exactly: the table has no approximate index, on
-    purpose (``DocChunk``), because the excerpts of a language behind 40 nearer ones of the other would be lost. Where
-    nothing is sold (``sells``), none of what only sells."""
-    excerpts = DocChunk.objects.filter(lang=language)
+def matching(query: str, language: str, limit: int, *, sells: bool = True) -> list[DocChunk]:
+    """The ``limit`` excerpts of ``language`` that share a word with ``query``, those sharing more words (or sharing
+    them in their headings) first. Where nothing is sold (``sells``), none of what only sells."""
+    words = question(query, language)
+    if words is None:
+        return []
+    excerpts = DocChunk.objects.filter(lang=language, search=words)
     if not sells:
         excerpts = excerpts.exclude(
             Q(source=DocChunk.Source.PLANS) | Q(source=DocChunk.Source.WORKBOOK, path__in=SELLING_WORKBOOKS)
         )
     return list(
-        excerpts.annotate(distance=CosineDistance("embedding", vector))
-        .order_by("distance", "path", "heading")[:limit]
+        excerpts.annotate(rank=SearchRank(F("search"), words, normalization=RANK_NORMALIZATION))
+        .order_by("-rank", "path", "heading")[:limit]
     )
 
 
@@ -129,7 +89,9 @@ def nearest(vector: list[float], language: str, limit: int, *, sells: bool = Tru
     ai=AI(
         description=(
             "Searches ERPlora's help, the documentation of its apps and the plans for how-to questions: returns up to "
-            "8 cited excerpts. Not for live data of the account nor what ERPlora has (sectors, types of business, apps)."
+            "8 cited excerpts. Not for live data of the account nor what ERPlora has (sectors, types of business, apps). "
+            "It finds the excerpts that share words with the query: search with the key words of the question, in the "
+            "person's language; with nothing found, search again with other words that say the same."
         ),
         asks={
             "en": (
@@ -149,32 +111,13 @@ def nearest(vector: list[float], language: str, limit: int, *, sells: bool = Tru
     ),
 )
 def docs_search(ctx: OperationContext, data: DocsSearchIn) -> dict:
-    """The excerpts of ERPlora's documentation nearest to ``query``, in the person's language, with the English ones
-    when fewer than ``ENOUGH`` of those are close (``CLOSE``); at most ``limit``. It never calls the provider: the
-    question's fingerprint was computed before, outside its transaction (``prepare_questions``). 409
-    ``assistant.provider_not_configured`` without the services' provider; 503 ``assistant.provider_unavailable``
-    when the fingerprint could not be computed."""
-    vector = cache.get(question_key(data.query))
-    if vector is None:
-        with translation.override(ctx.language):
-            if services_provider() is None:
-                raise Conflict(
-                    _("ERPlora's documentation cannot be searched now: the provider of the embeddings is not configured."),
-                    code="assistant.provider_not_configured",
-                )
-            raise OperationError(
-                _("ERPlora's documentation cannot be searched now: try again in a moment."),
-                code="assistant.provider_unavailable",
-                status=503,
-            )
+    """The excerpts of ERPlora's documentation that share words with ``query``, in the person's language, with the
+    English ones after them when fewer than ``ENOUGH`` of those answer; at most ``limit``. It calls no provider."""
     language = docs_language(ctx.language)
     sells = not sells_nothing(getattr(ctx, "request", None))
-    found = nearest(vector, language, data.limit, sells=sells)
-    if language != "en" and sum(row.distance < CLOSE for row in found) < ENOUGH:
-        found = sorted(
-            [*found, *nearest(vector, "en", data.limit, sells=sells)],
-            key=lambda row: (row.distance, row.lang != language),
-        )[: data.limit]
+    found = matching(data.query, language, data.limit, sells=sells)
+    if language != "en" and len(found) < ENOUGH:
+        found = [*found, *matching(data.query, "en", data.limit, sells=sells)][: data.limit]
     return {
         "results": [
             {
@@ -182,7 +125,7 @@ def docs_search(ctx: OperationContext, data: DocsSearchIn) -> dict:
                 "path": row.path,
                 "heading": row.heading,
                 "text": row.text,
-                "score": round(1 - row.distance, 4),
+                "score": round(row.rank, 4),
                 "lang": row.lang,
             }
             for row in found

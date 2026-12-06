@@ -1,6 +1,6 @@
 # Workbook — Asistente de IA (assistant)
 Prefijo: ASSISTANT
-Alcance MVP: fase 1 (la pasarela de IA de erplora.com: los proveedores que paga ERPlora, sus claves del entorno, sus modelos y qué modelo contesta; el turno del asistente de cada negocio con sus herramientas y sus adjuntos, el cupo de mensajes de su plan, las huellas de su índice, el dictado y la lectura en voz alta, las denuncias de una respuesta y lo que gasta cada negocio; el asistente del panel de erplora.com para cada cuenta, con las herramientas del panel, su dictado y su propio cupo)
+Alcance MVP: fase 1 (la pasarela de IA de erplora.com: los proveedores que paga ERPlora, sus claves del entorno, sus modelos y qué modelo contesta; el turno del asistente de cada negocio con sus herramientas y sus adjuntos, el cupo de mensajes de su plan, la búsqueda en la documentación de ERPlora, el dictado y la lectura en voz alta, las denuncias de una respuesta y lo que gasta cada negocio; el asistente del panel de erplora.com para cada cuenta, con las herramientas del panel, su dictado y su propio cupo)
 Estado de la app: completa (2026-11-05)
 
 > Manual de uso y especificación de la app `assistant` del SaaS (erplora.com). Cuenta lo que hace el personal de
@@ -24,7 +24,8 @@ solo sitio.
 - Antes de poner un modelo a contestar se puede probar desde el admin, con lo que tarda, lo que consume y lo que
   cuesta.
 - Cada mensaje que una persona escribe al asistente gasta uno del cupo mensual del plan de su negocio (una demo tiene
-  10 en toda su vida); el resto (las herramientas, los adjuntos, las huellas, la voz) no gasta mensajes, pero se mide.
+  10 en toda su vida); el resto (las herramientas, los adjuntos, la voz) no gasta mensajes, pero se mide; buscar en la documentación
+  no gasta nada.
 - erplora.com usa la conversación para llamar al modelo y la olvida: no la guarda en ningún sitio.
 
 Quién la usa:
@@ -70,6 +71,11 @@ Quién la usa:
   (https://www.odoo.com/documentation/master/applications/essentials/in_app_purchase.html). Apagarlos: el mercado está
   partido (GitHub y Vercel lo dejan; en Userflow no hay nada que configurar); aquí no se apagan por simples, son dos
   correos al mes como mucho.
+- **Buscar en la ayuda por sus palabras** (ASSISTANT-F27, ASSISTANT-F28): la búsqueda de texto completo de la propia
+  base de datos, con el diccionario de cada idioma para que una palabra encuentre sus otras formas y los títulos pesando
+  más que el texto (https://www.postgresql.org/docs/current/textsearch.html,
+  https://docs.djangoproject.com/en/stable/ref/contrib/postgres/search/), sin un servicio externo ni una clave que
+  mantener.
 - **Cambiar de plan, en su pantalla y no en el chat** (ASSISTANT-F25): los asistentes de los productos de gestión
   trabajan con los datos del negocio y ninguno cuenta entre lo que hace cambiar la suscripción. Square AI no toca la
   cuenta (https://squareup.com/help/gb/en/article/8516-use-ask-ai-to-get-insights-about-your-business); Shopify Sidekick
@@ -90,8 +96,8 @@ Quién la usa:
   asistente no contesta y erplora.com funciona igual.
 - Los precios por millón de palabras-unidad (tokens) de cada modelo los escribe el personal: las API de los
   proveedores no los dan. Sin precio, la prueba dice el consumo y un coste de cero.
-- Las huellas del índice y el dictado los hace el proveedor de servicios (OpenAI): tiene que estar dado de alta,
-  activado y con su clave.
+- El dictado lo hace el proveedor de servicios (OpenAI): tiene que estar dado de alta, activado y con su clave. La
+  búsqueda en la documentación no necesita ningún proveedor: la hace la propia base de datos de erplora.com.
 - La lectura en voz alta es la del dispositivo: erplora.com no tiene voz propia ni proveedor de voz que dar de alta
   (ASSISTANT-F22), y el Hub y el panel leen sin pedirle nada.
 - El cupo de mensajes de cada plan («Mensajes del asistente de IA al mes») se escribe en el admin de «Planes».
@@ -181,7 +187,6 @@ negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR�
 | ASSISTANT-F17 | No guardar la conversación | hecho |
 | ASSISTANT-F18 | Contar los mensajes del plan de cada negocio | hecho |
 | ASSISTANT-F19 | Leer los adjuntos de una pregunta | hecho |
-| ASSISTANT-F20 | Calcular la huella de unos textos para el índice del negocio | hecho |
 | ASSISTANT-F21 | Transcribir un dictado de voz | hecho |
 | ASSISTANT-F22 | Leer una respuesta en voz alta | hecho |
 | ASSISTANT-F23 | Recibir la denuncia de una respuesta del asistente | hecho |
@@ -214,7 +219,7 @@ Pasos:
 1. En «Proveedores de IA», la columna «Clave» de cada proveedor dice «En el entorno» si su variable tiene una clave, o «Sin clave».
 2. En la ficha del proveedor, «Conexión» dice lo mismo junto a su «Variable de la clave».
 3. Para darle una clave, cambiarla o quitarla no se toca el admin: se hace en el secreto del entorno (ASSISTANT-F09).
-4. Si el proveedor de servicios (el de identificador «openai», que calcula las huellas de la búsqueda en la documentación y transcribe el dictado) no se puede usar, la lista avisa arriba «La búsqueda en la documentación y el dictado no funcionan: …» con lo que le falta y dónde se pone: que no existe (se añade con la API de OpenAI y `OPENAI_API_KEY` como variable de la clave), que habla otra API (se elige «OpenAI»), que está apagado (se activa en su ficha) o que su variable no tiene clave (se pone la clave de OpenAI en esa variable, en el secreto de erplora.com, y se despliega). Con el proveedor listo, no avisa de nada.
+4. Si el proveedor de servicios (el de identificador «openai», que transcribe el dictado) no se puede usar, la lista avisa arriba «El dictado no funciona: …» con lo que le falta y dónde se pone: que no existe (se añade con la API de OpenAI y `OPENAI_API_KEY` como variable de la clave), que habla otra API (se elige «OpenAI»), que está apagado (se activa en su ficha) o que su variable no tiene clave (se pone la clave de OpenAI en esa variable, en el secreto de erplora.com, y se despliega). Con el proveedor listo, no avisa de nada.
 Entra: el proveedor y su variable de la clave.
 Sale: si el proveedor tiene clave, y si el proveedor de servicios se puede usar. Ni la lista, ni la ficha, ni los avisos, ni el registro llevan nunca la clave ni una parte de ella.
 Si falla: un proveedor sin clave sale como «Sin clave» y sus modelos no contestan ni se pueden probar (ASSISTANT-F06); quien solo puede mirar ve lo mismo sin poder cambiar la ficha; sin permiso, el admin no deja entrar.
@@ -334,7 +339,7 @@ Estado: hecho
 Actor: el asistente del Hub de un negocio (o de una demo)
 Pantalla: ninguna
 Pasos:
-1. Cada vez que el asistente de un negocio pide algo a erplora.com (un turno, el cupo que le queda, unas huellas, un dictado, una lectura en voz alta o una denuncia), la petición va firmada con el secreto que comparten el Hub y erplora.com, con su hora, y dice de qué negocio es: su dirección, su identificador o, si es una demo, la dirección de la demo.
+1. Cada vez que el asistente de un negocio pide algo a erplora.com (un turno, el cupo que le queda, una búsqueda en la documentación, un dictado, una lectura en voz alta o una denuncia), la petición va firmada con el secreto que comparten el Hub y erplora.com, con su hora, y dice de qué negocio es: su dirección, su identificador o, si es una demo, la dirección de la demo.
 2. erplora.com comprueba la firma y que no tiene más de cinco minutos antes de leer nada más.
 3. Busca el negocio: tiene que existir y estar funcionando (activo, o con un pago pendiente en sus días de gracia); una demo se reconoce por su dirección, y el negocio propio de ERPlora (HUBS-F39), aunque no tenga plan, como cualquier otro.
 4. Con el negocio reconocido, la petición sigue: el freno de tasa, el cupo y lo que haya pedido se aplican a ese negocio y a ningún otro.
@@ -406,7 +411,7 @@ Estado: hecho
 Actor: el asistente del Hub de un negocio
 Pantalla: ninguna
 Pasos:
-1. Cada puerta del asistente tiene un máximo de peticiones por hora para cada negocio (y para cada demo): 600 turnos y consultas de cupo, 600 lotes de huellas, 120 dictados, 120 lecturas en voz alta y 60 denuncias.
+1. Cada puerta del asistente tiene un máximo de peticiones por hora para cada negocio (y para cada demo): 600 turnos y consultas de cupo, 600 búsquedas en la documentación, 120 dictados, 120 lecturas en voz alta y 60 denuncias.
 2. Solo cuenta una petición con la firma buena y de un negocio que funciona: una petición falsa no gasta el freno de nadie.
 3. Pasado el máximo, se rechaza la petición y se dice cuántos segundos faltan para poder volver a pedir.
 Entra: las peticiones de cada negocio.
@@ -435,7 +440,7 @@ Pasos:
 1. El cupo de un negocio es el del plan que tiene ahora («Mensajes del asistente de IA al mes»); 0 es ninguno, nunca ilimitado. Una demo tiene 10 mensajes en toda su vida. El negocio propio de ERPlora (HUBS-F39), que no tiene plan ni cobro, tiene 5.000 al mes, fijos.
 2. Cada mensaje que la persona escribe gasta uno al empezar el turno, antes de llamar al modelo; si dos turnos llegan a la vez con un solo mensaje libre, solo pasa uno.
 3. Si el turno no llega a contestar nada (el proveedor falla, el Hub corta), el mensaje se devuelve al mes en que se tomó.
-4. Cada turno suma sus tokens y su coste al mes del negocio; las herramientas, las huellas, los dictados y la voz se miden pero no gastan mensajes.
+4. Cada turno suma sus tokens y su coste al mes del negocio; las herramientas, los dictados y la voz se miden pero no gastan mensajes.
 5. El Hub pregunta cuánto le queda (cuántos se han usado, de cuántos y cuándo vuelven) y lo enseña; el cierre de cada turno trae las mismas cifras. El cupo vuelve el día 1 de cada mes a las 00:00 UTC; el de una demo no vuelve.
 Entra: el negocio (o la demo) y su plan.
 Sale: el mensaje tomado o devuelto y lo gastado en el mes (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
@@ -456,19 +461,6 @@ Entra: las imágenes y los documentos de la pregunta.
 Sale: lo que el modelo puede leer de cada adjunto, o una nota si no se puede leer.
 Si falla: un adjunto de más de unos 9 MB o más de 20 adjuntos en una conversación rechazan el turno como demasiado grande, sin cortar nada y sin gastar mensaje; un documento roto, protegido, de un tipo que no se lee o que al abrirse crecería demasiado es una nota para el modelo, nunca un turno fallido; un PDF que el proveedor no acepta (por ejemplo, con más páginas de las que lee de una vez) termina el turno con el aviso de que el proveedor ha rechazado la petición, sin gastar mensaje; una imagen o un documento dados por una dirección no se descargan; el nombre del fichero no llega a ningún registro.
 Implicados: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F25
-
-### ASSISTANT-F20 Calcular la huella de unos textos para el índice del negocio
-Estado: hecho
-Actor: el asistente del Hub de un negocio
-Pantalla: ninguna
-Pasos:
-1. Un Hub que guarde un índice propio con la huella de cada texto manda a erplora.com los textos de los que necesita la huella, de 1 a 256 a la vez. El Hub de hoy no guarda ninguno: busca en la documentación de ERPlora a través de erplora.com (ver ASSISTANT-F28).
-2. erplora.com pide las huellas al proveedor de servicios, siempre con el mismo modelo de huellas, y las devuelve en el orden de los textos.
-3. Los tokens y su coste se suman al mes del negocio.
-Entra: el negocio y los textos.
-Sale: una huella por texto, en su orden, con el nombre del modelo que las calculó (`assistant.usage.recorded`).
-Si falla: sin proveedor de servicios configurado (o sin su clave), se rechaza diciendo que el proveedor no está configurado; si el proveedor rechaza la petición o no contesta, un error de pasarela que dice si vale la pena repetir; un texto vacío o más de 256 se rechazan; no gasta mensajes del cupo.
-Implicados: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F24
 
 ### ASSISTANT-F21 Transcribir un dictado de voz
 Estado: hecho
@@ -522,7 +514,7 @@ Pasos:
 Entra: el negocio, la demo o la cuenta y el mes.
 Sale: lo gastado por el negocio (o la cuenta) en el mes con cada modelo, sin poder cambiarlo.
 Si falla: nadie puede añadir, cambiar ni borrar una fila, ni siquiera un superusuario (borrar la del mes devolvía al negocio todo su cupo); alguien del equipo sin el permiso para verlo no entra.
-Implicados: ASSISTANT-F18, ASSISTANT-F20, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F26
+Implicados: ASSISTANT-F18, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F26
 
 ### ASSISTANT-F25 Contestar al asistente del panel de una cuenta
 Estado: hecho
@@ -563,13 +555,13 @@ Pasos:
 1. La persona pregunta al asistente del panel cómo se hace algo en ERPlora o qué incluye un plan («¿Cómo invito a alguien a mi negocio?», «¿Qué incluye el plan Starter?»).
 2. El asistente tiene siempre a mano la búsqueda en la documentación, junto a la lista de negocios de la cuenta, y la usa para las preguntas de cómo se hace algo, también dentro de un negocio («¿cómo doy de alta un producto?»), antes de mandar al asistente del negocio. En la cuenta que se abre desde la app no la usa para lo de la Tienda (ver ASSISTANT-F25).
 3. erplora.com busca en la ayuda pública de erplora.com, en la documentación de cada app del Hub que está en la tienda, en la parte de usuario de los manuales del panel (la cuenta, los negocios, la facturación, la tienda y la web) y en los planes en venta con sus precios y lo que incluye cada uno. En la cuenta que se abre desde la app no busca en los planes ni en los manuales de la facturación, la tienda y la web.
-4. Devuelve hasta 8 fragmentos (12 como mucho, aunque el modelo pida más), los más cercanos a la pregunta, en el idioma de la persona; si en su idioma hay menos de tres que de verdad respondan, se suman los de inglés. Cada fragmento dice de dónde sale y bajo qué títulos.
-5. El modelo contesta con lo que dicen esos fragmentos y cita de dónde salen; un precio o lo que incluye un plan sale siempre de los planes en venta, nunca de memoria.
+4. Busca por las palabras de la pregunta, también en sus otras formas («invito» encuentra «Invitar»), y devuelve hasta 8 fragmentos (12 como mucho, aunque el modelo pida más), primero los que comparten más palabras con la pregunta o las tienen en sus títulos, en el idioma de la persona; si en su idioma hay menos de tres que la respondan, se suman detrás los de inglés. Cada fragmento dice de dónde sale y bajo qué títulos.
+5. El modelo contesta con lo que dicen esos fragmentos y cita de dónde salen; un precio o lo que incluye un plan sale siempre de los planes en venta, nunca de memoria. Si no encuentra nada, vuelve a buscar con otras palabras que digan lo mismo.
 6. La documentación se pone al día sola cada día a las 06:50 UTC: un cambio en la ayuda, en un manual, en la documentación de una app o en un plan llega al asistente con la siguiente pasada, y el equipo de ERPlora puede lanzarla a mano si quiere adelantarla.
 Entra: la pregunta (hasta 500 caracteres) y cuántos fragmentos quiere el modelo.
-Sale: los fragmentos con su fuente, de dónde salen, sus títulos, su texto, su idioma y lo cerca que están de la pregunta; de la pregunta solo queda su huella en la caché durante un día (la misma pregunta otra vez no se calcula de nuevo).
-Si falla: sin el proveedor de las huellas configurado, o si falla, la búsqueda contesta que ahora no se puede buscar en la documentación y el modelo se lo dice a la persona; una cuenta sin permiso para preguntar al asistente no busca; mientras la documentación no se ha indexado, no encuentra nada y el modelo dice que no lo sabe en lugar de inventarlo.
-Implicados: ASSISTANT-F20, ASSISTANT-F25, APPS-F02, HUBS-F05, PUBLIC-F15
+Sale: los fragmentos con su fuente, de dónde salen, sus títulos, su texto, su idioma y cuánto se parecen a la pregunta; de la pregunta no queda nada. No necesita ningún proveedor ni gasta mensajes.
+Si falla: una cuenta sin permiso para preguntar al asistente no busca; una pregunta sin ninguna palabra que diga algo («¿y eso?») no encuentra nada; mientras la documentación no se ha indexado, no encuentra nada y el modelo dice que no lo sabe en lugar de inventarlo.
+Implicados: ASSISTANT-F25, APPS-F02, HUBS-F05, PUBLIC-F15
 
 ### ASSISTANT-F28 Buscar en la documentación desde el Hub
 Estado: hecho
@@ -578,12 +570,12 @@ Pantalla: ninguna
 Pasos:
 1. Una persona del negocio pregunta al asistente del Hub cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿Cómo abro la caja?», «¿Qué incluye el plan Starter?»).
 2. El Hub no guarda la documentación: manda a erplora.com la pregunta, el negocio (o la demo) y el idioma de la persona.
-3. erplora.com calcula la huella de la pregunta y busca en la misma documentación que el asistente del panel (ver ASSISTANT-F27): la ayuda pública de erplora.com, la documentación de cada app del Hub, la parte de usuario de los manuales del panel y los planes en venta con sus precios.
-4. Devuelve hasta 8 fragmentos (12 como mucho, aunque se pidan más), los más cercanos a la pregunta, en el idioma de la persona; si en su idioma hay menos de tres que de verdad respondan, se suman los de inglés. Cada fragmento dice de dónde sale y bajo qué títulos.
+3. erplora.com busca, igual que para el asistente del panel (ver ASSISTANT-F27), en la misma documentación: la ayuda pública de erplora.com, la documentación de cada app del Hub, la parte de usuario de los manuales del panel y los planes en venta con sus precios.
+4. Busca por las palabras de la pregunta, también en sus otras formas, y devuelve hasta 8 fragmentos (12 como mucho, aunque se pidan más), primero los que comparten más palabras con la pregunta o las tienen en sus títulos, en el idioma de la persona; si en su idioma hay menos de tres que la respondan, se suman detrás los de inglés. Cada fragmento dice de dónde sale y bajo qué títulos.
 5. El asistente del Hub contesta solo con lo que dicen esos fragmentos y cita de dónde salen; si no hay ninguno, dice que la documentación no lo cubre en lugar de inventarlo.
 Entra: el negocio o la demo, la pregunta (hasta 500 caracteres), el idioma (inglés o español) y cuántos fragmentos quiere.
-Sale: los fragmentos con su fuente, de dónde salen, sus títulos, su texto, su idioma y lo cerca que están de la pregunta; de la pregunta solo queda su huella en la caché durante un día (la misma pregunta otra vez no se calcula de nuevo). No gasta mensajes del cupo.
-Si falla: sin el proveedor de las huellas configurado, contesta que ahora no se puede buscar en la documentación porque el proveedor no está configurado; si el proveedor falla, que se vuelva a intentar en un momento; con demasiadas búsquedas seguidas del mismo negocio, que espere un momento; una llamada sin firmar, de un negocio que erplora.com no conoce o de uno que no está activo se rechaza como en cualquier puerta del Hub; mientras la documentación no se ha indexado, no encuentra nada y el asistente dice que la documentación no lo cubre.
+Sale: los fragmentos con su fuente, de dónde salen, sus títulos, su texto, su idioma y cuánto se parecen a la pregunta; de la pregunta no queda nada. No necesita ningún proveedor ni gasta mensajes del cupo.
+Si falla: con demasiadas búsquedas seguidas del mismo negocio, que espere un momento; una llamada sin firmar, de un negocio que erplora.com no conoce o de uno que no está activo se rechaza como en cualquier puerta del Hub; mientras la documentación no se ha indexado, no encuentra nada y el asistente dice que la documentación no lo cubre.
 Implicados: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F27
 
 ### ASSISTANT-F29 Avisar por correo a una cuenta de que se le acaban los mensajes del asistente del panel
@@ -658,8 +650,7 @@ propio texto por `code`.
 | `/internal/assistant/chat/stream` | `hub`, `messages` (1–1000), `instructions`, `tools` (≤256, formato de OpenAI), `continuation` | `text/event-stream` (abajo) | `ASSISTANT_TURN_RATELIMIT` 600/h |
 | `/internal/assistant/chat` | igual | `{output, usage, continuation, quota}`; fallo del proveedor: 502 con `code`, `retriable` y `quota` | el mismo |
 | `/internal/assistant/usage` | `hub` | `{used, limit, resets_at, demo}` (`resets_at` UTC; `null` en una demo) | el mismo |
-| `/internal/assistant/embeddings` | `hub`, `texts` (1–256, ninguno vacío) | `{embeddings, model}` en el orden de `texts`; ningún Hub la llama hoy (no guarda índice) | `ASSISTANT_EMBED_RATELIMIT` 600/h |
-| `/internal/assistant/docs/search` | `hub`, `query` (1–500, no en blanco), `language` (`en` \| `es`), `limit` (≥1, recortado a 12; 8 por defecto) | `{results: [{source, path, heading, text, score, lang}]}` (vacío con el índice vacío); 409 `assistant.provider_not_configured`, 503 `assistant.provider_unavailable` | `ASSISTANT_DOCS_RATELIMIT` 600/h |
+| `/internal/assistant/docs/search` | `hub`, `query` (1–500, no en blanco), `language` (`en` \| `es`), `limit` (≥1, recortado a 12; 8 por defecto) | `{results: [{source, path, heading, text, score, lang}]}` (vacío con el índice vacío); no llama a ningún proveedor | `ASSISTANT_DOCS_RATELIMIT` 600/h |
 | `/internal/speech/transcribe` | `hub`, `audio` (base64, ≤2 MB), `mime_type`, `language` | `{text, language}` | `ASSISTANT_TRANSCRIBE_RATELIMIT` 120/h |
 | `/internal/speech/synthesize` | `hub`, `text`, `language` (`es` \| `en`), `voice` (opcional) | 503 `assistant.speech_unavailable`, sin motor que lea (`media.SPEECH_ENGINE`); con motor, `audio/mpeg` (≤4096 caracteres leídos) y 502 si falla; 422 con un idioma fuera de `es`/`en` o un texto vacío | `ASSISTANT_SYNTHESIZE_RATELIMIT` 120/h |
 | `/internal/assistant/report` | `hub`, `message_id`, `reason` (`incorrect`, `harmful`, `instructions`, `other`), `comment`, `question`, `answer`, `web` (opcional: `true`, `false` o sin él; con `true`, o sin él y la búsqueda encendida, el correo no lleva la respuesta) | 202 `{sent, duplicate}`; 503 `assistant.report_not_sent` | `ASSISTANT_REPORT_RATELIMIT` 60/h |
@@ -681,8 +672,9 @@ propio texto por `code`.
 - **El cupo lo cuenta erplora.com** (`assistant.message.claim`: bloquea las filas del mes de todos los modelos y hace
   un `UPDATE … WHERE messages < limit - los mensajes de los otros modelos` en la fila del modelo al que se pregunta,
   sin crearla si el mensaje no cabe; `assistant.message.release` si el turno no contestó nada, al mes y al modelo en
-  que se tomó; `assistant.usage.record` para tokens, huellas, dictados, caracteres y coste, en la fila del modelo que
-  los gastó: el que contestó cada vuelta del turno, `text-embedding-3-small` las huellas y `whisper-1` los dictados),
+  que se tomó; `assistant.usage.record` para tokens, dictados, caracteres y coste, en la fila del modelo que
+  los gastó: el que contestó cada vuelta del turno y `whisper-1` los dictados; `tokens_embedding` guarda lo que gastaron
+  las huellas de los meses en que la documentación se buscaba con ellas),
   en `AssistantUsage` (una fila por negocio, mes y modelo; una demo, una por modelo en su vida, y las de más de un día
   se olvidan al nacer otra). La migración `0011_usage_per_model` deja las filas de antes con el modelo vacío y, al
   volver atrás, junta las de cada mes en una sumando sus cifras. El límite es `Plan.assistant_messages_per_month` del
@@ -721,15 +713,14 @@ propio texto por `code`.
   temporal en disco por encima de `FILE_UPLOAD_MAX_MEMORY_SIZE` (2,5 MB) antes de la vista; `config/asgi.py`
   (`BodiesInMemory`) guarda en memoria el de `/internal/assistant/*` y `/internal/speech/*` hasta `TURN_BODY_BYTES` y
   descarta lo que pase (la puerta contesta 413), `test_body_in_memory.py`.
-- **La documentación** (`docs_search`, ASSISTANT-F28): calcula la huella de la pregunta con
-  `queries.docs.prepare_questions` (fuera de toda transacción, en la caché un día) y corre la misma operación que el
+- **La documentación** (`docs_search`, ASSISTANT-F28): corre la misma operación que el
   panel, `assistant.docs.search`, como la plataforma (`platform_context()`) en el `language` del cuerpo: una sola búsqueda
-  para los dos asistentes y un solo índice (`DocChunk`). No toma mensaje ni apunta tokens (una pregunta son unas
-  decenas). En el Hub es la herramienta `base__docs__search` (`base.docs.search`, ERPlora/hub).
-- **Huellas y voz** (`assistant/media.py`): el proveedor de servicios es el `AIProvider` de slug
+  para los dos asistentes y un solo índice (`DocChunk`). No llama a ningún proveedor, no toma mensaje ni apunta tokens. En
+  el Hub es la herramienta `base__docs__search` (`base.docs.search`, ERPlora/hub).
+- **Voz** (`assistant/media.py`): el proveedor de servicios es el `AIProvider` de slug
   `ASSISTANT_SERVICE_PROVIDER` («openai»), de API OpenAI, activado y con clave (`assistant.service.connection`);
   `queries.provider_keys.services_provider_state` dice por qué no se puede usar, y la lista de proveedores del admin lo
-  avisa (`admin/providers.py`, `test_admin_services_provider.py`); modelos fijos `text-embedding-3-small` y `whisper-1`. La lectura en voz alta no tiene motor: `media.SPEECH_ENGINE` es `None`.
+  avisa (`admin/providers.py`, `test_admin_services_provider.py`); modelo fijo `whisper-1`. La lectura en voz alta no tiene motor: `media.SPEECH_ENGINE` es `None`.
   Un motor que entre ocupa ese sitio:
   `(texto, idioma, voz)` a un mp3, con la voz vacía para la suya del idioma, y `MediaFailed` si falla.
 - **Privacidad**: ni la conversación, ni los adjuntos, ni el audio, ni el texto leído van a la BD, a un log o al
@@ -741,7 +732,7 @@ propio texto por `code`.
   `ASSISTANT_DEMO_MESSAGES`, `ASSISTANT_PLATFORM_MESSAGES` y `ASSISTANT_SERVICE_PROVIDER`.
 - **Tests** (todos contra `assistant/tests/fake_provider.py`, nunca un proveedor real): `test_internal_caller.py`
   (F11), `test_turn.py` (F12, F13, F15), `test_automation_step.py` (F13: el paso de una automatización, que no busca en la web), `test_server_tools.py` (F14), `test_ratelimit.py` (F16),
-  `test_privacy.py` (F17), `test_quota.py` y `test_platform_business.py` (F18), `test_attachments.py` (F19), `test_embeddings.py` (F20),
+  `test_privacy.py` (F17), `test_quota.py` y `test_platform_business.py` (F18), `test_attachments.py` (F19),
   `test_speech.py` (F21, F22), `test_report.py` (F23), `test_admin_usage.py` (F24) y `test_internal_docs.py` (F28); `assistant/tests/doors.py`
   firma como el Hub, lee los frames y cuelga a medias (`hang_up`). e2e de las puertas y del admin:
   `tests/e2e/panel/assistant-gateway.spec.ts`. El dictado del panel: `base/tests/test_assistant_transcribe.py` y
@@ -838,35 +829,35 @@ propio texto por `code`.
 ### La documentación del asistente del panel (`assistant/knowledge.py`, ASSISTANT-F27)
 
 - **Índice**: `assistant.DocChunk` en la BD de control (`id` UUIDv7, `source` `help` | `app_doc` | `workbook` |
-  `plans`, `path`, `lang`, `heading`, `text`, `content_hash` único, `embedding` `vector(1536)`, `indexed_at`), con
-  búsqueda exacta, sin índice aproximado: un `HnswIndex` filtra el idioma después de sus 40 filas más cercanas y pierde
-  fragmentos, también con todas las filas vivas (`TestTheIndexLosesNothing`). Unos 3000 fragmentos se leen en 5 ms. La extensión `vector` (pgvector) no es de confianza en
-  Aurora (solo `rds_superuser`): la crea antes, como usuario maestro, el arranque de plataforma del Hub
-  (`bootstrap_databases`) en `saas` y `pre_saas`; la migración `0004_doc_chunks`
-  (`CREATE EXTENSION IF NOT EXISTS vector`) la encuentra antes de mirar permisos, así que solo la crea en local y en
-  CI (imagen `pgvector/pgvector`, `.github/workflows/test.yml`); al volver atrás borra la tabla y su índice y deja la
-  extensión (en Aurora es del usuario maestro: `saas_migrator` no podría borrarla). `django.contrib.postgres` instalado por el índice.
+  `plans`, `path`, `lang`, `heading`, `text`, `content_hash` único, `search`, `indexed_at`). `search` (`tsvector`) guarda
+  sus palabras leídas con el diccionario de su idioma (`spanish` para `es`, `english` para `en`,
+  `models.SEARCH_CONFIGS`; `models.search_words()`): los títulos pesan `A` y el texto `B`; la lee un índice GIN
+  (`assistant_docchunk_search`). La escribe `assistant.docs.index` con el fragmento, en la misma transacción, así que
+  un fragmento se puede buscar en cuanto se escribe, sin proveedor. No es una columna generada por Postgres
+  (`GeneratedField`) porque Django la comprueba preguntando a la base su versión, y la imagen corre
+  `check --deploy` sin base de datos.
+  `django.contrib.postgres` instalado por la búsqueda. La migración `0014_doc_chunk_text_search` quita la columna de
+  huellas y añade `search`, que rellena para los fragmentos que ya había; al volver atrás vacía el índice antes
+  de devolver la columna de huellas (no se pueden calcular aquí) y el siguiente `index_docs` de esa versión lo llena. El
+  paquete `pgvector` y la extensión `vector` solo siguen porque las migraciones `0004_doc_chunks` y
+  `0005_drop_doc_chunk_hnsw` los usan al crear una base nueva (local, CI y e2e, con la imagen `pgvector/pgvector`); en
+  Aurora la extensión es del usuario maestro y `saas_migrator` no podría borrarla.
 - **Fragmentos** (`knowledge.chunk_markdown`): corte por `##` y `###` (las preguntas de la FAQ son `###`), títulos
   en ruta («Preguntas frecuentes > Acceso > ¿Por qué…?»), ventana de 220 palabras con solape de 50, comentarios HTML
-  fuera; la huella se calcula sobre títulos + texto, hasta 6000 caracteres. `content_hash` = sha256 de fuente, ruta,
+  fuera. `content_hash` = sha256 de fuente, ruta,
   idioma, títulos y texto (`models.content_hash`): el mismo texto en otro sitio es otro fragmento.
 - **Fuentes** (`knowledge.SOURCES`): `docs/<lang>/help/*.md`; `apps.doc.list` (el markdown de cada app que la tienda
   lista, por idioma; lo escribe el Hub con cada versión); la parte de usuario de `accounts|hubs|billing|apps|public`
   `/WORKBOOK.md` (hasta «## Para quien lo mantiene»; sin ese título falla, `WorkbookWithoutCut`) y `WORKBOOK.en.md`;
   y `plans`, un documento por idioma desde `hubs.plan.list` (precio al mes y al año sin IVA, personas, dispositivos,
   apps a la vez, mensajes del asistente y de WhatsApp, si es solo de mejora y lo que incluye).
-- **`index_docs [--full] [--dry-run]`**: por fuente, `assistant.docs.list` (los hashes que ya tiene), embebe solo los
-  nuevos (`--full`: todos) en lotes de 64 con `media.embed` y el proveedor de servicios
-  (`ASSISTANT_SERVICE_PROVIDER`), y escribe cada lote con `assistant.docs.index` (una transacción por lote; el último
-  lleva `keep`, lo que la fuente guarda, y borra lo demás: una pasada que falla a medias deja un documento cambiado
-  con sus fragmentos viejos, buscable). Lote a lote porque escribir una fuente de una vez llegó a
-  688 MB en local con las 26 apps del Hub (saas-cron tiene 512 MB); así, 266 MB. Una línea por fuente en el log y en
-  pantalla: `assistant.index_docs source=… chunks=… embedded=… deleted=… tokens=… cost_usd=…`; sin fila de
-  `AssistantUsage` (gasto de la plataforma). Sin proveedor sale con código 2 sin escribir nada; si el proveedor falla
-  sale con error, lo ya escrito se queda y no se borra nada (la siguiente pasada hace el resto). Advisory lock
-  `hashtext('erplora.saas.index_docs')` (`hubs.services.exclusive_runs.run_exclusively`). Evento `assistant.docs.indexed` por lote.
-  Medido en local (2026-10-31): 68 fragmentos de ayuda, 2162 de las apps del Hub, 685 de los WORKBOOK y 14 de planes;
-  un indexado completo ≈ 680 000 tokens ≈ 0,014 $; una pasada sin cambios, 0 llamadas.
+- **`index_docs [--dry-run]`**: por fuente, `assistant.docs.list` (los hashes que ya tiene) y una sola llamada a
+  `assistant.docs.index` (una transacción por fuente) con `keep`, lo que la fuente guarda (borra lo demás), y los
+  fragmentos nuevos. No llama a ningún proveedor ni necesita uno configurado. Una línea por fuente en el log y en
+  pantalla: `assistant.index_docs source=… chunks=… written=… deleted=…`; sin fila de `AssistantUsage`. Advisory lock
+  `hashtext('erplora.saas.index_docs')` (`hubs.services.exclusive_runs.run_exclusively`). Evento
+  `assistant.docs.indexed` por fuente. Tras desplegar un cambio que lo necesite, en `pre` (sin `saas-cron`) se lanza
+  una vez como tarea suelta.
 - **Programación**: `index-docs-daily` de `platform_schedule_specs` en ERPlora/aws, diario a las 06:50 UTC en
   `saas-cron`. Para adelantarla, se lanza a mano como tarea suelta de `saas-cron` (`saas/README.md`, «Operación»).
 - **Donde no se vende** (`base.surface.sells_nothing`): `base.assistant.nothing_sold_here` abre
@@ -876,16 +867,18 @@ propio texto por `code`.
   las sondas `*-app-*` de `tests/e2e/qa/probes/` (capa 2). Va la primera y dice «tu respuesta entera es esta frase» porque
   medido con el modelo de verdad, detrás de las demás reglas o como consejo, a veces mandaba a Facturación.
 - **`assistant.docs.search`** (`queries/docs.py`, `kind="query"`, `assistant.ask`, herramienta
-  `assistant__docs__search`): nunca llama al proveedor. La huella de la pregunta la calcula antes
-  `queries.docs.prepare_questions`, fuera de toda transacción (la ruta del turno, `base.assistant.prepare`, para cada búsqueda que pidió el modelo; una llamada para
-  todas, tope de espera de 10 s, nunca falla), y la guarda en la caché de Django un día por el sha256 de la pregunta
-  normalizada (espacios y mayúsculas fuera): ninguna conexión espera al proveedor dentro de una transacción. Sin la
-  huella en la caché, 409 si no hay proveedor y 503 si no se pudo calcular. Orden por `CosineDistance` en el idioma de la persona (`es` para cualquier español, si no `en`); con menos
-  de 3 a distancia < 0,55 se suman los de `en`; `limit` 8 por defecto, recortado a 12. En `base/assistant.py` está en `ALWAYS` (una
-  pregunta de «cómo se hace» no comparte palabras con la herramienta y sin eso quedaría fuera de las 40) y su recibo no
-  nombra una pantalla del panel sino la ayuda.
-- **Tests**: `assistant/tests/test_knowledge.py`, `test_index_docs.py` (con la migración de ida y vuelta y sin índice
-  aproximado) y `test_docs_search.py` (también por el turno del panel); `apps/tests/test_queries.py` (`apps.doc.list`).
+  `assistant__docs__search`): la búsqueda de texto completo de Postgres. De la pregunta solo se leen sus palabras
+  (`\w+`, nunca una sintaxis de búsqueda), unidas con «or» en un `websearch_to_tsquery` con el diccionario del idioma:
+  encuentra el fragmento que comparte cualquiera de ellas y ordena por `ts_rank` normalizado por la longitud y a 0–1
+  (`RANK_NORMALIZATION`, también el `score`), así que van primero los que comparten más palabras o las tienen en los
+  títulos. En el idioma de la persona (`es` para cualquier español, si no `en`); con menos de 3 que la respondan se
+  suman detrás los de `en`; `limit` 8 por defecto, recortado a 12. No llama a ningún proveedor. La descripción de la
+  herramienta pide al modelo buscar con las palabras clave de la pregunta y, sin resultados, probar con otras: la
+  búsqueda por palabras no encuentra un sinónimo que la documentación no use. En `base/assistant.py` está en `ALWAYS`
+  (una pregunta de «cómo se hace» no comparte palabras con la herramienta y sin eso quedaría fuera de las 40) y su
+  recibo no nombra una pantalla del panel sino la ayuda.
+- **Tests**: `assistant/tests/test_knowledge.py`, `test_index_docs.py` (con la migración de ida y vuelta y el índice
+  GIN) y `test_docs_search.py` (también por el turno del panel); `apps/tests/test_queries.py` (`apps.doc.list`).
 
 ## Lo que NO hace, a propósito
 
