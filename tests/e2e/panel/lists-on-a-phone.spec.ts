@@ -2,7 +2,8 @@
 // The panel's six lists (Businesses, Team, Invoices, Subscriptions, Sessions and API keys) in Chrome, in English and in
 // Spanish: on a phone each row keeps its name and, beside it, the datum that matters most (a status, the last use or
 // the expiry); the rest waits under the row. Subscriptions keeps its leading action instead, a button that never folds.
-// Screenshots at 390, 820 and 1280 px, and at 390 with the first row open.
+// At every size no status is broken inside a word. Screenshots at 390, 820 and 1280 px, and at 390 with the first row
+// open.
 import type { Page } from '@playwright/test';
 
 import { panelAccount, qaAccount } from './accounts';
@@ -113,6 +114,24 @@ async function columnHeaders(page: Page): Promise<string[]> {
     .then((texts) => texts.map((text) => text.trim()));
 }
 
+/** The status labels in the table narrower than their widest word, so broken or cut inside it: a status column keeps
+ *  at least the widest word of its labels in both languages. */
+async function brokenLabels(page: Page): Promise<string[]> {
+  return page.locator('.ion-page:not(.ion-page-hidden) .data-table__table tbody .status-pill__label').evaluateAll((labels) =>
+    labels.flatMap((label) => {
+      const box = label as HTMLElement;
+      const shown = box.getBoundingClientRect().width;
+      const before = box.style.cssText;
+      // Not shrunk by the pill around it: alone, as wide as its widest word.
+      box.style.flex = 'none';
+      box.style.width = 'min-content';
+      const word = box.getBoundingClientRect().width;
+      box.style.cssText = before;
+      return shown + 0.5 < word ? [box.textContent?.trim() ?? ''] : [];
+    }),
+  );
+}
+
 for (const lang of ['en', 'es'] as const) {
   for (const list of LISTS) {
     test(`${list.name} (${lang}): on a phone the name and what matters most; the rest under the row`, async ({ page }) => {
@@ -127,6 +146,7 @@ for (const lang of ['en', 'es'] as const) {
         await expect(page.getByTestId(list.row).first()).toBeVisible();
         await settled(page);
         expect(await sidewaysScroll(page), `${list.name} at ${size.width}`).toEqual([]);
+        expect(await brokenLabels(page), `a status broken inside a word at ${size.width}`).toEqual([]);
         await page.screenshot({ path: shot(`LISTS-${list.name}-${size.width}-${lang}`) });
         if (size.width !== 390) continue;
         expect(await columnHeaders(page)).toEqual(list.phone[lang]);
