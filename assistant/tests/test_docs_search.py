@@ -77,12 +77,21 @@ class TestTheSearch:
         assert results[0].score > results[1].score
 
     def test_a_word_in_the_headings_weighs_more_than_in_the_text(self, account):
-        excerpt("es", "Las impresoras se añaden desde Ajustes.", heading="Ajustes")
-        excerpt("es", "Se añaden desde Ajustes.", heading="Impresoras")
+        # The shorter excerpt has the word in its text: without the weight of the headings it would come first.
+        excerpt("es", "Impresoras.", heading="Ajustes")
+        excerpt("es", "Se añaden desde la pantalla de Ajustes del negocio.", heading="Impresoras")
 
         results = search(account, query="impresoras")
 
         assert [result.heading for result in results] == ["Impresoras", "Ajustes"]
+
+    def test_a_long_excerpt_does_not_win_by_repeating_a_word(self, account):
+        excerpt("es", "Abre la caja.", heading="Abrir")
+        excerpt("es", " ".join(f"La caja número {number} y la caja de reserva." for number in range(30)), heading="Listado")
+
+        results = search(account, query="caja")
+
+        assert [result.heading for result in results] == ["Abrir", "Listado"]
 
     def test_each_language_finds_the_other_forms_of_its_words(self, account):
         excerpt("es", "Configuración de las impresoras.", heading="Ajustes")
