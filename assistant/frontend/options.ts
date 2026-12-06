@@ -17,6 +17,9 @@
 //   operation (`card.operations.<app>.<entity>.<action>`, one per write: guardrail base/tests/
 //   test_assistant_panel_words.py), else by its action (`card.actions.<action>`), else the chat's «Do this»; and the
 //   menu's four screens (`screens.<key>`), by the server's key (base/assistant.py `SCREEN_OF_APP`) or by their path.
+// - The answer is the model's last message alone (`lastMessageOnly`): what it writes beside a tool, often in the English
+//   of what it has just read, is seen while it writes it and leaves the bubble; its instructions ask for the whole
+//   answer there (base/assistant_instructions.py). The Hub keeps each round's paragraph: its summary goes with a card.
 // - Under a spent allowance, where the Hub says to ask whoever runs the business to upgrade the plan, the panel says
 //   that each business has its own assistant (`spentNoteKey`: `saas.assistant.errors.quotaSpentAccount`): the
 //   account's messages are no plan's, and nobody is offered «Upgrade plan» here.
@@ -130,6 +133,7 @@ export const SAAS_ASSISTANT: AssistantConfig = {
   placeKey,
   screenKey: panelScreenKey,
   spentNoteKey: 'saas.assistant.errors.quotaSpentAccount',
+  lastMessageOnly: true,
 };
 
 /** Whether erplora.com has a voice of its own to read the answers aloud (`spa-config.assistantSpeech`, base/spa.py):

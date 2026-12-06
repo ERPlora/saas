@@ -105,6 +105,10 @@ describe('SAAS_ASSISTANT', () => {
     expect(SAAS_ASSISTANT.elevationToken).toBeUndefined();
   });
 
+  it("keeps as the answer only the model's last message: what it writes beside a tool, often in English, leaves the bubble", () => {
+    expect(SAAS_ASSISTANT.lastMessageOnly).toBe(true);
+  });
+
   it("names writes and screens with the panel's own keys", () => {
     expect(SAAS_ASSISTANT.verbKey).toBe(actionKey);
     expect(SAAS_ASSISTANT.placeKey).toBe(placeKey);

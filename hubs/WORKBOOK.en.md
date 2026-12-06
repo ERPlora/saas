@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:b7174b4c7b7d4524e737edcf5f703ee685b4d2c19a3e0712e177b89b8689c288 -->
+<!-- generated from WORKBOOK.md sha256:f2ad13f57723dd5c3f499cdc0703dfe03922dbc941d5e960d697ee446340e618 -->
 
 ## What it is for and who it is for
 
@@ -147,7 +147,7 @@ last access, with a search by business or by email and a filter by role; it is o
 | Loading | The list and the Entrance show their skeleton; "Create my business" is switched off while the request runs. |
 | Empty | Without businesses, the list and the Entrance are the "Create your first business" form ("Free and no card: just the name and the country."). A search without results: "Nothing matches the search" with "Show all". |
 | Error | "We could not load your businesses" with "Retry"; a business that could not be prepared: "Not prepared" and "We could not prepare it. We keep retrying; if it keeps failing, contact us.". |
-| Preparing | The row says "Preparing" and "We are preparing it. It opens by itself when it is ready."; "Open" waits. |
+| Preparing | The row says "Preparing" and "Ready in a few seconds"; "Open" waits until the business is ready. |
 | Offline | "Reconnecting… what you see may be a few seconds old." while the live connection comes back. |
 | No permission | A business of another account does not exist for that person: it is neither listed nor opened, and its address says "We could not find this business", without "Retry". A manager, an employee or the accountant who reaches the page of their business sees "You do not have permission to manage this business". |
 
