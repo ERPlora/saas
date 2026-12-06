@@ -164,7 +164,7 @@ con buscador por negocio o por correo y filtro por rol; solo se consulta.
 | Cargando | La lista y la Entrada enseñan su esqueleto; «Crear mi negocio» se apaga mientras va la petición. |
 | Vacío | Sin negocios, la lista y la Entrada son el formulario «Crea tu primer negocio» («Gratis y sin tarjeta: solo el nombre y el país.»). Una búsqueda sin resultados: «Nada coincide con la búsqueda» con «Mostrar todo». |
 | Error | «No hemos podido cargar tus negocios» con «Reintentar»; un negocio que no se pudo preparar: «Sin preparar» y «No hemos podido prepararlo. Seguimos reintentándolo; si sigue fallando, avísanos.». |
-| Preparando | La fila dice «Preparando» y «Lo estamos preparando. Se abre solo cuando esté listo.»; «Abrir» espera. |
+| Preparando | La fila dice «Preparando» y «Listo en unos segundos»; «Abrir» espera hasta que el negocio está listo. |
 | Sin conexión | «Reconectando… lo que ves puede tener unos segundos de retraso.» mientras vuelve la conexión en vivo. |
 | Sin permiso | Un negocio de otra cuenta no existe para esa persona: no se lista ni se abre, y su dirección dice «No encontramos este negocio», sin «Reintentar». Un encargado, un empleado o la gestoría que llega a la página de su negocio ve «No tienes permiso para gestionar este negocio». |
 
@@ -420,7 +420,7 @@ Pasos:
 3. Pulsa «Cambiar dirección»: sale «El negocio se abre ahora en …» y la página enseña la nueva.
 Entra: la nueva dirección; la sesión del propietario.
 Sale: el negocio en su nueva dirección, que el negocio recibe en cuanto se guarda, y la entrada desde erplora.com y desde la aplicación instalada hacia ella; la antigua queda reservada para él. Anota `hubs.business.address_changed`.
-Si falla: una dirección reservada, «Esta dirección está reservada. Elige otra.»; una que tiene otro negocio, «Esta dirección ya está ocupada. Elige otra.»; una con mayúsculas, espacios o guiones al principio o al final, el error en el campo y «Revisa los datos marcados.» arriba, que se quita en cuanto la corriges y vuelve si el siguiente intento se rechaza. La misma dirección no cambia nada. Solo el propietario la cambia; un negocio eliminado no.
+Si falla: una dirección reservada, «Esta dirección está reservada. Elige otra.»; una que tiene otro negocio, «Esta dirección ya está ocupada. Elige otra.»; una con un guion al principio o al final, un espacio en medio, la ñ, tildes u otros signos, o con menos de tres caracteres, el error en el campo y «Revisa los datos marcados.» arriba, que se quita en cuanto la corriges y vuelve si el siguiente intento se rechaza. Las mayúsculas y los espacios al principio o al final no son un error: «Tu negocio se abrirá en:» ya enseña la dirección en minúsculas y sin esos espacios, y es la que se guarda. La misma dirección no cambia nada. Solo el propietario la cambia; un negocio eliminado no.
 Implicados: el negocio (recibe su nueva dirección), accounts (la entrada a la nueva dirección)
 
 ### HUBS-F17 Conectar un dominio propio a la web del negocio

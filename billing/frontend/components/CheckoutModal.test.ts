@@ -4,14 +4,10 @@
 // clock: data only — no code under test compares these dates with now.
 import { applySurface } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { h, reactive } from 'vue';
-import type { Router } from 'vue-router';
+import { h } from 'vue';
 
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
-vi.mock('../stripe-js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../stripe-js')>()),
-  loadStripeJs: vi.fn(),
-}));
+vi.mock('../stripe-js', async (original) => (await import('../__tests__/stripe-double')).stripeJsWithLoadSpy(original));
 
 /** Ionic renders an inline modal's content only once it presents it (`ionMount`), and that can come after the
  *  answers the dialog waits for. With `held`, the dialog's content comes when the test calls `present()`. */
@@ -43,43 +39,33 @@ vi.mock('@ionic/vue', async (importOriginal) => {
 
 import { toastSuccess } from '@erplora/ui/shell';
 
-import { EMPTY_PROFILE, happy, MODULE, PLAN, PROFILE, SESSION, setup, TAKE_OVER, takeOver } from '../__tests__/checkout-modal';
+import {
+  completeWhileThePageIsOnItsWay,
+  EMPTY_PROFILE,
+  happy,
+  MODULE,
+  PLAN,
+  playStripeJsEachTest,
+  PROFILE,
+  SESSION,
+  setup,
+  TAKE_OVER,
+  takeOver,
+} from '../__tests__/checkout-modal';
 import { apiError, flush, ionProps } from '../__tests__/mount-billing';
-import { stripeDouble, type StripeDouble } from '../__tests__/stripe-double';
 import { loadStripeJs } from '../stripe-js';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import BillingDetailsForm from './BillingDetailsForm.vue';
 
-let stripe: StripeDouble;
-
-beforeEach(() => {
-  stripe = stripeDouble();
-  vi.mocked(loadStripeJs).mockImplementation(() => Promise.resolve(stripe.factory as never));
-});
+const stripe = playStripeJsEachTest();
 
 afterEach(() => {
   presentation.held = false;
   presentation.waiting.length = 0;
   vi.mocked(toastSuccess).mockClear();
-  vi.mocked(loadStripeJs).mockReset();
   applySurface('web');
   document.body.innerHTML = '';
 });
-
-/**
- * Stripe completes the payment while the business's page is still on its way: the navigation it starts waits until
- * the returned `arrive()` lets it through.
- */
-async function completeWhileThePageIsOnItsWay(router: Router): Promise<() => Promise<void>> {
-  let letThrough = (): void => undefined;
-  router.beforeResolve(() => new Promise<void>((resolve) => (letThrough = resolve)));
-  stripe.complete();
-  await flush();
-  return async () => {
-    letThrough();
-    await flush();
-  };
-}
 
 describe('CheckoutModal', () => {
   it('with the payer on file, opens Stripe’s Embedded Checkout for the plan at the billing chosen', async () => {
@@ -128,24 +114,12 @@ describe('CheckoutModal', () => {
 
   it('says what happened once the business’s page has taken over, never while that page is still on its way', async () => {
     const s = await setup();
-    const arrive = await completeWhileThePageIsOnItsWay(s.router);
+    const arrive = await completeWhileThePageIsOnItsWay(s.router, stripe);
     expect(s.q('checkout-paying')?.textContent?.trim()).toBe('Paying…');
     expect(toastSuccess).not.toHaveBeenCalled();
     await arrive();
     expect(s.router.currentRoute.value.fullPath).toBe('/dashboard/businesses/cafe/summary');
     expect(s.open.value).toBe(false);
-    expect(toastSuccess).toHaveBeenCalledWith('Café Central is now on Starter');
-  });
-
-  it('names the business paid for, though the Store behind moves to another one while that business’s page is on its way', async () => {
-    // Left behind in the stack, the Store loses its `?business=` and picks another business for its dialog.
-    const shown = reactive({ business: { id: 'cafe', name: 'Café Central' } });
-    const s = await setup(happy, PLAN, shown);
-    const arrive = await completeWhileThePageIsOnItsWay(s.router);
-    shown.business = { id: 'norte', name: 'Bar Norte' };
-    await flush();
-    await arrive();
-    expect(s.router.currentRoute.value.fullPath).toBe('/dashboard/businesses/cafe/summary');
     expect(toastSuccess).toHaveBeenCalledWith('Café Central is now on Starter');
   });
 

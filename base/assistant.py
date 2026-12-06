@@ -323,6 +323,7 @@ async def started_turn(request: HttpRequest, caller: Caller, plan: dict) -> gate
         messages=plan["messages"],
         instructions=plan["instructions"],
         tools=plan["tools"],
+        for_call=None,
         continuation=plan["continuation"],
         tool_choice=None,
     )

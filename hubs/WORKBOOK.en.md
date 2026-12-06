@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:129d4fa4e15522c8111a95a71c56dca5c1cad7f8a3599f9f201eed858c2ae4fb -->
+<!-- generated from WORKBOOK.md sha256:f2ad13f57723dd5c3f499cdc0703dfe03922dbc941d5e960d697ee446340e618 -->
 
 ## What it is for and who it is for
 
@@ -147,7 +147,7 @@ last access, with a search by business or by email and a filter by role; it is o
 | Loading | The list and the Entrance show their skeleton; "Create my business" is switched off while the request runs. |
 | Empty | Without businesses, the list and the Entrance are the "Create your first business" form ("Free and no card: just the name and the country."). A search without results: "Nothing matches the search" with "Show all". |
 | Error | "We could not load your businesses" with "Retry"; a business that could not be prepared: "Not prepared" and "We could not prepare it. We keep retrying; if it keeps failing, contact us.". |
-| Preparing | The row says "Preparing" and "We are preparing it. It opens by itself when it is ready."; "Open" waits. |
+| Preparing | The row says "Preparing" and "Ready in a few seconds"; "Open" waits until the business is ready. |
 | Offline | "Reconnecting… what you see may be a few seconds old." while the live connection comes back. |
 | No permission | A business of another account does not exist for that person: it is neither listed nor opened, and its address says "We could not find this business", without "Retry". A manager, an employee or the accountant who reaches the page of their business sees "You do not have permission to manage this business". |
 
@@ -403,7 +403,7 @@ Steps:
 3. They press "Change address": "The business now opens at …" appears and the page shows the new one.
 In: the new address; the owner's session.
 Out: the business at its new address, which the business receives as soon as it is saved, and the way in from erplora.com and from the installed app towards it; the old one stays reserved for it. Records `hubs.business.address_changed`.
-If it fails: a reserved address, "This address is reserved. Choose another one."; one another business has, "This address is taken. Choose another one."; one with capitals, spaces or hyphens at the start or the end, the error on the field and "Check the highlighted details." on top, which goes away as soon as it is corrected and comes back if the next try is refused. The same address changes nothing. Only the owner changes it; a deleted business does not.
+If it fails: a reserved address, "This address is reserved. Choose another one."; one another business has, "This address is taken. Choose another one."; one with a hyphen at the start or the end, a space in the middle, an ñ, accents or other symbols, or shorter than three characters, the error on the field and "Check the highlighted details." on top, which goes away as soon as it is corrected and comes back if the next try is refused. Capitals and spaces at the start or the end are not an error: "Your business will open at:" already shows the address in lowercase and without those spaces, and that is the one saved. The same address changes nothing. Only the owner changes it; a deleted business does not.
 Involved: the business (receives its new address), accounts (the way in at the new address)
 
 ### HUBS-F17 Connect an own domain to the business's website

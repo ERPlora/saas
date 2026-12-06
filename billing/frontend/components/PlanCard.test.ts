@@ -165,6 +165,16 @@ describe('PlanCard', () => {
       expect(s.text('plan-note').exists()).toBe(false);
     });
 
+    it('while it is being kept, «Keep the plan» waits with a spinner and a tap does nothing', async () => {
+      const s = await card({ subscription: cancelled, keeping: true });
+      const keep = s.text('plan-keep');
+      expect((keep.element as unknown as { disabled: boolean }).disabled).toBe(true);
+      expect(keep.find('ion-spinner').exists()).toBe(true);
+      expect(s.text('plan-hint').exists()).toBe(false);
+      await keep.trigger('click');
+      expect(s.wrapper.emitted('keep')).toBeUndefined();
+    });
+
     it('keeping it with an unpaid invoice waits for the payment', async () => {
       const s = await card({ subscription: cancelled, block: 'unpaid' });
       expect((s.text('plan-keep').element as unknown as { disabled: boolean }).disabled).toBe(true);
@@ -195,6 +205,12 @@ describe('PlanCard', () => {
       expect(keep.text()).toBe('Keep the plan');
       await keep.trigger('click');
       expect(s.wrapper.emitted('keep')).toHaveLength(1);
+    });
+
+    it('while its plan is being kept, the spinner is only on «Keep the plan», not on another plan’s card', async () => {
+      const s = await card({ plan: PRO, subscription: waiting, scheduledPlanName: 'Starter', keeping: true });
+      expect(s.text('plan-change').exists()).toBe(true);
+      expect(s.text('plan-change').find('ion-spinner').exists()).toBe(false);
     });
 
     it('with the other billing on the switch it is still kept, not switched', async () => {

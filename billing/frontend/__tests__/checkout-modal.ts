@@ -1,10 +1,14 @@
 // The checkout dialog mounted alone for its tests, as the Store opens it: Café Central, a payer on file and a
-// Checkout Session the server opens. A test file mocks `@ionic/vue`, `@erplora/ui/shell` and `../stripe-js` itself.
-import { vi } from 'vitest';
+// Checkout Session the server opens. A test file mocks `@ionic/vue`, `@erplora/ui/shell` and `../stripe-js` itself
+// (`stripeJsWithLoadSpy`).
+import { afterEach, beforeEach, vi } from 'vitest';
 import { h, ref } from 'vue';
+import type { Router } from 'vue-router';
 
 import CheckoutModal, { type CheckoutPurchase } from '../components/CheckoutModal.vue';
+import { loadStripeJs } from '../stripe-js';
 import { describeCall, flush, mountBilling } from './mount-billing';
+import { stripeDouble, type StripeDouble } from './stripe-double';
 
 export const PROFILE = {
   hub_id: 'cafe',
@@ -58,4 +62,33 @@ export async function setup(api: Handler = happy, purchase: CheckoutPurchase = P
   await flush();
   await flush();
   return { ...m, open, stale };
+}
+
+/**
+ * Stripe completes the payment while the business's page is still on its way: the navigation it starts waits until
+ * the returned `arrive()` lets it through.
+ */
+export async function completeWhileThePageIsOnItsWay(router: Router, stripe: StripeDouble): Promise<() => Promise<void>> {
+  let letThrough = (): void => undefined;
+  router.beforeResolve(() => new Promise<void>((resolve) => (letThrough = resolve)));
+  stripe.complete();
+  await flush();
+  return async () => {
+    letThrough();
+    await flush();
+  };
+}
+
+/**
+ * Stripe.js played in every test of the file: each test gets a fresh double, the one `loadStripeJs` hands over. The
+ * object returned stays the same for the whole file; what it holds is the current test's.
+ */
+export function playStripeJsEachTest(): StripeDouble {
+  const stripe = stripeDouble();
+  beforeEach(() => {
+    Object.assign(stripe, stripeDouble());
+    vi.mocked(loadStripeJs).mockImplementation(() => Promise.resolve(stripe.factory as never));
+  });
+  afterEach(() => vi.mocked(loadStripeJs).mockReset());
+  return stripe;
 }

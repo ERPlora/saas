@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:733c42916253e295bba33b2423b692eef43bd4ba16882b03eac24bb5cc362080 -->
+<!-- generated from WORKBOOK.md sha256:3849480874d2e66ffe7e9437a31a37cb2195962db221c1af93298f71e59e6e47 -->
 
 ## What it is for and who it is for
 
@@ -201,7 +201,7 @@ Steps:
 4. Then the table of what each plan includes (the upgrade plans too), with the apps each one can have turned on at once, the same cap the Hub applies ("Unlimited" with no cap), and its "Own domain" ("For your website" or "Not included"); the comparisons with other ERPs and the frequently asked questions, where the one on switching plans explains that moving down turns no app off: with more apps turned on than the new cap, they stay on and no more can be turned on until under it, and the one on VAT ("Is VAT included in these prices?") says that prices exclude VAT and that, for now, ERPlora only sells to payers billed in Spain: the VAT comes from the billing address; the mainland and the Balearic Islands add 21%; the Canary Islands, Ceuta and Melilla go without VAT and only to businesses and professionals, who give their tax ID and account for the IGIC or the IPSI themselves. Nothing is offered by contact.
 In: the plans on sale, the upgrade plans too (active and not internal), in the order staff give them.
 Out: nothing saved; the structured data of the frequently asked questions, taken from the same list as the accordion.
-If it fails: without plans on sale, the page says so and paints neither tables nor "More capacity"; without upgrade plans, there is no "More capacity". If the annual price saves no whole month, the card states only the year's price, without "months free". A plan without assistant or WhatsApp messages does not name them; one without an own domain does not name it either, and if no plan on sale includes one, the table has no such column. Neither the VAT question nor the note under the prices says that ERPlora sells to a country the payment does not sell to (VIES, the reverse charge, the United Kingdom).
+If it fails: without plans on sale, the page says so, offers "Contact us" and paints neither tables nor "More capacity"; without upgrade plans, there is no "More capacity". If the annual price saves no whole month, the card states only the year's price, without "months free". A plan without assistant or WhatsApp messages does not name them; one without an own domain does not name it either, and if no plan on sale includes one, the table has no such column. Neither the VAT question nor the note under the prices says that ERPlora sells to a country the payment does not sell to (VIES, the reverse charge, the United Kingdom).
 Involved: hubs (the plans), billing (the charge, PUBLIC-F04; who is sold to, BILLING-F02)
 
 ### PUBLIC-F03 See the detail of a plan
@@ -301,7 +301,7 @@ Actor: visitor
 Screen: About us, Collaborate
 Steps:
 1. "About Us" tells the mission, how each business's data is kept and that every app is ERPlora's.
-2. "Collaborate" explains the programme in four steps and offers a full business free for a year, valued at what a year of the cheapest paid plan costs (its annual price), with the sectors and business types there are today; "Apply Now" leads to the contact with the programme's subject.
+2. "Collaborate" explains the programme in three steps and offers a full business free for a year, valued at what a year of the cheapest paid plan costs (its annual price), with the sectors and business types there are today; "Apply Now" leads to the contact with the programme's subject.
 3. The company's old address leads for good to "About Us"; Blog, Careers and Press are "coming soon" pages (PUBLIC-F12).
 In: the plans on sale and the taxonomy (active sectors and business types).
 Out: nothing saved; the application arrives as a message of the contact form.
@@ -344,7 +344,7 @@ Steps:
 3. The rest of the pages read in the chosen language while the choice lasts (a year).
 In: the chosen language and the page to go back to.
 Out: the language choice in the browser; an account's preference is not touched (it belongs to the panel).
-If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the home is shown.
+If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the person goes back to the page they came from; if that is not known either, to the home.
 Involved: none
 
 ### PUBLIC-F14 Search engines and assistants read the web
@@ -393,7 +393,7 @@ Status: done
 Actor: visitor
 Screen: Contact
 Steps:
-1. "Contact" in the menu and the footer, "Contact support" on Support and the contact buttons of Plans and prices and of Industries open the form.
+1. "Contact" in the menu and the footer, "Contact support" on Support and "Contact us" on Industries open the form; Plans and prices only offers it when no plan is on sale (PUBLIC-F02).
 2. From Collaborate, "Join the Program" and "Apply Now" open it on the collaborator programme's topic; from Security, "Contact Security Team" opens it on the security topic.
 3. The topic travels with the message: the team reads it in the email's subject.
 In: the page the person comes from.

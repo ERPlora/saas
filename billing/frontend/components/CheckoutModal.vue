@@ -84,6 +84,9 @@ const stripeArea = useTemplateRef<HTMLElement>('stripeArea');
 let checkout: EmbeddedCheckout | null = null;
 /** Bumped on every opening and every closing: a late answer of an earlier attempt is dropped. */
 let attempt = 0;
+/** Fixed on opening: once paid, the Store left behind in the stack loses its `?business=` and may pick another one. */
+const paidFor = shallowRef(props.business);
+const declined = shallowRef(props.declinedFor);
 
 const title = computed(() => {
   const purchase = props.purchase;
@@ -98,8 +101,8 @@ const period = computed(() => t(`billing.checkout.period.${props.purchase?.inter
 const keptFrom = computed(() => formatDate(props.purchase?.from ?? null, locale.value));
 const forLine = computed(() =>
   props.purchase?.kind === 'takeover'
-    ? t('billing.checkout.forTakeOver', { business: props.business.name, date: keptFrom.value })
-    : t('billing.checkout.forBusiness', { business: props.business.name, period: period.value }),
+    ? t('billing.checkout.forTakeOver', { business: paidFor.value.name, date: keptFrom.value })
+    : t('billing.checkout.forBusiness', { business: paidFor.value.name, period: period.value }),
 );
 const invoiceTo = computed(() => {
   const payer = profile.value;
@@ -133,7 +136,7 @@ async function begin(): Promise<void> {
   payError.value = '';
   step.value = 'loading';
   try {
-    const payer = await client.api.call('hubs.billing_profile.get', { hub_id: props.business.id });
+    const payer = await client.api.call('hubs.billing_profile.get', { hub_id: paidFor.value.id });
     if (mine !== attempt) return;
     profile.value = payer;
     draft.value = draftFromProfile(payer);
@@ -172,7 +175,7 @@ async function pay(mine = attempt): Promise<void> {
 
 /** A kept plan opens its checkout with `billing.plan.take_over`; a plan or a module, with `billing.checkout.start`. */
 function openSession(purchase: CheckoutPurchase): Promise<CheckoutStartOut> {
-  const hub_id = props.business.id;
+  const hub_id = paidFor.value.id;
   if (purchase.kind === 'takeover') return takeOver.run({ hub_id });
   return start.run(
     purchase.kind === 'plan'
@@ -240,8 +243,7 @@ async function complete(): Promise<void> {
   payState.value = 'completing';
   letCheckoutGo();
   if (!purchase) return;
-  // Worded now, for the business paid for: left behind in the stack, the Store may give this dialog another one meanwhile.
-  const business = props.business;
+  const business = paidFor.value;
   const done =
     purchase.kind === 'takeover'
       ? t('billing.checkout.takenOver', { business: business.name, plan: purchase.name, date: keptFrom.value })
@@ -260,7 +262,7 @@ async function saveDetails(): Promise<void> {
   if (!detailsComplete.value) return;
   dialogError.value = null;
   try {
-    profile.value = await saveProfile.run({ hub_id: props.business.id, ...draft.value });
+    profile.value = await saveProfile.run({ hub_id: paidFor.value.id, ...draft.value });
   } catch {
     dialogError.value = forDialog(saveProfile.error.value);
     return;
@@ -278,6 +280,10 @@ function changeDetails(): void {
 watch(
   open,
   (isOpen) => {
+    if (isOpen) {
+      paidFor.value = props.business;
+      declined.value = props.declinedFor;
+    }
     if (isOpen && isWeb.value && props.purchase) {
       void begin();
       return;
@@ -370,12 +376,12 @@ onBeforeUnmount(() => {
           </ion-button>
         </ion-item>
         <InlineFeedback
-          v-if="declinedFor"
+          v-if="declined"
           tone="warning"
           icon="ion:card-outline"
           data-testid="checkout-declined"
         >
-          {{ $t('billing.checkout.declined', { name: declinedFor }) }}
+          {{ $t('billing.checkout.declined', { name: declined }) }}
         </InlineFeedback>
         <slot name="notice" />
         <div class="checkout-stripe">

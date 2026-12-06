@@ -8,7 +8,7 @@
 //   - An unpaid invoice disables what charges, with the reason under the button.
 import { StatusPill } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonCard, IonCardContent, IonNote } from '@ionic/vue';
+import { IonButton, IonCard, IonCardContent, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -24,6 +24,8 @@ const props = defineProps<{
   block: Block | null;
   /** Bought in this visit: the Hub is turning it on. */
   activating: boolean;
+  /** «Keep» is on its way: its button waits, with a spinner. */
+  keeping?: boolean;
   businessName: string;
   /** The business's next renewal (a kept module is charged again then). */
   renewal: string | null;
@@ -65,7 +67,7 @@ function add(): void {
 }
 
 function keep(): void {
-  if (!props.block) emit('keep');
+  if (!props.block && !props.keeping) emit('keep');
 }
 
 function cancel(): void {
@@ -135,12 +137,19 @@ function cancel(): void {
           v-if="cancelled && module.onSale"
           expand="block"
           fill="outline"
-          :disabled="!!block"
+          :disabled="!!block || keeping"
           :aria-describedby="block ? hintId : undefined"
           data-testid="module-keep"
           @click="keep"
         >
+          <ion-spinner
+            v-if="keeping"
+            slot="start"
+            name="crescent"
+            aria-hidden="true"
+          />
           <HubIcon
+            v-else
             slot="start"
             name="ion:refresh-outline"
             aria-hidden="true"

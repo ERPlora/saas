@@ -24,7 +24,8 @@ conversation): the Hub gets a code and a plain sentence, the log the status.
 
 When the model asks for tools of the Hub, the turn ends there with a ``continuation`` token
 (``assistant.continuation``): the Hub runs them and sends the conversation back with their results and that token, and
-that turn costs no message (it answers the same request of the person).
+that turn costs no message (it answers the same request of the person). A turn the Hub opens to do the work of one of
+those tools (``for_call``, with that token and the call's id) costs none either, once per call.
 
 The turn as a door serves it (``start``, ``stream``, ``settle``, ``spend``) is the same for the Hub's doors
 (``assistant.internal``, signed) and for the assistant of erplora.com's own panel (``base.assistant``, in process, for
@@ -49,7 +50,7 @@ from django_ratelimit.core import get_usage
 from live.errors import OperationError
 
 from assistant import call_log, history, queries, routing, server_tools, services
-from assistant.continuation import caller_key, continuation_token, is_continuation, tool_budget
+from assistant.continuation import caller_key, continuation_token, costs_no_message, tool_budget
 from assistant.providers.base import ToolSpec, TurnRequest
 from assistant.schemas import Caller, ClaimIn, ClaimOut, MessageReleaseIn, RouteCandidate, RouteIn, UsageRecordIn
 from assistant.services.platform_actor import platform_context
@@ -380,10 +381,10 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
     """The checks before the model is called, each a refusal that counts nothing: the conversation (413, 422), the
     route (503 ``assistant.no_model`` or ``assistant.provider_not_configured``; a turn that obliges a tool leaves out
     the models that cannot be obliged, and with none left is 503 ``assistant.tool_choice_unsupported``) and, unless
-    it answers the tools the caller was asked for, a message of the allowance (429 ``assistant.quota_exceeded``).
-    ``data`` carries the turn's ``messages``, ``instructions``, ``tools``, ``continuation`` and ``tool_choice``
-    (``assistant.schemas.TurnIn``, or the panel's); ``answer_kept``, which every door has to say: whether its caller
-    keeps what the turn answers."""
+    it answers or does the work of the tools the caller was asked for, a message of the allowance (429
+    ``assistant.quota_exceeded``). ``data`` carries the turn's ``messages``, ``instructions``, ``tools``,
+    ``continuation``, ``for_call`` and ``tool_choice`` (``assistant.schemas.TurnIn``, or the panel's); ``answer_kept``,
+    which every door has to say: whether its caller keeps what the turn answers."""
     forced = data.tool_choice
     try:
         messages = await sync_to_async(prepare, thread_sensitive=False)(
@@ -402,7 +403,7 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
     if not candidates:
         raise Refused(503, "assistant.tool_choice_unsupported", "No model that answers can call a tool.", retriable=False)
     claim = None
-    if not is_continuation(caller, data.continuation, messages):
+    if not costs_no_message(caller, data, messages):
         asked = ClaimIn(caller=caller, model=candidates[0].model_id)
         claim = await sync_to_async(services.turn_usage.message_claim)(platform_context(), asked)
         if not claim.claimed:

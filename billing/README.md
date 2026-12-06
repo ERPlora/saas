@@ -556,8 +556,10 @@ Ve una factura la cuenta que la pagó (su pagador ese día) y el propietario act
   `?status=` (el de la suscripción; un negocio eliminado no sale); expuesta a las claves con `billing.read` (BILLING-F18, la API de
   suscripciones del SaaS antiguo). Un módulo terminado no sale.
 - `billing.payment_method.get` — `GET /api/billing/payment-method?hub_id=` → por pagador de la cuenta, sus
-  negocios, la tarjeta (`brand`, `last4`, `exp_month`, `exp_year`; la de la suscripción o la del cliente),
-  `unavailable` si Stripe no contesta y el último cobro fallido. 10 min en caché; `customer.updated` la olvida.
+  negocios, `billed` si Stripe le cobra el plan de alguno (si no, son los negocios para los que guarda los datos:
+  antes del primer pago, o con el plan aún en la tarjeta del pagador anterior), la tarjeta (`brand`, `last4`,
+  `exp_month`, `exp_year`; la de la suscripción o la del cliente), `unavailable` si Stripe no contesta y el último
+  cobro fallido. 10 min en caché; `customer.updated` la olvida.
 - Cambiar la tarjeta: `billing.portal.open` (Customer Portal).
 
 ### Las páginas de Facturación (L3-C front)
@@ -623,7 +625,7 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   (`billing.invoice.list`).
 - **Datos de pago** (`PaymentTab`, `PaymentMethodCard`, `BillingProfileCard`, `BillingProfileModal`): por pagador,
   la tarjeta (`billing.payment_method.get`; si Stripe no contesta, se dice) con su último cobro fallido y «Cambiar
-  tarjeta» (solo web); y los datos de facturación (`hubs.billing_profile.get/update` por el primer negocio que paga),
+  tarjeta» (solo web); sin tarjeta ni negocio cobrado, solo «Aún no hay ninguna tarjeta guardada.»; y los datos de facturación (`hubs.billing_profile.get/update` por el primer negocio que paga),
   editables en un diálogo con el formulario de la Tienda y la comprobación en VIES al escribir (`billing.vat_check.run`).
 - **La columna de acciones** la mide la propia `DataTable` de `@erplora/ui` (`max-content` hasta medirla y después el
   ancho de sus botones, `DataTable.actions.test.ts`), sin reglas propias en Facturas ni en Suscripciones;

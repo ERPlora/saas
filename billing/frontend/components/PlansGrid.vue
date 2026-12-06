@@ -15,6 +15,8 @@ defineProps<{
   subscription: StoreSubscriptionOut | null;
   block: Block | null;
   scheduledPlanName?: string;
+  /** «Keep the plan» is on its way. */
+  keeping?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -43,6 +45,7 @@ const expanded = shallowRef(false);
       :subscription="subscription"
       :block="block"
       :scheduled-plan-name="scheduledPlanName"
+      :keeping="keeping"
       @upgrade="emit('upgrade', plan, $event)"
       @change="emit('change', plan, $event)"
       @switch="emit('switch', $event)"

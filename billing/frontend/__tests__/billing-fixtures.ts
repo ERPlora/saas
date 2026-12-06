@@ -87,6 +87,7 @@ export function paymentMethod(extra: Partial<PaymentMethodRowOut> = {}): Payment
       { id: 'bakery', name: 'Panadería López' },
       { id: 'plaza', name: 'Bar La Plaza' },
     ],
+    billed: true,
     card: { brand: 'visa', last4: '4242', exp_month: 8, exp_year: 2028 },
     unavailable: false,
     last_failure: null,

@@ -7,6 +7,7 @@ import json
 
 import pytest
 from django.contrib.auth import get_user_model
+from live import assistant as shared
 
 from base import assistant, assistant_instructions
 from hubs.tests.conftest import ctx_for
@@ -144,3 +145,48 @@ class TestTheInstructions:
         assert "look it up before changing anything of the account" in text
         store = next(line for line in text.splitlines() if "](/dashboard/store)" in line)
         assert "the only place to put a business on a paid plan" in store
+
+
+class TestWhatItWrites:
+    """The rules the Hub's assistant already follows on what it writes, for the panel's: everything in the person's
+    language, and every record and datum by the name the screens give it."""
+
+    @pytest.mark.parametrize("sells", [True, False])
+    @pytest.mark.parametrize("language", ["es", "en"])
+    def test_the_last_rule_is_that_everything_it_writes_is_in_the_persons_language(self, account, language, sells):
+        """In Spanish, the real model wrote in English the sentence it writes before a tool («I need to see the members
+        of QA Taller…»): it follows the English of the instructions and results it has just read."""
+        offered = assistant.screens(ctx_for(account, language))
+        text = assistant_instructions.instructions(
+            language=language, account=assistant.Account("Lena"), screens=offered, sells=sells
+        )
+
+        last_rule = " ".join(text.split("\n- ")[-1].split())
+        name = "Spanish" if language == "es" else "English"
+        assert last_rule.startswith(f"Write everything you say in {name}, also what you say before or between your tools")
+        assert ("results are in English: tell what they say in Spanish" in last_rule) == (language == "es")
+
+    @pytest.mark.parametrize("sells", [True, False])
+    @pytest.mark.parametrize("language", ["es", "en"])
+    def test_they_say_only_its_last_message_reaches_the_person(self, language, sells):
+        """The panel keeps as the answer only the model's last message, the one that calls no tool: what it writes beside
+        a tool leaves the bubble, so the whole answer goes there."""
+        text = assistant_instructions.instructions(
+            language=language, account=assistant.Account("Lena"), screens={}, sells=sells
+        )
+
+        rules = [" ".join(rule.split()) for rule in text.split("\n- ")]
+        assert "Only your last message, the one that calls no tool, reaches the person: write your whole answer there." in rules
+
+    @pytest.mark.parametrize("sells", [True, False])
+    def test_they_never_name_a_record_or_a_datum_by_its_code(self, sells):
+        """The real model wrote «hub_alerts: activado», «app id cash_register» and «in_plan: false»: the names its tools
+        give, which nobody recognises."""
+        text = assistant_instructions.instructions(
+            language="es", account=assistant.Account("Lena"), screens={}, sells=sells
+        )
+
+        rules = [" ".join(rule.split()) for rule in text.split("\n- ") if "never write an id" in rule]
+        assert len(rules) == 1
+        assert "never the name its tool gives a datum" in rules[0]
+        assert f"in `{shared.SCREEN_NAMES}`, never by its code" in rules[0]
