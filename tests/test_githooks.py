@@ -1,8 +1,9 @@
 """The versioned git hooks of .githooks/, which a clone switches on with ``git config core.hooksPath .githooks``.
 
 pre-push runs the machine's global pre-push first, with the same arguments and input, and then
-``scripts/checks.sh fast`` on every pushed commit, checked out in a temporary worktree with the Python environment of
-the checkout that pushes, which also lends its node_modules and submodules. A red check stops the push. commit-msg,
+``scripts/checks.sh fast`` on every pushed commit, checked out in a temporary worktree in the user's cache folder,
+never in TMPDIR, with the Python environment of the checkout that pushes, which also lends its node_modules and
+submodules. A red check stops the push. commit-msg,
 pre-commit and applypatch-msg hand over to the global hook of their name, which a repository's core.hooksPath would
 otherwise hide.
 
@@ -13,6 +14,7 @@ how it ran and exits with the code its commit carries in ``verdict``.
 import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -24,6 +26,7 @@ STAND_IN = """#!/usr/bin/env bash
 printf '%s|%s|%s\\n' "$*" "$PWD" "${UV_PROJECT_ENVIRONMENT:-}" >> "$CHECKS_LOG"
 git rev-parse HEAD >> "$CHECKS_LOG.heads"
 printf '%s\n' "${CHECKS_DEPENDENCIES_FROM:-}" >> "$CHECKS_LOG.dependencies"
+{ stat -c %d . 2>/dev/null || stat -f %d .; } >> "$CHECKS_LOG.devices"
 exit "$(cat verdict)"
 """
 RECORDER = """#!/usr/bin/env bash
@@ -42,10 +45,12 @@ class Sandbox:
         self.checks_log = root / "checks.log"
         self.global_log = root / "global"
         self.scratch = root / "tmp"
+        self.cache = root / ".cache" / "saas-pre-push"
         self.env = {
             key: value
             for key, value in os.environ.items()
-            if not key.startswith("GIT_") and key not in {"UV_PROJECT_ENVIRONMENT", "CHECKS_DEPENDENCIES_FROM"}
+            if not key.startswith("GIT_")
+            and key not in {"UV_PROJECT_ENVIRONMENT", "CHECKS_DEPENDENCIES_FROM", "XDG_CACHE_HOME"}
         }
         self.env.update(
             HOME=str(root),
@@ -104,6 +109,9 @@ class Sandbox:
     def checked_heads(self) -> list[str]:
         return Path(f"{self.checks_log}.heads").read_text(encoding="utf-8").split()
 
+    def checked_devices(self) -> list[int]:
+        return [int(device) for device in Path(f"{self.checks_log}.devices").read_text(encoding="utf-8").split()]
+
     def use_global_hooks(self, path: Path, verdict: int = 0) -> None:
         self.global_log.with_suffix(".verdict").write_text(f"{verdict}\n", encoding="utf-8")
         self.git("config", "--global", "core.hooksPath", str(path))
@@ -139,6 +147,19 @@ def sandbox(tmp_path):
     return box
 
 
+@pytest.fixture
+def tmpdir_on_another_disk(sandbox):
+    """TMPDIR on another filesystem than the sandbox's home, as a tmpfs /tmp is on Linux: pnpm keeps one store per
+    disk, and in a tree on the tmpfs it would use the one there, which the system clears at will."""
+    shm = Path("/dev/shm")
+    if not (shm.is_dir() and os.access(shm, os.W_OK)) or shm.stat().st_dev == sandbox.root.stat().st_dev:
+        pytest.skip("no writable /dev/shm on another filesystem than the sandbox (macOS has none)")
+    folder = Path(tempfile.mkdtemp(prefix="test-githooks-", dir=shm))
+    sandbox.env["TMPDIR"] = str(folder)
+    yield folder
+    shutil.rmtree(folder)
+
+
 def test_every_hook_is_versioned_and_executable():
     for hook in HOOKS:
         path = REPO / ".githooks" / hook
@@ -160,10 +181,16 @@ def test_a_red_check_stops_the_push_and_a_green_one_lets_it_go(sandbox):
     assert [args for args, _, _ in sandbox.checks()] == ["fast", "fast"]
 
 
-def test_the_checks_run_on_the_pushed_commit_and_never_on_the_working_tree(sandbox):
+@pytest.mark.parametrize("cache_home", [None, "xdg-cache"])
+def test_the_checks_run_on_the_pushed_commit_and_never_on_the_working_tree(sandbox, cache_home):
+    cache = sandbox.cache
+    if cache_home:
+        sandbox.env["XDG_CACHE_HOME"] = str(sandbox.root / cache_home)
+        cache = sandbox.root / cache_home / "saas-pre-push"
     sandbox.commit(verdict=1)
     (sandbox.work / "verdict").write_text("0\n", encoding="utf-8")
     assert sandbox.push("main").returncode != 0
+    assert list(cache.iterdir()) == []
 
     head = sandbox.commit(verdict=0)
     (sandbox.work / "verdict").write_text("1\n", encoding="utf-8")
@@ -172,9 +199,19 @@ def test_the_checks_run_on_the_pushed_commit_and_never_on_the_working_tree(sandb
 
     places = {Path(where) for _, where, _ in sandbox.checks()}
     assert sandbox.work not in places
-    assert all(place.is_relative_to(sandbox.scratch) for place in places)
+    assert all(place.is_relative_to(cache) for place in places)
+    assert list(cache.iterdir()) == []
     assert list(sandbox.scratch.iterdir()) == []
     assert sandbox.git("worktree", "list", "--porcelain").count("worktree ") == 1
+
+
+def test_the_pushed_commit_is_checked_out_on_the_disk_of_the_home_folder_even_when_tmpdir_is_on_another(
+    sandbox, tmpdir_on_another_disk
+):
+    sandbox.commit(verdict=0)
+    assert sandbox.push("main").returncode == 0
+    assert sandbox.checked_devices() == [sandbox.root.stat().st_dev]
+    assert list(tmpdir_on_another_disk.iterdir()) == []
 
 
 def test_git_inside_the_checks_reads_the_pushed_commit_even_when_the_push_names_its_repository(sandbox):
