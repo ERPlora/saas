@@ -192,12 +192,12 @@ class TestTheOwnerIsToldWhenGoogleIsLinked:
 
         assert self._notices() == []
 
-    def test_an_unknown_google_gets_an_account_of_its_own_and_nobody_is_mailed(self, google, owner):
+    def test_an_unknown_google_gets_an_account_of_its_own_and_only_its_welcome_is_mailed(self, google, owner):
         _finish(AnonymousUser(), INTRUDER_UID, INTRUDER_EMAIL, "login")
 
         assert _account_signed_in_by(INTRUDER_UID).email == INTRUDER_EMAIL
         assert not SocialAccount.objects.filter(user=owner).exists()
-        assert mail.outbox == []
+        assert [(m.to, m.subject) for m in mail.outbox] == [([INTRUDER_EMAIL], "Welcome to ERPlora")]
 
     def test_a_refused_connect_tells_nobody_anything_was_linked(self, google, owner):
         _finish(owner, INTRUDER_UID, INTRUDER_EMAIL, "connect")

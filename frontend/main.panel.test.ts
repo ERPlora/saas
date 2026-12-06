@@ -39,14 +39,13 @@ describe('the panel', () => {
       // the installed app, which only opens full addresses of erplora.com).
       { id: 'help', labelKey: 'saas.userMenu.help', icon: 'ion:help-circle-outline', href: `${document.location.origin}/help/` },
     ]);
-    expect(userMenu?.helpPath).toBeUndefined();
     expect(userMenu?.logout).toBeTypeOf('function');
   });
 
   it('opens with its own router only pages of the panel, never a page of the public web it does not have', () => {
     const router = createRouter({ history: createMemoryHistory(), routes: importBoot.routes });
     const { homePath, userMenu } = importBoot;
-    const routed = [homePath, userMenu?.helpPath, ...(userMenu?.items ?? []).map((item) => item.to)].filter(
+    const routed = [homePath, ...(userMenu?.items ?? []).map((item) => item.to)].filter(
       (path): path is string => path !== undefined,
     );
     expect(routed).toContain('/dashboard/account');

@@ -56,6 +56,7 @@ function out(extra: Partial<SubscriptionOut> = {}): SubscriptionOut {
     trial_end: null,
     modules: [],
     scheduled_change: null,
+    next_invoice: null,
     ...extra,
   };
 }

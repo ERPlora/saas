@@ -108,7 +108,7 @@ for (const { lang, locale } of LANGUAGES) {
           t(lang, 'saas.userMenu.account'),
           t(lang, 'saas.support'),
           t(lang, 'saas.userMenu.reportProblem'),
-          t(lang, 'userMenu.help'),
+          t(lang, 'saas.userMenu.help'),
           t(lang, 'userMenu.theme'),
           t(lang, 'userMenu.logout'),
         ]);

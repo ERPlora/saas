@@ -21,7 +21,13 @@ class AccountsConfig(LiveAppConfig):
     role_permissions = {"account": ["accounts.*"]}
 
     def ready(self):
-        from allauth.account.signals import password_changed, password_reset, password_set, user_signed_up
+        from allauth.account.signals import (
+            email_confirmed,
+            password_changed,
+            password_reset,
+            password_set,
+            user_signed_up,
+        )
         from allauth.account.signals import user_logged_in as signed_in
         from allauth.usersessions import signals as usersessions
         from django.contrib.auth.signals import user_logged_in
@@ -30,6 +36,7 @@ class AccountsConfig(LiveAppConfig):
         from accounts.services.active_sessions import password_changed_ends_sessions, record_sign_in
         from accounts.services.legal_acceptance import accept_legal_texts
         from accounts.services.mailbox_proof import prove_mailbox_by_reset
+        from accounts.services.welcome import welcome_confirmed, welcome_signed_up
 
         # A sign-in drops the account's dead sessions in one go and records its own, in place of allauth's receiver,
         # which asked about every open session on its own (``record_sign_in``). allauth.usersessions is ready by now:
@@ -45,6 +52,9 @@ class AccountsConfig(LiveAppConfig):
         # Creating the account and signing in accept today's terms and privacy policy.
         user_signed_up.connect(accept_legal_texts, dispatch_uid="accounts.accept_legal_texts.signed_up")
         user_logged_in.connect(accept_legal_texts, dispatch_uid="accounts.accept_legal_texts.logged_in")
+        # A new account is welcomed once it can be used: Google's at sign-up, an email one when it types its code.
+        user_signed_up.connect(welcome_signed_up, dispatch_uid="accounts.welcome.signed_up")
+        email_confirmed.connect(welcome_confirmed, dispatch_uid="accounts.welcome.confirmed")
         # Who changed an account, its access to a business, its keys and its sessions.
         from accounts import auditlog
 

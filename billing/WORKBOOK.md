@@ -385,7 +385,7 @@ Pasos:
 1. En la fila de un negocio con el plan cancelado o con una bajada programada («Cambia a … el …»), el propietario pulsa «Mantener el plan». En la Tienda, la tarjeta del plan actual dice «Cancelado: … hasta el … y después Gratis» o «Bajada programada: … hasta el … y después …», con «Mantener el plan»; la tarjeta del plan al que se baja dice «El negocio pasa a … el …», sin botón.
 2. Aviso: «… sigue en …» o «… se mantiene: se renovará el …». La fila vuelve a tener próxima factura.
 Entra: la suscripción con su final marcado o con su bajada programada.
-Sale: la suscripción vuelve a renovarse en Stripe, con el estado que diga Stripe (`billing.plan.kept`); una bajada programada se deshace y la fila deja de decir «Cambia a … el …».
+Sale: la suscripción vuelve a renovarse en Stripe, con el estado que diga Stripe (`billing.plan.kept`); una bajada programada se deshace y la fila deja de decir «Cambia a … el …». La respuesta trae la próxima factura del plan que queda, con su fecha y su importe con IVA, como la fila: es la que da el asistente del panel tras mantener el plan (ASSISTANT-F25), nunca la de la bajada deshecha.
 Si falla: con una factura sin pagar, un plan cancelado no se mantiene: primero se paga (no se recupera un plan sin pagarlo). Una bajada programada sí se deshace con una factura sin pagar: no cobra nada ni devuelve un plan que se haya perdido. Mantener un plan que no estaba cancelado ni tenía una bajada no cambia nada.
 Implicados: ninguno
 
@@ -437,7 +437,7 @@ Actor: propietario, integración
 Pantalla: ninguna
 Pasos:
 1. Con su sesión, el propietario (o una integración de su cuenta, con una clave de lectura de Facturación) pide la lista de suscripciones: una fila por negocio que Stripe cobra, con plan, módulos, próxima factura y estado (el que dijo Stripe en su último aviso, BILLING-F21, o en la pasada de cada noche, BILLING-F38). Puede pedir solo la de un negocio o solo las de un estado.
-2. Pide cancelar el plan al final del periodo o mantenerlo, con las mismas reglas que la pantalla.
+2. Pide cancelar el plan al final del periodo o mantenerlo, con las mismas reglas que la pantalla. La respuesta dice cómo queda la suscripción y su próxima factura, como la lista (ninguna si el plan acaba).
 Entra: la sesión de la cuenta.
 Sale: lo mismo que BILLING-F13 y BILLING-F14.
 Si falla: un negocio que no es de esa cuenta no se encuentra (filtrar por él da la lista vacía); mantener un plan con una factura sin pagar se niega; sin sesión, «No has iniciado sesión». Las de todos los negocios solo las ve el personal de ERPlora, en el admin (BILLING-F27).

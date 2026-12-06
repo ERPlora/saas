@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:f12f0ccf32a20930d2620e9d69031bed7eb5c5043d42f42a0dffc170b14adcc7 -->
+<!-- generated from WORKBOOK.md sha256:fec9a2a063abee638eb89c5d24f9218e8b309f815acf074373897cc187f12553 -->
 
 ## What it is for and who it is for
 
@@ -269,6 +269,8 @@ the "message in Spanish" (empty, Spanish visitors read the English one), and the
 | ACCOUNTS-F47 | Move around the panel | done |
 | ACCOUNTS-F48 | Pass erplora.com's master QA | done |
 | ACCOUNTS-F49 | Sign in as a store review account without the email code | done |
+| ACCOUNTS-F50 | Wait for the database when it is cut for a moment | done |
+| ACCOUNTS-F51 | Welcome a new account | done |
 
 ### ACCOUNTS-F01 Create the account
 Status: done
@@ -294,7 +296,7 @@ Steps:
 3. If it did not arrive, they tap "Send a new code" as many times as needed, one every 10 seconds, during the 15 minutes it is waited for; if they got the address wrong, "Use a different email" goes back to the **Entrance** with nothing of the wrong address. Whichever way they come back, the **Entrance** is empty, with no email or password on either of its two tabs.
 4. With the right code the email is confirmed and they are in, without typing the password again: they go where they were going or to the **Entrance** with their session.
 In: the six-digit code.
-Out: the email confirmed and the session open.
+Out: the email confirmed and the session open; the first time the account confirms its email, the welcome email (ACCOUNTS-F51).
 If it fails: a wrong code appears under the field and can be typed again; after 3 failures or once its time is up, the code stops working and the **Entrance** says "Your code expired or was typed wrong too many times…"; a new code asked for too soon is held back; once the 15 minutes are over, "Send a new code" sends none and also goes to the **Entrance** with that notice.
 Involved: none
 
@@ -349,7 +351,7 @@ Steps:
 3. If there is already an erplora.com account with that email, they sign in to it, Google stays linked and its email receives the notice "Google sign-in was added to your account"; if there is none, the account is created with the email already confirmed and without a form.
 4. Once in, they go where they were going or to the **Entrance** with their session; with the authenticator app, they first go through **Two-step verification**.
 In: what Google confirms (email, first and last name) and where they were going.
-Out: the Google account linked and, if new, the account, without a password (set with "Forgot your password?") and with the language of the page, as in ACCOUNTS-F01; signing in to an account that already exists does not change its language. Google does not ask for the email's code: it already proves it.
+Out: the Google account linked and, if new, the account, without a password (set with "Forgot your password?") and with the language of the page, as in ACCOUNTS-F01; signing in to an account that already exists does not change its language. Google does not ask for the email's code: it already proves it. A new account gets the welcome email at once (ACCOUNTS-F51).
 If it fails: "Cancel" at Google is no error: it goes back to the **Entrance**. A Google error or an email Google does not confirm leads to the sign-in's error page, with "Back to sign in" and, as every error of that page, "Contact Support" (PUBLIC-F18), without creating or linking anything. Linking Google to an open session without signing in with it is not allowed: the same page says that Google is only linked by signing in with the Google account of the email.
 Involved: none
 
@@ -893,11 +895,11 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. Something in erplora.com has to tell a person: a code, a link, an invitation, an invoice, a change in their business.
+1. Something in erplora.com has to tell a person: a code, a link, an invitation, an invoice, a change in their business, the welcome to a new account.
 2. The email carries ERPlora's brand, the same in all of them: the coloured stripe on top, the logo, the text and the footer "Sent by ERPlora" with the link to erplora.com. A code stands alone, in its box, and the links can be clicked.
 3. Each email comes in two versions that say the same, formatted and as text, so it reads in any mail program, and in the language of whoever gets it; the ERPlora team's (reported problems, the messages to support, the contact form, authorisations to review), in the team's.
 4. Only the logo is downloaded from the email, from erplora.com: nothing else is asked of another website.
-5. The email leaves from ERPlora's address through AWS's mail service.
+5. The email leaves from ERPlora's address, noreply@erplora.com, through OVH's mail server.
 6. If the service does not answer, erplora.com waits a few seconds, never minutes, and tries once more.
 In: the notice, its data, the recipient and their language.
 Out: the email sent, formatted and as text. On the developer's computer and in the tests, the email is written to a folder and never leaves.
@@ -960,4 +962,18 @@ In: nothing: the person does nothing different.
 Out: the same answer as always, a few seconds late; or, past the time, a 503 answer with `Retry-After` and never a server error page. A program receives the code `database_unavailable`. Search engines understand that the web comes back soon.
 If it fails: what may have been applied is never repeated blindly, and each outcome says its own. If the save was already confirmed and the cut only took its answer, the person reads "It was saved, but the connection was lost before the answer arrived. Reload the page in a few seconds to see it." and a program, the code `database_answer_lost`: there is nothing to check. A cut while a save was being confirmed leaves its result unknown, and any other change may have done something outside the database (a Stripe charge, an invoice, an email, the VIES check or the certificate of an own domain): the person reads "The connection was lost while this was being saved. Check whether it was saved before trying again." and a program, the code `database_outcome_unknown`. What is no cut (a query that takes too long, a fault of the program) stays the error it always was. The businesses' calls to `/internal`, Stripe's and Meta's notices and `/readyz` get their 503 at once, without waiting: the first two try again on their own, and `/readyz` has to say the database is gone before its probes give up.
 Involved: hubs (their calls get the 503 and try again), billing (Stripe's notices get the 503 and try again), whatsapp (Meta's notices, too), ACCOUNTS-F43 (the same page), ACCOUNTS-F21 and ACCOUNTS-F22 (Profile and Preferences, which may repeat, like the changes of step 3), hubs (the changes of a business and of its people in step 3)
+
+### ACCOUNTS-F51 Welcome a new account
+Status: done
+Actor: system
+Screen: none
+Steps:
+1. A new account is ready to be used: in the sign-up with email and password, on typing the right code (ACCOUNTS-F02); in the sign-up with Google, as it is created (ACCOUNTS-F06).
+2. erplora.com sends it a welcome email in the account's language: "Welcome to ERPlora".
+3. The email offers, free of charge, the initial setup and getting their business up and running, and free support for whatever they need, and says how to ask for it: the panel's support chat (SUPPORT-F01), WhatsApp or the support email, each with its link.
+4. To get in touch, replying to the email is enough: the reply reaches support.
+In: the new account, its email and its language.
+Out: a single welcome email per account, from the usual address (ACCOUNTS-F46) and with replies going to the support address. Changing the account's email later (ACCOUNTS-F21) or confirming another address does not send it again.
+If it fails: if the email cannot leave, it is logged and the sign-up goes on: the person gets in all the same. Accounts made by an invitation to a business, demo accounts and ERPlora staff accounts do not get it.
+Involved: support (the panel's support chat)
 

@@ -946,6 +946,34 @@ msgstr "El correo de tu cuenta de ERPlora es ahora %(email)s."
 msgid "If you did not change it, write to %(support)s at once."
 msgstr "Si no lo has cambiado tú, escribe cuanto antes a %(support)s."
 
+msgid "Welcome to ERPlora"
+msgstr "Te damos la bienvenida a ERPlora"
+
+msgid "Welcome to ERPlora, and thank you for signing up."
+msgstr "Te damos la bienvenida a ERPlora. Gracias por registrarte."
+
+msgid ""
+"We will do the initial setup with you and get your business up and running, free of charge, and you have "
+"free support for whatever you need. You only have to get in touch:"
+msgstr ""
+"Hacemos contigo, sin coste, la configuración inicial y la puesta en marcha de tu negocio, y tienes soporte "
+"gratuito para lo que necesites. Solo tienes que ponerte en contacto con nosotros:"
+
+msgid "Support chat in your panel: %(url)s"
+msgstr "Chat de soporte en tu panel: %(url)s"
+
+msgid "WhatsApp: %(url)s"
+msgstr "WhatsApp: %(url)s"
+
+msgid "Email: %(email)s"
+msgstr "Correo: %(email)s"
+
+msgid "Or simply reply to this email."
+msgstr "O, si lo prefieres, responde a este correo."
+
+msgid "The ERPlora team"
+msgstr "El equipo de ERPlora"
+
 msgid "There is no change of email waiting for a code: ask for a new one."
 msgstr "No hay ningún cambio de correo esperando un código: pide uno nuevo."
 

@@ -292,6 +292,8 @@ inglés» y el «mensaje en español» (vacío, quien visita en español lee el 
 | ACCOUNTS-F47 | Moverse por el panel | hecho |
 | ACCOUNTS-F48 | Pasar la QA maestra de erplora.com | hecho |
 | ACCOUNTS-F49 | Entrar como cuenta de revisión de tienda sin el código por correo | hecho |
+| ACCOUNTS-F50 | Esperar a la base de datos cuando se corta un momento | hecho |
+| ACCOUNTS-F51 | Dar la bienvenida a una cuenta nueva | hecho |
 
 ### ACCOUNTS-F01 Crear la cuenta
 Estado: hecho
@@ -317,7 +319,7 @@ Pasos:
 3. Si no le llegó, pulsa «Enviar un código nuevo» las veces que haga falta, una cada 10 segundos, durante los 15 minutos que se le espera; si se equivocó de dirección, «Usar otro correo electrónico» vuelve a la **Entrada** sin nada de la dirección equivocada. Vuelva por donde vuelva, la **Entrada** está vacía, sin correo ni contraseña en ninguna de sus dos pestañas.
 4. Con el código bueno queda confirmada y dentro, sin volver a escribir la contraseña: va adonde iba o a la **Entrada** con su sesión.
 Entra: el código de seis cifras.
-Sale: el correo confirmado y la sesión abierta.
+Sale: el correo confirmado y la sesión abierta; la primera vez que la cuenta confirma su correo, el correo de bienvenida (ACCOUNTS-F51).
 Si falla: un código equivocado sale debajo del campo y se puede volver a escribir; tras 3 fallos o pasado su tiempo, el código deja de valer y la **Entrada** dice «Tu código ha caducado o se ha escrito mal demasiadas veces…»; un código nuevo antes de tiempo se frena; pasados los 15 minutos, «Enviar un código nuevo» no manda ninguno y también lleva a la **Entrada** con ese aviso.
 Implicados: ninguno
 
@@ -372,7 +374,7 @@ Pasos:
 3. Si ya hay una cuenta de erplora.com con ese correo, entra en ella, Google queda enlazado y a su correo le llega el aviso «Se ha añadido el acceso con Google a tu cuenta»; si no la hay, la cuenta se crea con el correo ya confirmado y sin formulario.
 4. Dentro, va adonde iba o a la **Entrada** con su sesión; con la app autenticadora, primero pasa por **Verificación en dos pasos**.
 Entra: lo que Google confirma (correo, nombre y apellidos) y adónde iba.
-Sale: la cuenta de Google enlazada y, si es nueva, la cuenta, sin contraseña (se pone con «¿Olvidaste tu contraseña?») y con el idioma de la página, como en ACCOUNTS-F01; entrar en una cuenta que ya existe no cambia su idioma. Google no pide el código del correo: ya lo prueba él.
+Sale: la cuenta de Google enlazada y, si es nueva, la cuenta, sin contraseña (se pone con «¿Olvidaste tu contraseña?») y con el idioma de la página, como en ACCOUNTS-F01; entrar en una cuenta que ya existe no cambia su idioma. Google no pide el código del correo: ya lo prueba él. Una cuenta nueva recibe al momento el correo de bienvenida (ACCOUNTS-F51).
 Si falla: «Cancelar» en Google no es un error: vuelve a la **Entrada**. Un error de Google o un correo que Google no confirma lleva a la página de error de la entrada, con «Volver a iniciar sesión» y, como todos los errores de esa página, «Contactar Soporte» (PUBLIC-F18), sin crear ni enlazar nada. Enlazar Google a una sesión abierta sin entrar con él no se permite: la misma página dice que Google solo se vincula entrando con la cuenta de Google del correo.
 Implicados: ninguno
 
@@ -916,11 +918,11 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Algo en erplora.com tiene que avisar a una persona: un código, un enlace, una invitación, una factura, un cambio en su negocio.
+1. Algo en erplora.com tiene que avisar a una persona: un código, un enlace, una invitación, una factura, un cambio en su negocio, la bienvenida a una cuenta nueva.
 2. El correo lleva la marca de ERPlora, igual en todos: la franja de color arriba, el logo, el texto y el pie «Enviado por ERPlora» con el enlace a erplora.com. Un código va solo, en su recuadro, y los enlaces se pueden pulsar.
 3. Cada correo va en dos versiones que dicen lo mismo, con formato y en texto, para que se lea en cualquier programa de correo, y en el idioma de quien lo recibe; los del equipo de ERPlora (los problemas reportados, los mensajes a soporte, el formulario de contacto, las autorizaciones por revisar), en el del equipo.
 4. Del correo solo se descarga el logo, desde erplora.com: nada más se pide a otra web.
-5. El correo sale desde la dirección de ERPlora por el servicio de correo de AWS.
+5. El correo sale desde la dirección de ERPlora, noreply@erplora.com, por el servidor de correo de OVH.
 6. Si el servicio no contesta, erplora.com espera unos segundos, nunca minutos, y lo vuelve a intentar una vez.
 Entra: el aviso, sus datos, el destinatario y su idioma.
 Sale: el correo enviado, con formato y en texto. En el ordenador de quien programa y en las pruebas, el correo se escribe en una carpeta y nunca sale.
@@ -984,6 +986,20 @@ Sale: la misma respuesta de siempre, con unos segundos de retraso; o, pasado el 
 Si falla: lo que pudo aplicarse no se repite nunca a ciegas, y cada resultado dice el suyo. Si el guardado ya se había confirmado y el corte se llevó solo la respuesta, la persona lee «Se ha guardado, pero la conexión se ha perdido antes de llegar la respuesta. Recarga la página en unos segundos para verlo.» y un programa, el código `database_answer_lost`: no hay nada que comprobar. Un corte mientras se confirmaba un guardado deja el resultado sin saberse, y cualquier otro cambio pudo haber hecho algo fuera de la base (un cobro de Stripe, una factura, un correo, la consulta a VIES o el certificado de un dominio propio): la persona lee «Se ha perdido la conexión mientras se guardaba. Comprueba si se ha guardado antes de volver a intentarlo.» y un programa, el código `database_outcome_unknown`. Lo que no es un corte (una consulta que tarda demasiado, un fallo del programa) sigue siendo el error de siempre. Las llamadas de los negocios a `/internal`, los avisos de Stripe y de Meta y `/readyz` reciben su 503 al momento, sin esperar: los dos primeros reintentan por su cuenta, y `/readyz` tiene que decir que la base no está antes de que sus sondas se cansen.
 Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos de Stripe reciben el 503 y reintentan), whatsapp (los avisos de Meta, igual), ACCOUNTS-F43 (la misma página), ACCOUNTS-F21 y ACCOUNTS-F22 (Perfil y Preferencias, que se pueden repetir, como los cambios del paso 3), hubs (los cambios de un negocio y de su gente del paso 3)
 
+### ACCOUNTS-F51 Dar la bienvenida a una cuenta nueva
+Estado: hecho
+Actor: sistema
+Pantalla: ninguna
+Pasos:
+1. Una cuenta nueva queda lista para usarse: en el alta con correo y contraseña, al escribir el código bueno (ACCOUNTS-F02); en el alta con Google, al crearse (ACCOUNTS-F06).
+2. erplora.com le manda un correo de bienvenida en el idioma de la cuenta: «Te damos la bienvenida a ERPlora».
+3. El correo le ofrece, sin coste, la configuración inicial y la puesta en marcha de su negocio, y soporte gratuito para lo que necesite, y le dice cómo pedirlo: el chat de soporte del panel (SUPPORT-F01), WhatsApp o el correo de soporte, cada uno con su enlace.
+4. Para ponerse en contacto le basta con responder al correo: la respuesta llega a soporte.
+Entra: la cuenta nueva, su correo y su idioma.
+Sale: un solo correo de bienvenida por cuenta, desde la dirección de siempre (ACCOUNTS-F46) y con la respuesta dirigida a la dirección de soporte. Cambiar después el correo de la cuenta (ACCOUNTS-F21) o confirmar otra dirección no lo vuelve a mandar.
+Si falla: si el correo no puede salir, queda en el registro y el alta sigue: la persona entra igual. No lo reciben las cuentas que crea una invitación a un negocio, las de demostración ni las del personal de ERPlora.
+Implicados: support (el chat de soporte del panel)
+
 ## Para quien lo mantiene
 
 - Anatomía, operaciones y decisiones: `accounts/README.md` (allauth headless, puertas cerradas, sesiones,
@@ -1015,6 +1031,14 @@ Implicados: hubs (sus llamadas reciben el 503 y reintentan), billing (los avisos
   «Last updated» de `/legal/terms/` y `/legal/privacy/`; `tests/test_terms.py` falla si una página cambia
   su fecha sin la versión. `services.accept_legal_texts` escucha `user_signed_up` de allauth y
   `user_logged_in` de Django.
+- Bienvenida (ACCOUNTS-F51): `services/welcome.py` escucha dos señales de allauth. `user_signed_up` solo manda si la
+  cuenta ya tiene un correo confirmado (el alta con Google; la de correo aún no lo tiene). `email_confirmed` (el
+  código del alta o el de ACCOUNTS-F03) solo manda si es la primera dirección confirmada de la cuenta y la cuenta no
+  es del personal. El cambio de correo de Perfil (ACCOUNTS-F21) no emite `email_confirmed`, las cuentas de una
+  invitación prueban su buzón con el restablecimiento (`mailbox_proof`) y las de demostración nacen confirmadas: no
+  pasan por esas señales. El correo es `emails.send_welcome`, con `Reply-To` a `SUPPORT_EMAIL` y los enlaces al chat
+  del panel (`base.navigation.SUPPORT`), a `SUPPORT_WHATSAPP_URL` y a `SUPPORT_EMAIL`, los dos de settings. Sus
+  pruebas, solo de servidor, en `tests/test_welcome.py`.
 - Freno (ACCOUNTS-F11): todos los límites escritos en `ACCOUNT_RATE_LIMITS` de `config/settings/accounts.py`
   (`login_failed` 5/5m por dirección y por cuenta, `reset_password` 10/h por dirección y 5/h por cuenta y
   `code_attempts`, nuestro, 10 códigos rechazados en 5 minutos por dirección) sobre la caché de Django (Valkey en
