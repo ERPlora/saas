@@ -275,7 +275,7 @@ class TestOneCodeNeverTwo:
 
         assert response.status_code == 200
         assert response.json()["meta"]["is_authenticated"] is True
-        assert len(mail.outbox) == 1
+        assert [m.subject for m in mail.outbox[1:]] == ["Welcome to ERPlora"]  # the welcome, never a second code
         assert _signed_in_email(browser) == NEWCOMER
 
     def test_an_address_never_proven_gets_only_the_code_that_proves_it(
@@ -289,7 +289,7 @@ class TestOneCodeNeverTwo:
             _post(browser, VERIFY_EMAIL, {"key": _six_digits(message)}).status_code
             == 200
         )
-        assert len(mail.outbox) == 1
+        assert [m.subject for m in mail.outbox[1:]] == ["Te damos la bienvenida a ERPlora"]
         assert _signed_in_email(browser) == unverified.email
         assert EmailAddress.objects.get(email=unverified.email).verified is True
 

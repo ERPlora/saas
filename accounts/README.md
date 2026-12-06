@@ -91,6 +91,10 @@ ningún rol tiene su permiso.
   contraseña» y en el enlace de «¿Has olvidado tu contraseña?», `password_unchanged` debajo del campo. La página
   del enlace enseña la misma pista y fuerza que Cuenta (`frontend/password.ts`, contra el correo que devuelve
   la comprobación del enlace).
+- **Bienvenida** (ACCOUNTS-F51): `services.welcome` escucha `user_signed_up` (manda si la cuenta ya tiene un correo
+  confirmado: el alta con Google) y `email_confirmed` (manda si es la primera dirección confirmada de una cuenta que
+  no es del personal: el código del alta). Una sola vez por cuenta sin campo propio; `emails.send_welcome` responde a
+  `SUPPORT_EMAIL`.
 - **Términos aceptados** (ACCOUNTS-F10): `User.terms_accepted_at`, `terms_version` y `privacy_version`
   (solo lectura en el admin). `services.accept_legal_texts` escucha `user_signed_up` (allauth, también el alta
   con Google) y `user_logged_in` (Django): guarda la fecha y las versiones vigentes (`models.TERMS_VERSION` y
