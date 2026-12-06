@@ -14,7 +14,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sites",
     "django.contrib.sitemaps",
-    # The HNSW index migration assistant/0004 creates and 0005 removes (pgvector): its index classes need it.
+    # The full-text search of the assistant's documentation (assistant.DocChunk) and its GIN index.
     "django.contrib.postgres",
     "allauth",
     "allauth.account",

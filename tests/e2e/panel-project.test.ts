@@ -122,7 +122,7 @@ describe('panelServers', () => {
   });
 
   it("with QA_REAL_PROVIDER=1 names the real «openai» as the services' provider and gives production's 30 messages", () => {
-    // assistant-battery.spec.ts: the embeddings of the documentation search go to OpenAI, and the battery's questions
+    // assistant-battery.spec.ts: the services' provider is the real one the seed keeps, and the battery's questions
     // fit in the month of an account as in production. Both Djangos, so the twin never answers with the fake one.
     const real = Object.fromEntries(
       panelServers(SAAS_DIR, 5225, STACK, { QA_REAL_PROVIDER: '1' }).map((server) => [server.name, server]),

@@ -244,25 +244,12 @@ class TurnIn(CallerIn):
 
 
 class ServiceConnectionOut(Schema):
-    """What a service needs of its provider: its address and its key (the embeddings and the dictation, of the
-    services' provider of OpenAI's API)."""
+    """What a service needs of its provider: its address and its key (the dictation, of the services' provider of
+    OpenAI's API)."""
 
     provider: str
     base_url: str
     api_key: SecretStr
-
-
-class EmbeddingsIn(CallerIn):
-    """The texts whose fingerprints (vectors) the Hub's index keeps, 1 to 256."""
-
-    texts: list[str] = Field(min_length=1, max_length=256)
-
-    @field_validator("texts")
-    @classmethod
-    def _no_empty_text(cls, texts):
-        if any(not text.strip() for text in texts):
-            raise ValueError("every text must have something written")
-        return texts
 
 
 class DictationIn(Schema):
@@ -358,30 +345,20 @@ class DocsListOut(Schema):
 
 
 class DocChunkIn(Schema):
-    """An excerpt of the source and its fingerprint (``EMBEDDING_DIMENSIONS`` numbers)."""
+    """An excerpt of the source."""
 
     path: str = Field(min_length=1, max_length=255)
     lang: DocLanguage
     heading: str
     text: str = Field(min_length=1)
-    embedding: list[float]
-
-    @field_validator("embedding")
-    @classmethod
-    def _of_the_model(cls, embedding):
-        from assistant.models import EMBEDDING_DIMENSIONS
-
-        if len(embedding) != EMBEDDING_DIMENSIONS:
-            raise ValueError(f"a fingerprint has {EMBEDDING_DIMENSIONS} numbers, not {len(embedding)}")
-        return embedding
 
 
 class DocsIndexIn(Schema):
-    """A batch of what a source has now: the excerpts whose fingerprint was just computed (new ones, or every one with
-    ``--full``) and, with the last batch, the hash of each excerpt the source keeps (``keep``: the others go)."""
+    """What a source has now: the hash of each excerpt it keeps (``keep``: the others go) and the excerpts the index
+    does not have yet (``chunks``)."""
 
     source: DocSource
-    keep: list[str] | None = None
+    keep: list[str]
     chunks: list[DocChunkIn] = Field(default_factory=list)
 
 
@@ -389,8 +366,8 @@ class DocsIndexOut(Schema):
     source: DocSource
     #: The excerpts the source has in the index now.
     chunks: int
-    #: Those of the batch, written with their fingerprint.
-    embedded: int
+    #: The new ones, written.
+    written: int
     #: Those that are not kept, deleted.
     deleted: int
 

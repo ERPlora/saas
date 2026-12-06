@@ -2,7 +2,6 @@
 live or at once, the allowance, the search in ERPlora's documentation, the report of an answer) and
 ``POST /internal/speech/…`` (the dictation and the reading aloud). The Hub never speaks to a provider: it calls these,
 and erplora.com keeps the provider's key, chooses the model, counts the plan's messages and forgets the conversation.
-The Hub keeps no index of its own: the embeddings door stays open for one that would, but no Hub calls it.
 
 Server to server, signed as every ``/internal`` call (``accounts.signing``: v1 over the body or v2 over the method,
 the path and the body; ±300 s; the current or the previous secret), so no CSRF token. Plain Django views, as
@@ -44,7 +43,6 @@ from assistant.schemas import (
     DictationIn,
     DocsSearchDoorIn,
     DocsSearchIn,
-    EmbeddingsIn,
     NoInput,
     ReportIn,
     ReportSendIn,
@@ -60,7 +58,7 @@ from assistant.turn_outcome import Outcome
 
 logger = logging.getLogger(__name__)
 
-#: The largest body of a door that carries no file: an allowance, a report or a batch of texts to embed.
+#: The largest body of a door that carries no file: an allowance, a report or a search.
 SMALL_BODY_BYTES = 1024 * 1024
 #: The largest body of a turn: its text (``turn.MAX_TEXT_BYTES``) and its attachments (``attachments``).
 TURN_BODY_BYTES = 32 * 1024 * 1024
@@ -195,10 +193,8 @@ async def chat(call: Call) -> HttpResponse:
     return JsonResponse({**body, "quota": usage})
 
 
-# --- Embeddings and voice --------------------------------------------------------------
+# --- Voice ----------------------------------------------------------------------------
 
-#: The body of a batch of texts to embed (256 descriptions of the Hub's modules fit many times over).
-EMBED_BODY_BYTES = 2 * 1024 * 1024
 #: The body of a dictation: its audio in base64 and a little more.
 TRANSCRIBE_BODY_BYTES = 4 * 1024 * 1024
 
@@ -222,20 +218,6 @@ async def record(caller: Caller, model: str, **spent) -> None:
     await sync_to_async(services.turn_usage.usage_record)(
         platform_context(), UsageRecordIn(caller=caller, model=model, **spent)
     )
-
-
-@door(EmbeddingsIn, bucket="embed", rate="ASSISTANT_EMBED_RATELIMIT", max_bytes=EMBED_BODY_BYTES)
-async def embeddings(call: Call) -> HttpResponse:
-    """The fingerprints of ``texts``, in their order: ``{embeddings, model}``, for a Hub that keeps an index of its
-    own (none does today: they search ERPlora's documentation through ``docs_search``). The tokens and their cost go
-    to the business's month; the allowance of messages is not looked at."""
-    service = await services_connection()
-    try:
-        vectors, tokens = await media.embed(service, call.data.texts)
-    except media.MediaFailed as problem:
-        return media_failed(problem)
-    await record(call.caller, media.EMBEDDING_MODEL, tokens_embedding=tokens, cost_usd=media.embedding_cost(tokens))
-    return JsonResponse({"embeddings": vectors, "model": media.EMBEDDING_MODEL})
 
 
 async def dictation(caller: Caller, data: DictationIn) -> dict:
@@ -298,14 +280,11 @@ async def synthesize(call: Call) -> HttpResponse:
 
 @door(DocsSearchDoorIn, bucket="docs", rate="ASSISTANT_DOCS_RATELIMIT")
 async def docs_search(call: Call) -> HttpResponse:
-    """The excerpts of ERPlora's documentation nearest to the person's ``query``, in ``language``:
+    """The excerpts of ERPlora's documentation that answer the person's ``query``, in ``language``:
     ``{results: [{source, path, heading, text, score, lang}]}``, at most ``limit`` (12). The very search of the panel's
-    ``assistant.docs.search`` over the same index, run as the platform in the caller's language; the question's
-    fingerprint is computed first, outside any transaction, and kept a day. 409 ``assistant.provider_not_configured``
-    without the services' provider, 503 ``assistant.provider_unavailable`` when it fails; an empty index answers no
-    excerpt. No message of the allowance is spent."""
+    ``assistant.docs.search`` over the same index, run as the platform in the caller's language; an empty index
+    answers no excerpt. No provider is called and no message of the allowance is spent."""
     data = call.data
-    await queries.docs.prepare_questions([data.query])
     ctx = replace(platform_context(), language=data.language)
     found = await sync_to_async(queries.docs.docs_search)(ctx, DocsSearchIn(query=data.query, limit=data.limit))
     return JsonResponse(found.model_dump(mode="json"))

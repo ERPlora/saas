@@ -1,8 +1,6 @@
-"""The services the assistants use besides the turn: the fingerprints (embeddings) of
-the Hub's index and of the panel's documentation (``index_docs``, ``assistant.docs.search``) and the transcription of a
-dictation, by OpenAI's API, through the services' provider (``assistant.service.connection``:
-``ASSISTANT_SERVICE_PROVIDER``), its key read from the environment. The reading aloud of an answer has no engine
-(``SPEECH_ENGINE``).
+"""The services the assistants use besides the turn: the transcription of a dictation, by OpenAI's API, through the
+services' provider (``assistant.service.connection``: ``ASSISTANT_SERVICE_PROVIDER``), its key read from the
+environment. The reading aloud of an answer has no engine (``SPEECH_ENGINE``).
 
 Each call goes over ``httpx``, with no SDK, the same way as ``assistant.providers``. A failure is a ``MediaFailed``
 with the provider's class (rejected, or worth trying again) and never the key nor the provider's words (they could
@@ -15,7 +13,6 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable
-from decimal import Decimal
 
 import httpx
 
@@ -25,9 +22,6 @@ from base import tls
 
 logger = logging.getLogger(__name__)
 
-#: The model of the fingerprints, always the same (the Hub's index compares vectors of one model), and its price.
-EMBEDDING_MODEL = "text-embedding-3-small"
-EMBEDDING_PRICE_PER_1M = Decimal("0.02")
 TRANSCRIBE_MODEL = "whisper-1"
 #: A few seconds of speech fit many times over.
 MAX_AUDIO_BYTES = 2 * 1024 * 1024
@@ -66,10 +60,10 @@ class MediaFailed(Exception):
         return "assistant.provider_unavailable" if self.retriable else "assistant.provider_rejected"
 
 
-async def _post(service: ServiceConnectionOut, path: str, *, timeout: httpx.Timeout = TIMEOUT, **request) -> httpx.Response:
+async def _post(service: ServiceConnectionOut, path: str, **request) -> httpx.Response:
     headers = {"Authorization": f"Bearer {service.api_key.get_secret_value()}"}
     try:
-        async with httpx.AsyncClient(timeout=timeout, verify=tls.trusted_context("assistant.media")) as client:
+        async with httpx.AsyncClient(timeout=TIMEOUT, verify=tls.trusted_context("assistant.media")) as client:
             response = await client.post(f"{service.base_url}{path}", headers=headers, **request)
     except tls.TrustStoreUnreadable:
         raise MediaFailed(retriable=False) from None
@@ -80,30 +74,6 @@ async def _post(service: ServiceConnectionOut, path: str, *, timeout: httpx.Time
         logger.warning("assistant.media.failed path=%s status=%s", path, response.status_code)
         raise MediaFailed(retriable=is_retriable_status(response.status_code), status=response.status_code)
     return response
-
-
-async def embed(
-    service: ServiceConnectionOut, texts: list[str], *, timeout: httpx.Timeout = TIMEOUT
-) -> tuple[list[list[float]], int]:
-    """A vector per text, in the order of ``texts``, and the tokens the provider counted; ``timeout`` bounds a call
-    that waits inside a transaction (``assistant.docs.search``)."""
-    response = await _post(service, "/embeddings", timeout=timeout, json={"model": EMBEDDING_MODEL, "input": texts})
-    try:
-        body = response.json()
-        rows = sorted(body["data"], key=lambda row: row["index"])
-        vectors = [[float(value) for value in row["embedding"]] for row in rows]
-        tokens = int((body.get("usage") or {}).get("total_tokens") or 0)
-    except (ValueError, KeyError, TypeError):
-        logger.warning("assistant.media.unreadable path=/embeddings")
-        raise MediaFailed(retriable=True) from None
-    if len(vectors) != len(texts):
-        logger.warning("assistant.media.unreadable path=/embeddings vectors=%s texts=%s", len(vectors), len(texts))
-        raise MediaFailed(retriable=True)
-    return vectors, tokens
-
-
-def embedding_cost(tokens: int) -> Decimal:
-    return EMBEDDING_PRICE_PER_1M * tokens / Decimal(1_000_000)
 
 
 async def transcribe(service: ServiceConnectionOut, audio: bytes, mime_type: str, language: str) -> str:

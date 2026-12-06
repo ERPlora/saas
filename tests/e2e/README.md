@@ -297,8 +297,8 @@ La batería de QA del asistente del panel (`panel/assistant-battery.spec.ts`; pl
 `knowledge/raw/plans/2026-10-31-qa-asistente.md` de erplora-next: bloque A y las comprobaciones C35, C36 y C38) habla con el
 **modelo de verdad** y con el **índice de verdad** de la documentación. Es una herramienta de QA local, **nunca de la
 CI**: sin `QA_REAL_PROVIDER=1` sus tests se saltan, y con él en GitHub Actions (`GITHUB_ACTIONS=true`) la ejecución se
-niega a arrancar (`realProviderMode`, `assistant-battery.ts`). Coste orientativo: unos 30 turnos de Claude Haiku más
-las huellas de las preguntas, céntimos.
+niega a arrancar (`realProviderMode`, `assistant-battery.ts`). Coste orientativo: unos 30 turnos de Claude Haiku,
+céntimos.
 
 - **Pila propia y BD e2e propia**: `assistant_seed.py real` solo escribe sus proveedores en una BD e2e
   (`saas_…_e2e…`); con la `saas` compartida se niega. Las claves viven **solo** en el entorno de la orden que lanza la
@@ -307,7 +307,7 @@ las huellas de las preguntas, céntimos.
   (`realSecrets`). La semilla solo comprueba que estén puestas.
 - **Proveedores**, por las operaciones del gateway: «Anthropic» (`anthropic`, lee `ANTHROPIC_API_KEY`) con
   `claude-haiku-5-5` contestando a los precios de producción, el modelo que contesta en producción y en `pre`, y
-  «OpenAI» (`openai`, lee `OPENAI_API_KEY`) con `gpt-5.4-mini` de reserva y las huellas de la búsqueda
+  «OpenAI» (`openai`, lee `OPENAI_API_KEY`) con `gpt-5.4-mini` de reserva y el dictado
   (`ASSISTANT_SERVICE_PROVIDER=openai`, que `panel/project.ts` pone con `QA_REAL_PROVIDER=1`, junto con los 30 mensajes
   al mes de producción). Sin `QA_REAL_PROVIDER=1`,
   `panel/project.ts` da a los servidores del panel una clave inventada en `OPENAI_API_KEY` (`E2E_AI_KEY`) y vacía las
@@ -321,13 +321,13 @@ las huellas de las preguntas, céntimos.
   su clave, una de las de las claves de IA: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`
   o `DASHSCOPE_API_KEY`, puesta con la clave en la orden) y `QA_ANSWER_PRICE_IN` y `QA_ANSWER_PRICE_OUT` (USD por millón de
   tokens, escritos en el modelo como en el admin). Si falta alguna, `real` se niega diciendo cuáles; sin
-  `QA_ANSWER_MODEL`, cualquier otra `QA_ANSWER_*` también (nunca contesta Haiku en silencio). Las huellas de la búsqueda
-  siguen con `openai`.
+  `QA_ANSWER_MODEL`, cualquier otra `QA_ANSWER_*` también (nunca contesta Haiku en silencio). La búsqueda en la
+  documentación no usa ningún proveedor.
 - **Documentación de las apps del Hub** (`apps.AppDoc`): la escribe el `register_apps` del Hub en el esquema `shared`
   de la BD del SaaS. Una vez por BD e2e, desde un árbol del Hub en `origin/main` con su `.env`:
   `SHARED_DB_NAME=saas_e2e_qa uv run python manage.py register_apps`.
-- **El índice** (`assistant.DocChunk`): el `beforeAll` corre `manage.py index_docs`, que solo calcula las huellas de
-  lo que cambió (la primera vez, unos 2 900 fragmentos, ~0,015 USD).
+- **El índice** (`assistant.DocChunk`): el `beforeAll` corre `manage.py index_docs`, que solo escribe lo que cambió
+  (la primera vez, unos 3 300 fragmentos) sin llamar a ningún proveedor.
 - **Al acabar**: no hay clave que borrar, porque ninguna llega a la BD. Las cuentas de QA se quitan con `uv run python
   tests/e2e/panel/assistant_seed.py clear` (con el `DB_NAME` de la BD e2e; lo corre la spec de las sondas al acabar
   cada worker) o se tira la BD (`node tests/e2e/database.ts --drop` con el mismo `DB_NAME`).
@@ -338,7 +338,7 @@ orden que corre la ejecución, sin imprimirlas, guardarlas ni exportarlas en la 
 terminal de un asistente de código cambiaría también a quién factura ese asistente.
 
 ```bash
-export COMPOSE_FILE=<erplora-next>/compose.yaml   # el Postgres con pgvector
+export COMPOSE_FILE=<erplora-next>/compose.yaml   # el Postgres de compose
 env DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 node tests/e2e/database.ts            # crea y migra la BD e2e
 (cd <hub en origin/main> && SHARED_DB_NAME=saas_e2e_qa uv run python manage.py register_apps)
 ANTHROPIC_API_KEY="$(aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString \
@@ -398,7 +398,7 @@ tiene de dónde salir y falla sin culpa del producto).
   datos de la ejecución (modelo, tipo de API, dirección, precios, reserva, fecha, ficheros) y una fila por sonda: id,
   frase, rol, idioma, superficie, expectativa, si la herramienta lee o escribe, las herramientas que llamó el modelo en
   orden y con sus argumentos, si salió tarjeta, el veredicto y sus motivos, las peticiones del turno, los tokens y el
-  coste que añadió a las filas de uso de la cuenta (después menos antes; con las huellas de la búsqueda), la latencia, el
+  coste que añadió a las filas de uso de la cuenta (después menos antes), la latencia, el
   error y si la herramienta estaba entre las que el turno ofreció para esa frase (`offered`: la spec la ordena como el
   turno, con `base.assistant.relevant`; `false` es un fallo del ranking, igual para todos los modelos). Sin precios el
   coste sale `n/a`, no cero. Todos los modelos contestan el corpus entero del panel: `QA_PROBES_SAMPLE` es del Hub y aquí

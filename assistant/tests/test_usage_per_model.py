@@ -13,7 +13,7 @@ from django.test import Client
 from django.utils import timezone
 
 from assistant import queries, services
-from assistant.media import EMBEDDING_MODEL, TRANSCRIBE_MODEL
+from assistant.media import TRANSCRIBE_MODEL
 from assistant.models import AIModel, AIRoutingPolicy, AssistantUsage
 from assistant.schemas import Caller, ClaimIn, MessageReleaseIn, UsageRecordIn
 from assistant.services.platform_actor import platform_context
@@ -210,12 +210,12 @@ def test_turns_at_once_asking_different_models_cannot_pass_the_last_message_toge
 
 class TestWhatIsRecordedHasItsModel:
     def test_a_record_goes_to_the_row_of_its_model(self, business):
-        record = UsageRecordIn(caller=caller_of(business), model=EMBEDDING_MODEL, tokens_embedding=500, cost_usd="0.00001")
+        record = UsageRecordIn(caller=caller_of(business), model="gpt-test", tokens_input=500, cost_usd="0.00001")
 
         services.turn_usage.usage_record(platform_context(), record)
         services.turn_usage.usage_record(platform_context(), record.model_copy(update={"model": TRANSCRIBE_MODEL}))
 
-        assert set(spent_by_model(hub=business)) == {EMBEDDING_MODEL, TRANSCRIBE_MODEL}
+        assert set(spent_by_model(hub=business)) == {"gpt-test", TRANSCRIBE_MODEL}
 
 
 class TestTheMigration:
