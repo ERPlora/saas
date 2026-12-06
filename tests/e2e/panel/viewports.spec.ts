@@ -182,7 +182,10 @@ for (const name of ['businesses-default', 'business-default-members']) {
         await expect(page.locator('.data-table--fill .data-table__bar')).toBeInViewport();
         await expect(page.locator('.data-table--fill .data-table__pager')).toBeInViewport();
       }
-      // The check of the check: a list that does not fill (no `.panel-fill` chain) is caught.
+      // The check of the check: a list that does not fill (no `.panel-fill` chain) is caught. On a page taller than
+      // the list's own rows, so that a list ending by chance where the page ends cannot pass for one that fills.
+      await page.setViewportSize({ width: 1440, height: 1600 });
+      await settled(page);
       await page.evaluate(() => {
         for (const stack of document.querySelectorAll('.panel-fill')) stack.classList.remove('panel-fill');
       });
