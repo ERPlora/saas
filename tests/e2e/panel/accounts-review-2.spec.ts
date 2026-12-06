@@ -14,6 +14,7 @@ import { djangoPrintWarm } from './django';
 import { expect, test } from './fixtures';
 import { closeOverlays, LANGUAGES, type Lang, openUserMenu, reviewOf, t } from './language-review';
 import { watchPageErrors } from './page-events';
+import { rowText } from './row-actions';
 import { openMenu } from './screen';
 import { signIn, signInThroughPage } from './session';
 
@@ -187,7 +188,8 @@ for (const { lang, locale } of LANGUAGES) {
       const row = page.getByTestId('api-keys-row').filter({ hasText: 'Postman' }).first();
       await review(page, lang, 'ACCOUNTS-F31-listed', async () => {
         await expect(row).toBeVisible();
-        await expect(row).toContainText('erps_live_');
+        // On a phone the prefix waits under the row.
+        expect(await rowText(row)).toContain('erps_live_');
       });
 
       const id = await row.getAttribute('data-id');

@@ -28,11 +28,14 @@ import {
   rowOf,
   shown,
 } from './people';
+import { rowFields } from './row-actions';
 import { captureAtEverySize, toast } from './screen';
 import { apiPost } from './session';
 import { payInStripe, playStripe } from './stripe';
 
 const atEverySize = captureAtEverySize('APP-HUBS-3');
+/** The row of a business in Subscriptions, on the page on screen. */
+const subscriptionOf = (page: Page, id: string) => shown(page).locator(`[data-testid="subscriptions-row"][data-id="${id}"]`);
 
 /**
  * `code` run in the server's own code with Stripe at its boundary: `double` (billing/tests/stripe_double.py, as the Python
@@ -207,7 +210,7 @@ test('HUBS-F28: a business handed over on a paid plan: the new owner keeps it wi
   const lead = shown(theirs).getByTestId(`subscriptions-row-${id}-lead`);
   await atEverySize(theirs, 'HUBS-G82-keep-plan', async () => {
     await expect(lead).toHaveText('Keep it with my card');
-    await expect(shown(theirs).getByTestId('subscription-paid-by-another')).toHaveText('Paid with another account’s card');
+    await expect((await rowFields(subscriptionOf(theirs, id))).getByTestId('subscription-paid-by-another')).toHaveText('Paid with another account’s card');
   });
 
   // «Keep it with my card»: his details first (the payer is still Olga's), then the secure payment, nothing charged today.
@@ -276,7 +279,7 @@ test('HUBS-F28, in Spanish: «Mantenerlo con mi tarjeta» and the secure payment
   const lead = shown(theirs).getByTestId(`subscriptions-row-${id}-lead`);
   await atEverySize(theirs, 'HUBS-G82-keep-plan-es', async () => {
     await expect(lead).toHaveText('Mantenerlo con mi tarjeta');
-    await expect(shown(theirs).getByTestId('subscription-paid-by-another')).toHaveText('Se paga con la tarjeta de otra cuenta');
+    await expect((await rowFields(subscriptionOf(theirs, id))).getByTestId('subscription-paid-by-another')).toHaveText('Se paga con la tarjeta de otra cuenta');
   });
   await lead.click();
   const modal = theirs.getByTestId('checkout-modal');
@@ -342,10 +345,10 @@ test('HUBS-F28, in Spanish: a business handed over and given back is kept with t
   });
   await hers.goto('/dashboard/billing/subscriptions');
   const lead = shown(hers).getByTestId(`subscriptions-row-${id}-lead`);
-  const anotherPays = shown(hers).getByTestId('subscription-paid-by-another');
+  const anotherPays = async () => (await rowFields(subscriptionOf(hers, id))).getByTestId('subscription-paid-by-another');
   await atEverySize(hers, 'HUBS-F28-given-back-billing-es', async () => {
     await expect(lead).toHaveText('Mantener el plan');
-    await expect(anotherPays).toHaveCount(0);
+    await expect(await anotherPays()).toHaveCount(0);
   });
 
   await lead.click();
@@ -353,7 +356,7 @@ test('HUBS-F28, in Spanish: a business handed over and given back is kept with t
   await expect(lead).toHaveText('Cambiar plan');
   expect(kept).toEqual([{ hub_id: id }]);
   await atEverySize(hers, 'HUBS-F28-given-back-kept-es', async () => {
-    await expect(anotherPays).toHaveCount(0);
+    await expect(await anotherPays()).toHaveCount(0);
   });
 
   await context.close();

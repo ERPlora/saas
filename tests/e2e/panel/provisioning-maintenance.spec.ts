@@ -30,6 +30,8 @@ async function atEverySize(page: Page, name: string): Promise<void> {
     expect(await sidewaysScroll(page), `${name} at ${size.width}`).toEqual([]);
     await page.screenshot({ path: shot(`${name}-en-${size.width}x${size.height}`), fullPage: true });
   }
+  // Back to a computer, where the row says its status beside the name.
+  await page.setViewportSize(VIEWPORTS[0]);
 }
 
 test.beforeAll(() => seedPanel());

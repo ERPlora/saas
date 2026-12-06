@@ -11,6 +11,7 @@ import { panelAccount, qaAccount } from './accounts';
 import { businessIdOf } from './businesses';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { watchPageErrors } from './page-events';
+import { rowText } from './row-actions';
 import { captureAtEverySize, dialogInPlace, toast } from './screen';
 import { addAppInCheckout, gotoWithCharge, payInStripe } from './stripe';
 
@@ -215,10 +216,13 @@ test.describe('billing part 2: paid apps and the pages of Billing', () => {
     await page.goto('/dashboard/billing/subscriptions');
     await atEverySize(page, 'BILLING-G94', async () => {
       await expect(page.getByText('Bar Norte').first()).toBeVisible();
-      await expect(page.getByText(/E2E Apps Reports/).first()).toBeVisible();
-      await expect(page.getByText(/E2E Apps Loyalty/).first()).toBeVisible();
+      // On a phone the modules wait under each row: every row is opened in turn.
+      const said: string[] = [];
+      for (const row of await page.getByTestId('subscriptions-row').all()) said.push(await rowText(row));
+      expect(said.join('\n')).toMatch(/E2E Apps Reports/);
+      expect(said.join('\n')).toMatch(/E2E Apps Loyalty/);
       // BILLING-F34: Bar Norte's Bookings ended yesterday and is gone; the bakery's is still had.
-      await expect(page.getByText(/E2E Apps Bookings/).filter({ visible: true })).toHaveCount(1);
+      expect(said.join('\n').match(/E2E Apps Bookings/g)).toHaveLength(1);
     });
     expect(errors).toEqual([]);
   });
