@@ -1,10 +1,10 @@
 """The versioned git hooks of .githooks/, which a clone switches on with ``git config core.hooksPath .githooks``.
 
 pre-push runs the machine's global pre-push first, with the same arguments and input, and then
-``scripts/checks.sh fast`` on every pushed commit, checked out in a temporary worktree with the Python environment of
-the checkout that pushes, which also lends its node_modules and submodules. A red check stops the push. commit-msg,
-pre-commit and applypatch-msg hand over to the global hook of their name, which a repository's core.hooksPath would
-otherwise hide.
+``scripts/checks.sh fast`` on every pushed commit, checked out in a temporary worktree in the user's cache folder, never
+in TMPDIR, with the Python environment of the checkout that pushes, which also lends its node_modules and submodules. A
+red check stops the push. commit-msg, pre-commit and applypatch-msg hand over to the global hook of their name, which a
+repository's core.hooksPath would otherwise hide.
 
 Each test pushes from a throwaway repository, with these hooks and a stand-in for the command that records where and
 how it ran and exits with the code its commit carries in ``verdict``.
@@ -42,10 +42,12 @@ class Sandbox:
         self.checks_log = root / "checks.log"
         self.global_log = root / "global"
         self.scratch = root / "tmp"
+        self.cache = root / ".cache" / "saas-pre-push"
         self.env = {
             key: value
             for key, value in os.environ.items()
-            if not key.startswith("GIT_") and key not in {"UV_PROJECT_ENVIRONMENT", "CHECKS_DEPENDENCIES_FROM"}
+            if not key.startswith("GIT_")
+            and key not in {"UV_PROJECT_ENVIRONMENT", "CHECKS_DEPENDENCIES_FROM", "XDG_CACHE_HOME"}
         }
         self.env.update(
             HOME=str(root),
@@ -172,9 +174,25 @@ def test_the_checks_run_on_the_pushed_commit_and_never_on_the_working_tree(sandb
 
     places = {Path(where) for _, where, _ in sandbox.checks()}
     assert sandbox.work not in places
-    assert all(place.is_relative_to(sandbox.scratch) for place in places)
-    assert list(sandbox.scratch.iterdir()) == []
     assert sandbox.git("worktree", "list", "--porcelain").count("worktree ") == 1
+
+
+@pytest.mark.parametrize("cache_home", [None, "xdg-cache"])
+def test_the_pushed_commit_is_checked_out_in_the_user_s_cache_folder_and_never_in_tmpdir(sandbox, cache_home):
+    """pnpm keeps one store per disk, and in a tree on a tmpfs /tmp it would run from the one there, which the
+    system clears at will."""
+    cache = sandbox.cache
+    if cache_home:
+        sandbox.env["XDG_CACHE_HOME"] = str(sandbox.root / cache_home)
+        cache = sandbox.root / cache_home / "saas-pre-push"
+    sandbox.commit(verdict=0)
+    assert sandbox.push("main").returncode == 0
+
+    places = {Path(where) for _, where, _ in sandbox.checks()}
+    assert places
+    assert all(place.is_relative_to(cache) for place in places), sorted(places)
+    assert list(cache.iterdir()) == []
+    assert list(sandbox.scratch.iterdir()) == []
 
 
 def test_git_inside_the_checks_reads_the_pushed_commit_even_when_the_push_names_its_repository(sandbox):

@@ -10,10 +10,13 @@ What the change touches is what differs from the commit the command is given, un
 Each test here gives it the HEAD of a tree of its own, so that it checks only what the test writes.
 """
 
+import contextlib
 import importlib.util
 import os
 import subprocess
 import sys
+import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -120,17 +123,31 @@ def commit(tree: Path, files: dict[str, str]) -> None:
     )
 
 
+@contextlib.contextmanager
+def head_checked_out() -> Iterator[Path]:
+    """HEAD in a worktree of its own where the hook checks out a pushed commit, the user's cache folder: pnpm keeps
+    one store per disk, and in a tree on a tmpfs /tmp it would run from the one there, which the system clears."""
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "saas-pre-push"
+    cache.mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(prefix="test-checks.", dir=cache))
+    tree = scratch / "tree"
+    subprocess.run(["git", "worktree", "add", "--quiet", "--detach", str(tree), "HEAD"], cwd=REPO, check=True)
+    try:
+        yield tree
+    finally:
+        subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=REPO, check=True)
+        scratch.rmdir()
+
+
 @pytest.fixture
-def head_tree(tmp_path):
+def head_tree():
     """HEAD checked out on its own, with this checkout's command committed on top, so that what a test adds stays out
     of the suite and the command, told to compare with the tree's HEAD, checks only that: were the command itself
     touched, its own tests would run, and each of them runs the command again."""
-    tree = tmp_path / "tree"
-    subprocess.run(["git", "worktree", "add", "--quiet", "--detach", str(tree), "HEAD"], cwd=REPO, check=True)
-    command = {path: (REPO / path).read_text(encoding="utf-8") for path in (COMMAND, *HELPERS) if (REPO / path).is_file()}
-    commit(tree, command)
-    yield tree
-    subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=REPO, check=True)
+    with head_checked_out() as tree:
+        command = {path: (REPO / path).read_text(encoding="utf-8") for path in (COMMAND, *HELPERS) if (REPO / path).is_file()}
+        commit(tree, command)
+        yield tree
 
 
 def test_fast_passes_on_this_tree(head_tree):
