@@ -78,6 +78,13 @@ export interface SubscriptionModuleOut {
   valid_until: string | null;
 }
 
+/** `billing.NextInvoiceOut`: with VAT (`total_cents` null while the payer's place is unknown). */
+export interface NextInvoiceOut {
+  date: string | null;
+  total_cents: number | null;
+  currency: string;
+}
+
 /** `billing.SubscriptionOut`: the subscription of a business after a change, as Stripe left it. */
 export interface SubscriptionOut {
   hub_id: string;
@@ -90,6 +97,8 @@ export interface SubscriptionOut {
   modules: SubscriptionModuleOut[];
   /** A downgrade waiting for the end of the period («Starter from 1 Nov»). */
   scheduled_change: ScheduledChangeOut | null;
+  /** What the business pays from now on, as Billing › Subscriptions says it; `null` when nothing follows. */
+  next_invoice: NextInvoiceOut | null;
 }
 
 /** `billing.StoreCatalogIn`. */

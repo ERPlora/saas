@@ -2,7 +2,7 @@
 import type { SubscriptionDiscountOut } from '../../billing/frontend/discount-types';
 
 import type { InvoiceBusinessOut } from './billing-invoices';
-import type { BillingInterval, ScheduledChangeOut } from './store';
+import type { BillingInterval, NextInvoiceOut, ScheduledChangeOut } from './store';
 
 /** `billing.VatStatus`: the verdict a VAT number gets. */
 export type VatStatus = 'verified' | 'invalid' | 'unavailable' | 'national' | 'outside_vies';
@@ -35,13 +35,6 @@ export interface SubscriptionModuleRowOut {
   source: 'plan' | 'purchase';
   /** Cancelled: it works until then. */
   valid_until: string | null;
-}
-
-/** `billing.NextInvoiceOut`: with VAT (`total_cents` null while the payer's place is unknown). */
-export interface NextInvoiceOut {
-  date: string | null;
-  total_cents: number | null;
-  currency: string;
 }
 
 /** `billing.SubscriptionCanOut`. */

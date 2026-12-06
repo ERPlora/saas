@@ -270,7 +270,6 @@ const BILLING_SCHEMAS: Array<[file: string, names: string[]]> = [
       'SubscriptionListIn',
       'SubscriptionPlanOut',
       'SubscriptionModuleRowOut',
-      'NextInvoiceOut',
       'SubscriptionCanOut',
       'SubscriptionRowOut',
       'SubscriptionListOut',
@@ -278,7 +277,7 @@ const BILLING_SCHEMAS: Array<[file: string, names: string[]]> = [
   ],
   ['billing/schemas/payment_methods.py', ['PaymentMethodIn', 'CardOut', 'LastFailureOut', 'PaymentMethodRowOut', 'PaymentMethodOut']],
   ['billing/schemas/tax.py', ['VatCheckIn', 'VatCheckOut']],
-  ['billing/schemas/subscription_changes.py', ['ScheduledChangeOut']],
+  ['billing/schemas/subscription_changes.py', ['ScheduledChangeOut', 'NextInvoiceOut']],
 ];
 const BILLING_CASES = BILLING_SCHEMAS.flatMap(([file, names]) => names.map((name) => [file, name] as const));
 
