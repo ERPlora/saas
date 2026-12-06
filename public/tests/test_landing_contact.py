@@ -125,8 +125,8 @@ def test_the_reply_time_in_spanish(client):
     assert "Normalmente respondemos en un plazo de 4 horas laborables." in html
 
 
-def test_the_chat_is_written_once(client, monkeypatch):
-    monkeypatch.setattr(context_processors, "SUPPORT_WHATSAPP_URL", "https://wa.me/34600000000")
+def test_the_chat_is_written_once(client, settings):
+    settings.SUPPORT_WHATSAPP_URL = "https://wa.me/34600000000"
 
     for html in (html_of(client, CONTACT), section(html_of(client), "contacto")):
         assert 'href="https://wa.me/34600000000"' in html
