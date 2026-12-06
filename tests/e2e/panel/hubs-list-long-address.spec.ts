@@ -1,7 +1,7 @@
 // flow: HUBS-F09
 // Businesses with a long web address, in Chrome: at every size, in English and in Spanish, each address stays inside
-// its column (or its card), also one with no hyphen to break at, and the «Status» column beside it reads whole, also on
-// a tablet held sideways (1280×665).
+// its column, or inside its field under the row when the column left a narrow table, also one with no hyphen to break
+// at, and the «Status» column beside it reads whole, also on a tablet held sideways (1280×665).
 import { type Page } from '@playwright/test';
 
 import { createAccountWarm, removeAccountsWarm } from './accounts';
@@ -30,16 +30,15 @@ const SIZES = [
 test.beforeAll(() => removeAccountsWarm(PREFIX));
 test.afterAll(() => removeAccountsWarm(PREFIX));
 
-/** Per address on screen, how far its text reaches past the box it is laid out in (its cell, or its card). */
+/** Per address on screen, how far its text reaches past the box it is laid out in (its cell, or its field under the row). */
 function addressesPastTheirBox(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const shown = [...document.querySelectorAll('ion-router-outlet > .ion-page:not(.ion-page-hidden)')].at(-1) ?? document;
     const found: string[] = [];
     for (const host of shown.querySelectorAll<HTMLElement>('[data-testid="business-host"]')) {
-      const boxes = [host.closest('.data-table__cell'), host.closest('.data-table__card-meta-value'), host.closest('.data-table__card')]
-        .filter((box): box is HTMLElement => box instanceof HTMLElement);
+      const boxes = [host.closest('.data-table__cell'), host.closest('.data-table__field')].filter((box): box is HTMLElement => box instanceof HTMLElement);
       if (boxes.length === 0) {
-        found.push(`${host.textContent?.trim()}: in no cell nor card`);
+        found.push(`${host.textContent?.trim()}: in no cell nor field`);
         continue;
       }
       const edge = Math.min(...boxes.map((box) => box.getBoundingClientRect().right));
@@ -50,6 +49,22 @@ function addressesPastTheirBox(page: Page): Promise<string[]> {
     }
     return found;
   });
+}
+
+/** Every address on screen, also the ones under a row (where the column left the table, each row is opened in turn):
+ *  the addresses read, each once, and how far any of them reaches past its box. */
+async function everyAddress(page: Page): Promise<{ seen: string[]; past: string[] }> {
+  const hosts = page.getByTestId('business-host');
+  const seen = new Set((await hosts.allTextContents()).map((text) => text.trim()));
+  const past = await addressesPastTheirBox(page);
+  for (const arrow of await page.locator('[data-testid="businesses-row"] [data-testid$="-expand"]').all()) {
+    await arrow.click();
+    await expect(page.getByTestId('businesses-row-detail').getByTestId('business-host')).toHaveCount(1);
+    await settled(page);
+    seen.add((await page.getByTestId('businesses-row-detail').getByTestId('business-host').textContent())?.trim() ?? '');
+    past.push(...(await addressesPastTheirBox(page)));
+  }
+  return { seen: [...seen], past };
 }
 
 for (const { language, locale } of [
@@ -76,15 +91,15 @@ for (const { language, locale } of [
       await page.setViewportSize(SIZES[0]);
       await page.goto('/dashboard/businesses');
       await expect(page.locator('html')).toHaveAttribute('lang', language);
-      const hosts = page.getByTestId('business-host');
-      await expect(hosts).toHaveCount(3);
+      await expect(page.getByTestId('businesses-row')).toHaveCount(3);
       await expect(page.getByTestId('business-status-why')).toHaveCount(1);
-      for (const host of await hosts.allTextContents()) expect(host.trim()).toMatch(ADDRESS);
 
       for (const size of SIZES) {
         await page.setViewportSize(size);
         await settled(page);
-        expect(await addressesPastTheirBox(page), `an address leaves its box at ${size.width}×${size.height}`).toEqual([]);
+        const { seen, past } = await everyAddress(page);
+        expect(seen, `the three addresses at ${size.width}×${size.height}`).toEqual([expect.stringMatching(ADDRESS), expect.stringMatching(ADDRESS), expect.stringMatching(ADDRESS)]);
+        expect(past, `an address leaves its box at ${size.width}×${size.height}`).toEqual([]);
         await page.screenshot({ path: shot(`hubs-list-long-address-${size.width}x${size.height}-${language}`) });
       }
       expect(errors).toEqual([]);

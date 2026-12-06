@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
-import { mockResizeObserver } from '../../../packages/ui/src/components/DataTable/__tests__/harness';
+import { mockResizeObserver } from '@erplora/ui/testing/data-table';
+
 import { OPEN, PAID, setup, setUpInvoicesTab } from '../__tests__/invoices-tab';
 import { accessibleName, flush, optionValue } from '../__tests__/mount-billing';
 import { browser } from '../browser';

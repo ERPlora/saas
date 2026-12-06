@@ -62,6 +62,18 @@ async function nestedScrollers(page: Page): Promise<string[]> {
   );
 }
 
+/** The invoices whose number its cell cuts, past the cell or with «…»: the first column names the row at every width. */
+async function cutNumbers(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.ion-page:not(.ion-page-hidden) [data-testid="invoices-row"] > th')]
+      .filter((cell) => {
+        const name = cell.querySelector<HTMLElement>('.invoice-number__name');
+        return cell.scrollWidth > cell.clientWidth + 1 || (!!name && name.scrollWidth > name.clientWidth + 1);
+      })
+      .map((cell) => cell.textContent?.trim() ?? ''),
+  );
+}
+
 async function openInvoices(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: VIEWPORTS.find((v) => v.width === width)!.height });
   await page.goto('/dashboard/billing/invoices');
@@ -91,10 +103,11 @@ for (const { width } of VIEWPORTS) {
       await expect(page.locator('.data-table--fill .data-table__bar')).toBeInViewport();
       await expect(page.locator('.data-table--fill .data-table__pager')).toBeInViewport();
     }
+    expect(await cutNumbers(page), `an invoice's number is cut at ${width}`).toEqual([]);
     await page.screenshot({ path: shot(`FIX-DATATABLE-SAAS-${width}`) });
 
-    // «Filters»: the SaaS's own popover, kept in the address and counted on the button; DataTable's funnel
-    // (`filterable`, opt-in) stays off here.
+    // «Filters»: the SaaS's own popover, kept in the address and counted on the button; DataTable's funnel (only for
+    // filters of its own columns) stays off here.
     await expect(page.locator('.data-table--fill .data-table__filter-button')).toHaveCount(0);
     await expect(page.getByTestId('invoices-filters')).toBeVisible();
     const paid = await page.request.get('/api/billing/invoices?status=paid&limit=50');
@@ -126,12 +139,12 @@ test('the check of the check: without the `.panel-fill` chain the list stops fil
   expect(Math.abs((await listFill(page)).offBy)).toBeGreaterThan(2);
   await openInvoices(page, 390);
   await expect(heading(page)).toBeHidden();
-  // A list whose cards scroll on their own (the double scroll) is what nestedScrollers reports.
+  // A list whose rows scroll on their own (the double scroll) is what nestedScrollers reports.
   expect(await nestedScrollers(page)).toEqual([]);
   await page.evaluate(() => {
-    const cards = document.querySelector<HTMLElement>('.ion-page:not(.ion-page-hidden) .data-table--fill .data-table__cards');
-    if (!cards) throw new Error('no cards on the phone');
-    Object.assign(cards.style, { maxHeight: '60px', overflowY: 'auto' });
+    const rows = document.querySelector<HTMLElement>('.ion-page:not(.ion-page-hidden) .data-table--fill .data-table__scroll');
+    if (!rows) throw new Error('no rows on the phone');
+    Object.assign(rows.style, { maxHeight: '60px', overflowY: 'auto' });
   });
   expect(await nestedScrollers(page)).not.toEqual([]);
   await dropChain();

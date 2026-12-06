@@ -205,7 +205,7 @@ for (const { lang, locale } of LANGUAGES) {
         });
         await page.goto('/dashboard/account/security');
         await review(page, lang, 'ACCOUNTS-F18', async () => {
-          await expect(page.getByText(t(lang, 'accounts.account.sessions.title'), { exact: true })).toBeVisible();
+          await expect(page.getByRole('heading', { name: t(lang, 'accounts.account.sessions.title'), exact: true })).toBeVisible();
           await expect(page.getByTestId('sessions-row')).toHaveCount(2);
         });
         await review(page, lang, 'ACCOUNTS-F08', async () => {

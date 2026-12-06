@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Billing → Invoices: ERPlora's invoices of every business the account owns or pays, live, in a server-side
-// DataTable that turns into cards up to 1100 px.
+// DataTable named by their number; a narrow table keeps the status and the amount longest.
 //   - A credit note shows «Credit note» and the invoice it rectifies, with its VeriFactu type and reason.
 //   - The filters (business, status, year) live in the address, so Subscriptions links here with them; an unknown
 //     `?business=` shows every invoice, saying so. They sit in ONE «Filters» control so the toolbar keeps one line.
@@ -33,8 +33,6 @@ import InvoiceFilters from './InvoiceFilters.vue';
 const PAGE_SIZES = [10, 25, 50];
 /** The most rows one page of `billing.invoice.list` holds (its `limit`, 100): past it a phone pages (`maxWindow`). */
 const PAGE_MAX = 100;
-/** The invoices' list is wide: cards up to 1100 px. */
-const CARD_BREAKPOINT = 1100;
 const STATUSES: InvoicePaymentStatus[] = ['paid', 'open'];
 
 const { t, locale } = useI18n();
@@ -149,40 +147,46 @@ watch(live.data, (now) => {
 });
 
 const columns = computed(() => [
-  { key: 'number', label: t('billing.invoices.columns.number'), cell: 'number', width: 'minmax(8.5rem,1.2fr)', priority: 'high' },
+  {
+    key: 'number',
+    label: t('billing.invoices.columns.number'),
+    cell: 'number',
+    format: (_: unknown, row: InvoiceRowOut) => invoiceName(row),
+  },
   {
     key: 'date',
     label: t('billing.invoices.columns.date'),
-    width: 'minmax(6rem,1fr)',
+    priority: 3,
+    minWidth: '7.5rem',
     format: (_: unknown, row: InvoiceRowOut) => formatDate(row.date, locale.value, 'UTC'),
   },
   {
     key: 'business',
     label: t('billing.invoices.columns.business'),
-    width: 'minmax(8rem,1.3fr)',
+    priority: 4,
     format: (_: unknown, row: InvoiceRowOut) => row.business.name,
   },
   {
     key: 'total_cents',
     label: t('billing.invoices.columns.amount'),
     align: 'right',
-    width: 'minmax(5.5rem,1fr)',
+    priority: 2,
+    minWidth: '6.5rem',
     format: (_: unknown, row: InvoiceRowOut) => formatAmount(row.total_cents, row.currency, locale.value),
   },
-  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', width: 'minmax(7.5rem,1fr)' },
+  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1 },
 ] satisfies DataTableColumn<InvoiceRowOut>[]);
 
 const labels = computed(() => ({ loadError: t('billing.invoices.loadError'), retry: t('billing.invoices.retry') }));
 const entityLabel = (count: number) => t('billing.invoices.entity', count);
 
-/** Per row, what the server says (`actions`): «Pay» stays when the others fold. */
+/** Per row, what the server says (`actions`). On a phone they fold into «⋮», «Pay» too, so the status fits. */
 const actions = computed<DataTableAction<InvoiceRowOut>[]>(() => [
   {
     id: 'pay',
     label: t('billing.invoices.pay'),
     icon: 'ion:card-outline',
     color: 'primary',
-    pinned: true,
     showLabel: true,
     hidden: (row) => !isWeb.value || !row.actions.includes('pay'),
     disabled: (row) => !row.can.pay || !!paying.value,
@@ -328,8 +332,6 @@ const freeBusiness = computed(() => {
       :page-size-options="PAGE_SIZES"
       :max-window="PAGE_MAX"
       :page-size-chooser="(live.data.value?.total ?? 0) > PAGE_SIZES[0]"
-      :views="['table', 'cards']"
-      :card-breakpoint="CARD_BREAKPOINT"
       :hide-toolbar-when-empty="!filtered"
       :loading="state.loading.value"
       :error="loadError"
@@ -338,9 +340,6 @@ const freeBusiness = computed(() => {
       :entity-label="entityLabel"
       :columns="columns"
       :actions="actions"
-      :card-title="invoiceName"
-      card-title-column="number"
-      :card-icon="() => 'ion:receipt-outline'"
       @page-change="goToPage"
       @load-more="windowPages += 1"
       @page-size-change="setPageSize"
@@ -520,11 +519,10 @@ const freeBusiness = computed(() => {
   flex-direction: column;
   min-width: 0;
 }
+/* The number names the row: on a narrow table it breaks at its hyphens instead of being cut. */
 .invoice-number__name {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .invoice-number__kind {
   overflow: hidden;

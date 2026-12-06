@@ -10,6 +10,7 @@
 //   }));
 import { createShellI18n, provideSession, type SessionMe } from '@erplora/ui/shell';
 import { LIVE_CLIENT_KEY, type LiveClient, type OpName } from '@erplora/ui/sdk';
+import { PopoverStub } from '@erplora/ui/testing/ionic';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { type Component, createApp, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -22,7 +23,6 @@ import {
   type StreamCall,
   TEST_CONFIG,
 } from '../../../packages/ui/src/sdk/__tests__/live-harness';
-import { PopoverStub } from '../../../packages/ui/src/components/DataTable/__tests__/harness';
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import entryEn from '../../../frontend/locale/en.json';
 import entryEs from '../../../frontend/locale/es.json';

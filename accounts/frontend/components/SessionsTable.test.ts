@@ -5,6 +5,7 @@
 // results · 0 sessions».
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
+import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -35,6 +36,7 @@ const PHONE = session(2, { device: 'iphone', browser: 'Safari', browser_version:
 const TILL = session(3, { device: 'android', browser: '', browser_version: '', app_version: '4.0', ip: '192.0.2.9' });
 
 afterEach(() => {
+  clearLayout();
   vi.mocked(toastSuccess).mockClear();
   vi.mocked(toastError).mockClear();
   document.body.innerHTML = '';
@@ -87,6 +89,19 @@ describe('SessionsTable', () => {
       'Close session: Android',
     ]);
     expect(document.querySelector('.data-table__page-size-select')).toBeNull();
+  });
+
+  it('names each session by its device', async () => {
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Device', 'Browser', 'IP address', 'Last used']);
+    expect(rowCells(s.wrapper, '3')[0]).toBe('Android');
+  });
+
+  it('on a phone the table shows each session with its last use; the rest waits under its row', async () => {
+    layOutBox(356, 390);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Device', 'Last used']);
+    expect(Object.keys(await openRow(s.wrapper, '2'))).toEqual(['Browser', 'IP address']);
   });
 
   it('fills the page between the topbar and the tabbar: rows scroll inside, toolbar and footer stay', async () => {
