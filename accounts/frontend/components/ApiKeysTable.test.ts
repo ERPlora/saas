@@ -79,11 +79,12 @@ describe('ApiKeysTable', () => {
     expect(scopes).toContainEqual(['DIV', 'Businesses · read, Businesses · write']);
   });
 
-  it('names each key by its first column, and a narrow screen keeps its expiry longest and takes the prefix away first', async () => {
+  it('names each key by its first column, and a narrow screen keeps its expiry and its prefix longest, the creation date going first', async () => {
     const s = await setup();
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Prefix', 'Permissions', 'Created', 'Last used', 'Expires']);
     expect(rowCells(s.wrapper, 'k2')[0]).toBe('Zapier');
-    expect(keptLongestFirst(s.wrapper)).toEqual(['expires_at', 'last_used_at', 'scopes', 'created_at', 'prefix']);
+    // The list keeps the beginning of each key: it is how its owner tells it apart from the secret it holds.
+    expect(keptLongestFirst(s.wrapper)).toEqual(['expires_at', 'prefix', 'last_used_at', 'scopes', 'created_at']);
   });
 
   it('fills the page between the topbar and the tabbar: rows scroll inside, toolbar and footer stay', async () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Account → API keys: the live `accounts.apikey.list` (the keys not revoked, the newest first) in a DataTable — name,
 // prefix (`erps_live_…`, how its owner tells it apart), permissions (the server's labels), created, last used, and
-// «Expires» (an expired key is marked); a narrow table keeps the expiry and the last use longest — with «New key»
+// «Expires» (an expired key is marked); a narrow table keeps the expiry and the prefix longest — with «New key»
 // (NewKeyModal) and, per row, «Revoke», confirmed naming that key and said in a toast. Empty — a real answer of the
 // server with no key — it says what a key is for and offers the first one; a failed load (an error, or no answer in
 // time) is said with «Retry», never as «no keys». Under the table, that the keys of a business are made inside the
@@ -45,20 +45,20 @@ const date = (value: string | null) => (value ? formatDateTime(value, locale.val
 
 const columns = computed(() => [
   { key: 'name', label: t('accounts.account.keys.columns.name'), cell: 'name' },
-  { key: 'prefix', label: t('accounts.account.keys.columns.prefix'), cell: 'prefix', sortable: false, priority: 5, minWidth: '11rem' },
-  { key: 'scopes', label: t('accounts.account.keys.columns.permissions'), cell: 'scopes', priority: 3, minWidth: '11rem' },
+  { key: 'prefix', label: t('accounts.account.keys.columns.prefix'), cell: 'prefix', sortable: false, priority: 2, minWidth: '11rem' },
+  { key: 'scopes', label: t('accounts.account.keys.columns.permissions'), cell: 'scopes', priority: 4, minWidth: '11rem' },
   {
     key: 'created_at',
     label: t('accounts.account.keys.columns.created'),
     format: (_v, row) => date(row.created_at),
-    priority: 4,
+    priority: 5,
     minWidth: DATE_TIME_WIDTH,
   },
   {
     key: 'last_used_at',
     label: t('accounts.account.keys.columns.lastUsed'),
     format: (_v, row) => date(row.last_used_at),
-    priority: 2,
+    priority: 3,
     minWidth: DATE_TIME_WIDTH,
   },
   { key: 'expires_at', label: t('accounts.account.keys.columns.expires'), cell: 'expires', priority: 1, minWidth: DATE_TIME_WIDTH },
