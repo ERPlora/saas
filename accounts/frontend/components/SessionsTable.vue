@@ -25,7 +25,7 @@ import { useI18n } from 'vue-i18n';
 
 import { useLiveState } from '../../../frontend/live-state';
 import type { SessionListOut, SessionRowOut } from '../../../frontend/sdk-types/accounts-security';
-import { browserName, deviceIcon, deviceName, isAppSession } from '../devices';
+import { browserName, deviceName, isAppSession } from '../devices';
 import { useErrorText } from '../error-text';
 
 const PAGE_SIZE = 25;
@@ -66,10 +66,16 @@ const device = (row: SessionRowOut) => deviceName(t, row.device);
 
 // The server's order stays (this session first, then by last use): no column sorts it away.
 const columns = computed(() => [
-  { key: 'device', label: t('accounts.account.sessions.columns.device'), cell: 'device', width: 'minmax(10rem,1.5fr)', priority: 'high', sortable: false },
-  { key: 'browser', label: t('accounts.account.sessions.columns.browser'), cell: 'browser', sortable: false },
-  { key: 'ip', label: t('accounts.account.sessions.columns.ip'), priority: 'low', sortable: false },
-  { key: 'last_seen_at', label: t('accounts.account.sessions.columns.lastUsed'), cell: 'lastUsed', sortable: false },
+  {
+    key: 'device',
+    label: t('accounts.account.sessions.columns.device'),
+    cell: 'device',
+    format: (_v: unknown, row: SessionRowOut) => device(row),
+    sortable: false,
+  },
+  { key: 'browser', label: t('accounts.account.sessions.columns.browser'), cell: 'browser', sortable: false, priority: 2, minWidth: '8rem' },
+  { key: 'ip', label: t('accounts.account.sessions.columns.ip'), sortable: false, priority: 3, minWidth: '7rem' },
+  { key: 'last_seen_at', label: t('accounts.account.sessions.columns.lastUsed'), cell: 'lastUsed', sortable: false, priority: 1, minWidth: '12rem' },
 ] satisfies DataTableColumn<SessionRowOut>[]);
 
 const target = shallowRef<SessionRowOut | null>(null);
@@ -132,7 +138,6 @@ async function closeTheOthers(): Promise<void> {
     :page="page"
     :columns="columns"
     :actions="actions"
-    :views="['table', 'cards']"
     :column-picker="false"
     :page-size="PAGE_SIZE"
     :max-window="PAGE_MAX"
@@ -142,8 +147,6 @@ async function closeTheOthers(): Promise<void> {
     :error="loadError"
     :labels="{ loadError: $t('accounts.account.sessions.loadError'), retry: $t('accounts.account.retry') }"
     :entity-label="(n: number) => $t('accounts.account.sessions.entity', n)"
-    :card-title="device"
-    :card-icon="(row: SessionRowOut) => deviceIcon(row.device)"
     @page-change="goToPage"
     @load-more="windowPages += 1"
     @action="onAction"

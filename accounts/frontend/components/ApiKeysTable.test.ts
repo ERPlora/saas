@@ -5,6 +5,7 @@
 // as «no keys».
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -29,6 +30,7 @@ import {
 } from '../__tests__/mount-panel';
 import type { ApiKeyRowOut } from '../../../frontend/sdk-types/accounts-security';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
+import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import ApiKeysTable from './ApiKeysTable.vue';
 
 function key(id: string, overrides: Partial<ApiKeyRowOut> = {}): ApiKeyRowOut {
@@ -77,10 +79,11 @@ describe('ApiKeysTable', () => {
     expect(scopes).toContainEqual(['DIV', 'Businesses · read, Businesses · write']);
   });
 
-  it('is a list from 1000 px (its dates fold first), not cards on a 1024–1180 laptop', async () => {
+  it('names each key by its first column, and a narrow screen keeps its expiry longest and takes the prefix away first', async () => {
     const s = await setup();
-    const props = s.wrapper.findComponent(DataTable as unknown as Component).props() as Record<string, unknown>;
-    expect(props.cardBreakpoint).toBe(1000);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Prefix', 'Permissions', 'Created', 'Last used', 'Expires']);
+    expect(rowCells(s.wrapper, 'k2')[0]).toBe('Zapier');
+    expect(keptLongestFirst(s.wrapper)).toEqual(['expires_at', 'last_used_at', 'scopes', 'created_at', 'prefix']);
   });
 
   it('fills the page between the topbar and the tabbar: rows scroll inside, toolbar and footer stay', async () => {

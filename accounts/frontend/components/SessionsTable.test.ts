@@ -5,6 +5,7 @@
 // results · 0 sessions».
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -27,6 +28,7 @@ import {
   session,
   subId,
 } from '../__tests__/mount-panel';
+import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import type { SessionListOut, SessionRowOut } from '../../../frontend/sdk-types/accounts-security';
 import SessionsTable from './SessionsTable.vue';
 
@@ -87,6 +89,13 @@ describe('SessionsTable', () => {
       'Close session: Android',
     ]);
     expect(document.querySelector('.data-table__page-size-select')).toBeNull();
+  });
+
+  it('names each session by its device, and a narrow screen keeps its last use longest and takes the IP away first', async () => {
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Device', 'Browser', 'IP address', 'Last used']);
+    expect(rowCells(s.wrapper, '3')[0]).toBe('Android');
+    expect(keptLongestFirst(s.wrapper)).toEqual(['last_seen_at', 'browser', 'ip']);
   });
 
   it('fills the page between the topbar and the tabbar: rows scroll inside, toolbar and footer stay', async () => {

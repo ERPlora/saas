@@ -5,7 +5,7 @@ import { createShellI18n } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { session } from './__tests__/mount-panel';
-import { browserName, deviceIcon, deviceName, isAppSession } from './devices';
+import { browserName, deviceName, isAppSession } from './devices';
 import en from './locale/en.json';
 import es from './locale/es.json';
 
@@ -52,12 +52,3 @@ describe('browserName', () => {
   });
 });
 
-describe('deviceIcon', () => {
-  it('is a phone for a phone or a tablet, a laptop for a computer (mockups `account.html`)', () => {
-    expect(deviceIcon('iphone')).toBe('ion:phone-portrait-outline');
-    expect(deviceIcon('android')).toBe('ion:phone-portrait-outline');
-    expect(deviceIcon('ipad')).toBe('ion:phone-portrait-outline');
-    expect(deviceIcon('mac')).toBe('ion:laptop-outline');
-    expect(deviceIcon('')).toBe('ion:laptop-outline');
-  });
-});
