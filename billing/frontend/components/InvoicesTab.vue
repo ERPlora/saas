@@ -165,7 +165,7 @@ const columns = computed(() => [
     key: 'business',
     label: t('billing.invoices.columns.business'),
     priority: 4,
-    minWidth: '8rem',
+    minWidth: '10rem',
     format: (_: unknown, row: InvoiceRowOut) => row.business.name,
   },
   {
@@ -522,11 +522,10 @@ const freeBusiness = computed(() => {
   flex-direction: column;
   min-width: 0;
 }
+/* The number names the row: on a narrow table it breaks at its hyphens instead of being cut. */
 .invoice-number__name {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .invoice-number__kind {
   overflow: hidden;

@@ -312,6 +312,11 @@ async function withdrawOffer(id: string): Promise<void> {
   gap: 8px;
   min-width: 0;
 }
+/* An invitation is named by its address: a long one breaks at the edge of its cell instead of spilling past it. */
+.member-name > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 /* Never narrower than its word: beside a name that takes two lines it would break a letter per line. */
 .member-you {
   flex: none;

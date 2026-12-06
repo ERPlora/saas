@@ -115,7 +115,7 @@ function statusPill(row: Row): { tone: StatusPillTone; label: string } {
 
 const columns = computed(() => [
   { key: 'name', label: t('billing.subscriptions.columns.business'), cell: 'business' },
-  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', sortable: false, priority: 3, minWidth: '7.5rem' },
+  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', sortable: false, priority: 3, minWidth: '9rem' },
   { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', sortable: false, priority: 4, minWidth: '10rem' },
   { key: 'next_invoice', label: t('billing.subscriptions.columns.next'), cell: 'next', sortable: false, priority: 2, minWidth: '8.5rem' },
   { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', priority: 1, minWidth: '8rem' },
