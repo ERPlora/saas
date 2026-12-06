@@ -131,6 +131,7 @@ def test_a_model_is_named_with_its_provider(provider):
 
     assert str(model) == "GPT-5.5 (openai)"
     assert (model.is_available, model.supports_tools, model.supports_vision, model.context_window) == (True, True, False, 0)
+    assert model.supports_tool_choice is True
 
 
 def test_the_cost_of_a_turn_is_exact_money(provider):

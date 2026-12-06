@@ -206,6 +206,8 @@ class GeminiProvider(Provider):
                     ]
                 }
             ]
+        if req.tool_choice:
+            body["toolConfig"] = {"functionCallingConfig": {"mode": "ANY", "allowedFunctionNames": [req.tool_choice]}}
         url = f"{self.base_url}/v1beta/models/{quote(req.model_id, safe='-._')}:streamGenerateContent?alt=sse"
         return url, self.headers(), body
 
