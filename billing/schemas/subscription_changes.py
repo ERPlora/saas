@@ -42,6 +42,13 @@ class ScheduledChangeOut(Schema):
     starts_at: datetime
 
 
+class NextInvoiceOut(Schema):
+    date: datetime | None
+    #: With VAT, as the payer's place prices it; ``None`` while that place is unknown.
+    total_cents: int | None
+    currency: str
+
+
 class SubscriptionOut(Schema):
     """The subscription of a business after the change, as Stripe left it."""
 
@@ -55,6 +62,8 @@ class SubscriptionOut(Schema):
     modules: list[SubscriptionModuleOut]
     #: A downgrade waiting for the end of the period («Starter from 1 Nov»).
     scheduled_change: ScheduledChangeOut | None = None
+    #: What the business pays from now on, as Billing › Subscriptions says it; ``None`` when nothing follows.
+    next_invoice: NextInvoiceOut | None = None
 
 
 class PlanCancelPreviewOut(Schema):

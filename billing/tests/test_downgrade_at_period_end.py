@@ -24,20 +24,12 @@ from billing.schemas.common import HubIn
 from billing.schemas.subscription_changes import ModuleIn, PlanChangeIn
 from billing.services import checkouts, module_cancellations, plan_changes
 from billing.tests.conftest import ctx_for, pay
-from billing.tests.stripe_double import MONTH_END, event, item, schedule, signed, subscription
+from billing.tests.stripe_double import MONTH_END, event, item, signed, subscription
 from hubs.models import Subscription
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("stripe_schedules")]
 
 PRORATION = int(timezone.now().timestamp())
-
-
-@pytest.fixture(autouse=True)
-def _stripe(stripe_double, issuer_identity):
-    stripe_double.answer("subscription_schedules.create", schedule())
-    stripe_double.answer("subscription_schedules.update", schedule())
-    stripe_double.answer("subscription_schedules.release", schedule(status="released"))
-    return stripe_double
 
 
 def on(shop, stripe_double, plan="standard", interval="month", modules=(), **live):
