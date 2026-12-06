@@ -3,6 +3,7 @@
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
 import { applySurface } from '@erplora/ui/shell';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -11,6 +12,7 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/fr
 
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 
+import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
 import { errorFrame, HELLO, resultFrame } from '../../../hubs/frontend/__tests__/mount-hubs';
 import { subscriptionPage, subscriptionRow } from '../__tests__/billing-fixtures';
@@ -100,27 +102,21 @@ async function setup(locale: 'en' | 'es' = 'en', answer: (call: ReturnType<typeo
   const show = async (rows = [BAKERY_SUB, PLAZA_SUB], rev = 1) => {
     await push('billing.subscription.list', subscriptionPage(rows), rev);
   };
-  const cells = (index: number) => s.wrapper.findAll('[data-testid="subscriptions-row"]')[index].findAll('[role="cell"]').map((cell) => cell.text());
+  /** The cells of the `index`-th row on screen, as `rowCells` reads them (spaces collapsed, the no-break one too). */
+  const cells = (index: number) => rowCells(s.wrapper, s.wrapper.findAll('[data-testid="subscriptions-row"]')[index].attributes('data-id') ?? '');
   const actionsOf = (id: string) => s.wrapper.findAll(`[data-testid^="subscriptions-row-${id}-"]`).map((b) => b.attributes('data-testid')!.slice(`subscriptions-row-${id}-`.length));
   return { ...s, call, push, table, prop, testid, show, cells, actionsOf };
 }
 
 describe('SubscriptionsTab: the list', () => {
-  it('follows one row per business Stripe bills, a list from 1000 px (its modules and next invoice fold first), with the names of the modules', async () => {
+  it('follows one row per business Stripe bills, named by its business, with the names of the modules', async () => {
     const s = await setup();
     expect(s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params)).toEqual([{ limit: 100 }]);
     await s.show();
-    // A list from 1000 px, so three rows on a 1024–1180 laptop stay a list; a card does not repeat its title.
-    expect(s.table().props()).toMatchObject({
-      title: 'Subscriptions',
-      views: ['table', 'cards'],
-      cardBreakpoint: 1000,
-      cardTitleColumn: 'name',
-      testid: 'subscriptions',
-      searchKeys: ['name'],
-    });
-    expect(s.prop<Array<{ key: string; priority?: string }>>('columns').filter((c) => c.priority === 'low').map((c) => c.key)).toEqual(['modules', 'next_invoice']);
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Business', 'Plan', 'Modules', 'Next invoice', 'Status']);
+    expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', searchKeys: ['name'] });
+    expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Plan', 'Modules', 'Next invoice', 'Status']);
+    // A narrow table keeps the status and the next invoice longest; the modules go first.
+    expect(keptLongestFirst(s.wrapper)).toEqual(['status', 'next_invoice', 'plan', 'modules']);
     expect(s.calls().map((c) => [c.path, c.query])).toEqual([
       ['/api/apps', { premium: 'true' }],
       ['/api/plans', {}],
@@ -374,9 +370,9 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.prop('title')).toBe('Suscripciones');
     expect(s.cells(0).slice(0, 5)).toEqual([
       'Panadería López',
-      'Starter29,99\u00a0€/mes + IVA',
-      'Reservas · 9,00\u00a0€/mes + IVAFidelización · 6,00\u00a0€/mes + IVA (hasta el 31 oct 2026)',
-      '1 nov 2026 · 47,18\u00a0€con IVA',
+      'Starter29,99 €/mes + IVA',
+      'Reservas · 9,00 €/mes + IVAFidelización · 6,00 €/mes + IVA (hasta el 31 oct 2026)',
+      '1 nov 2026 · 47,18 €con IVA',
       'Activa',
     ]);
   });

@@ -1,12 +1,14 @@
-// Billing → Invoices: ERPlora's invoices of all the account's businesses in a server-side DataTable, cards up to
-// 1100 px, with filters, a search by number, «Pay» for one not collected, its PDF once issued and «Download Excel».
+// Billing → Invoices: ERPlora's invoices of all the account's businesses in a server-side DataTable named by their
+// number, with filters, a search by number, «Pay» for one not collected, its PDF once issued and «Download Excel».
 // The toolbar (filters, search and «Download Excel») is tested in InvoicesTab.toolbar.test.ts, and the files the
 // tab downloads in InvoicesTab.downloads.test.ts.
 import { applySurface } from '@erplora/ui/shell';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
+import { keptLongestFirst } from '../../../frontend/__tests__/table-columns';
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
 import { errorFrame, HELLO, resultFrame } from '../../../hubs/frontend/__tests__/mount-hubs';
 import { invoicePage, invoiceRow, unpaidRow } from '../__tests__/billing-fixtures';
@@ -42,15 +44,13 @@ describe('InvoicesTab: the list', () => {
       title: 'ERPlora invoices',
       total: 3,
       selectable: true,
-      views: ['table', 'cards'],
-      cardBreakpoint: 1100,
       searchable: true,
       searchPlaceholder: 'Search by number',
       testid: 'invoices',
-      // A card's title is its number: the body does not repeat it («Invoice ERP-2026-00123»).
-      cardTitleColumn: 'number',
     });
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Invoice', 'Date', 'Business', 'Amount', 'Status']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Date', 'Business', 'Amount', 'Status']);
+    // A narrow table keeps the status and the amount longest; the business goes first.
+    expect(keptLongestFirst(s.wrapper)).toEqual(['status', 'total_cents', 'date', 'business']);
     expect((s.prop<(n: number) => string>('entityLabel'))(1)).toBe('invoice');
     expect((s.prop<(n: number) => string>('entityLabel'))(12)).toBe('invoices');
   });
@@ -58,8 +58,7 @@ describe('InvoicesTab: the list', () => {
   it('names each invoice by its number (Stripe’s reference until it is paid), with its date, business, amount and status', async () => {
     const s = await setup();
     await s.show();
-    const rows = s.wrapper.findAll('[data-testid="invoices-row"]');
-    expect(rows.map((row) => row.findAll('[role="cell"]').map((cell) => cell.text()).slice(0, 5))).toEqual([
+    expect(['i9', '00124', '00123'].map((id) => rowCells(s.wrapper, id))).toEqual([
       ['A1B2-0004', 'Oct 10, 2026', 'Bar La Plaza', '€36.29', 'Not collected'],
       ['ERP-2026-00124', 'Oct 1, 2026', 'Panadería López', '€36.29', 'Issuing'],
       ['ERP-2026-00123', 'Oct 1, 2026', 'Panadería López', '€36.29', 'Paid'],
@@ -75,7 +74,7 @@ describe('InvoicesTab: the list', () => {
     expect(s.calls().filter((c) => c.path === '/api/billing/invoices/detail')).toEqual([
       { method: 'GET', path: '/api/billing/invoices/detail', body: undefined, query: { id: 'c1' } },
     ]);
-    const cell = s.wrapper.get('[data-testid="invoices-row"][data-id="c1"]').findAll('[role="cell"]')[0];
+    const cell = s.wrapper.get('[data-testid="invoices-row"][data-id="c1"] > th');
     expect(cell.get('[data-testid="invoice-kind"]').text()).toBe('Credit note');
     const link = cell.get('[data-testid="invoice-rectifies"]');
     expect(link.text()).toBe('Rectifies ERP-2026-00123');
@@ -105,7 +104,7 @@ describe('InvoicesTab: the list', () => {
     const detail = (call: ReturnType<typeof describeCall>) =>
       call.path === '/api/billing/invoices/detail' ? Response.json({ ...invoiceRow(call.query.id), rectifies: { id: '00123', number: 'ERP-2026-00123' } }) : Response.json({});
     const cell = (s: Awaited<ReturnType<typeof setup>>, id: string) =>
-      s.wrapper.get(`[data-testid="invoices-row"][data-id="${id}"]`).findAll('[role="cell"]')[0];
+      s.wrapper.get(`[data-testid="invoices-row"][data-id="${id}"] > th`);
 
     const en = await setup('/dashboard/billing/invoices', detail);
     await en.show([PAID, credit, noReason]);
@@ -320,11 +319,12 @@ describe('InvoicesTab: Spanish', () => {
     const s = await setup('/dashboard/billing/invoices', undefined, 'es');
     await s.show([OPEN]);
     expect(s.prop('title')).toBe('Facturas de ERPlora');
-    expect(s.wrapper.get('[data-testid="invoices-row"]').findAll('[role="cell"]').map((c) => c.text()).slice(0, 5)).toEqual([
+    // The row's texts as `rowCells` reads them, with its spaces collapsed (the amount's no-break space too).
+    expect(rowCells(s.wrapper, 'i9')).toEqual([
       'A1B2-0004',
       '10 oct 2026',
       'Bar La Plaza',
-      '36,29 €',
+      '36,29 €',
       'No cobrada',
     ]);
     expect(s.testid('invoices-csv').get('.csv-label--long').text()).toBe('Descargar Excel');

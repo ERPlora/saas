@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Billing → Subscriptions: one row per business Stripe bills, live, in a DataTable that turns into cards below
-// 1000 px. Per row only what the server computed (`actions`). Changing, keeping and cancelling are web only; inside
-// the apps a sentence says where, without a link. A business handed over with its plan still on the previous
-// owner's card says so and leads with «Keep it with my card»: the secure payment of that plan (CheckoutModal),
-// billed from the end of the paid period.
+// Billing → Subscriptions: one row per business Stripe bills, live, in a DataTable named by the business; a narrow
+// table keeps the status and the next invoice longest. Per row only what the server computed (`actions`). Changing,
+// keeping and cancelling are web only; inside the apps a sentence says where, without a link. A business handed over
+// with its plan still on the previous owner's card says so and leads with «Keep it with my card»: the secure payment
+// of that plan (CheckoutModal), billed from the end of the paid period.
 import {
   businessStatusPill,
   DataTable,
@@ -35,8 +35,6 @@ import CheckoutModal, { type CheckoutPurchase } from './CheckoutModal.vue';
 /** A row as the table keys and searches it: by its business. */
 type Row = SubscriptionRowOut & { id: string; name: string };
 
-/** The subscriptions' list is the widest: a list from 1000 px, where its modules and next invoice fold first. */
-const CARD_BREAKPOINT = 1000;
 /** What sells or cancels: web only. */
 const WEB_ONLY: ReadonlySet<SubscriptionAction> = new Set(['take_over', 'keep_plan', 'change_plan', 'cancel_plan']);
 /** What may lead a row: the server puts the one that applies first («View the invoice» with an unpaid one). */
@@ -116,11 +114,11 @@ function statusPill(row: Row): { tone: StatusPillTone; label: string } {
 }
 
 const columns = computed(() => [
-  { key: 'name', label: t('billing.subscriptions.columns.business'), cell: 'business', width: 'minmax(8rem,1.1fr)', priority: 'high' },
-  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', width: 'minmax(7.5rem,0.9fr)', sortable: false },
-  { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', width: 'minmax(10rem,1.5fr)', sortable: false, priority: 'low' },
-  { key: 'next_invoice', label: t('billing.subscriptions.columns.next'), cell: 'next', width: 'minmax(8.5rem,1.1fr)', sortable: false, priority: 'low' },
-  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', width: 'minmax(8rem,1fr)' },
+  { key: 'name', label: t('billing.subscriptions.columns.business'), cell: 'business' },
+  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', sortable: false, priority: 3, minWidth: '7.5rem' },
+  { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', sortable: false, priority: 4, minWidth: '10rem' },
+  { key: 'next_invoice', label: t('billing.subscriptions.columns.next'), cell: 'next', sortable: false, priority: 2, minWidth: '8.5rem' },
+  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', priority: 1, minWidth: '8rem' },
 ] satisfies DataTableColumn<Row>[]);
 
 const labels = computed(() => ({ loadError: t('billing.subscriptions.loadError'), retry: t('billing.subscriptions.retry') }));
@@ -235,8 +233,6 @@ async function keepPlan(row: Row, id: string): Promise<void> {
     :actions="actions"
     :search-keys="['name']"
     :search-placeholder="$t('billing.subscriptions.search')"
-    :views="['table', 'cards']"
-    :card-breakpoint="CARD_BREAKPOINT"
     :page-size="50"
     :page-size-chooser="false"
     hide-toolbar-when-empty
@@ -244,9 +240,6 @@ async function keepPlan(row: Row, id: string): Promise<void> {
     :error="loadError"
     :labels="labels"
     :entity-label="entityLabel"
-    :card-title="(row: Row) => row.name"
-    card-title-column="name"
-    :card-icon="() => 'ion:sync-outline'"
     @action="onAction"
     @retry="state.retry()"
   >
