@@ -78,7 +78,8 @@ and "It opens by itself when it finishes" on the Entrance or "Ready to open" in 
 ### Businesses
 The panel's home: the list of the account's businesses with "Business", "Web address", "Status", "Plan", "Role"
 and "Last used", the search box, the "+" "Create business" and, per row, the icons "Open", "Manage" and "Recover". On the phone
-they are cards. Above, the invitations and the ownership offers. An unpaid invoice is not on the list: it is
+it is the same table: each row keeps the name and its icons, and the columns that do not fit, the web address first and
+the status last, show when the row is opened with its arrow. Above, the invitations and the ownership offers. An unpaid invoice is not on the list: it is
 announced in the bell of the top bar (BILLING-F16).
 
 ### Business summary
@@ -118,7 +119,8 @@ The "Members" tab of each business, for the owner and the administrators: the "T
 row marked "You"), "Email", "Role", "Status" and "Last access", the owner first; per row, only what the person may
 do with it: a member, "Change role" and "Remove"; an invitation, "Resend" and "Cancel invitation"; and in the row's
 menu, the rest ("Transfer ownership" and, on an invitation, "Change role"). Below, the places of the plan and "What can each one do?"; above, the ownership offered and waiting for an answer,
-with "Withdraw the offer". On a phone they are cards.
+with "Withdraw the offer". On a phone it is the same table: each row keeps the name and its actions, and the columns
+that do not fit, the email first and the status last, show when the row is opened with its arrow.
 
 ### Invite
 The "Invite to …" dialog: "Email", "Role" and "Message (optional)", with "We send an email with the link. The
@@ -577,7 +579,7 @@ Actor: owner, administrator, integration
 Screen: Members
 Steps:
 1. On the business's page, the "Members" tab shows the "Team" table: the owner first and each person with their email, their role, their status (inside, pending invitation or expired) and their last access; one's own row carries "You".
-2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone they are cards and, with many people, it goes page by page.
+2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone it is the same table, with what does not fit under the row opened with its arrow, and, with many people, it goes page by page.
 3. Below it says how many places of the plan are used (the accountant takes none) and "What can each one do?", with one line per role, the accountant too; the list changes by itself when somebody accepts, changes role or leaves.
 In: the account's session and the business.
 Out: nothing stored.
