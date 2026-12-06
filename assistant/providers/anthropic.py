@@ -197,6 +197,8 @@ class AnthropicProvider(Provider):
             tools = [{"name": t.name, "description": t.description, "input_schema": t.parameters} for t in req.tools]
             tools[-1]["cache_control"] = CACHED
             body["tools"] = tools
+        if req.tool_choice:
+            body["tool_choice"] = {"type": "tool", "name": req.tool_choice}
         return f"{self.base_url}/v1/messages", self.headers(), body
 
     async def parse_stream(self, response: httpx.Response, req: TurnRequest) -> AsyncIterator[ProviderEvent]:

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:a1f4b1b565c2d510271f9a1a1b31f3487280cf5f9223ff3a19907a26275edf84 -->
+<!-- generated from WORKBOOK.md sha256:0c87fd8aecdb80e8571d0e55e4b6a71474ad551bb932b3b2d7829e6c7dafea5f -->
 
 ## What it is for and who uses it
 
@@ -227,7 +227,7 @@ Steps:
 1. On the provider's page, click "Choose models from the provider": erplora.com asks the provider's API, with its key, which conversation models it has.
 2. Tick the ones that stay (those it has come ticked) and click "Save the choice".
 3. Back on the page with the summary, for example "Local: 1 new, 0 kept, 1 removed, 0 in use by the policy.": the ticked ones are available and the rest are removed, except those the answering model uses, which stay.
-4. On the page or in "AI models", type each model's input and output price (dollars per million tokens), correct its name or context, or turn it off.
+4. On the page or in "AI models", type each model's input and output price (dollars per million tokens), correct its name or context, untick "Forced tool" if the model does not accept being made to call a given tool (one that reasons by default, such as Qwen 3.7 Plus), or turn it off.
 In: the provider with its key in the environment; the choice of models; the prices.
 Out: the provider's models, exactly the chosen ones plus those in use (`assistant.model.selected`, with how many were created, kept, removed and protected).
 If it fails: without its key in the environment, "This provider has no key in the environment: fill the variable its page names." and nothing is asked of the provider; if the provider refuses the key or does not answer, "The provider did not give its models:" with its reason; if it has no conversation models, "The provider listed no chat models."; without permission to see providers and to add and remove models, the admin does not let in; a model in use by the answering model cannot be deleted.
@@ -252,7 +252,7 @@ Actor: system
 Screen: none
 Steps:
 1. Every assistant turn reads again which model answers and which one is its fallback, with each provider's key in the environment; so another choice already counts on the next turn, without restarting anything, and a key changed in the environment as soon as it is deployed.
-2. A model that is off, one of a provider that is off and one of a provider without its key in the environment are skipped; the turn starts with the first one left and says which model answers.
+2. A model that is off, one of a provider that is off and one of a provider without its key in the environment are skipped; in a turn that requires a tool, so is one that does not call tools or does not accept a required one. The turn starts with the first one left and says which model answers.
 3. If its provider fails before answering anything (down, overloaded, limiting the rate or refusing the key), the turn passes to the fallback model and warns of the change with its reason; if it had already started answering, the turn ends with the failure, because the person already saw the start of the answer.
 4. When a model is tried from the admin, the turn goes to that model alone, without fallback.
 In: the model that answers and its fallback (or the model being tried) and their providers' keys.
@@ -338,7 +338,8 @@ Steps:
 3. It takes a message from the business's allowance and sends the turn to the model that answers (or to its fallback, if its provider fails before answering anything).
 4. It sends the answer back live, piece by piece, and each tool of the business the model asks for; at the end, the whole answer with its consumption, what the business has left of its allowance and the close.
 5. If the model asked for tools of the business, the turn ends there with a continuation pass: the Hub runs them and sends the conversation back with their results and that pass, and that return spends no other message.
-In: the business, the conversation, the instructions, the business's tools and, when answering some tools, its continuation pass.
+6. If the Hub needs the answer in a fixed shape (the data it reads from an invoice or a receipt), it names one of its tools as the one the model has to call: erplora.com passes it to the provider as required, and in that turn it offers none of its own tools nor tells the model of them. A model that does not call tools or does not accept a required one does not answer that turn: its fallback does if it accepts it, and if none that accepts it is left and the one answering fails in passing, the failure notice says it is worth repeating. Without a required tool, the turn is the usual one, its fallback included.
+In: the business, the conversation, the instructions, the business's tools, the one the model has to call if the Hub names it and, when answering some tools, its continuation pass.
 Out: the text as it arrives, the tools the business has to run, the turn's consumption and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`). erplora.com's log keeps one line for each call to the model (`assistant.turn.model_call`) with who asked for it, the provider and the model that answered, how many tools it carried, the characters of their specifications, of the instructions, of the conversation and of the tools' results, and the input tokens (all the input), those read from and written to the provider's cache and the output ones; it serves to measure what each change to what the model is sent saves.
 If it fails: what is known before calling the model is a refusal and spends no message (see ASSISTANT-F15); if the provider fails after starting, the turn ends with a failure notice that says whether it is worth repeating; if the turn did not answer anything, its message goes back to the allowance, also if the Hub cuts the connection halfway. A continuation pass already used, expired (15 minutes), of another business or of other tools is not valid: that return spends a message.
 Involved: ASSISTANT-F06, ASSISTANT-F13, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F19
@@ -381,7 +382,7 @@ Steps:
 2. If something does not fit, it refuses the turn without calling the model and without spending any message, with a code the Hub translates to its text and whether it is worth repeating.
 3. If the allowance is spent, the refusal says how many messages were used out of how many, when they come back and that a plan up is needed for more; in ERPlora's own business, which has no plan to go up to, it does not offer it.
 In: the turn.
-Out: a refusal with its code: allowance spent, no model to answer, provider not configured, conversation or attachment too big, or a form that is not the expected one.
+Out: a refusal with its code: allowance spent, no model to answer, provider not configured, no model that accepts the required tool (`assistant.tool_choice_unsupported`), conversation or attachment too big, or a form that is not the expected one.
 If it fails: an unexpected failure is sent back as an internal error worth repeating, without details; neither the provider's key nor its words ever go out.
 Involved: ASSISTANT-F12, ASSISTANT-F13, ASSISTANT-F18, ASSISTANT-F19
 

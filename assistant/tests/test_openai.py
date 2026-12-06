@@ -96,6 +96,7 @@ async def test_the_tool_calls_of_one_answer_streamed_in_fragments_come_out_whole
         {"type": "function", "function": {"name": "find_customer", "description": "Find a customer", "parameters": {"type": "object", "properties": {}}}}
     ]
     assert "parallel_tool_calls" not in sent
+    assert "tool_choice" not in sent
 
 
 @pytest.mark.parametrize(("raw", "reason"), [("length", "length"), ("content_filter", "content_filter"), ("other", "stop")])
@@ -234,5 +235,23 @@ async def test_an_unreadable_chunk_is_left_out_and_nothing_after_the_end_is_read
     assert [(e.type, e.payload) for e in events] == [
         ("text_delta", {"text": "Ho"}),
         ("tool_call", {"call_id": "", "name": "list_tables", "arguments": "{}"}),
+        ("finish", {"reason": "tool_use"}),
+    ]
+
+
+async def test_a_tool_the_turn_obliges_goes_as_its_named_tool_choice(fake_provider):
+    """OpenAI ends an answer to a named ``tool_choice`` with ``stop``: it still ends as one that asked for a tool."""
+    call = [{"index": 0, "id": "call_1", "function": {"name": "record_expense", "arguments": '{"total": 1210}'}}]
+    fake_provider.reply("POST", "/v1/chat/completions", sse=[openai_chunk(tool_calls=call), openai_chunk(finish="stop"), "[DONE]"])
+    tool = ToolSpec(name="record_expense", description="Record the expense read", parameters={"type": "object", "properties": {}})
+
+    events = await collect(
+        client(fake_provider),
+        TurnRequest(model_id="gpt-4o", messages=[{"role": "user", "content": "Read it"}], tools=[tool], tool_choice="record_expense"),
+    )
+
+    assert fake_provider.requests[0].body["tool_choice"] == {"type": "function", "function": {"name": "record_expense"}}
+    assert [(e.type, e.payload) for e in events] == [
+        ("tool_call", {"call_id": "call_1", "name": "record_expense", "arguments": '{"total": 1210}'}),
         ("finish", {"reason": "tool_use"}),
     ]
