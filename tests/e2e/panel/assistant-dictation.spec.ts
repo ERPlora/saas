@@ -4,15 +4,15 @@
 // recording leaves the browser: neither erplora.com nor its provider is asked anything. A microphone the browser
 // refuses says where to allow it again, and a recognition that fails says so under the box, which stays as it was.
 // In Spanish and in English, at 1440, 834 and 390 (screenshots under `.artifacts/panel/`). Headless Chromium has no
-// speech recognition: speech.ts puts one in its place.
+// speech recognition: `@erplora/ui/testing/speech` puts one in its place.
 // flow: ASSISTANT-F25 — dictate to the assistant: the words land in the box, nothing is sent.
 import type { Locator, Page } from '@playwright/test';
 
 import { DESKTOP_FIRST, localAssistant, openPanel } from './assistant-chat';
 import { expect, test } from './fixtures';
+import { endDictation, failDictation, installSpeech, say } from '@erplora/ui/testing/speech';
 import { watchPageErrors } from './page-events';
 import { expectNoSidewaysScroll, settled, shot } from './screen';
-import { endDictation, failDictation, installSpeech, say } from './speech';
 
 /** What the person sees, in each language (the package's words, `assistant.voice.*`). */
 const WORDS = {
