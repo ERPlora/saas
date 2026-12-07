@@ -175,7 +175,7 @@ class TestTheAppsDocumentation:
         ]
 
     def test_the_hub_platform_s_documentation_is_read_though_the_store_does_not_list_it(self):
-        """The Hub's own screens (the Home, Apps, the bell) are documented by its platform module, which is not for sale."""
+        """What the Hub brings with no app switched on is documented by its platform module, which is not for sale."""
         make_doc(make_app("base", listed=False, name_es="Hub"), "es", markdown=HOME_DASHBOARD_FLOW)
 
         chunks = knowledge.collect("app_doc")

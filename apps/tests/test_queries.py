@@ -574,7 +574,7 @@ def test_an_app_the_store_does_not_list_has_no_document_to_index(catalog):
 
 
 def test_the_hub_platform_s_documentation_is_indexed_though_the_store_does_not_list_it(catalog):
-    """The Hub's own screens (the Home, Apps, the bell) are documented by its platform module, which is not for sale."""
+    """What the Hub brings with no app switched on is documented by its platform module, which is not for sale."""
     make_doc(make_app("base", listed=False), "es", markdown="## Pantallas\n\nPulsa «Personalizar panel».")
 
     assert documents() == [

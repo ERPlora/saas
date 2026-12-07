@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 
 #: The WORKBOOK's language, the one every app documents first.
 SOURCE_LANGUAGE = "es"
-#: The Hub's platform module: it documents the Hub's own screens (the Home, Apps, the bell) and is not for sale.
+#: The Hub's platform module: what every business has with no app switched on (the Home, people, System, Settings). Not for sale.
 HUB_PLATFORM = "base"
 #: How long a rendered documentation is kept; a new document changes its hash, and so its key.
 DOC_CACHE_SECONDS = 60 * 60 * 24
