@@ -166,6 +166,14 @@ msgstr "rol"
 msgid "created at"
 msgstr "creado el"
 
+#: accounts/models.py:98
+msgid "from invitation"
+msgstr "de una invitación"
+
+#: accounts/models.py:101
+msgid "Created by an invitation to a business, not by its own sign-up. It never gets the welcome mail."
+msgstr "Creada por una invitación a un negocio, no por su propia alta. Nunca recibe el correo de bienvenida."
+
 #: accounts/models.py:132
 msgid "exchange code"
 msgstr "código de acceso"

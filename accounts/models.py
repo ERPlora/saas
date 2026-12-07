@@ -92,6 +92,15 @@ class User(AbstractBaseUser, PermissionsMixin):
         ),
     )
 
+    # An account an invitation to a business made, not one born from its own sign-up. It never gets the
+    # welcome mail (ACCOUNTS-F51), however its address is later proved.
+    from_invitation = models.BooleanField(
+        _("from invitation"),
+        default=False,
+        db_default=False,
+        help_text=_("Created by an invitation to a business, not by its own sign-up. It never gets the welcome mail."),
+    )
+
     objects = UserManager()
 
     USERNAME_FIELD = "email"
