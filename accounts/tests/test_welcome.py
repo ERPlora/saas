@@ -54,8 +54,9 @@ def _type_the_code(client, email=NEWCOMER):
 
 def claim_by_reset(browser, email, password=PASSWORD):
     """Prove ``email``'s mailbox with «Forgot your password?»: request the link and set the password from it."""
+    already_sent = len(mail.outbox)
     browser.post(PASSWORD_REQUEST, {"email": email}, content_type="application/json")
-    [reset] = [message for message in mail.outbox if "/password/reset/key/" in message.body]
+    [reset] = mail.outbox[already_sent:]
     key = re.search(r"/password/reset/key/(\S+)", reset.body).group(1)
     return browser.post(PASSWORD_RESET, {"key": key, "password": password}, content_type="application/json")
 
@@ -228,6 +229,15 @@ class TestOncePerAccount:
 
         assert verified.json()["verified"] is True
         assert len(welcomes()) == 1
+
+    def test_a_reset_after_typing_the_code_sends_no_second_welcome(self, browser):
+        """The welcome goes out once: proving the mailbox again with a reset after the code sends no second one."""
+        _sign_up(browser)
+        _type_the_code(browser)
+
+        claim_by_reset(Client(HTTP_HOST=HOST), NEWCOMER, "a different new pass phrase 2026")
+
+        assert len(welcomes(NEWCOMER)) == 1
 
     def test_the_first_address_an_account_confirms_welcomes_it(self, ana):
         address = EmailAddress.objects.create(user=ana, email=ana.email, verified=True, primary=True)
