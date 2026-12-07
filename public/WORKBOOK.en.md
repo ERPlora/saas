@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:f67c04f41b19b1f6c78c915c084a396f94b321a9d1f08e5bb8971d751c5b0686 -->
+<!-- generated from WORKBOOK.md sha256:63b6c0377b8b7c7fc9f5520b605171004f3306b9dc5a2d4e0b171b9282874505 -->
 
 ## What it is for and who it is for
 
@@ -19,14 +19,19 @@ Who uses it:
 
 ## Reference adopted
 
-- **Loyverse, Lightspeed, Shopify and Square**: a hardware page of one's own that names the concrete models, tells
-  the printers that work apart from the ones that depend on each case, and makes it clear that the drawer goes to the
-  printer's port; Loyverse also warns that the drawer and the printer have to work at the same voltage, and
-  Lightspeed pairs the network printer with the tablet (https://help.loyverse.com/help/supported-printers,
+- **Loyverse, Lightspeed, PHP Point of Sale, Shopify and Square**: a hardware page of one's own that names the
+  concrete models, tells the printers that work apart from the ones that depend on each case, and makes it clear that
+  the drawer goes to the printer's port; Loyverse also warns that the drawer and the printer have to work at the same
+  voltage, and Lightspeed pairs the network printer with the tablet (https://help.loyverse.com/help/supported-printers,
   https://help.loyverse.com/help/supported-cash-drawers, https://help.loyverse.com/help/connect-cash-drawer,
   https://help.loyverse.com/help/how-ethernet-printer,
   https://www.lightspeedhq.com/pos/restaurant/hardware/, https://www.lightspeedhq.com/pos/retail/hardware/,
-  https://www.shopify.com/pos/hardware, https://squareup.com/us/en/hardware).
+  https://phppointofsale.com/hardware.php, https://www.shopify.com/pos/hardware,
+  https://squareup.com/us/en/hardware).
+- **Odoo and Microsoft Dynamics 365 Commerce**: they name Epson as the preferred printer brand and say which ones
+  work over the network with nothing else and which need another device or a computer
+  (https://www.odoo.com/documentation/19.0/applications/sales/point_of_sale/hardware_network/receipt_printers.html,
+  https://learn.microsoft.com/en-us/dynamics365/commerce/retail-peripherals-overview).
 - **Shopify, Square and Lightspeed**: a home page with a single main call ("Start free") leading to sign-up, plans
   with the monthly price and the annual saving worked out, and the tax note next to the price
   (https://www.shopify.com/pricing, https://squareup.com/us/en/pricing).
@@ -498,7 +503,7 @@ Steps:
 In: the Free plan on sale and the stores' listings.
 Out: nothing saved.
 If it fails: without a Free plan on sale, the card states no limit; a platform without a published version (macOS) is not offered, and the local bridge's address gives "Page not found".
-Involved: hubs (the Free plan)
+Involved: hubs (the Free plan), PUBLIC-F39 (the recommended devices, which the supported hardware block links to)
 
 ### PUBLIC-F25 Know which version of the app is published
 Status: done
@@ -686,4 +691,4 @@ Steps:
 In: nothing; the page reads no data.
 Out: nothing saved on erplora.com; the links lead to the shop or to the support tool.
 If it fails: nothing to fail on erplora.com; a shop that renames a model makes its search miss it, and then that link is corrected or removed.
-Involved: the Hub (Printing, how the app sets up a network printer)
+Involved: PUBLIC-F24 (the app page links here), PUBLIC-F18 (the support WhatsApp), the Hub (PRINTING-F25, the app gets the network printer ready with no computer)

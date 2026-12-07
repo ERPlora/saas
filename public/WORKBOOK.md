@@ -27,14 +27,19 @@ Quién la usa:
 
 ## Referencia adoptada
 
-- **Loyverse, Lightspeed, Shopify y Square**: una página propia de hardware que nombra los modelos concretos,
-  separa las impresoras que funcionan de las que dependen de cada caso y deja claro que el cajón va al puerto de la
-  impresora; Loyverse avisa además de que el cajón y la impresora tienen que trabajar al mismo voltaje, y Lightspeed
-  pone la impresora de red con la tableta (https://help.loyverse.com/help/supported-printers,
+- **Loyverse, Lightspeed, PHP Point of Sale, Shopify y Square**: una página propia de hardware que nombra los
+  modelos concretos, separa las impresoras que funcionan de las que dependen de cada caso y deja claro que el cajón
+  va al puerto de la impresora; Loyverse avisa además de que el cajón y la impresora tienen que trabajar al mismo
+  voltaje, y Lightspeed pone la impresora de red con la tableta (https://help.loyverse.com/help/supported-printers,
   https://help.loyverse.com/help/supported-cash-drawers, https://help.loyverse.com/help/connect-cash-drawer,
   https://help.loyverse.com/help/how-ethernet-printer,
   https://www.lightspeedhq.com/pos/restaurant/hardware/, https://www.lightspeedhq.com/pos/retail/hardware/,
-  https://www.shopify.com/pos/hardware, https://squareup.com/us/en/hardware).
+  https://phppointofsale.com/hardware.php, https://www.shopify.com/pos/hardware,
+  https://squareup.com/us/en/hardware).
+- **Odoo y Microsoft Dynamics 365 Commerce**: nombran a Epson como la marca preferida de impresoras y dicen
+  cuáles funcionan por red sin nada más y cuáles necesitan otro aparato o un ordenador
+  (https://www.odoo.com/documentation/19.0/applications/sales/point_of_sale/hardware_network/receipt_printers.html,
+  https://learn.microsoft.com/en-us/dynamics365/commerce/retail-peripherals-overview).
 - **Shopify, Square y Lightspeed**: una portada con una sola llamada principal («Empieza gratis») que lleva al alta,
   planes con el precio mensual y el ahorro anual calculado, y la nota de impuestos junto al precio
   (https://www.shopify.com/pricing, https://squareup.com/us/en/pricing).
@@ -508,7 +513,7 @@ Pasos:
 Entra: el plan Gratis a la venta y las fichas de las tiendas.
 Sale: nada guardado.
 Si falla: sin plan Gratis a la venta, la tarjeta no da ningún límite; una plataforma sin versión publicada (macOS) no se ofrece, y la dirección del puente local da «Página no encontrada».
-Implicados: hubs (el plan Gratis)
+Implicados: hubs (el plan Gratis), PUBLIC-F39 (los dispositivos recomendados, a los que enlaza el bloque de hardware compatible)
 
 ### PUBLIC-F25 Saber qué versión de la aplicación está publicada
 Estado: hecho
@@ -696,7 +701,7 @@ Pasos:
 Entra: nada; la página no lee datos.
 Sale: nada guardado en erplora.com; los enlaces llevan a la tienda o a la herramienta de soporte.
 Si falla: nada de qué fallar en erplora.com; una tienda que cambia el nombre de un modelo hace que su búsqueda no lo encuentre, y entonces ese enlace se corrige o se quita.
-Implicados: el Hub (Impresión, cómo la app da de alta una impresora de red)
+Implicados: PUBLIC-F24 (la página de la app enlaza aquí), PUBLIC-F18 (el WhatsApp de soporte), el Hub (PRINTING-F25, la app deja lista la impresora de red sin ordenador)
 
 ## Para quien lo mantiene
 
