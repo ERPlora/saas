@@ -199,6 +199,7 @@ llena, demasiadas desde la conexión, no disponible, terminada) con lo que se pu
 | PUBLIC-F35 | De la demo a una cuenta de verdad | hecho |
 | PUBLIC-F37 | La demo no cuenta como un negocio | hecho |
 | PUBLIC-F38 | Ver el vídeo de una app en su ficha | hecho |
+| PUBLIC-F39 | Saber qué tableta, impresora y cajón comprar | no hecho |
 
 ### PUBLIC-F01 Ver la portada
 Estado: hecho
@@ -434,8 +435,7 @@ Pasos:
 Entra: nada.
 Sale: nada guardado.
 Si falla: ninguna página promete atención a todas horas ni otro plazo; el correo de soporte, el chat y el plazo se escriben en un solo sitio, así que no pueden contradecirse.
-Implicados: ninguno
-
+Implicados: PUBLIC-F39 (la página de dispositivos enlaza al WhatsApp de soporte)
 ### PUBLIC-F19 Decidir sobre las cookies
 Estado: hecho
 Actor: visitante

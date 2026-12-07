@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:63b6c0377b8b7c7fc9f5520b605171004f3306b9dc5a2d4e0b171b9282874505 -->
+<!-- generated from WORKBOOK.md sha256:555d7f898a4377366a8d37778c1fafe9c22d6194aa4305f950707a6893c8b0ab -->
 
 ## What it is for and who it is for
 
@@ -189,6 +189,7 @@ many from the connection, not available, ended) with what can be done. There is 
 | PUBLIC-F35 | From the demo to a real account | done |
 | PUBLIC-F37 | The demo does not count as a business | done |
 | PUBLIC-F38 | Watch an app's video on its page | done |
+| PUBLIC-F39 | Know which tablet, printer and cash drawer to buy | not done |
 
 ### PUBLIC-F01 See the home page
 Status: done
@@ -424,8 +425,7 @@ Steps:
 In: nothing.
 Out: nothing saved.
 If it fails: no page promises round-the-clock attention or another reply time; the support address, the chat and the reply time are written in one place, so they cannot contradict each other.
-Involved: none
-
+Involved: PUBLIC-F39 (the devices page links to the support WhatsApp)
 ### PUBLIC-F19 Decide about cookies
 Status: done
 Actor: visitor
