@@ -146,6 +146,13 @@ def for_model(messages: list[dict], *, vision: bool) -> list[dict]:
     return seen
 
 
+def seeing(candidates: list, messages: list[dict]) -> list:
+    """The ``candidates`` that can read the conversation, once ``expand``ed: the ones that see images when it carries
+    what only sight reads (an image, or a PDF with no text in it, a scan); else all of them."""
+    sight = any(part.get("type") == "image_url" or part.get("scanned") is True for _message, _index, part in parts(messages))
+    return [candidate for candidate in candidates if candidate.supports_vision] if sight else list(candidates)
+
+
 def _seen(part, *, vision: bool):
     if not isinstance(part, dict):
         return part
@@ -202,7 +209,8 @@ def _document(part: dict) -> dict:
         return note(name, "the file is damaged")
     read = _read(name, text)
     if _is_pdf(mime, name):
-        return {"type": "input_file", "filename": name, "mime_type": "application/pdf", "data": payload, "text": read["text"]}
+        pdf = {"type": "input_file", "filename": name, "mime_type": "application/pdf", "data": payload, "text": read["text"]}
+        return {**pdf, "scanned": not text.strip()}
     return read
 
 

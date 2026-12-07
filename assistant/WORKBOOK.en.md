@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:6e8281f5fa6bd16077ce736f49eea4a9d3c31c8930eb8153f7c72527e73361ee -->
+<!-- generated from WORKBOOK.md sha256:c9084269eab09bb11a8cb7fd650402fea3a7ea56fc3bc15e89cf63bf8c255f16 -->
 
 ## What it is for and who uses it
 
@@ -256,7 +256,7 @@ Actor: system
 Screen: none
 Steps:
 1. Every assistant turn reads again which model answers and which one is its fallback, with each provider's key in the environment; so another choice already counts on the next turn, without restarting anything, and a key changed in the environment as soon as it is deployed.
-2. A model that is off, one of a provider that is off and one of a provider without its key in the environment are skipped; in a turn that requires a tool, so is one that does not call tools or does not accept a required one. The turn starts with the first one left and says which model answers.
+2. A model that is off, one of a provider that is off and one of a provider without its key in the environment are skipped; in a turn that requires a tool, so is one that does not call tools or does not accept a required one and, if the turn carries a photo or a scanned PDF, one that does not see images. The turn starts with the first one left and says which model answers.
 3. If its provider fails before answering anything (down, overloaded, limiting the rate or refusing the key), the turn passes to the fallback model and warns of the change with its reason; if it had already started answering, the turn ends with the failure, because the person already saw the start of the answer.
 4. When a model is tried from the admin, the turn goes to that model alone, without fallback.
 In: the model that answers and its fallback (or the model being tried) and their providers' keys.
@@ -342,7 +342,7 @@ Steps:
 3. It takes a message from the business's allowance and sends the turn to the model that answers (or to its fallback, if its provider fails before answering anything).
 4. It sends the answer back live, piece by piece, and each tool of the business the model asks for; at the end, the whole answer with its consumption, what the business has left of its allowance and the close.
 5. If the model asked for tools of the business, the turn ends there with a continuation pass: the Hub runs them and sends the conversation back with their results and that pass, and that return spends no other message.
-6. If the Hub needs the answer in a fixed shape (the data it reads from an invoice or a receipt), it names one of its tools as the one the model has to call: erplora.com passes it to the provider as required, and in that turn it offers none of its own tools nor tells the model of them. A model that does not call tools or does not accept a required one does not answer that turn: its fallback does if it accepts it, and if none that accepts it is left and the one answering fails in passing, the failure notice says it is worth repeating. Without a required tool, the turn is the usual one, its fallback included.
+6. If the Hub needs the answer in a fixed shape (the data it reads from an invoice or a receipt), it names one of its tools as the one the model has to call: erplora.com passes it to the provider as required, and in that turn it offers none of its own tools nor tells the model of them. A model that does not call tools or does not accept a required one does not answer that turn: its fallback does if it accepts it, and if none that accepts it is left and the one answering fails in passing, the failure notice says it is worth repeating. If that turn carries a photo or a scanned PDF, only a model that sees images answers it, because there is nobody to tell that the model cannot see them: the fallback, if the one answering does not see images, and if none is left, the turn is refused without spending a message. Without a required tool, the turn is the usual one, its fallback included.
 In: the business, the conversation, the instructions, the business's tools, the one the model has to call if the Hub names it and, when answering some tools, its continuation pass.
 Out: the text as it arrives, the tools the business has to run, the turn's consumption and the allowance left (`assistant.message.claimed`; what it spent, `assistant.usage.recorded`). erplora.com's log keeps one line for each call to the model (`assistant.turn.model_call`) with who asked for it, the provider and the model that answered, how many tools it carried, the characters of their specifications, of the instructions, of the conversation and of the tools' results, and the input tokens (all the input), those read from and written to the provider's cache and the output ones; it serves to measure what each change to what the model is sent saves.
 If it fails: what is known before calling the model is a refusal and spends no message (see ASSISTANT-F15); if the provider fails after starting, the turn ends with a failure notice that says whether it is worth repeating; if the turn did not answer anything, its message goes back to the allowance, also if the Hub cuts the connection halfway. A continuation pass already used, expired (15 minutes), of another business or of other tools is not valid: that return spends a message.
@@ -386,7 +386,7 @@ Steps:
 2. If something does not fit, it refuses the turn without calling the model and without spending any message, with a code the Hub translates to its text and whether it is worth repeating.
 3. If the allowance is spent, the refusal says how many messages were used out of how many, when they come back and that a plan up is needed for more; in ERPlora's own business, which has no plan to go up to, it does not offer it.
 In: the turn.
-Out: a refusal with its code: allowance spent, no model to answer, provider not configured, no model that accepts the required tool (`assistant.tool_choice_unsupported`), conversation or attachment too big, or a form that is not the expected one.
+Out: a refusal with its code: allowance spent, no model to answer, provider not configured, no model that accepts the required tool (`assistant.tool_choice_unsupported`), none that sees the photo or the scan of a turn with a required tool (`assistant.vision_unsupported`), conversation or attachment too big, or a form that is not the expected one.
 If it fails: an unexpected failure is sent back as an internal error worth repeating, without details; neither the provider's key nor its words ever go out.
 Involved: ASSISTANT-F12, ASSISTANT-F13, ASSISTANT-F18, ASSISTANT-F19
 
@@ -438,7 +438,7 @@ Screen: none
 Steps:
 1. The person attaches images or documents to their question; the Hub, or erplora.com's panel, sends them inside the turn.
 2. An image (PNG, JPEG, WebP or GIF) goes to the model as it is if it sees images; if it does not, the model gets a note in its place.
-3. A PDF goes to the model as it is if it sees images, and the provider reads it whole: its text and what each page shows, a scanned delivery note or invoice with no text in it too. If the model does not see images, it gets the PDF's text or, for a scan with no text, a note that it could not be read.
+3. A PDF goes to the model as it is if it sees images, and the provider reads it whole: its text and what each page shows, a scanned delivery note or invoice with no text in it too. If the model does not see images, it gets the PDF's text or, for a scan with no text, a note that it could not be read. In a turn that requires a tool there is no note: a photo or a scan is answered only by a model that sees images (ASSISTANT-F13).
 4. The other documents (Word, Excel, text, CSV, Markdown or a .json file) become their text (a spreadsheet, sheet by sheet) and the model reads it with its name.
 5. Everything happens in memory: nothing is downloaded from any address nor written to disk.
 In: the question's images and documents.
