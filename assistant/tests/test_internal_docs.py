@@ -107,8 +107,7 @@ class TestTheSearch:
 
 
 class TestItNeedsNoProvider:
-    def test_without_the_services_provider_it_still_finds_the_excerpts(self, client, internal, business, settings):
-        settings.ASSISTANT_SERVICE_PROVIDER = "nobody"
+    def test_without_a_provider_of_its_own_it_still_finds_the_excerpts(self, client, internal, business):
         excerpt("es", "Abre la caja desde Caja > Abrir.")
 
         response = ask(client, business.slug)

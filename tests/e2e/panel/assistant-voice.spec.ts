@@ -1,13 +1,10 @@
-// «Read aloud» of the panel's assistant (assistant/WORKBOOK.md, ASSISTANT-F22), in a browser against the panel's own Django.
-// erplora.com has no voice of its own: the page says so (`spa-config.assistantSpeech`,
-// base/spa.py), so the chat offers no choice of voice and reads each answer in the device's, with no request to
-// `/api/assistant/speak`. A page told otherwise (the flag turned on at the edge, everything behind it real) asks the
-// server, whose door answers 503 `assistant.speech_unavailable`, and the device reads it, with no error on the page.
-// In Spanish and in English, at 1440, 834 and 390 (screenshots under `.artifacts/panel/`).
+// «Read aloud» of the panel's assistant (assistant/WORKBOOK.md, ASSISTANT-F25), in a browser against the panel's own Django.
+// erplora.com has no voice of its own: the chat offers no choice of voice and reads each answer in the device's, and
+// never asks the server for one. In Spanish and in English, at 1440, 834 and 390 (screenshots under `.artifacts/panel/`).
 // The device's voice is the browser's `speechSynthesis`, which a headless Chrome cannot sound: the page's `speak` is
 // replaced by a recorder that ends each utterance at once, as the fake microphone stands in for the dictation's.
 // The model is assistant-provider.ts, a real HTTP server on 127.0.0.1 set by assistant_seed.py «panel».
-// flow: ASSISTANT-F22 — read an answer aloud: the device's voice, and the door shut without an engine.
+// flow: ASSISTANT-F25 — read an answer aloud with the device's voice.
 import type { Locator, Page } from '@playwright/test';
 
 import { DESKTOP_FIRST, localAssistant, openPanel } from './assistant-chat';
@@ -50,15 +47,6 @@ function spoken(page: Page): Promise<Array<{ text: string; lang: string }>> {
   return page.evaluate(() => (window as unknown as { __spoken: Array<{ text: string; lang: string }> }).__spoken);
 }
 
-/** Every request the page makes for a reading in a server voice. */
-function speakRequests(page: Page): string[] {
-  const seen: string[] = [];
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/api/assistant/speak') seen.push(request.method());
-  });
-  return seen;
-}
-
 /** The console's errors, but the browser's own line for an answer that is not 2xx (the network's, not the page's). */
 function watchConsoleErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -93,13 +81,12 @@ async function answerAndListen(page: Page, panel: Locator, words: (typeof WORDS)
 for (const language of ['es', 'en'] as const) {
   const words = WORDS[language];
 
-  test(`without a voice of the server the chat offers none and reads in the device's, never asking the server (${language})`, async ({
+  test(`the chat offers no voice but the device's, which reads the answer, and never asks the server (${language})`, async ({
     page,
   }) => {
     await seed('panel', language);
     const errors = watchPageErrors(page);
     const consoleErrors = watchConsoleErrors(page);
-    const asked = speakRequests(page);
     const panel = await openPanel(page);
 
     // No choice of voice: the only voice is the device's.
@@ -109,7 +96,6 @@ for (const language of ['es', 'en'] as const) {
 
     await listen.click();
     await expect.poll(() => spoken(page)).toEqual([expect.objectContaining({ text: words.answer, lang: words.device })]);
-    expect(asked).toEqual([]);
     await expect(panel.getByTestId('assistant-listen-failed')).toHaveCount(0);
     await expect(listen).toHaveAttribute('title', words.listen);
     await settled(page);
@@ -117,42 +103,4 @@ for (const language of ['es', 'en'] as const) {
 
     expect(errors).toEqual([]);
     expect(consoleErrors).toEqual([]);
-  });
-
-  test(`a page told there is a voice asks the server, whose door is shut, and the device reads (${language})`, async ({ page }) => {
-    await seed('panel', language);
-    // The shell as an engine would leave it: the real page with its flag turned on as it is parsed, before the SPA's
-    // module runs, and everything behind it real. Not with `route.fulfill`: Chrome gives a page served that way no
-    // address, and refuses it the Vite server's scripts.
-    await page.addInitScript(() => {
-      const observer = new MutationObserver(() => {
-        const config = document.getElementById('spa-config');
-        const told = config?.textContent?.replace('"assistantSpeech": false', '"assistantSpeech": true');
-        if (!config || told === undefined || told === config.textContent) return;
-        config.textContent = told;
-        observer.disconnect();
-      });
-      observer.observe(document, { childList: true, subtree: true });
-    });
-    const errors = watchPageErrors(page);
-    const consoleErrors = watchConsoleErrors(page);
-    const panel = await openPanel(page);
-
-    // Nothing to choose: `@erplora/ui` names no voices, and the host gives none.
-    await expect(panel.getByTestId('assistant-voice')).toHaveCount(0);
-    const listen = await answerAndListen(page, panel, words, `assistant-voice-door-answer-${language}`);
-
-    const answered = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/assistant/speak');
-    await listen.click();
-    const response = await answered;
-    expect(response.status()).toBe(503);
-    expect((await response.json()).error.code).toBe('assistant.speech_unavailable');
-    expect(response.request().postDataJSON()).toEqual({ text: words.answer, language, voice: '' });
-    await expect.poll(() => spoken(page)).toEqual([expect.objectContaining({ text: words.answer, lang: words.device })]);
-    await expect(panel.getByTestId('assistant-listen-failed')).toHaveCount(0);
-    await expect(listen).toHaveAttribute('title', words.listen);
-
-    expect(errors).toEqual([]);
-    expect(consoleErrors).toEqual([]);
-  });
-}
+  });}

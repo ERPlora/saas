@@ -200,8 +200,6 @@ urlpatterns = [
     path("internal/assistant/usage", assistant_internal.usage, name="internal_assistant_usage"),
     path("internal/assistant/docs/search", assistant_internal.docs_search, name="internal_assistant_docs_search"),
     path("internal/assistant/report", assistant_internal.report, name="internal_assistant_report"),
-    path("internal/speech/transcribe", assistant_internal.transcribe, name="internal_speech_transcribe"),
-    path("internal/speech/synthesize", assistant_internal.synthesize, name="internal_speech_synthesize"),
     # Stripe's single webhook: signed by Stripe, no session nor CSRF.
     path("webhooks/stripe/", billing_webhooks.stripe_webhook, name="stripe_webhook"),
     # Meta's single WhatsApp webhook (whatsapp/webhooks.py): its verification (GET) and its signed notices.

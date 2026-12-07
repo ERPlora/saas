@@ -1,9 +1,9 @@
-"""ASSISTANT-F19, ASSISTANT-F21 · The server keeps the body of the assistant's doors in memory.
+"""ASSISTANT-F19 · The server keeps the body of the assistant's doors in memory.
 
 Behind Daphne, Django's handler reads every request's body into a file that moves to disk past
 ``FILE_UPLOAD_MAX_MEMORY_SIZE`` (2.5 MB), before any view runs. A turn with its attachments (up to
-``assistant.internal.TURN_BODY_BYTES``) or a dictation is larger, and its documents and audio must never touch the
-disk: ``config.asgi`` keeps the body of ``/internal/assistant/*`` and ``/internal/speech/*`` in memory, up to that
+``assistant.internal.TURN_BODY_BYTES``) is larger, and its documents must never touch the disk: ``config.asgi`` keeps
+the body of ``/internal/assistant/*`` in memory, up to that
 ceiling, and drops what passes it (the door then answers 413). The doors are not published on the ALB, so only the
 Hub reaches them. Every other path is read as Django reads it, but for the fiscal documents' door
 (``fiscal/tests/test_internal.py``).
@@ -54,13 +54,6 @@ def test_a_turn_of_several_megabytes_is_read_whole_and_never_touches_the_disk():
     assert written == []
 
 
-def test_a_dictation_door_keeps_its_body_in_memory_too():
-    with files_written() as written:
-        post("/internal/speech/transcribe", turn_of(BIG), chunks=3)
-
-    assert written == []
-
-
 def test_any_other_path_is_read_as_django_reads_it():
     """The control catches the positive: past 2.5 MB, Django's own handler opens a file on disk."""
     with files_written() as written:
@@ -88,7 +81,7 @@ class TestTheCeiling:
 
         representation = "/internal/hubs/01a168c1-11ea-73b4-8be3-bbdd5ac322fc/representation"
         assert body_ceiling({"path": "/internal/assistant/chat", "headers": [(b"content-length", b"10")]}) == TURN_BODY_BYTES
-        assert body_ceiling({"path": "/internal/speech/transcribe", "headers": []}) == TURN_BODY_BYTES
+        assert body_ceiling({"path": "/internal/assistant/usage", "headers": []}) == TURN_BODY_BYTES
         assert body_ceiling({"path": representation, "headers": []}) == REPRESENTATION_BYTES
         assert body_ceiling({"path": f"{representation}/x", "headers": []}) is None
         assert body_ceiling({"path": "/internal/whatsapp/send", "headers": []}) is None

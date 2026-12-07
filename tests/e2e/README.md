@@ -307,9 +307,8 @@ céntimos.
   (`realSecrets`). La semilla solo comprueba que estén puestas.
 - **Proveedores**, por las operaciones del gateway: «Anthropic» (`anthropic`, lee `ANTHROPIC_API_KEY`) con
   `claude-haiku-5-5` contestando a los precios de producción, el modelo que contesta en producción y en `pre`, y
-  «OpenAI» (`openai`, lee `OPENAI_API_KEY`) con `gpt-5.4-mini` de reserva y el dictado
-  (`ASSISTANT_SERVICE_PROVIDER=openai`, que `panel/project.ts` pone con `QA_REAL_PROVIDER=1`, junto con los 30 mensajes
-  al mes de producción). Sin `QA_REAL_PROVIDER=1`,
+  «OpenAI» (`openai`, lee `OPENAI_API_KEY`) con `gpt-5.4-mini` de reserva (que `panel/project.ts` pone con
+  `QA_REAL_PROVIDER=1`, junto con los 30 mensajes al mes de producción). Sin `QA_REAL_PROVIDER=1`,
   `panel/project.ts` da a los servidores del panel una clave inventada en `OPENAI_API_KEY` (`E2E_AI_KEY`) y vacía las
   demás, para que ninguna clave de verdad de `.env` llegue al e2e. La cuenta es
   `e2e-assistant-qa-battery@example.com` (contraseña `e2e-panel`), dueña de «QA Base» en Gratis.

@@ -1,4 +1,4 @@
-"""Calls to the assistant's doors as the Hub makes them: ``POST /internal/assistant/…`` and ``/internal/speech/…``,
+"""Calls to the assistant's doors as the Hub makes them: ``POST /internal/assistant/…``,
 signed with the shared secret (``accounts.signing``: v1 over the body, or v2 over the method, the path and the body).
 
 ``door`` posts with Django's test client (the sync doors and the JSON ones); ``frames`` reads a streamed answer

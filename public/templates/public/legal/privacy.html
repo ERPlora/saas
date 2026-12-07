@@ -99,7 +99,7 @@
           <li>{% blocktrans trimmed %}Your hub database is never replicated or copied, neither to ERPlora nor to the model provider. The model holds no standing access to it and cannot query it on its own.{% endblocktrans %}</li>
           <li>{% blocktrans trimmed %}The model receives only your message, any document you attach to it, and the result of the specific query each question requires. If you ask about today's sales, your hub runs that query locally and hands over only that result — there is no dump of your catalogue, your sales history or your customer file.{% endblocktrans %}</li>
           <li>{% blocktrans trimmed %}We do not store the content of the conversation: the platform acts as a stateless gateway between your hub and the provider. We only record a message counter and token consumption, for billing.{% endblocktrans %}</li>
-          <li>{% blocktrans trimmed %}Voice dictation: in your hub, the words are recognised by the speech recognition that comes with your browser or your device, and written into the message box, where you review them before sending them. Neither your hub nor ERPlora receives or keeps the audio.{% endblocktrans %}</li>
+          <li>{% blocktrans trimmed %}Voice dictation: in your hub and in your account's panel on erplora.com, the words are recognised by the speech recognition that comes with your browser or your device, and written into the message box, where you review them before sending them. In Chrome, that speech recognition is a service of Google, which receives the audio. Neither your hub nor ERPlora receives or keeps the audio.{% endblocktrans %}</li>
           <li>{% blocktrans trimmed %}Reading aloud: the answer is read by your device's own voice (the browser's or the system's), and its text never leaves the device.{% endblocktrans %}</li>
           <li>{% blocktrans trimmed %}Web search: the model searches the public web only when a question needs it, and the query leaves for Brave Search from our servers. The model is told that a query carries only what is being looked for, with no personal data and nothing of your business or its customers. That is a rule given to the model, not a guarantee: the model writes the query from the conversation, so do not ask it to search the web for anyone's personal data. Neither your hub nor ERPlora keeps the queries or their results: they live in the memory of that turn and reach only the model. An automation never searches.{% endblocktrans %}</li>
           <li>{% trans "None of the processors above uses the data to train their models, under the API terms of service applicable to us." %}</li>
@@ -123,7 +123,7 @@
         </p>
         <p>
           {% blocktrans trimmed %}
-          These transfers, like the language model's, are carried out under Standard Contractual Clauses
+          The language model's transfer is carried out under Standard Contractual Clauses
           (SCCs) approved by the European Commission (EU Decision 2021/914). The customer may request a
           copy of the SCCs at
           {% endblocktrans %}

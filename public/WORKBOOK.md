@@ -443,7 +443,7 @@ Actor: visitante
 Pantalla: Textos legales
 Pasos:
 1. En el pie, «Aviso legal», «Privacidad» y «Términos» abren cada texto en su página; la política de cookies se abre desde la privacidad.
-2. La privacidad nombra a quién se confían los datos: Amazon Web Services en la región de Irlanda para el alojamiento, OVH para el correo (el envío del correo del servicio y los buzones de erplora.com), el modelo de lenguaje que usa por defecto el asistente, el de Anthropic, que puede tratar los datos fuera del Espacio Económico Europeo y los guarda en Estados Unidos, con las cláusulas contractuales tipo de su acuerdo de tratamiento de datos, el de respaldo en Fráncfort, ninguno de los dos entrenando con ellos, . Aparte de esos encargados, nombra a Brave Search, en Estados Unidos, que recibe las consultas de la búsqueda en la web del asistente y las conserva hasta 90 días: su acuerdo de tratamiento de datos las deja fuera y las cláusulas contractuales tipo no las cubren. Nombra también a Google, que sirve desde YouTube los vídeos que explican las apps, en su ficha y en la ayuda del hub, y recibe la dirección IP y los datos del navegador de quien reproduce uno, nunca antes. Leer una respuesta en voz alta lo hace la voz del propio dispositivo (la del navegador o la del sistema): su texto no sale de él. El dictado por voz, en el hub, lo reconoce el reconocimiento de voz que trae el navegador o el dispositivo: ni el hub ni ERPlora recibe ni guarda el audio. Dice también qué se guarda de una conversación con soporte y hasta cuándo: los mensajes, los archivos y desde dónde se escribió, hasta que se elimina la cuenta (SUPPORT-F05).
+2. La privacidad nombra a quién se confían los datos: Amazon Web Services en la región de Irlanda para el alojamiento, OVH para el correo (el envío del correo del servicio y los buzones de erplora.com), el modelo de lenguaje que usa por defecto el asistente, el de Anthropic, que puede tratar los datos fuera del Espacio Económico Europeo y los guarda en Estados Unidos, con las cláusulas contractuales tipo de su acuerdo de tratamiento de datos, el de respaldo en Fráncfort, ninguno de los dos entrenando con ellos. Aparte de esos encargados, nombra a Brave Search, en Estados Unidos, que recibe las consultas de la búsqueda en la web del asistente y las conserva hasta 90 días: su acuerdo de tratamiento de datos las deja fuera y las cláusulas contractuales tipo no las cubren. Nombra también a Google, que sirve desde YouTube los vídeos que explican las apps, en su ficha y en la ayuda del hub, y recibe la dirección IP y los datos del navegador de quien reproduce uno, nunca antes. Leer una respuesta en voz alta lo hace la voz del propio dispositivo (la del navegador o la del sistema): su texto no sale de él. El dictado por voz, en el hub y en el panel de la cuenta en erplora.com, lo reconoce el reconocimiento de voz que trae el navegador o el dispositivo; en Chrome ese reconocimiento es un servicio de Google, al que va el audio, y ni el hub ni ERPlora lo reciben ni lo guardan. Dice también qué se guarda de una conversación con soporte y hasta cuándo: los mensajes, los archivos y desde dónde se escribió, hasta que se elimina la cuenta (SUPPORT-F05).
 3. Los términos dan los números que el producto cumple: los días del paquete de salida, los días que espera un negocio suspendido antes de borrarse, los días tras los que se borran la base de datos y los ficheros de un negocio eliminado, salvo sus ventas, facturas y demás documentos fiscales, que se guardan los 6 años que exige la ley en un archivo que nadie puede modificar ni borrar (BASE-F109 del Hub), y la prueba de los planes a la venta (ninguna si ninguno la tiene); y nombran los planes a la venta que incluyen dominio propio para la web pública del negocio (ninguno si ninguno lo incluye), con la aplicación y la entrada al negocio en erplora.com. Su apartado 3.1 dice dónde vende ERPlora sus planes de pago, lo mismo que hace el pago: por ahora, solo a clientes con la dirección de facturación en España; en la península y en Baleares, con el IVA español; en Canarias, Ceuta y Melilla, solo a empresas y profesionales, con su NIF y sin IVA español (el cliente declara el IGIC o el IPSI); el plan gratuito no cambia. Su uso aceptable prohíbe guardar, redistribuir o entrenar con los resultados de la web que trae el asistente, como piden los términos de su proveedor.
 Entra: los planes a la venta (los términos).
 Sale: nada guardado.
@@ -762,19 +762,17 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
   los dos idiomas: un solo correo de soporte, el plan gratuito por su nombre en el idioma de la página, ninguna librería y
   ninguna promesa de que los datos no salen de la UE. El
   balanceador acepta TLS 1.2 y 1.3 (`ssl_policy` de ERPlora/aws).
-- Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El dictado del panel
-  (`assistant/media.py`: `whisper-1`) va al proveedor de `ASSISTANT_SERVICE_PROVIDER`, la API de OpenAI en
-  `api.openai.com` por defecto, sin residencia en la UE por contrato. El del Hub lo reconoce el navegador y el índice
-  del Hub ya no se calcula con huellas: nada de eso sale del Hub, así que la privacidad no nombra a ese proveedor.
-  La lectura en voz alta es la del dispositivo: erplora.com no tiene voz propia (sin motor en
-  `assistant.media.SPEECH_ENGINE`), así que §5 no nombra a ningún
-  encargado de esa lectura (`test_legal_privacy.py` prohíbe «Azure» y «Microsoft Ireland Operations»). Un motor que lleve el texto
-  fuera de nuestros contenedores es volver a nombrar a su encargado en §5, con lo que recibe y dónde, en la misma entrega.
-  Cambiarlo es cambiar en la misma entrega §5 y §6 de la privacidad, la respuesta «storage» de `/pricing/` y la celda
-  del asistente de la portada (`test_legal_privacy_assistant.py`, `test_product.py` y `test_landing_data_residency.py`,
-  en `en` y `es`). El Hub y el panel usan el dictado (`base.assistant.transcribe`, cada uno el suyo); «Leer en voz alta» lee con la voz del
-  dispositivo en los dos (el panel solo pediría `base.assistant.speak` con `spa-config.assistantSpeech`, que sin
-  motor es falso).
+- Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El dictado, en el
+  hub y en el panel, lo reconoce el reconocimiento de voz del navegador o del dispositivo, y en Chrome ese
+  reconocimiento es un servicio de Google, al que va el audio: ni el hub ni erplora.com lo reciben ni lo guardan, así
+  que §5 no nombra a ningún encargado del dictado (`test_legal_privacy_assistant.py`). El índice del Hub ya no se
+  calcula con huellas: nada de eso sale del Hub, así que la privacidad no nombra a ese proveedor.
+  La lectura en voz alta es la del dispositivo: erplora.com no tiene voz propia, así que §5 no nombra a ningún
+  encargado de esa lectura (`test_legal_privacy.py` prohíbe «Azure» y «Microsoft Ireland Operations»). Un servicio que
+  vuelva a recibir el audio o el texto es volver a nombrar a su encargado en §5, con lo que recibe y dónde, en la misma
+  entrega. Cambiarlo es cambiar en la misma entrega §5 y §6 de la privacidad, la respuesta «storage» de `/pricing/` y la
+  celda del asistente de la portada (`test_legal_privacy_assistant.py`, `test_product.py` y
+  `test_landing_data_residency.py`, en `en` y `es`).
   La búsqueda en la web (`assistant/server_tools.py`, ASSISTANT-F14) va a Brave Search: destinatario aparte en §5 y
   fuera de las cláusulas de §6, porque su DPA deja fuera las consultas. Otro proveedor es otro destinatario:
   `test_legal_privacy_assistant.py` cae si `ASSISTANT_SEARCH_URL` deja de ser de Brave. Sus términos, §4(c), piden atar por escrito a cada

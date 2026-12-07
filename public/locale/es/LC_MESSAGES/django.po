@@ -769,8 +769,8 @@ msgstr ""
 "contador de mensajes y el consumo de tokens, a efectos de facturación."
 
 #: templates/public/legal/privacy.html
-msgid "Voice dictation: in your hub, the words are recognised by the speech recognition that comes with your browser or your device, and written into the message box, where you review them before sending them. Neither your hub nor ERPlora receives or keeps the audio."
-msgstr "Dictado por voz: en tu hub, las palabras las reconoce el reconocimiento de voz que trae tu navegador o tu dispositivo, y se escriben en la caja del mensaje, donde las revisas antes de enviarlas. Ni tu hub ni ERPlora recibe ni guarda el audio."
+msgid "Voice dictation: in your hub and in your account's panel on erplora.com, the words are recognised by the speech recognition that comes with your browser or your device, and written into the message box, where you review them before sending them. In Chrome, that speech recognition is a service of Google, which receives the audio. Neither your hub nor ERPlora receives or keeps the audio."
+msgstr "Dictado por voz: en tu hub y en el panel de tu cuenta de erplora.com, las palabras las reconoce el reconocimiento de voz que trae tu navegador o tu dispositivo, y se escriben en la caja del mensaje, donde las revisas antes de enviarlas. En Chrome, ese reconocimiento de voz es un servicio de Google, que recibe el audio. Ni tu hub ni ERPlora recibe ni guarda el audio."
 
 #: templates/public/legal/privacy.html
 msgid "Reading aloud: the answer is read by your device's own voice (the browser's or the system's), and its text never leaves the device."
@@ -4160,8 +4160,8 @@ msgstr "El modelo de lenguaje que el asistente IA usa por defecto es el de Anthr
 msgid "The backup language model is served from Alibaba Cloud Model Studio's Germany (Frankfurt) region, on a workspace whose deployment scope is restricted to the European Union: its queries are processed inside the EU and are NOT transferred to China."
 msgstr "El modelo de lenguaje de respaldo se sirve desde la región Alemania (Fráncfort) de Alibaba Cloud Model Studio, en un workspace cuyo ámbito de despliegue está restringido a la Unión Europea: sus consultas se procesan dentro de la UE y no se transfieren a China."
 
-msgid "These transfers, like the language model's, are carried out under Standard Contractual Clauses (SCCs) approved by the European Commission (EU Decision 2021/914). The customer may request a copy of the SCCs at"
-msgstr "Estas transferencias, como las del modelo de lenguaje, se realizan amparadas en Cláusulas Contractuales Tipo (CCT) aprobadas por la Comisión Europea (Decisión UE 2021/914). El cliente puede pedir una copia de las CCT a"
+msgid "The language model's transfer is carried out under Standard Contractual Clauses (SCCs) approved by the European Commission (EU Decision 2021/914). The customer may request a copy of the SCCs at"
+msgstr "La transferencia del modelo de lenguaje se realiza amparada en Cláusulas Contractuales Tipo (CCT) aprobadas por la Comisión Europea (Decisión UE 2021/914). El cliente puede pedir una copia de las CCT a"
 
 msgid "Within the European Union: on Amazon Web Services, in its Ireland region (eu-west-1), on GDPR-compliant infrastructure. The AI has no direct access to the database."
 msgstr "Dentro de la Unión Europea: en Amazon Web Services, en su región de Irlanda (eu-west-1), sobre infraestructura conforme al RGPD. La IA no tiene acceso directo a la base de datos."

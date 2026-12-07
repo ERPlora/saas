@@ -1,7 +1,7 @@
 // The assistant's doors of the Hub (assistant/WORKBOOK.md, ASSISTANT-F11 to F24),
 // called by HTTP as the Hub calls them: signed with the shared secret (accounts.signing, v1 and v2), against the
 // panel's own Django and the rows of assistant_seed.py («gateway»). The provider is assistant.tests.fake_provider, a
-// real HTTP server on 127.0.0.1 that speaks OpenAI's API (the turn streamed in three pieces and a dictation): no test
+// real HTTP server on 127.0.0.1 that speaks OpenAI's API (the turn streamed in three pieces): no test
 // reaches a real provider and no real key is ever typed. Then «Assistant usage» in erplora.com's
 // admin at the three sizes (390×844, 834×1112, 1440×900), in English and in Spanish.
 //
@@ -11,8 +11,7 @@
 // flow: ASSISTANT-F13 — the same turn answered at once.
 // flow: ASSISTANT-F15 — a turn refused with its code before the model is called.
 // flow: ASSISTANT-F18 — each turn spends one message of the plan; a demo has its own few.
-// flow: ASSISTANT-F21 — a dictation turned into its text.
-// flow: ASSISTANT-F22 — asked to read an answer aloud, the door says it cannot, and the caller uses the device's voice.
+// flow: ASSISTANT-F25 — the panel's assistant has no door for a dictation: the browser's own recognition hears it.
 // flow: ASSISTANT-F23 — the report of an answer, mailed once.
 // flow: ASSISTANT-F24 — the staff see what each business spent and what it cost, without changing it.
 import type { ChildProcess } from 'node:child_process';
@@ -168,51 +167,6 @@ test('ASSISTANT-F18: a demo has its own few messages, which never come back', as
   const usage = await call(request, '/internal/assistant/usage', { hub: made.demo });
 
   expect(await usage.json()).toEqual({ used: 1, limit: 10, resets_at: null, demo: true });
-});
-
-test('ASSISTANT-F21: a dictation is turned into its text', async ({ request }) => {
-  const made = seed('gateway');
-
-  const response = await call(request, '/internal/speech/transcribe', {
-    hub: made.bar,
-    audio: Buffer.from('a few bytes of webm audio').toString('base64'),
-    mime_type: 'audio/webm;codecs=opus',
-    language: 'en-GB',
-  });
-
-  expect(response.status()).toBe(200);
-  expect(await response.json()).toEqual({ text: 'How many appointments do I have today?', language: 'en' });
-});
-
-test('ASSISTANT-F22: asked to read an answer aloud, the door says it cannot and spends nothing', async ({ request }) => {
-  const made = seed('gateway');
-  const withoutLanguage = { hub: made.bar, text: 'You have two appointments today.' };
-  const reading = { ...withoutLanguage, language: 'en' };
-  const speak = (payload: unknown) => call(request, '/internal/speech/synthesize', payload);
-  const used = async () => (await (await call(request, '/internal/assistant/usage', { hub: made.bar })).json()).used;
-  const before = await used();
-
-  // What the Hub sends (base/assistant.py, `speak`): the voice only when one was chosen. The 503 is what it reads with the device's voice on.
-  for (const asked of [reading, { ...reading, voice: 'nova' }]) {
-    const response = await speak(asked);
-
-    expect(response.status()).toBe(503);
-    expect((await response.json()).error).toMatchObject({ code: 'assistant.speech_unavailable', retriable: false });
-  }
-  expect(await used()).toBe(before);
-
-  for (const [refused, field] of [
-    [withoutLanguage, 'language'],
-    [{ ...reading, language: 'fr' }, 'language'],
-    [{ ...reading, text: '   ' }, 'text'],
-  ] as const) {
-    const response = await speak(refused);
-
-    expect(response.status()).toBe(422);
-    const { error } = await response.json();
-    expect(error.code).toBe('invalid_payload');
-    expect(Object.keys(error.fields)).toContain(field);
-  }
 });
 
 test('ASSISTANT-F23: the report of an answer reaches support once', async ({ request }) => {

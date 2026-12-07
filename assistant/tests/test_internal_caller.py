@@ -1,5 +1,5 @@
 """ASSISTANT-F11 · Know who calls and for which business: every door of the assistant
-(``/internal/assistant/*`` and ``/internal/speech/*``) is the Hub's alone, signed as every ``/internal`` call
+(``/internal/assistant/*``) is the Hub's alone, signed as every ``/internal`` call
 (``accounts.signing``), and names the business in ``hub`` (its address or its id; a demo, by its ``demo-…`` address).
 
 The credential is the platform's signature, never a key of a business, so a business can
@@ -23,8 +23,6 @@ DOORS = [
     "/internal/assistant/usage",
     "/internal/assistant/docs/search",
     "/internal/assistant/report",
-    "/internal/speech/transcribe",
-    "/internal/speech/synthesize",
 ]
 
 pytestmark = pytest.mark.django_db

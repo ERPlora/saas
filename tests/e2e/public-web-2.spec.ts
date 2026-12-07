@@ -320,7 +320,7 @@ test.describe('in Spanish', () => {
   test.use({ locale: 'es-ES' });
 
   // flow: PUBLIC-F20 PUBLIC-F08
-  test('PUBLIC-F20 the privacy policy names where the audio of a dictation goes', async ({ page }) => {
+  test('PUBLIC-F20 the privacy policy says who hears a dictation and that ERPlora keeps no audio', async ({ page }) => {
     const clean = await watch(page);
     mkdirSync(ARTIFACTS, { recursive: true });
     for (const viewport of VIEWPORTS) {
@@ -328,10 +328,14 @@ test.describe('in Spanish', () => {
       await page.goto('/legal/privacy/');
       const recipients = page.getByRole('heading', { level: 2, name: '5. Destinatarios — Encargados del tratamiento' });
       const transfers = page.getByRole('heading', { level: 2, name: '6. Transferencias internacionales' });
-      const voice = page.locator('li', { hasText: 'OpenAI Ireland Ltd. (Irlanda) — API de OpenAI:' });
-      await expect(voice).toContainText('Transcribe a texto el dictado por voz (recibe el audio de la grabación)');
-      await expect(voice).toContainText('fuera del Espacio Económico Europeo');
-      await expect(page.locator('li', { hasText: 'Dictado por voz:' })).toContainText('Ni tu hub ni ERPlora guardan el audio');
+      const dictation = page.locator('li', { hasText: 'Dictado por voz:' });
+      await expect(dictation).toContainText('en tu hub y en el panel de tu cuenta de erplora.com');
+      await expect(dictation).toContainText('En Chrome, ese reconocimiento de voz es un servicio de Google, que recibe el audio');
+      await expect(dictation).toContainText('Ni tu hub ni ERPlora recibe ni guarda el audio');
+      // erplora.com no longer sends a dictation to any provider.
+      await expect(page.locator('li', { hasText: 'API de OpenAI:' })).toHaveCount(0);
+      await expect(transfers).toBeVisible();
+      await expect(page.getByText('Estas transferencias', { exact: false })).toHaveCount(0);
       const overflow = await horizontalOverflow(page);
       expect(overflow, `/legal/privacy/ overflows sideways at ${viewport.width}px`).toBeLessThanOrEqual(0);
       // The whole of section 5, from its heading to the next one.
@@ -339,7 +343,7 @@ test.describe('in Spanish', () => {
       const top = await recipients.evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
       const bottom = await transfers.evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
       await page.screenshot({
-        path: join(ARTIFACTS, `FIX-SAAS-PRIVACY-POLICY-OMITS-DICTATION-AUDIO-TO-TRANSCRIPTION-${viewport.width}.png`),
+        path: join(ARTIFACTS, `PUBLIC-F20-privacy-dictation-${viewport.width}.png`),
         fullPage: true,
         clip: { x: 0, y: Math.max(0, top - 16), width: viewport.width, height: bottom - top + 16 },
       });

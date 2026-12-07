@@ -176,8 +176,8 @@ def message_release(ctx: OperationContext, data: MessageReleaseIn) -> dict:
     ai=INTERNAL,  # platform
 )
 def usage_record(ctx: OperationContext, data: UsageRecordIn) -> dict:
-    """Add what a turn, an embedding or the voice spent to the caller's row of its model now (the platform only):
-    tokens, dictations, characters read aloud and their cost in USD. Never a message: those are claimed."""
+    """Add what a turn or an embedding spent to the caller's row of its model now (the platform only): tokens and
+    their cost in USD. Never a message: those are claimed."""
     queries.gates.platform_only(ctx)
     now = timezone.now()
     row = _row_of(data.caller, data.model, now)

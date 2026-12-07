@@ -215,8 +215,6 @@ class UsageRecordIn(Schema):
     tokens_cache_read: int = Field(default=0, ge=0)
     tokens_cache_write: int = Field(default=0, ge=0)
     tokens_embedding: int = Field(default=0, ge=0)
-    transcriptions: int = Field(default=0, ge=0)
-    speech_characters: int = Field(default=0, ge=0)
     cost_usd: Decimal = Field(default=Decimal("0"), ge=0)
 
 
@@ -241,60 +239,6 @@ class TurnIn(CallerIn):
     for_call: ForCallIn | None = None
     continuation: str | None = Field(default=None, max_length=4096)
     tool_choice: str | None = Field(default=None, min_length=1, max_length=128)
-
-
-class ServiceConnectionOut(Schema):
-    """What a service needs of its provider: its address and its key (the dictation, of the services' provider of
-    OpenAI's API)."""
-
-    provider: str
-    base_url: str
-    api_key: SecretStr
-
-
-class DictationIn(Schema):
-    """A dictation: its audio in base64, its type (``audio/webm``, ``audio/ogg``, ``audio/wav``, ``audio/mp4``,
-    ``audio/mpeg`` or ``audio/flac``) and, if the caller knows it, its language (``es`` or ``es-ES``). The audio has no
-    length here: past ``media.MAX_AUDIO_BYTES`` it is a 413, not a 422 (``assistant.internal.dictation``)."""
-
-    audio: str = Field(min_length=1)
-    mime_type: str
-    language: str = Field(default="", max_length=16)
-
-    @field_validator("mime_type")
-    @classmethod
-    def _an_audio_type(cls, value):
-        from assistant.media import AUDIO_TYPES
-
-        kind = value.split(";")[0].strip().lower()
-        if kind not in AUDIO_TYPES:
-            raise ValueError(f"one of {', '.join(sorted(AUDIO_TYPES))}")
-        return kind
-
-
-class TranscribeIn(CallerIn, DictationIn):
-    """A dictation the Hub sends for a business."""
-
-
-class SpeechIn(Schema):
-    """A text to read aloud, its language (``es`` or ``en``) and, optionally, a voice of the engine that reads it
-    (``assistant.media.SPEECH_ENGINE``); without one, its own for the language."""
-
-    text: str = Field(max_length=100_000)
-    language: Literal["es", "en"]
-    voice: str = Field(default="", max_length=64)
-
-    @field_validator("text")
-    @classmethod
-    def _something_to_read(cls, value):
-        text = value.strip()
-        if not text:
-            raise ValueError("write the text to read aloud")
-        return text
-
-
-class SynthesizeIn(CallerIn, SpeechIn):
-    """A text the Hub sends for a business to read aloud."""
 
 
 class ReportFields(Schema):

@@ -295,9 +295,7 @@ class TestTheTool:
         assert f"`{tool_name('assistant.docs.search')}`" in text
         assert tool_name("assistant.docs.search") == "assistant__docs__search"
 
-    def test_the_model_reads_the_excerpts_through_the_panels_turn(self, client, account, answering, fake_provider, settings):
-        """As in production: the model that answers has its provider, and no provider of services is configured."""
-        settings.ASSISTANT_SERVICE_PROVIDER = "nobody"
+    def test_the_model_reads_the_excerpts_through_the_panels_turn(self, client, account, answering, fake_provider):
         excerpt("es", "Invita desde la ficha del negocio.", heading="Negocios > Invitar")
         fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("assistant__docs__search", '{"query": "¿Cómo invito?"}'))
         fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Desde la ficha del negocio."))

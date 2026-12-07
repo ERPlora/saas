@@ -310,8 +310,6 @@ class AssistantUsage(models.Model):
         _("cache write tokens"), default=0, help_text=_("Of the input tokens, those written to the provider's cache.")
     )
     tokens_embedding = models.PositiveBigIntegerField(_("embedding tokens"), default=0)
-    transcriptions = models.PositiveIntegerField(_("dictations"), default=0)
-    speech_characters = models.PositiveBigIntegerField(_("characters read aloud"), default=0)
     cost_usd = models.DecimalField(_("cost (USD)"), max_digits=14, decimal_places=6, default=Decimal("0"))
     # An account's row only (ASSISTANT-F29): when the mail that its messages are running out (80 %) and the one that
     # they are spent (100 %) were taken to be sent this month; a mail that could not leave frees its mark again.

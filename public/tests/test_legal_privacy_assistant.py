@@ -19,25 +19,31 @@ from public.tests.legal_pages import list_items_naming, paragraphs_of, section, 
 # device's own voice (the browser's or the system's): erplora.com has no voice of its own, so no processor receives
 # that text. Google Play checks the app's «Data safety › Audio» against this page.
 
-#: What the policy says of a dictation: heard where it is spoken, and the audio kept by nobody.
+#: What the policy says of a dictation: heard where it is spoken, who hears it in Chrome, and the audio kept by ERPlora
+#: and by the hub.
 DICTATION = {
     "en": (
         "Voice dictation:",
         (
-            "in your hub, the words are recognised by the speech recognition that comes with your browser or your device",
-            "into the message box, where you review them before sending them",
+            "in your hub and in your account's panel on erplora.com, the words are recognised by the speech "
+            "recognition that comes with your browser or your device",
+            "In Chrome, that speech recognition is a service of Google, which receives the audio",
             "Neither your hub nor ERPlora receives or keeps the audio",
         ),
     ),
     "es": (
         "Dictado por voz:",
         (
-            "en tu hub, las palabras las reconoce el reconocimiento de voz que trae tu navegador o tu dispositivo",
-            "en la caja del mensaje, donde las revisas antes de enviarlas",
+            "en tu hub y en el panel de tu cuenta de erplora.com, las palabras las reconoce el reconocimiento de voz "
+            "que trae tu navegador o tu dispositivo",
+            "En Chrome, ese reconocimiento de voz es un servicio de Google, que recibe el audio",
             "Ni tu hub ni ERPlora recibe ni guarda el audio",
         ),
     ),
 }
+
+#: How section 6 would point at transfers it has just stopped naming.
+POINTING_AT_NOTHING = {"en": "These transfers", "es": "Estas transferencias"}
 
 #: What only a provider of the dictation or of search fingerprints would be named by.
 GONE_SERVICES = {
@@ -93,8 +99,8 @@ def test_privacy_names_no_provider_that_reads_answers_aloud(client, language):
     ],
 )
 def test_privacy_says_an_answer_read_aloud_never_leaves_the_device(client, language, marker, claims):
-    """The panel and the Hub read with the device's voice (``spa-config.assistantSpeech`` false, base/spa.py): the
-    text is not sent anywhere, and nothing is counted."""
+    """The panel and the Hub read with the device's voice (``@erplora/ui``, with no voice of the server): the text is
+    not sent anywhere, and nothing is counted."""
     [reading] = list_items_naming(privacy(client, language), marker)
 
     assert [claim for claim in claims if claim not in " ".join(reading.split())] == []
@@ -105,8 +111,8 @@ def test_privacy_says_an_answer_read_aloud_never_leaves_the_device(client, langu
 @pytest.mark.django_db
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_privacy_says_the_dictation_is_heard_by_the_browser_and_that_nobody_keeps_the_audio(client, language):
-    """The Hub's dictation is the browser's own speech recognition: the audio is neither sent nor kept, and nothing is
-    counted."""
+    """The dictation of the Hub and of the panel is the browser's own speech recognition, which in Chrome is Google's
+    service: the audio reaches neither the hub nor ERPlora, and nothing is counted."""
     marker, claims = DICTATION[language]
     [dictation] = list_items_naming(privacy(client, language), marker)
     dictation = " ".join(dictation.split())
@@ -114,6 +120,17 @@ def test_privacy_says_the_dictation_is_heard_by_the_browser_and_that_nobody_keep
     assert [claim for claim in claims if claim not in dictation] == []
     for counted in ("usage", "uso del mes"):
         assert counted not in dictation
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_privacy_section_on_transfers_names_what_is_transferred(client, language):
+    """No paragraph of section 6 points at «these transfers» without saying which: with the dictation gone from
+    erplora.com, only what section 6 names itself is transferred."""
+    paragraphs = paragraphs_of(section(privacy(client, language), 6))
+
+    assert paragraphs
+    assert [text for text in paragraphs if text.startswith(POINTING_AT_NOTHING[language])] == []
 
 
 def transfer_paragraphs(client, language: str) -> list[str]:
@@ -221,7 +238,7 @@ WEB_SEARCH_PROMISES = {
     "es": ("nunca lleva", "nunca contiene", "nunca incluye", "ningún dato personal llega", "no se envía ningún dato personal"),
 }
 
-#: Words that read as a provider of speech, which the assistant no longer has.
+#: Words that read as a provider of speech, which the assistant has never had.
 AMBIGUOUS_SEARCH_SERVICES = {"en": "voice and search services", "es": "servicios de voz y de búsqueda"}
 
 
