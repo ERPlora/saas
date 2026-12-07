@@ -2,12 +2,10 @@
 // The panel's lists take the `.panel-fill` height chain, the toolbar and the phone's heading from the shell's
 // theme (`polish.css`, loaded by createShell); the SaaS keeps no sheet of its own (frontend/main.guards.test.ts).
 // Invoices, in Chrome at 390, 834 and 1440 px, against the rows of billing_seed.py: the list fills the page
-// between the topbar and the tabbar, its search and its heading stay, and its «Filters» popover
-// (InvoiceFilters.vue: the SaaS keeps its own; DataTable's own funnel stays off) still filters. One scroll at
-// every width: the page never scrolls at 834 and 1440 (the rows scroll inside), and on a phone nothing inside
-// the list scrolls (the page does). Screenshots: one per width in the artifacts, the
-// viewport as a person sees it (not `fullPage`), so a second scrollbar or a cut list shows, and `-filters` with
-// the popover open.
+// between the topbar and the tabbar, its search and its heading stay, and the table's own «Filters» funnel filters.
+// One scroll at every width: the page never scrolls at 834 and 1440 (the rows scroll inside), and on a phone nothing
+// inside the list scrolls (the page does). Screenshots: one per width in the artifacts, the viewport as a person sees
+// it (not `fullPage`), so a second scrollbar or a cut list shows, and `-filters` with the filters panel open.
 
 import type { Page } from '@playwright/test';
 
@@ -85,7 +83,7 @@ const heading = (page: Page) => page.locator('.data-table--fill .data-table__tit
 const search = (page: Page) => page.locator('.data-table--fill .data-table__search');
 
 for (const { width } of VIEWPORTS) {
-  test(`Invoices at ${width} px: the list fills the page, its search and heading as before, «Filters» filters`, async ({ page }) => {
+  test(`Invoices at ${width} px: the list fills the page, its search and heading as before, its funnel filters`, async ({ page }) => {
     const errors = watchPageErrors(page);
     await openInvoices(page, width);
     await expect(search(page)).toBeVisible();
@@ -106,23 +104,22 @@ for (const { width } of VIEWPORTS) {
     expect(await cutNumbers(page), `an invoice's number is cut at ${width}`).toEqual([]);
     await page.screenshot({ path: shot(`FIX-DATATABLE-SAAS-${width}`) });
 
-    // «Filters»: the SaaS's own popover, kept in the address and counted on the button; DataTable's funnel (only for
-    // filters of its own columns) stays off here.
-    await expect(page.locator('.data-table--fill .data-table__filter-button')).toHaveCount(0);
-    await expect(page.getByTestId('invoices-filters')).toBeVisible();
+    // «Filters»: the table's funnel and its panel, applied into the address and counted on the funnel.
     const paid = await page.request.get('/api/billing/invoices?status=paid&limit=50');
     expect(paid.status()).toBe(200);
     const paidRows = ((await paid.json()) as { rows: unknown[] }).rows.length;
     expect(paidRows).toBeGreaterThan(0);
     expect(paidRows).toBeLessThan(4);
-    await page.getByTestId('invoices-filters').click();
+    await page.getByTestId('invoices-filters-toggle').click();
     await expect(page.getByTestId('invoices-filters-panel')).toBeVisible();
-    await page.getByTestId('invoices-status').locator('ion-segment-button').filter({ hasText: 'Paid' }).click();
-    await expect(page).toHaveURL(/status=paid/);
-    await expect(page.getByTestId('invoices-filters-count')).toHaveText('1');
+    await page.getByTestId('invoices-filter-status').click();
+    await page.locator('ion-popover ion-radio').filter({ hasText: 'Paid' }).click();
+    await expect(page.locator('ion-popover.select-popover')).toHaveCount(0);
     await settled(page);
     await page.screenshot({ path: shot(`FIX-DATATABLE-SAAS-${width}-filters`) });
-    await page.keyboard.press('Escape');
+    await page.getByTestId('invoices-filters-apply').click();
+    await expect(page).toHaveURL(/status=paid/);
+    await expect(page.getByTestId('invoices-filters-count')).toHaveText('1');
     await expect(page.getByTestId('invoices-filters-panel')).toBeHidden();
     await expect(page.getByTestId('invoices-row')).toHaveCount(paidRows);
     expect(errors).toEqual([]);

@@ -117,7 +117,7 @@ test.describe('the AA theme', () => {
       await expect(shown(page).getByTestId('invoices-row').first()).toBeVisible();
       await settled(page);
       measured['outlined «Download Excel»'] = await contrastOf(shown(page).getByTestId('invoices-csv'));
-      measured['outlined «Filters»'] = await contrastOf(shown(page).getByTestId('invoices-filters'));
+      measured['the table’s «Filters» funnel'] = await contrastOf(shown(page).getByTestId('invoices-filters-toggle'));
       const plaza = await businessIdOf(page.request, 'Bar La Plaza');
       await page.goto(`/dashboard/store/plans?business=${plaza}`);
       const hint = shown(page).getByTestId('plan-hint').first();

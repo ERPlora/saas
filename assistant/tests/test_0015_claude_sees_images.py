@@ -7,22 +7,13 @@ The tests migrate inside the test's transaction (Postgres DDL is transactional),
 """
 
 import pytest
-from django.db import connection
-from django.db.migrations.executor import MigrationExecutor
+
+from assistant.tests.conftest import migrate
 
 pytestmark = pytest.mark.django_db
 
 BEFORE = [("assistant", "0014_doc_chunk_text_search")]
 AFTER = [("assistant", "0015_claude_sees_images")]
-
-
-def migrate(target):
-    # Rows written earlier in the test's transaction leave their deferred key checks pending, and Postgres refuses to
-    # alter a table with pending checks: they run now.
-    with connection.cursor() as cursor:
-        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-    MigrationExecutor(connection).migrate(target)
-    return MigrationExecutor(connection).loader.project_state(target).apps
 
 
 @pytest.fixture

@@ -573,6 +573,15 @@ def test_an_app_the_store_does_not_list_has_no_document_to_index(catalog):
     assert documents() == []
 
 
+def test_the_hub_platform_s_documentation_is_indexed_though_the_store_does_not_list_it(catalog):
+    """What the Hub brings with no app switched on is documented by its platform module, which is not for sale."""
+    make_doc(make_app("base", listed=False), "es", markdown="## Pantallas\n\nPulsa «Personalizar panel».")
+
+    assert documents() == [
+        {"app": "base", "name": "Base (es)", "lang": "es", "markdown": "## Pantallas\n\nPulsa «Personalizar panel»."}
+    ]
+
+
 def test_the_list_of_documents_is_no_tool_of_the_assistant():
     from live.operations import INTERNAL
 

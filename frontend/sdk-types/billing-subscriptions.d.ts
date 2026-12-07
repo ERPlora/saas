@@ -11,12 +11,19 @@ export type VatStatus = 'verified' | 'invalid' | 'unavailable' | 'national' | 'o
 export type SubscriptionAction = 'take_over' | 'change_plan' | 'keep_plan' | 'view_invoice' | 'cancel_plan' | 'view_invoices';
 
 /** `billing.SubscriptionListIn`. */
+/** `billing.SubscriptionSort`: a column of the list, a leading `-` for descending. */
+export type SubscriptionSort = 'name' | '-name' | 'next_invoice' | '-next_invoice' | 'status' | '-status';
+
 export interface SubscriptionListIn {
   limit?: number;
   offset?: number;
   /** One business's subscription; only among the account's. */
   hub_id?: string | null;
   status?: 'active' | 'trialing' | 'past_due' | 'unpaid' | 'incomplete' | 'paused' | null;
+  /** Part of a business's name. */
+  search?: string | null;
+  /** Without it, by business. */
+  sort?: SubscriptionSort | null;
 }
 
 /** `billing.SubscriptionPlanOut`: the plan, at its net price. */

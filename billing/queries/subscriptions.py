@@ -6,7 +6,8 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db.models import Q
+from django.db.models import Case, F, Q, Value, When
+from django.db.models.functions import Lower
 from django.utils import timezone, translation
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
@@ -15,6 +16,7 @@ from live.errors import Conflict
 from live.operations import AI, INTERNAL, operation
 
 from apps import queries as app_queries
+from base.ordering import order_for
 from apps.models import Module
 from billing import discount_terms, stripe_payments, stripe_service, vat
 from billing.models import Invoice, PaymentFailure, PlanChangeSchedule, PromoRedemption
@@ -42,6 +44,12 @@ logger = logging.getLogger("billing.queries")
 ENDED_SUBSCRIPTIONS = ("canceled", "incomplete_expired")
 #: The buttons of a row in the order it shows them, the ones the account may use.
 ROW_ACTIONS = ("view_invoice", "take_over", "keep_plan", "change_plan", "cancel_plan", "view_invoices")
+#: The columns behind each sort of the list; a deleted business's row says the business's status, as its page does.
+SUBSCRIPTION_ORDER = {
+    "name": (Lower("hub__name"),),
+    "next_invoice": ("current_period_end",),
+    "status": (Case(When(hub__status=Hub.Status.DELETING, then=Value(Hub.Status.DELETING)), default=F("status")),),
+}
 
 
 def _module_price(module: Module | None, interval: str) -> int | None:
@@ -190,6 +198,33 @@ def _what_the_account_may_do(
     }
 
 
+def _listed(user, owned: set, data: SubscriptionListIn):
+    """The subscriptions the list shows, filtered and in their order: by business unless the person sorts."""
+    subscriptions = (
+        Subscription.objects.select_related("hub__billing_profile", "plan")
+        .prefetch_related("items")
+        .filter(
+            Q(hub_id__in=owned)
+            | Q(hub__billing_profile__owner=user)
+            | Q(stripe_customer_id__in=payers.customers_of(user.pk))
+        )
+        .exclude(stripe_subscription_id="")
+        .exclude(status__in=ENDED_SUBSCRIPTIONS)
+        .exclude(hub__status=Hub.Status.DELETED)
+        # Recovered before the sweep ended what deleting it asked of Stripe: it is on Free and bills nothing.
+        .exclude(Q(cancel_requested_at__isnull=False) & ~Q(hub__status=Hub.Status.DELETING))
+    )
+    if data.hub_id is not None:
+        subscriptions = subscriptions.filter(hub_id=data.hub_id)
+    if data.status is not None:
+        # A deleted business's row carries the business's status, none of Stripe's.
+        subscriptions = subscriptions.filter(status=data.status).exclude(hub__status=Hub.Status.DELETING)
+    if data.search:
+        subscriptions = subscriptions.filter(hub__name__icontains=data.search)
+    order = order_for(data.sort, SUBSCRIPTION_ORDER) if data.sort else ("hub__name", "hub_id")
+    return subscriptions.order_by(*order)
+
+
 @operation(
     "billing.subscription.list",
     kind="query",
@@ -213,26 +248,7 @@ def subscription_list(ctx: OperationContext, data: SubscriptionListIn) -> dict:
     by business and by status for an integration, which reads it with a ``billing.read`` key."""
     user = _billing_account(ctx)
     owned = set(_owned_hub_ids(user).values_list("hub_id", flat=True))
-    subscriptions = (
-        Subscription.objects.select_related("hub__billing_profile", "plan")
-        .prefetch_related("items")
-        .filter(
-            Q(hub_id__in=owned)
-            | Q(hub__billing_profile__owner=user)
-            | Q(stripe_customer_id__in=payers.customers_of(user.pk))
-        )
-        .exclude(stripe_subscription_id="")
-        .exclude(status__in=ENDED_SUBSCRIPTIONS)
-        .exclude(hub__status=Hub.Status.DELETED)
-        # Recovered before the sweep ended what deleting it asked of Stripe: it is on Free and bills nothing.
-        .exclude(Q(cancel_requested_at__isnull=False) & ~Q(hub__status=Hub.Status.DELETING))
-        .order_by("hub__name", "hub_id")
-    )
-    if data.hub_id is not None:
-        subscriptions = subscriptions.filter(hub_id=data.hub_id)
-    if data.status is not None:
-        # A deleted business's row carries the business's status, none of Stripe's.
-        subscriptions = subscriptions.filter(status=data.status).exclude(hub__status=Hub.Status.DELETING)
+    subscriptions = _listed(user, owned, data)
     total = subscriptions.count()
     page = list(subscriptions[data.offset : data.offset + data.limit])
     unpaid = {}

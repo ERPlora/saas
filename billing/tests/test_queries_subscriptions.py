@@ -21,6 +21,7 @@ from django.core.cache import cache
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
+from pydantic import ValidationError
 
 from billing import queries
 from billing.models import Invoice, PaymentFailure, PlanChangeSchedule, TaxCategory, TaxRule, VatCheck
@@ -70,6 +71,49 @@ class TestTheApiOfSubscriptions:
         rows = queries.subscription_list(ctx_for(owner), SubscriptionListIn(status="past_due")).model_dump(mode="json")
 
         assert [row["business"]["name"] for row in rows["rows"]] == ["Café Central"]
+
+    def three(self, owner, shop, settings):
+        settings.FREE_HUBS_PER_ACCOUNT = 5
+        pay(shop)
+        pay(create_business(owner, name="Café Central"), sub_id="sub_2", customer="cus_2", status="past_due")
+        pay(create_business(owner, name="Bar Alba"), sub_id="sub_3", customer="cus_3")
+        Subscription.objects.filter(hub__name="Bar Alba").update(current_period_end=timezone.now() + timedelta(days=90))
+
+    def names(self, owner, **params) -> list[str]:
+        rows = queries.subscription_list(ctx_for(owner), SubscriptionListIn(**params)).model_dump(mode="json")["rows"]
+        return [row["business"]["name"] for row in rows]
+
+    def test_by_the_name_of_the_business(self, owner, shop, plans, settings):
+        self.three(owner, shop, settings)
+
+        assert self.names(owner, search="caf") == ["Café Central"]
+        assert self.names(owner, search="nothing like it") == []
+
+    def test_sorted_by_business_next_invoice_or_status_both_ways_across_the_pages(self, owner, shop, plans, settings):
+        self.three(owner, shop, settings)
+        by_name = ["Bar Alba", "Café Central", shop.name]
+
+        assert self.names(owner) == by_name
+        assert self.names(owner, sort="-name") == by_name[::-1]
+        assert self.names(owner, sort="-name", limit=1, offset=1) == ["Café Central"]
+        assert self.names(owner, sort="-next_invoice")[0] == "Bar Alba"
+        assert self.names(owner, sort="status")[-1] == "Café Central"
+        assert self.names(owner, sort="-status")[0] == "Café Central"
+
+    def test_a_deleted_business_sorts_by_its_own_status_as_the_row_shows_it(self, owner, shop, plans, settings):
+        from hubs.models import Hub
+
+        self.three(owner, shop, settings)
+        Hub.objects.filter(name="Bar Alba").update(status=Hub.Status.DELETING)
+        Subscription.objects.filter(hub__name="Bar Alba").update(cancel_requested_at=timezone.now(), status="trialing")
+
+        # «deleting» between «active» and «past_due», never where Stripe's «trialing» would put it.
+        assert self.names(owner, sort="status") == [shop.name, "Bar Alba", "Café Central"]
+
+    @pytest.mark.parametrize("sort", ["plan", "stripe_customer_id", "--name"])
+    def test_a_sort_the_list_does_not_offer_is_refused(self, sort):
+        with pytest.raises(ValidationError):
+            SubscriptionListIn(sort=sort)
 
     def test_another_account_s_business_is_never_there(self, shop, make_user):
         pay(shop)

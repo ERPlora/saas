@@ -10,20 +10,14 @@ The tests migrate inside the test's transaction (Postgres DDL is transactional),
 import logging
 
 import pytest
-from django.db import connection
-from django.db.migrations.executor import MigrationExecutor
+
+from assistant.tests.conftest import migrate
 
 pytestmark = pytest.mark.django_db
 
 BEFORE = [("assistant", "0007_aiprovider_azure_speech")]
 AFTER = [("assistant", "0008_retire_azure_speech")]
 KEY = "not-a-real-key-wxyz"
-
-
-def migrate(target):
-    executor = MigrationExecutor(connection)
-    executor.migrate(target)
-    return MigrationExecutor(connection).loader.project_state(target).apps
 
 
 @pytest.fixture

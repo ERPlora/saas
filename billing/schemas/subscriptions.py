@@ -7,9 +7,14 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
+from base.ordering import sorts
 from billing.schemas.common import Interval, InvoiceBusinessOut
 from billing.schemas.discounts import SubscriptionDiscountOut
 from billing.schemas.subscription_changes import NextInvoiceOut, ScheduledChangeOut
+
+
+#: The columns the list sorts by, both ways.
+SubscriptionSort = sorts("name", "next_invoice", "status")
 
 
 class SubscriptionListIn(Schema):
@@ -19,6 +24,10 @@ class SubscriptionListIn(Schema):
     hub_id: UUID | None = None
     #: Stripe's status of the subscription (an ended one is never a row).
     status: Literal["active", "trialing", "past_due", "unpaid", "incomplete", "paused"] | None = None
+    search: str | None = Field(None, max_length=120, description="Part of a business's name.")
+    sort: SubscriptionSort | None = Field(
+        None, description="Column to sort by; a leading '-' sorts descending. Without it, by business."
+    )
 
 
 class SubscriptionPlanOut(Schema):

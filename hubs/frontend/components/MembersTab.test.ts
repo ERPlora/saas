@@ -238,6 +238,29 @@ describe('MembersTab: a clean page', () => {
     await s.show(page(ROWS, { total: 11 }), 2);
     expect(s.prop('pageSizeChooser')).toBe(true);
   });
+
+  it('sorts by every column on the server: a header asks again from the first page', async () => {
+    const s = await setup();
+    await s.show(page());
+    const sortable = s.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key);
+    expect(sortable).toEqual(['name', 'email', 'role', 'status', 'last_opened_at']);
+
+    s.table().vm.$emit('sortChange', { sort: 'role', dir: 'asc' });
+    await flush();
+
+    const params = s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params);
+    expect(params.at(-1)).toEqual({ hub_id: 'h1', limit: 50, offset: 0, sort: 'role' });
+    expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['role', 'asc']);
+  });
+
+  it('on a phone the end of the scroll grows the rows up to the server’s 100, and past them the table pages', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, { total: 260 }));
+    expect(s.prop('maxWindow')).toBe(100);
+    for (let n = 0; n < 3; n += 1) s.table().vm.$emit('loadMore');
+    await flush();
+    expect(s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params).at(-1)).toEqual({ hub_id: 'h1', limit: 100, offset: 0 });
+  });
 });
 
 describe('MembersTab: actions', () => {

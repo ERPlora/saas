@@ -256,9 +256,7 @@ const openName = (business: BusinessRowOut) =>
   font-weight: 600;
   line-height: 1.3;
   color: var(--ion-text-color);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .launch-biz__text p {
   margin: 3px 0 0;

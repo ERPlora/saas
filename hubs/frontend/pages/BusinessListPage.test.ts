@@ -122,6 +122,28 @@ describe('BusinessListPage: a clean page', () => {
     await s.show(page(ROWS, { total: 11 }), 2);
     expect(s.prop('pageSizeChooser')).toBe(true);
   });
+
+  it('sorts by name, status or last use on the server: a header asks again from the first page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const sortable = s.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key);
+    expect(sortable).toEqual(['name', 'status', 'last_opened_at']);
+
+    s.table().vm.$emit('sortChange', { sort: 'last_opened_at', dir: 'desc' });
+    await flush();
+
+    expect(s.params().at(-1)).toEqual({ limit: 50, offset: 0, sort: '-last_opened_at' });
+    expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['last_opened_at', 'desc']);
+  });
+
+  it('on a phone the end of the scroll grows the rows up to the server’s 100, and past them the table pages', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, { total: 260 }));
+    expect(s.prop('maxWindow')).toBe(100);
+    for (let n = 0; n < 3; n += 1) s.table().vm.$emit('loadMore');
+    await flush();
+    expect(s.params().at(-1)).toEqual({ limit: 100, offset: 0 });
+  });
 });
 
 describe('BusinessListPage: row actions', () => {

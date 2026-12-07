@@ -7,14 +7,15 @@ import logging
 from datetime import date
 from decimal import Decimal
 
-from django.db.models import Q, Subquery
-from django.db.models.functions import Coalesce, TruncDate
+from django.db.models import Q, Subquery, Value
+from django.db.models.functions import Coalesce, Lower, NullIf, TruncDate
 from django.utils import formats, timezone, translation
 from django.utils.translation import gettext as _
 from live.context import OperationContext
 from live.errors import NotFound, OperationError, Unauthorized
 from live.operations import AI, INTERNAL, operation
 
+from base.ordering import order_for
 from billing.line_text import line_text
 from billing.models import Invoice, PaymentFailure
 from billing.money import from_cents
@@ -40,6 +41,16 @@ logger = logging.getLogger("billing.queries")
 # (the owner manages billing); nobody else, whatever their role: a 404, never a hint. The same
 # rule gives the subscriptions (the owner's businesses and the ones the account pays) and the cards (only the
 # account's own payers: a card is never shown to anybody but whoever it belongs to).
+
+#: The columns behind each sort of the list: the number it shows (Stripe's reference until it is paid) and the date
+#: it shows (``on``, annotated by ``_filtered_invoices``).
+INVOICE_ORDER = {
+    "number": (Coalesce(NullIf("number", Value("")), "stripe_number"),),
+    "date": ("on",),
+    "business": (Lower("business_name"),),
+    "total_cents": ("total_cents",),
+    "status": ("payment_status",),
+}
 
 #: Issued by the platform hub: the invoice has its QR and its PDF.
 ISSUED_STATUSES = ("issued", "accepted", "accepted_with_errors")
@@ -182,10 +193,13 @@ def _invoice_row(invoice: Invoice, user, declined: set[str]) -> dict:
     ),
 )
 def invoice_list(ctx: OperationContext, data: InvoiceListIn) -> dict:
-    """ERPlora's invoices of the account, the newest first, filtered by business, payment, year and number:
-    the paid ones with their number, the ones not collected yet with Stripe's reference and «Pay»."""
+    """ERPlora's invoices of the account, the newest first (or by the column the person sorts), filtered by business,
+    payment, year and number: the paid ones with their number, the ones not collected yet with Stripe's reference
+    and «Pay»."""
     user = _billing_account(ctx)
     invoices = _filtered_invoices(user, data)
+    if data.sort:
+        invoices = invoices.order_by(*order_for(data.sort, INVOICE_ORDER))
     total = invoices.count()
     page = list(invoices[data.offset : data.offset + data.limit])
     declined = _cards_declined(i.stripe_invoice_id for i in page if i.payment_status == Invoice.PaymentStatus.OPEN)
