@@ -12,7 +12,7 @@ from decimal import Decimal
 
 import pytest
 
-from assistant.tests.test_0009_keys_from_environment import migrate
+from assistant.tests.conftest import migrate
 
 pytestmark = pytest.mark.django_db
 
