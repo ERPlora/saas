@@ -13,10 +13,11 @@ def welcome_signed_up(sender, request=None, user=None, **kwargs) -> None:
 
 
 def welcome_confirmed(sender, request=None, email_address=None, **kwargs) -> None:
-    """allauth's ``email_confirmed``: the first address an account proves makes it usable. Never again for a later
-    one, and never for the staff, whose accounts ``create_platform_user`` makes without a proven address."""
+    """allauth's ``email_confirmed``: the first address an account proves makes it usable, whether by the sign-up
+    code or by the reset that proves the mailbox (``mailbox_proof``). Never again for a later one, and never for the
+    staff nor for an account an invitation made (``User.from_invitation``)."""
     user = email_address.user
-    if user.is_staff:
+    if user.is_staff or user.from_invitation:
         return
     if EmailAddress.objects.filter(user=user, verified=True).exclude(pk=email_address.pk).exists():
         return
