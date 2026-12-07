@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Account → Security, «Active sessions»: the live `accounts.session.list` (this session first) in a server-side
-// DataTable — device, browser or app, IP address (the location is the IP: no GeoIP) and last use. The server pages it:
+// DataTable — device, browser or app, IP address (the location is the IP: no GeoIP) and last use, which sorts it both
+// ways on the server (until then, this session first). The server pages it:
 // an account signed in on more browsers than one live result carries still sees its list; on a phone the end of the
 // scroll grows one window from the first row while every session fits one page of the server, and past it the phone
 // pages too. Each row but this one closes on its own (`accounts.session.close`); an app's session asks first, since it
@@ -20,31 +21,21 @@ import {
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
-import { computed, shallowRef, watch } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useLiveState } from '../../../frontend/live-state';
+import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
 import type { SessionListOut, SessionRowOut } from '../../../frontend/sdk-types/accounts-security';
 import { browserName, deviceName, isAppSession } from '../devices';
 import { useErrorText } from '../error-text';
 
 const PAGE_SIZE = 25;
-/** The most rows one page of `accounts.session.list` holds (`SESSION_PAGE_MAX`): past it a phone pages (`maxWindow`). */
-const PAGE_MAX = 100;
 
 const { t, locale } = useI18n();
 const { text, forDialog } = useErrorText();
-const page = shallowRef(0);
-/** Pages the live window holds from `page` on: 1 on a desk; each end of the scroll on a phone adds one. */
-const windowPages = shallowRef(1);
-function goToPage(n: number): void {
-  page.value = n;
-  windowPages.value = 1;
-}
-const live = useLive('accounts.session.list', () => ({
-  limit: Math.min(PAGE_SIZE * windowPages.value, PAGE_MAX),
-  offset: page.value * PAGE_SIZE,
-}));
+const table = useServerTable({ pageSize: PAGE_SIZE, sorts: ['last_seen_at'] });
+const live = useLive('accounts.session.list', () => table.params.value);
 const state = useLiveState(live, { isEmpty: (data) => data.total === 0 });
 /** Why the sessions could not be loaded: the server's reason, or the connection's after a time-out. */
 const loadError = computed(() => (state.failed.value ? text(state.error.value) || t('accounts.account.errors.network') : undefined));
@@ -59,12 +50,9 @@ const others = computed(() => live.data.value?.others ?? 0);
 // loading meanwhile: never «no sessions» while there are some.
 const pastTheEnd = (now: SessionListOut | undefined) => !!now && now.rows.length === 0 && now.total > 0 && now.offset >= now.total;
 const steppingBack = computed(() => pastTheEnd(live.data.value));
-watch(live.data, (now) => {
-  if (now && pastTheEnd(now)) goToPage(Math.ceil(now.total / PAGE_SIZE) - 1);
-});
+table.followResult(live.data);
 const device = (row: SessionRowOut) => deviceName(t, row.device);
 
-// The server's order stays (this session first, then by last use): no column sorts it away.
 const columns = computed(() => [
   {
     key: 'device',
@@ -75,7 +63,7 @@ const columns = computed(() => [
   },
   { key: 'browser', label: t('accounts.account.sessions.columns.browser'), cell: 'browser', sortable: false, priority: 2 },
   { key: 'ip', label: t('accounts.account.sessions.columns.ip'), sortable: false, priority: 3, minWidth: '7rem' },
-  { key: 'last_seen_at', label: t('accounts.account.sessions.columns.lastUsed'), cell: 'lastUsed', sortable: false, priority: 1 },
+  { key: 'last_seen_at', label: t('accounts.account.sessions.columns.lastUsed'), cell: 'lastUsed', sortable: true, priority: 1 },
 ] satisfies DataTableColumn<SessionRowOut>[]);
 
 const target = shallowRef<SessionRowOut | null>(null);
@@ -135,20 +123,23 @@ async function closeTheOthers(): Promise<void> {
     :title="$t('accounts.account.sessions.title')"
     :rows="rows"
     :total="live.data.value?.total ?? 0"
-    :page="page"
+    :page="table.page.value"
     :columns="columns"
     :actions="actions"
     :column-picker="false"
     :page-size="PAGE_SIZE"
-    :max-window="PAGE_MAX"
+    :max-window="MAX_ROWS"
+    :sort="table.sorted.value?.sort"
+    :sort-dir="table.sorted.value?.dir"
     :page-size-options="[25, 50]"
     :page-size-chooser="false"
     :loading="state.loading.value || steppingBack"
     :error="loadError"
     :labels="{ loadError: $t('accounts.account.sessions.loadError'), retry: $t('accounts.account.retry') }"
     :entity-label="(n: number) => $t('accounts.account.sessions.entity', n)"
-    @page-change="goToPage"
-    @load-more="windowPages += 1"
+    @page-change="table.goToPage"
+    @load-more="table.loadMore"
+    @sort-change="table.setSort"
     @action="onAction"
     @retry="state.retry()"
   >

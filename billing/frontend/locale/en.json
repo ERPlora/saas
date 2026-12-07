@@ -265,16 +265,10 @@
       "entity": "invoice | invoices",
       "filters": {
         "business": "Business",
-        "allBusinesses": "All businesses",
         "status": "Status",
         "paid": "Paid",
         "open": "Not collected",
-        "year": "Year",
-        "allYears": "All years",
-        "button": "Filters",
-        "buttonOn": "Filters: {count} on | Filters: {count} on",
-        "all": "All",
-        "clear": "Clear filters"
+        "year": "Year"
       },
       "pay": "Pay",
       "pdf": "Download PDF",
@@ -327,6 +321,8 @@
     "subscriptions": {
       "title": "Subscriptions",
       "search": "Search by business",
+      "noMatches": "No business matches the search",
+      "showAll": "Show all",
       "columns": {
         "business": "Business",
         "plan": "Plan",

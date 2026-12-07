@@ -1,16 +1,25 @@
 <script setup lang="ts">
 // Billing → Invoices: ERPlora's invoices of every business the account owns or pays, live, in a server-side
-// DataTable named by their number; a narrow table keeps the status and the amount longest.
+// DataTable named by their number and sorted on the server; a narrow table keeps the status and the amount longest.
 //   - A credit note shows «Credit note» and the invoice it rectifies, with its VeriFactu type and reason.
-//   - The filters (business, status, year) live in the address, so Subscriptions links here with them; an unknown
-//     `?business=` shows every invoice, saying so. They sit in ONE «Filters» control so the toolbar keeps one line.
+//   - The filters (business, status, year), behind the table's funnel, live in the address, so Subscriptions links
+//     here with them; an unknown `?business=` shows every invoice, saying so.
 //   - «Download PDF (n)» is its icon and the count of the issued ones; a note above the list names the ones without
 //     a PDF: unpaid (none until it is paid) or still being issued.
 //   - «Download Excel» is the CSV of everything the filters show. When it falls to a second line it folds to its
 //     icon and the search narrows (`toolbar-fit.ts`); on a phone it reads «Excel».
 // Files are saved only when the answer is the file (`browser.ts`): one still being issued (404) says so, the
 // invoice service down (503) says it, and nothing is ever saved as `pdf.json`.
-import { DataTable, type DataTableAction, type DataTableActionEvent, type DataTableColumn, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import {
+  DataTable,
+  type DataTableAction,
+  type DataTableActionEvent,
+  type DataTableColumn,
+  type DataTableFilterField,
+  type DataTableFilters,
+  InlineFeedback,
+  StatusPill,
+} from '@erplora/ui/components';
 import { HubIcon, toastError, useSurface, WebOnly } from '@erplora/ui/shell';
 import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
@@ -20,6 +29,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { BILLING, STORE } from '../../../accounts/frontend/paths';
 import { useLiveState } from '../../../frontend/live-state';
+import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
 import { useErrorText } from '../../../hubs/frontend/error-text';
 import type { InvoiceFilterIn, InvoicePaymentStatus, InvoiceRowOut } from '../../../frontend/sdk-types/billing-invoices';
 import { browser, operationUrl } from '../browser';
@@ -28,12 +38,11 @@ import { useInvoicePdfs, useSelectedPdfs } from '../invoice-pdfs';
 import { formatAmount, invoiceBusinesses, invoiceName, invoicePill, yearOptions } from '../invoices';
 import { usePayInvoice } from '../pay';
 import { useToolbarFit } from '../toolbar-fit';
-import InvoiceFilters from './InvoiceFilters.vue';
 
 const PAGE_SIZES = [10, 25, 50];
-/** The most rows one page of `billing.invoice.list` holds (its `limit`, 100): past it a phone pages (`maxWindow`). */
-const PAGE_MAX = 100;
 const STATUSES: InvoicePaymentStatus[] = ['paid', 'open'];
+/** The filters the address keeps. */
+const FILTER_KEYS = ['business', 'status', 'year'] as const;
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -61,44 +70,46 @@ const year = computed(() => {
 const years = yearOptions();
 
 const search = shallowRef('');
-const page = shallowRef(0);
-const pageSize = shallowRef(25);
-/** Pages the live window holds: 1 on a desk; each end of the scroll on a phone adds one. */
-const windowPages = shallowRef(1);
-
-function goToPage(n: number): void {
-  page.value = n;
-  windowPages.value = 1;
-}
+const table = useServerTable({ pageSize: 25, pageSizes: PAGE_SIZES, sorts: ['number', 'date', 'business', 'total_cents', 'status'] });
 
 const query = computed({
   get: () => search.value,
   set: (value: string) => {
     search.value = value;
-    goToPage(0);
+    table.goToPage(0);
   },
 });
 
-function setPageSize(size: number): void {
-  pageSize.value = size;
-  goToPage(0);
-}
+const filterFields = computed<DataTableFilterField[]>(() => [
+  {
+    key: 'business',
+    type: 'select',
+    label: t('billing.invoices.filters.business'),
+    options: options.value.map((business) => ({ value: business.id, label: business.name })),
+  },
+  {
+    key: 'status',
+    type: 'select',
+    label: t('billing.invoices.filters.status'),
+    options: STATUSES.map((value) => ({ value, label: t(`billing.invoices.filters.${value}`) })),
+  },
+  { key: 'year', type: 'select', label: t('billing.invoices.filters.year'), options: years.map((y) => ({ value: String(y), label: String(y) })) },
+]);
+/** The filters of the address, as the table shows them: an unknown business is none. */
+const tableFilters = computed<DataTableFilters>(() => ({
+  ...(hubId.value ? { business: hubId.value } : {}),
+  ...(status.value ? { status: status.value } : {}),
+  ...(year.value ? { year: String(year.value) } : {}),
+}));
 
-/** A filter in the address (`''` drops it): the list starts again from its first page. */
-function setFilter(key: 'business' | 'status' | 'year', value: unknown): void {
-  const next = { ...route.query };
-  if (value === '' || value === null || value === undefined) delete next[key];
-  else next[key] = String(value);
-  void router.replace({ path: route.path, query: next });
-}
-
-/** «Clear filters»: business, status and year go; the search stays (it is the table's own box). */
-function clearFilters(): void {
-  const next = { ...route.query };
-  delete next.business;
-  delete next.status;
-  delete next.year;
-  void router.replace({ path: route.path, query: next });
+/** The table's filters into the address (the search stays: it is the table's own box). */
+function setFilters(next: DataTableFilters): void {
+  const address = { ...route.query };
+  for (const key of FILTER_KEYS) {
+    if (next[key]) address[key] = next[key];
+    else delete address[key];
+  }
+  void router.replace({ path: route.path, query: address });
 }
 
 function showAll(): void {
@@ -122,29 +133,20 @@ const filtered = computed(() => Object.keys(filters.value).length > 0);
 watch(
   () => [hubId.value, status.value, year.value],
   () => {
-    goToPage(0);
+    table.goToPage(0);
     selected.value = [];
   },
 );
 
 // ── The list ────────────────────────────────────────────────────────────────────────────────────
-const live = useLive('billing.invoice.list', () => ({
-  ...filters.value,
-  limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
-  offset: page.value * pageSize.value,
-}));
+const live = useLive('billing.invoice.list', () => ({ ...filters.value, ...table.params.value }));
 const rows = computed<InvoiceRowOut[]>(() => live.data.value?.rows ?? []);
 /** Loading, failed (the query, the stream, or nothing in time) or a real answer: never «No invoices yet» on a
  *  failure. The businesses only feed the filter: their failure blocks nothing. */
 const state = useLiveState(live, { isEmpty: (data) => data.total === 0 });
 const loadError = computed(() => (state.failed.value ? text(state.error.value) || t('billing.load.reason') : undefined));
 
-// A page emptied elsewhere steps back to the last page that still has rows.
-watch(live.data, (now) => {
-  if (now && now.rows.length === 0 && now.total > 0 && now.offset >= now.total) {
-    goToPage(Math.ceil(now.total / pageSize.value) - 1);
-  }
-});
+table.followResult(live.data);
 
 const columns = computed(() => [
   {
@@ -152,6 +154,7 @@ const columns = computed(() => [
     label: t('billing.invoices.columns.number'),
     cell: 'number',
     format: (_: unknown, row: InvoiceRowOut) => invoiceName(row),
+    sortable: true,
   },
   {
     key: 'date',
@@ -159,12 +162,14 @@ const columns = computed(() => [
     priority: 3,
     minWidth: '7.5rem',
     format: (_: unknown, row: InvoiceRowOut) => formatDate(row.date, locale.value, 'UTC'),
+    sortable: true,
   },
   {
     key: 'business',
     label: t('billing.invoices.columns.business'),
     priority: 4,
     format: (_: unknown, row: InvoiceRowOut) => row.business.name,
+    sortable: true,
   },
   {
     key: 'total_cents',
@@ -173,8 +178,9 @@ const columns = computed(() => [
     priority: 2,
     minWidth: '6.5rem',
     format: (_: unknown, row: InvoiceRowOut) => formatAmount(row.total_cents, row.currency, locale.value),
+    sortable: true,
   },
-  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1 },
+  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1, sortable: true },
 ] satisfies DataTableColumn<InvoiceRowOut>[]);
 
 const labels = computed(() => ({ loadError: t('billing.invoices.loadError'), retry: t('billing.invoices.retry') }));
@@ -327,11 +333,15 @@ const freeBusiness = computed(() => {
       :title="$t('billing.invoices.title')"
       :rows="rows"
       :total="live.data.value?.total ?? 0"
-      :page="page"
-      :page-size="pageSize"
+      :page="table.page.value"
+      :page-size="table.pageSize.value"
       :page-size-options="PAGE_SIZES"
-      :max-window="PAGE_MAX"
-      :page-size-chooser="(live.data.value?.total ?? 0) > PAGE_SIZES[0]"
+      :max-window="MAX_ROWS"
+      :page-size-chooser="table.pageSizeChooser(live.data.value?.total ?? 0)"
+      :sort="table.sorted.value?.sort"
+      :sort-dir="table.sorted.value?.dir"
+      :filters="tableFilters"
+      :filter-fields="filterFields"
       :hide-toolbar-when-empty="!filtered"
       :loading="state.loading.value"
       :error="loadError"
@@ -340,24 +350,14 @@ const freeBusiness = computed(() => {
       :entity-label="entityLabel"
       :columns="columns"
       :actions="actions"
-      @page-change="goToPage"
-      @load-more="windowPages += 1"
-      @page-size-change="setPageSize"
+      @page-change="table.goToPage"
+      @load-more="table.loadMore"
+      @page-size-change="table.setPageSize"
+      @sort-change="table.setSort"
+      @update:filters="setFilters"
       @action="onAction"
       @retry="state.retry()"
     >
-      <template #filters>
-        <InvoiceFilters
-          :businesses="options"
-          :years="years"
-          :business="hubId"
-          :status="status"
-          :year="year"
-          @change="setFilter"
-          @clear="clearFilters"
-        />
-      </template>
-
       <template #toolbar>
         <ion-button
           v-if="selected.length"

@@ -28,7 +28,7 @@ import {
   rowOf,
   shown,
 } from './people';
-import { rowFields } from './row-actions';
+import { rowAction, rowActionText, rowFields } from './row-actions';
 import { captureAtEverySize, toast } from './screen';
 import { apiPost } from './session';
 import { payInStripe, playStripe } from './stripe';
@@ -207,14 +207,13 @@ test('HUBS-F28: a business handed over on a paid plan: the new owner keeps it wi
     await route.fulfill({ json: { flow: 'checkout', session_id: 'cs_test_e2e_keep', client_secret: 'cs_test_e2e_keep_secret', publishable_key: 'pk_test_e2e', preview: null } });
   });
   await theirs.goto('/dashboard/billing/subscriptions');
-  const lead = shown(theirs).getByTestId(`subscriptions-row-${id}-lead`);
   await atEverySize(theirs, 'HUBS-G82-keep-plan', async () => {
-    await expect(lead).toHaveText('Keep it with my card');
+    expect(await rowActionText(theirs, 'subscriptions', id, 'take_over')).toBe('Keep it with my card');
     await expect((await rowFields(subscriptionOf(theirs, id))).getByTestId('subscription-paid-by-another')).toHaveText('Paid with another account’s card');
   });
 
   // «Keep it with my card»: his details first (the payer is still Olga's), then the secure payment, nothing charged today.
-  await lead.click();
+  await rowAction(theirs, 'subscriptions', id, 'take_over');
   const modal = theirs.getByTestId('checkout-modal');
   await expect(modal).toContainText('Keep Starter with your card');
   await expect(modal.getByTestId('checkout-another-account')).toBeVisible();
@@ -242,10 +241,10 @@ test('HUBS-F28: a business handed over on a paid plan: the new owner keeps it wi
     `assert [call.args for call in double.calls_to("subscriptions.cancel")] == [("${oldSub}",)], double.paths()`,
   ]);
   await theirs.goto('/dashboard/billing/subscriptions');
-  await expect(lead).toHaveText('Change plan');
+  await expect(shown(theirs).getByTestId(`subscriptions-row-${id}-change_plan`)).toHaveText('Change plan');
   await expect(shown(theirs).getByTestId('subscription-paid-by-another')).toHaveCount(0);
   await atEverySize(theirs, 'HUBS-G82-kept', async () => {
-    await expect(lead).toHaveText('Change plan');
+    expect(await rowActionText(theirs, 'subscriptions', id, 'change_plan')).toBe('Change plan');
   });
 
   expect(theirErrors).toEqual([]);
@@ -276,12 +275,11 @@ test('HUBS-F28, in Spanish: «Mantenerlo con mi tarjeta» and the secure payment
     route.fulfill({ json: { flow: 'checkout', session_id: 'cs_test_e2e_es', client_secret: 'cs_test_e2e_es_secret', publishable_key: 'pk_test_e2e', preview: null } }),
   );
   await theirs.goto('/dashboard/billing/subscriptions');
-  const lead = shown(theirs).getByTestId(`subscriptions-row-${id}-lead`);
   await atEverySize(theirs, 'HUBS-G82-keep-plan-es', async () => {
-    await expect(lead).toHaveText('Mantenerlo con mi tarjeta');
+    expect(await rowActionText(theirs, 'subscriptions', id, 'take_over')).toBe('Mantenerlo con mi tarjeta');
     await expect((await rowFields(subscriptionOf(theirs, id))).getByTestId('subscription-paid-by-another')).toHaveText('Se paga con la tarjeta de otra cuenta');
   });
-  await lead.click();
+  await rowAction(theirs, 'subscriptions', id, 'take_over');
   const modal = theirs.getByTestId('checkout-modal');
   await expect(modal).toContainText('Mantén Starter con tu tarjeta');
   // «Use the business's data»: its name and country; the postal code is his.
@@ -344,16 +342,15 @@ test('HUBS-F28, in Spanish: a business handed over and given back is kept with t
     await expect(shown(hers).getByText('Mantener el plan')).toBeVisible();
   });
   await hers.goto('/dashboard/billing/subscriptions');
-  const lead = shown(hers).getByTestId(`subscriptions-row-${id}-lead`);
   const anotherPays = async () => (await rowFields(subscriptionOf(hers, id))).getByTestId('subscription-paid-by-another');
   await atEverySize(hers, 'HUBS-F28-given-back-billing-es', async () => {
-    await expect(lead).toHaveText('Mantener el plan');
+    expect(await rowActionText(hers, 'subscriptions', id, 'keep_plan')).toBe('Mantener el plan');
     await expect(await anotherPays()).toHaveCount(0);
   });
 
-  await lead.click();
+  await rowAction(hers, 'subscriptions', id, 'keep_plan');
   await expect(toast(hers, /Starter/)).toBeVisible();
-  await expect(lead).toHaveText('Cambiar plan');
+  await expect(shown(hers).getByTestId(`subscriptions-row-${id}-change_plan`)).toHaveText('Cambiar plan');
   expect(kept).toEqual([{ hub_id: id }]);
   await atEverySize(hers, 'HUBS-F28-given-back-kept-es', async () => {
     await expect(await anotherPays()).toHaveCount(0);

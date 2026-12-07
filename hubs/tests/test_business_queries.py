@@ -14,6 +14,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from live.errors import NotFound, OperationError, PermissionDenied
+from pydantic import ValidationError
 
 from hubs.queries import addresses, businesses, signup
 from hubs.models import Hub, HubMember, Plan, Subscription
@@ -159,6 +160,33 @@ class TestMyBusinesses:
     def test_a_limit_over_one_hundred_is_refused(self):
         with pytest.raises(Exception):
             BusinessListIn(limit=101)
+
+    def test_sorted_by_name_both_ways_across_the_pages(self, owner, plans, settings):
+        settings.FREE_HUBS_PER_ACCOUNT = 5
+        for name in ("Beta", "Zeta", "Alfa"):
+            create_business(owner, name=name)
+        HubMember.objects.filter(hub__name="Zeta").update(last_opened_at=timezone.now())
+
+        assert names(business_list(owner, sort="name")) == ["Alfa", "Beta", "Zeta"]
+        assert names(business_list(owner, sort="-name", limit=2, offset=1)) == ["Beta", "Alfa"]
+
+    def test_sorted_by_status_and_by_last_opened_never_opened_last_both_ways(self, owner, plans, settings):
+        settings.FREE_HUBS_PER_ACCOUNT = 5
+        for name in ("Alfa", "Beta", "Zeta"):
+            create_business(owner, name=name)
+        Hub.objects.filter(name="Beta").update(status=Hub.Status.ACTIVE)
+        HubMember.objects.filter(hub__name="Alfa").update(last_opened_at=timezone.now() - timedelta(days=2))
+        HubMember.objects.filter(hub__name="Zeta").update(last_opened_at=timezone.now())
+
+        assert names(business_list(owner, sort="status"))[0] == "Beta"
+        assert names(business_list(owner, sort="-status"))[-1] == "Beta"
+        assert names(business_list(owner, sort="last_opened_at")) == ["Alfa", "Zeta", "Beta"]
+        assert names(business_list(owner, sort="-last_opened_at")) == ["Zeta", "Alfa", "Beta"]
+
+    @pytest.mark.parametrize("sort", ["plan", "hub__name", "name; drop table", ""])
+    def test_a_sort_the_list_does_not_offer_is_refused(self, sort):
+        with pytest.raises(ValidationError):
+            BusinessListIn(sort=sort)
 
     def test_the_status_and_the_role_read_in_the_accounts_language(
         self, business, owner

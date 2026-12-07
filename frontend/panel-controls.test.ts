@@ -90,8 +90,10 @@ const SPA_DIRS = [
 ];
 const SPA_SOURCES = SPA_DIRS.flatMap(spaFiles).map((file) => ({ file: relative(SAAS_DIR, file), source: readFileSync(file, 'utf8') }));
 
-/** The DataTable's card view, gone: its props and its event on the tag, its slot, a column's card icon and its classes. */
-const CARD_ATTRIBUTE = /\s(?:v-bind:|:)?(?:views|default-?view|card[\w-]*)(?=[\s=/>])|\s(?:@|v-on:)view-?change(?=[\s=/>])/i;
+/** The DataTable's card view, gone: its props (`filterable` too: the filters are always behind the funnel) and its
+ *  events on the tag, its slot, a column's card icon and its classes. */
+const CARD_ATTRIBUTE =
+  /\s(?:v-bind:|:)?(?:views|default-?view|card[\w-]*|filterable)(?=[\s=/>])|\s(?:@|v-on:)(?:view|columns)-?change(?=[\s=/>])/i;
 const CARD_SLOT = /<template\s+(?:#|v-slot:)card(?=[\s=>])/g;
 const CARD_SOURCE = /\bcardIcon\s*:|\.data-table__card/g;
 
@@ -134,6 +136,10 @@ describe('the guard reads the templates as Vue does', () => {
       '<template><data-table fill :cardBreakpoint="900" /></template>',
       '<template><DataTable fill default-view="cards" /></template>',
       '<template><DataTable fill @view-change="onView" /></template>',
+      '<template><DataTable fill filterable /></template>',
+      '<template><DataTable fill :filterable="true" /></template>',
+      '<template><DataTable fill @columns-change="onColumns" /></template>',
+      '<template><DataTable fill @columnsChange="onColumns" /></template>',
       '<template><DataTable fill><template #card="{ row }">{{ row.name }}</template></DataTable></template>',
       "const columns = [{ key: 'email', cardIcon: 'ion:mail-outline' }];",
       '.list :deep(.data-table__card-title) { color: red; }',
@@ -143,6 +149,8 @@ describe('the guard reads the templates as Vue does', () => {
       `<template><DataTable fill testid="cards" :title="t('cards')" :column-picker="true" /></template>`,
       '<template><h2 class="card-title">Plan</h2><CardShell /></template>',
       '<template><DataTable fill><template #cards-empty>—</template></DataTable></template>',
+      '<template><DataTable fill :filters="filters" :filter-fields="fields" @update:filters="set" /></template>',
+      '<template><DataTable fill @update:column-choice="pick" /></template>',
     ];
     expect(clean.flatMap(cardViewLeftovers)).toEqual([]);
   });

@@ -17,8 +17,13 @@ import { describe, expect, it } from 'vitest';
 import { SAAS_DIR } from './__tests__/public-entry';
 
 /** `<file>#<action id>` → why its icon cannot stand alone. */
+const SUBSCRIPTION_LEAD = 'no icon says a subscription’s leading step alone, nor tells it from «View invoices» or «Payment method»';
 const LABELLED_ROW_ACTIONS: Record<string, string> = {
   'billing/frontend/components/InvoicesTab.vue#pay': 'a card is also the icon of «Payment method» on the same page',
+  'billing/frontend/components/SubscriptionsTab.vue#change_plan': SUBSCRIPTION_LEAD,
+  'billing/frontend/components/SubscriptionsTab.vue#keep_plan': SUBSCRIPTION_LEAD,
+  'billing/frontend/components/SubscriptionsTab.vue#take_over': SUBSCRIPTION_LEAD,
+  'billing/frontend/components/SubscriptionsTab.vue#view_invoice': SUBSCRIPTION_LEAD,
 };
 
 const RETRY = '«Retry» is the rule’s own example of a label no icon replaces';
@@ -36,8 +41,6 @@ const LABELLED_BUTTONS: Record<string, string> = {
   'billing/frontend/components/AnnualSwitchDialog.vue#annual-retry': RETRY,
   'billing/frontend/components/BillingProfileCard.vue#profile-retry': RETRY,
   'billing/frontend/components/CheckoutModal.vue#checkout-retry': RETRY,
-  'billing/frontend/components/InvoiceFilters.vue#invoices-filters': DATUM,
-  'billing/frontend/components/InvoiceFilters.vue#invoices-filters-clear': 'an ✕ inside a popover reads as closing it',
   'billing/frontend/components/InvoicesTab.vue#invoices-csv': 'a second download beside the PDFs, and no icon says Excel',
   'billing/frontend/components/InvoicesTab.vue#invoices-empty-plans': NAVIGATION,
   'billing/frontend/components/InvoicesTab.vue#invoices-pdf-selected': DATUM,

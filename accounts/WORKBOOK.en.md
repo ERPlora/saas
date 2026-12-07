@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:fec9a2a063abee638eb89c5d24f9218e8b309f815acf074373897cc187f12553 -->
+<!-- generated from WORKBOOK.md sha256:81a1f546c8fe26b1716f5d57065a3e91935fe3161e7f8aaf90f0c49f33e6483a -->
 
 ## What it is for and who it is for
 
@@ -510,7 +510,7 @@ Status: done
 Actor: any person with an account
 Screen: Account › Security › Active sessions
 Steps:
-1. In **Account › Security**, "Active sessions" lists each open session with its "Device", "Browser", "IP address" and "Last used"; this browser's goes first, marked "This session".
+1. In **Account › Security**, "Active sessions" lists each open session with its "Device", "Browser", "IP address" and "Last used"; this browser's goes first, marked "This session". The "Last used" header sorts them all by their last use, one way and the other.
 2. The "Close session" icon of a row closes it at once and says "Session closed on …"; if it is the ERPlora app, it first asks "Close the app on …", because it may be charging at a till.
 3. "Close other sessions" says how many will be closed, the apps too, and once confirmed closes all but this one: "Sessions closed: 2".
 In: the session picked, or "the others".

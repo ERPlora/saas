@@ -51,14 +51,6 @@ export async function setup(path = '/dashboard/billing/invoices', api: (call: Re
     await push('hubs.business.list', businessPage(businesses), rev);
     await push('billing.invoice.list', invoicePage(rows, extra), rev);
   };
-  const change = async (id: string, value: unknown) => {
-    testid(id).element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
-    await flush();
-  };
-  const openFilters = async () => {
-    await testid('invoices-filters').trigger('click');
-    await flush();
-  };
   /** The table's search, as the person types it (`v-model:search`). */
   const query = {
     set value(text: string) {
@@ -67,5 +59,5 @@ export async function setup(path = '/dashboard/billing/invoices', api: (call: Re
       bar.dispatchEvent(new CustomEvent('ionInput', { detail: { value: text } }));
     },
   };
-  return { ...s, call, push, table, prop, params, testid, show, change, openFilters, query };
+  return { ...s, call, push, table, prop, params, testid, show, query };
 }

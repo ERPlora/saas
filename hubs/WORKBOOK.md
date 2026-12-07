@@ -327,7 +327,7 @@ Pantalla: Negocios
 Pasos:
 1. En el menú, «Negocios» abre la lista de los negocios de la cuenta, el último abierto primero; las direcciones viejas del panel de negocios llevan aquí.
 2. Cada fila enseña el negocio (enlace a su página), su dirección web, su «Estado» («Activo», «Preparando», «Pago pendiente», «Suspendido», «En eliminación»), con el porqué y la fecha cuando importa («Eliminado. Puedes recuperarlo hasta el …»; un negocio activo con un mantenimiento programado para su madrugada, «Mantenimiento programado: el negocio no estará disponible mientras dure, a partir del …», con el día y la hora en la zona horaria del negocio), su «Plan», el «Rol» de la persona y su «Último uso».
-3. Busca por nombre o dirección web y abre la acción de la fila: «Abrir», «Gestionar» (propietario y administradores) o «Recuperar» (el propietario, un negocio eliminado dentro de sus 90 días).
+3. Busca por nombre o dirección web, ordena por «Negocio», «Estado» o «Último uso» pulsando su cabecera y abre la acción de la fila: «Abrir», «Gestionar» (propietario y administradores) o «Recuperar» (el propietario, un negocio eliminado dentro de sus 90 días).
 4. La lista cambia sola cuando un negocio pasa a estar listo, cambia de plan o de personas, sin recargar. El aviso del mantenimiento programado llega como mucho un cuarto de hora después de que el equipo de ERPlora lo programe, y se va cuando empieza o cuando lo cancela.
 Entra: los negocios de los que la persona es miembro con la invitación aceptada.
 Sale: nada; la lista se mantiene al día sola.
@@ -596,7 +596,7 @@ Estado: hecho
 Actor: propietario, administrador, integración
 Pantalla: Miembros
 Pasos:
-1. En la página del negocio, la pestaña «Miembros» enseña la tabla «Equipo»: el propietario primero y cada persona con su correo, su rol, su estado (dentro, invitación pendiente o caducada) y su último acceso; la fila propia lleva «Tú».
+1. En la página del negocio, la pestaña «Miembros» enseña la tabla «Equipo»: el propietario primero y cada persona con su correo, su rol, su estado (dentro, invitación pendiente o caducada) y su último acceso; la fila propia lleva «Tú». Pulsar la cabecera de una columna ordena por ella, en un sentido y en el otro.
 2. Cada fila ofrece solo lo que la persona puede hacer con ella (HUBS-F24 a HUBS-F28); en el móvil es la misma tabla, con lo que no cabe al abrir la fila con su flecha, y, con muchas personas, se pasa de página.
 3. Debajo dice cuántas plazas del plan se usan (la gestoría no ocupa ninguna) y «¿Qué puede hacer cada uno?», con una línea por rol, también la gestoría; la lista cambia sola cuando alguien acepta, cambia de rol o sale.
 Entra: la sesión de la cuenta y el negocio.

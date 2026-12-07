@@ -491,7 +491,7 @@ Actor: propietario, cuenta que paga
 Pantalla: Facturación › Facturas
 Pasos:
 1. **Facturación** se abre en **Facturas**, con las facturas de ERPlora de todos los negocios de la cuenta: Factura, Fecha, Negocio, Importe y Estado, de la más nueva a la más antigua. Lo pagado por una aplicación es una línea de la factura de su negocio.
-2. Filtra por negocio, estado («Pagadas», «No cobradas») y año, o busca por número; los filtros se guardan en la dirección.
+2. Filtra por negocio, estado («Pagadas», «No cobradas») y año desde el embudo de la tabla, o busca por número; los filtros se guardan en la dirección. Pulsar la cabecera de una columna ordena por ella, en un sentido y en el otro.
 3. Pulsa «Descargar PDF» en una fila (o selecciona varias y «Descargar PDF (n)», el icono de descarga con el número de las que tienen PDF), o «Descargar Excel» para la lista de lo filtrado, lista para la gestoría.
 4. Una rectificativa dice «Rectificativa R1 · motivo» y la factura que rectifica.
 5. «Ver la factura» abre su página (BILLING-F36).
@@ -507,7 +507,8 @@ Actor: propietario, cuenta que paga
 Pantalla: Facturación › Suscripciones
 Pasos:
 1. En **Facturación › Suscripciones** hay una fila por negocio que paga: el plan y sus aplicaciones de pago a precio sin IVA (una cancelada dice «(hasta el …)» y deja de salir cuando termina), la próxima factura con IVA (con una bajada programada, la del plan y el periodo nuevos, con sus aplicaciones al precio de ese periodo; al mantener el plan, vuelve a la del actual) y el estado. Un negocio eliminado sale «En eliminación», como su página, sin próxima factura ni nada que cambiar, hasta que la pasada siguiente termina su suscripción en Stripe; después deja de salir.
-2. Cada fila lleva sus acciones: la principal a la vista («Ver la factura» si hay una sin cobrar; si no, «Mantenerlo con mi tarjeta», «Cambiar plan» o «Mantener el plan») y en «⋮» «Ver facturas» y «Cancelar plan».
+2. Cada fila lleva sus acciones: la principal a la vista, con su icono y su texto («Ver la factura» si hay una sin cobrar; si no, «Mantenerlo con mi tarjeta», «Cambiar plan» o «Mantener el plan»; en el móvil, en «⋮», para que se vea el estado) y en «⋮» «Ver facturas» y «Cancelar plan».
+3. Busca por negocio y ordena por «Negocio», «Próxima factura» o «Estado» pulsando su cabecera.
 Entra: las suscripciones de los negocios que paga la cuenta (también uno traspasado, mientras su tarjeta sea la que se cobra) o de los que es propietaria.
 Sale: nada.
 Si falla: sin negocios de pago, «Todos tus negocios están en Gratis» con «Ver planes»; sin los datos de quien paga, la próxima factura no puede calcular su IVA y se dice. Un propietario cuyo plan cobra la tarjeta de otra cuenta (la del propietario anterior tras un traspaso) ve «Se paga con la tarjeta de otra cuenta»: no lo cambia ni lo cancela, lo mantiene con su tarjeta (HUBS-F28).

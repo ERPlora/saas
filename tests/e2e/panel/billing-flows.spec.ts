@@ -9,6 +9,7 @@ import { djangoPrintWarm } from './django';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { featureNotice, primary, secondary } from './notices';
 import { watchPageErrors } from './page-events';
+import { rowAction, rowActionText } from './row-actions';
 import { captureAtEverySize, shot, toast } from './screen';
 import { gotoWithCharge, playStripePortal, STRIPE_PORTAL_URL } from './stripe';
 
@@ -115,9 +116,9 @@ test.describe('billing flows', () => {
     await djangoPrintWarm(`from hubs.models import Subscription;print(Subscription.objects.filter(hub_id='${bakery}').update(cancel_at_period_end=True))`);
     await page.goto('/dashboard/billing/subscriptions');
     await atEverySize(page, 'BILLING-G56', async () => {
-      await expect(row.getByTestId(`subscriptions-row-${bakery}-lead`)).toHaveText('Keep the plan');
+      expect(await rowActionText(page, 'subscriptions', bakery, 'keep_plan')).toBe('Keep the plan');
     });
-    await row.getByTestId(`subscriptions-row-${bakery}-lead`).click();
+    await rowAction(page, 'subscriptions', bakery, 'keep_plan');
     await expect.poll(() => asked).toEqual(['cancel', 'keep']);
     expect(errors).toEqual([]);
   });

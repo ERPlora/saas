@@ -15,9 +15,14 @@ export interface SessionRowOut {
 }
 
 /** `accounts.SessionListIn`: a page of the sessions, `limit` rows (at most 100) from `offset`. */
+/** `accounts.SessionSort`: by last use, a leading `-` for descending. */
+export type SessionSort = 'last_seen_at' | '-last_seen_at';
+
 export interface SessionListIn {
   limit?: number;
   offset?: number;
+  /** Without it, this session first. */
+  sort?: SessionSort | null;
 }
 
 /** `accounts.SessionListOut`: a page, this session first; `total` and `others` count every session, not the page. */

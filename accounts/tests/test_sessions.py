@@ -179,6 +179,28 @@ class TestALongList:
         others = [row["last_seen_at"] for row in rows[1:]]
         assert others == sorted(others, reverse=True)
 
+    def test_sorted_by_last_use_both_ways_this_session_where_its_use_puts_it(self, laptop, ana):
+        keys = _more_sessions(ana, 12)
+        latest = UserSession.objects.get(session_key=keys[-1])
+        UserSession.objects.filter(pk=latest.pk).update(last_seen_at=timezone.now() + timedelta(minutes=5))
+
+        def listed(sort):
+            pages = [api_get(laptop, LIST, limit=10, offset=offset, sort=sort).json() for offset in (0, 10)]
+            return [row for page in pages for row in page["rows"]]
+
+        ascending, descending = listed("last_seen_at"), listed("-last_seen_at")
+
+        assert len(ascending) == 13
+        assert [row["last_seen_at"] for row in ascending] == sorted(row["last_seen_at"] for row in ascending)
+        assert [row["id"] for row in descending] == [row["id"] for row in ascending][::-1]
+        assert descending[0]["id"] == latest.pk, "the sort, not this session, decides the first row"
+
+    def test_a_sort_the_list_does_not_offer_is_refused(self, laptop):
+        response = api_get(laptop, LIST, sort="ip")
+
+        assert response.status_code == 422
+        assert "sort" in response.json()["error"]["fields"]
+
     def test_a_page_past_the_end_is_empty_and_still_counts_them_all(self, laptop, phone):
         page = api_get(laptop, LIST, limit=10, offset=10).json()
 

@@ -5,11 +5,12 @@ from typing import Any
 from uuid import UUID
 
 from django.db.models import Case, Exists, IntegerField, OuterRef, Q, Value, When
-from django.db.models.functions import Concat
+from django.db.models.functions import Concat, Lower
 from django.utils import timezone, translation
 from live.context import OperationContext
 from live.operations import AI, operation
 
+from base.ordering import order_for
 from hubs.models import Hub, HubMember, HubOwnershipTransfer, Subscription
 from hubs.queries.access_control import (
     LISTED,
@@ -34,6 +35,9 @@ from hubs.queries.signup import free_business_filling_quota
 from hubs.schemas.businesses import BusinessDetailOut, BusinessListIn, BusinessListOut
 from hubs.schemas.common import ByIdIn
 
+#: The columns behind each sort of the list.
+BUSINESS_ORDER = {"name": (Lower("hub__name"),), "status": ("hub__status",), "last_opened_at": ("last_opened_at",)}
+
 
 @operation(
     "hubs.business.list",
@@ -53,7 +57,7 @@ from hubs.schemas.common import ByIdIn
     ),
 )
 def business_list(ctx: OperationContext, data: BusinessListIn) -> dict[str, Any]:
-    """The account's businesses, the last opened first, then by name.
+    """The account's businesses, the last opened first, then by name, or by the column the person sorts.
 
     With them, what waits for its answer: invitations and ownership offers.
     """
@@ -79,7 +83,10 @@ def business_list(ctx: OperationContext, data: BusinessListIn) -> dict[str, Any]
         members = members.annotate(address=Concat("hub__slug", Value(shared_end))).filter(
             Q(hub__name__icontains=data.search) | Q(address__icontains=data.search)
         )
-    ordered = members.order_by("opened", "-last_opened_at", "hub__name", "hub__id")
+    if data.sort:
+        ordered = members.order_by(*order_for(data.sort, BUSINESS_ORDER))
+    else:
+        ordered = members.order_by("opened", "-last_opened_at", "hub__name", "hub__id")
     total = ordered.count()
     page = ordered[data.offset : data.offset + data.limit]
     now = timezone.now()

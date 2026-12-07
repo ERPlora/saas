@@ -244,6 +244,21 @@ describe('SessionsTable: more sessions than a page', () => {
     expect(s.q('sessions-close-others-dialog')?.textContent).toContain('59 sessions will be closed, also the apps');
   });
 
+  it('sorts by last use on the server, both ways, from the first page; nothing else sorts', async () => {
+    const s = await long();
+    const props = () => table(s).props() as Record<string, unknown>;
+    const sortable = (props().columns as Array<{ key: string; sortable?: boolean }>).filter((c) => c.sortable).map((c) => c.key);
+    expect(sortable).toEqual(['last_seen_at']);
+    s.q('sessions-page-next')?.click();
+    await flush();
+
+    table(s).vm.$emit('sortChange', { sort: 'last_seen_at', dir: 'desc' });
+    await flush();
+
+    expect(params(s)).toEqual([{ limit: 25, offset: 0, sort: '-last_seen_at' }]);
+    expect([props().sort, props().sortDir]).toEqual(['last_seen_at', 'desc']);
+  });
+
   it('on a phone the end of the scroll grows one window from the first row, never past the server’s 100 rows', async () => {
     const s = await long();
     table(s).vm.$emit('loadMore');
