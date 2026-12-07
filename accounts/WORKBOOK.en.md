@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:0015b3bdfa7eab9a48ca7aedd067cf7d0696dda04121d8ffbfffca61c6a349e6 -->
+<!-- generated from WORKBOOK.md sha256:b197dc8d780dd48baca2cbe4f830883982aa996d80cb597524da08d8111e11b5 -->
 
 ## What it is for and who it is for
 
@@ -614,7 +614,7 @@ Steps:
 In: the session.
 Out: nothing saved.
 If it fails: without a session there is no menu: the panel leads to the **Entrance**.
-Involved: none
+Involved: SUPPORT-F01
 
 ### ACCOUNTS-F26 Download my data
 Status: done
@@ -764,7 +764,7 @@ Steps:
 In: the changes to the accounts, to what is charged and to the fiscal documentation, made from the panel, with an API key, from the admin, by erplora.com's tasks or by Stripe when it charges.
 Out: one entry per change, naming whoever acted at that moment (the account with the open session or the owner of the API key; nobody in an erplora.com task or after signing out) and the visitor's real address, never the one its browser claims.
 If it fails: a secret is never written down (neither the password, nor the API key, nor a session's, nor a Stripe purchase's, nor the link that opens a Stripe invoice, nor an authorisation's documents or the stamp) nor what the inviter writes to a person invited to a business, nor what moves by itself (the last sign-in, a key's last use, the last time a session was seen, the last time a person opened a business, the counters, the retries sending an invoice to the AEAT). Writing a change down never changes an invoice or its VeriFactu record. If the account is deleted, its entries keep its email and no link to it until they are erased after 90 days (ACCOUNTS-F37). The entries left of the retired copy of who is in each business are also read until that day: with their resource type by its internal name and no link, because their row no longer exists. A team member without the permission cannot open it.
-Involved: none
+Involved: ASSISTANT-F08
 
 ### ACCOUNTS-F37 Erase the audit log older than 90 days
 Status: done
