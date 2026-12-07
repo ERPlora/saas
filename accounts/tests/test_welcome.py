@@ -52,6 +52,14 @@ def _type_the_code(client, email=NEWCOMER):
     return client.post(VERIFY_EMAIL, {"key": take_mailed_code(email)}, content_type="application/json")
 
 
+def claim_by_reset(browser, email, password=PASSWORD):
+    """Prove ``email``'s mailbox with «Forgot your password?»: request the link and set the password from it."""
+    browser.post(PASSWORD_REQUEST, {"email": email}, content_type="application/json")
+    reset = next(message for message in mail.outbox if "/password/reset/key/" in message.body)
+    key = re.search(r"/password/reset/key/(\S+)", reset.body).group(1)
+    return browser.post(PASSWORD_RESET, {"key": key, "password": password}, content_type="application/json")
+
+
 @pytest.fixture
 def browser():
     return Client(HTTP_HOST=HOST)
@@ -165,13 +173,8 @@ class TestAnEmailSignUp:
     def test_a_reset_that_proves_the_first_address_welcomes(self, browser):
         """Signed up with an email, never typed the code, then proved the mailbox with «Forgot your password?»."""
         _sign_up(browser)
-        browser.post(PASSWORD_REQUEST, {"email": NEWCOMER}, content_type="application/json")
-        reset = next(message for message in mail.outbox if "/password/reset/key/" in message.body)
-        key = re.search(r"/password/reset/key/(\S+)", reset.body).group(1)
 
-        response = browser.post(
-            PASSWORD_RESET, {"key": key, "password": "a different new pass phrase 2026"}, content_type="application/json"
-        )
+        response = claim_by_reset(browser, NEWCOMER, "a different new pass phrase 2026")
 
         assert response.status_code in (200, 401), response.content
         assert EmailAddress.objects.get(user__email=NEWCOMER).verified is True
@@ -248,10 +251,7 @@ class TestAccountsNobodySignedUpGetNone:
         """The account an invitation makes has no password and is marked ``from_invitation``; «Forgot your
         password?» proves its mailbox."""
         User.objects.create_user(email="invited@example.com", password=None, from_invitation=True)
-        browser.post(PASSWORD_REQUEST, {"email": "invited@example.com"}, content_type="application/json")
-        [reset] = mail.outbox
-        key = re.search(r"/password/reset/key/(\S+)", reset.body).group(1)
-        browser.post(PASSWORD_RESET, {"key": key, "password": PASSWORD}, content_type="application/json")
+        claim_by_reset(browser, "invited@example.com")
 
         sign_in(Client(HTTP_HOST=HOST), "invited@example.com", PASSWORD)
 
@@ -290,6 +290,23 @@ class TestAccountsNobodySignedUpGetNone:
         # What allauth's admin «Mark selected email addresses as verified» does.
         assert address.set_verified()
         email_confirmed.send(sender=EmailAddress, request=None, email_address=address)
+
+        assert welcomes() == []
+
+    def test_an_account_released_when_invited_gets_none(self, browser):
+        """Signed up with an email, never typed the code, then invited: the invitation releases that account's
+        credentials and reuses it, so it is an invitation's account too and gets no welcome when claimed."""
+        from hubs.schemas.membership import MemberInviteIn
+        from hubs.services import member_management
+
+        _sign_up(browser, email="squatter@example.com")
+        owner = User.objects.create_user(email="owner@example.com", password=PASSWORD)
+        hub = enter(owner, "salon", "hub_owner").hub
+        member_management.member_invite(
+            ctx_for(owner), MemberInviteIn(hub_id=hub.id, email="squatter@example.com", role="hub_employee")
+        )
+
+        claim_by_reset(browser, "squatter@example.com")
 
         assert welcomes() == []
 

@@ -997,7 +997,7 @@ Pasos:
 4. Para ponerse en contacto le basta con responder al correo: la respuesta llega a soporte.
 Entra: la cuenta nueva, su correo y su idioma.
 Sale: un solo correo de bienvenida por cuenta, desde la dirección de siempre (ACCOUNTS-F46) y con la respuesta dirigida a la dirección de soporte. Cambiar después el correo de la cuenta (ACCOUNTS-F21) o confirmar otra dirección no lo vuelve a mandar.
-Si falla: si el correo no puede salir, queda en el registro y el alta sigue: la persona entra igual. No lo reciben las cuentas que crea una invitación a un negocio (aunque después prueben su correo), las de demostración ni las del personal de ERPlora.
+Si falla: si el correo no puede salir, queda en el registro y el alta sigue: la persona entra igual. No lo reciben las cuentas que crea una invitación a un negocio (aunque después prueben su correo), ni las que una invitación reutiliza de quien se dio de alta sin llegar a probar su correo, ni las de demostración ni las del personal de ERPlora.
 Implicados: support (el chat de soporte del panel)
 
 ## Para quien lo mantiene
@@ -1034,7 +1034,11 @@ Implicados: support (el chat de soporte del panel)
 - Bienvenida (ACCOUNTS-F51): `services/welcome.py` escucha dos señales de allauth. `user_signed_up` solo manda si la
   cuenta ya tiene un correo confirmado (el alta con Google; la de correo aún no lo tiene). `email_confirmed` solo
   manda si es la primera dirección confirmada de la cuenta y la cuenta no es del personal ni nació de una invitación
-  (`User.from_invitation`, migración 0014, que pone `hubs.services.member_management` al crearla). Lo emiten el código
+  (`User.from_invitation`). La marca la pone `hubs.services.member_management` al crear la cuenta de una invitación y
+  también al liberar y reutilizar la de quien se dio de alta sin probar su correo; la migración 0014 marca además las
+  que ya existían antes del campo, con un `RunPython` reversible: las que no son del personal, no tienen contraseña
+  utilizable y no tienen ninguna dirección verificada, que solo una invitación o esa liberación dejan así (el alta con
+  correo tiene contraseña y la de Google nace verificada). Lo emiten el código
   del alta (ACCOUNTS-F02), el de una entrada posterior (ACCOUNTS-F03) y el restablecimiento que prueba el buzón
   (`mailbox_proof`, ACCOUNTS-F07): así una alta que nunca escribió su código recibe la bienvenida al poner su
   contraseña. El cambio de correo de Perfil (ACCOUNTS-F21) no emite `email_confirmed` y las de demostración nacen
@@ -1042,7 +1046,7 @@ Implicados: support (el chat de soporte del panel)
   buzón con el restablecimiento o el personal le confirme la dirección desde el admin. El correo es
   `emails.send_welcome`, con `Reply-To` a `SUPPORT_EMAIL` y los enlaces al chat del panel (`base.navigation.SUPPORT`),
   a `SUPPORT_WHATSAPP_URL` y a `SUPPORT_EMAIL`, los dos de settings. Sus pruebas, solo de servidor, en
-  `tests/test_welcome.py`.
+  `tests/test_welcome.py` y `tests/test_migrations.py`.
 - Freno (ACCOUNTS-F11): todos los límites escritos en `ACCOUNT_RATE_LIMITS` de `config/settings/accounts.py`
   (`login_failed` 5/5m por dirección y por cuenta, `reset_password` 10/h por dirección y 5/h por cuenta y
   `code_attempts`, nuestro, 10 códigos rechazados en 5 minutos por dirección) sobre la caché de Django (Valkey en

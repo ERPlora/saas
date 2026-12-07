@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:6ebf368da029b6b8e76b94549b2b1d5b27c9ddb64a7b83660fd1efdf51418e9d -->
+<!-- generated from WORKBOOK.md sha256:0015b3bdfa7eab9a48ca7aedd067cf7d0696dda04121d8ffbfffca61c6a349e6 -->
 
 ## What it is for and who it is for
 
@@ -974,6 +974,6 @@ Steps:
 4. To get in touch, replying to the email is enough: the reply reaches support.
 In: the new account, its email and its language.
 Out: a single welcome email per account, from the usual address (ACCOUNTS-F46) and with replies going to the support address. Changing the account's email later (ACCOUNTS-F21) or confirming another address does not send it again.
-If it fails: if the email cannot leave, it is logged and the sign-up goes on: the person gets in all the same. Accounts made by an invitation to a business (even if they later prove their email), demo accounts and ERPlora staff accounts do not get it.
+If it fails: if the email cannot leave, it is logged and the sign-up goes on: the person gets in all the same. Accounts made by an invitation to a business (even if they later prove their email), accounts an invitation reuses from someone who signed up without ever proving their email, demo accounts and ERPlora staff accounts do not get it.
 Involved: support (the panel's support chat)
 
