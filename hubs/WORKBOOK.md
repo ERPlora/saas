@@ -93,7 +93,8 @@ Si la comprobación no puede hacerse, otro aviso lo dice y deja reintentar.
 ### Negocios
 La portada del panel: la lista de los negocios de la cuenta con «Negocio», «Dirección web», «Estado», «Plan»,
 «Rol» y «Último uso», el buscador, el «+» «Crear negocio» y, por fila, los iconos «Abrir», «Gestionar» y «Recuperar». En el móvil
-son tarjetas. Encima, las invitaciones y las ofertas de propiedad. Una factura sin pagar no sale en la lista: se
+es la misma tabla: cada fila conserva el nombre y sus iconos, y las columnas que no caben, la primera la dirección web
+y la última el estado, se ven al abrir la fila con su flecha. Encima, las invitaciones y las ofertas de propiedad. Una factura sin pagar no sale en la lista: se
 avisa en la campana de la barra superior (BILLING-F16).
 
 ### Resumen del negocio
@@ -135,7 +136,9 @@ La pestaña «Miembros» de cada negocio, para el propietario y los administrado
 lo que la persona puede hacer con ella: un miembro, «Cambiar rol» y «Quitar»; una invitación, «Reenviar» y
 «Cancelar invitación»; y en el menú de la fila, lo demás («Transferir propiedad» y, en una invitación, «Cambiar
 rol»). Debajo, las plazas del plan y «¿Qué puede hacer cada uno?»; encima, la
-propiedad ofrecida que espera respuesta, con «Retirar la oferta». En el móvil son tarjetas.
+propiedad ofrecida que espera respuesta, con «Retirar la oferta». En el móvil es la misma tabla: cada fila conserva el
+nombre y sus acciones, y las columnas que no caben, la primera el correo y la última el estado, se ven al abrir la fila
+con su flecha.
 
 ### Invitar
 El diálogo «Invitar a …»: «Correo», «Rol» y «Mensaje (opcional)», con «Enviamos un correo con el enlace. La
@@ -594,7 +597,7 @@ Actor: propietario, administrador, integración
 Pantalla: Miembros
 Pasos:
 1. En la página del negocio, la pestaña «Miembros» enseña la tabla «Equipo»: el propietario primero y cada persona con su correo, su rol, su estado (dentro, invitación pendiente o caducada) y su último acceso; la fila propia lleva «Tú».
-2. Cada fila ofrece solo lo que la persona puede hacer con ella (HUBS-F24 a HUBS-F28); en el móvil son tarjetas y, con muchas personas, se pasa de página.
+2. Cada fila ofrece solo lo que la persona puede hacer con ella (HUBS-F24 a HUBS-F28); en el móvil es la misma tabla, con lo que no cabe al abrir la fila con su flecha, y, con muchas personas, se pasa de página.
 3. Debajo dice cuántas plazas del plan se usan (la gestoría no ocupa ninguna) y «¿Qué puede hacer cada uno?», con una línea por rol, también la gestoría; la lista cambia sola cuando alguien acepta, cambia de rol o sale.
 Entra: la sesión de la cuenta y el negocio.
 Sale: nada guardado.

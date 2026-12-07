@@ -4,10 +4,10 @@
 // - with four people the places of the plan sit under the table, so at 1440×900 the four rows miss fitting by a few
 //   pixels. The rows' box still reaches the pager (no empty band) and the fourth person is on screen, cut at the pager
 //   only by what does not fit; before, the box stopped after the third row and left a band where the fourth one was;
-// - in cards, an invitation's card has the invited address as its title, and a long one, with a hyphen and a long run
-//   of characters with nowhere to break, used to spill past the right side of the title and hide there. It now breaks
-//   at the card's edge and reads whole, on the phone, on the tablet and in the cards a person picks on a computer;
-// - the «You» mark beside a person's own name stays in one piece when the name takes two lines of its card.
+// - an invitation's row is named by the invited address, and a long one, with a hyphen and a long run of characters
+//   with nowhere to break, breaks at the edge of its name cell and reads whole, on the phone, on the tablet and on a
+//   computer;
+// - the «You» mark beside a person's own name stays in one piece when the name takes two lines of its cell.
 import type { Page } from '@playwright/test';
 
 import { panelAccount } from './accounts';
@@ -18,7 +18,7 @@ import { watchPageErrors } from './page-events';
 import { settled, shot, VIEWPORTS } from './screen';
 import { apiPost, signIn } from './session';
 
-/** A hyphen, then 43 characters with no place to break: wider than a card's title at any size. */
+/** A hyphen, then 43 characters with no place to break: wider than the name's cell at any size. */
 const LONG_EMAIL = 'e2e-invitation1795796439771longname@example.com';
 
 // Each test starts from the seed: Frutería Sol with only its owner, every place of the plan but one free.
@@ -36,28 +36,28 @@ async function inviteToFruteria(page: Page, invites: Array<[email: string, role:
   return id;
 }
 
-/** The size of the title box of the long invitation's card and of what it holds, in px. */
-async function cardTitleOf(page: Page): Promise<{ text: string; scroll: [number, number]; client: [number, number] }> {
-  const title = page.getByTestId('members-row').filter({ hasText: LONG_EMAIL }).locator('.data-table__card-title');
-  return title.evaluate((box) => ({
+/** The size of the name cell of the long invitation's row and of what it holds, in px. */
+async function nameCellOf(page: Page): Promise<{ text: string; scroll: [number, number]; client: [number, number] }> {
+  const cell = page.getByTestId('members-row').filter({ hasText: LONG_EMAIL }).locator('th');
+  return cell.evaluate((box) => ({
     text: box.textContent?.trim() ?? '',
     scroll: [box.scrollWidth, box.scrollHeight],
     client: [box.clientWidth, box.clientHeight],
   }));
 }
 
-/** Where the rows' box ends, where the pager starts and where the last row's name ends, in px from the top. */
-async function rowsAndPager(page: Page): Promise<{ boxBottom: number; pagerTop: number; lastNameBottom: number }> {
+/** Where the rows' box ends, where the pager starts and where the last row's name starts, in px from the top. */
+async function rowsAndPager(page: Page): Promise<{ boxBottom: number; pagerTop: number; lastNameTop: number }> {
   return page.evaluate(() => {
     const box = document.querySelector<HTMLElement>('.data-table--fill .data-table__scroll');
     const pager = document.querySelector<HTMLElement>('.data-table--fill .data-table__pager');
-    const names = document.querySelectorAll<HTMLElement>('.data-table--fill .data-table__row--data .member-name');
+    const names = document.querySelectorAll<HTMLElement>('.data-table--fill tr.data-table__row .member-name');
     const last = names[names.length - 1];
     if (!box || !pager || !last) throw new Error('no filled list with its pager and its rows on screen');
     return {
       boxBottom: box.getBoundingClientRect().bottom,
       pagerTop: pager.getBoundingClientRect().top,
-      lastNameBottom: last.getBoundingClientRect().bottom,
+      lastNameTop: last.getBoundingClientRect().top,
     };
   });
 }
@@ -76,9 +76,9 @@ test('four people on Free at 1440×900: the four rows show and their box reaches
   await expect(page.getByTestId('members-row')).toHaveCount(4);
   await expect(page.getByTestId('members-seats')).toBeVisible();
   await settled(page);
-  const { boxBottom, pagerTop, lastNameBottom } = await rowsAndPager(page);
+  const { boxBottom, pagerTop, lastNameTop } = await rowsAndPager(page);
   expect(Math.abs(pagerTop - boxBottom), 'an empty band between the rows and the pager').toBeLessThanOrEqual(1);
-  expect(lastNameBottom, 'the fourth person is hidden under the bottom of the rows').toBeLessThanOrEqual(boxBottom);
+  expect(lastNameTop, 'the fourth person is hidden under the bottom of the rows').toBeLessThan(boxBottom);
 
   for (const size of VIEWPORTS) {
     await page.setViewportSize(size);
@@ -89,27 +89,25 @@ test('four people on Free at 1440×900: the four rows show and their box reaches
   expect(errors).toEqual([]);
 });
 
-test('a long invited address reads whole in its card title, at the three sizes', async ({ page }) => {
+test('a long invited address reads whole in its name cell, at the three sizes', async ({ page }) => {
   const errors = watchPageErrors(page);
   const id = await inviteToFruteria(page, [[LONG_EMAIL, 'hub_employee']]);
 
   await page.goto(`/dashboard/businesses/${id}/members`);
   for (const size of VIEWPORTS) {
     await page.setViewportSize(size);
-    // Up to 900 px the list is cards; on a computer the person picks them.
-    if (size.width > 900) await page.getByTestId('members-view-cards').click();
-    await expect(page.locator('ion-card[data-testid="members-row"]').filter({ hasText: LONG_EMAIL })).toBeVisible();
+    await expect(page.getByTestId('members-row').filter({ hasText: LONG_EMAIL })).toBeVisible();
     await settled(page);
-    const { text, scroll, client } = await cardTitleOf(page);
-    expect(text, `${size.width} px: the title is the address`).toBe(LONG_EMAIL);
-    expect(scroll[0], `${size.width} px: the address spills past the side of its title`).toBeLessThanOrEqual(client[0]);
-    expect(scroll[1], `${size.width} px: the end of the address is hidden under its title`).toBeLessThanOrEqual(client[1]);
-    await page.screenshot({ path: shot(`members-card-long-email-${size.width}`) });
+    const { text, scroll, client } = await nameCellOf(page);
+    expect(text, `${size.width} px: the row is named by the address`).toBe(LONG_EMAIL);
+    expect(scroll[0], `${size.width} px: the address spills past the side of its cell`).toBeLessThanOrEqual(client[0]);
+    expect(scroll[1], `${size.width} px: the end of the address is hidden under its cell`).toBeLessThanOrEqual(client[1]);
+    await page.screenshot({ path: shot(`members-long-email-${size.width}`) });
   }
   expect(errors).toEqual([]);
 });
 
-test('the «You» mark stays on one line beside a long name in its card, on the phone', async ({ page }) => {
+test('the «You» mark stays on one line beside a long name in its cell, on the phone', async ({ page }) => {
   const errors = watchPageErrors(page);
   const owner = panelAccount('free');
   await djangoPrintWarm(
@@ -122,7 +120,7 @@ test('the «You» mark stays on one line beside a long name in its card, on the 
 
   await page.setViewportSize(VIEWPORTS[0]);
   await page.goto(`/dashboard/businesses/${id}/members`);
-  const mark = page.locator('ion-card[data-testid="members-row"]').getByTestId('member-you');
+  const mark = page.getByTestId('members-row').getByTestId('member-you');
   await expect(mark).toBeVisible();
   await settled(page);
   const { height, lineHeight } = await mark.evaluate((tag) => ({
@@ -130,6 +128,6 @@ test('the «You» mark stays on one line beside a long name in its card, on the 
     lineHeight: Number.parseFloat(getComputedStyle(tag).lineHeight) || Number.parseFloat(getComputedStyle(tag).fontSize) * 1.5,
   }));
   expect(height, 'the mark is broken into two lines, a letter on each').toBeLessThan(lineHeight * 1.5);
-  await page.screenshot({ path: shot('members-card-long-name-you-390') });
+  await page.screenshot({ path: shot('members-long-name-you-390') });
   expect(errors).toEqual([]);
 });

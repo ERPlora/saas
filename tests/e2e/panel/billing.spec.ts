@@ -79,7 +79,7 @@ async function pick(page: Page, testid: string, option: string): Promise<void> {
 async function actionsOverflow(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const shown = [...document.querySelectorAll('ion-router-outlet > .ion-page:not(.ion-page-hidden)')].at(-1) ?? document;
-    return [...shown.querySelectorAll<HTMLElement>('.data-table__row--data .data-table__cell--actions')].flatMap((cell) => {
+    return [...shown.querySelectorAll<HTMLElement>('tr.data-table__row > .data-table__cell--actions')].flatMap((cell) => {
       const box = cell.querySelector<HTMLElement>('.data-table__actions');
       const buttons = [...(box?.children ?? [])].map((child) => child.getBoundingClientRect()).filter((rect) => rect.width > 0);
       if (!buttons.length) return [];

@@ -22,7 +22,7 @@ export const VIEWPORTS = [
  * scroll is read where it happens — the scroll box of every `ion-content` and the document (a page
  * that is no Ionic page, Django's admin or a template, scrolls its document), by the one
  * measure (`overflowingBoxes` of ../horizontal-overflow.ts, past 1 px), and every DataTable's own
- * scroll box of the page, which also says so with `data-table__scroll--overflow`.
+ * scroll box of the page.
  */
 export async function sidewaysScroll(page: Page): Promise<string[]> {
   const boxes = await overflowingBoxes(page, 1);
@@ -31,7 +31,6 @@ export async function sidewaysScroll(page: Page): Promise<string[]> {
     const found: string[] = [];
     for (const table of shown.querySelectorAll<HTMLElement>('.data-table__scroll')) {
       if (table.scrollWidth > table.clientWidth + 1) found.push(`data-table ${table.scrollWidth} > ${table.clientWidth}`);
-      if (table.classList.contains('data-table__scroll--overflow')) found.push('data-table__scroll--overflow');
     }
     return found;
   });
@@ -40,8 +39,8 @@ export async function sidewaysScroll(page: Page): Promise<string[]> {
 
 /**
  * Nothing scrolls sideways (`sidewaysScroll`) once the page has re-laid out, `label` naming the failure. Right after a
- * resize, or the assistant docking beside the page, a DataTable fits its new box over a few frames (folds its row
- * actions, then hands over to cards): one measure taken at once can catch the list half-way, still as wide as before,
+ * resize, or the assistant docking beside the page, a DataTable fits its new box over a few frames (takes its columns
+ * away one by one): one measure taken at once can catch the list half-way, still as wide as before,
  * and report a scroll nobody sees (saas#319). On the real Hub of a cross spec, its side menu (`ion-split-pane`) stays
  * pinned for a frame after the window shrinks below `lg`, its page 150 px wide (saas#380). So it is measured until it
  * has settled.

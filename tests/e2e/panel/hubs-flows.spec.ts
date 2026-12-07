@@ -184,7 +184,7 @@ test('HUBS-F10: the panel’s home is Businesses, from «Go to the panel» and f
   await page.goto('/dashboard/');
   await expect(page).toHaveURL(/\/dashboard\/businesses$/);
   await atEverySize(page, 'HUBS-G84', async () => {
-    await expect(shown(page).getByTestId('businesses-row').or(shown(page).locator('.data-table__card')).first()).toBeVisible();
+    await expect(shown(page).getByTestId('businesses-row').first()).toBeVisible();
   });
   expect(errors).toEqual([]);
 });

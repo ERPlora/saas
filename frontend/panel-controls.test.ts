@@ -1,10 +1,10 @@
 // The panel's controls: a clean interface where nothing slides an action sheet up from the bottom and every
-// list fills the page between the topbar and the tabbar.
+// list fills the page between the topbar and the tabbar, one table at every size with no card view.
 // In the shell's `ios` mode an `ion-select` without `interface` opens an action sheet: every select of the
 // panel is a popover (or, with 2–4 visible options, an `ion-segment`), a date picker lives in a popover,
 // and every DataTable fills its page (`fill`, the page with `content-layout="detail-fill"`). A guard over the
 // sources of the panel's apps, so a new screen cannot bring them back.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -72,6 +72,40 @@ const inlineDatetime = (template: string) =>
 const tablesWithoutFill = (template: string) =>
   openingTags(template, 'DataTable').filter((tag) => !/\s:?fill(?=[\s=/>])/.test(tag));
 
+/** Every `.vue`, `.ts` and `.css` of the SPA (`frontend/` and each app's `frontend/`), but tests and their helpers. */
+function spaFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === '__tests__' ? [] : spaFiles(path);
+    if (/\.(test|spec)\.ts$/.test(entry.name)) return [];
+    return /\.(vue|ts|css)$/.test(entry.name) ? [path] : [];
+  });
+}
+
+const SPA_DIRS = [
+  join(SAAS_DIR, 'frontend'),
+  ...readdirSync(SAAS_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(SAAS_DIR, entry.name, 'frontend')))
+    .map((entry) => join(SAAS_DIR, entry.name, 'frontend')),
+];
+const SPA_SOURCES = SPA_DIRS.flatMap(spaFiles).map((file) => ({ file: relative(SAAS_DIR, file), source: readFileSync(file, 'utf8') }));
+
+/** The DataTable's card view, gone: its props and its event on the tag, its slot, a column's card icon and its classes. */
+const CARD_ATTRIBUTE = /\s(?:v-bind:|:)?(?:views|default-?view|card[\w-]*)(?=[\s=/>])|\s(?:@|v-on:)view-?change(?=[\s=/>])/i;
+const CARD_SLOT = /<template\s+(?:#|v-slot:)card(?=[\s=>])/g;
+const CARD_SOURCE = /\bcardIcon\s*:|\.data-table__card/g;
+
+/** What a source still keeps of the DataTable's card view. */
+function cardViewLeftovers(source: string): string[] {
+  const template = templateOf(source);
+  const tags = [...openingTags(template, 'DataTable'), ...openingTags(template, 'data-table')];
+  return [
+    ...tags.filter((tag) => CARD_ATTRIBUTE.test(tag)),
+    ...(template.match(CARD_SLOT) ?? []),
+    ...(source.match(CARD_SOURCE) ?? []),
+  ];
+}
+
 describe('the guard reads the templates as Vue does', () => {
   it('finds a select without a popover, even after an arrow function in another attribute', () => {
     expect(selectsWithoutPopover('<ion-select :value="(x) => x > 1" label="Plan"><ion-select-option /></ion-select>')).toHaveLength(1);
@@ -87,10 +121,30 @@ describe('the guard reads the templates as Vue does', () => {
   });
 
   it('finds a DataTable without `fill`', () => {
-    expect(tablesWithoutFill('<DataTable :card-title="(row: Row) => row.name" testid="x">')).toHaveLength(1);
+    expect(tablesWithoutFill('<DataTable :entity-label="(n: number) => n > 1" testid="x">')).toHaveLength(1);
     expect(tablesWithoutFill('<DataTable\n  fill\n  testid="x"\n>')).toEqual([]);
     expect(tablesWithoutFill('<DataTable :fill="true" testid="x">')).toEqual([]);
     expect(tablesWithoutFill('<DataTable testid="x" :fillers="1">')).toHaveLength(1);
+  });
+
+  it('finds what is left of the DataTable’s card view, and nothing that only says «card»', () => {
+    const found = [
+      `<template><DataTable fill :views="['table', 'cards']"></DataTable></template>`,
+      '<template><DataTable\n  fill\n  card-title-column="name"\n></DataTable></template>',
+      '<template><data-table fill :cardBreakpoint="900" /></template>',
+      '<template><DataTable fill default-view="cards" /></template>',
+      '<template><DataTable fill @view-change="onView" /></template>',
+      '<template><DataTable fill><template #card="{ row }">{{ row.name }}</template></DataTable></template>',
+      "const columns = [{ key: 'email', cardIcon: 'ion:mail-outline' }];",
+      '.list :deep(.data-table__card-title) { color: red; }',
+    ];
+    expect(found.map((source) => cardViewLeftovers(source).length)).toEqual(found.map(() => 1));
+    const clean = [
+      `<template><DataTable fill testid="cards" :title="t('cards')" :column-picker="true" /></template>`,
+      '<template><h2 class="card-title">Plan</h2><CardShell /></template>',
+      '<template><DataTable fill><template #cards-empty>—</template></DataTable></template>',
+    ];
+    expect(clean.flatMap(cardViewLeftovers)).toEqual([]);
   });
 });
 
@@ -115,6 +169,21 @@ describe('the panel: no action sheet, every list fills its page', () => {
 
   it('every DataTable fills its page (rows scroll inside, toolbar and footer stay)', () => {
     const offenders = SOURCES.flatMap((s) => tablesWithoutFill(s.template).map(() => s.file));
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('every list is one table at every size', () => {
+  it('reads every source of the SPA, scripts and styles too', () => {
+    const files = SPA_SOURCES.map((s) => s.file);
+    expect(files).toContain(join('hubs', 'frontend', 'pages', 'BusinessListPage.vue'));
+    expect(files).toContain(join('accounts', 'frontend', 'components', 'SessionsTable.vue'));
+    expect(files.some((file) => file.endsWith('.ts'))).toBe(true);
+    expect(files.some((file) => file.endsWith('.test.ts'))).toBe(false);
+  });
+
+  it('nothing brings back the DataTable’s card view (its props, slot, event, column icon or classes)', () => {
+    const offenders = SPA_SOURCES.flatMap((s) => cardViewLeftovers(s.source).map((hit) => `${s.file}: ${hit}`));
     expect(offenders).toEqual([]);
   });
 });

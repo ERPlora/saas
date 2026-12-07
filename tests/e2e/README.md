@@ -499,8 +499,8 @@ ni un solo `ion-content` (su `getScrollElement()`, `.inner-scroll` o `part="scro
 vertical (`scrollTop`, `scrollHeight`) sigue libre. Sus reglas son las del guardarraíl del Hub, línea por línea. `sidewaysScroll(page)` de `panel/screen.ts` nombra lo que se desplaza de
 lado con la misma medida (`overflowingBoxes(page, 1)`: `document N > M`, `ion-content N > M`) y, además, las tablas. Tras cambiar el
 tamaño de la ventana (o acoplarse el asistente), una spec comprueba con `expectNoSidewaysScroll(page, '<qué>')`, que repite
-la medida hasta que la página se asienta: una DataTable se reacomoda en varios fotogramas (pliega sus acciones y pasa a
-tarjetas) y una sola medida al instante puede verla a medias (saas#319); en una spec cruzada, el menú lateral del Hub de
+la medida hasta que la página se asienta: una DataTable se reacomoda en varios fotogramas (quita sus columnas una a una)
+y una sola medida al instante puede verla a medias (saas#319); en una spec cruzada, el menú lateral del Hub de
 verdad (`ion-split-pane`) sigue fijado un fotograma tras encoger la ventana por debajo de `lg` (saas#380).
 
 ## Tipos

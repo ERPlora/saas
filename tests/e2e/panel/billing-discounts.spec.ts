@@ -9,6 +9,7 @@ import { businessIdOf } from './businesses';
 import { djangoPrintWarm } from './django';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { watchPageErrors } from './page-events';
+import { rowFields, rowText } from './row-actions';
 import { captureAtEverySize } from './screen';
 import { apiPost } from './session';
 import { gotoWithCheckout } from './stripe';
@@ -103,8 +104,8 @@ test.describe('promo codes of a discount', () => {
     await page.goto('/dashboard/billing/subscriptions');
     const row = page.getByTestId('subscriptions-row').filter({ hasText: 'Panadería López' });
     await atEverySize(page, 'subscriptions', async () => {
-      await expect(row.getByTestId('subscription-discount')).toContainText('Free until');
-      await expect(row).toContainText('€0.00');
+      await expect((await rowFields(row)).getByTestId('subscription-discount')).toContainText('Free until');
+      expect(await rowText(row)).toContain('€0.00');
     });
     expect(errors).toEqual([]);
   });

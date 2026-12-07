@@ -1,6 +1,6 @@
 // Businesses (`/dashboard/businesses`, mockups `businesses.html`) in Chrome: the account's businesses in
 // the DataTable with their statuses, the banner of what waits (an invitation; an unpaid invoice is the bell's), the
-// cards on a phone, «Manage» into a business's page and its four sections, and «Delete» → «Recover».
+// same table on a phone, «Manage» into a business's page and its four sections, and «Delete» → «Recover».
 import { type Page } from '@playwright/test';
 
 import { panelAccount } from './accounts';
@@ -8,7 +8,7 @@ import { businessIdOf, seedPanel } from './businesses';
 import { expect, test } from './fixtures';
 import { BELL_SUBSCRIPTIONS, expectBell } from './notices';
 import { QUIET_MS, watchLiveStreams, watchPageErrors } from './page-events';
-import { settled, shot, VIEWPORTS } from './screen';
+import { settled, shot, sidewaysScroll, VIEWPORTS } from './screen';
 import { signIn } from './session';
 
 /** A section of the business: each has its address, so Ionic slides the next page in over the last
@@ -42,12 +42,20 @@ test('lists the businesses with their status, plan and role, and what waits abov
   expect(errors).toEqual([]);
 });
 
-test('on a phone the businesses are cards, with their actions', async ({ page }) => {
+test('on a phone the businesses are the same table: each row keeps its name and «Open», the rest waits under it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page.request, panelAccount('several'));
   await page.goto('/dashboard/businesses');
-  await expect(page.locator('.data-table__card').first()).toContainText('Panadería López');
-  await expect(page.locator('.data-table__card')).toHaveCount(4);
+  const rows = page.getByTestId('businesses-row');
+  await expect(rows).toHaveCount(4);
+  const bakery = rows.filter({ hasText: 'Panadería López' });
+  await expect(bakery.locator('th')).toContainText('Panadería López');
+  await expect(bakery.locator('[data-testid$="-open"]')).toBeVisible();
+  // The web address leaves the table first; the row's arrow shows it under the row.
+  await expect(page.locator('.data-table__table > thead')).not.toContainText('Web address');
+  await bakery.locator('[data-testid$="-expand"]').click();
+  await expect(page.getByTestId('businesses-row-detail')).toContainText('Web address');
+  await expect.poll(() => sidewaysScroll(page)).toEqual([]);
 });
 
 test('«Manage» opens the business’s page, whose tabbar walks its four sections', async ({ page }) => {
@@ -125,7 +133,7 @@ for (const { width, height } of VIEWPORTS) {
     await signIn(page.request, panelAccount('several'));
     const id = await businessIdOf(page.request, 'Panadería López');
     await page.goto(`/dashboard/businesses/${id}/members`);
-    await expect(page.getByTestId('members-row').or(page.locator('.data-table__card'))).toHaveCount(5);
+    await expect(page.getByTestId('members-row')).toHaveCount(5);
     await expect(page.getByTestId('business-header')).toContainText('Panadería López');
     await page.waitForTimeout(QUIET_MS);
     expect({ opened: streams.opened, failed: [...streams.failed] }).toEqual({

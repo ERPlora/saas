@@ -5,6 +5,7 @@ import { panelAccount, qaAccount } from './accounts';
 import { businessIdOf } from './businesses';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { watchPageErrors } from './page-events';
+import { rowFields } from './row-actions';
 import { settled, shot, sidewaysScroll } from './screen';
 import { apiPost } from './session';
 
@@ -37,8 +38,8 @@ test('HUBS-F18 + BILLING-F23: a deleted business is «Being deleted» in Subscri
     await page.setViewportSize({ width, height });
     await settled(page);
     expect(await sidewaysScroll(page), `${width}x${height}`).toEqual([]);
-    // A card of its own below 1000 px, still «Being deleted»; brought into view for the capture.
-    await expect(row.locator('.status-pill')).toHaveText('Being deleted');
+    // Still «Being deleted», under the row where a phone leaves the status; brought into view for the capture.
+    await expect((await rowFields(row)).locator('.status-pill')).toHaveText('Being deleted');
     await row.scrollIntoViewIfNeeded();
     await settled(page);
     await page.screenshot({ path: shot(`billing-deleted-subscriptions-${width}x${height}`), fullPage: true });

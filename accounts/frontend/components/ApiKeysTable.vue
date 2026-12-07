@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Account → API keys: the live `accounts.apikey.list` (the keys not revoked, the newest first) in a DataTable that
-// turns into cards up to 1180 px — name, prefix (`erps_live_…`, how its owner tells it apart), permissions (the
-// server's labels), created, last used, and «Expires» (an expired key is marked) — with «New key» (NewKeyModal) and,
-// per row, «Revoke», confirmed naming that key and said in a toast. Empty — a real answer of the server with no key —
-// it says what a key is for and offers the first one; a failed load (an error, or no answer in time) is said with
-// «Retry», never as «no keys». Under the table, that the keys of a business are made inside the business. The list
-// fills the page (`fill`).
+// Account → API keys: the live `accounts.apikey.list` (the keys not revoked, the newest first) in a DataTable — name,
+// prefix (`erps_live_…`, how its owner tells it apart), permissions (the server's labels), created, last used, and
+// «Expires» (an expired key is marked); a narrow table keeps the expiry and the prefix longest — with «New key»
+// (NewKeyModal) and, per row, «Revoke», confirmed naming that key and said in a toast. Empty — a real answer of the
+// server with no key — it says what a key is for and offers the first one; a failed load (an error, or no answer in
+// time) is said with «Retry», never as «no keys». Under the table, that the keys of a business are made inside the
+// business. The list fills the page (`fill`).
 import {
   ConfirmDialog,
   DataTable,
@@ -26,9 +26,8 @@ import type { ApiKeyRowOut } from '../../../frontend/sdk-types/accounts-security
 import { useErrorText } from '../error-text';
 import NewKeyModal from './NewKeyModal.vue';
 
-/** The keys' list is wide (six columns); cards up to 1180 px. */
-/** A list from here; its dates fold first, so three keys are no cards at 1024–1180 px. */
-const CARD_BREAKPOINT = 1000;
+/** What a medium date with a short time needs whole («Oct 13, 2026, 10:05 AM»). */
+const DATE_TIME_WIDTH = '12rem';
 
 const { t, locale } = useI18n();
 const { text, forDialog } = useErrorText();
@@ -45,12 +44,24 @@ const permissions = (row: ApiKeyRowOut) => row.scopes.map((id) => scopeLabel.val
 const date = (value: string | null) => (value ? formatDateTime(value, locale.value) : t('accounts.account.keys.never'));
 
 const columns = computed(() => [
-  { key: 'name', label: t('accounts.account.keys.columns.name'), cell: 'name', width: 'minmax(8rem,1fr)', priority: 'high' },
-  { key: 'prefix', label: t('accounts.account.keys.columns.prefix'), cell: 'prefix', width: 'minmax(10rem,1.1fr)', sortable: false },
-  { key: 'scopes', label: t('accounts.account.keys.columns.permissions'), cell: 'scopes', width: 'minmax(11rem,1.4fr)' },
-  { key: 'created_at', label: t('accounts.account.keys.columns.created'), format: (_v, row) => date(row.created_at), priority: 'low' },
-  { key: 'last_used_at', label: t('accounts.account.keys.columns.lastUsed'), format: (_v, row) => date(row.last_used_at), priority: 'low' },
-  { key: 'expires_at', label: t('accounts.account.keys.columns.expires'), cell: 'expires' },
+  { key: 'name', label: t('accounts.account.keys.columns.name'), cell: 'name' },
+  { key: 'prefix', label: t('accounts.account.keys.columns.prefix'), cell: 'prefix', sortable: false, priority: 2 },
+  { key: 'scopes', label: t('accounts.account.keys.columns.permissions'), cell: 'scopes', priority: 4 },
+  {
+    key: 'created_at',
+    label: t('accounts.account.keys.columns.created'),
+    format: (_v, row) => date(row.created_at),
+    priority: 5,
+    minWidth: DATE_TIME_WIDTH,
+  },
+  {
+    key: 'last_used_at',
+    label: t('accounts.account.keys.columns.lastUsed'),
+    format: (_v, row) => date(row.last_used_at),
+    priority: 3,
+    minWidth: DATE_TIME_WIDTH,
+  },
+  { key: 'expires_at', label: t('accounts.account.keys.columns.expires'), cell: 'expires', priority: 1 },
 ] satisfies DataTableColumn<ApiKeyRowOut>[]);
 
 const actions = computed<DataTableAction<ApiKeyRowOut>[]>(() => [
@@ -94,8 +105,6 @@ async function confirmRevoke(): Promise<void> {
     :rows="rows"
     :columns="columns"
     :actions="actions"
-    :views="['table', 'cards']"
-    :card-breakpoint="CARD_BREAKPOINT"
     :column-picker="rows.length > 0"
     :page-size="25"
     :page-size-options="[25, 50]"
@@ -106,8 +115,6 @@ async function confirmRevoke(): Promise<void> {
     :error="loadError"
     :labels="{ add: $t('accounts.account.keys.new'), loadError: $t('accounts.account.keys.loadError'), retry: $t('accounts.account.retry') }"
     :entity-label="(n: number) => $t('accounts.account.keys.entity', n)"
-    :card-title="(row: ApiKeyRowOut) => row.name"
-    :card-icon="() => 'ion:key-outline'"
     @add="creating = true"
     @action="onAction"
     @retry="state.retry()"

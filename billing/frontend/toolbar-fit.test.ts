@@ -3,10 +3,10 @@
 // is measured on that row's own box (as DataTable fits its columns), never on the viewport: when the
 // watched item falls below the first line the toolbar folds; folded, it tries the full one again only when the
 // row grows wider than when it folded (no back and forth), or when asked (what sits in it changed).
+import { mockResizeObserver } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { mockResizeObserver } from '../../packages/ui/src/components/DataTable/__tests__/harness';
 import { useToolbarFit, wrapped } from './toolbar-fit';
 
 /** A fake layout: each element's box by hand (happy-dom lays nothing out). */

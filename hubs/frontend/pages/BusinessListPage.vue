@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Businesses (`/dashboard/businesses`): the panel's home.
-// Management, not the launcher: the account's businesses in a server-side DataTable (list or cards;
-// cards up to 900 px so names are not cut on a tablet) with their status (and why), plan, role and
-// last use; per row what the server says it allows (`can`): «Open» (not while suspended or deleted),
-// «Manage» and «Recover». «Delete» is not on the row: it lives in the business's Settings.
+// Management, not the launcher: the account's businesses in a server-side DataTable named by the business, with
+// their status (and why), plan, role and last use, a narrow table keeping the status longest; per row what the
+// server says it allows (`can`): «Open» (not while suspended or deleted), «Manage» and «Recover». «Delete» is not on
+// the row: it lives in the business's Settings.
 // Above the table, what waits for an answer: invitations and ownership offers (`InvitationsAndOffers`; an unpaid
 // invoice is said by the shell's bell, not here). «Create business» opens its dialog (`BusinessCreateModal`); the
 // page follows the new business with its own `hubs.business.get` (the list may not show it: a search, another
@@ -52,8 +52,6 @@ import { useErrorText } from '../error-text';
 import { useOpenBusiness } from '../open-business';
 
 const PAGE_SIZES = [10, 25, 50, 100];
-/** Cards up to here: a tablet in portrait would cut the names. */
-const CARD_BREAKPOINT = 900;
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -109,22 +107,22 @@ watch(live.data, (now) => {
 });
 
 const columns = computed(() => [
-  { key: 'name', label: t('hubs.list.columns.name'), cell: 'name', width: 'minmax(10rem,1.6fr)', priority: 'high' },
-  { key: 'host', label: t('hubs.list.columns.host'), cell: 'host', width: 'minmax(9rem,1.4fr)', priority: 'low', cardIcon: 'ion:globe-outline' },
-  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', width: 'minmax(8rem,1.2fr)', priority: 'high' },
+  { key: 'name', label: t('hubs.list.columns.name'), cell: 'name' },
+  { key: 'host', label: t('hubs.list.columns.host'), cell: 'host', priority: 5, minWidth: '9rem' },
+  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1 },
   {
     key: 'plan',
     label: t('hubs.list.columns.plan'),
     format: (_: unknown, row: BusinessRowOut) => row.plan?.name ?? '—',
-    cardIcon: 'ion:receipt-outline',
+    priority: 2,
   },
-  { key: 'role', label: t('hubs.list.columns.role'), cell: 'role', width: 'minmax(7rem,1fr)', cardIcon: 'ion:person-outline' },
+  { key: 'role', label: t('hubs.list.columns.role'), cell: 'role', priority: 4 },
   {
     key: 'last_opened_at',
     label: t('hubs.list.columns.lastOpened'),
-    priority: 'low',
     format: (value: unknown) => (value ? formatDateTime(value as string, locale.value) : '—'),
-    cardIcon: 'ion:time-outline',
+    priority: 3,
+    minWidth: '12rem',
   },
 ] satisfies DataTableColumn<BusinessRowOut>[]);
 
@@ -287,8 +285,6 @@ onIonViewWillEnter(entered);
         :page-size="pageSize"
         :page-size-options="PAGE_SIZES"
         :page-size-chooser="(live.data.value?.total ?? 0) > PAGE_SIZES[0]"
-        :views="['table', 'cards']"
-        :card-breakpoint="CARD_BREAKPOINT"
         :loading="state.loading.value"
         :error="loadError"
         :search-placeholder="$t('hubs.list.search')"
@@ -296,9 +292,6 @@ onIonViewWillEnter(entered);
         :entity-label="entityLabel"
         :columns="columns"
         :actions="actions"
-        :card-title="(row: BusinessRowOut) => row.name"
-        card-title-column="name"
-        :card-icon="() => 'ion:storefront-outline'"
         @page-change="goToPage"
         @load-more="windowPages += 1"
         @page-size-change="setPageSize"
@@ -444,6 +437,8 @@ onIonViewWillEnter(entered);
 /* A business the account only works in: its name opens it, as a link would. */
 .business-name--open {
   border: 0;
+  padding: 0;
+  text-align: start;
   background: none;
   font: inherit;
   font-weight: 600;

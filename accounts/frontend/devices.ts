@@ -8,8 +8,6 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 /** The device codes of `accounts/devices.py`, each with its name in the catalogue. */
 const DEVICES = new Set(['iphone', 'ipad', 'android', 'windows', 'chromeos', 'mac', 'linux']);
-/** Phones and tablets: the card of their row shows a phone. */
-const HANDHELD = new Set(['iphone', 'ipad', 'android']);
 
 export function deviceName(t: Translate, code: string): string {
   return t(`accounts.account.sessions.devices.${DEVICES.has(code) ? code : 'unknown'}`);
@@ -24,8 +22,4 @@ export function browserName(t: Translate, row: Pick<SessionRowOut, 'browser' | '
   if (isAppSession(row)) return t('accounts.account.sessions.app', { version: row.app_version });
   if (!row.browser) return t('accounts.account.sessions.unknownBrowser');
   return row.browser_version ? `${row.browser} ${row.browser_version}` : row.browser;
-}
-
-export function deviceIcon(code: string): string {
-  return HANDHELD.has(code) ? 'ion:phone-portrait-outline' : 'ion:laptop-outline';
 }

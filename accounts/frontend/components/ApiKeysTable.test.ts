@@ -5,6 +5,7 @@
 // as «no keys».
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
+import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -50,6 +51,7 @@ const ZAPIER = key('k2', { name: 'Zapier', prefix: 'erps_live_m9Xaefgh', scopes:
 const OLD = key('k3', { name: 'Old export', expired: true, expires_at: '2026-09-01T08:00:00Z' });
 
 afterEach(() => {
+  clearLayout();
   vi.mocked(toastSuccess).mockClear();
   document.body.innerHTML = '';
 });
@@ -77,10 +79,23 @@ describe('ApiKeysTable', () => {
     expect(scopes).toContainEqual(['DIV', 'Businesses · read, Businesses · write']);
   });
 
-  it('is a list from 1000 px (its dates fold first), not cards on a 1024–1180 laptop', async () => {
+  it('names each key by its first column', async () => {
     const s = await setup();
-    const props = s.wrapper.findComponent(DataTable as unknown as Component).props() as Record<string, unknown>;
-    expect(props.cardBreakpoint).toBe(1000);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Prefix', 'Permissions', 'Created', 'Last used', 'Expires']);
+    expect(rowCells(s.wrapper, 'k2')[0]).toBe('Zapier');
+  });
+
+  it('on a phone the table shows each key with its expiry; the rest waits under its row', async () => {
+    layOutBox(356, 390);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Expires']);
+    expect(Object.keys(await openRow(s.wrapper, 'k1'))).toEqual(['Prefix', 'Permissions', 'Created', 'Last used']);
+  });
+
+  it('on a tablet the key keeps its prefix, how its owner tells it apart, and the creation date leaves first', async () => {
+    layOutBox(788, 820);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Prefix', 'Permissions', 'Last used', 'Expires']);
   });
 
   it('fills the page between the topbar and the tabbar: rows scroll inside, toolbar and footer stay', async () => {

@@ -1,9 +1,9 @@
 // The invoices tab (`InvoicesTab`) mounted for its tests: the account's businesses and its invoices arrive through
-// the live lists, on a desk wider than the table's card breakpoint. A test file mocks `@erplora/ui/shell` as the
-// panel's tests do and calls `setUpInvoicesTab()` at its top.
+// the live lists. A test file mocks `@erplora/ui/shell` as the panel's tests do and calls `setUpInvoicesTab()` at its
+// top.
 import { DataTable } from '@erplora/ui/components';
 import { applySurface, toastError, toastInfo } from '@erplora/ui/shell';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { resultFrame } from '../../../hubs/frontend/__tests__/mount-hubs';
@@ -12,16 +12,8 @@ import { invoicePage, invoiceRow, unpaidRow } from './billing-fixtures';
 import { BAKERY, businessPage, businessRow, CAFE, PLAZA } from './fixtures';
 import { describeCall, flush, mountBilling, type StreamCall } from './mount-billing';
 
-/** A desk wider than the table's card breakpoint (1100 px): the list, not the cards. */
-const DESK = { width: 1440, height: 900 };
-const viewport = (size: { width: number; height: number }) =>
-  (window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }).happyDOM.setViewport(size);
-
 export function setUpInvoicesTab(): void {
-  beforeEach(() => viewport(DESK));
-
   afterEach(() => {
-    viewport({ width: 1024, height: 768 });
     applySurface('web');
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
