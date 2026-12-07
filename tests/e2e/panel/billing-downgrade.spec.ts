@@ -21,7 +21,7 @@ import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { type HubDouble, startHubDouble } from './hub';
 import { watchPageErrors } from './page-events';
 import { HUB_DOUBLE_PORT } from './project';
-import { rowFields, rowText } from './row-actions';
+import { rowAction, rowActionText, rowFields, rowText } from './row-actions';
 import { captureAtEverySize, shot, toast } from './screen';
 import { apiPost } from './session';
 
@@ -211,17 +211,16 @@ test.describe('a downgrade waits for the end of the paid period', () => {
     const until = await periodEnd(page.request, bakery, 'en');
     await page.goto('/dashboard/billing/subscriptions');
     const row = rowOf(page, bakery);
-    const lead = page.getByTestId(`subscriptions-row-${bakery}-lead`);
     await atEverySize(page, 'subscriptions-waiting', async () => {
       await expect((await rowFields(row)).getByTestId('subscription-scheduled')).toHaveText(`Changes to Starter on ${until}`);
-      await expect(lead).toHaveText('Keep the plan');
+      expect(await rowActionText(page, 'subscriptions', bakery, 'keep_plan')).toBe('Keep the plan');
     });
 
-    await lead.click();
+    await rowAction(page, 'subscriptions', bakery, 'keep_plan');
 
     await expect(toast(page, `${BAKERY} stays on Standard`)).toBeVisible();
     await expect(row.getByTestId('subscription-scheduled')).toHaveCount(0);
-    await expect(lead).toHaveText('Change plan');
+    await expect(page.getByTestId(`subscriptions-row-${bakery}-change_plan`)).toHaveText('Change plan');
     expect(await held(page.request, bakery)).toEqual({ plan: 'standard', waiting: null });
     expect(errors).toEqual([]);
   });
@@ -286,7 +285,7 @@ test.describe('a downgrade waits for the end of the paid period', () => {
     const row = rowOf(page, bakery);
     await atEverySize(page, 'es-subscriptions-waiting', async () => {
       await expect((await rowFields(row)).getByTestId('subscription-scheduled')).toHaveText(`Cambia a Starter el ${until}`);
-      await expect(page.getByTestId(`subscriptions-row-${bakery}-lead`)).toHaveText('Mantener el plan');
+      expect(await rowActionText(page, 'subscriptions', bakery, 'keep_plan')).toBe('Mantener el plan');
     });
     expect(errors).toEqual([]);
   });

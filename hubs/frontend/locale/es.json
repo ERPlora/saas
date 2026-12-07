@@ -150,10 +150,8 @@
         "lastOpened": "Último uso"
       },
       "actions": {
-        "open": "Abrir",
         "manage": "Gestionar",
         "restore": "Recuperar",
-        "manageName": "Gestionar {name}",
         "restoreName": "Recuperar {name}"
       },
       "empty": {

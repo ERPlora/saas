@@ -6,11 +6,13 @@ from uuid import UUID
 
 from django.conf import settings
 from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy
 from live.context import OperationContext
 from live.operations import AI, INTERNAL, operation
 
+from base.ordering import order_for
 from hubs.models import Hub, HubMember, HubOwnershipTransfer, Subscription
 from hubs.queries.access_control import RANK, Role, access, account_of, is_writable
 from hubs.queries.invitations import _name_of
@@ -151,6 +153,26 @@ def manages(actor: HubMember, target: HubMember) -> bool:
     )
 
 
+def member_order(now: datetime) -> dict[str, tuple]:
+    """The columns behind each sort of the Members tab: the name it shows (the email when there is none), the role by
+    rank (the owner first) and the status active, pending, expired."""
+    full_name = Trim(Concat("user__first_name", Value(" "), "user__last_name"))
+    return {
+        "name": (Lower(Coalesce(NullIf(full_name, Value("")), "user__email")),),
+        "email": ("user__email",),
+        "role": ("rank",),
+        "status": (
+            Case(
+                When(accepted_at__isnull=False, then=Value(0)),
+                When(invitation_expires_at__lte=now, then=Value(2)),
+                default=Value(1),
+                output_field=IntegerField(),
+            ),
+        ),
+        "last_opened_at": ("last_opened_at",),
+    }
+
+
 def ranked(members):
     """``members`` with their ``rank``, the owner first."""
     return members.annotate(
@@ -185,14 +207,19 @@ def ranked(members):
 )
 def member_list(ctx: OperationContext, data: MemberListIn) -> dict[str, Any]:
     """The members page of a business (the Members tab), for its owner and its administrators: every member
-    and invitation, the owner first, with the actions the account may take on each row."""
+    and invitation, the owner first (or by the column the person sorts), with the actions the account may take on
+    each row."""
     actor = access(account_of(ctx), data.hub_id, Role.ADMIN)
     now = timezone.now()
     everyone = ranked(
         HubMember.objects.select_related("user", "invited_by").filter(
             hub_id=data.hub_id
         )
-    ).order_by("rank", "joined_at", "id")
+    )
+    if data.sort:
+        everyone = everyone.order_by(*order_for(data.sort, member_order(now)))
+    else:
+        everyone = everyone.order_by("rank", "joined_at", "id")
     total = everyone.count()
     page = everyone[data.offset : data.offset + data.limit]
     offered = HubOwnershipTransfer.objects.filter(

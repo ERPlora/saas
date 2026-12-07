@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:27393a9febe7e59d6ca2b87e627ccd183097c82c7ae73b49ffa9fafa425f37f1 -->
+<!-- generated from WORKBOOK.md sha256:3d0c4cab4f70ebb7dc19f02a5c3b2894dd858d1c2f234945f043dfb89f1e01b4 -->
 
 ## What it is for and who it is for
 
@@ -309,7 +309,7 @@ Screen: Businesses
 Steps:
 1. In the menu, "Businesses" opens the list of the account's businesses, the last opened first; the old addresses of the businesses panel lead here.
 2. Each row shows the business (a link to its page), its web address, its "Status" ("Active", "Preparing", "Payment due", "Suspended", "Being deleted"), with the reason and the date when it matters ("Deleted. You can recover it until …"; an active business with a maintenance scheduled for its night, "Scheduled maintenance: the business will be unavailable while it lasts, from …", with the day and the hour in the business's time zone), its "Plan", the person's "Role" and its "Last used".
-3. They search by name or web address and open the row's action: "Open", "Manage" (owner and administrators) or "Recover" (the owner, a deleted business within its 90 days).
+3. They search by name or web address, sort by "Business", "Status" or "Last used" by tapping its header and open the row's action: "Open", "Manage" (owner and administrators) or "Recover" (the owner, a deleted business within its 90 days).
 4. The list changes by itself when a business becomes ready, changes plan or people, without reloading. The notice of the scheduled maintenance arrives at most a quarter of an hour after ERPlora's team schedules it, and goes away when it starts or when they cancel it.
 In: the businesses the person is a member of with the invitation accepted.
 Out: nothing; the list keeps itself up to date.
@@ -578,7 +578,7 @@ Status: done
 Actor: owner, administrator, integration
 Screen: Members
 Steps:
-1. On the business's page, the "Members" tab shows the "Team" table: the owner first and each person with their email, their role, their status (inside, pending invitation or expired) and their last access; one's own row carries "You".
+1. On the business's page, the "Members" tab shows the "Team" table: the owner first and each person with their email, their role, their status (inside, pending invitation or expired) and their last access; one's own row carries "You". Tapping a column's header sorts by it, one way and the other.
 2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone it is the same table, with what does not fit under the row opened with its arrow, and, with many people, it goes page by page.
 3. Below it says how many places of the plan are used (the accountant takes none) and "What can each one do?", with one line per role, the accountant too; the list changes by itself when somebody accepts, changes role or leaves.
 In: the account's session and the business.

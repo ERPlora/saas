@@ -13,6 +13,8 @@ from django.utils.translation import gettext
 from ninja import Schema
 from pydantic import ConfigDict, Field, field_validator
 
+from base.ordering import sorts
+
 #: The languages an account may choose (``settings.LANGUAGES``: English, the source, and Spanish).
 Language = Literal[tuple(code for code, _ in settings.LANGUAGES)]
 ThemeMode = Literal["system", "light", "dark"]
@@ -246,11 +248,18 @@ class PhotoRemoveIn(StrictIn):
 SESSION_PAGE_MAX = 100
 
 
+#: The columns the list sorts by, both ways.
+SessionSort = sorts("last_seen_at")
+
+
 class SessionListIn(StrictIn):
     """A page of the account's sessions: ``limit`` rows from ``offset``, this session first."""
 
     limit: int = Field(25, ge=1, le=SESSION_PAGE_MAX)
     offset: int = Field(0, ge=0)
+    sort: SessionSort | None = Field(
+        None, description="Sort by last use; a leading '-' sorts descending. Without it, this session first."
+    )
 
 
 class SessionRowOut(Schema):

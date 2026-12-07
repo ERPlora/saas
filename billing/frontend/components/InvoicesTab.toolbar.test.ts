@@ -7,45 +7,54 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/fr
 import { mockResizeObserver } from '@erplora/ui/testing/data-table';
 
 import { OPEN, PAID, setup, setUpInvoicesTab } from '../__tests__/invoices-tab';
-import { accessibleName, flush, optionValue } from '../__tests__/mount-billing';
+import { accessibleName, flush } from '../__tests__/mount-billing';
 import { browser } from '../browser';
 
 setUpInvoicesTab();
 
 describe('InvoicesTab: filters and search', () => {
-  it('filters by business (the ones the account owns or pays), status and year, from one «Filters» control', async () => {
+  type FilterField = { key: string; type: string; label: string; options?: Array<{ value: string; label: string }> };
+  const fields = (s: Awaited<ReturnType<typeof setup>>) => s.prop<FilterField[]>('filterFields');
+  const filter = async (s: Awaited<ReturnType<typeof setup>>, filters: Record<string, string>) => {
+    s.table().vm.$emit('update:filters', filters);
+    await flush();
+  };
+
+  it('filters by business (the ones the account owns or pays), status and year, behind the table’s own funnel', async () => {
     const s = await setup();
     await s.show();
-    // One control in the toolbar: the filters live in its popover.
-    expect(s.testid('invoices-business').exists()).toBe(false);
-    await s.openFilters();
-    expect(s.testid('invoices-business').findAll('ion-select-option').map((o) => [optionValue(o), o.text()])).toEqual([
-      ['', 'All businesses'],
-      ['plaza', 'Bar La Plaza'],
-      ['cafe', 'Café Central'],
-      ['bakery', 'Panadería López'],
+    expect(fields(s).map((field) => [field.key, field.type, field.label])).toEqual([
+      ['business', 'select', 'Business'],
+      ['status', 'select', 'Status'],
+      ['year', 'select', 'Year'],
     ]);
-    expect(s.testid('invoices-status').findAll('ion-segment-button').map((b) => b.text())).toEqual(['All', 'Paid', 'Not collected']);
-    expect(s.testid('invoices-year').findAll('ion-select-option').map((o) => o.text())[0]).toBe('All years');
-    await s.change('invoices-business', 'bakery');
-    await s.change('invoices-status', 'paid');
-    await s.change('invoices-year', 2026);
+    expect(fields(s)[0].options).toEqual([
+      { value: 'plaza', label: 'Bar La Plaza' },
+      { value: 'cafe', label: 'Café Central' },
+      { value: 'bakery', label: 'Panadería López' },
+    ]);
+    expect(fields(s)[1].options).toEqual([
+      { value: 'paid', label: 'Paid' },
+      { value: 'open', label: 'Not collected' },
+    ]);
+    expect(fields(s)[2].options?.[0]).toEqual({ value: String(new Date().getFullYear()), label: String(new Date().getFullYear()) });
+    expect(s.testid('invoices-filters-toggle').exists()).toBe(true);
+
+    await filter(s, { business: 'bakery', status: 'paid', year: '2026' });
     expect(s.router.currentRoute.value.query).toEqual({ business: 'bakery', status: 'paid', year: '2026' });
     expect(s.params()).toEqual([{ hub_id: 'bakery', status: 'paid', year: 2026, limit: 25, offset: 0 }]);
+    expect(s.prop('filters')).toEqual({ business: 'bakery', status: 'paid', year: '2026' });
     expect(s.testid('invoices-filters-count').text()).toBe('3');
-    await s.change('invoices-business', '');
+
+    await filter(s, { status: 'paid', year: '2026' });
     expect(s.router.currentRoute.value.query).toEqual({ status: 'paid', year: '2026' });
-    await s.change('invoices-status', 'all');
-    expect(s.router.currentRoute.value.query).toEqual({ year: '2026' });
   });
 
-  it('«Clear filters» drops the business, the status and the year, and keeps the search', async () => {
+  it('clearing the filters drops the business, the status and the year, and keeps the search', async () => {
     const s = await setup('/dashboard/billing/invoices?business=plaza&status=open&year=2026');
     await s.show([OPEN]);
     s.query.value = '0004';
-    await s.openFilters();
-    await s.testid('invoices-filters-clear').trigger('click');
-    await flush();
+    await filter(s, {});
     expect(s.router.currentRoute.value.query).toEqual({});
     expect(s.params().at(-1)).toEqual({ search: '0004', limit: 25, offset: 0 });
   });
@@ -54,9 +63,7 @@ describe('InvoicesTab: filters and search', () => {
     const s = await setup('/dashboard/billing/invoices?business=plaza&status=open');
     expect(s.params()).toEqual([{ hub_id: 'plaza', status: 'open', limit: 25, offset: 0 }]);
     await s.show([OPEN]);
-    await s.openFilters();
-    expect((s.testid('invoices-business').element as HTMLElement & { value: unknown }).value).toBe('plaza');
-    expect((s.testid('invoices-status').element as HTMLElement & { value: unknown }).value).toBe('open');
+    expect(s.prop('filters')).toEqual({ business: 'plaza', status: 'open' });
     expect(s.testid('invoices-unknown-business').exists()).toBe(false);
   });
 
@@ -65,6 +72,7 @@ describe('InvoicesTab: filters and search', () => {
     await s.show();
     expect(s.testid('invoices-unknown-business').text()).toBe('We could not find that business among yours: here are the invoices of all of them.');
     expect(s.params()).toEqual([{ limit: 25, offset: 0 }]);
+    expect(s.prop('filters')).toEqual({});
   });
 
   it('searches by number on the server, from the first page', async () => {

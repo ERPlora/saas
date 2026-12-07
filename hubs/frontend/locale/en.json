@@ -150,10 +150,8 @@
         "lastOpened": "Last used"
       },
       "actions": {
-        "open": "Open",
         "manage": "Manage",
         "restore": "Recover",
-        "manageName": "Manage {name}",
         "restoreName": "Recover {name}"
       },
       "empty": {

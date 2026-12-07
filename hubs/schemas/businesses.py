@@ -8,6 +8,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
+from base.ordering import sorts
 from hubs.schemas.common import Country, HubRefOut, LocalPath, Name, Page, PageIn, Role, TimeZone
 from hubs.schemas.hub_callbacks import HubMaintenanceOut
 from hubs.schemas.hub_usage import UsageOut
@@ -30,8 +31,15 @@ class PlanRefOut(Schema):
     max_apps: int
 
 
+#: The columns the list sorts by, both ways.
+BusinessSort = sorts("name", "status", "last_opened_at")
+
+
 class BusinessListIn(PageIn):
     search: str | None = Field(None, max_length=120, description="Of a business's name or address, never a person's.")
+    sort: BusinessSort | None = Field(
+        None, description="Column to sort by; a leading '-' sorts descending. Without it, the last opened first."
+    )
 
 
 class BusinessRowCanOut(Schema):

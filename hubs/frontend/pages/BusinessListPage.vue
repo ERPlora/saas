@@ -10,9 +10,9 @@
 // page) and hands it to the dialog, while the list shows it «Preparing». Empty, the table holds the sign-up form
 // itself, and a business created there is followed by the same dialog. Live data: `hubs.business.list`. Ionic
 // reuses the page: `?create=1` (the launcher's «Create another business») is read each time it comes on screen.
-// The list fills the page between the topbar and the footer (`detail-fill` + `.panel-fill`), and asks for rows per
-// page only when there are more businesses than the shortest page. Its states are truthful (`useLiveState`): the
-// stream down or no answer in time is an error with «Retry», never «Create your first business».
+// The list fills the page between the topbar and the footer (`detail-fill` + `.panel-fill`) and sorts by name, status
+// or last use on the server. Its states are truthful (`useLiveState`): the stream down or no answer in time is an
+// error with «Retry», never «Create your first business».
 import {
   DataTable,
   type DataTableAction,
@@ -41,6 +41,7 @@ import { useRouter } from 'vue-router';
 
 import { BUSINESSES } from '../../../accounts/frontend/paths';
 import { useLiveState } from '../../../frontend/live-state';
+import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
 import type { BusinessDetailOut, BusinessRowOut, InvitationOut, OwnershipOfferOut } from '../../../frontend/sdk-types/hubs';
 import { opensAtAll, reasonDate, reasonKey, statusPill } from '../business-status';
 import BusinessCreateForm from '../components/BusinessCreateForm.vue';
@@ -63,30 +64,17 @@ const restore = useCommand('hubs.business.restore');
 
 // ── The list ──────────────────────────────────────────────────────────────────────────────────
 const search = shallowRef('');
-const page = shallowRef(0);
-const pageSize = shallowRef(50);
-/** Pages the live window holds: 1 on a desk; each end of the scroll on a phone adds one. */
-const windowPages = shallowRef(1);
-
-function goToPage(n: number): void {
-  page.value = n;
-  windowPages.value = 1;
-}
+const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'status', 'last_opened_at'] });
 const query = computed({
   get: () => search.value,
   set: (value: string) => {
     search.value = value;
-    goToPage(0);
+    table.goToPage(0);
   },
 });
-function setPageSize(size: number): void {
-  pageSize.value = size;
-  goToPage(0);
-}
 
 const live = useLive('hubs.business.list', () => ({
-  limit: pageSize.value * windowPages.value,
-  offset: page.value * pageSize.value,
+  ...table.params.value,
   ...(search.value.trim() ? { search: search.value.trim() } : {}),
 }));
 
@@ -98,18 +86,12 @@ const rows = computed<BusinessRowOut[]>(() => live.data.value?.rows ?? []);
 const invitations = computed<InvitationOut[]>(() => live.data.value?.invitations ?? []);
 const offers = computed<OwnershipOfferOut[]>(() => live.data.value?.ownership_offers ?? []);
 const searching = computed(() => search.value.trim() !== '');
-
-// A page emptied elsewhere steps back to the last page that still has rows.
-watch(live.data, (now) => {
-  if (now && now.rows.length === 0 && now.total > 0 && now.offset >= now.total) {
-    goToPage(Math.ceil(now.total / pageSize.value) - 1);
-  }
-});
+table.followResult(live.data);
 
 const columns = computed(() => [
-  { key: 'name', label: t('hubs.list.columns.name'), cell: 'name' },
+  { key: 'name', label: t('hubs.list.columns.name'), cell: 'name', sortable: true },
   { key: 'host', label: t('hubs.list.columns.host'), cell: 'host', priority: 5, minWidth: '9rem' },
-  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1 },
+  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1, sortable: true },
   {
     key: 'plan',
     label: t('hubs.list.columns.plan'),
@@ -123,6 +105,7 @@ const columns = computed(() => [
     format: (value: unknown) => (value ? formatDateTime(value as string, locale.value) : '—'),
     priority: 3,
     minWidth: '12rem',
+    sortable: true,
   },
 ] satisfies DataTableColumn<BusinessRowOut>[]);
 
@@ -281,10 +264,13 @@ onIonViewWillEnter(entered);
         fill
         :rows="rows"
         :total="live.data.value?.total ?? 0"
-        :page="page"
-        :page-size="pageSize"
+        :page="table.page.value"
+        :page-size="table.pageSize.value"
         :page-size-options="PAGE_SIZES"
-        :page-size-chooser="(live.data.value?.total ?? 0) > PAGE_SIZES[0]"
+        :page-size-chooser="table.pageSizeChooser(live.data.value?.total ?? 0)"
+        :max-window="MAX_ROWS"
+        :sort="table.sorted.value?.sort"
+        :sort-dir="table.sorted.value?.dir"
         :loading="state.loading.value"
         :error="loadError"
         :search-placeholder="$t('hubs.list.search')"
@@ -292,9 +278,10 @@ onIonViewWillEnter(entered);
         :entity-label="entityLabel"
         :columns="columns"
         :actions="actions"
-        @page-change="goToPage"
-        @load-more="windowPages += 1"
-        @page-size-change="setPageSize"
+        @page-change="table.goToPage"
+        @load-more="table.loadMore"
+        @page-size-change="table.setPageSize"
+        @sort-change="table.setSort"
         @add="startCreate"
         @action="onAction"
         @retry="state.retry()"

@@ -109,26 +109,50 @@ async function setup(locale: 'en' | 'es' = 'en', answer: (call: ReturnType<typeo
 }
 
 describe('SubscriptionsTab: the list', () => {
-  it('on a phone the table shows each business with its leading action, which never folds; the rest waits under its row', async () => {
+  it('on a phone the table shows each business and its status; its actions wait in «⋮», each with its icon and words', async () => {
     layOutBox(356, 390);
     const s = await setup();
     await s.show();
-    expect(columnHeaders(s.wrapper)).toEqual(['Business']);
-    expect(s.testid('subscriptions-row-bakery-lead').text()).toBe('Change plan');
-    expect(Object.keys(await openRow(s.wrapper, 'bakery'))).toEqual(['Plan', 'Modules', 'Next invoice', 'Status']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Status']);
+    // The arrow that opens the row and its «⋮»: no button of its own.
+    expect(s.actionsOf('bakery')).toEqual(['expand', 'menu']);
+    expect(Object.keys(await openRow(s.wrapper, 'bakery'))).toEqual(['Plan', 'Modules', 'Next invoice']);
+    await s.testid('subscriptions-row-bakery-menu').trigger('click');
+    await flush();
+    const change = s.testid('subscriptions-row-bakery-change_plan');
+    expect(change.text()).toBe('Change plan');
+    expect(change.find('ion-icon, .hub-icon, svg').exists()).toBe(true);
   });
 
-  it('follows one row per business Stripe bills, named by its business, with the names of the modules', async () => {
+  it('follows one row per business Stripe bills, a page of the server at a time, named by its business, with the names of the modules', async () => {
     const s = await setup();
-    expect(s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params)).toEqual([{ limit: 100 }]);
+    const params = () => s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params);
+    expect(params()).toEqual([{ limit: 50, offset: 0 }]);
     await s.show();
-    expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', searchKeys: ['name'] });
+    expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', serverSide: true, searchable: true, total: 2, maxWindow: 100 });
     expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Plan', 'Modules', 'Next invoice', 'Status']);
     expect(s.calls().map((c) => [c.path, c.query])).toEqual([
       ['/api/apps', { premium: 'true' }],
       ['/api/plans', {}],
     ]);
     expect((s.prop<(n: number) => string>('entityLabel'))(2)).toBe('subscriptions');
+  });
+
+  it('searches by business and sorts by business, next invoice or status on the server, from the first page', async () => {
+    const s = await setup();
+    await s.show();
+    const params = () => s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params);
+    const sortable = s.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key);
+    expect(sortable).toEqual(['name', 'next_invoice', 'status']);
+
+    s.table().vm.$emit('update:search', 'plaza');
+    await flush();
+    expect(params().at(-1)).toEqual({ limit: 50, offset: 0, search: 'plaza' });
+
+    s.table().vm.$emit('sortChange', { sort: 'next_invoice', dir: 'desc' });
+    await flush();
+    expect(params().at(-1)).toEqual({ limit: 50, offset: 0, search: 'plaza', sort: '-next_invoice' });
+    expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['next_invoice', 'desc']);
   });
 
   it('says each plan and module at its net price, the next invoice with VAT, and the status', async () => {
@@ -196,20 +220,23 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.wrapper.find('[data-testid="subscription-discount"]').exists()).toBe(false);
   });
 
-  it('one action per row: its first one fixed, in words; with a «⋮» (Cancel plan), «View invoices» goes in it too', async () => {
+  it('one leading action per row, its icon and its words; with a «⋮» (Cancel plan), «View invoices» goes in it too', async () => {
     const s = await setup();
     await s.show([BAKERY_SUB, PLAZA_SUB]);
     expect(s.prop<Array<Record<string, unknown>>>('actions').map((a) => [a.id, !!a.pinned, !!a.menuOnly, a.icon ?? null, !!a.showLabel])).toEqual([
-      ['lead', true, false, null, false],
+      ['view_invoice', false, false, 'ion:document-outline', true],
+      ['take_over', false, false, 'ion:card-outline', true],
+      ['keep_plan', false, false, 'ion:arrow-undo-outline', true],
+      ['change_plan', false, false, 'ion:swap-horizontal-outline', true],
       ['view_invoices', false, false, 'ion:receipt-outline', false],
       ['view_invoices_menu', false, true, 'ion:receipt-outline', false],
       ['cancel_plan', false, true, 'ion:close-circle-outline', false],
     ]);
     // An unpaid row keeps «View the invoice» and the rest in «⋮»; an active one, «Change plan».
-    expect(s.actionsOf('bakery')).toEqual(['lead', 'menu']);
-    expect(s.actionsOf('plaza')).toEqual(['lead', 'menu']);
-    expect(s.testid('subscriptions-row-bakery-lead').text()).toBe('Change plan');
-    expect(s.testid('subscriptions-row-plaza-lead').text()).toBe('View the invoice');
+    expect(s.actionsOf('bakery')).toEqual(['change_plan', 'menu']);
+    expect(s.actionsOf('plaza')).toEqual(['view_invoice', 'menu']);
+    expect(s.testid('subscriptions-row-bakery-change_plan').text()).toBe('Change plan');
+    expect(s.testid('subscriptions-row-plaza-view_invoice').text()).toBe('View the invoice');
     await s.testid('subscriptions-row-bakery-menu').trigger('click');
     await flush();
     expect(s.testid('subscriptions-row-bakery-view_invoices_menu').text()).toBe('View invoices');
@@ -220,7 +247,7 @@ describe('SubscriptionsTab: the list', () => {
     const s = await setup();
     await s.show([BAKERY_SUB, PLAZA_SUB]);
     const name = (id: string) => accessibleName(s.testid(`subscriptions-row-${id}`));
-    expect([name('bakery-lead'), name('plaza-lead')]).toEqual(['Change plan: Panadería López', 'View the invoice: Bar La Plaza']);
+    expect([name('bakery-change_plan'), name('plaza-view_invoice')]).toEqual(['Change plan: Panadería López', 'View the invoice: Bar La Plaza']);
     const inMenu: (string | null)[] = [];
     for (const row of ['bakery', 'plaza']) {
       await s.testid(`subscriptions-row-${row}-menu`).trigger('click');
@@ -234,8 +261,8 @@ describe('SubscriptionsTab: the list', () => {
   it('without a «⋮» (nothing to cancel), «View invoices» stays a button next to the fixed one: the icon of Invoices, named', async () => {
     const s = await setup();
     await s.show([CANCELLING]);
-    expect(s.actionsOf('bakery')).toEqual(['lead', 'view_invoices']);
-    expect(s.testid('subscriptions-row-bakery-lead').text()).toBe('Keep the plan');
+    expect(s.actionsOf('bakery')).toEqual(['keep_plan', 'view_invoices']);
+    expect(s.testid('subscriptions-row-bakery-keep_plan').text()).toBe('Keep the plan');
     const invoices = s.testid('subscriptions-row-bakery-view_invoices');
     expect(invoices.text()).toBe('');
     expect([accessibleName(invoices), invoices.attributes('title')]).toEqual(['View invoices: Panadería López', 'View invoices: Panadería López']);
@@ -244,7 +271,7 @@ describe('SubscriptionsTab: the list', () => {
   it('«Change plan» opens the Store with that business; «View invoices» and «View the invoice», Invoices filtered', async () => {
     const s = await setup();
     await s.show();
-    await s.testid('subscriptions-row-bakery-lead').trigger('click');
+    await s.testid('subscriptions-row-bakery-change_plan').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.fullPath).toBe('/dashboard/store/plans?business=bakery');
     await s.testid('subscriptions-row-bakery-menu').trigger('click');
@@ -252,7 +279,7 @@ describe('SubscriptionsTab: the list', () => {
     await s.testid('subscriptions-row-bakery-view_invoices_menu').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.fullPath).toBe('/dashboard/billing/invoices?business=bakery');
-    await s.testid('subscriptions-row-plaza-lead').trigger('click');
+    await s.testid('subscriptions-row-plaza-view_invoice').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.fullPath).toBe('/dashboard/billing/invoices?business=plaza&status=open');
   });
@@ -286,8 +313,8 @@ describe('SubscriptionsTab: the list', () => {
   it('a business handed over with its plan on the previous owner’s card: «Keep it with my card» leads and the row says whose card pays it', async () => {
     const s = await setup();
     await s.show([HANDED_OVER]);
-    expect(s.actionsOf('bakery')).toEqual(['lead', 'view_invoices']);
-    expect(s.testid('subscriptions-row-bakery-lead').text()).toBe('Keep it with my card');
+    expect(s.actionsOf('bakery')).toEqual(['take_over', 'view_invoices']);
+    expect(s.testid('subscriptions-row-bakery-take_over').text()).toBe('Keep it with my card');
     expect(s.cells(0)[3]).toBe('Free from Nov 1, 2026Paid with another account’s card');
     expect(s.testid('subscription-paid-by-another').exists()).toBe(true);
   });
@@ -295,7 +322,7 @@ describe('SubscriptionsTab: the list', () => {
   it('«Keep it with my card» opens the secure payment of that plan, billed from the end of the paid period', async () => {
     const s = await setup();
     await s.show([HANDED_OVER]);
-    await s.testid('subscriptions-row-bakery-lead').trigger('click');
+    await s.testid('subscriptions-row-bakery-take_over').trigger('click');
     await flush();
     const modal = s.wrapper.findComponent(CheckoutModal);
     expect(modal.props('business')).toEqual({ id: 'bakery', name: 'Panadería López' });
@@ -314,7 +341,7 @@ describe('SubscriptionsTab: the list', () => {
   it('«Keep the plan» undoes the cancellation and says so', async () => {
     const s = await setup('en', (call) => (call.path === '/api/billing/plan/keep' ? Response.json({}) : api(call)));
     await s.show([CANCELLING]);
-    await s.testid('subscriptions-row-bakery-lead').trigger('click');
+    await s.testid('subscriptions-row-bakery-keep_plan').trigger('click');
     await flush();
     expect(s.calls().filter((c) => c.method === 'POST')).toEqual([{ method: 'POST', path: '/api/billing/plan/keep', body: { hub_id: 'bakery' }, query: {} }]);
     expect(toastSuccess).toHaveBeenCalledWith('Panadería López stays on Starter');
@@ -330,9 +357,9 @@ describe('SubscriptionsTab: the list', () => {
     const s = await setup('en', (call) => (call.path === '/api/billing/plan/keep' ? Response.json({}) : api(call)));
     await s.show([waiting]);
     expect(s.testid('subscription-scheduled').text()).toBe('Changes to Starter on Nov 1, 2026');
-    expect(s.actionsOf('bakery')).toEqual(['lead', 'menu']);
-    expect(s.testid('subscriptions-row-bakery-lead').text()).toBe('Keep the plan');
-    await s.testid('subscriptions-row-bakery-lead').trigger('click');
+    expect(s.actionsOf('bakery')).toEqual(['keep_plan', 'menu']);
+    expect(s.testid('subscriptions-row-bakery-keep_plan').text()).toBe('Keep the plan');
+    await s.testid('subscriptions-row-bakery-keep_plan').trigger('click');
     await flush();
     expect(s.calls().filter((c) => c.method === 'POST')).toEqual([{ method: 'POST', path: '/api/billing/plan/keep', body: { hub_id: 'bakery' }, query: {} }]);
     expect(toastSuccess).toHaveBeenCalledWith('Panadería López stays on Standard');
@@ -343,7 +370,7 @@ describe('SubscriptionsTab: the list', () => {
       call.path === '/api/billing/plan/keep' ? apiError(409, 'billing.invoice_unpaid', 'Pay the pending invoice first.') : api(call),
     );
     await s.show([CANCELLING]);
-    await s.testid('subscriptions-row-bakery-lead').trigger('click');
+    await s.testid('subscriptions-row-bakery-keep_plan').trigger('click');
     await flush();
     expect(toastError).toHaveBeenCalledWith('Pay the pending invoice first.');
   });
@@ -353,8 +380,8 @@ describe('SubscriptionsTab: the list', () => {
     const s = await setup();
     await s.show();
     expect(s.actionsOf('bakery')).toEqual(['view_invoices']);
-    expect(s.actionsOf('plaza')).toEqual(['lead', 'view_invoices']);
-    expect(s.testid('subscriptions-row-plaza-lead').text()).toBe('View the invoice');
+    expect(s.actionsOf('plaza')).toEqual(['view_invoice', 'view_invoices']);
+    expect(s.testid('subscriptions-row-plaza-view_invoice').text()).toBe('View the invoice');
     expect(s.testid('subscriptions-app-hint').text()).toBe(
       surface === 'account'
         ? 'This account was opened from the app: plans are not changed nor cancelled from here.'
@@ -369,6 +396,19 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.testid('subscriptions-empty').text()).toContain('All your businesses are on Free');
     expect(s.testid('subscriptions-empty').text()).toContain('Without a paid plan there is no subscription and nothing is charged.');
     expect(s.testid('subscriptions-empty-plans').attributes('routerlink')).toBe('/dashboard/store/plans');
+  });
+
+  it('a search that finds no business says so and offers to show them all, never «All your businesses are on Free»', async () => {
+    const s = await setup();
+    await s.show();
+    s.table().vm.$emit('update:search', 'zzz');
+    await flush();
+    await s.show([], 2);
+    expect(s.testid('subscriptions-empty').exists()).toBe(false);
+    expect(s.testid('subscriptions-no-results').text()).toContain('No business matches the search');
+    await s.testid('subscriptions-show-all').trigger('click');
+    await flush();
+    expect(s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params).at(-1)).toEqual({ limit: 50, offset: 0 });
   });
 
   it('speaks Spanish', async () => {
@@ -389,7 +429,7 @@ describe('SubscriptionsTab: a handed-over business, in Spanish', () => {
   it('«Mantenerlo con mi tarjeta» and whose card pays it', async () => {
     const s = await setup('es');
     await s.show([HANDED_OVER]);
-    expect(s.testid('subscriptions-row-bakery-lead').text()).toBe('Mantenerlo con mi tarjeta');
+    expect(s.testid('subscriptions-row-bakery-take_over').text()).toBe('Mantenerlo con mi tarjeta');
     expect(s.testid('subscription-paid-by-another').text()).toBe('Se paga con la tarjeta de otra cuenta');
   });
 });

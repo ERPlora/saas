@@ -583,8 +583,9 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   Un pago a la vez en Facturación (`providePaying`): «Pagando…» desde el clic hasta salir, sin doble cobro. La
   factura se recuerda en `sessionStorage` y, cuando sale de las no cobradas (en cualquier pantalla del panel, en otra
   pestaña o al volver de Stripe), se pregunta `billing.invoice.get` y, pagada, «Factura pagada: … vuelve a estar al día».
-- **Facturas** (`InvoicesTab`): `DataTable` de servidor (tarjetas hasta 1100 px), filtros negocio (también
-  `?business=`; uno ajeno enseña todas y lo dice; uno en Gratis dice que no tiene), estado y año, guardados en la
+- **Facturas** (`InvoicesTab`): `DataTable` de servidor, ordenada en el servidor por cualquier columna
+  (`useServerTable` de `frontend/server-table.ts`); filtros negocio (también `?business=`; uno ajeno enseña todas y lo
+  dice; uno en Gratis dice que no tiene), estado y año tras el embudo de la tabla (`filterFields`), guardados en la
   dirección; búsqueda por número; «Pagar» fija (solo web) y PDF si `can.pdf`; si no, «Emitiéndose». Una
   rectificativa dice su tipo y su motivo («Rectificativa R1 · <motivo>», o solo «Rectificativa R4» sin motivo; sin
   tipo, la etiqueta del servidor) y la factura que rectifica (de `billing.invoice.get`: la lista no lo trae), que
@@ -616,11 +617,12 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   `fetch` propio (el SPA solo llega al servidor por el SDK, regla de eslint, y `api.call` lee JSON). Sin red, el
   aviso es el de `network_error` del panel, en el idioma de la persona. El 404 de un PDF sin emitir no se ve: la
   fila solo ofrece el PDF con `can.pdf`.
-- **Suscripciones** (`SubscriptionsTab`, `CancelPlanDialog`): una fila por negocio, tarjetas hasta 1280 px; plan y
-  módulos a precio neto (nombres de `apps.app.list`), «(hasta el …)» en una línea, bajada programada
-  (`scheduled_change`: «Cambia a … el …»), próxima factura con IVA y estado. Acciones del servidor: su primera fija
-  («Ver la factura», «Mantener el plan» o «Cambiar plan», que nunca coinciden), «Ver facturas» y «Cancelar plan» en
-  «⋮», con un diálogo (el mismo que abre la Tienda) que habla de ese negocio: fechas, módulos que se apagan, límites
+- **Suscripciones** (`SubscriptionsTab`, `CancelPlanDialog`): una fila por negocio en una `DataTable` de servidor, con
+  búsqueda por negocio y orden por negocio, próxima factura o estado; plan y módulos a precio neto (nombres de
+  `apps.app.list`), «(hasta el …)» en una línea, bajada programada (`scheduled_change`: «Cambia a … el …»), próxima
+  factura con IVA y estado. Acciones del servidor: la que encabeza la fila, con su icono y su texto («Ver la factura»,
+  «Mantenerlo con mi tarjeta», «Mantener el plan» o «Cambiar plan», que nunca coinciden; donde no cabe, como en el
+  teléfono, pasa al «⋮» y se sigue viendo el estado), «Ver facturas» y «Cancelar plan» en «⋮», con un diálogo (el mismo que abre la Tienda) que habla de ese negocio: fechas, módulos que se apagan, límites
   de Gratis frente a las personas que tiene (`hubs.business.get`) y la factura sin pagar que sigue pendiente
   (`billing.invoice.list`).
 - **Datos de pago** (`PaymentTab`, `PaymentMethodCard`, `BillingProfileCard`, `BillingProfileModal`): por pagador,

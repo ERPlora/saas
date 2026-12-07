@@ -117,21 +117,20 @@ test.describe('billing', () => {
     await expectBell(page, 2);
     await expect(page.locator('[data-testid^="billing-unpaid"], [data-testid^="unpaid-group"]')).toHaveCount(0);
     await page.screenshot({ path: join(SHOTS_DIR, 'billing-past-due-1280-light.png'), fullPage: true });
-    // Filters: one «Filters» control of the toolbar (a popover, nothing from the bottom): the business in a
-    // popover select, the status in a segment; kept in the address and counted on the button.
+    // Filters: behind the table's funnel (popover selects, nothing from the bottom), applied together, kept in the
+    // address and counted on the funnel.
     const norteId = await businessIdOf(page.request, 'Bar Norte');
-    await page.getByTestId('invoices-filters').click();
-    await pick(page, 'invoices-business', 'Bar Norte');
+    await page.getByTestId('invoices-filters-toggle').click();
+    await pick(page, 'invoices-filter-business', 'Bar Norte');
+    await page.getByTestId('invoices-filters-apply').click();
     await expect(page).toHaveURL(new RegExp(`business=${norteId}`));
     await expect(page.getByTestId('invoices-row')).toHaveCount(1);
-    await page.getByTestId('invoices-status').locator('ion-segment-button').filter({ hasText: 'Paid' }).click();
+    await page.getByTestId('invoices-filters-toggle').click();
+    await pick(page, 'invoices-filter-status', 'Paid');
+    await expect(page.locator('ion-action-sheet')).toHaveCount(0);
+    await page.getByTestId('invoices-filters-apply').click();
     await expect(page).toHaveURL(/status=paid/);
     await expect(page.getByTestId('invoices-filters-count')).toHaveText('2');
-    await expect(page.locator('ion-action-sheet')).toHaveCount(0);
-    // Escape closes the topmost overlay: wait until the business select's own popover has gone, or under load
-    // it is still leaving and takes the Escape (a race of the test, seen in full runs).
-    await expect(page.locator('ion-popover.select-popover')).toHaveCount(0);
-    await page.keyboard.press('Escape');
     await expect(page.getByTestId('invoices-filters-panel')).toBeHidden();
     await expect(page.getByTestId('invoices-empty')).toContainText('No invoice matches the search or the filters');
     await page.getByTestId('invoices-show-all').click();
@@ -321,8 +320,8 @@ test.describe('billing', () => {
     await expect(bakeryRow).toContainText('E2E Bill Bookings · €9.00/month + VAT');
     await expect(bakeryRow).toContainText('€47.18');
     // Each row leads with what the server put first: «Change plan», or «View the invoice» with an unpaid one.
-    await expect(bakeryRow.getByTestId(`subscriptions-row-${bakery}-lead`)).toHaveText('Change plan');
-    await expect(page.getByTestId(`subscriptions-row-${plaza}-lead`)).toHaveText('View the invoice');
+    await expect(bakeryRow.getByTestId(`subscriptions-row-${bakery}-change_plan`)).toHaveText('Change plan');
+    await expect(page.getByTestId(`subscriptions-row-${plaza}-view_invoice`)).toHaveText('View the invoice');
     // One button per row and its «⋮»: «View invoices» lives in the menu, with «Cancel plan».
     await expect(bakeryRow.locator(`[data-testid^="subscriptions-row-${bakery}-"]`)).toHaveCount(2);
     await expect(bakeryRow.getByTestId(`subscriptions-row-${bakery}-view_invoices`)).toHaveCount(0);
@@ -342,12 +341,12 @@ test.describe('billing', () => {
     await page.getByTestId('cancel-plan-cancel').click();
     await expect(dialog).toBeHidden();
     // «View the invoice» of a business that owes one: Invoices, that business, not collected.
-    await page.getByTestId(`subscriptions-row-${plaza}-lead`).click();
+    await page.getByTestId(`subscriptions-row-${plaza}-view_invoice`).click();
     await expect(page).toHaveURL(new RegExp(`/dashboard/billing/invoices\\?business=${plaza}&status=open$`));
     await expect(page.getByTestId('invoices-row')).toHaveCount(1);
     // «Change plan»: the Store, with that business.
     await page.goto('/dashboard/billing/subscriptions');
-    await page.getByTestId(`subscriptions-row-${bakery}-lead`).click();
+    await page.getByTestId(`subscriptions-row-${bakery}-change_plan`).click();
     await expect(page).toHaveURL(new RegExp(`/dashboard/store/plans\\?business=${bakery}$`));
     expect(errors).toEqual([]);
   });
@@ -449,7 +448,7 @@ test.describe('billing', () => {
     await page.goto('/dashboard/billing/subscriptions');
     await expect(page.getByTestId('subscriptions-app-hint')).toHaveText('This account was opened from the app: plans are not changed nor cancelled from here.');
     // Only what looks: «View the invoice» and «View invoices»; nothing changes or cancels a plan, no «⋮».
-    await expect(page.locator('[data-testid^="subscriptions-row-"][data-testid$="-lead"]')).toHaveText(['View the invoice', 'View the invoice']);
+    await expect(page.locator('[data-testid^="subscriptions-row-"][data-testid$="-view_invoice"]')).toHaveText(['View the invoice', 'View the invoice']);
     await expect(page.locator('[data-testid^="subscriptions-row-"][data-testid$="-menu"]')).toHaveCount(0);
     await page.goto('/dashboard/billing/payment');
     await expect(page.getByTestId('payment-app')).toHaveText('This account was opened from the app: the card is not changed from here.');

@@ -533,7 +533,7 @@ Estado: hecho
 Actor: cualquier persona con cuenta
 Pantalla: Cuenta › Seguridad › Sesiones activas
 Pasos:
-1. En **Cuenta › Seguridad**, «Sesiones activas» lista cada sesión abierta con su «Dispositivo», «Navegador», «Dirección IP» y «Último uso»; la de este navegador va la primera, marcada «Esta sesión».
+1. En **Cuenta › Seguridad**, «Sesiones activas» lista cada sesión abierta con su «Dispositivo», «Navegador», «Dirección IP» y «Último uso»; la de este navegador va la primera, marcada «Esta sesión». La cabecera «Último uso» las ordena todas por su último uso, en un sentido y en el otro.
 2. El icono «Cerrar sesión» de una fila la cierra al momento y avisa «Sesión cerrada en …»; si es la app de ERPlora, antes pregunta «Cerrar la app en …», porque puede estar cobrando en una caja.
 3. «Cerrar las demás sesiones» dice cuántas se cerrarán, también las apps, y al confirmarlo las cierra todas menos esta: «Sesiones cerradas: 2».
 Entra: la sesión elegida, o «las demás».
