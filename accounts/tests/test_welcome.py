@@ -15,7 +15,7 @@ from django.test import Client
 from accounts import emails
 from accounts.services.demo_accounts import seed_demo_customer
 from accounts.services.platform_staff import PLATFORM_SUPPORT, create_platform_user
-from accounts.tests.conftest import BROWSER, HOST, api_post, sign_in, take_mailed_code
+from accounts.tests.conftest import BROWSER, HOST, api_post, ctx_for, enter, sign_in, take_mailed_code
 from accounts.tests.test_google import ANA_UID, STRANGER_UID, _claims, _sign_in_with_google, _signed_in_user_id
 
 pytestmark = pytest.mark.django_db
@@ -50,6 +50,15 @@ def _sign_up(client, email=NEWCOMER, **extra):
 
 def _type_the_code(client, email=NEWCOMER):
     return client.post(VERIFY_EMAIL, {"key": take_mailed_code(email)}, content_type="application/json")
+
+
+def claim_by_reset(browser, email, password=PASSWORD):
+    """Prove ``email``'s mailbox with «Forgot your password?»: request the link and set the password from it."""
+    already_sent = len(mail.outbox)
+    browser.post(PASSWORD_REQUEST, {"email": email}, content_type="application/json")
+    [reset] = mail.outbox[already_sent:]
+    key = re.search(r"/password/reset/key/(\S+)", reset.body).group(1)
+    return browser.post(PASSWORD_RESET, {"key": key, "password": password}, content_type="application/json")
 
 
 @pytest.fixture
@@ -162,6 +171,16 @@ class TestAnEmailSignUp:
         assert response.json()["meta"]["is_authenticated"] is True
         assert "accounts.mail_failed kind=welcome" in caplog.text
 
+    def test_a_reset_that_proves_the_first_address_welcomes(self, browser):
+        """Signed up with an email, never typed the code, then proved the mailbox with «Forgot your password?»."""
+        _sign_up(browser)
+
+        response = claim_by_reset(browser, NEWCOMER, "a different new pass phrase 2026")
+
+        assert response.status_code in (200, 401), response.content
+        assert EmailAddress.objects.get(user__email=NEWCOMER).verified is True
+        assert len(welcomes(NEWCOMER)) == 1
+
 
 class TestAGoogleSignUp:
     def test_one_welcome_as_google_creates_the_account(self, client, google):
@@ -211,6 +230,15 @@ class TestOncePerAccount:
         assert verified.json()["verified"] is True
         assert len(welcomes()) == 1
 
+    def test_a_reset_after_typing_the_code_sends_no_second_welcome(self, browser):
+        """The welcome goes out once: proving the mailbox again with a reset after the code sends no second one."""
+        _sign_up(browser)
+        _type_the_code(browser)
+
+        claim_by_reset(Client(HTTP_HOST=HOST), NEWCOMER, "a different new pass phrase 2026")
+
+        assert len(welcomes(NEWCOMER)) == 1
+
     def test_the_first_address_an_account_confirms_welcomes_it(self, ana):
         address = EmailAddress.objects.create(user=ana, email=ana.email, verified=True, primary=True)
 
@@ -230,12 +258,10 @@ class TestOncePerAccount:
 
 class TestAccountsNobodySignedUpGetNone:
     def test_an_invited_account_claimed_with_the_mailed_link(self, browser):
-        """The account an invitation makes has no password; «Forgot your password?» proves its mailbox."""
-        User.objects.create_user(email="invited@example.com", password=None)
-        browser.post(PASSWORD_REQUEST, {"email": "invited@example.com"}, content_type="application/json")
-        [reset] = mail.outbox
-        key = re.search(r"/password/reset/key/(\S+)", reset.body).group(1)
-        browser.post(PASSWORD_RESET, {"key": key, "password": PASSWORD}, content_type="application/json")
+        """The account an invitation makes has no password and is marked ``from_invitation``; «Forgot your
+        password?» proves its mailbox."""
+        User.objects.create_user(email="invited@example.com", password=None, from_invitation=True)
+        claim_by_reset(browser, "invited@example.com")
 
         sign_in(Client(HTTP_HOST=HOST), "invited@example.com", PASSWORD)
 
@@ -256,5 +282,41 @@ class TestAccountsNobodySignedUpGetNone:
         assert _type_the_code(browser, "staff@erplora.test").status_code == 200
 
         assert EmailAddress.objects.get(email="staff@erplora.test").verified is True
+        assert welcomes() == []
+
+    def test_an_invited_account_staff_verifies_from_the_admin(self):
+        """The account an invitation makes, its address marked verified by staff in the admin: no welcome."""
+        from hubs.schemas.membership import MemberInviteIn
+        from hubs.services import member_management
+
+        owner = User.objects.create_user(email="owner@example.com", password=PASSWORD)
+        hub = enter(owner, "salon", "hub_owner").hub
+        member_management.member_invite(
+            ctx_for(owner), MemberInviteIn(hub_id=hub.id, email="invited@example.com", role="hub_employee")
+        )
+        invited = User.objects.get(email="invited@example.com")
+        address = EmailAddress.objects.create(user=invited, email=invited.email, verified=False, primary=True)
+
+        # What allauth's admin «Mark selected email addresses as verified» does.
+        assert address.set_verified()
+        email_confirmed.send(sender=EmailAddress, request=None, email_address=address)
+
+        assert welcomes() == []
+
+    def test_an_account_released_when_invited_gets_none(self, browser):
+        """Signed up with an email, never typed the code, then invited: the invitation releases that account's
+        credentials and reuses it, so it is an invitation's account too and gets no welcome when claimed."""
+        from hubs.schemas.membership import MemberInviteIn
+        from hubs.services import member_management
+
+        _sign_up(browser, email="squatter@example.com")
+        owner = User.objects.create_user(email="owner@example.com", password=PASSWORD)
+        hub = enter(owner, "salon", "hub_owner").hub
+        member_management.member_invite(
+            ctx_for(owner), MemberInviteIn(hub_id=hub.id, email="squatter@example.com", role="hub_employee")
+        )
+
+        claim_by_reset(browser, "squatter@example.com")
+
         assert welcomes() == []
 

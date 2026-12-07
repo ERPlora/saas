@@ -111,13 +111,16 @@ def _invite_again(actor: HubMember, member: HubMember, data: MemberInviteIn, now
 
 
 def _account_to_invite(email: str, language: str):
-    """The account of ``email``: made to be claimed when there is none, released when nobody proved its address."""
+    """The account of ``email``: made to be claimed when there is none, released and marked as an invitation's when
+    nobody proved its address, so it never gets the welcome mail (ACCOUNTS-F51)."""
     user = get_user_model().objects.filter(email__iexact=email).first()
     if user is None:
-        return get_user_model().objects.create_user(email=email, password=None, language=language)
+        return get_user_model().objects.create_user(email=email, password=None, language=language, from_invitation=True)
     signup.refuse_staff(user)
     if not ways_in.email_is_proven(user, email):
         mailbox_proof.release_unproven_account(user, reason="invited_while_unverified")
+        user.from_invitation = True
+        user.save(update_fields=["from_invitation"])
         revoke_after_commit(user.pk)
     return user
 

@@ -554,7 +554,7 @@ Pantalla: ninguna
 Pasos:
 1. La persona pregunta al asistente del panel cómo se hace algo en ERPlora o qué incluye un plan («¿Cómo invito a alguien a mi negocio?», «¿Qué incluye el plan Starter?»).
 2. El asistente tiene siempre a mano la búsqueda en la documentación, junto a la lista de negocios de la cuenta, y la usa para las preguntas de cómo se hace algo, también dentro de un negocio («¿cómo doy de alta un producto?»), antes de mandar al asistente del negocio. En la cuenta que se abre desde la app no la usa para lo de la Tienda (ver ASSISTANT-F25).
-3. erplora.com busca en la ayuda pública de erplora.com, en la documentación de cada app del Hub que está en la tienda, en la parte de usuario de los manuales del panel (la cuenta, los negocios, la facturación, la tienda y la web) y en los planes en venta con sus precios y lo que incluye cada uno. En la cuenta que se abre desde la app no busca en los planes ni en los manuales de la facturación, la tienda y la web.
+3. erplora.com busca en la ayuda pública de erplora.com, en la documentación de cada app del Hub que está en la tienda, en la de la plataforma del Hub (lo que trae siempre, sin encender ninguna app: el Inicio, las Apps, las personas, Sistema, Ajustes, la entrada con cuenta, PIN o placa y los avisos), en la parte de usuario de los manuales del panel (la cuenta, los negocios, la facturación, la tienda y la web) y en los planes en venta con sus precios y lo que incluye cada uno. En la cuenta que se abre desde la app no busca en los planes ni en los manuales de la facturación, la tienda y la web.
 4. Busca por las palabras de la pregunta, también en sus otras formas («invito» encuentra «Invitar»), y devuelve hasta 8 fragmentos (12 como mucho, aunque el modelo pida más), primero los que comparten más palabras con la pregunta o las tienen en sus títulos, en el idioma de la persona; si en su idioma hay menos de tres que la respondan, se suman detrás los de inglés. Cada fragmento dice de dónde sale y bajo qué títulos.
 5. El modelo contesta con lo que dicen esos fragmentos y cita de dónde salen; un precio o lo que incluye un plan sale siempre de los planes en venta, nunca de memoria. Si no encuentra nada, vuelve a buscar con otras palabras que digan lo mismo.
 6. La documentación se pone al día sola cada día a las 06:50 UTC: un cambio en la ayuda, en un manual, en la documentación de una app o en un plan llega al asistente con la siguiente pasada, y el equipo de ERPlora puede lanzarla a mano si quiere adelantarla.
@@ -570,7 +570,7 @@ Pantalla: ninguna
 Pasos:
 1. Una persona del negocio pregunta al asistente del Hub cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿Cómo abro la caja?», «¿Qué incluye el plan Starter?»).
 2. El Hub no guarda la documentación: manda a erplora.com la pregunta, el negocio (o la demo) y el idioma de la persona.
-3. erplora.com busca, igual que para el asistente del panel (ver ASSISTANT-F27), en la misma documentación: la ayuda pública de erplora.com, la documentación de cada app del Hub, la parte de usuario de los manuales del panel y los planes en venta con sus precios.
+3. erplora.com busca, igual que para el asistente del panel (ver ASSISTANT-F27), en la misma documentación: la ayuda pública de erplora.com, la documentación de cada app del Hub y la de la plataforma del Hub, la parte de usuario de los manuales del panel y los planes en venta con sus precios.
 4. Busca por las palabras de la pregunta, también en sus otras formas, y devuelve hasta 8 fragmentos (12 como mucho, aunque se pidan más), primero los que comparten más palabras con la pregunta o las tienen en sus títulos, en el idioma de la persona; si en su idioma hay menos de tres que la respondan, se suman detrás los de inglés. Cada fragmento dice de dónde sale y bajo qué títulos.
 5. El asistente del Hub contesta solo con lo que dicen esos fragmentos y cita de dónde salen; si no hay ninguno, dice que la documentación no lo cubre en lugar de inventarlo.
 Entra: el negocio o la demo, la pregunta (hasta 500 caracteres), el idioma (inglés o español) y cuántos fragmentos quiere.
@@ -850,7 +850,7 @@ propio texto por `code`.
   fuera. `content_hash` = sha256 de fuente, ruta,
   idioma, títulos y texto (`models.content_hash`): el mismo texto en otro sitio es otro fragmento.
 - **Fuentes** (`knowledge.SOURCES`): `docs/<lang>/help/*.md`; `apps.doc.list` (el markdown de cada app que la tienda
-  lista, por idioma; lo escribe el Hub con cada versión); la parte de usuario de `accounts|hubs|billing|apps|public`
+  lista, por idioma, y el de la plataforma del Hub (`base`), que no está en la tienda; lo escribe el Hub con cada versión); la parte de usuario de `accounts|hubs|billing|apps|public`
   `/WORKBOOK.md` (hasta «## Para quien lo mantiene»; sin ese título falla, `WorkbookWithoutCut`) y `WORKBOOK.en.md`;
   y `plans`, un documento por idioma desde `hubs.plan.list` (precio al mes y al año sin IVA, personas, dispositivos,
   apps a la vez, mensajes del asistente y de WhatsApp, si es solo de mejora y lo que incluye).

@@ -9,6 +9,7 @@ import functools
 from importlib import import_module
 
 import pytest
+from allauth.account.models import EmailAddress
 from auditlog.models import LogEntry
 from django.apps import apps as global_apps
 from django.contrib.admin.models import CHANGE
@@ -20,8 +21,10 @@ from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
 from django.db.migrations.recorder import MigrationRecorder
+from django.test import Client
 
-from accounts.tests.conftest import enter
+from accounts.tests.conftest import HOST, enter
+from accounts.tests.test_welcome import PASSWORD, claim_by_reset, welcomes
 
 pytestmark = pytest.mark.django_db
 
@@ -162,14 +165,17 @@ def _go_back_to_0011() -> None:
     call_command("migrate", "accounts", "0011", verbosity=0)
 
 
+def _go_back_to_0013() -> None:
+    """Before ``from_invitation`` existed: ``0014`` undone, so its rows are as they were before the deploy."""
+    with connection.cursor() as cursor:
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    call_command("migrate", "accounts", "0013", verbosity=0)
+
+
 class TestTheCopyOfTheMembersRetires:
     """0011 (saas#199): the model leaves the code and its table stays, without its foreign key, for the tasks of the
     previous release, which go on reading and writing it until they stop. Going back rebuilds it from the members: the
     Hub trusts the role the SaaS answers, and a copy left as it was would let in whoever has left since."""
-
-    @pytest.fixture(autouse=True)
-    def at_0011(self):
-        _go_back_to_0011()
 
     @staticmethod
     def _foreign_keys() -> list[str]:
@@ -183,11 +189,14 @@ class TestTheCopyOfTheMembersRetires:
             cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
     def test_the_table_stays_without_its_foreign_key(self):
+        _go_back_to_0011()
         assert "accounts_hubmembership" in connection.introspection.table_names()
         assert self._foreign_keys() == []
 
     def test_an_account_with_a_row_left_in_the_table_can_be_deleted(self, ana):
         """The code no longer knows the table, so nothing cascades: with its foreign key this delete would fail."""
+        # The account is made before going back: today's model has columns the old schema does not.
+        _go_back_to_0011()
         _copy().objects.create(user_id=ana.pk, hub_slug="a", role="hub_owner")
 
         ana.delete()
@@ -205,6 +214,8 @@ class TestTheCopyOfTheMembersRetires:
         enter(invited, "a", "hub_employee", accepted=False)
         enter(ana, "closing", "hub_owner", status=Hub.Status.DELETING)
         enter(ana, "closed", "hub_owner", status=Hub.Status.DELETED)
+        # The accounts and members are made before going back: today's model has columns the old schema does not.
+        _go_back_to_0011()
         copy = _copy()
         # Written by the previous release: somebody who left the business, and an account deleted since.
         copy.objects.create(user_id=left.pk, hub_slug="a", role="hub_admin")
@@ -371,3 +382,48 @@ class TestTheTableOfTheCopyGoes:
 
         assert migrations
         assert all(operation.reversible for migration in migrations for operation in migration.operations)
+
+
+class TestTheInvitationMarkBackfills:
+    """0014: an account an invitation made before the field existed is marked ``from_invitation``, so it never gets the
+    welcome (ACCOUNTS-F51) however its address is later proved. Only an invitation, or releasing an account nobody
+    proved, leaves one with no usable password and no verified address: an email sign-up has a password, Google is born
+    verified, and the staff are not marked. Going back leaves the rows as they were (the column goes with ``0014``)."""
+
+    def test_pre_existing_invitation_born_accounts_are_marked_and_claimed_without_a_welcome(self):
+        invited = get_user_model().objects.create_user(email="invited@example.com", password=None)
+        released = get_user_model().objects.create_user(email="released@example.com", password=None)
+        EmailAddress.objects.create(user=released, email=released.email, verified=False, primary=True)
+        signup = get_user_model().objects.create_user(email="signup@example.com", password=PASSWORD)
+        EmailAddress.objects.create(user=signup, email=signup.email, verified=False, primary=True)
+        google = get_user_model().objects.create_user(email="google@example.com", password=None)
+        EmailAddress.objects.create(user=google, email=google.email, verified=True, primary=True)
+        staff = get_user_model().objects.create_user(email="staff@erplora.test", password=None, is_staff=True)
+        # As the rows were before the field existed: none marked.
+        get_user_model().objects.update(from_invitation=False)
+
+        _go_back_to_0013()
+        call_command("migrate", "accounts", verbosity=0)
+
+        assert get_user_model().objects.get(pk=invited.pk).from_invitation is True
+        assert get_user_model().objects.get(pk=released.pk).from_invitation is True
+        assert get_user_model().objects.get(pk=signup.pk).from_invitation is False
+        assert get_user_model().objects.get(pk=google.pk).from_invitation is False
+        assert get_user_model().objects.get(pk=staff.pk).from_invitation is False
+
+        # Claimed with the mailed link, as any invited person: no welcome.
+        claim_by_reset(Client(HTTP_HOST=HOST), invited.email)
+
+        assert welcomes() == []
+
+    def test_going_back_and_forward_again_marks_them_again(self):
+        invited = get_user_model().objects.create_user(email="invited@example.com", password=None)
+        get_user_model().objects.update(from_invitation=False)
+        _go_back_to_0013()
+        call_command("migrate", "accounts", verbosity=0)
+        assert get_user_model().objects.get(pk=invited.pk).from_invitation is True
+
+        _go_back_to_0013()
+        call_command("migrate", "accounts", verbosity=0)
+
+        assert get_user_model().objects.get(pk=invited.pk).from_invitation is True

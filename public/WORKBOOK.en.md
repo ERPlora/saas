@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:3849480874d2e66ffe7e9437a31a37cb2195962db221c1af93298f71e59e6e47 -->
+<!-- generated from WORKBOOK.md sha256:c0ad3a7e1e8458f9ca3ee289160db0bb2a5a33952e892a31b154941997ee4eca -->
 
 ## What it is for and who it is for
 
@@ -19,6 +19,19 @@ Who uses it:
 
 ## Reference adopted
 
+- **Loyverse, Lightspeed, PHP Point of Sale, Shopify and Square**: a hardware page of one's own that names the
+  concrete models, tells the printers that work apart from the ones that depend on each case, and makes it clear that
+  the drawer goes to the printer's port; Loyverse also warns that the drawer and the printer have to work at the same
+  voltage, and Lightspeed pairs the network printer with the tablet (https://help.loyverse.com/help/supported-printers,
+  https://help.loyverse.com/help/supported-cash-drawers, https://help.loyverse.com/help/connect-cash-drawer,
+  https://help.loyverse.com/help/how-ethernet-printer,
+  https://www.lightspeedhq.com/pos/restaurant/hardware/, https://www.lightspeedhq.com/pos/retail/hardware/,
+  https://phppointofsale.com/hardware.php, https://www.shopify.com/pos/hardware,
+  https://squareup.com/us/en/hardware).
+- **Odoo and Microsoft Dynamics 365 Commerce**: they name Epson as the preferred printer brand and say which ones
+  work over the network with nothing else and which need another device or a computer
+  (https://www.odoo.com/documentation/19.0/applications/sales/point_of_sale/hardware_network/receipt_printers.html,
+  https://learn.microsoft.com/en-us/dynamics365/commerce/retail-peripherals-overview).
 - **Shopify, Square and Lightspeed**: a home page with a single main call ("Start free") leading to sign-up, plans
   with the monthly price and the annual saving worked out, and the tax note next to the price
   (https://www.shopify.com/pricing, https://squareup.com/us/en/pricing).
@@ -176,6 +189,7 @@ many from the connection, not available, ended) with what can be done. There is 
 | PUBLIC-F35 | From the demo to a real account | done |
 | PUBLIC-F37 | The demo does not count as a business | done |
 | PUBLIC-F38 | Watch an app's video on its page | done |
+| PUBLIC-F39 | Know which tablet, printer and cash drawer to buy | done |
 
 ### PUBLIC-F01 See the home page
 Status: done
@@ -411,7 +425,7 @@ Steps:
 In: nothing.
 Out: nothing saved.
 If it fails: no page promises round-the-clock attention or another reply time; the support address, the chat and the reply time are written in one place, so they cannot contradict each other.
-Involved: none
+Involved: PUBLIC-F39 (the devices page links to the support WhatsApp)
 
 ### PUBLIC-F19 Decide about cookies
 Status: done
@@ -490,7 +504,7 @@ Steps:
 In: the Free plan on sale and the stores' listings.
 Out: nothing saved.
 If it fails: without a Free plan on sale, the card states no limit; a platform without a published version (macOS) is not offered, and the local bridge's address gives "Page not found".
-Involved: hubs (the Free plan)
+Involved: hubs (the Free plan), PUBLIC-F39 (the recommended devices, which the supported hardware block links to)
 
 ### PUBLIC-F25 Know which version of the app is published
 Status: done
@@ -661,3 +675,21 @@ In: the video the app has in the language of the page or, if it has none, the on
 Out: nothing saved on erplora.com; YouTube's player keeps its settings in the person's browser, only if they press it.
 If it fails: an app without a video starts with its description, with no gap; offline, the poster says "Offline: the video is not available"; if the player does not load, a link with the video's name stays and opens it on YouTube in another tab.
 Involved: apps (each app's video in the catalogue, APPS-F01), the Hub (BASE-F115, the help that shows the same video)
+
+### PUBLIC-F39 Know which tablet, printer and cash drawer to buy
+Status: done
+Actor: visitor
+Screen: Devices
+Steps:
+1. The Devices entry of the menu, between Apps and Pricing, and the one in the Product column of the footer open a page that names the devices ERPlora works with as they come from the shop. The supported hardware block of the app page (PUBLIC-F24) links to it.
+2. The page has four blocks: tablets, receipt printers, cash drawer and remote support. A device only appears once it has been checked to work with nothing else needed; until then, it is not named.
+3. Tablets: models with Android and Google Play. Today the TECLAST T70MAX (14.5 inches) and the TECLAST T70 (14 inches) are yet to be checked; they go in once they are confirmed to bring them.
+4. Receipt printers, in two groups the page tells apart. Under tested by us are the Iggual with a network cable (TP7001 with RJ45, TP8002 and TP9000): the installed app gets them ready from its network printer set-up button, with no computer. Under compatible according to the manufacturer are the ones that take their address from the router on their own and speak ESC/POS over the network: Epson TM-T20IV Ethernet, TM-m50II and TM-T88VII, and Citizen CT-E351 Ethernet. The Epson TM-m30III goes in only if its manual confirms that it takes the address on its own from the factory.
+5. Next to the printers, a general sentence: any 80 mm printer with ESC/POS over the network (port 9100) that takes its address from the router on its own works, and a cable is always recommended. The ones that need a computer to be set up, the ones that do not speak ESC/POS and the Iggual with WiFi are not listed; that one goes in when the app can set it up with no computer.
+6. Cash drawer: the one that connects to the printer's drawer port. A drawer goes in only once it has been confirmed to match a printer on the list, by connector and by voltage; today the Iggual of the IRON range is yet to be confirmed.
+7. Each model has shopping links to the shop's search with its exact name, never to a product page: Amazon.es for all of them and PcComponentes only for the ones it sells. They are links with no affiliation and they open in another tab. If a shop's search does not return the model, that link is not added.
+8. Remote support: on the tablet, a WhatsApp video call with the screen shared, with the link to the web's support WhatsApp; on a Windows computer, Microsoft Quick Assist and Chrome Remote Desktop, with their official links. Sharing the screen is promised only once it has been checked on an Android tablet; if it cannot be done, the page says the team guides the person over WhatsApp.
+In: nothing; the page reads no data.
+Out: nothing saved on erplora.com; the links lead to the shop or to the support tool.
+If it fails: nothing to fail on erplora.com; a shop that renames a model makes its search miss it, and then that link is corrected or removed.
+Involved: PUBLIC-F24 (the app page links here), PUBLIC-F18 (the support WhatsApp), the Hub (PRINTING-F25, the app gets the network printer ready with no computer)

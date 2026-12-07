@@ -1,0 +1,6 @@
+{% load buttons %}
+{% comment %}
+  A row of buttons that leave the website (a store's search, a support tool), each in a new tab.
+  Variables: links, each with ``url`` and ``name``.
+{% endcomment %}
+{% if links %}<div class="flex flex-wrap gap-2">{% for link in links %}{% button href=link.url label=link.name fill="outline" size="small" external=True %}{% endfor %}</div>{% endif %}

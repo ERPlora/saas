@@ -8,6 +8,8 @@ network code. No real key is ever written: the keys here are made up.
 
 import pytest
 from django.contrib.auth.models import Permission
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from live.context import OperationContext, Scope
 
 from assistant.tests.fake_provider import FakeProvider
@@ -47,6 +49,19 @@ def grant(user, *codenames: str):
     for cache in ("_perm_cache", "_user_perm_cache"):
         user.__dict__.pop(cache, None)
     return user
+
+
+def migrate(target):
+    """Run the migrations up to ``target`` inside the test's transaction and return its historical models.
+
+    Postgres DDL is transactional, so the test's rollback restores everything.
+    """
+    # Rows written earlier in the test's transaction leave their deferred key checks pending, and Postgres refuses to
+    # alter a table with pending checks: they run now.
+    with connection.cursor() as cursor:
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    MigrationExecutor(connection).migrate(target)
+    return MigrationExecutor(connection).loader.project_state(target).apps
 
 
 #: Every permission the staff who configure the AI hold.

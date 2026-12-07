@@ -11,19 +11,14 @@ The tests migrate inside the test's transaction (Postgres DDL is transactional),
 from decimal import Decimal
 
 import pytest
-from django.db import connection
-from django.db.migrations.executor import MigrationExecutor
+
+from assistant.tests.conftest import migrate
 
 pytestmark = pytest.mark.django_db
 
 BEFORE = [("assistant", "0009_keys_from_environment")]
 AFTER = [("assistant", "0010_haiku_answers")]
 QWEN_URL = "https://ws-7mg25evt3ic2ow02.eu-central-1.maas.aliyuncs.com/compatible-mode/v1"
-
-
-def migrate(target):
-    MigrationExecutor(connection).migrate(target)
-    return MigrationExecutor(connection).loader.project_state(target).apps
 
 
 @pytest.fixture
