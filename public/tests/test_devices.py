@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlparse
 
 import pytest
 from django.conf import settings
@@ -163,13 +163,57 @@ def test_remote_support_on_a_tablet_is_by_whatsapp_without_promise_of_a_shared_s
     assert "screen" not in str(tablet["body"]).lower()
 
 
+# What PUBLIC-F39 (steps 4 and 7) of the WORKBOOK lists, copied by hand: each group, in order, with each printer
+# and the shops whose search returns it. Nothing here is read from public/devices.py, so a wrong list cannot
+# pass by agreeing with itself.
+WORKBOOK_PRINTERS = [
+    (
+        "tested",
+        [
+            ("iggual TP7001 RJ45", ("Amazon.es", "PcComponentes")),
+            ("iggual TP8002", ("Amazon.es", "PcComponentes")),
+            ("iggual TP9000", ("Amazon.es", "PcComponentes")),
+        ],
+    ),
+    (
+        "compatible",
+        [
+            ("Epson TM-T20IV Ethernet", ("Amazon.es", "PcComponentes")),
+            ("Epson TM-m50II", ()),
+            ("Epson TM-T88VII", ("Amazon.es", "PcComponentes")),
+            ("Citizen CT-E351 Ethernet", ("Amazon.es", "PcComponentes")),
+        ],
+    ),
+]
+
+QUICK_ASSIST_OFFICIAL_URL = "https://apps.microsoft.com/store/detail/quick-assist/9P7BP5VNWKX5"
+CHROME_REMOTE_DESKTOP_OFFICIAL_URL = "https://remotedesktop.google.com/"
+
+
+def test_the_printers_are_the_ones_the_workbook_lists_with_their_group_and_their_shops():
+    listed = [
+        (
+            group.key,
+            [
+                (device.model, tuple(devices.STORES[store].name for store in device.stores))
+                for device in group.devices
+            ],
+        )
+        for group in devices.PRINTER_GROUPS
+    ]
+
+    assert listed == WORKBOOK_PRINTERS
+
+
 def test_remote_support_on_windows_links_the_two_official_tools():
     windows = devices.remote_support()["windows"]
 
-    assert [(link.url, str(link.name)) for link in windows["links"]] == [
-        (devices.QUICK_ASSIST_URL, "Quick Assist"),
-        (devices.CHROME_REMOTE_DESKTOP_URL, "Chrome Remote Desktop"),
+    assert [(str(link.name), link.url) for link in windows["links"]] == [
+        ("Quick Assist", QUICK_ASSIST_OFFICIAL_URL),
+        ("Chrome Remote Desktop", CHROME_REMOTE_DESKTOP_OFFICIAL_URL),
     ]
+    assert urlparse(devices.QUICK_ASSIST_URL).hostname == "apps.microsoft.com"
+    assert urlparse(devices.CHROME_REMOTE_DESKTOP_URL).hostname == "remotedesktop.google.com"
 
 
 def test_every_message_of_the_page_has_its_spanish_entry():
