@@ -6,5 +6,6 @@
 
   Usage:
     {% button href="/launch" label=_("Start free") end_icon="lucide:arrow-right" %}
+    {% button href="https://example.com/" label="Buy" external=True %}
 {% endcomment %}
-<a{% if id %} id="{{ id }}"{% endif %} class="ep-button{{ modifiers }}" href="{{ url }}"{% if testid %} data-testid="{{ testid }}"{% endif %}>{% if start_icon %}<span class="ep-button__start">{% icon start_icon size=icon_size %}</span>{% endif %}{% if label_class %}<span class="{{ label_class }}">{{ label }}</span>{% else %}{{ label }}{% endif %}{% if end_icon %}<span class="ep-button__end">{% icon end_icon size=icon_size %}</span>{% endif %}</a>
+<a{% if id %} id="{{ id }}"{% endif %} class="ep-button{{ modifiers }}" href="{{ url }}"{% if external %} target="_blank" rel="noopener noreferrer"{% endif %}{% if testid %} data-testid="{{ testid }}"{% endif %}>{% if start_icon %}<span class="ep-button__start">{% icon start_icon size=icon_size %}</span>{% endif %}{% if label_class %}<span class="{{ label_class }}">{{ label }}</span>{% else %}{{ label }}{% endif %}{% if end_icon %}<span class="ep-button__end">{% icon end_icon size=icon_size %}</span>{% endif %}</a>

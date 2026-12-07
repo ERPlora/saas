@@ -14,7 +14,7 @@ from public import indexnow, language, seo, sitemaps
 from public import declaracion, legal
 from public import store
 from public import industries
-from public import appdist, company, compliance, product, resources
+from public import appdist, company, compliance, devices, product, resources
 from public import help as help_center
 from public import demo, landing, pricing
 
@@ -35,6 +35,7 @@ PUBLIC_PREFIXES = (
     "industries",
     "apps",
     "app",
+    "devices",
     "about",
     "company",
     "collaborate",
@@ -93,6 +94,7 @@ urlpatterns = [
     path("help/", help_center.help_center, name="help"),
     # The installable app: its page, its only download door and the ways to try ERPlora.
     path("app/", appdist.index, name="app"),
+    path("devices/", devices.index, name="devices"),
     path("app/download/<str:platform>/", appdist.download, name="app_download"),
     path("download/", appdist.ways_to_try, name="downloads"),
     # The demo hubs: the door (GET, never creates), the start (POST,

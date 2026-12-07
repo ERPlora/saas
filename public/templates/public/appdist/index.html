@@ -111,6 +111,11 @@
               {% include "public/components/status_pill.html" with tone="info" label=label dot=True only %}
               <p class="text-sm text-fg/60 m-0">{% trans "USB and Bluetooth printer transport are not supported." %}</p>
             </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+              {% trans "See which tablets, printers and cash drawers to buy" as devices_label %}
+              {% button href="public:devices" label=devices_label end_icon="lucide:arrow-right" fill="outline" %}
+            </div>
           </ion-card-content>
         </ion-card>
       </div>
