@@ -27,6 +27,19 @@ Quién la usa:
 
 ## Referencia adoptada
 
+- **Loyverse, Lightspeed, PHP Point of Sale, Shopify y Square**: una página propia de hardware que nombra los
+  modelos concretos, separa las impresoras que funcionan de las que dependen de cada caso y deja claro que el cajón
+  va al puerto de la impresora; Loyverse avisa además de que el cajón y la impresora tienen que trabajar al mismo
+  voltaje, y Lightspeed pone la impresora de red con la tableta (https://help.loyverse.com/help/supported-printers,
+  https://help.loyverse.com/help/supported-cash-drawers, https://help.loyverse.com/help/connect-cash-drawer,
+  https://help.loyverse.com/help/how-ethernet-printer,
+  https://www.lightspeedhq.com/pos/restaurant/hardware/, https://www.lightspeedhq.com/pos/retail/hardware/,
+  https://phppointofsale.com/hardware.php, https://www.shopify.com/pos/hardware,
+  https://squareup.com/us/en/hardware).
+- **Odoo y Microsoft Dynamics 365 Commerce**: nombran a Epson como la marca preferida de impresoras y dicen
+  cuáles funcionan por red sin nada más y cuáles necesitan otro aparato o un ordenador
+  (https://www.odoo.com/documentation/19.0/applications/sales/point_of_sale/hardware_network/receipt_printers.html,
+  https://learn.microsoft.com/en-us/dynamics365/commerce/retail-peripherals-overview).
 - **Shopify, Square y Lightspeed**: una portada con una sola llamada principal («Empieza gratis») que lleva al alta,
   planes con el precio mensual y el ahorro anual calculado, y la nota de impuestos junto al precio
   (https://www.shopify.com/pricing, https://squareup.com/us/en/pricing).
@@ -186,6 +199,7 @@ llena, demasiadas desde la conexión, no disponible, terminada) con lo que se pu
 | PUBLIC-F35 | De la demo a una cuenta de verdad | hecho |
 | PUBLIC-F37 | La demo no cuenta como un negocio | hecho |
 | PUBLIC-F38 | Ver el vídeo de una app en su ficha | hecho |
+| PUBLIC-F39 | Saber qué tableta, impresora y cajón comprar | no hecho |
 
 ### PUBLIC-F01 Ver la portada
 Estado: hecho
@@ -421,7 +435,7 @@ Pasos:
 Entra: nada.
 Sale: nada guardado.
 Si falla: ninguna página promete atención a todas horas ni otro plazo; el correo de soporte, el chat y el plazo se escriben en un solo sitio, así que no pueden contradecirse.
-Implicados: ninguno
+Implicados: PUBLIC-F39 (la página de dispositivos enlaza al WhatsApp de soporte)
 
 ### PUBLIC-F19 Decidir sobre las cookies
 Estado: hecho
@@ -500,7 +514,7 @@ Pasos:
 Entra: el plan Gratis a la venta y las fichas de las tiendas.
 Sale: nada guardado.
 Si falla: sin plan Gratis a la venta, la tarjeta no da ningún límite; una plataforma sin versión publicada (macOS) no se ofrece, y la dirección del puente local da «Página no encontrada».
-Implicados: hubs (el plan Gratis)
+Implicados: hubs (el plan Gratis), PUBLIC-F39 (los dispositivos recomendados, a los que enlaza el bloque de hardware compatible)
 
 ### PUBLIC-F25 Saber qué versión de la aplicación está publicada
 Estado: hecho
@@ -672,6 +686,24 @@ Sale: nada guardado en erplora.com; el reproductor de YouTube guarda sus ajustes
 Si falla: una app sin vídeo empieza por su descripción, sin un hueco; sin conexión, la carátula dice «Sin conexión: el vídeo no está disponible»; si el reproductor no llega a cargar, queda un enlace con el nombre del vídeo que lo abre en YouTube en otra pestaña.
 Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE-F115, la ayuda que enseña el mismo vídeo)
 
+### PUBLIC-F39 Saber qué tableta, impresora y cajón comprar
+Estado: no hecho — la web todavía no tiene la página de dispositivos
+Actor: visitante
+Pantalla: Dispositivos
+Pasos:
+1. La entrada Dispositivos del menú, entre Apps y Precios, y la de la columna Producto del pie abren una página que nombra los dispositivos con los que ERPlora funciona tal como salen de la tienda. El bloque de hardware compatible de la página de la app (PUBLIC-F24) enlaza a ella.
+2. La página tiene cuatro bloques: tabletas, impresoras de tiques, cajón portamonedas y soporte a distancia. Un dispositivo solo aparece cuando se ha comprobado que sirve sin nada más; mientras no, no se nombra.
+3. Tabletas: modelos con Android y Google Play. Hoy están por comprobar los TECLAST T70MAX (14,5 pulgadas) y TECLAST T70 (14 pulgadas); entran cuando se confirme que los traen.
+4. Impresoras de tiques, en dos grupos que la página distingue. En probadas por nosotros están las iggual con cable de red (TP7001 con RJ45, TP8002 y TP9000): la app instalada las deja listas desde su botón de configurar la impresora de red, sin ordenador. En compatibles según el fabricante están las que toman la dirección del router solas y hablan ESC/POS por red: Epson TM-T20IV Ethernet, TM-m50II y TM-T88VII, y Citizen CT-E351 Ethernet. La Epson TM-m30III entra solo si su manual confirma que de fábrica toma la dirección sola.
+5. Junto a las impresoras, una frase general: sirve cualquier impresora de 80 mm con ESC/POS por red (puerto 9100) que tome la dirección sola del router, y se recomienda siempre con cable. No se listan las que piden un ordenador para configurarse, las que no hablan ESC/POS ni la iggual con WiFi, que entra cuando la app pueda configurarla sin ordenador.
+6. Cajón portamonedas: el que se conecta al puerto de cajón de la impresora. Un cajón entra solo cuando se ha confirmado que encaja con una impresora de la lista, por conector y por voltaje; hoy está por confirmar el iggual de la gama IRON.
+7. Cada modelo lleva enlaces de compra a la búsqueda de la tienda con su nombre exacto, nunca a la ficha de un producto: Amazon.es en todos y PcComponentes solo en los que vende. Son enlaces sin afiliación y se abren en otra pestaña. Si la búsqueda de una tienda no devuelve el modelo, ese enlace no se pone.
+8. Soporte a distancia: en la tableta, una videollamada de WhatsApp en la que se comparte la pantalla, con el enlace al WhatsApp de soporte de la web; en un ordenador con Windows, Asistencia rápida de Microsoft y Escritorio remoto de Chrome, con sus enlaces oficiales. Compartir la pantalla se promete solo cuando se ha comprobado en una tableta con Android; si no se puede, la página dice que el equipo guía a la persona por WhatsApp.
+Entra: nada; la página no lee datos.
+Sale: nada guardado en erplora.com; los enlaces llevan a la tienda o a la herramienta de soporte.
+Si falla: nada de qué fallar en erplora.com; una tienda que cambia el nombre de un modelo hace que su búsqueda no lo encuentre, y entonces ese enlace se corrige o se quita.
+Implicados: PUBLIC-F24 (la página de la app enlaza aquí), PUBLIC-F18 (el WhatsApp de soporte), el Hub (PRINTING-F25, la app deja lista la impresora de red sin ordenador)
+
 ## Para quien lo mantiene
 
 - Rutas y vistas: `public/urls.py` (`PUBLIC_PREFIXES`) y un módulo por área: `landing.py` (F01, F07, F11),
@@ -797,6 +829,8 @@ Implicados: apps (el vídeo de cada app en el catálogo, APPS-F01), el Hub (BASE
 - No lleva el plan ni el sector elegidos al alta: todo negocio nace en Gratis y el plan se cambia después.
 - No tiene página de desarrolladores, marketplace de terceros ni puente local: todas las apps son de ERPlora.
 - No cobra ni vende nada en la web pública: el pago está en el panel.
+- No vende hardware ni cobra por recomendarlo: los enlaces de compra de la página de dispositivos llevan a la
+  búsqueda de una tienda, sin afiliación.
 - No vende nada por encima de Standard: los planes de mejora se enseñan, pero se contratan desde la Tienda de un
   negocio que ya paga (el alta los rechaza), y no hay infraestructura dedicada ni planes por contacto.
 - No nombra normativas fiscales de países a cuyo sistema no se conecta.

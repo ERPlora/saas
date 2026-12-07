@@ -7,7 +7,7 @@ cut into the excerpts ``assistant.docs.search`` returns and ``index_docs`` keeps
   a heading inside a code block is text. The excerpts live in ``assistant.DocChunk``.
 - The four sources (``SOURCES``), each in English and Spanish: the public help (``docs/<lang>/help/*.md``; a guide
   still waiting for its translation is only its ``<!-- pending translation from en -->``, with no excerpt); the user documentation of the Hub's apps
-  (``apps.doc.list``, what the Hub registers with each release); the customer's part of the WORKBOOKs of the panel's
+  and of its platform (``apps.doc.list``, what the Hub registers with each release); the customer's part of the WORKBOOKs of the panel's
   apps (``WORKBOOK_APPS``: from their first ``##`` to «Para quien lo mantiene», never what is written for the
   maintainers); and one document of the plans on sale (``hubs.plan.list``) with their prices and what each one
   includes, so the assistant never quotes a price from memory.
@@ -161,7 +161,7 @@ def help_chunks(root: Path) -> list[Chunk]:
 
 
 def app_doc_chunks() -> list[Chunk]:
-    """The user documentation of every app of the Hub the store lists, named by the app."""
+    """The user documentation of every app of the Hub the store lists and of its platform, named as the reader knows it."""
     docs = apps_queries.doc_list(platform_context(), AppDocListIn()).docs
     chunks = []
     for doc in docs:

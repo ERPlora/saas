@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:c9084269eab09bb11a8cb7fd650402fea3a7ea56fc3bc15e89cf63bf8c255f16 -->
+<!-- generated from WORKBOOK.md sha256:e6dd767d3f26efa20fc9f1d61318f8582cb3270d7595930a825c3d9679cc8719 -->
 
 ## What it is for and who uses it
 
@@ -538,7 +538,7 @@ Screen: none
 Steps:
 1. The person asks the panel's assistant how something is done in ERPlora or what a plan includes ("How do I invite someone to my business?", "What does the Starter plan include?").
 2. The assistant always has the documentation search at hand, next to the account's list of businesses, and uses it for questions about how something is done, also inside a business ("how do I add a product?"), before sending the person to the business's assistant. In the account opened from the app it does not use it for what is of the Store (see ASSISTANT-F25).
-3. erplora.com searches erplora.com's public help, the documentation of each app of the Hub that is in the store, the user part of the panel's manuals (the account, the businesses, billing, the store and the website) and the plans on sale with their prices and what each one includes. In the account opened from the app it does not search the plans nor the manuals of billing, the store and the web.
+3. erplora.com searches erplora.com's public help, the documentation of each app of the Hub that is in the store, of its platform (what it always brings, with no app switched on: the Home, Apps, people, System, Settings, the way in with an account, PIN or badge, and the bell), the user part of the panel's manuals (the account, the businesses, billing, the store and the website) and the plans on sale with their prices and what each one includes. In the account opened from the app it does not search the plans nor the manuals of billing, the store and the web.
 4. It searches by the words of the question, also in their other forms ("invito" finds "Invitar"), and returns up to 8 excerpts (12 at most, even if the model asks for more), first those that share more words with the question or have them in their headings, in the person's language; if fewer than three in their language answer it, the English ones join after them. Each excerpt says where it comes from and under which headings.
 5. The model answers with what those excerpts say and cites where they come from; a price or what a plan includes always comes from the plans on sale, never from memory. If it finds nothing, it searches again with other words that say the same.
 6. The documentation brings itself up to date every day at 06:50 UTC: a change in the help, in a manual, in an app's documentation or in a plan reaches the assistant with the next run, and the ERPlora team can launch it by hand to bring it forward.
@@ -554,7 +554,7 @@ Screen: none
 Steps:
 1. A person of the business asks the Hub's assistant how something is done in ERPlora, what an option means or what a plan includes ("How do I open the cash register?", "What does the Starter plan include?").
 2. The Hub does not keep the documentation: it sends erplora.com the question, the business (or the demo) and the person's language.
-3. erplora.com searches, as for the panel's assistant (see ASSISTANT-F27), the same documentation: erplora.com's public help, the documentation of each app of the Hub, the user part of the panel's manuals and the plans on sale with their prices.
+3. erplora.com searches, as for the panel's assistant (see ASSISTANT-F27), the same documentation: erplora.com's public help, the documentation of each app of the Hub and of its platform, the user part of the panel's manuals and the plans on sale with their prices.
 4. It searches by the words of the question, also in their other forms, and returns up to 8 excerpts (12 at most, even if more are asked for), first those that share more words with the question or have them in their headings, in the person's language; if fewer than three in their language answer it, the English ones join after them. Each excerpt says where it comes from and under which headings.
 5. The Hub's assistant answers only with what those excerpts say and cites where they come from; if there is none, it says the documentation does not cover it instead of making it up.
 In: the business or the demo, the question (up to 500 characters), the language (English or Spanish) and how many excerpts it wants.
