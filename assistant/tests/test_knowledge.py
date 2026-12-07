@@ -174,6 +174,27 @@ class TestTheAppsDocumentation:
             Chunk("app_doc", "app_doc:appointments", "es", "Citas > Pedir cita", "Elige el día."),
         ]
 
+    def test_the_hub_platform_s_documentation_is_read_though_the_store_does_not_list_it(self):
+        """The Hub's own screens (the Home, Apps, the bell) are documented by its platform module, which is not for sale."""
+        make_doc(make_app("base", listed=False, name_es="Hub"), "es", markdown=HOME_DASHBOARD_FLOW)
+
+        chunks = knowledge.collect("app_doc")
+
+        assert [(chunk.path, chunk.heading) for chunk in chunks] == [
+            ("app_doc:base", "Hub > Flujos > BASE-F07 Personalizar el tablero de paneles")
+        ]
+        assert "arrastra para reordenar" in chunks[0].text
+
+
+HOME_DASHBOARD_FLOW = """## Flujos
+
+### BASE-F07 Personalizar el tablero de paneles
+Estado: hecho
+Pasos:
+1. Pulsa ⋮ («Personalizar panel») sobre el tablero.
+2. En «Activos · arrastra para reordenar» ordena o quita; en «Disponibles» añade.
+"""
+
 
 HUBS_WORKBOOK = """# Workbook — Negocios (hubs)
 Prefijo: HUBS

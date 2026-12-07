@@ -44,6 +44,8 @@ logger = logging.getLogger(__name__)
 
 #: The WORKBOOK's language, the one every app documents first.
 SOURCE_LANGUAGE = "es"
+#: The Hub's platform module: it documents the Hub's own screens (the Home, Apps, the bell) and is not for sale.
+HUB_PLATFORM = "base"
 #: How long a rendered documentation is kept; a new document changes its hash, and so its key.
 DOC_CACHE_SECONDS = 60 * 60 * 24
 #: The version of what is rendered, in the key: bumped when the renderer or ``public_markdown`` change
@@ -284,11 +286,11 @@ def app_doc(ctx: OperationContext, data: AppByIdIn) -> dict[str, Any]:
     ai=INTERNAL,  # index
 )
 def doc_list(ctx: OperationContext, data: AppDocListIn) -> dict[str, Any]:
-    """Every listed app's user documentation, as written, in each language it has (an empty one is a language
-    that no longer exists): what the panel's assistant indexes (``assistant.knowledge``). By app, then language;
-    one read."""
+    """The user documentation of every listed app and of the Hub's platform, as written, in each language it has
+    (an empty one is a language that no longer exists): what the panel's assistant indexes
+    (``assistant.knowledge``). By app, then language; one read."""
     docs = (
-        AppDoc.objects.filter(app__listed=True)
+        AppDoc.objects.filter(Q(app__listed=True) | Q(app_id=HUB_PLATFORM))
         .exclude(markdown="")
         .select_related("app")
         .order_by("app_id", "lang")
