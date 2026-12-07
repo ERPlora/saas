@@ -13,7 +13,7 @@ sin SSR y sin prefijo `/es/`; ronda 16 y spec `knowledge/raw/superpowers/specs/2
   La lee el asistente del panel (`assistant/knowledge.py`, `WORKBOOK_APPS`).
 - Un módulo por área: `landing.py` (portada y contacto), `pricing.py` (planes), `industries.py` (sectores),
   `product.py`, `company.py`, `compliance.py`, `resources.py`, `help.py`, `legal.py`, `declaracion.py`, `store.py`
-  (tienda `/apps/` y redirecciones viejas), `appdist.py`/`downloads.py` (la app y descargas), `demo.py`,
+  (tienda `/apps/` y redirecciones viejas), `appdist.py`/`downloads.py` (la app y descargas), `demo.py`, `devices.py` (F39),
   `language.py`, `seo.py` (robots y `llms.txt`), `sitemaps.py`, `structured_data.py` y `indexnow.py`.
 - Datos: ninguna vista importa modelos; lee por operaciones (`hubs.plan.list`, `hubs.sector.list`,
   `hubs.business_type.list`, `apps.app.list`…) con `run_operation_sync`.

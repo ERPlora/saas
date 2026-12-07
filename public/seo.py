@@ -51,6 +51,11 @@ LLMS_SECTIONS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
                 "the installable app that drives printers and cash drawer.",
             ),
             (
+                "public:devices",
+                "Devices",
+                "which tablets, receipt printers and cash drawers to buy, and how remote support works.",
+            ),
+            (
                 "public:compliance",
                 "Compliance",
                 "the EU countries where a business can be created and the invoicing systems it connects to.",

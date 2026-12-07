@@ -64,7 +64,7 @@ def test_the_page_carries_the_brand_the_navbar_and_the_footer(client, path):
     assert '<footer class="ep-footer"' in html
 
 
-def test_the_navbar_links_features_apps_pricing_and_contact_in_that_order(client):
+def test_the_navbar_links_features_apps_devices_pricing_and_contact_in_that_order(client):
     html = html_of(client)
     links = html[html.index('<div class="ep-navbar__links">') :]
     links = links[: links.index("</div>")]
@@ -72,6 +72,7 @@ def test_the_navbar_links_features_apps_pricing_and_contact_in_that_order(client
     assert re.findall(r'href="([^"]+)"', links) == [
         reverse("public:features"),
         reverse("public:store"),
+        reverse("public:devices"),
         reverse("public:pricing"),
         reverse("public:contact"),
     ]
@@ -114,6 +115,7 @@ def test_a_page_that_does_not_exist_is_a_404(client, path):
         "/press/",
         "/help/",
         "/support/",
+        "/devices/",
         "/legal/privacy/",
         "/legal/terms/",
         "/pricing/",

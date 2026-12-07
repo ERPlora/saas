@@ -11,7 +11,8 @@ It paints an ``<a href>``, so it leads on before the page's script has run, with
 does not navigate (a form's submit, Accept, Decline) stays an ``ion-button``. The look is ``components/button.css``.
 
 ``href`` is what ``django.shortcuts.redirect`` takes: the name of a URL, a path or a whole address (``arg`` is the
-URL's argument, ``query`` what goes after the ``?``). A name that does not exist raises, it never paints a dead link.
+URL's argument, ``query`` what goes after the ``?``). ``external=True`` opens it in a new tab
+(the stores and the support tools of other companies), and the page stays open behind it. A name that does not exist raises, it never paints a dead link.
 
 Keyword-only on purpose: a misnamed argument is a ``TemplateSyntaxError`` when the template loads, never a button that
 quietly looks wrong. ``start_icon`` and ``end_icon`` must be read by ``scripts/gen-public-icons.mjs``, which bakes the
@@ -51,6 +52,7 @@ class _Button:
     extra_class: str = ""
     id: str = ""
     testid: str = ""
+    external: bool = False
 
     def context(self) -> dict[str, Any]:
         url = resolve_url(self.href, *([self.arg] if self.arg else []))
@@ -68,6 +70,7 @@ class _Button:
             "label_class": self.label_class,
             "id": self.id,
             "testid": self.testid,
+            "external": self.external,
         }
 
 

@@ -48,6 +48,7 @@ class StaticPagesSitemap(PublicSitemap):
         ("public:security", 0.7),
         ("public:updates", 0.5),
         ("public:app", 0.7),
+        ("public:devices", 0.7),
         ("public:about", 0.6),
         # Legal: the declaración responsable ranks with the privacy policy, because a buyer looks
         # it up by name (art. 13.2 RRSIF).

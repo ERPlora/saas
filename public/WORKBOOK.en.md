@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:63b40193998e26dc67e3ae6f0c785118fa7ab2c24432a593afc1437f3df083a0 -->
+<!-- generated from WORKBOOK.md sha256:9ad6b2fa1fc9440584d022312b01a2bc6f5591da87a4beba243477c8dc2335e8 -->
 
 ## What it is for and who it is for
 
@@ -189,7 +189,7 @@ many from the connection, not available, ended) with what can be done. There is 
 | PUBLIC-F35 | From the demo to a real account | done |
 | PUBLIC-F37 | The demo does not count as a business | done |
 | PUBLIC-F38 | Watch an app's video on its page | done |
-| PUBLIC-F39 | Know which tablet, printer and cash drawer to buy | not done |
+| PUBLIC-F39 | Know which tablet, printer and cash drawer to buy | done |
 
 ### PUBLIC-F01 See the home page
 Status: done
@@ -677,7 +677,7 @@ If it fails: an app without a video starts with its description, with no gap; of
 Involved: apps (each app's video in the catalogue, APPS-F01), the Hub (BASE-F115, the help that shows the same video)
 
 ### PUBLIC-F39 Know which tablet, printer and cash drawer to buy
-Status: not done — the web does not have the devices page yet
+Status: done
 Actor: visitor
 Screen: Devices
 Steps:

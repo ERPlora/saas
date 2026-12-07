@@ -4168,3 +4168,92 @@ msgstr "Dentro de la Unión Europea: en Amazon Web Services, en su región de Ir
 
 msgid "The AI has no direct access to the database."
 msgstr "La IA no tiene acceso directo a la base de datos."
+
+#: templates/public/devices/index.html
+msgid "Devices · ERPlora"
+msgstr "Dispositivos · ERPlora"
+
+msgid "Which tablet, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support."
+msgstr "Qué tableta, impresora de tiques y cajón portamonedas comprar para usar ERPlora, con enlaces a las tiendas y cómo damos soporte a distancia."
+
+msgid "What to buy to use ERPlora"
+msgstr "Qué comprar para usar ERPlora"
+
+msgid "The tablets, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them."
+msgstr "Las tabletas, impresoras de tiques y cajones portamonedas que funcionan con ERPlora tal como salen de la tienda, con enlaces para comprarlos."
+
+#: templates/public/partials/nav_links.html templates/public/partials/footer_links.html
+msgid "Devices"
+msgstr "Dispositivos"
+
+#: templates/public/devices/index.html
+msgid "What to buy to use ERPlora."
+msgstr "Qué comprar para usar ERPlora."
+
+msgid "Tablets"
+msgstr "Tabletas"
+
+msgid "Any tablet with Android and Google Play."
+msgstr "Cualquier tableta con Android y Google Play."
+
+msgid "We are still checking specific models. Each one appears here once we have confirmed it works out of the box."
+msgstr "Seguimos comprobando modelos concretos. Cada uno aparece aquí en cuanto confirmamos que funciona tal como sale de la tienda."
+
+msgid "Receipt printers"
+msgstr "Impresoras de tiques"
+
+msgid "Network receipt printers."
+msgstr "Impresoras de tiques de red."
+
+msgid "Any 80 mm printer that speaks ESC/POS over the network (port 9100) and gets its address from the router on its own will work. We recommend one with a cable."
+msgstr "Sirve cualquier impresora de 80 mm que hable ESC/POS por red (puerto 9100) y tome la dirección sola del router. Recomendamos una con cable."
+
+msgid "iggual printers with a network cable. The app sets them up from its network printer button, with no computer."
+msgstr "Las impresoras iggual con cable de red. La app las deja listas desde su botón de configurar la impresora de red, sin ordenador."
+
+msgid "They get their address from the router on their own and speak ESC/POS over the network."
+msgstr "Toman la dirección del router solas y hablan ESC/POS por red."
+
+msgid "The one that connects to your receipt printer."
+msgstr "El que se conecta a tu impresora de tiques."
+
+msgid "It connects to the drawer port of the receipt printer. We are still checking specific models. Each one appears here once we have confirmed it fits one of the printers above."
+msgstr "Se conecta al puerto de cajón de la impresora de tiques. Seguimos comprobando modelos concretos. Cada uno aparece aquí en cuanto confirmamos que encaja con una de las impresoras de arriba."
+
+msgid "Remote support"
+msgstr "Soporte a distancia"
+
+msgid "How we help you from a distance."
+msgstr "Cómo te ayudamos a distancia."
+
+#: public/devices.py
+msgid "Tested by us"
+msgstr "Probadas por nosotros"
+
+msgid "Compatible according to the manufacturer"
+msgstr "Compatibles según el fabricante"
+
+msgid "On a tablet"
+msgstr "En una tableta"
+
+msgid "Write to our support WhatsApp and our team will guide you step by step."
+msgstr "Escríbenos al WhatsApp de soporte y nuestro equipo te guiará paso a paso."
+
+msgid "Open WhatsApp"
+msgstr "Abrir WhatsApp"
+
+msgid "On a Windows computer"
+msgstr "En un ordenador con Windows"
+
+msgid "Two free tools from Microsoft and Google that let our team see your screen and help you."
+msgstr "Dos herramientas gratuitas de Microsoft y Google que dejan a nuestro equipo ver tu pantalla y ayudarte."
+
+msgid "Quick Assist"
+msgstr "Asistencia rápida"
+
+msgid "Chrome Remote Desktop"
+msgstr "Escritorio remoto de Chrome"
+
+#: templates/public/appdist/index.html
+msgid "See which tablets, printers and cash drawers to buy"
+msgstr "Ver qué tabletas, impresoras y cajones portamonedas comprar"

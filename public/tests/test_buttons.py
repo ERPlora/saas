@@ -77,6 +77,14 @@ def href_of(html: str) -> str:
     return re.search(r'href="([^"]*)"', html).group(1)
 
 
+def test_a_button_that_leaves_the_website_opens_in_a_new_tab():
+    """A store or a support tool: the page stays open behind it, and the new tab does not get a handle on it."""
+    html = render('{% button href="https://example.com/" label="Go" external=True %}')
+
+    assert html == '<a class="ep-button" href="https://example.com/" target="_blank" rel="noopener noreferrer">Go</a>'
+    assert 'target="' not in render('{% button href="https://example.com/" label="Go" %}')
+
+
 def test_the_address_can_be_the_name_of_a_url():
     assert href_of(render('{% button href="public:demo" label="Go" %}')) == reverse("public:demo")
 
