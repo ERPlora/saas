@@ -49,7 +49,7 @@ from django.http import HttpRequest, JsonResponse
 from django_ratelimit.core import get_usage
 from live.errors import OperationError
 
-from assistant import call_log, history, queries, routing, server_tools, services
+from assistant import attachments, call_log, history, queries, routing, server_tools, services
 from assistant.continuation import caller_key, continuation_token, costs_no_message, tool_budget
 from assistant.providers.base import ToolSpec, TurnRequest
 from assistant.schemas import Caller, ClaimIn, ClaimOut, MessageReleaseIn, RouteCandidate, RouteIn, UsageRecordIn
@@ -86,8 +86,6 @@ class TurnRefused(Exception):
 
 def text_bytes(messages: list[dict]) -> int:
     """The size of the conversation's text, its attachments' data left out (they have their own limit)."""
-    from assistant import attachments
-
     return len(json.dumps(attachments.without_data(messages), ensure_ascii=False, default=str).encode())
 
 
@@ -129,8 +127,6 @@ def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = Fals
     their text (``attachments.expand``): CPU work, which the door runs off its event loop. The system message is the
     caller's instructions and, when they are offered (``ours``), what erplora.com's own tools need of the model
     (``server_tools.rules``)."""
-    from assistant import attachments
-
     check_roles(messages)
     attachments.check(messages)
     if text_bytes(messages) > MAX_TEXT_BYTES:
@@ -267,8 +263,6 @@ async def run(started: Turn, outcome: Outcome) -> AsyncIterator[dict]:
     ``server_tools.MAX_ROUNDS`` times; on the last round they are not offered, so the model answers. An answer may ask
     for several tools: the Hub's, when none of ours is among them, all go to the Hub at once. A tool of the Hub named as
     one of ours is ours. An answer that names none of the sources they gave gets them written below it."""
-    from assistant import attachments
-
     conversation = list(started.messages)
     theirs_offered = [tool for tool in started.tools if not server_tools.is_server_tool(tool.name)]
     remaining = list(started.candidates)
@@ -380,9 +374,10 @@ class Turn:
 async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
     """The checks before the model is called, each a refusal that counts nothing: the conversation (413, 422), the
     route (503 ``assistant.no_model`` or ``assistant.provider_not_configured``; a turn that obliges a tool leaves out
-    the models that cannot be obliged, and with none left is 503 ``assistant.tool_choice_unsupported``) and, unless
-    it answers or does the work of the tools the caller was asked for, a message of the allowance (429
-    ``assistant.quota_exceeded``). ``data`` carries the turn's ``messages``, ``instructions``, ``tools``,
+    the models that cannot be obliged, and with none left is 503 ``assistant.tool_choice_unsupported``; one that also
+    carries a photo or a scan, nobody being there to be told the model cannot see it, those that do not see images,
+    503 ``assistant.vision_unsupported``) and, unless it answers or does the work of the tools the caller was asked
+    for, a message of the allowance (429 ``assistant.quota_exceeded``). ``data`` carries the turn's ``messages``, ``instructions``, ``tools``,
     ``continuation``, ``for_call`` and ``tool_choice`` (``assistant.schemas.TurnIn``, or the panel's); ``answer_kept``,
     which every door has to say: whether its caller keeps what the turn answers."""
     forced = data.tool_choice
@@ -402,6 +397,10 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
     candidates = [candidate for candidate in route.candidates if forced is None or candidate.supports_tool_choice]
     if not candidates:
         raise Refused(503, "assistant.tool_choice_unsupported", "No model that answers can call a tool.", retriable=False)
+    if forced is not None:
+        candidates = attachments.seeing(candidates, messages)
+    if not candidates:
+        raise Refused(503, "assistant.vision_unsupported", "No model that answers can see the document.", retriable=False)
     claim = None
     if not costs_no_message(caller, data, messages):
         asked = ClaimIn(caller=caller, model=candidates[0].model_id)

@@ -272,7 +272,7 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. Cada turno del asistente lee de nuevo qué modelo contesta y cuál es su reserva, con la clave de cada proveedor que hay en el entorno; así, otra elección vale ya en el turno siguiente, sin reiniciar nada, y una clave cambiada en el entorno, en cuanto se despliega.
-2. Se salta el modelo apagado, el de un proveedor apagado y el de un proveedor sin clave en el entorno; en un turno que obliga a una herramienta, también el que no llama a herramientas o no admite la obligada. El turno empieza por el primero que queda y dice qué modelo contesta.
+2. Se salta el modelo apagado, el de un proveedor apagado y el de un proveedor sin clave en el entorno; en un turno que obliga a una herramienta, también el que no llama a herramientas o no admite la obligada y, si el turno lleva una foto o un PDF escaneado, el que no ve imágenes. El turno empieza por el primero que queda y dice qué modelo contesta.
 3. Si su proveedor falla antes de contestar nada (caído, saturado, limitando el ritmo o rechazando la clave), el turno pasa al modelo de reserva y avisa del cambio con su motivo; si ya había empezado a contestar, el turno termina con el fallo, porque la persona ya ha visto el principio de la respuesta.
 4. Al probar un modelo desde el admin, el turno va solo a ese modelo, sin reserva.
 Entra: el modelo que contesta y su reserva (o el modelo que se prueba) y las claves de sus proveedores.
@@ -358,7 +358,7 @@ Pasos:
 3. Toma un mensaje del cupo del negocio y manda el turno al modelo que contesta (o a su reserva, si su proveedor falla antes de contestar nada).
 4. Devuelve la respuesta en directo, trozo a trozo, y cada herramienta del negocio que el modelo pide; al final, la respuesta entera con su consumo, lo que le queda al negocio del cupo y el cierre.
 5. Si el modelo pidió herramientas del negocio, el turno acaba ahí con un pase de continuación: el Hub las ejecuta y vuelve a mandar la conversación con sus resultados y ese pase, y esa vuelta no gasta otro mensaje.
-6. Si el Hub necesita la respuesta con forma fija (los datos que lee de una factura o de un tique), nombra una de sus herramientas como la que el modelo tiene que llamar: erplora.com se la pasa al proveedor como obligada y en ese turno no ofrece sus propias herramientas ni le habla de ellas. Un modelo que no llama a herramientas o que no admite la obligada no contesta ese turno: lo contesta su reserva si la admite, y si no queda ninguno que la admita y el que contesta falla de forma pasajera, el aviso de fallo dice que vale la pena repetir. Sin herramienta obligada, el turno es el de siempre, también con su reserva.
+6. Si el Hub necesita la respuesta con forma fija (los datos que lee de una factura o de un tique), nombra una de sus herramientas como la que el modelo tiene que llamar: erplora.com se la pasa al proveedor como obligada y en ese turno no ofrece sus propias herramientas ni le habla de ellas. Un modelo que no llama a herramientas o que no admite la obligada no contesta ese turno: lo contesta su reserva si la admite, y si no queda ninguno que la admita y el que contesta falla de forma pasajera, el aviso de fallo dice que vale la pena repetir. Si ese turno lleva una foto o un PDF escaneado, solo lo contesta un modelo que ve imágenes, porque no hay nadie a quien decirle que no los ve: la reserva, si el que contesta no las ve, y si no queda ninguno, el turno se rechaza sin gastar mensaje. Sin herramienta obligada, el turno es el de siempre, también con su reserva.
 Entra: el negocio, la conversación, las instrucciones, las herramientas del negocio, la que el modelo tiene que llamar si el Hub la nombra y, si contesta a unas herramientas, su pase de continuación.
 Sale: el texto según llega, las herramientas que el negocio tiene que ejecutar, el consumo del turno y el cupo que queda (`assistant.message.claimed`; lo gastado, `assistant.usage.recorded`). En el registro de erplora.com queda una línea por cada llamada al modelo (`assistant.turn.model_call`) con quién la pidió, el proveedor y el modelo que contestó, cuántas herramientas llevaba, los caracteres de sus especificaciones, de las instrucciones, de la conversación y de los resultados de las herramientas, y los tokens de entrada (toda la entrada), los leídos y escritos en la caché del proveedor y los de salida; sirve para medir lo que ahorra cada cambio en lo que se le manda al modelo.
 Si falla: lo que se sabe antes de llamar al modelo es un rechazo y no gasta ningún mensaje (ver ASSISTANT-F15); si el proveedor falla después de empezar, el turno acaba con un aviso de fallo que dice si vale la pena repetir; si el turno no llegó a contestar nada, su mensaje se devuelve al cupo, también si el Hub corta la conexión a medias. Un pase de continuación usado, caducado (15 minutos), de otro negocio o de otras herramientas no vale: esa vuelta gasta un mensaje.
@@ -402,7 +402,7 @@ Pasos:
 2. Si algo no cuadra, rechaza el turno sin llamar al modelo y sin gastar ningún mensaje, con un código que el Hub traduce a su texto y si vale la pena repetir.
 3. Si el cupo está agotado, el rechazo dice cuántos mensajes se han usado de cuántos, cuándo vuelven y que hay que subir de plan para tener más; en el negocio propio de ERPlora, que no tiene plan al que subir, no lo propone.
 Entra: el turno.
-Sale: un rechazo con su código: cupo agotado, sin modelo que conteste, proveedor sin configurar, ningún modelo que admita la herramienta obligada (`assistant.tool_choice_unsupported`), conversación o adjunto demasiado grandes, o forma que no es la esperada.
+Sale: un rechazo con su código: cupo agotado, sin modelo que conteste, proveedor sin configurar, ningún modelo que admita la herramienta obligada (`assistant.tool_choice_unsupported`), ninguno que vea la foto o el escaneado de un turno con herramienta obligada (`assistant.vision_unsupported`), conversación o adjunto demasiado grandes, o forma que no es la esperada.
 Si falla: un fallo que no se esperaba se devuelve como un error interno que vale la pena repetir, sin detalles; nunca sale la clave del proveedor ni sus palabras.
 Implicados: ASSISTANT-F12, ASSISTANT-F13, ASSISTANT-F18, ASSISTANT-F19
 
@@ -454,7 +454,7 @@ Pantalla: ninguna
 Pasos:
 1. La persona adjunta a su pregunta imágenes o documentos; el Hub, o el panel de erplora.com, los manda dentro del turno.
 2. Una imagen (PNG, JPEG, WebP o GIF) va tal cual al modelo si ve imágenes; si no las ve, el modelo recibe una nota en su lugar.
-3. Un PDF va tal cual al modelo si ve imágenes, y el proveedor lo lee entero: su texto y lo que se ve en cada página, también un albarán o una factura escaneados que no traen texto. Si el modelo no ve imágenes, recibe el texto del PDF o, si es un escaneado sin texto, una nota de que no lo ha podido leer.
+3. Un PDF va tal cual al modelo si ve imágenes, y el proveedor lo lee entero: su texto y lo que se ve en cada página, también un albarán o una factura escaneados que no traen texto. Si el modelo no ve imágenes, recibe el texto del PDF o, si es un escaneado sin texto, una nota de que no lo ha podido leer. En un turno que obliga a una herramienta no hay nota: una foto o un escaneado solo los contesta un modelo que ve imágenes (ASSISTANT-F13).
 4. Los demás documentos (Word, Excel, texto, CSV, Markdown o un fichero .json) se convierten en su texto (una hoja de cálculo, hoja por hoja) y el modelo lo lee con su nombre.
 5. Todo se hace en memoria: no se descarga nada de ninguna dirección ni se escribe nada en disco.
 Entra: las imágenes y los documentos de la pregunta.
@@ -632,7 +632,10 @@ Implicados: ASSISTANT-F25, ASSISTANT-F26, ACCOUNTS-F23
   de Anthropic los precios de su caché (leer 0,01 y escribir 0,125 USD por millón). No hay siembra de proveedores: los da el admin. La migración `0010_haiku_answers` puso, donde ya contestaba un
   modelo, Claude Haiku 5.5 a contestar con Qwen 3.7 Plus de reserva; en una base de datos nueva no crea nada. La migración
   `0013_tool_choice` marcó qué modelos admiten una herramienta obligada (`AIModel.supports_tool_choice`): los que llaman
-  a herramientas, menos Qwen 3.7 Plus, que razona por defecto y entonces su API la rechaza.
+  a herramientas, menos Qwen 3.7 Plus, que razona por defecto y entonces su API la rechaza. La migración
+  `0015_claude_sees_images` marcó que todos los modelos de Claude ven imágenes (`AIModel.supports_vision`): un Claude
+  Haiku dado de alta en el admin antes de la `0010` tenía «imágenes» apagado, y las fotos y los escaneados le llegaban
+  como una nota.
 
 ### Las puertas del Hub (`assistant/internal.py`, ASSISTANT-F11…F23, F28)
 
