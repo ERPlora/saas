@@ -9,7 +9,7 @@ import pytest
 from config.api import api
 from live.ninja import operation_ids
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("spa_manifest")]
 
 HOST = "localhost:8001"
 SPEECH_ROUTES = (
