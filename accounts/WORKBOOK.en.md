@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:81a1f546c8fe26b1716f5d57065a3e91935fe3161e7f8aaf90f0c49f33e6483a -->
+<!-- generated from WORKBOOK.md sha256:6ebf368da029b6b8e76b94549b2b1d5b27c9ddb64a7b83660fd1efdf51418e9d -->
 
 ## What it is for and who it is for
 
@@ -968,12 +968,12 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. A new account is ready to be used: in the sign-up with email and password, on typing the right code (ACCOUNTS-F02); in the sign-up with Google, as it is created (ACCOUNTS-F06).
+1. A new account born from its own sign-up is ready to be used once it proves its email: in the sign-up with email and password, on typing the right code (ACCOUNTS-F02) or, if it never typed it, on setting its password with the "Forgot your password?" link (ACCOUNTS-F07); in the sign-up with Google, as it is created (ACCOUNTS-F06).
 2. erplora.com sends it a welcome email in the account's language: "Welcome to ERPlora".
 3. The email offers, free of charge, the initial setup and getting their business up and running, and free support for whatever they need, and says how to ask for it: the panel's support chat (SUPPORT-F01), WhatsApp or the support email, each with its link.
 4. To get in touch, replying to the email is enough: the reply reaches support.
 In: the new account, its email and its language.
 Out: a single welcome email per account, from the usual address (ACCOUNTS-F46) and with replies going to the support address. Changing the account's email later (ACCOUNTS-F21) or confirming another address does not send it again.
-If it fails: if the email cannot leave, it is logged and the sign-up goes on: the person gets in all the same. Accounts made by an invitation to a business, demo accounts and ERPlora staff accounts do not get it.
+If it fails: if the email cannot leave, it is logged and the sign-up goes on: the person gets in all the same. Accounts made by an invitation to a business (even if they later prove their email), demo accounts and ERPlora staff accounts do not get it.
 Involved: support (the panel's support chat)
 

@@ -991,13 +991,13 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Una cuenta nueva queda lista para usarse: en el alta con correo y contraseña, al escribir el código bueno (ACCOUNTS-F02); en el alta con Google, al crearse (ACCOUNTS-F06).
+1. Una cuenta nueva nacida de su propia alta queda lista para usarse cuando prueba su correo: en el alta con correo y contraseña, al escribir el código bueno (ACCOUNTS-F02) o, si nunca lo escribió, al poner su contraseña con el enlace de «¿Olvidaste tu contraseña?» (ACCOUNTS-F07); en el alta con Google, al crearse (ACCOUNTS-F06).
 2. erplora.com le manda un correo de bienvenida en el idioma de la cuenta: «Te damos la bienvenida a ERPlora».
 3. El correo le ofrece, sin coste, la configuración inicial y la puesta en marcha de su negocio, y soporte gratuito para lo que necesite, y le dice cómo pedirlo: el chat de soporte del panel (SUPPORT-F01), WhatsApp o el correo de soporte, cada uno con su enlace.
 4. Para ponerse en contacto le basta con responder al correo: la respuesta llega a soporte.
 Entra: la cuenta nueva, su correo y su idioma.
 Sale: un solo correo de bienvenida por cuenta, desde la dirección de siempre (ACCOUNTS-F46) y con la respuesta dirigida a la dirección de soporte. Cambiar después el correo de la cuenta (ACCOUNTS-F21) o confirmar otra dirección no lo vuelve a mandar.
-Si falla: si el correo no puede salir, queda en el registro y el alta sigue: la persona entra igual. No lo reciben las cuentas que crea una invitación a un negocio, las de demostración ni las del personal de ERPlora.
+Si falla: si el correo no puede salir, queda en el registro y el alta sigue: la persona entra igual. No lo reciben las cuentas que crea una invitación a un negocio (aunque después prueben su correo), las de demostración ni las del personal de ERPlora.
 Implicados: support (el chat de soporte del panel)
 
 ## Para quien lo mantiene
@@ -1032,13 +1032,17 @@ Implicados: support (el chat de soporte del panel)
   su fecha sin la versión. `services.accept_legal_texts` escucha `user_signed_up` de allauth y
   `user_logged_in` de Django.
 - Bienvenida (ACCOUNTS-F51): `services/welcome.py` escucha dos señales de allauth. `user_signed_up` solo manda si la
-  cuenta ya tiene un correo confirmado (el alta con Google; la de correo aún no lo tiene). `email_confirmed` (el
-  código del alta o el de ACCOUNTS-F03) solo manda si es la primera dirección confirmada de la cuenta y la cuenta no
-  es del personal. El cambio de correo de Perfil (ACCOUNTS-F21) no emite `email_confirmed`, las cuentas de una
-  invitación prueban su buzón con el restablecimiento (`mailbox_proof`) y las de demostración nacen confirmadas: no
-  pasan por esas señales. El correo es `emails.send_welcome`, con `Reply-To` a `SUPPORT_EMAIL` y los enlaces al chat
-  del panel (`base.navigation.SUPPORT`), a `SUPPORT_WHATSAPP_URL` y a `SUPPORT_EMAIL`, los dos de settings. Sus
-  pruebas, solo de servidor, en `tests/test_welcome.py`.
+  cuenta ya tiene un correo confirmado (el alta con Google; la de correo aún no lo tiene). `email_confirmed` solo
+  manda si es la primera dirección confirmada de la cuenta y la cuenta no es del personal ni nació de una invitación
+  (`User.from_invitation`, migración 0014, que pone `hubs.services.member_management` al crearla). Lo emiten el código
+  del alta (ACCOUNTS-F02), el de una entrada posterior (ACCOUNTS-F03) y el restablecimiento que prueba el buzón
+  (`mailbox_proof`, ACCOUNTS-F07): así una alta que nunca escribió su código recibe la bienvenida al poner su
+  contraseña. El cambio de correo de Perfil (ACCOUNTS-F21) no emite `email_confirmed` y las de demostración nacen
+  confirmadas sin pasar por esas señales. Una cuenta nacida de una invitación no la recibe nunca, aunque pruebe su
+  buzón con el restablecimiento o el personal le confirme la dirección desde el admin. El correo es
+  `emails.send_welcome`, con `Reply-To` a `SUPPORT_EMAIL` y los enlaces al chat del panel (`base.navigation.SUPPORT`),
+  a `SUPPORT_WHATSAPP_URL` y a `SUPPORT_EMAIL`, los dos de settings. Sus pruebas, solo de servidor, en
+  `tests/test_welcome.py`.
 - Freno (ACCOUNTS-F11): todos los límites escritos en `ACCOUNT_RATE_LIMITS` de `config/settings/accounts.py`
   (`login_failed` 5/5m por dirección y por cuenta, `reset_password` 10/h por dirección y 5/h por cuenta y
   `code_attempts`, nuestro, 10 códigos rechazados en 5 minutos por dirección) sobre la caché de Django (Valkey en
