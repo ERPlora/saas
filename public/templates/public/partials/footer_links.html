@@ -3,7 +3,7 @@
   The footer's page columns, each a <div class="ep-footer__column"> with an
   <h2 class="ep-footer__heading"> and its <a> links:
 
-    Product: Features, Pricing, Security, Updates, Downloads, The ERPlora app, Apps (the store).
+    Product: Features, Pricing, Security, Updates, Downloads, The ERPlora app, Devices, Apps (the store).
     Company: About Us, Collaborate, Industries, Compliance.
 
   A column exists only with at least one link to a route that exists, linked with
@@ -17,6 +17,7 @@
     <a href="{% url 'public:updates' %}">{% trans "Updates" %}</a>
     <a href="{% url 'public:downloads' %}">{% trans "Downloads" %}</a>
     <a href="{% url 'public:app' %}">{% trans "The ERPlora app" %}</a>
+    <a href="{% url 'public:devices' %}">{% trans "Devices" %}</a>
     <a href="{% url 'public:store' %}">{% trans "Apps" %}</a>
 </div>
 <div class="ep-footer__column">

@@ -1,0 +1,26 @@
+"""What the tests of the public pages share: a page read in a language, and the Spanish catalog a page's
+messages are checked against (``public/locale/es/LC_MESSAGES/django.mo``)."""
+
+from __future__ import annotations
+
+import gettext
+from pathlib import Path
+
+from django.conf import settings
+
+CATALOG = Path(settings.BASE_DIR) / "public" / "locale" / "es" / "LC_MESSAGES" / "django.mo"
+
+
+def page(client, path: str = "/", language: str = "en") -> str:
+    """The HTML of ``path`` (the home, unless said) as a browser set to ``language`` gets it."""
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+    response = client.get(path)
+    assert response.status_code == 200, path
+    return response.content.decode()
+
+
+def untranslated(messages) -> list:
+    """The messages of ``messages`` that have no entry in the Spanish catalog."""
+    with CATALOG.open("rb") as compiled:
+        catalog = gettext.GNUTranslations(compiled)._catalog
+    return [message for message in messages if not catalog.get(str(message))]

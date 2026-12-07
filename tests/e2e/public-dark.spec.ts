@@ -15,7 +15,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './public-test';
 
 const ARTIFACTS = join(dirname(fileURLToPath(import.meta.url)), '.artifacts', 'public-dark');
-const PAGES = ['/', '/pricing/', '/apps/', '/legal/privacy/'];
+const PAGES = ['/', '/pricing/', '/apps/', '/devices/', '/legal/privacy/'];
 const WIDTHS = [390, 1440];
 const SCHEMES = ['dark', 'light'] as const;
 

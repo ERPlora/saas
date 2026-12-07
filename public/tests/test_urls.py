@@ -53,6 +53,7 @@ PUBLIC_SEGMENTS = (
     "industries",
     "apps",
     "app",
+    "devices",
     "about",
     "company",
     "collaborate",
