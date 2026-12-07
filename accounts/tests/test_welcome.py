@@ -55,7 +55,7 @@ def _type_the_code(client, email=NEWCOMER):
 def claim_by_reset(browser, email, password=PASSWORD):
     """Prove ``email``'s mailbox with «Forgot your password?»: request the link and set the password from it."""
     browser.post(PASSWORD_REQUEST, {"email": email}, content_type="application/json")
-    reset = next(message for message in mail.outbox if "/password/reset/key/" in message.body)
+    [reset] = [message for message in mail.outbox if "/password/reset/key/" in message.body]
     key = re.search(r"/password/reset/key/(\S+)", reset.body).group(1)
     return browser.post(PASSWORD_RESET, {"key": key, "password": password}, content_type="application/json")
 
