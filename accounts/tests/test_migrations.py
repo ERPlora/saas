@@ -167,10 +167,6 @@ class TestTheCopyOfTheMembersRetires:
     previous release, which go on reading and writing it until they stop. Going back rebuilds it from the members: the
     Hub trusts the role the SaaS answers, and a copy left as it was would let in whoever has left since."""
 
-    @pytest.fixture(autouse=True)
-    def at_0011(self):
-        _go_back_to_0011()
-
     @staticmethod
     def _foreign_keys() -> list[str]:
         with connection.cursor() as cursor:
@@ -183,11 +179,14 @@ class TestTheCopyOfTheMembersRetires:
             cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
     def test_the_table_stays_without_its_foreign_key(self):
+        _go_back_to_0011()
         assert "accounts_hubmembership" in connection.introspection.table_names()
         assert self._foreign_keys() == []
 
     def test_an_account_with_a_row_left_in_the_table_can_be_deleted(self, ana):
         """The code no longer knows the table, so nothing cascades: with its foreign key this delete would fail."""
+        # The account is made before going back: today's model has columns the old schema does not.
+        _go_back_to_0011()
         _copy().objects.create(user_id=ana.pk, hub_slug="a", role="hub_owner")
 
         ana.delete()
@@ -205,6 +204,8 @@ class TestTheCopyOfTheMembersRetires:
         enter(invited, "a", "hub_employee", accepted=False)
         enter(ana, "closing", "hub_owner", status=Hub.Status.DELETING)
         enter(ana, "closed", "hub_owner", status=Hub.Status.DELETED)
+        # The accounts and members are made before going back: today's model has columns the old schema does not.
+        _go_back_to_0011()
         copy = _copy()
         # Written by the previous release: somebody who left the business, and an account deleted since.
         copy.objects.create(user_id=left.pk, hub_slug="a", role="hub_admin")
