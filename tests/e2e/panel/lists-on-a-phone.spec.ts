@@ -1,8 +1,8 @@
 // flow: none — regression test of the panel's lists
 // The panel's six lists (Businesses, Team, Invoices, Subscriptions, Sessions and API keys) in Chrome, in English and in
 // Spanish: on a phone each row keeps its name and, beside it, the datum that matters most (a status, the last use or
-// the expiry); the rest waits under the row. Subscriptions keeps its leading action instead, a button that never folds.
-// At every size no status is broken inside a word. Screenshots at 390, 820 and 1280 px, and at 390 with the first row
+// the expiry); the rest waits under the row and the row's actions in its «⋮». At every size no status is broken inside
+// a word. Screenshots at 390, 820 and 1280 px, and at 390 with the first row
 // open.
 import type { Page } from '@playwright/test';
 
@@ -75,7 +75,7 @@ const LISTS: List[] = [
     account: () => BILLING,
     path: async () => '/dashboard/billing/subscriptions',
     row: 'subscriptions-row',
-    phone: { en: ['Business'], es: ['Negocio'] },
+    phone: { en: ['Business', 'Status'], es: ['Negocio', 'Estado'] },
   },
   {
     name: 'sessions',

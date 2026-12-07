@@ -13,8 +13,13 @@ import type {
 } from './hubs';
 
 /** `hubs.MemberListIn`. */
+/** `hubs.MemberSort`: a column of the Members tab, a leading `-` for descending. */
+export type MemberSort = 'name' | '-name' | 'email' | '-email' | 'role' | '-role' | 'status' | '-status' | 'last_opened_at' | '-last_opened_at';
+
 export interface MemberListIn extends PageIn {
   hub_id: string;
+  /** Without it, the owner first. */
+  sort?: MemberSort;
 }
 
 /** `hubs.MemberAction`: what the account may do on a row of the members page. */

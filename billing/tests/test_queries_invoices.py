@@ -18,6 +18,7 @@ import pytest
 from django.test import Client
 from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, OperationError, Unauthorized
+from pydantic import ValidationError
 
 from billing import queries
 from billing.models import Invoice, InvoiceLine, PaymentFailure
@@ -177,6 +178,32 @@ class TestTheList:
             "ERP-2026-00002",
             "ERP-2026-00001",
         ]
+
+    def test_sorted_by_the_number_it_shows_a_not_collected_one_by_its_reference(self, owner, business):
+        issue(business, 2, on=date(2026, 8, 1))
+        issue(business, 1, on=date(2026, 9, 1))
+        issue(business, 9, status="open")
+
+        assert numbers(listing(owner, sort="number")) == ["ABCD-0009", "ERP-2026-00001", "ERP-2026-00002"]
+        assert numbers(listing(owner, sort="-number", limit=2, offset=1)) == ["ERP-2026-00001", "ABCD-0009"]
+
+    def test_sorted_by_date_business_amount_or_status_both_ways(self, owner, business, plans, settings):
+        settings.FREE_HUBS_PER_ACCOUNT = 5
+        bar = create_business(owner, name="Bar Alba")
+        issue(business, 1, on=date(2026, 8, 1), total=900)
+        issue(business, 2, on=date(2026, 10, 1), total=4900)
+        issue(bar, 3, status="open", on=date(2026, 9, 1), total=2900)
+
+        assert numbers(listing(owner, sort="date")) == ["ERP-2026-00001", "ABCD-0003", "ERP-2026-00002"]
+        assert numbers(listing(owner, sort="business"))[0] == "ABCD-0003"
+        assert numbers(listing(owner, sort="-total_cents")) == ["ERP-2026-00002", "ABCD-0003", "ERP-2026-00001"]
+        assert numbers(listing(owner, sort="status"))[0] == "ABCD-0003"
+        assert numbers(listing(owner, sort="-status"))[-1] == "ABCD-0003"
+
+    @pytest.mark.parametrize("sort", ["payer_tax_id", "amount", "-"])
+    def test_a_sort_the_list_does_not_offer_is_refused(self, sort):
+        with pytest.raises(ValidationError):
+            InvoiceListIn(sort=sort)
 
     def test_one_not_collected_has_no_number_yet(self, owner, business):
         issue(business, 7, status="open")

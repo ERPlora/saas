@@ -7,24 +7,13 @@ el componente lo traiga, se quita el rodeo y se dice en la misma tarea.
 Origen: pase de limpieza del panel del 2026-10-14 (Ioan: «no es solo un TPV, es un SaaS… la interfaz lo más
 limpia posible… las tablas tienen que ocupar la altura de la página, el espacio entre topbar y tabbar»).
 
-## 1. `DataTable`: los filtros de columna dentro de un popover «Filtros»
+## 1. `DataTable`: los filtros dentro de un panel «Filtros»
 
-- **Qué pasa**: los filtros de columna de `DataTable` (`DataTableColumn.filter`, `v-model:filters`,
-  `filtersChange`) pintan una **fila propia** bajo la barra. Con la regla del panel (barra en **una** línea a
-  1440 px y en dos a 390 px) esa fila sobra, y además no hay filtro de **año** (el de fecha es un día).
-- **Rodeo hoy**: `billing/frontend/components/InvoiceFilters.vue` en el slot `filters`: un botón «Filtros» con
-  el número de filtros activos y un `ion-popover` con negocio (`ion-select` popover), estado (`ion-segment`, tres
-  opciones visibles), año (`ion-select` popover) y «Quitar filtros». Probado anidando el popover del select
-  dentro del de filtros (Chrome, 390 y 1440).
-- **Propuesta**: una opción de `DataTable` (p. ej. `filtersIn: 'row' | 'popover'`) que meta sus filtros de
-  columna en un popover «Filtros» con su contador y «Limpiar filtros», con `select` de 2–4 opciones como
-  `ion-segment`, y un tipo de filtro `year` (o `select` con opciones libres que no sea de una columna). Con eso,
-  `InvoiceFilters.vue` desaparece y Facturas declara sus filtros en las columnas.
-- **Estado (2026-10-16)**: `DataTable` ya trae el embudo con contador y su panel dentro de la tabla (un cajón; bajo
-  834 px, una hoja), opt-in con `filterable`, y filtros sin columna propia con `filterFields` (ui#4, 070e74f). El panel
-  **no** lo adopta y se queda con `InvoiceFilters.vue` (PLAN-MIGRATIONS §13, 2026-10-15: las tablas del SaaS no
-  cambian). Guardia: `tests/e2e/panel/fix-datatable.spec.ts` (el popover filtra a 390, 834 y 1440 px y el
-  embudo de `DataTable` no aparece).
+- **Resuelto en `@erplora/ui`**: los filtros de la `DataTable` van siempre detrás del embudo de su barra, con el
+  número de filtros activos, «Limpiar» y «Aplicar»; los que no son de una columna se declaran con `filterFields` (tipo
+  `select` con sus opciones, también un año). Facturas declara así negocio, estado y año, guardados en la dirección,
+  y el rodeo propio (`InvoiceFilters.vue`) ya no existe. Guardia: `tests/e2e/panel/fix-datatable.spec.ts` (el embudo
+  filtra a 390, 834 y 1440 px).
 
 ## 2. `DataTable`: en el móvil, sin el título cuando hay buscador
 
@@ -41,10 +30,11 @@ limpia posible… las tablas tienen que ocupar la altura de la página, el espac
 - **Qué pasa**: la regla de las maquetas (`mockups/saas-panel/README.md` §3b; esa carpeta ya no está en ningún repo) dice «Columnas» y «Filas por
   página» solo desde 1024 px y **cuando hacen falta** (más de 4 columnas; más filas que la página más corta).
   `DataTable` enseña «Filas por página» siempre que `pageSizeChooser` sea `true`.
-- **Rodeo hoy**: cada página lo calcula: `:page-size-chooser="total > PAGE_SIZES[0]"` en Negocios, Miembros y
-  Facturas.
+- **Rodeo hoy**: una sola pieza del panel, `useServerTable` (`frontend/server-table.ts`), que llevan todas las listas
+  que pagina el servidor (Negocios, Miembros, Facturas, Suscripciones y Sesiones): su `pageSizeChooser(total)` enseña
+  el selector solo cuando el total pasa de la página más corta (Sesiones no ofrece elegir).
 - **Propuesta**: que `DataTable` oculte el selector cuando `total` no pasa de la página más corta (y el de
-  columnas con 4 o menos), sin que cada página lo repita.
+  columnas con 4 o menos), sin que el panel lo calcule.
 
 ## 4. `AppPage` `detail-fill`: la cadena de altura del contenido de la página
 

@@ -1,8 +1,8 @@
 // The panel's buttons keep their icon where it was when ui gave the icon of a button its gap back
 // (saas#54). The panel already set its own gap, on one side only
-// (`hubs/frontend/components/buttons.css`, `InvoiceFilters.vue`: `margin-inline-end`), so a ui rule that brought
-// back ALL of Ionic's slotted margin (`margin: revert-layer`) also brought its `-0.3em` on the outer side: the icon
-// sank 4.5–5.3 px into the button's padding («Pay the invoice», «Download Excel», «Filters»).
+// (`hubs/frontend/components/buttons.css`: `margin-inline-end`), so a ui rule that brought back ALL of Ionic's
+// slotted margin (`margin: revert-layer`) also brought its `-0.3em` on the outer side: the icon sank 4.5–5.3 px into
+// the button's padding («Pay the invoice», «Download Excel»).
 // Measured on `/dashboard/billing/invoices` and on the page of an unpaid invoice (rows of billing_seed.py) at 390×844,
 // 834×1112 and 1440×900: the icon's outer margin is `0px` and the icon sits as far from the button's left padding as
 // the label ends from its right one, as on main.
@@ -21,8 +21,7 @@ const SHOTS = join(SAAS_DIR, 'tests', 'e2e', '.artifacts', 'fix-ui-confirmdialog
 
 const BILLING = qaAccount('BILLING', panelAccount('billing'));
 
-/** The panel's buttons with an icon in `slot="start"` and their own gap rule, by the page they are on («Filters», with
- *  no filter on, is its icon alone). */
+/** The panel's buttons with an icon in `slot="start"` and their own gap rule, by the page they are on. */
 const BUTTONS = { list: ['invoices-csv'], invoice: ['pay-invoice'] } as const;
 
 seededAndSignedInWarm('billing_seed.py', BILLING);

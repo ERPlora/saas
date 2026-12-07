@@ -30,6 +30,20 @@ export async function rowAction(page: Page, table: string, id: string, action: s
   await rowMenu(page).getByTestId(hook).click();
 }
 
+/** The words of a row action wherever the row keeps it: its button, or its entry inside «⋮», read and closed again. */
+export async function rowActionText(page: Page, table: string, id: string, action: string): Promise<string> {
+  const { hook, menuHook } = rowHooks(table, id, action);
+  if ((await stableCount(shown(page).getByTestId(hook))) > 0) return (await shown(page).getByTestId(hook).innerText()).trim();
+  await shown(page).getByTestId(menuHook).click();
+  // Escape closes «⋮» only once it is presented: before, Ionic is still sliding it in and ignores the key.
+  const entry = rowMenu(page).getByTestId(hook);
+  await entry.waitFor({ state: 'visible' });
+  const text = (await entry.innerText()).trim();
+  await page.keyboard.press('Escape');
+  await entry.waitFor({ state: 'hidden' });
+  return text;
+}
+
 /** Clicks `target` and says the `data-testid` of what the click landed on. A locator that matches either of two things
  *  (`a.or(b)`) is resolved again on each try, so the answer is what was there when the click went through. */
 async function clickLanding(page: Page, target: Locator): Promise<string | null> {

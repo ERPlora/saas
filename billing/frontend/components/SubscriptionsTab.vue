@@ -1,15 +1,16 @@
 <script setup lang="ts">
-// Billing → Subscriptions: one row per business Stripe bills, live, in a DataTable named by the business; a narrow
-// table keeps the status and the next invoice longest. Per row only what the server computed (`actions`). Changing,
-// keeping and cancelling are web only; inside the apps a sentence says where, without a link. A business handed over
-// with its plan still on the previous owner's card says so and leads with «Keep it with my card»: the secure payment
-// of that plan (CheckoutModal), billed from the end of the paid period.
+// Billing → Subscriptions: one row per business Stripe bills, live, in a server-side DataTable named by the business,
+// searched and sorted on the server; a narrow table keeps the status and the next invoice longest. Per row only what
+// the server computed (`actions`). Changing, keeping and cancelling are web only; inside the apps a sentence says
+// where, without a link. A business handed over with its plan still on the previous owner's card says so and leads
+// with «Keep it with my card»: the secure payment of that plan (CheckoutModal), billed from the end of the paid period.
 import {
   businessStatusPill,
   DataTable,
   type DataTableAction,
   type DataTableActionEvent,
   type DataTableColumn,
+  EmptyState,
   StatusPill,
   type StatusPillTone,
 } from '@erplora/ui/components';
@@ -22,6 +23,7 @@ import { useRouter } from 'vue-router';
 
 import { BILLING, STORE } from '../../../accounts/frontend/paths';
 import { useLiveState } from '../../../frontend/live-state';
+import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
 import { useErrorText } from '../../../hubs/frontend/error-text';
 import type { SubscriptionAction, SubscriptionRowOut } from '../../../frontend/sdk-types/billing-subscriptions';
 import type { PlanOut } from '../../../frontend/sdk-types/hubs-catalog';
@@ -32,13 +34,20 @@ import { isFree } from '../store';
 import CancelPlanDialog, { type PlanToCancel } from './CancelPlanDialog.vue';
 import CheckoutModal, { type CheckoutPurchase } from './CheckoutModal.vue';
 
-/** A row as the table keys and searches it: by its business. */
+/** A row as the table keys and names it: by its business. */
 type Row = SubscriptionRowOut & { id: string; name: string };
 
+const PAGE_SIZES = [10, 25, 50, 100];
 /** What sells or cancels: web only. */
 const WEB_ONLY: ReadonlySet<SubscriptionAction> = new Set(['take_over', 'keep_plan', 'change_plan', 'cancel_plan']);
-/** What may lead a row: the server puts the one that applies first («View the invoice» with an unpaid one). */
-const LEADS: ReadonlySet<SubscriptionAction> = new Set(['view_invoice', 'take_over', 'keep_plan', 'change_plan']);
+/** What may lead a row, with its icon: the server puts the one that applies first («View the invoice» with an unpaid
+ *  one). No icon says these alone, so their words go beside it. */
+const LEADS = [
+  { id: 'view_invoice', icon: 'ion:document-outline', showLabel: true },
+  { id: 'take_over', icon: 'ion:card-outline', showLabel: true },
+  { id: 'keep_plan', icon: 'ion:arrow-undo-outline', showLabel: true },
+  { id: 'change_plan', icon: 'ion:swap-horizontal-outline', showLabel: true },
+] as const satisfies ReadonlyArray<Pick<DataTableAction<Row>, 'icon' | 'showLabel'> & { id: SubscriptionAction }>;
 const TONES: Readonly<Record<string, StatusPillTone>> = {
   active: 'success',
   trialing: 'info',
@@ -55,13 +64,28 @@ const { text } = useErrorText();
 const { isWeb, surface } = useSurface();
 const keep = useCommand('billing.plan.keep');
 
-const live = useLive('billing.subscription.list', { limit: 100 });
+const search = shallowRef('');
+const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'next_invoice', 'status'] });
+const query = computed({
+  get: () => search.value,
+  set: (value: string) => {
+    search.value = value;
+    table.goToPage(0);
+  },
+});
+const live = useLive('billing.subscription.list', () => ({
+  ...table.params.value,
+  ...(search.value.trim() ? { search: search.value.trim() } : {}),
+}));
 const rows = computed<Row[]>(() =>
   (live.data.value?.rows ?? []).map((row) => ({ ...row, id: row.business.id ?? row.business.name, name: row.business.name })),
 );
+const total = computed(() => live.data.value?.total ?? 0);
+const searching = computed(() => search.value.trim() !== '');
+table.followResult(live.data);
 /** Loading, failed (the query, the stream, or nothing in time) or a real answer: never «All your businesses
  *  are on Free» on a failure. */
-const state = useLiveState(live, { isEmpty: (data) => data.rows.length === 0 });
+const state = useLiveState(live, { isEmpty: (data) => data.total === 0 });
 const loadError = computed(() => (state.failed.value ? text(state.error.value) || t('billing.load.reason') : undefined));
 
 // ── Names ───────────────────────────────────────────────────────────────────────────────────────
@@ -114,11 +138,11 @@ function statusPill(row: Row): { tone: StatusPillTone; label: string } {
 }
 
 const columns = computed(() => [
-  { key: 'name', label: t('billing.subscriptions.columns.business'), cell: 'business' },
-  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', sortable: false, priority: 3, minWidth: '9rem' },
-  { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', sortable: false, priority: 4 },
-  { key: 'next_invoice', label: t('billing.subscriptions.columns.next'), cell: 'next', sortable: false, priority: 2 },
-  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', priority: 1 },
+  { key: 'name', label: t('billing.subscriptions.columns.business'), cell: 'business', sortable: true },
+  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', priority: 3, minWidth: '9rem' },
+  { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', priority: 4 },
+  { key: 'next_invoice', label: t('billing.subscriptions.columns.next'), cell: 'next', priority: 2, sortable: true },
+  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', priority: 1, sortable: true },
 ] satisfies DataTableColumn<Row>[]);
 
 const labels = computed(() => ({ loadError: t('billing.subscriptions.loadError'), retry: t('billing.subscriptions.retry') }));
@@ -126,31 +150,27 @@ const entityLabel = (count: number) => t('billing.subscriptions.entity', count);
 
 /** The row's leading action: the first the server lists that this surface may take. */
 function leadOf(row: Row): SubscriptionAction | null {
-  return row.actions.find((id) => LEADS.has(id) && (isWeb.value || !WEB_ONLY.has(id))) ?? null;
+  return row.actions.find((id) => LEADS.some((lead) => lead.id === id) && (isWeb.value || !WEB_ONLY.has(id))) ?? null;
 }
 const offers = (row: Row, id: SubscriptionAction) => row.actions.includes(id) && (isWeb.value || !WEB_ONLY.has(id));
 /** The row has a «⋮» (what cancels lives there): «View invoices» joins it, so the row shows one button. */
 const hasMenu = (row: Row) => offers(row, 'cancel_plan');
 
 /**
- * The row's leading action is fixed and says what it does («View the invoice», «Keep the plan» or «Change plan»,
- * one slot for the three: they never apply together); «Cancel plan», with its confirmation, lives in «⋮». «View
- * invoices» goes into that «⋮» when the row has one, so a row shows one button and its menu; without a «⋮»
- * (nothing to cancel, or inside the apps) it stays a button.
+ * The row leads with one action that says what it does («View the invoice», «Keep it with my card», «Keep the plan» or
+ * «Change plan»: one at a time); «Cancel plan», with its confirmation, lives in «⋮». «View invoices» goes into that
+ * «⋮» when the row has one, so a row shows one button and its menu; without a «⋮» (nothing to cancel, or inside the
+ * apps) it stays a button. Where the row is narrow they fold into «⋮», so the status still shows.
  */
 const actions = computed<DataTableAction<Row>[]>(() => [
-  {
-    id: 'lead',
-    label: (row: Row) => {
-      const lead = leadOf(row);
-      return lead ? t(`billing.subscriptions.actions.${lead}`) : '';
-    },
+  ...LEADS.map((lead) => ({
+    ...lead,
+    label: t(`billing.subscriptions.actions.${lead.id}`),
     color: 'primary',
-    pinned: true,
-    hidden: (row: Row) => leadOf(row) === null,
+    hidden: (row: Row) => leadOf(row) !== lead.id,
     disabled: () => !!keeping.value,
     loading: (row: Row) => keeping.value === row.id,
-  },
+  })),
   {
     id: 'view_invoices',
     label: t('billing.subscriptions.actions.view_invoices'),
@@ -186,8 +206,8 @@ const takeOverOpen = shallowRef(false);
 
 function onAction({ actionId: picked, row }: DataTableActionEvent<Row>): void {
   const id = row.business.id;
-  const actionId = picked === 'lead' ? leadOf(row) : picked === 'view_invoices_menu' ? 'view_invoices' : picked;
-  if (!id || !actionId) return;
+  const actionId = picked === 'view_invoices_menu' ? 'view_invoices' : picked;
+  if (!id) return;
   if (actionId === 'change_plan') void router.push({ path: `${STORE}/plans`, query: { business: id } });
   else if (actionId === 'view_invoices') void router.push({ path: `${BILLING}/invoices`, query: { business: id } });
   else if (actionId === 'view_invoice') void router.push({ path: `${BILLING}/invoices`, query: { business: id, status: 'open' } });
@@ -225,21 +245,33 @@ async function keepPlan(row: Row, id: string): Promise<void> {
 
 <template>
   <DataTable
+    v-model:search="query"
     testid="subscriptions"
+    server-side
+    searchable
     fill
     :title="$t('billing.subscriptions.title')"
     :rows="rows"
+    :total="total"
     :columns="columns"
     :actions="actions"
-    :search-keys="['name']"
     :search-placeholder="$t('billing.subscriptions.search')"
-    :page-size="50"
-    :page-size-chooser="false"
+    :page="table.page.value"
+    :page-size="table.pageSize.value"
+    :page-size-options="PAGE_SIZES"
+    :page-size-chooser="table.pageSizeChooser(total)"
+    :max-window="MAX_ROWS"
+    :sort="table.sorted.value?.sort"
+    :sort-dir="table.sorted.value?.dir"
     hide-toolbar-when-empty
     :loading="state.loading.value"
     :error="loadError"
     :labels="labels"
     :entity-label="entityLabel"
+    @page-change="table.goToPage"
+    @load-more="table.loadMore"
+    @page-size-change="table.setPageSize"
+    @sort-change="table.setSort"
     @action="onAction"
     @retry="state.retry()"
   >
@@ -331,7 +363,24 @@ async function keepPlan(row: Row, id: string): Promise<void> {
     </template>
 
     <template #empty>
+      <EmptyState
+        v-if="searching"
+        data-testid="subscriptions-no-results"
+        icon="ion:file-tray-outline"
+        :heading="$t('billing.subscriptions.noMatches')"
+      >
+        <template #action>
+          <ion-button
+            data-testid="subscriptions-show-all"
+            fill="outline"
+            @click="query = ''"
+          >
+            {{ $t('billing.subscriptions.showAll') }}
+          </ion-button>
+        </template>
+      </EmptyState>
       <div
+        v-else
         class="subscriptions-empty"
         data-testid="subscriptions-empty"
       >

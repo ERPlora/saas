@@ -63,8 +63,13 @@ export interface PlanRefOut {
 }
 
 /** `hubs.BusinessListIn`. */
+/** `hubs.BusinessSort`: a column of the list, a leading `-` for descending. */
+export type BusinessSort = 'name' | '-name' | 'status' | '-status' | 'last_opened_at' | '-last_opened_at';
+
 export interface BusinessListIn extends PageIn {
   search?: string;
+  /** Without it, the last opened first. */
+  sort?: BusinessSort;
 }
 
 /** `hubs.BusinessRowCanOut`: what a row's buttons do for this account, computed by the server. */

@@ -7,6 +7,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
+from base.ordering import sorts
 from billing.schemas.common import InvoiceBusinessOut
 
 InvoicePaymentStatus = Literal["open", "paid", "void"]
@@ -25,9 +26,16 @@ class InvoiceFilterIn(Schema):
     search: str | None = Field(None, max_length=64, description="Part of the number.")
 
 
+#: The columns the list sorts by, both ways.
+InvoiceSort = sorts("number", "date", "business", "total_cents", "status")
+
+
 class InvoiceListIn(InvoiceFilterIn):
     limit: int = Field(50, ge=1, le=100)
     offset: int = Field(0, ge=0)
+    sort: InvoiceSort | None = Field(
+        None, description="Column to sort by; a leading '-' sorts descending. Without it, the newest first."
+    )
 
 
 class InvoiceCanOut(Schema):

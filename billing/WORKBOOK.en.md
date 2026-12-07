@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:3fe2b14df2b07963c3136673e038b6d058f36e97441925430aed2d072c45f97a -->
+<!-- generated from WORKBOOK.md sha256:2d122dd43b66f45023a957e1572129cd147048a9723195a9348e451daeaed1fc -->
 
 ## What it is for and who it is for
 
@@ -473,7 +473,7 @@ Actor: owner, paying account
 Screen: Billing › Invoices
 Steps:
 1. **Billing** opens on **Invoices**, with ERPlora's invoices of all the account's businesses: Invoice, Date, Business, Amount and Status, from newest to oldest. What was paid for an app is a line of its business's invoice.
-2. Filter by business, status ("Paid", "Not collected") and year, or search by number; the filters are kept in the address.
+2. Filter by business, status ("Paid", "Not collected") and year from the table's funnel, or search by number; the filters are kept in the address. Tapping a column's header sorts by it, one way and the other.
 3. Tap "Download PDF" on a row (or select several and "Download PDF (n)", the download icon with the number of those that have a PDF), or "Download Excel" for the list of what is filtered, ready for the accountant.
 4. A credit note says "Credit note R1 · reason" and the invoice it corrects.
 5. "View invoice" opens its page (BILLING-F36).
@@ -489,7 +489,8 @@ Actor: owner, paying account
 Screen: Billing › Subscriptions
 Steps:
 1. In **Billing › Subscriptions** there is one row per paying business: the plan and its paid apps at their price without VAT (a cancelled one says "(until …)" and stops showing once it ends), the next invoice with VAT (with a scheduled downgrade, that of the new plan and billing, with its apps at the price of that billing; keeping the plan brings back the current one's) and the status. A deleted business shows "Being deleted", as its page does, with no next invoice and nothing to change, until the next pass ends its subscription in Stripe; then it stops showing.
-2. Each row has its actions: the main one in view ("View the invoice" if there is an uncollected one; otherwise "Keep it with my card", "Change plan" or "Keep the plan") and in "⋮" "View invoices" and "Cancel plan".
+2. Each row has its actions: the main one in view, with its icon and its words ("View the invoice" if there is an uncollected one; otherwise "Keep it with my card", "Change plan" or "Keep the plan"; on a phone, in "⋮", so the status shows) and in "⋮" "View invoices" and "Cancel plan".
+3. They search by business and sort by "Business", "Next invoice" or "Status" by tapping its header.
 In: the subscriptions of the businesses the account pays (a handed-over one too, while its card is the one charged) or owns.
 Out: nothing.
 If it fails: without paid businesses, "All your businesses are on Free" with "See plans"; without the payer's details, the next invoice cannot work out its VAT and it is said. An owner whose plan is charged to another account's card (the previous owner's after a transfer) sees "Paid with another account’s card": they neither change nor cancel it, they keep it with their card (HUBS-F28).

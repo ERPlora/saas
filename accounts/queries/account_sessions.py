@@ -83,12 +83,17 @@ def session_row(session, current: str | None) -> dict[str, Any]:
     ),
 )
 def session_list(ctx: OperationContext, data: SessionListIn) -> dict[str, Any]:
-    """Account → Security → Active sessions, a page at a time: this session first, then the rest by last use."""
+    """Account → Security → Active sessions, a page at a time: this session first, then the rest by last use, or all
+    of them by last use the way the person sorts."""
     from allauth.usersessions.models import UserSession
 
     user = account_of(ctx)
     current = current_session_key(ctx.request)
-    sessions = sorted(live_sessions(user), key=lambda session: session[1] != current)
+    sessions = live_sessions(user)
+    if data.sort == "last_seen_at":
+        sessions.reverse()
+    elif data.sort is None:
+        sessions.sort(key=lambda session: session[1] != current)
     page = [pk for pk, _ in sessions[data.offset : data.offset + data.limit]]
     found = UserSession.objects.in_bulk(page)
     return {

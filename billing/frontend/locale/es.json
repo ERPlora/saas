@@ -265,16 +265,10 @@
       "entity": "factura | facturas",
       "filters": {
         "business": "Negocio",
-        "allBusinesses": "Todos los negocios",
         "status": "Estado",
         "paid": "Pagadas",
         "open": "No cobradas",
-        "year": "Año",
-        "allYears": "Todos los años",
-        "button": "Filtros",
-        "buttonOn": "Filtros: {count} activo | Filtros: {count} activos",
-        "all": "Todas",
-        "clear": "Quitar filtros"
+        "year": "Año"
       },
       "pay": "Pagar",
       "pdf": "Descargar PDF",
@@ -327,6 +321,8 @@
     "subscriptions": {
       "title": "Suscripciones",
       "search": "Buscar por negocio",
+      "noMatches": "Ningún negocio coincide con la búsqueda",
+      "showAll": "Mostrar todo",
       "columns": {
         "business": "Negocio",
         "plan": "Plan",

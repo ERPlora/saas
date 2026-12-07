@@ -5,10 +5,9 @@
 // invitation, transfer the ownership), two as buttons and the rest in «⋮». «Invite» when the account may invite
 // (`invitable_roles`). Under the table, the places of the plan and what each role may do; above it, a pending
 // ownership offer the owner can withdraw. Each action is a dialog of its own; «Resend» needs none. The list fills the
-// section (a nested `.panel-fill` of the business's page); rows per page only when there are more members than the
-// shortest page. The list needs only the business's id, so it is asked for when the tab mounts, with the page's own
-// query (one `/api/live` stream); the tab shows once the business is there, since its pending offer and its dialogs
-// need it.
+// section (a nested `.panel-fill` of the business's page) and sorts by any column on the server. The list needs only
+// the business's id, so it is asked for when the tab mounts, with the page's own query (one `/api/live` stream); the
+// tab shows once the business is there, since its pending offer and its dialogs need it.
 import {
   businessStatusPill,
   DataTable,
@@ -23,10 +22,11 @@ import {
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
-import { computed, shallowRef, watch } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useLiveState } from '../../../frontend/live-state';
+import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
 import type { BusinessDetailOut } from '../../../frontend/sdk-types/hubs';
 import type { MemberAction, MemberRowOut } from '../../../frontend/sdk-types/hubs-members';
 import { useErrorText } from '../error-text';
@@ -59,23 +59,8 @@ const resend = useCommand('hubs.member.resend');
 const withdraw = useCommand('hubs.ownership.cancel');
 const { text } = useErrorText();
 
-const page = shallowRef(0);
-const pageSize = shallowRef(50);
-const windowPages = shallowRef(1);
-function goToPage(n: number): void {
-  page.value = n;
-  windowPages.value = 1;
-}
-function setPageSize(size: number): void {
-  pageSize.value = size;
-  goToPage(0);
-}
-
-const live = useLive('hubs.member.list', () => ({
-  hub_id: props.id,
-  limit: pageSize.value * windowPages.value,
-  offset: page.value * pageSize.value,
-}));
+const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'email', 'role', 'status', 'last_opened_at'] });
+const live = useLive('hubs.member.list', () => ({ hub_id: props.id, ...table.params.value }));
 // Truthful states: the stream down or no answer in time is the table's error.
 const load = useLiveState(live);
 const loadError = computed(() => (load.failed.value ? text(live.error.value) || t('saas.load.body') : undefined));
@@ -84,19 +69,21 @@ const seats = computed(() => live.data.value?.seats ?? { used: 0, limit: null })
 const invitableRoles = computed(() => live.data.value?.invitable_roles ?? []);
 const freeRoles = computed(() => live.data.value?.free_roles ?? []);
 const texts = computed(() => memberTexts(props.business));
-
-watch(live.data, (now) => {
-  if (now && now.rows.length === 0 && now.total > 0 && now.offset >= now.total) {
-    goToPage(Math.ceil(now.total / pageSize.value) - 1);
-  }
-});
+table.followResult(live.data);
 
 const columns = computed(() => [
-  { key: 'name', label: t('hubs.members.columns.name'), cell: 'name' },
-  { key: 'email', label: t('hubs.members.columns.email'), cell: 'email', priority: 4 },
-  { key: 'role_label', label: t('hubs.members.columns.role'), priority: 2, minWidth: '7rem' },
-  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', priority: 1 },
-  { key: 'last_opened_at', label: t('hubs.members.columns.lastAccess'), cell: 'last', priority: 3 },
+  { key: 'name', label: t('hubs.members.columns.name'), cell: 'name', sortable: true },
+  { key: 'email', label: t('hubs.members.columns.email'), cell: 'email', priority: 4, sortable: true },
+  {
+    key: 'role',
+    label: t('hubs.members.columns.role'),
+    format: (_: unknown, row: MemberRowOut) => row.role_label,
+    priority: 2,
+    minWidth: '7rem',
+    sortable: true,
+  },
+  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', priority: 1, sortable: true },
+  { key: 'last_opened_at', label: t('hubs.members.columns.lastAccess'), cell: 'last', priority: 3, sortable: true },
 ] satisfies DataTableColumn<MemberRowOut>[]);
 const labels = computed(() => ({
   add: t('hubs.members.invite'),
@@ -208,10 +195,13 @@ async function withdrawOffer(id: string): Promise<void> {
       :title="$t('hubs.members.title')"
       :rows="rows"
       :total="live.data.value?.total ?? 0"
-      :page="page"
-      :page-size="pageSize"
+      :page="table.page.value"
+      :page-size="table.pageSize.value"
       :page-size-options="PAGE_SIZES"
-      :page-size-chooser="(live.data.value?.total ?? 0) > PAGE_SIZES[0]"
+      :page-size-chooser="table.pageSizeChooser(live.data.value?.total ?? 0)"
+      :max-window="MAX_ROWS"
+      :sort="table.sorted.value?.sort"
+      :sort-dir="table.sorted.value?.dir"
       :loading="load.loading.value"
       :error="loadError"
       :addable="invitableRoles.length > 0"
@@ -219,9 +209,10 @@ async function withdrawOffer(id: string): Promise<void> {
       :entity-label="entityLabel"
       :columns="columns"
       :actions="actions"
-      @page-change="goToPage"
-      @load-more="windowPages += 1"
-      @page-size-change="setPageSize"
+      @page-change="table.goToPage"
+      @load-more="table.loadMore"
+      @page-size-change="table.setPageSize"
+      @sort-change="table.setSort"
       @add="inviting = true"
       @action="onAction"
       @retry="load.retry()"

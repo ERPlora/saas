@@ -20,10 +20,15 @@ export interface InvoiceFilterIn {
   search?: string | null;
 }
 
+/** `billing.InvoiceSort`: a column of the list, a leading `-` for descending. */
+export type InvoiceSort = 'number' | '-number' | 'date' | '-date' | 'business' | '-business' | 'total_cents' | '-total_cents' | 'status' | '-status';
+
 /** `billing.InvoiceListIn`. */
 export interface InvoiceListIn extends InvoiceFilterIn {
   limit?: number;
   offset?: number;
+  /** Without it, the newest first. */
+  sort?: InvoiceSort | null;
 }
 
 /** `billing.InvoiceBusinessOut`: `id` is null once the business is gone; its name stays as invoiced. */

@@ -7,6 +7,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
+from base.ordering import sorts
 from hubs.schemas.common import Email, InvitableRole, Page, PageIn, Role
 
 
@@ -29,8 +30,15 @@ class NotifyPeopleOut(Schema):
     id: UUID
 
 
+#: The columns the list sorts by, both ways.
+MemberSort = sorts("name", "email", "role", "status", "last_opened_at")
+
+
 class MemberListIn(PageIn):
     hub_id: UUID
+    sort: MemberSort | None = Field(
+        None, description="Column to sort by; a leading '-' sorts descending. Without it, the owner first."
+    )
 
 
 #: What the account may do on a row of the members page.

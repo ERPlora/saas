@@ -34,6 +34,21 @@ describe('InvoicesTab: the list', () => {
     expect(s.params()).toEqual([{ limit: 100, offset: 0 }]);
   });
 
+  it('sorts by any column on the server, both ways, from the first page', async () => {
+    const s = await setup();
+    await s.show(ROWS, undefined, 1, { total: 260 });
+    const sortable = s.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key);
+    expect(sortable).toEqual(['number', 'date', 'business', 'total_cents', 'status']);
+    s.table().vm.$emit('pageChange', 2);
+    await flush();
+
+    s.table().vm.$emit('sortChange', { sort: 'total_cents', dir: 'desc' });
+    await flush();
+
+    expect(s.params()).toEqual([{ limit: 25, offset: 0, sort: '-total_cents' }]);
+    expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['total_cents', 'desc']);
+  });
+
   it('follows the account’s invoices, the newest first, a page at a time', async () => {
     const s = await setup();
     expect(s.params()).toEqual([{ limit: 25, offset: 0 }]);
@@ -279,11 +294,11 @@ describe('InvoicesTab: a clean page', () => {
     expect(s.table().element.parentElement).toBe(s.wrapper.element);
   });
 
-  it('the toolbar holds one «Filters» control and asks for rows per page only past the shortest page', async () => {
+  it('the toolbar holds the table’s own «Filters» funnel and asks for rows per page only past the shortest page', async () => {
     const s = await setup();
     await s.show();
     expect(s.wrapper.findAll('.data-table__bar-main > ion-select[data-testid^="invoices-"]')).toHaveLength(0);
-    expect(s.testid('invoices-filters').exists()).toBe(true);
+    expect(s.testid('invoices-filters-toggle').exists()).toBe(true);
     expect(s.prop('pageSizeChooser')).toBe(false);
     await s.show(ROWS, undefined, 2, { total: 26 });
     expect(s.prop('pageSizeChooser')).toBe(true);
