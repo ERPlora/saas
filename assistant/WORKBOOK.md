@@ -209,7 +209,7 @@ Pasos:
 Entra: nombre, identificador, API, dirección, variable de la clave, activado, notas.
 Sale: el proveedor en la lista, con su clave si su variable la tiene (ASSISTANT-F09), listo para sus modelos.
 Si falla: una dirección que no es https se rechaza con «Usa una dirección https: la clave del proveedor viaja a ella.» (solo se admite sin https una dirección de la propia máquina); sin variable de la clave, «Este campo es obligatorio.»; un identificador repetido se rechaza; sin permiso, el admin no deja entrar.
-Implicados: ninguno
+Implicados: ASSISTANT-F02, ASSISTANT-F08, ASSISTANT-F09
 
 ### ASSISTANT-F02 Ver si un proveedor tiene su clave sin que se vea
 Estado: hecho

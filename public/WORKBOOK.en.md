@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:c0ad3a7e1e8458f9ca3ee289160db0bb2a5a33952e892a31b154941997ee4eca -->
+<!-- generated from WORKBOOK.md sha256:97a44a5b45223f4822a72a1b58b62f07999f724176d8825115e983c8a8037fd6 -->
 
 ## What it is for and who it is for
 
@@ -387,7 +387,7 @@ Steps:
 In: the guides published with the web, in English and in Spanish.
 Out: nothing saved.
 If it fails: a guide not yet translated is read in English, and so is a language without guides; nothing that is not a guide is ever shown. The help and the support page are not indexed.
-Involved: none
+Involved: ASSISTANT-F27
 
 ### PUBLIC-F16 Write to the team from the contact form
 Status: done

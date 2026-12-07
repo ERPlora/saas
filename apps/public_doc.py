@@ -177,7 +177,6 @@ def flow_fields(markdown: str, language: str) -> dict[str, dict[str, list[str]]]
 
 
 def _flow(flow_id: str, title: str, lines: list[str], words: Words) -> _Block:
-
     """A flow as the help publishes it: its title, steps and failure when done; nothing otherwise."""
     fields = _fields(lines, words)
     status = " ".join(line.strip() for line in fields.get(words.status, []))

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from apps.public_doc import WORDS, flow_fields
+from apps.public_doc import flow_fields
 from assistant.knowledge import user_part
 
 REPO = Path(__file__).resolve().parent.parent
@@ -26,7 +26,7 @@ SAYS = {
     "unlisted": "{} has a section and no row in the flows table",
     "unwritten": "{} is in the flows table and has no section",
     "unknown": "{} cites {}, which no WORKBOOK of this repository has",
-    "uncited": "{} says that nothing else is involved, but {} cite it",
+    "uncited": "{} says that nothing else is involved, but {} {} it",
 }
 #: A problem: the file, its kind, the flow it is about and the flow or flows it names.
 Problem = tuple[str, str, str, str]
@@ -150,6 +150,7 @@ Involved: none
 
 
 FILE = {"es": "WORKBOOK.md", "en": "WORKBOOK.en.md"}
+INVOLVED = {"es": "Implicados", "en": "Involved"}
 
 
 def problems(root: Path) -> list[Problem]:
@@ -183,10 +184,8 @@ def _read(root: Path, language: str) -> dict[str, tuple[dict[str, str], set[str]
     read = {}
     for book in sorted(root.glob(f"*/{FILE['es']}")):
         path = book.with_name(FILE[language])
-        if not path.is_file():
-            continue
         part = user_part(path.read_text(encoding="utf-8"), f"{path.parent.name}/{path.name}")
-        key = WORDS[language].keys[-1]
+        key = INVOLVED[language]
         flows = {
             flow: " ".join(" ".join(fields.get(key, [])).split()).partition(":")[2].strip()
             for flow, fields in flow_fields(part, language).items()
@@ -235,6 +234,13 @@ def tree(tmp_path):
     return tmp_path
 
 
+def said(problem: Problem) -> str:
+    """A problem as it is told: one flow cites, several cite."""
+    file, kind, flow, other = problem
+    verb = "cites" if kind == "uncited" and ", " not in other else "cite"
+    return f"{file}: {SAYS[kind].format(flow, other, verb)}"
+
+
 def problem_kinds(root: Path, kind: str) -> list[tuple[str, str, str]]:
     """Each problem of ``kind`` under ``root``: its file, its flow and what it names."""
     return [(file, flow, other) for file, this, flow, other in problems(root) if this == kind]
@@ -281,6 +287,26 @@ def test_a_flow_that_says_nothing_else_is_involved_is_cited_by_none(tree):
     assert problem_kinds(tree, "uncited") == [("base/WORKBOOK.md", "BASE-F02", "THING-F03")]
 
 
+def test_one_citing_flow_cites_and_several_cite(tree):
+    write(tree, THING, SPANISH.replace("Implicados: THING-F02\n", "Implicados: BASE-F02\n"), ENGLISH)
+    write(tree, "base", BASE.replace("Implicados: ninguno", "Implicados: ninguna otra app"), BASE_EN.replace("Involved: none", "no"))
+    assert [said(problem) for problem in problems(tree)] == [
+        "base/WORKBOOK.md: BASE-F02 says that nothing else is involved, but THING-F03 cites it"
+    ]
+
+    write(tree, THING, SPANISH.replace("Implicados: THING-F02\n", "Implicados: ninguna otra app\n"), ENGLISH.replace("Involved: THING-F02\n", "Involved: none\n"))
+    assert [said(problem) for problem in problems(tree) if problem[2] == "THING-F03"] == [
+        "thing/WORKBOOK.md: THING-F03 says that nothing else is involved, but BASE-F01, THING-F02 cite it",
+        "thing/WORKBOOK.en.md: THING-F03 says that nothing else is involved, but BASE-F01, THING-F02 cite it",
+    ]
+
+
+def test_a_workbook_without_its_english_translation_is_not_skipped(tree):
+    (tree / THING / "WORKBOOK.en.md").unlink()
+    with pytest.raises(FileNotFoundError):
+        problems(tree)
+
+
 def test_a_citation_that_is_not_returned_is_not_a_problem(tree):
     assert [problem for problem in problems(tree) if problem[2] == "THING-F02"] == []
 
@@ -295,5 +321,5 @@ def test_every_workbook_of_erplora_com_agrees_with_itself():
         found
     ), "the scan missed a WORKBOOK"
 
-    lines = [f"{file}: {SAYS[kind].format(flow, other)}" for file, kind, flow, other in problems(REPO)]
+    lines = [said(problem) for problem in problems(REPO)]
     assert lines == [], "\n".join(lines)
