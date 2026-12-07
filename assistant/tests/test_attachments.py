@@ -19,7 +19,8 @@ import pytest
 from django.test import Client
 
 from assistant import attachments
-from assistant.tests.conftest import openai_answer
+from assistant.models import AIModel, AIRoutingPolicy, AssistantUsage
+from assistant.tests.conftest import openai_answer, openai_tool_call
 from assistant.tests.doors import door, error_code, frames
 from config.tests.asgi_bodies import files_written
 from assistant.turn import TurnRefused, prepare
@@ -377,3 +378,83 @@ class TestInTheTurn:
 
         assert (response.status_code, error_code(response)) == (413, "payload_too_large")
         assert fake_provider.requests == []
+
+
+#: The tool the Hub obliges the model to call when it reads a received invoice or receipt.
+RECORD = {"type": "function", "name": "record_expense", "parameters": {"type": "object", "properties": {}}}
+JSON = "/internal/assistant/chat"
+STREAM = "/internal/assistant/chat/stream"
+
+
+def photo() -> dict:
+    return {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{PNG}"}}
+
+
+def scan() -> dict:
+    return document(scanned_pdf(), "application/pdf", "factura.pdf")
+
+
+@pytest.mark.django_db
+class TestInAReading:
+    """A turn that obliges a tool (the Hub reading a received invoice) has nobody to tell that its model cannot see: a
+    photo or a scanned PDF goes only to a model that sees images (the fallback, when the one that answers does not),
+    and with none the turn is refused before the model, spending nothing. A PDF with its text needs no sight."""
+
+    def reading(self, business, *parts, obliged: bool = True) -> dict:
+        turn = {"hub": business.slug, "messages": asking(*parts), "instructions": "Read it.", "tools": [RECORD]}
+        return {**turn, "tool_choice": "record_expense"} if obliged else turn
+
+    def asked(self, fake_provider) -> list[dict]:
+        return [seen.body for seen in fake_provider.requests if seen.path.endswith("/chat/completions")]
+
+    def blind(self, model) -> None:
+        AIModel.objects.filter(pk=model.pk).update(supports_vision=False)
+
+    def with_backup(self, answering) -> None:
+        backup = AIModel.objects.create(provider=answering.provider, model_id="gpt-backup", display_name="Backup", supports_vision=True)
+        AIRoutingPolicy.objects.filter(slot=AIRoutingPolicy.SLOT).update(fallback_model=backup)
+
+    @pytest.mark.parametrize("part", [scan, photo])
+    def test_the_fallback_that_sees_reads_what_the_one_that_answers_cannot(self, part, internal, business, answering, fake_provider):
+        self.blind(answering)
+        self.with_backup(answering)
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("record_expense", "{}"))
+
+        response = door(Client(), JSON, self.reading(business, part()))
+
+        assert response.status_code == 200
+        [asked] = self.asked(fake_provider)
+        assert asked["model"] == "gpt-backup"
+        assert asked["messages"][1]["content"][1]["type"] in ("file", "image_url")
+
+    @pytest.mark.parametrize("path", [JSON, STREAM])
+    @pytest.mark.parametrize("part", [scan, photo])
+    def test_with_no_model_that_sees_a_photo_or_a_scan_is_refused_spending_nothing(self, part, path, internal, business, answering, fake_provider):
+        self.blind(answering)
+
+        response = door(Client(), path, self.reading(business, part()))
+
+        assert (response.status_code, error_code(response)) == (503, "assistant.vision_unsupported")
+        assert response.json()["error"]["retriable"] is False
+        assert self.asked(fake_provider) == []
+        assert not AssistantUsage.objects.filter(hub=business, messages__gt=0).exists()
+
+    def test_a_pdf_with_its_text_is_read_by_a_model_that_cannot_see(self, internal, business, answering, fake_provider):
+        self.blind(answering)
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("record_expense", "{}"))
+
+        response = door(Client(), JSON, self.reading(business, document(pdf_with("Factura 42"), "application/pdf", "f.pdf")))
+
+        assert response.status_code == 200
+        [asked] = self.asked(fake_provider)
+        assert (asked["model"], "Factura 42" in asked["messages"][1]["content"][1]["text"]) == ("gpt-test", True)
+
+    def test_a_turn_that_obliges_no_tool_still_tells_a_model_that_cannot_see_about_the_scan(self, internal, business, answering, fake_provider):
+        self.blind(answering)
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("I cannot read it."))
+
+        response = door(Client(), JSON, self.reading(business, scan(), obliged=False))
+
+        assert response.status_code == 200
+        [asked] = self.asked(fake_provider)
+        assert "no text" in asked["messages"][1]["content"][1]["text"]
