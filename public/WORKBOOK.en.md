@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:555d7f898a4377366a8d37778c1fafe9c22d6194aa4305f950707a6893c8b0ab -->
+<!-- generated from WORKBOOK.md sha256:d8d041d9bb09ec7aabddb89f943b0b91fc042d9674f4a2701c0075ad59ea15f2 -->
 
 ## What it is for and who it is for
 
@@ -426,6 +426,7 @@ In: nothing.
 Out: nothing saved.
 If it fails: no page promises round-the-clock attention or another reply time; the support address, the chat and the reply time are written in one place, so they cannot contradict each other.
 Involved: PUBLIC-F39 (the devices page links to the support WhatsApp)
+
 ### PUBLIC-F19 Decide about cookies
 Status: done
 Actor: visitor

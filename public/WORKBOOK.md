@@ -436,6 +436,7 @@ Entra: nada.
 Sale: nada guardado.
 Si falla: ninguna página promete atención a todas horas ni otro plazo; el correo de soporte, el chat y el plazo se escriben en un solo sitio, así que no pueden contradecirse.
 Implicados: PUBLIC-F39 (la página de dispositivos enlaza al WhatsApp de soporte)
+
 ### PUBLIC-F19 Decidir sobre las cookies
 Estado: hecho
 Actor: visitante
