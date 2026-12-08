@@ -4,8 +4,8 @@
   on the row of the model asked before it is called and given back there if the turn failed before answering; the
   allowance adds the messages of every model. An account's claim that reaches 80 % of its month, or the last message,
   mails it once that month (``assistant.emails``).
-- ``assistant.usage.record``: what a turn, an embedding or the voice spent with a model (tokens, dictations,
-  characters read aloud) and its cost in USD, on the row of that model.
+- ``assistant.usage.record``: what a turn spent with a model (its tokens) and its cost in USD, on the row of that
+  model.
 """
 
 import logging

@@ -204,9 +204,8 @@ class MessageReleaseIn(Schema):
 
 
 class UsageRecordIn(Schema):
-    """What a turn (or an embedding, a dictation, a reading aloud) spent with ``model``, added to this month's row of the
-    caller and that model (empty when nothing names it: reading aloud has no engine today). ``tokens_input`` is all of
-    the input; ``tokens_cache_read`` and ``tokens_cache_write``, of it, what the provider's cache read and wrote."""
+    """What a turn spent with ``model``, added to this month's row of the caller and that model. ``tokens_input`` is all
+    of the input; ``tokens_cache_read`` and ``tokens_cache_write``, of it, what the provider's cache read and wrote."""
 
     caller: Caller
     model: str = Field(max_length=128)

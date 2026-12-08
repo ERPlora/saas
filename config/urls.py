@@ -194,7 +194,7 @@ urlpatterns = [
     path("internal/whatsapp/config", whatsapp_internal.config, name="internal_whatsapp_config"),
     path("internal/whatsapp/connect", whatsapp_internal.connect, name="internal_whatsapp_connect"),
     path("internal/whatsapp/disconnect", whatsapp_internal.disconnect, name="internal_whatsapp_disconnect"),
-    # The AI gateway (assistant/internal.py): the Hub's turn, its allowance, the documentation and the voice.
+    # The AI gateway (assistant/internal.py): the Hub's turn, its allowance and the documentation.
     path("internal/assistant/chat/stream", assistant_internal.chat_stream, name="internal_assistant_chat_stream"),
     path("internal/assistant/chat", assistant_internal.chat, name="internal_assistant_chat"),
     path("internal/assistant/usage", assistant_internal.usage, name="internal_assistant_usage"),

@@ -1,5 +1,5 @@
 """«Assistant usage records»: what each business (or demo) spent by month and model, its messages of the plan's
-allowance, tokens, dictations, characters read aloud and cost. Read only for everybody: rows are written by the gateway
+allowance, tokens and cost. Read only for everybody: rows are written by the gateway
 alone (``assistant.message.claim|release``, ``assistant.usage.record``)."""
 
 from django.contrib import admin
