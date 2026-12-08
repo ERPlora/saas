@@ -52,6 +52,16 @@ describe('downloadFile', () => {
     expect(revoke).toHaveBeenCalledWith('blob:http://localhost/1');
   });
 
+  it('a CSV is asked as CSV, and its charset does not make it another file', async () => {
+    const asked = serve(new Response('\ufeffNegocio;Estado\n', { headers: { 'Content-Type': 'text/csv; charset=utf-8' } }));
+    const { saved } = watchSaves();
+
+    await downloadFile('/api/lists/export?format=csv', 'text/csv', 'Negocios.csv');
+
+    expect(asked[0].init).toEqual({ headers: { Accept: 'text/csv' }, credentials: 'same-origin' });
+    expect(saved).toEqual(['Negocios.csv']);
+  });
+
   it('takes the page’s name when the server gives none', async () => {
     serve(new Response(new Blob(['%PDF']), { headers: { 'Content-Type': 'application/pdf' } }));
     const { saved } = watchSaves();

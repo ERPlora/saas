@@ -83,20 +83,6 @@ describe('browser.download', () => {
     expect(saves.revoke).toHaveBeenCalledExactlyOnceWith('blob:http://localhost/1');
   });
 
-  it('a CSV is asked as CSV, and its charset does not make it another file', async () => {
-    const asked = serve(
-      () =>
-        new Response('\ufeffInvoice,Date\n', {
-          status: 200,
-          headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="erplora-invoices-2026-10-14.csv"' },
-        }),
-    );
-    const saves = watchSaves();
-    await browser.download('/api/billing/invoices/csv', 'text/csv');
-    expect(asked[0].init).toEqual({ headers: { Accept: 'text/csv' }, credentials: 'same-origin' });
-    expect(saves.clicked.map((c) => c.download)).toEqual(['erplora-invoices-2026-10-14.csv']);
-  });
-
   it('without a name from the server, a name of its kind', async () => {
     serve(() => new Response('%PDF', { status: 200, headers: { 'Content-Type': 'application/pdf' } }));
     const saves = watchSaves();
@@ -133,7 +119,7 @@ describe('browser.download', () => {
     document.documentElement.lang = language;
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
     const saves = watchSaves();
-    const failure = await browser.download('/api/billing/invoices/csv', 'text/csv').catch((error: unknown) => error);
+    const failure = await browser.download('/api/billing/invoices/pdf?id=i-1', 'application/pdf').catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({ code: 'network_error', status: 0 });
     expect((failure as ApiError).message).toMatch(sentence);

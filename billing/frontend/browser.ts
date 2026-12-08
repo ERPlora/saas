@@ -8,14 +8,11 @@ import type { InputOf, OpName } from '@erplora/ui/sdk';
 import { downloadFile } from '../../frontend/download';
 import { OPERATION_ROUTES } from '../../frontend/generated/operation-routes';
 
-/** The files Billing downloads, by the type it asks for. */
-export type FileType = 'application/pdf' | 'text/csv';
+/** The files Billing downloads, by the type it asks for: an invoice's PDF. */
+export type FileType = 'application/pdf';
 
 /** Its name when the server gives none. */
-const FALLBACK_NAMES: Readonly<Record<FileType, string>> = {
-  'application/pdf': 'invoice.pdf',
-  'text/csv': 'invoices.csv',
-};
+const FALLBACK_NAMES: Readonly<Record<FileType, string>> = { 'application/pdf': 'invoice.pdf' };
 
 export const browser = {
   assign(url: string): void {

@@ -39,7 +39,8 @@ describe('BusinessListPage: the list', () => {
     });
     expect(s.prop<Record<string, string>>('labels')).toMatchObject({ add: 'Create business' });
     expect(s.prop('entityLabel')).toEqual({ one: 'business', many: 'businesses' });
-    expect(s.testid('businesses-lead').text()).toBe('Here you manage your businesses. Press «Open» to work in one.');
+    // No explanation above the list: what «Open» and «Manage» do is in the manual.
+    expect(s.testid('businesses-lead').exists()).toBe(false);
   });
 
   it('gives the table its row actions: «Open» pinned, «Manage» and «Recover» inline', async () => {
@@ -134,6 +135,18 @@ describe('BusinessListPage: a clean page', () => {
 
     expect(s.params().at(-1)).toEqual({ limit: 50, offset: 0, sort: '-last_opened_at' });
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['last_opened_at', 'desc']);
+  });
+
+  it('«Download» takes the whole list as it is searched and sorted, each column what it shows in words', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('update:search', 'plaza');
+    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'asc' });
+    await flush();
+
+    expect(s.prop('listQuery')).toEqual({ operation: 'hubs.business.list', params: { search: 'plaza', sort: 'name' } });
+    const downloaded = s.prop<Array<{ key: string; exportKey?: string }>>('columns').map((c) => c.exportKey ?? c.key);
+    expect(downloaded).toEqual(['name', 'host', 'status_label', 'plan.name', 'role_label', 'last_opened_at']);
   });
 
   it('on a phone the end of the scroll grows the rows up to the server’s 100, and past them the table pages', async () => {
@@ -267,7 +280,6 @@ describe('BusinessListPage: states', () => {
     expect(empty.text()).toContain('Free and no card: just the name and the country.');
     expect(empty.findComponent(BusinessCreateForm).exists()).toBe(true);
     expect(empty.text()).toContain('Invited? The invitation shows up here if you sign in with the email it was sent to.');
-    expect(s.testid('businesses-lead').exists()).toBe(false);
   });
 
   it('a search without matches says so instead of the form', async () => {

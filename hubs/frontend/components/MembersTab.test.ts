@@ -253,6 +253,17 @@ describe('MembersTab: a clean page', () => {
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['role', 'asc']);
   });
 
+  it('«Download» takes the whole team in its order, its role and its status in words', async () => {
+    const s = await setup();
+    await s.show(page());
+    s.table().vm.$emit('sortChange', { sort: 'email', dir: 'desc' });
+    await flush();
+
+    expect(s.prop('listQuery')).toEqual({ operation: 'hubs.member.list', params: { hub_id: 'h1', sort: '-email' } });
+    const downloaded = s.prop<Array<{ key: string; exportKey?: string }>>('columns').map((c) => c.exportKey ?? c.key);
+    expect(downloaded).toEqual(['name', 'email', 'role_label', 'status_label', 'last_opened_at']);
+  });
+
   it('on a phone the end of the scroll grows the rows up to the server’s 100, and past them the table pages', async () => {
     const s = await setup();
     await s.show(page(ROWS, { total: 260 }));

@@ -153,6 +153,10 @@ describe('SubscriptionsTab: the list', () => {
     await flush();
     expect(params().at(-1)).toEqual({ limit: 50, offset: 0, search: 'plaza', sort: '-next_invoice' });
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['next_invoice', 'desc']);
+    // «Download» takes the whole list as it is searched and sorted, each column what it shows in words or as an amount.
+    expect(s.prop('listQuery')).toEqual({ operation: 'billing.subscription.list', params: { search: 'plaza', sort: '-next_invoice' } });
+    const downloaded = s.prop<Array<{ key: string; exportKey?: string }>>('columns').map((c) => c.exportKey ?? c.key);
+    expect(downloaded).toEqual(['business.name', 'plan.name', 'modules.name', 'next_invoice.total_cents', 'status_label']);
   });
 
   it('says each plan and module at its net price, the next invoice with VAT, and the status', async () => {

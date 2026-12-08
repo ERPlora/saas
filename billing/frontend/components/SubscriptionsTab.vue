@@ -77,6 +77,12 @@ const live = useLive('billing.subscription.list', () => ({
   ...table.params.value,
   ...(search.value.trim() ? { search: search.value.trim() } : {}),
 }));
+/** What the table's «Download» reads: the list as it is searched and sorted, without its page. */
+const listQuery = computed(() => {
+  const sort = table.params.value.sort;
+  const params = { ...(search.value.trim() ? { search: search.value.trim() } : {}), ...(sort ? { sort } : {}) };
+  return { operation: 'billing.subscription.list', params };
+});
 const rows = computed<Row[]>(() =>
   (live.data.value?.rows ?? []).map((row) => ({ ...row, id: row.business.id ?? row.business.name, name: row.business.name })),
 );
@@ -138,11 +144,18 @@ function statusPill(row: Row): { tone: StatusPillTone; label: string } {
 }
 
 const columns = computed(() => [
-  { key: 'name', label: t('billing.subscriptions.columns.business'), cell: 'business', sortable: true },
-  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', priority: 3, minWidth: '9rem' },
-  { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', priority: 4 },
-  { key: 'next_invoice', label: t('billing.subscriptions.columns.next'), cell: 'next', priority: 2, sortable: true },
-  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', priority: 1, sortable: true },
+  { key: 'name', label: t('billing.subscriptions.columns.business'), cell: 'business', exportKey: 'business.name', sortable: true },
+  { key: 'plan', label: t('billing.subscriptions.columns.plan'), cell: 'plan', exportKey: 'plan.name', priority: 3, minWidth: '9rem' },
+  { key: 'modules', label: t('billing.subscriptions.columns.modules'), cell: 'modules', exportKey: 'modules.name', priority: 4 },
+  {
+    key: 'next_invoice',
+    label: t('billing.subscriptions.columns.next'),
+    cell: 'next',
+    exportKey: 'next_invoice.total_cents',
+    priority: 2,
+    sortable: true,
+  },
+  { key: 'status', label: t('billing.subscriptions.columns.status'), cell: 'status', exportKey: 'status_label', priority: 1, sortable: true },
 ] satisfies DataTableColumn<Row>[]);
 
 const labels = computed(() => ({ loadError: t('billing.subscriptions.loadError'), retry: t('billing.subscriptions.retry') }));
@@ -268,6 +281,7 @@ async function keepPlan(row: Row, id: string): Promise<void> {
     :error="loadError"
     :labels="labels"
     :entity-label="entityLabel"
+    :list-query="listQuery"
     @page-change="table.goToPage"
     @load-more="table.loadMore"
     @page-size-change="table.setPageSize"

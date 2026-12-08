@@ -135,7 +135,6 @@
     },
     "list": {
       "title": "Negocios",
-      "lead": "Aquí gestionas tus negocios. Pulsa «Abrir» para trabajar en uno.",
       "search": "Buscar por nombre o dirección web",
       "create": "Crear negocio",
       "loadError": "No hemos podido cargar tus negocios",
