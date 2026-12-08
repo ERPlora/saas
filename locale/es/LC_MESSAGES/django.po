@@ -1449,16 +1449,6 @@ msgctxt "amount in euros"
 msgid "€%(amount)s"
 msgstr "%(amount)s €"
 
-#: base/list_files.py
-msgctxt "list file"
-msgid "Yes"
-msgstr "Sí"
-
-#: base/list_files.py
-msgctxt "list file"
-msgid "No"
-msgstr "No"
-
 #: base/list_export.py
 msgid "This is not a list that can be downloaded."
 msgstr "Esta no es una lista que se pueda descargar."

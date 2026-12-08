@@ -758,9 +758,10 @@ Pasos:
 5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de
    la tabla se repite en cada página y, con muchas columnas, la página va apaisada. Los importes y las fechas van como
    se escriben en su idioma.
-6. El **CSV** lleva la marca para que Excel lea bien los acentos y, en español, las columnas separadas por «;» y los
-   importes con coma decimal, como los espera Excel; en inglés, «,» y punto. Las fechas, como `2026-12-08 10:30`. El
-   CSV de Facturas es el de la gestoría (BILLING-F22).
+6. El **CSV** es el mismo que el de las listas del Hub: lleva la marca para que Excel lea bien los acentos, las
+   columnas separadas por «,» y los importes con punto decimal en cualquier idioma, y las fechas como
+   `2026-12-08 10:30`. Para abrir la lista en una hoja de cálculo está el Excel. El CSV de Facturas es el de la gestoría
+   (BILLING-F22).
 7. El archivo se llama como la lista y el día («Negocios-2026-12-08.xlsx») y se guarda como cualquier descarga.
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
 Sale: el archivo descargado. No cambia nada. Un texto que una hoja de cálculo ejecutaría como una fórmula («=…», «+…»)

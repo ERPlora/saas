@@ -628,15 +628,15 @@ class TestTheCsv:
             "Accepted",
         ]
 
-    def test_in_spanish_semicolons_and_a_decimal_comma_as_excel_expects(
+    def test_in_spanish_too_commas_and_a_decimal_point_as_every_csv_of_erplora(
         self, owner, business
     ):
         issue(business, 1)
 
-        header, row = self.rows(self.export(owner, "es"), ";")
+        header, row = self.rows(self.export(owner, "es"), ",")
 
         assert header[0] == "Factura"
-        assert row[3:6] == ["29,99", "6,30", "36,29"]
+        assert row[3:6] == ["29.99", "6.30", "36.29"]
 
     def test_it_exports_what_the_filters_show_without_pages(
         self, owner, business, plans

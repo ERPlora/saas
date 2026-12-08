@@ -7,12 +7,12 @@ never the price list, so a promo code or a paid app shows as charged.
 from django.db.models import OuterRef, Subquery, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from live.list_files import Money
 
-from base.list_files import text_cell
 from billing.models import Invoice, InvoiceLine, PayingCustomer
 from billing.money import from_cents, to_cents
 from billing.queries.billing_report import CUSTOMER_KINDS, customer_kind
-from billing.queries.invoices import _csv_amount, rows_csv
+from billing.queries.invoices import rows_csv
 from hubs.models import Subscription
 from hubs.queries import payers
 
@@ -98,20 +98,20 @@ def paying_customer_values(field: str) -> list[str]:
 
 
 def _paying_customer_csv_columns() -> list:
-    def amount(customer, separator):
+    def amount(customer):
         cents = monthly_cents(customer)
-        return "" if cents is None else _csv_amount(cents, separator)
+        return None if cents is None else Money(cents, "EUR")
 
     return [
-        (_("Business"), lambda customer, sep: text_cell(customer.hub.name)),
-        (_("Payer"), lambda customer, sep: text_cell(paying_customer_payer(customer))),
-        (_("Country"), lambda customer, sep: text_cell(paying_customer_country(customer))),
-        (_("Customer"), lambda customer, sep: str(CUSTOMER_KINDS[paying_customer_kind(customer)])),
-        (_("Plan"), lambda customer, sep: text_cell(customer.plan.translated("name"))),
-        (_("Billing frequency"), lambda customer, sep: str(customer.get_billing_interval_display())),
+        (_("Business"), lambda customer: customer.hub.name),
+        (_("Payer"), paying_customer_payer),
+        (_("Country"), paying_customer_country),
+        (_("Customer"), lambda customer: str(CUSTOMER_KINDS[paying_customer_kind(customer)])),
+        (_("Plan"), lambda customer: customer.plan.translated("name")),
+        (_("Billing frequency"), lambda customer: str(customer.get_billing_interval_display())),
         (_("Monthly tax base (€)"), amount),
-        (_("Customer since"), lambda customer, sep: customer.customer_since.isoformat() if customer.customer_since else ""),
-        (_("Status"), lambda customer, sep: str(customer.get_status_display())),
+        (_("Customer since"), lambda customer: customer.customer_since),
+        (_("Status"), lambda customer: str(customer.get_status_display())),
     ]
 
 

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:990c02b89c6e01a93a2da3eb3c9b6d1eba9ca008aba11fac466caef3271b2b80 -->
+<!-- generated from WORKBOOK.md sha256:4ceecabdaa533da1f73271b64641a52bdb12e253125caeb48546b86cdd9cb9ae -->
 
 ## What it is for and who it is for
 
@@ -740,9 +740,9 @@ Steps:
 5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; the table's
    header repeats on every page and, with many columns, the page is landscape. The amounts and the dates are written as
    their language writes them.
-6. The **CSV** carries the mark Excel needs to read the accents and, in Spanish, the columns separated by ";" and the
-   amounts with a decimal comma, as Excel expects them; in English, "," and a point. The dates, as `2026-12-08 10:30`.
-   The CSV of Invoices is the accountant's (BILLING-F22).
+6. The **CSV** is the same as the Hub's lists: it carries the mark Excel needs to read the accents, the columns
+   separated by "," and the amounts with a decimal point in any language, and the dates as `2026-12-08 10:30`. To open
+   the list in a spreadsheet there is the Excel. The CSV of Invoices is the accountant's (BILLING-F22).
 7. The file is named after the list and the day ("Businesses-2026-12-08.xlsx") and is saved like any download.
 In: the list with its search, its filters and its order, and the chosen format.
 Out: the downloaded file. Nothing changes. A text a spreadsheet would run as a formula ("=…", "+…") comes out as text.

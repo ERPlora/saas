@@ -1,6 +1,7 @@
 """The download of a list of the panel (``base.list.export``, HUBS-F40): any list, asked with the filters, the search and
 the order its table has set, read whole as the person downloading it may read it (``base.list_reading``) and written to
-an Excel, a PDF or a CSV with the table's columns and headers (``base.list_files``).
+an Excel, a PDF or a CSV with the table's columns and headers (``live.list_files``, the Hub's too, in the panel's words:
+``base.list_writing``).
 
 A format an app writes itself (``LiveAppConfig.list_exports``: the CSV of Invoices for the accountant) comes from that
 export, with the filters it takes."""
@@ -13,15 +14,17 @@ from typing import Any
 from django.utils import formats, timezone
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
+from live import list_files
 from live.context import OperationContext
 from live.errors import InvalidPayload, PermissionDenied
+from live.list_files import Cell, Money, Table
 from live.meta import all_live_app_configs
 from live.operations import Operation, registry
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
-from base import list_files, list_reading
-from base.list_files import Cell, Money, Table
+from base import list_reading
+from base.list_writing import PanelWriting
 from base.schemas import ListColumnIn, ListExportIn
 
 #: The attribute of a module's ``LiveAppConfig`` naming the formats of its lists it writes itself: list → format →
@@ -63,7 +66,8 @@ def export_file(ctx: OperationContext, data: ListExportIn) -> dict:
     except list_reading.TooManyRows:
         raise InvalidPayload(too_long(data.format), code="base.list_too_long") from None
     title = data.title.strip() or gettext(UNTITLED)
-    table = Table(title, _heading(data), [column.label for column in columns], rows, ctx.language)
+    labels = [column.label for column in columns]
+    table = Table(title, _heading(data), labels, rows, PanelWriting(ctx.language))
     return {
         "filename": list_files.file_name(f"{title}-{timezone.localdate().isoformat()}", data.format),
         "content_type": CONTENT_TYPES[data.format],
