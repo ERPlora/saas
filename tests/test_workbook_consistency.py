@@ -286,6 +286,10 @@ def test_a_flow_that_says_nothing_else_is_involved_is_cited_by_none(tree):
     write(tree, "base", BASE.replace("Implicados: ninguno", "Implicados: ninguna otra app"), BASE_EN.replace("Involved: none", "no"))
     assert problem_kinds(tree, "uncited") == [("base/WORKBOOK.md", "BASE-F02", "THING-F03")]
 
+    write(tree, "base", BASE.replace("Implicados: ninguno", "Implicados: THING-F01"), BASE_EN.replace("none", "no other app"))
+    write(tree, THING, SPANISH, ENGLISH.replace("Involved: THING-F02\n", "Involved: BASE-F02\n"))
+    assert problem_kinds(tree, "uncited") == [("base/WORKBOOK.en.md", "BASE-F02", "THING-F03")]
+
 
 def test_one_citing_flow_cites_and_several_cite(tree):
     write(tree, THING, SPANISH.replace("Implicados: THING-F02\n", "Implicados: BASE-F02\n"), ENGLISH)
