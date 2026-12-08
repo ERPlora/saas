@@ -4173,14 +4173,14 @@ msgstr "La IA no tiene acceso directo a la base de datos."
 msgid "Devices · ERPlora"
 msgstr "Dispositivos · ERPlora"
 
-msgid "Which tablet or computer, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support."
-msgstr "Qué tableta u ordenador, impresora de tiques y cajón portamonedas comprar para usar ERPlora, con enlaces a las tiendas y cómo damos soporte a distancia."
+msgid "Which tablet, phone or computer, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support."
+msgstr "Qué tableta, teléfono u ordenador, impresora de tiques y cajón portamonedas comprar para usar ERPlora, con enlaces a las tiendas y cómo damos soporte a distancia."
 
 msgid "What to buy to use ERPlora"
 msgstr "Qué comprar para usar ERPlora"
 
-msgid "The tablets, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them."
-msgstr "Las tabletas, ordenadores, impresoras de tiques y cajones portamonedas que funcionan con ERPlora tal como salen de la tienda, con enlaces para comprarlos."
+msgid "The tablets, phones, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them."
+msgstr "Las tabletas, teléfonos, ordenadores, impresoras de tiques y cajones portamonedas que funcionan con ERPlora tal como salen de la tienda, con enlaces para comprarlos."
 
 #: templates/public/partials/nav_links.html templates/public/partials/footer_links.html
 msgid "Devices"
@@ -4195,6 +4195,18 @@ msgstr "Tabletas"
 
 msgid "Any tablet with Android and Google Play."
 msgstr "Cualquier tableta con Android y Google Play."
+
+msgid "These are the ones we suggest as the main device at the counter."
+msgstr "Estas son las que te sugerimos como dispositivo principal del mostrador."
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Any phone with Android 7 or later and Google Play."
+msgstr "Cualquier teléfono con Android 7 o superior y Google Play."
+
+msgid "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
+msgstr "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo principal o como segundo dispositivo."
 
 msgid "Computer"
 msgstr "Ordenador"
