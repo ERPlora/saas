@@ -16,21 +16,16 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.SeparateDatabaseAndState(
-            database_operations=[
-                migrations.RunSQL(
-                    sql=[
-                        f"ALTER TABLE {TABLE} DROP COLUMN transcriptions",
-                        f"ALTER TABLE {TABLE} DROP COLUMN speech_characters",
-                    ],
-                    reverse_sql=[
-                        f"ALTER TABLE {TABLE} ADD COLUMN transcriptions integer DEFAULT 0 NOT NULL "
-                        "CHECK (transcriptions >= 0)",
-                        f"ALTER TABLE {TABLE} ADD COLUMN speech_characters bigint DEFAULT 0 NOT NULL "
-                        "CHECK (speech_characters >= 0)",
-                    ],
-                ),
+        migrations.RunSQL(
+            sql=[
+                f"ALTER TABLE {TABLE} DROP COLUMN transcriptions",
+                f"ALTER TABLE {TABLE} DROP COLUMN speech_characters",
             ],
-            state_operations=[],
+            reverse_sql=[
+                f"ALTER TABLE {TABLE} ADD COLUMN transcriptions integer DEFAULT 0 NOT NULL "
+                "CHECK (transcriptions >= 0)",
+                f"ALTER TABLE {TABLE} ADD COLUMN speech_characters bigint DEFAULT 0 NOT NULL "
+                "CHECK (speech_characters >= 0)",
+            ],
         ),
     ]
