@@ -61,11 +61,7 @@ const { text } = useErrorText();
 
 const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'email', 'role', 'status', 'last_opened_at'] });
 const live = useLive('hubs.member.list', () => ({ hub_id: props.id, ...table.params.value }));
-/** What the table's «Download» reads: the whole team in its order, without its page. */
-const listQuery = computed(() => {
-  const sort = table.params.value.sort;
-  return { operation: 'hubs.member.list', params: { hub_id: props.id, ...(sort ? { sort } : {}) } };
-});
+const listQuery = table.listQuery('hubs.member.list', () => ({ hub_id: props.id }));
 // Truthful states: the stream down or no answer in time is the table's error.
 const load = useLiveState(live);
 const loadError = computed(() => (load.failed.value ? text(live.error.value) || t('saas.load.body') : undefined));

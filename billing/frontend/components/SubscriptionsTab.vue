@@ -64,25 +64,10 @@ const { text } = useErrorText();
 const { isWeb, surface } = useSurface();
 const keep = useCommand('billing.plan.keep');
 
-const search = shallowRef('');
 const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'next_invoice', 'status'] });
-const query = computed({
-  get: () => search.value,
-  set: (value: string) => {
-    search.value = value;
-    table.goToPage(0);
-  },
-});
-const live = useLive('billing.subscription.list', () => ({
-  ...table.params.value,
-  ...(search.value.trim() ? { search: search.value.trim() } : {}),
-}));
-/** What the table's «Download» reads: the list as it is searched and sorted, without its page. */
-const listQuery = computed(() => {
-  const sort = table.params.value.sort;
-  const params = { ...(search.value.trim() ? { search: search.value.trim() } : {}), ...(sort ? { sort } : {}) };
-  return { operation: 'billing.subscription.list', params };
-});
+const { search, query, searched } = table;
+const live = useLive('billing.subscription.list', () => ({ ...table.params.value, ...searched() }));
+const listQuery = table.listQuery('billing.subscription.list', searched);
 const rows = computed<Row[]>(() =>
   (live.data.value?.rows ?? []).map((row) => ({ ...row, id: row.business.id ?? row.business.name, name: row.business.name })),
 );

@@ -63,26 +63,10 @@ const { open, opening } = useOpenBusiness();
 const restore = useCommand('hubs.business.restore');
 
 // ── The list ──────────────────────────────────────────────────────────────────────────────────
-const search = shallowRef('');
 const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'status', 'last_opened_at'] });
-const query = computed({
-  get: () => search.value,
-  set: (value: string) => {
-    search.value = value;
-    table.goToPage(0);
-  },
-});
-
-const live = useLive('hubs.business.list', () => ({
-  ...table.params.value,
-  ...(search.value.trim() ? { search: search.value.trim() } : {}),
-}));
-/** What the table's «Download» reads: the list as it is searched and sorted, without its page. */
-const listQuery = computed(() => {
-  const sort = table.params.value.sort;
-  const params = { ...(search.value.trim() ? { search: search.value.trim() } : {}), ...(sort ? { sort } : {}) };
-  return { operation: 'hubs.business.list', params };
-});
+const { search, query, searched } = table;
+const live = useLive('hubs.business.list', () => ({ ...table.params.value, ...searched() }));
+const listQuery = table.listQuery('hubs.business.list', searched);
 
 const state = useLiveState(live, { isEmpty: (data) => data.rows.length === 0 });
 /** Why the list could not be loaded: the server's sentence, or the connection hint after the time limit. */

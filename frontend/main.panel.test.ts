@@ -8,12 +8,12 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('./__tests__/main
 vi.mock('@erplora/ui/components', async (original) => (await import('./__tests__/main-doubles')).componentsDouble(original));
 vi.mock('@erplora/ui/sdk', async (original) => (await import('./__tests__/main-doubles')).sdkDouble(original));
 
-import type { DataTableExportRequest } from '@erplora/ui/components';
 import { ApiError, createAllauthClient } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { embedSupportEmail } from '../accounts/frontend/__tests__/support-email';
 import { assign, fakeShell, importBoot, main, ME, renderShellHtml, setUpMain, shellOptions } from './__tests__/main-boot';
+import { askedTitles, listRequest } from './__tests__/list-download';
 import { sdk } from './__tests__/main-doubles';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -32,14 +32,9 @@ describe('the panel', () => {
     renderShellHtml({ ...ME, menu });
     const { router } = fakeShell();
     Object.assign(router, { currentRoute: { value: { path: '/dashboard/businesses' } } });
-    const asked: string[] = [];
-    vi.stubGlobal('fetch', (url: string) => {
-      asked.push(new URL(url, 'http://localhost').searchParams.get('title') ?? '');
-      return Promise.resolve(Response.json({ error: { code: 'x', message: 'x' } }, { status: 500 }));
-    });
+    const asked = askedTitles();
     await main.boot({});
-    const request: DataTableExportRequest = { operation: 'hubs.business.list', params: {}, format: 'csv', title: '', columns: [], filterColumns: [], filters: {} };
-    await shellOptions().chrome?.exportList?.(request).catch(() => undefined);
+    await shellOptions().chrome?.exportList?.(listRequest()).catch(() => undefined);
     vi.unstubAllGlobals();
     expect(asked).toEqual(['Negocios']);
   });

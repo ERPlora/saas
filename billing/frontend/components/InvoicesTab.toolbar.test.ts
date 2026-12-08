@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
 import { OPEN, PAID, setup, setUpInvoicesTab } from '../__tests__/invoices-tab';
+import { downloadedFields } from '../../../frontend/__tests__/list-download';
 import { flush } from '../__tests__/mount-billing';
 
 setUpInvoicesTab();
@@ -98,8 +99,7 @@ describe('InvoicesTab: filters and search', () => {
   it('each column downloads what it shows: the invoice’s name, its business and its status in words', async () => {
     const s = await setup();
     await s.show([PAID]);
-    const columns = s.prop<Array<{ key: string; exportKey?: string }>>('columns');
-    expect(columns.map((column) => column.exportKey ?? column.key)).toEqual([
+    expect(downloadedFields(s.prop('columns'))).toEqual([
       'name',
       'date',
       'business.name',

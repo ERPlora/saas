@@ -20,6 +20,7 @@ import { accessibleName, BYE, errorFrame, flush, subId } from '../__tests__/moun
 import { page, ROWS, row, setup, setUpBusinessListPage } from '../__tests__/business-list-page';
 import { INVITATION, OFFER } from '../__tests__/businesses';
 import BusinessCreateForm from '../components/BusinessCreateForm.vue';
+import { downloadedFields } from '../../../frontend/__tests__/list-download';
 
 setUpBusinessListPage();
 
@@ -41,6 +42,17 @@ describe('BusinessListPage: the list', () => {
     expect(s.prop('entityLabel')).toEqual({ one: 'business', many: 'businesses' });
     // No explanation above the list: what «Open» and «Manage» do is in the manual.
     expect(s.testid('businesses-lead').exists()).toBe(false);
+  });
+
+  it('«Download» takes the whole list as it is searched and sorted, each column what it shows in words', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('update:search', 'plaza');
+    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'asc' });
+    await flush();
+
+    expect(s.prop('listQuery')).toEqual({ operation: 'hubs.business.list', params: { search: 'plaza', sort: 'name' } });
+    expect(downloadedFields(s.prop('columns'))).toEqual(['name', 'host', 'status_label', 'plan.name', 'role_label', 'last_opened_at']);
   });
 
   it('gives the table its row actions: «Open» pinned, «Manage» and «Recover» inline', async () => {
@@ -135,18 +147,6 @@ describe('BusinessListPage: a clean page', () => {
 
     expect(s.params().at(-1)).toEqual({ limit: 50, offset: 0, sort: '-last_opened_at' });
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['last_opened_at', 'desc']);
-  });
-
-  it('«Download» takes the whole list as it is searched and sorted, each column what it shows in words', async () => {
-    const s = await setup();
-    await s.show(page(ROWS));
-    s.table().vm.$emit('update:search', 'plaza');
-    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'asc' });
-    await flush();
-
-    expect(s.prop('listQuery')).toEqual({ operation: 'hubs.business.list', params: { search: 'plaza', sort: 'name' } });
-    const downloaded = s.prop<Array<{ key: string; exportKey?: string }>>('columns').map((c) => c.exportKey ?? c.key);
-    expect(downloaded).toEqual(['name', 'host', 'status_label', 'plan.name', 'role_label', 'last_opened_at']);
   });
 
   it('on a phone the end of the scroll grows the rows up to the server’s 100, and past them the table pages', async () => {

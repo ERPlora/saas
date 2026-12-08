@@ -67,16 +67,8 @@ const year = computed(() => {
 });
 const years = yearOptions();
 
-const search = shallowRef('');
 const table = useServerTable({ pageSize: 25, pageSizes: PAGE_SIZES, sorts: ['number', 'date', 'business', 'total_cents', 'status'] });
-
-const query = computed({
-  get: () => search.value,
-  set: (value: string) => {
-    search.value = value;
-    table.goToPage(0);
-  },
-});
+const { search, query } = table;
 
 const filterFields = computed<DataTableFilterField[]>(() => [
   {
@@ -126,11 +118,7 @@ const filters = computed<InvoiceFilterIn>(() => ({
   ...(search.value.trim() ? { search: search.value.trim() } : {}),
 }));
 const filtered = computed(() => Object.keys(filters.value).length > 0);
-/** What the table's «Download» reads: the list as the filters, the search and the order show it, without its page. */
-const listQuery = computed(() => {
-  const sort = table.params.value.sort;
-  return { operation: 'billing.invoice.list', params: { ...filters.value, ...(sort ? { sort } : {}) } };
-});
+const listQuery = table.listQuery('billing.invoice.list', () => filters.value);
 
 // Other filters, other invoices: from the first page, nothing selected.
 watch(

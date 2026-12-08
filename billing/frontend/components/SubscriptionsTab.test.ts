@@ -20,6 +20,7 @@ import { accessibleName, apiError, closeRowMenu, describeCall, flush, mountBilli
 import CancelPlanDialog from './CancelPlanDialog.vue';
 import CheckoutModal from './CheckoutModal.vue';
 import SubscriptionsTab from './SubscriptionsTab.vue';
+import { downloadedFields } from '../../../frontend/__tests__/list-download';
 
 const viewport = (size: { width: number; height: number }) =>
   (window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }).happyDOM.setViewport(size);
@@ -155,8 +156,7 @@ describe('SubscriptionsTab: the list', () => {
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['next_invoice', 'desc']);
     // «Download» takes the whole list as it is searched and sorted, each column what it shows in words or as an amount.
     expect(s.prop('listQuery')).toEqual({ operation: 'billing.subscription.list', params: { search: 'plaza', sort: '-next_invoice' } });
-    const downloaded = s.prop<Array<{ key: string; exportKey?: string }>>('columns').map((c) => c.exportKey ?? c.key);
-    expect(downloaded).toEqual(['business.name', 'plan.name', 'modules.name', 'next_invoice.total_cents', 'status_label']);
+    expect(downloadedFields(s.prop('columns'))).toEqual(['business.name', 'plan.name', 'modules.name', 'next_invoice.total_cents', 'status_label']);
   });
 
   it('says each plan and module at its net price, the next invoice with VAT, and the status', async () => {

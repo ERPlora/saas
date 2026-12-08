@@ -5,6 +5,7 @@ import type { DataTableColumn, DataTableExportRequest } from '@erplora/ui/compon
 import { ApiError } from '@erplora/ui/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { askedTitles } from './__tests__/list-download';
 import { exportList, listExportUrl, shownFilters } from './export-list';
 
 afterEach(() => {
@@ -107,11 +108,7 @@ describe('exportList', () => {
   });
 
   it('a table without a title of its own is named after its screen, and one with it keeps its own', async () => {
-    const asked: string[] = [];
-    vi.stubGlobal('fetch', (url: string) => {
-      asked.push(new URL(url, 'http://localhost').searchParams.get('title') ?? '');
-      return Promise.resolve(Response.json({ error: { code: 'x', message: 'x' } }, { status: 500 }));
-    });
+    const asked = askedTitles();
 
     await exportList(request({ title: '' }), () => 'Negocios').catch(() => undefined);
     await exportList(request(), () => 'Facturación').catch(() => undefined);
