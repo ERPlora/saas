@@ -18,6 +18,7 @@ from live.errors import PermissionDenied
 from live.operations import AI, get
 
 from assistant import queries
+from assistant.queries.docs import docs_language
 from assistant.schemas import DocsSearchIn
 from assistant.tests.conftest import (  # noqa: F401 - the gateway's fixtures
     answering,
@@ -154,6 +155,16 @@ class TestTheSearch:
 
     def test_an_empty_index_finds_nothing(self, account):
         assert search(account) == []
+
+
+class TestTheLanguageOfTheDocumentation:
+    @pytest.mark.parametrize("language", ["es", "es-ES", "es_ES", " ES ", "es-419"])
+    def test_any_spanish_reads_the_spanish_documentation(self, language):
+        assert docs_language(language) == "es"
+
+    @pytest.mark.parametrize("language", ["en", "en-US", "fr", "ca-ES", "eu_ES", ""])
+    def test_any_other_language_reads_the_english_one(self, language):
+        assert docs_language(language) == "en"
 
 
 class TestItNeedsNoProvider:
@@ -295,9 +306,7 @@ class TestTheTool:
         assert f"`{tool_name('assistant.docs.search')}`" in text
         assert tool_name("assistant.docs.search") == "assistant__docs__search"
 
-    def test_the_model_reads_the_excerpts_through_the_panels_turn(self, client, account, answering, fake_provider, settings):
-        """As in production: the model that answers has its provider, and no provider of services is configured."""
-        settings.ASSISTANT_SERVICE_PROVIDER = "nobody"
+    def test_the_model_reads_the_excerpts_through_the_panels_turn(self, client, account, answering, fake_provider):
         excerpt("es", "Invita desde la ficha del negocio.", heading="Negocios > Invitar")
         fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("assistant__docs__search", '{"query": "¿Cómo invito?"}'))
         fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Desde la ficha del negocio."))

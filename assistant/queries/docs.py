@@ -12,7 +12,6 @@ from django.db.models import F, Q
 from live.context import OperationContext
 from live.operations import AI, INTERNAL, operation
 
-from assistant import media
 from base.surface import sells_nothing
 from assistant.models import SEARCH_CONFIGS, DocChunk
 from assistant.queries.gates import platform_only
@@ -51,8 +50,9 @@ SELLING_WORKBOOKS = tuple(
 
 
 def docs_language(language: str) -> str:
-    """The language of the documentation a person reads: Spanish for any Spanish, English for any other."""
-    return "es" if media.base_language(language or "") == "es" else "en"
+    """The language of the documentation a person reads: Spanish for any Spanish (``es``, ``es-ES``), English for any
+    other."""
+    return "es" if language.strip().split("-")[0].split("_")[0].lower() == "es" else "en"
 
 
 def question(query: str, language: str) -> SearchQuery | None:

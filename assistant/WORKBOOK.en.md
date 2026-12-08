@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:e6dd767d3f26efa20fc9f1d61318f8582cb3270d7595930a825c3d9679cc8719 -->
+<!-- generated from WORKBOOK.md sha256:e7d5f975994c87898394500f6f1d507ae8244d9a8f069fb91994e70e77e3adea -->
 
 ## What it is for and who uses it
 
@@ -10,7 +10,7 @@ which model answers and calls it. So the key never leaves erplora.com and the AI
 - One model answers and, if its provider fails, a fallback one.
 - Before a model answers it can be tried from the admin, with how long it takes, what it consumes and what it costs.
 - Each message a person writes to the assistant spends one of the monthly allowance of their business's plan (a demo
-  has 10 in its whole life); the rest (the tools, the attachments, the voice) spends no messages, but is measured;
+  has 10 in its whole life); the rest (the tools and the attachments) spends no messages, but is measured;
   searching the documentation spends nothing.
 - erplora.com uses the conversation to call the model and forgets it: it keeps it nowhere.
 
@@ -19,11 +19,11 @@ Who uses it:
 - **ERPlora's staff**, in erplora.com's admin, with the AI gateway's permissions. The support group does not have
   them: the keys are ERPlora's spend.
 - The **Hub's assistant** of each business (and of each demo): it sends erplora.com each turn, its attachments, the
-  questions about how something is done in ERPlora (ASSISTANT-F28) and the dictations, and shows the person what is
+  questions about how something is done in ERPlora (ASSISTANT-F28), and shows the person what is
   left of the allowance.
 - **ERPlora's staff**, in "Assistant usage records", see what each business spends with each model and what it costs.
 - The **person with an account** at erplora.com, in the panel: opens the assistant with the "Assistant" button of the
-  bar and asks or dictates to it (ASSISTANT-F21) about their businesses, what they pay and their account
+  bar and asks or dictates to it about their businesses, what they pay and their account
   (ASSISTANT-F25), with 30 messages a month (ASSISTANT-F26).
 
 ## Adopted reference
@@ -40,9 +40,8 @@ Who uses it:
 - **Assistants with an allowance** (ChatGPT, Claude, Gemini, Microsoft 365 Copilot, Shopify Magic): a number of
   messages per period by plan, which comes back when the next one starts; when it is spent the person is told and a
   plan up is offered; a message that fails before answering is not charged. The tools that are not the business's
-  are run by the server, never by the device; the voice is dictation to text and reading
-  aloud by the same provider (https://platform.openai.com/docs/guides/speech-to-text,
-  https://platform.openai.com/docs/guides/text-to-speech).
+  are run by the server, never by the device; the dictation and the reading aloud are done by the browser or the device itself (BASE-F94 and
+  BASE-F93 of the Hub), and erplora.com neither receives nor keeps their audio nor their text.
 - **Email notices of an allowance** (ASSISTANT-F29): one email on nearing the limit and another on reaching it, also in the
   products that already show it on screen. GitHub, at 90 % and 100 % of what the plan includes
   (https://docs.github.com/en/billing/concepts/budgets-and-alerts); HubSpot, at 75 % and 100 % of its monthly AI limit
@@ -82,18 +81,16 @@ Who uses it:
   does not answer and erplora.com works the same.
 - The prices per million tokens of each model are typed by the staff: the providers' APIs do not give them. Without
   a price, the trial says the consumption and a cost of zero.
-- The dictation is done by the services' provider (OpenAI): it must be added, enabled and with its key. The
-  documentation search needs no provider: erplora.com's own database does it.
-- The reading aloud is the device's: erplora.com has no voice of its own nor a voice provider to add (ASSISTANT-F22),
-  and the Hub and the panel read without asking it anything.
+- The documentation search needs no provider: erplora.com's own database does it.
+- The dictation and the reading aloud need no provider to add: the browser or the device itself does them, and
+  erplora.com neither receives nor keeps the audio nor the text read aloud.
 - The message allowance of each plan ("AI assistant messages a month") is typed in the admin of "Plans".
 
 ## Screens
 
 ### Admin: AI providers
 List of the providers with their API, whether enabled, their "Key variable" and their "Key": "In the environment" or
-"No key", never anything of the key. On top, if the services' provider cannot be used, a notice says what it lacks and
-where that is put (ASSISTANT-F02). Each provider's page has, in "Connection", its address, the "Key variable" (one
+"No key", never anything of the key. Each provider's page has, in "Connection", its address, the "Key variable" (one
 of the five of the environment) and whether it has the key; no field lets a key be typed. Below, its models, with
 their input and output price, their context and whether they are available. On top, "Choose models from the provider".
 
@@ -120,8 +117,7 @@ and "Cost" (in dollars).
 One row per business, month and model (a demo, one per model in its whole life; an account, one per month and model
 with the panel's assistant) with "Business, demo or account" (an account's, its email), "Month", "Model" (the name its
 provider gives it; "Not recorded" in the rows from before it was kept), "Messages", "Cost (USD)", "Input tokens",
-"Cache read tokens", "Cache write tokens", "Output tokens", "Embedding tokens", "Dictations" and "Characters read
-aloud". On top, the search box (by the
+"Cache read tokens", "Cache write tokens", "Output tokens", "Embedding tokens". On top, the search box (by the
 business's name or address, by the demo's address, by the account's email or by the model) and the months; on the
 right, the "By kind" filter ("Businesses", "Demos" or "Accounts"), the month's and the model's. Each row opens to see
 it whole, without being able to change it.
@@ -134,7 +130,7 @@ invoices or your account." and three shortcuts ("Which businesses do I have?", "
 I create a business?"); with one, the person's bubbles and the answers, with "Go to …" for the panel's screens they
 name, what was done under each change ("Done: …", "Not done, cancelled: …"), the speaker "Read aloud" (in the device's
 own voice) and "Report a problem". At the bottom, the notice of how many messages are left (from 80 % of the month), the clip to
-attach, the microphone "Dictate by voice" ("Stop recording" while it records; it spins while it transcribes) and the
+attach, the microphone "Dictate by voice" ("Stop recording" while it listens) and the
 box "Write a message…" with "Send" ("Stop" while it answers). A change the model asks for opens the card
 "Run this action?" on top, with "Cancel" and "Run it"; creating, deleting or changing the address of a business,
 offering it to someone else or cancelling its plan also ask to type "CONFIRM".
@@ -145,7 +141,7 @@ offering it to someone else or cancelling its plan also ask to type "CONFIRM".
 |---|---|
 | Loading | The normal loading of an admin page; when trying a model, "Sending…" and the "Send" button off until it ends ("Done."). In the panel's assistant, the bubble "The assistant is writing" until the first word and "Stop" instead of "Send". |
 | Empty | "0 AI providers" and the empty list; in "Assistant usage records", "0 assistant usage records" until a business's first message; a provider without a key says "No key"; without models that can answer, "No model can answer yet: add a provider with its key and choose its models." In the panel's assistant, "Ask me about your businesses, your invoices or your account." with its three shortcuts. |
-| Error | In "AI providers", if the services' provider cannot be used, on top "The documentation search and the dictation do not work: …" with what it lacks and where that is put. In "Choose models from the provider", the reason in red: "This provider has no key in the environment: fill the variable its page names.", "The provider did not give its models: …" or "The provider listed no chat models."; on the pages, the error in red next to the field: "Use an https address: the provider's key travels to it." or, without "Key variable", "This field is required."; when trying a model, in red: "The model did not answer: …", "Too many tries in a minute: wait a moment and try again." or "The try could not be sent: check the connection and try again.". In the panel's assistant, under the question: "The assistant is not available right now. Try again in a few minutes." with "Try again"; with the month spent, "You have used all the assistant's messages of this month (30 of 30). They renew on …" and "Each business has its own assistant, with its own messages: open the business to keep asking there.", without "Upgrade plan"; without a connection, in the foot, "No connection: you can write, and send when it is back."; under the box, what stops a dictation: "Microphone access is blocked. Allow it in your browser to dictate.", "Nothing was heard. Try again closer to the microphone.", "The recording is too long: dictate a shorter message." or "The audio could not be transcribed. Try again." |
+| Error | In "Choose models from the provider", the reason in red: "This provider has no key in the environment: fill the variable its page names.", "The provider did not give its models: …" or "The provider listed no chat models."; on the pages, the error in red next to the field: "Use an https address: the provider's key travels to it." or, without "Key variable", "This field is required."; when trying a model, in red: "The model did not answer: …", "Too many tries in a minute: wait a moment and try again." or "The try could not be sent: check the connection and try again.". In the panel's assistant, under the question: "The assistant is not available right now. Try again in a few minutes." with "Try again"; with the month spent, "You have used all the assistant's messages of this month (30 of 30). They renew on …" and "Each business has its own assistant, with its own messages: open the business to keep asking there.", without "Upgrade plan"; without a connection, in the foot, "No connection: you can write, and send when it is back."; under the box, what stops a dictation: "Microphone access is blocked. Allow it in your browser to dictate.", "Nothing was heard. Try again closer to the microphone.", "The audio could not be transcribed. Try again." |
 | No permission | Without the gateway's permissions, the admin answers there is no permission; whoever may only look sees the pages, with their variable and whether they have the key, without being able to change them. "Assistant usage records" cannot be changed nor deleted, not even by a superuser. Without a session, the panel sends to sign in and there is no "Assistant" button; a session that ends mid-conversation says "Your session has ended. Sign in again to keep talking." with "Sign in again". |
 
 ## Flows
@@ -171,8 +167,6 @@ offering it to someone else or cancelling its plan also ask to type "CONFIRM".
 | ASSISTANT-F17 | Do not keep the conversation | done |
 | ASSISTANT-F18 | Count the messages of each business's plan | done |
 | ASSISTANT-F19 | Read the attachments of a question | done |
-| ASSISTANT-F21 | Transcribe a voice dictation | done |
-| ASSISTANT-F22 | Read an answer aloud | done |
 | ASSISTANT-F23 | Receive the report of an answer of the assistant | done |
 | ASSISTANT-F24 | See what a business spent of the assistant | done |
 | ASSISTANT-F25 | Answer the panel's assistant of an account | done |
@@ -203,9 +197,8 @@ Steps:
 1. In "AI providers", the "Key" column of each provider says "In the environment" if its variable has a key, or "No key".
 2. On the provider's page, "Connection" says the same next to its "Key variable".
 3. Giving it a key, changing it or removing it is not done in the admin: it is done in the environment's secret (ASSISTANT-F09).
-4. If the services' provider (the one with the identifier "openai", which transcribes the dictation) cannot be used, the list warns on top "The dictation does not work: …" with what it lacks and where that is put: that it does not exist (it is added with OpenAI's API and `OPENAI_API_KEY` as its key variable), that it speaks another API ("OpenAI" is chosen), that it is off (it is turned on in its page) or that its variable has no key (OpenAI's key is put in that variable, in erplora.com's secret, and erplora.com is deployed). With the provider ready, it warns of nothing.
 In: the provider and its key variable.
-Out: whether the provider has its key, and whether the services' provider can be used. Neither the list, the page, the notices nor the log ever carry the key or any part of it.
+Out: whether the provider has its key. Neither the list, the page, the notices nor the log ever carry the key or any part of it.
 If it fails: a provider without a key shows as "No key" and its models neither answer nor can be tried (ASSISTANT-F06); whoever may only look sees the same without being able to change the page; without permission, the admin does not let in.
 Involved: ASSISTANT-F01, ASSISTANT-F09
 
@@ -323,7 +316,7 @@ Status: done
 Actor: the Hub's assistant of a business (or of a demo)
 Screen: none
 Steps:
-1. Every time a business's assistant asks erplora.com for something (a turn, the allowance left, a documentation search, a dictation, a reading aloud or a report), the request is signed with the secret the Hub and erplora.com share, with its time, and says which business it is for: its address, its identifier or, for a demo, the demo's address.
+1. Every time a business's assistant asks erplora.com for something (a turn, the allowance left, a documentation search or a report), the request is signed with the secret the Hub and erplora.com share, with its time, and says which business it is for: its address, its identifier or, for a demo, the demo's address.
 2. erplora.com checks the signature and that it is not older than five minutes before reading anything else.
 3. It looks for the business: it must exist and be working (active, or with a payment pending in its grace days); a demo is recognised by its address, and ERPlora's own business (HUBS-F39), though it has no plan, like any other.
 4. With the business recognised, the request goes on: the rate limit, the allowance and what it asked for apply to that business and to no other.
@@ -395,7 +388,7 @@ Status: done
 Actor: the Hub's assistant of a business
 Screen: none
 Steps:
-1. Each door of the assistant has a maximum of requests per hour for each business (and for each demo): 600 turns and allowance queries, 600 documentation searches, 120 dictations, 120 readings aloud and 60 reports.
+1. Each door of the assistant has a maximum of requests per hour for each business (and for each demo): 600 turns and allowance queries, 600 documentation searches and 60 reports.
 2. Only a request with a good signature and of a working business counts: a fake request spends nobody's limit.
 3. Over the maximum, the request is refused and it says how many seconds are left before asking again.
 In: each business's requests.
@@ -412,9 +405,9 @@ Steps:
 2. erplora.com only notes what was spent: the business's messages, tokens and cost in the month and, in its log, the figures of each call to the model (how many tools, how many characters of each part and how many tokens), without a word of what it was sent.
 3. If the provider fails, erplora.com's log only notes the status of the provider's answer, never its words (they may quote the conversation).
 In: the turn's conversation.
-Out: the answer for the Hub and what was spent; neither the database, nor the logs, nor the audit log keep a word of the conversation, its attachments, its dictations nor what is read aloud or what was searched on the web; what a search returns only reaches the model, in that turn, and neither its title nor its address is kept.
+Out: the answer for the Hub and what was spent; neither the database, nor the logs, nor the audit log keep a word of the conversation, its attachments nor what was searched on the web; what a search returns only reaches the model, in that turn, and neither its title nor its address is kept.
 If it fails: if something of the conversation reached a log, a test catches it before it ships.
-Involved: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F19, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F23
+Involved: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F19, ASSISTANT-F23
 
 ### ASSISTANT-F18 Count the messages of each business's plan
 Status: done
@@ -424,7 +417,7 @@ Steps:
 1. A business's allowance is that of the plan it has now ("AI assistant messages a month"); 0 is none, never unlimited. A demo has 10 messages in its whole life. ERPlora's own business (HUBS-F39), which has no plan nor charge, has 5,000 a month, fixed.
 2. Each message the person writes spends one when the turn starts, before calling the model; if two turns arrive at once with a single message free, only one passes.
 3. If the turn does not answer anything (the provider fails, the Hub cuts), the message goes back to the month it was taken from.
-4. Each turn adds its tokens and its cost to the business's month; the tools, the dictations and the voice are measured but spend no messages.
+4. Each turn adds its tokens and its cost to the business's month; the tools are measured but spend no messages.
 5. The Hub asks how much is left (how many were used, out of how many and when they come back) and shows it; the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC; a demo's does not come back.
 In: the business (or the demo) and its plan.
 Out: the message taken or given back and what was spent in the month (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
@@ -445,31 +438,6 @@ In: the question's images and documents.
 Out: what the model can read of each attachment, or a note if it cannot be read.
 If it fails: an attachment of more than about 9 MB or more than 20 attachments in a conversation refuse the turn as too big, cutting nothing and spending no message; a broken document, a protected one, one of a type that is not read or that would grow too much when opened is a note for the model, never a failed turn; a PDF the provider does not accept (for instance, with more pages than it reads at once) ends the turn with the notice that the provider refused the request, spending no message; an image or a document given by an address is not downloaded; the file's name reaches no log.
 Involved: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F25
-
-### ASSISTANT-F21 Transcribe a voice dictation
-Status: done
-Actor: the Hub's assistant of a business; the person with an account at erplora.com, in the panel's assistant
-Screen: Panel: Assistant
-Steps:
-1. The person dictates their question in the Hub or in the assistant of erplora.com's panel: they press "Dictate by voice", the browser asks for the microphone if it does not have it yet, they speak and press "Stop recording". The Hub sends erplora.com the audio, its type (WebM, Ogg, WAV, MP4, MP3 or FLAC) and, if it knows it, the language; the panel sends the same with the account's session, without a signature.
-2. erplora.com passes it to the services' provider from memory, without writing it to disk, and gives back the text and the language. The text lands in the box, after whatever was written, for the person to read and send: a dictation is never sent by itself.
-3. The dictation is counted in the business's month or, in the panel, in the account's; it spends no messages (the message is spent by the turn sent with that text).
-In: the business or, in the panel, the session's account; the audio, its type and its language.
-Out: the dictated text and its language (`assistant.usage.recorded`).
-If it fails: an audio over 2 MB is refused as too big; empty, badly encoded or of another type, it is refused saying what fails; without the services' provider configured, that it is not configured; if the provider fails, a gateway error that says whether it is worth repeating. Neither the audio nor the text stay kept nor in a log. In the panel, without a session there is no button and the request is refused; each account has the same maximum of 120 dictations an hour as a business; and what stops a dictation is said under the box, which stays as it was: a blocked microphone, where to allow it, recording nothing; a recording where nothing is heard, to try closer; too long, to dictate something shorter; and any refusal of the server (the hourly maximum and the provider included), that it could not be transcribed and to try again.
-Involved: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F24, ASSISTANT-F25, ASSISTANT-F26
-
-### ASSISTANT-F22 Read an answer aloud
-Status: done
-Actor: the Hub's assistant of a business, or the one of erplora.com's panel
-Screen: none
-Steps:
-1. The person presses the speaker "Read aloud" on an answer: the Hub and erplora.com's panel read it with the device's own voice, asking nothing of erplora.com, which has no voice of its own.
-2. If erplora.com is asked to read an answer all the same (the text, its language, Spanish or English, and a voice if wanted), it answers that reading aloud is not available, and whoever asked reads it with the device's voice. Nothing is counted and no message is spent.
-In: the business, the text, the language and the voice.
-Out: the answer that it is not available; the text stays neither kept nor in a log.
-If it fails: an empty text or a language other than Spanish or English are refused.
-Involved: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F24
 
 ### ASSISTANT-F23 Receive the report of an answer of the assistant
 Status: done
@@ -493,12 +461,12 @@ Screen: Admin: Assistant usage records
 Steps:
 1. In erplora.com's admin, open "Assistant usage records".
 2. Search the business by its name or its address (the demo by its address, the account by its email), or filter "By kind" ("Businesses", "Demos" or "Accounts"), by month and by model.
-3. Read its rows of the month, one per model: "Model", the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices: what was read from the provider's cache and written to it, at its own, and the rest of the input at the input's), "Input tokens" (all of the input), "Cache read tokens" and "Cache write tokens" (of the input, what the provider read from its cache and what it wrote to it), "Output tokens", "Embedding tokens", "Dictations" and "Characters read aloud". The month's allowance counts the messages of all its models; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
+3. Read its rows of the month, one per model: "Model", the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices: what was read from the provider's cache and written to it, at its own, and the rest of the input at the input's), "Input tokens" (all of the input), "Cache read tokens" and "Cache write tokens" (of the input, what the provider read from its cache and what it wrote to it), "Output tokens", "Embedding tokens". The month's allowance counts the messages of all its models; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
 4. Open the row to see it whole, with when it was created and when it changed.
 In: the business, the demo or the account and the month.
 Out: what the business (or the account) spent in the month with each model, without being able to change it.
 If it fails: nobody can add, change nor delete a row, not even a superuser (deleting the month's row gave the business its whole allowance back); a team member without the permission to see it does not enter.
-Involved: ASSISTANT-F18, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F26
+Involved: ASSISTANT-F18, ASSISTANT-F26
 
 ### ASSISTANT-F25 Answer the panel's assistant of an account
 Status: done
@@ -506,7 +474,7 @@ Actor: the person with an account at erplora.com
 Screen: Panel: Assistant
 Steps:
 1. The person, signed in to erplora.com's panel, presses "Assistant" at the end of the bar and the assistant's panel opens: beside the screen from 768 px, on top of it on a phone. Without a conversation, they see "Ask me about your businesses, your invoices or your account." with three shortcuts.
-2. They write to the assistant, dictate to it (see ASSISTANT-F21) or press a shortcut ("Which businesses do I have?", "How much do I pay a month?", "How do I create a business?"); until the first word of the answer they see the bubble "The assistant is writing".
+2. They write to the assistant, dictate to it with the browser's own speech recognition (BASE-F94 of the Hub; the audio passes neither through the Hub nor through erplora.com) or press a shortcut ("Which businesses do I have?", "How much do I pay a month?", "How do I create a business?"); until the first word of the answer they see the bubble "The assistant is writing".
 3. erplora.com offers the model the panel's tools this account may use (its businesses and their people, the plans, its invoices and subscriptions, its account, the catalogue of apps), first those of what was asked, and always the list of its businesses; last, the search of the rest, the same as the Hub's assistant's. If none of the tools it is offered does what was asked ("everything's way too bright at night, can you darken this screen?" names no theme), the model searches for the task among all the account's and the next round offers it what it found; the instructions ask it not to answer that something cannot be done, that there is none, that it does not know or that it is not its own without having searched for it, nor to take what the account has from the list of businesses or the documentation; it never finds one the account may not use nor, where nothing is sold, the Store's: there, if what it searches for is the Store's (the catalogue of apps, cancelling a plan or undoing the cancellation), the search gives the model the sentence of erplora.com to answer with.
 4. A read the model asks for runs on its own, as the person themselves: it never sees a business that is not theirs. The model also knows the names of the account's businesses, never another's, because a name like «Base Camp» does not say it is a business: «QA Base ahora lo voy a llevar en inglés» or «switch Base Camp to Spanish» show the card of that business's language (HUBS-F15), and «cámbiame a inglés», the one of the account's language (ACCOUNTS-F22).
 5. A change the model asks for stops at the card "Run this action?", which says what it will do, where (the panel's screen: "Businesses", "Billing", "Account" or "Store") and with which data, naming the business by its name and the country by its own in their language ("Country: Spain"), and the rest the model picked from a list as that list said it, never by its id: a person of the business or their invitation by their name or, without one, their email ("Cancel invitation in Businesses: marina@correo.com"; when offering a business, "Offered to: Tom Ruiz"), an API key by its name, an invitation to the account or a business offered to it by that business, and a transfer the account offered by the email of who receives it; what no list told it does not show; a value of a closed list (the language, the theme, the country) carries the name of its datum in front also when it goes first, because alone it does not say what changes: "Change preferences in Account: Language: Español", never a bare "Español"; the same goes for the account's first or last name (ACCOUNTS-F21), which may be changed apart: "Change profile in Account: Last name: García"; it is only done if the person presses "Run it", and "Cancel" changes nothing. Creating, deleting or changing the address of a business, offering it to someone else or cancelling its plan also ask to type "CONFIRM". When cancelling the plan, the card first shows what Billing's "Cancel the plan" dialog says (BILLING-F13): the plan it stays on and until which day it is paid (the business's own day), that it then moves to Free, which modules turn off that day, how many people and devices Free covers against the people it has now and, if there is one, the unpaid invoice, which stays owed. Changing plan is not done from the chat but in the Store (BILLING-F11), which shows first what will be charged: the assistant says it is done there and links it.
@@ -515,7 +483,7 @@ Steps:
 In: the conversation (it lives in the person's browser), the tools the model asked for and the person's answer to its card.
 Out: what was done and its result, the card of the change that waits, the text as it arrives, the allowance left and the close; what each tool does leaves its own trace (`hubs.business.created`…), never the conversation.
 If it fails: without a session, the panel sends to sign in and there is no "Assistant" button, and a session that ends mid-conversation asks to sign in again; with the month's allowance spent, the first notice is the allowance spent, with how many were used and when they come back, and that each business has its own assistant, without "Upgrade plan" (see ASSISTANT-F26); with too many turns in a row, it says to wait a moment; without a model that answers, that the assistant cannot answer now, with "Try again"; without a connection, the foot says so. A tool the account does not have, or that is not for the chat (downloading a file, creating an API key, opening the payment, entering a business), never runs. Without the word typed or with a "no", the change is not made and the model says so, without sending the person to confirm a card that is already closed; that "no" stands until the person writes again: if the model asks for the same change again, no other card and no other "Not done" come. Data the change does not take (a country ERPlora does not serve, a value outside its list) or a change that cannot be made (cancelling the plan of a business on Free, or of one another account pays for) never reach the card: they go back to the model, which corrects them within the same question, and the person confirms only once. A new business that cannot be created (the account already has its free business, belongs to ERPlora's staff or there is no Free plan) does not reach the card either: the model says why and, if it is the free business, to change the plan of the one it has (HUBS-F01). Where nothing is sold (the account opened from the installed app), neither the Store nor its plan changes are offered. Past twenty rounds of tools in a single question, as many as the Hub's assistant allows, it stops: it is a brake against loops, not an allowance.
-Involved: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F19, ASSISTANT-F21, ASSISTANT-F23, ASSISTANT-F26, ASSISTANT-F29, ACCOUNTS-F21, HUBS-F01, HUBS-F09, BILLING-F01, BILLING-F11, BILLING-F13
+Involved: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F19, ASSISTANT-F23, ASSISTANT-F26, ASSISTANT-F29, ACCOUNTS-F21, HUBS-F01, HUBS-F09, BILLING-F01, BILLING-F11, BILLING-F13
 
 ### ASSISTANT-F26 Count an account's messages with the panel's assistant
 Status: done
@@ -523,13 +491,13 @@ Actor: the person with an account at erplora.com
 Screen: none
 Steps:
 1. Each account has 30 messages a month with the panel's assistant, whatever businesses it has and whatever their plans; each business's allowance is apart, its plan's in its Hub (see ASSISTANT-F18).
-2. Each message the person writes spends one when the turn starts, before calling the model; the return with the results of the tools the model asked for spends no other, nor does a dictation, which is only measured (see ASSISTANT-F21).
+2. Each message the person writes spends one when the turn starts, before calling the model; the return with the results of the tools the model asked for spends no other.
 3. If the turn does not answer anything (the provider fails, the person cuts), the message goes back to the month it was taken from.
 4. The panel asks how much is left (how many were used, out of how many and when they come back); the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC.
 In: the session's account.
 Out: the message taken or given back and what was spent in the account's month (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`, with the account).
 If it fails: with no free messages, the turn is refused with the allowance spent and the date they come back; there is no plan to go up nor loose packs. An account never spends its businesses' messages, nor a business its account's; deleting the account deletes its rows.
-Involved: ASSISTANT-F18, ASSISTANT-F21, ASSISTANT-F24, ASSISTANT-F25, ASSISTANT-F29
+Involved: ASSISTANT-F18, ASSISTANT-F24, ASSISTANT-F25, ASSISTANT-F29
 
 ### ASSISTANT-F27 Search the documentation from the panel
 Status: done

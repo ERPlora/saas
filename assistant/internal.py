@@ -1,7 +1,7 @@
-"""The assistant's doors erplora.com serves to the Hub: ``POST /internal/assistant/…`` (the turn,
-live or at once, the allowance, the search in ERPlora's documentation, the report of an answer) and
-``POST /internal/speech/…`` (the dictation and the reading aloud). The Hub never speaks to a provider: it calls these,
-and erplora.com keeps the provider's key, chooses the model, counts the plan's messages and forgets the conversation.
+"""The assistant's doors erplora.com serves to the Hub: ``POST /internal/assistant/…`` (the turn, live or at once,
+the allowance, the search in ERPlora's documentation, the report of an answer). The Hub never speaks to a provider: it
+calls these, and erplora.com keeps the provider's key, chooses the model, counts the plan's messages and forgets the
+conversation.
 
 Server to server, signed as every ``/internal`` call (``accounts.signing``: v1 over the body or v2 over the method,
 the path and the body; ±300 s; the current or the previous secret), so no CSRF token. Plain Django views, as
@@ -19,8 +19,6 @@ passed). An operation's refusal is its envelope ``{"error": {"code", "message"}}
 from __future__ import annotations
 
 import asyncio
-import base64
-import binascii
 import json
 import logging
 import time
@@ -36,21 +34,15 @@ from live.errors import OperationError
 from pydantic import BaseModel, ValidationError
 
 from accounts.signing import live_secrets, may_be_signed, verify_signed
-from assistant import media, queries, services, turn
+from assistant import queries, services, turn
 from assistant.schemas import (
     Caller,
     CallerIn,
-    DictationIn,
     DocsSearchDoorIn,
     DocsSearchIn,
-    NoInput,
     ReportIn,
     ReportSendIn,
-    SpeechIn,
-    SynthesizeIn,
-    TranscribeIn,
     TurnIn,
-    UsageRecordIn,
 )
 from assistant.services.platform_actor import platform_context
 from assistant.turn import Refused, refusal
@@ -191,88 +183,6 @@ async def chat(call: Call) -> HttpResponse:
         return refusal(502, error.pop("code"), error.pop("message"), quota=usage, **error)
     body = {key: value for key, value in turn.response_frame(started, outcome).items() if key != "type"}
     return JsonResponse({**body, "quota": usage})
-
-
-# --- Voice ----------------------------------------------------------------------------
-
-#: The body of a dictation: its audio in base64 and a little more.
-TRANSCRIBE_BODY_BYTES = 4 * 1024 * 1024
-
-
-async def services_connection():
-    """The services' provider, or 503 ``assistant.provider_not_configured``."""
-    try:
-        return await sync_to_async(queries.provider_keys.service_connection)(platform_context(), NoInput())
-    except OperationError as refused:
-        if refused.code != "assistant.provider_not_configured":
-            raise
-        logger.warning("assistant.media.no_provider")
-        raise Refused(503, refused.code, refused.message, retriable=False) from None
-
-
-def media_failed(problem: media.MediaFailed) -> JsonResponse:
-    return refusal(502, problem.code, turn.MESSAGES[problem.code], retriable=problem.retriable)
-
-
-async def record(caller: Caller, model: str, **spent) -> None:
-    await sync_to_async(services.turn_usage.usage_record)(
-        platform_context(), UsageRecordIn(caller=caller, model=model, **spent)
-    )
-
-
-async def dictation(caller: Caller, data: DictationIn) -> dict:
-    """The text of a dictation for ``caller``, counted in its month and spending no message: ``{text, language}``
-    (``language`` as asked, base code; empty: the model found it). A ``Refused`` for what it cannot transcribe: 422 what
-    is not audio, 413 over ``MAX_AUDIO_BYTES``, 503 without the services' provider, 502 when it fails. Awaits the
-    provider, so never inside a transaction. The Hub's door, and the panel's route (``base.assistant.transcribed``)."""
-    try:
-        audio = base64.b64decode(data.audio, validate=True)
-    except (binascii.Error, ValueError):
-        raise Refused(422, "invalid_payload", "The body is not the door's contract.", fields={"audio": "not valid base64"}) from None
-    if not audio:
-        raise Refused(422, "invalid_payload", "The body is not the door's contract.", fields={"audio": "empty"})
-    if len(audio) > media.MAX_AUDIO_BYTES:
-        raise Refused(413, "payload_too_large", f"The audio exceeds {media.MAX_AUDIO_BYTES} bytes.")
-    service = await services_connection()
-    language = media.base_language(data.language)
-    try:
-        text = await media.transcribe(service, audio, data.mime_type, language)
-    except media.MediaFailed as problem:
-        raise Refused(502, problem.code, turn.MESSAGES[problem.code], retriable=problem.retriable) from None
-    await record(caller, media.TRANSCRIBE_MODEL, transcriptions=1)
-    return {"text": text, "language": language}
-
-
-@door(TranscribeIn, bucket="transcribe", rate="ASSISTANT_TRANSCRIBE_RATELIMIT", max_bytes=TRANSCRIBE_BODY_BYTES)
-async def transcribe(call: Call) -> HttpResponse:
-    """The text of a dictation (``dictation``)."""
-    return JsonResponse(await dictation(call.caller, call.data))
-
-
-async def speech(caller: Caller, data: SpeechIn) -> bytes:
-    """``data.text`` read for ``caller`` by the engine (cut to ``MAX_SPEECH_CHARS``), as an mp3, in the voice asked or its
-    own for ``data.language``; the characters read are counted in its month and spend no message. A ``Refused`` for what
-    it cannot read: 503 ``assistant.speech_unavailable`` without an engine, as erplora.com is today (the caller reads with
-    the device's voice), 502 when it fails. Awaits the engine, so never inside a transaction. The Hub's door, and the
-    panel's route (``base.assistant.spoken``)."""
-    engine = media.SPEECH_ENGINE
-    if engine is None:
-        logger.warning("assistant.media.no_speech_provider")
-        raise Refused(503, "assistant.speech_unavailable", "Reading aloud is not available.", retriable=False)
-    text = media.speech_text(data.text)
-    try:
-        audio = await engine(text, data.language, data.voice)
-    except media.MediaFailed as problem:
-        raise Refused(502, problem.code, turn.MESSAGES[problem.code], retriable=problem.retriable) from None
-    # No engine reads aloud today, so no model is named: its characters go to the row without a model.
-    await record(caller, "", speech_characters=len(text))
-    return audio
-
-
-@door(SynthesizeIn, bucket="synthesize", rate="ASSISTANT_SYNTHESIZE_RATELIMIT")
-async def synthesize(call: Call) -> HttpResponse:
-    """``text`` spoken, ``audio/mpeg`` (``speech``)."""
-    return HttpResponse(await speech(call.caller, call.data), content_type="audio/mpeg")
 
 
 # --- ERPlora's documentation --------------------------------------------------------------------

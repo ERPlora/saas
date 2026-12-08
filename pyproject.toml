@@ -179,6 +179,5 @@ ignore_imports = [
     "accounts.models -> accounts.queries.account_lookup",
     "accounts.models -> accounts.services.account_businesses",
     "assistant.attachments -> assistant.turn",
-    "assistant.schemas -> assistant.media",
     "billing.vat -> billing.queries",
 ]

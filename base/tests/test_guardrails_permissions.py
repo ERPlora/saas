@@ -119,7 +119,6 @@ SYSTEM_ONLY = frozenset(
         "assistant.message.claim",
         "assistant.message.release",
         "assistant.report.send",
-        "assistant.service.connection",
         "assistant.usage.record",
         "fiscal.representation.notify",
         "fiscal.representation.submit",

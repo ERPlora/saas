@@ -13,7 +13,6 @@ from django.test import Client
 from django.utils import timezone
 
 from assistant import queries, services
-from assistant.media import TRANSCRIBE_MODEL
 from assistant.models import AIModel, AIRoutingPolicy, AssistantUsage
 from assistant.schemas import Caller, ClaimIn, MessageReleaseIn, UsageRecordIn
 from assistant.services.platform_actor import platform_context
@@ -213,9 +212,9 @@ class TestWhatIsRecordedHasItsModel:
         record = UsageRecordIn(caller=caller_of(business), model="gpt-test", tokens_input=500, cost_usd="0.00001")
 
         services.turn_usage.usage_record(platform_context(), record)
-        services.turn_usage.usage_record(platform_context(), record.model_copy(update={"model": TRANSCRIBE_MODEL}))
+        services.turn_usage.usage_record(platform_context(), record.model_copy(update={"model": "gpt-another"}))
 
-        assert set(spent_by_model(hub=business)) == {"gpt-test", TRANSCRIBE_MODEL}
+        assert set(spent_by_model(hub=business)) == {"gpt-test", "gpt-another"}
 
 
 class TestTheMigration:

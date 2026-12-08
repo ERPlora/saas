@@ -727,14 +727,6 @@ msgstr ""
 "región Alemania (Fráncfort):"
 
 #: templates/public/legal/privacy.html
-msgid "OpenAI Ireland Ltd. (Ireland) — OpenAI API:"
-msgstr "OpenAI Ireland Ltd. (Irlanda) — API de OpenAI:"
-
-#: templates/public/legal/privacy.html
-msgid "provider of the voice and search fingerprint services the AI assistant uses BY DEFAULT. It transcribes voice dictation into text (it receives the audio of the recording) and, when your hub asks for them, it computes the search fingerprints, or embeddings, of your hub's index (it receives the texts to index). Used ONLY when someone in your hub, or in the assistant of your account's panel on erplora.com, uses one of these functions. Processing may take place outside the European Economic Area (section 6). Under its own DPA."
-msgstr "proveedor de los servicios de voz y de huellas de búsqueda que el asistente IA usa POR DEFECTO. Transcribe a texto el dictado por voz (recibe el audio de la grabación) y, cuando tu hub se las pide, calcula las huellas de búsqueda (embeddings) del índice de tu hub (recibe los textos que se indexan). Usado ÚNICAMENTE cuando alguien de tu hub, o en el asistente del panel de tu cuenta en erplora.com, usa una de estas funciones. El tratamiento puede realizarse fuera del Espacio Económico Europeo (apartado 6). Bajo su propio DPA."
-
-#: templates/public/legal/privacy.html
 msgid "What the AI assistant does — and does not — receive"
 msgstr "Qué recibe —y qué no recibe— el asistente IA"
 
@@ -777,8 +769,8 @@ msgstr ""
 "contador de mensajes y el consumo de tokens, a efectos de facturación."
 
 #: templates/public/legal/privacy.html
-msgid "Voice dictation: the recording travels from your device to the platform, through your hub if you dictate there, and from the platform to the transcription provider, and only its text comes back, to the message box, where you review it before sending it. Neither your hub nor ERPlora keeps the audio: we only record that there was a dictation, in the month's usage."
-msgstr "Dictado por voz: la grabación viaja desde tu dispositivo a la plataforma, a través de tu hub si dictas allí, y de la plataforma al proveedor de transcripción, y solo vuelve su texto, a la caja del mensaje, donde lo revisas antes de enviarlo. Ni tu hub ni ERPlora guardan el audio: solo anotamos que hubo un dictado, en el uso del mes."
+msgid "Voice dictation: in your hub and in your account's panel on erplora.com, the words are recognised by the speech recognition that comes with your browser or your device, and written into the message box, where you review them before sending them. In Chrome, that speech recognition is a service of Google, which receives the audio. Neither your hub nor ERPlora receives or keeps the audio."
+msgstr "Dictado por voz: en tu hub y en el panel de tu cuenta de erplora.com, las palabras las reconoce el reconocimiento de voz que trae tu navegador o tu dispositivo, y se escriben en la caja del mensaje, donde las revisas antes de enviarlas. En Chrome, ese reconocimiento de voz es un servicio de Google, que recibe el audio. Ni tu hub ni ERPlora recibe ni guarda el audio."
 
 #: templates/public/legal/privacy.html
 msgid "Reading aloud: the answer is read by your device's own voice (the browser's or the system's), and its text never leaves the device."
@@ -988,6 +980,10 @@ msgstr "2 de diciembre de 2026"
 
 msgid "December 3, 2026"
 msgstr "3 de diciembre de 2026"
+
+#: templates/public/legal/privacy.html
+msgid "December 7, 2026"
+msgstr "7 de diciembre de 2026"
 
 #: templates/public/legal/cookies.html
 msgid ""
@@ -4164,8 +4160,8 @@ msgstr "El modelo de lenguaje que el asistente IA usa por defecto es el de Anthr
 msgid "The backup language model is served from Alibaba Cloud Model Studio's Germany (Frankfurt) region, on a workspace whose deployment scope is restricted to the European Union: its queries are processed inside the EU and are NOT transferred to China."
 msgstr "El modelo de lenguaje de respaldo se sirve desde la región Alemania (Fráncfort) de Alibaba Cloud Model Studio, en un workspace cuyo ámbito de despliegue está restringido a la Unión Europea: sus consultas se procesan dentro de la UE y no se transfieren a China."
 
-msgid "The provider of the voice and search fingerprint services of the assistant may also process data outside the EEA. These transfers, like the language model's, are carried out under Standard Contractual Clauses (SCCs) approved by the European Commission (EU Decision 2021/914) or, when possible, by keeping the data within the EU through regional configuration. The customer may request a copy of the SCCs at"
-msgstr "El proveedor de los servicios de voz y de huellas de búsqueda del asistente también puede tratar datos fuera del EEE. Estas transferencias, como las del modelo de lenguaje, se realizan amparadas en Cláusulas Contractuales Tipo (CCT) aprobadas por la Comisión Europea (Decisión UE 2021/914) o, cuando es posible, manteniendo el dato dentro de la UE mediante configuración regional. El cliente puede solicitar copia de las CCT en"
+msgid "The language model's transfer is carried out under Standard Contractual Clauses (SCCs) approved by the European Commission (EU Decision 2021/914). The customer may request a copy of the SCCs at"
+msgstr "La transferencia del modelo de lenguaje se realiza amparada en Cláusulas Contractuales Tipo (CCT) aprobadas por la Comisión Europea (Decisión UE 2021/914). El cliente puede pedir una copia de las CCT a"
 
 msgid "Within the European Union: on Amazon Web Services, in its Ireland region (eu-west-1), on GDPR-compliant infrastructure. The AI has no direct access to the database."
 msgstr "Dentro de la Unión Europea: en Amazon Web Services, en su región de Irlanda (eu-west-1), sobre infraestructura conforme al RGPD. La IA no tiene acceso directo a la base de datos."
