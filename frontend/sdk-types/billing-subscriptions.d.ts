@@ -37,6 +37,8 @@ export interface SubscriptionPlanOut {
 /** `billing.SubscriptionModuleRowOut`: a paid module of the business (`price_cents` null off sale). */
 export interface SubscriptionModuleRowOut {
   slug: string;
+  /** Its app's name in the account's language. */
+  name: string;
   interval: BillingInterval;
   price_cents: number | null;
   source: 'plan' | 'purchase';

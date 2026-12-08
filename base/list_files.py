@@ -10,10 +10,12 @@ import csv
 import datetime as dt
 import io
 import re
-from collections.abc import Iterable
+import types
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import cache
+from typing import Any
 from xml.sax.saxutils import escape
 
 import openpyxl
@@ -129,16 +131,9 @@ def csv_file(table: Table) -> bytes:
 def _csv_cell(value: Cell, decimal: str) -> str:
     if value is None:
         return ""
-    if isinstance(value, Money):
-        return f"{value.units:.2f}".replace(".", decimal)
-    if isinstance(value, bool):
-        return str(YES if value else NO)
-    if isinstance(value, dt.date | dt.time):
-        return _csv_moment(value)
-    if isinstance(value, float | Decimal):
-        return str(value).replace(".", decimal)
-    if isinstance(value, str):
-        return text_cell(value)
+    for kind, write in CSV_CELLS:
+        if isinstance(value, kind):
+            return write(value, decimal)
     return str(value)
 
 
@@ -149,6 +144,17 @@ def _csv_moment(value: dt.date | dt.time) -> str:
     if isinstance(value, dt.time):
         return value.strftime("%H:%M")
     return value.isoformat()
+
+
+#: How each kind of cell is written in a CSV with the language's decimal mark, the first that fits; a yes or no before
+#: a figure, since Python counts it as one.
+CSV_CELLS: tuple[tuple[type | types.UnionType, Callable[[Any, str], str]], ...] = (
+    (Money, lambda value, decimal: f"{value.units:.2f}".replace(".", decimal)),
+    (bool, lambda value, _decimal: str(YES if value else NO)),
+    (dt.date | dt.time, lambda value, _decimal: _csv_moment(value)),
+    (float | Decimal, lambda value, decimal: str(value).replace(".", decimal)),
+    (str, lambda value, _decimal: text_cell(value)),
+)
 
 
 # --- Excel -------------------------------------------------------------------------------------------------------------
@@ -188,20 +194,25 @@ def _excel_cell(sheet, value: Cell) -> WriteOnlyCell | None:
         return _formatted(sheet, float(value.units), _money_format(value.currency))
     if isinstance(value, bool):
         return _excel_text(sheet, str(YES if value else NO))
-    if isinstance(value, dt.datetime):
-        return _formatted(sheet, value, MOMENT_FORMAT)
-    if isinstance(value, dt.date):
-        return _formatted(sheet, value, DAY_FORMAT)
-    if isinstance(value, dt.time):
-        return _formatted(sheet, value, TIME_FORMAT)
-    if isinstance(value, int | float | Decimal):
-        return WriteOnlyCell(sheet, value=value)
+    for kind, number_format in EXCEL_FORMATS:
+        if isinstance(value, kind):
+            return _formatted(sheet, value, number_format)
     return _excel_text(sheet, str(value))
 
 
-def _formatted(sheet, value, number_format: str) -> WriteOnlyCell:
+#: Excel's format of a moment, a day, a time and a figure, the first that fits: a moment is a day too.
+EXCEL_FORMATS: tuple[tuple[type | types.UnionType, str | None], ...] = (
+    (dt.datetime, MOMENT_FORMAT),
+    (dt.date, DAY_FORMAT),
+    (dt.time, TIME_FORMAT),
+    (int | float | Decimal, None),
+)
+
+
+def _formatted(sheet, value, number_format: str | None) -> WriteOnlyCell:
     cell = WriteOnlyCell(sheet, value=value)
-    cell.number_format = number_format
+    if number_format is not None:
+        cell.number_format = number_format
     return cell
 
 
@@ -273,18 +284,9 @@ def _pdf_text(value: Cell) -> str:
     format, a figure with its separators."""
     if value is None:
         return ""
-    if isinstance(value, Money):
-        return _money_text(value)
-    if isinstance(value, bool):
-        return str(YES if value else NO)
-    if isinstance(value, dt.datetime):
-        return formats.date_format(value, "SHORT_DATETIME_FORMAT")
-    if isinstance(value, dt.date):
-        return formats.date_format(value, "SHORT_DATE_FORMAT")
-    if isinstance(value, dt.time):
-        return formats.time_format(value, "TIME_FORMAT")
-    if isinstance(value, int | float | Decimal):
-        return formats.number_format(value, force_grouping=True)
+    for kind, write in PDF_CELLS:
+        if isinstance(value, kind):
+            return write(value)
     return str(value)
 
 
@@ -292,3 +294,14 @@ def _money_text(value: Money) -> str:
     if value.currency == "EUR":
         return format_euros(value.units)
     return f"{formats.number_format(value.units, 2, force_grouping=True)} {value.currency}"
+
+
+#: How each kind of cell is written in a PDF, the first that fits: a yes or no before a figure, a moment before a day.
+PDF_CELLS: tuple[tuple[type | types.UnionType, Callable[[Any], str]], ...] = (
+    (Money, _money_text),
+    (bool, lambda value: str(YES if value else NO)),
+    (dt.datetime, lambda value: formats.date_format(value, "SHORT_DATETIME_FORMAT")),
+    (dt.date, lambda value: formats.date_format(value, "SHORT_DATE_FORMAT")),
+    (dt.time, lambda value: formats.time_format(value, "TIME_FORMAT")),
+    (int | float | Decimal, lambda value: formats.number_format(value, force_grouping=True)),
+)

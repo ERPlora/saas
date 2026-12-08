@@ -37,8 +37,8 @@ afterEach(() => {
 
 const BAKERY_SUB = subscriptionRow('bakery', 'Panadería López', {
   modules: [
-    { slug: 'booking', interval: 'month', price_cents: 900, source: 'purchase', valid_until: null },
-    { slug: 'loyalty', interval: 'month', price_cents: 600, source: 'purchase', valid_until: '2026-10-31T10:00:00Z' },
+    { slug: 'booking', name: 'Booking', interval: 'month', price_cents: 900, source: 'purchase', valid_until: null },
+    { slug: 'loyalty', name: 'Loyalty', interval: 'month', price_cents: 600, source: 'purchase', valid_until: '2026-10-31T10:00:00Z' },
   ],
   next_invoice: { date: '2026-11-01T10:00:00Z', total_cents: 4718, currency: 'EUR' },
 });
@@ -293,7 +293,7 @@ describe('SubscriptionsTab: the list', () => {
   it('«Cancel plan» opens its dialog for that business, with its modules’ names, Free and that it owes', async () => {
     const s = await setup();
     const module = { interval: 'month', price_cents: 900, source: 'purchase', valid_until: null } as const;
-    await s.show([{ ...PLAZA_SUB, modules: [{ slug: 'booking', ...module }, { slug: 'retired', ...module }] }]);
+    await s.show([{ ...PLAZA_SUB, modules: [{ slug: 'booking', name: 'Booking', ...module }, { slug: 'retired', name: 'retired', ...module }] }]);
     await s.testid('subscriptions-row-plaza-menu').trigger('click');
     await flush();
     await s.testid('subscriptions-row-plaza-cancel_plan').trigger('click');

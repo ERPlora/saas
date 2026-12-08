@@ -150,6 +150,7 @@ def _invoice_row(invoice: Invoice, user, declined: set[str]) -> dict:
         "kind_label": str(Invoice.Kind(invoice.kind).label),
         "number": invoice.number or None,
         "reference": invoice.stripe_number,
+        "name": invoice.number or invoice.stripe_number,
         "date": _date_of(invoice),
         "business": {"id": invoice.hub_id, "name": invoice.business_name},
         "currency": invoice.currency,

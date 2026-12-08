@@ -45,7 +45,7 @@ class ScheduledChangeOut(Schema):
 class NextInvoiceOut(Schema):
     date: datetime | None
     #: With VAT, as the payer's place prices it; ``None`` while that place is unknown.
-    total_cents: int | None
+    total_cents: int | None = Field(json_schema_extra={"money": True})
     currency: str
 
 
