@@ -88,9 +88,16 @@ class TestTheExcel:
         assert all(cell.font.bold for cell in ws[1])
         name, total, when = ws[2]
         assert name.value == "Bar"
-        assert (total.value, total.number_format) == (12.5, '#,##0.00 "€"')
+        assert (total.value, total.number_format) == (12.5, '#,##0.00"\xa0€"')
         assert when.value == moment
         assert when.is_date
+
+    def test_an_amount_carries_its_currency_where_its_language_writes_it(self):
+        english = sheet(list_files.excel_file(table([["Bar", Money(1250, "EUR"), None]], language="en")))
+        dollars = sheet(list_files.excel_file(table([["Bar", Money(1250, "USD"), None]], language="en")))
+
+        assert english["B2"].number_format == '"€"#,##0.00'
+        assert dollars["B2"].number_format == '#,##0.00 "USD"'
 
     def test_a_day_a_time_a_figure_and_a_yes_or_no(self):
         row = [dt.date(2026, 12, 8), dt.time(9, 5), 3, True]

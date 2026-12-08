@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:a09abca0c5c9e4a7949c99557bd90293e6cc2bb149b7a90f15dba92baa6b67c9 -->
+<!-- generated from WORKBOOK.md sha256:990c02b89c6e01a93a2da3eb3c9b6d1eba9ca008aba11fac466caef3271b2b80 -->
 
 ## What it is for and who it is for
 
@@ -743,7 +743,7 @@ Steps:
 6. The **CSV** carries the mark Excel needs to read the accents and, in Spanish, the columns separated by ";" and the
    amounts with a decimal comma, as Excel expects them; in English, "," and a point. The dates, as `2026-12-08 10:30`.
    The CSV of Invoices is the accountant's (BILLING-F22).
-7. The file is named after the list and the day ("Invoices-2026-12-08.xlsx") and is saved like any download.
+7. The file is named after the list and the day ("Businesses-2026-12-08.xlsx") and is saved like any download.
 In: the list with its search, its filters and its order, and the chosen format.
 Out: the downloaded file. Nothing changes. A text a spreadsheet would run as a formula ("=…", "+…") comes out as text.
 If it fails: a list of more than 50,000 rows in Excel or CSV does not come down: "This list has more than 50,000 rows,

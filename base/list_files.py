@@ -217,8 +217,17 @@ def _formatted(sheet, value, number_format: str | None) -> WriteOnlyCell:
 
 
 def _money_format(currency: str) -> str:
-    """Excel's format of an amount with two decimals and its currency: «€» for the euro, its code for another."""
-    return f'#,##0.00 "{"€" if currency == "EUR" else currency}"'
+    """Excel's format of an amount with two decimals and its currency: the euro where the active language writes it
+    (``base.money``), another currency's code after the figure."""
+    if currency != "EUR":
+        return f'#,##0.00 "{currency}"'
+    before, _, after = format_euros(1).partition(formats.number_format(1, 2))
+    return f"{_literal(before)}#,##0.00{_literal(after)}"
+
+
+def _literal(text: str) -> str:
+    """``text`` as a literal of an Excel format."""
+    return f'"{text}"' if text else ""
 
 
 # --- PDF ---------------------------------------------------------------------------------------------------------------

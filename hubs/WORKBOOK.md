@@ -761,7 +761,7 @@ Pasos:
 6. El **CSV** lleva la marca para que Excel lea bien los acentos y, en español, las columnas separadas por «;» y los
    importes con coma decimal, como los espera Excel; en inglés, «,» y punto. Las fechas, como `2026-12-08 10:30`. El
    CSV de Facturas es el de la gestoría (BILLING-F22).
-7. El archivo se llama como la lista y el día («Facturas-2026-12-08.xlsx») y se guarda como cualquier descarga.
+7. El archivo se llama como la lista y el día («Negocios-2026-12-08.xlsx») y se guarda como cualquier descarga.
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
 Sale: el archivo descargado. No cambia nada. Un texto que una hoja de cálculo ejecutaría como una fórmula («=…», «+…»)
 sale como texto.
