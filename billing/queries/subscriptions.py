@@ -276,7 +276,15 @@ def subscription_list(ctx: OperationContext, data: SubscriptionListIn) -> dict:
                 | _what_the_account_may_do(subscription, user, owned, unpaid.get(subscription.hub_id), change)
             )
         rows = with_discount(rows, page)
-    return {"rows": rows, "total": total, "limit": data.limit, "offset": data.offset}
+    return {"rows": _named_modules(rows, slugs, ctx.language), "total": total, "limit": data.limit, "offset": data.offset}
+
+
+def _named_modules(rows: list[dict], slugs: set[str], language: str) -> list[dict]:
+    """The rows with each module named as its app is in ``language``; one the catalog no longer has, by its slug."""
+    cards = app_queries.cards_of(sorted(slugs), language)
+    for module in (module for row in rows for module in row["modules"]):
+        module["name"] = cards[module["slug"]]["name"] if module["slug"] in cards else module["slug"]
+    return rows
 
 
 

@@ -23,6 +23,7 @@ import {
   setThemePersister,
   setThemeTransparency,
   shellLocale,
+  screenTitle,
   type ShellUserMenuItem,
   type Surface,
   toastError,
@@ -49,6 +50,7 @@ import { supportMailto } from '../accounts/frontend/support';
 import { SAAS_ASSISTANT } from '../assistant/frontend/options';
 import { useUnpaidNotices } from '../billing/frontend/notices';
 import { OPERATION_ROUTES } from './generated/operation-routes';
+import { exportList } from './export-list';
 import en from './locale/en.json';
 import es from './locale/es.json';
 import type { SessionMeOut } from './sdk-types/base';
@@ -241,6 +243,8 @@ export async function boot(
   const { reload, ...session } = loadSession(client, doc);
   keepThemeInAccount(client, session.session, doc);
   onSessionChanged(() => void reload());
+  // The screen a list is on, once the router is up: what names the download of a table without a title of its own.
+  let screen = (): string => '';
   const { app, router } = await createShell({
     ...session,
     routes: appRoutes(routeFiles),
@@ -256,9 +260,11 @@ export async function boot(
     // AA contrast: the primary solid at 4.87:1 with white, and dark text on the dark theme's
     // (`data-ep-contrast="aa"`, packages/ui theme/variables.css).
     contrast: 'aa',
-    chrome: CHROME,
+    // Every table's «Download» of its whole list (HUBS-F40).
+    chrome: { ...CHROME, exportList: (request) => exportList(request, () => screen()) },
     actionNotices: useUnpaidNotices,
   });
+  screen = () => screenTitle(session.session.value?.menu ?? [], router.currentRoute.value.path);
   provideLiveClient(client, app);
   try {
     await router.isReady();

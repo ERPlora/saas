@@ -258,10 +258,17 @@ describe('OPERATION_ROUTES', () => {
     for (const [op, route] of Object.entries(ASSISTANT_ROUTES)) expect(api[op], op).toEqual(route);
   });
 
+  it("binds the download of a list to its route, as base/api.py does", () => {
+    const route = { method: 'get', path: '/api/lists/export' };
+    expect(OPERATION_ROUTES['base.list.export']).toEqual(route);
+    expect(hubsRoutes(BASE_API)['base.list.export']).toEqual(route);
+  });
+
   it('holds nothing else: every operation in the map is one of the API (no stale route)', () => {
     expect(Object.keys(OPERATION_ROUTES).sort()).toEqual(
       [
         'base.session.me',
+        'base.list.export',
         'accounts.hub.list',
         'hubs.business_type.list',
         'hubs.plan.list',

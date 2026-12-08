@@ -62,12 +62,14 @@ class InvoiceRowOut(Schema):
     number: str | None
     #: Stripe's number of it: the reference of one not numbered yet.
     reference: str
+    #: What names it in a list: its number once paid, its reference before.
+    name: str
     date: date
     business: InvoiceBusinessOut
     currency: str
-    net_cents: int
-    tax_cents: int
-    total_cents: int
+    net_cents: int = Field(json_schema_extra={"money": True})
+    tax_cents: int = Field(json_schema_extra={"money": True})
+    total_cents: int = Field(json_schema_extra={"money": True})
     payment_status: InvoicePaymentStatus
     payment_status_label: str
     fiscal_status: InvoiceFiscalStatus

@@ -8,10 +8,11 @@ from django.db.models import OuterRef, Subquery, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from base.list_files import text_cell
 from billing.models import Invoice, InvoiceLine, PayingCustomer
 from billing.money import from_cents, to_cents
 from billing.queries.billing_report import CUSTOMER_KINDS, customer_kind
-from billing.queries.invoices import _csv_amount, _csv_text, rows_csv
+from billing.queries.invoices import _csv_amount, rows_csv
 from hubs.models import Subscription
 from hubs.queries import payers
 
@@ -102,11 +103,11 @@ def _paying_customer_csv_columns() -> list:
         return "" if cents is None else _csv_amount(cents, separator)
 
     return [
-        (_("Business"), lambda customer, sep: _csv_text(customer.hub.name)),
-        (_("Payer"), lambda customer, sep: _csv_text(paying_customer_payer(customer))),
-        (_("Country"), lambda customer, sep: _csv_text(paying_customer_country(customer))),
+        (_("Business"), lambda customer, sep: text_cell(customer.hub.name)),
+        (_("Payer"), lambda customer, sep: text_cell(paying_customer_payer(customer))),
+        (_("Country"), lambda customer, sep: text_cell(paying_customer_country(customer))),
         (_("Customer"), lambda customer, sep: str(CUSTOMER_KINDS[paying_customer_kind(customer)])),
-        (_("Plan"), lambda customer, sep: _csv_text(customer.plan.translated("name"))),
+        (_("Plan"), lambda customer, sep: text_cell(customer.plan.translated("name"))),
         (_("Billing frequency"), lambda customer, sep: str(customer.get_billing_interval_display())),
         (_("Monthly tax base (€)"), amount),
         (_("Customer since"), lambda customer, sep: customer.customer_since.isoformat() if customer.customer_since else ""),

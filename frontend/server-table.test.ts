@@ -15,6 +15,31 @@ describe('useServerTable: the page, the rows per page and the sort of a list the
     expect(table.sorted.value).toBeNull();
   });
 
+  it('its search box asks again from the first page, and the read takes the search trimmed, none while empty', () => {
+    const table = useServerTable({ pageSize: 25, pageSizes: SIZES });
+    table.goToPage(2);
+    expect(table.searched()).toEqual({});
+
+    table.query.value = '  bar ';
+    expect(table.page.value).toBe(0);
+    expect(table.search.value).toBe('  bar ');
+    expect(table.searched()).toEqual({ search: 'bar' });
+    table.query.value = '   ';
+    expect(table.searched()).toEqual({});
+  });
+
+  it('«Download» reads the list with its filters and its order, never its page', () => {
+    const search = shallowRef('');
+    const table = useServerTable({ pageSize: 25, pageSizes: SIZES, sorts: ['name'] });
+    const query = table.listQuery('hubs.business.list', () => (search.value ? { search: search.value } : {}));
+    table.goToPage(3);
+
+    expect(query.value).toEqual({ operation: 'hubs.business.list', params: {} });
+    search.value = 'bar';
+    table.setSort({ sort: 'name', dir: 'desc' });
+    expect(query.value).toEqual({ operation: 'hubs.business.list', params: { search: 'bar', sort: '-name' } });
+  });
+
   it('a phone grows the rows from the page’s first one, never past what one answer holds', () => {
     const table = useServerTable({ pageSize: 50, pageSizes: SIZES });
     table.goToPage(1);

@@ -1,9 +1,12 @@
 """Ninja routes of base: each route calls exactly one operation and holds no logic."""
 
 from live.ninja import bind, run_operation
-from ninja import Router
+from ninja import Query, Router
 
 from base import queries
+from base.downloads import binary_answer, file_response
+from base.list_export import CONTENT_TYPES
+from base.schemas import ListExportIn
 
 router = Router(tags=["base"])
 
@@ -12,6 +15,15 @@ router = Router(tags=["base"])
 @bind(router, "base.session.me", "/me", auth=None)
 async def session_me(request):
     return await run_operation(request, queries.session_me)
+
+
+#: The file of a downloaded list: an Excel, a PDF or a CSV.
+LIST_FILE = binary_answer(*CONTENT_TYPES.values())
+
+
+@bind(router, "base.list.export", "/lists/export", openapi_extra=LIST_FILE)
+async def list_export(request, params: Query[ListExportIn]):
+    return file_response(await run_operation(request, queries.export_list, params))
 
 
 # --- The panel's assistant: the Hub's paths and operations --------------------------------------------------------

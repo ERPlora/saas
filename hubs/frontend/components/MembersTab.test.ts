@@ -23,6 +23,7 @@ import { member } from '../__tests__/members';
 import InviteModal from './InviteModal.vue';
 import MembersTab from './MembersTab.vue';
 import TransferDialog from './TransferDialog.vue';
+import { downloadedFields } from '../../../frontend/__tests__/list-download';
 
 // The DataTable's test helpers: its columns, a row's cells and a row's actions wherever they are.
 import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
@@ -260,6 +261,13 @@ describe('MembersTab: a clean page', () => {
     for (let n = 0; n < 3; n += 1) s.table().vm.$emit('loadMore');
     await flush();
     expect(s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params).at(-1)).toEqual({ hub_id: 'h1', limit: 100, offset: 0 });
+  });
+
+  it('«Download» takes the whole team of the business, its role and its status in words', async () => {
+    const s = await setup();
+    await s.show(page());
+    expect(s.prop('listQuery')).toEqual({ operation: 'hubs.member.list', params: { hub_id: 'h1' } });
+    expect(downloadedFields(s.prop('columns'))).toEqual(['name', 'email', 'role_label', 'status_label', 'last_opened_at']);
   });
 });
 
