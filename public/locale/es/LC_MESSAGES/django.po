@@ -4208,6 +4208,9 @@ msgstr "Cualquier teléfono con Android 7 o superior y Google Play."
 msgid "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
 msgstr "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo principal o como segundo dispositivo."
 
+msgid "A second device with no printer of its own does not need the app: add your hub to its home screen from the browser, and its receipts print on the printer of the main device while the ERPlora app is open there. On an iPhone, this is the version we recommend."
+msgstr "Un segundo dispositivo sin impresora propia no necesita la app: añade tu hub a su pantalla de inicio desde el navegador, y sus tiques se imprimen en la impresora del dispositivo principal mientras la app de ERPlora está abierta en él. En un iPhone, es la versión que te recomendamos."
+
 msgid "Computer"
 msgstr "Ordenador"
 

@@ -243,6 +243,36 @@ def test_the_phone_block_speaks_spanish(client, settings):
     assert "Consíguela en Google Play" in phone
 
 
+@pytest.mark.parametrize(
+    ("language", "heading", "body"),
+    [
+        (
+            "en",
+            "Open your hub in the browser",
+            "A second device with no printer of its own does not need the app: add your hub to its home screen from "
+            "the browser, and its receipts print on the printer of the main device while the ERPlora app is open "
+            "there. "
+            "On an iPhone, this is the version we recommend.",
+        ),
+        (
+            "es",
+            "Abre tu hub en el navegador",
+            "Un segundo dispositivo sin impresora propia no necesita la app: añade tu hub a su pantalla de inicio desde "
+            "el navegador, y sus tiques se imprimen en la impresora del dispositivo principal mientras la app de "
+            "ERPlora está abierta en él. En un iPhone, es la versión que te recomendamos.",
+        ),
+    ],
+)
+def test_a_second_device_without_a_printer_and_an_iphone_use_the_hub_from_the_home_screen(
+    client, language, heading, body
+):
+    phone = section(page(client, PATH, language=language), "phone")
+    browser = next(card for card in cards(phone) if f">{heading}<" in card)
+
+    assert body in browser
+    assert "<a " not in browser
+
+
 def test_any_computer_with_windows_10_or_later_gets_the_app_from_microsoft_store(client, settings):
     settings.MICROSOFT_STORE_APP_ID = MICROSOFT_STORE_ID
 

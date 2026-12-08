@@ -2,7 +2,8 @@
   A block for a device that is not bought from the page: any one that runs the app works, so it says what that one
   needs and offers the app.
   Variables: anchor, eyebrow, title, sub (a sentence under the title, optional), card (public/devices.py app_card),
-  icon (written literally by the caller) and soft (the shaded background, so the blocks alternate).
+  icon (written literally by the caller), soft (the shaded background, so the blocks alternate) and, optional,
+  web_heading and web_body: a second card for using the hub from the browser.
 {% endcomment %}
 <section id="{{ anchor }}" class="ep-section--compact{% if soft %} ep-section--soft{% endif %} ep-section--divider ep-section--center">
   <div class="ep-container ep-section-content">
@@ -13,6 +14,7 @@
     </header>
     <div class="ep-grid-cards">
       {% include "public/components/feature_card.html" with icon=icon heading=card.heading body_template="public/devices/_links.html" links=card.links only %}
+      {% if web_heading %}{% include "public/components/feature_card.html" with icon="lucide:globe" heading=web_heading body=web_body only %}{% endif %}
     </div>
   </div>
 </section>

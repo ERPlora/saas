@@ -46,6 +46,7 @@ test('the page lists the tablets and the printers and links each one to the stor
   }
   await expect(page.locator('#tablets a[href*="amazon.es/s?k="]')).toHaveCount(TABLETS.length);
   await expect(page.locator('#phone a[href="/app/download/android/"]')).toBeVisible();
+  await expect(page.locator('#phone').getByRole('heading', { name: 'Open your hub in the browser' })).toBeVisible();
   await expect(page.locator('#computer a[href="/app/download/windows/"]')).toBeVisible();
 
   const storeLinks = page.locator('main a[href*="amazon.es"], main a[href*="pccomponentes.com"]');
@@ -96,6 +97,7 @@ test.describe('in Spanish', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qué comprar para usar ERPlora.');
     await expect(page.getByRole('heading', { name: 'Lenovo, 12 pulgadas', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cualquier teléfono con Android 7 o superior y Google Play.' })).toBeVisible();
+    await expect(page.locator('#phone').getByRole('heading', { name: 'Abre tu hub en el navegador' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cualquier ordenador con Windows 10 o superior.' })).toBeVisible();
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
     await captureAtEveryWidth(page, 'es');
