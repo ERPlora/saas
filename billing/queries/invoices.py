@@ -347,9 +347,9 @@ def rows_csv(rows, columns, *, language: str, filename: str) -> dict:
     the ``(header, cell)`` of each column and is called under ``language``, so the headers come out translated."""
     with translation.override(language):
         chosen = columns()
-        header = [str(header) for header, _cell in chosen]
-        lines = [[cell(row) for _header, cell in chosen] for row in rows]
-    table = Table(title="", lines=[], columns=header, rows=lines, writing=PanelWriting(language))
+        headers = [str(name) for name, _cell in chosen]
+        lines = [[cell(row) for _name, cell in chosen] for row in rows]
+    table = Table(title="", lines=[], columns=headers, rows=lines, writing=PanelWriting(language))
     return {"filename": filename, "content_type": "text/csv; charset=utf-8", "content": list_files.csv_file(table)}
 
 
