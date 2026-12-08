@@ -24,7 +24,16 @@ TABLE = "assistant_assistantusage"
 
 @pytest.fixture
 def before():
-    return migrate(BEFORE)
+    """The state before 0016, as production has it: the columns with no database default.
+
+    Migrating back from the head goes through 0017, whose reverse gives the columns a default of zero that the
+    previous state never had, so the fixture takes it away again.
+    """
+    apps = migrate(BEFORE)
+    with connection.cursor() as cursor:
+        for name in COLUMNS:
+            cursor.execute(f"ALTER TABLE {TABLE} ALTER COLUMN {name} DROP DEFAULT")
+    return apps
 
 
 def model_fields(apps):
@@ -36,6 +45,12 @@ def row_of(apps, **speech):
     return apps.get_model("assistant", "AssistantUsage").objects.create(
         user_id=user.pk, month=timezone.now().date().replace(day=1), messages=3, **speech
     )
+
+
+def test_before_the_migration_the_columns_have_no_database_default(before):
+    columns = table_columns(TABLE)
+
+    assert all(columns[name].default is None for name in COLUMNS)
 
 
 def test_the_two_columns_stay_and_get_a_database_default_of_zero(before):
