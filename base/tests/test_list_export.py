@@ -62,7 +62,10 @@ def csv_rows(answer) -> list[list[str]]:
 
 
 def pdf_text(answer) -> str:
-    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(answer.content)).pages)
+    """The PDF's text, with its non-breaking spaces as spaces: the space between an amount and its € reads as one or
+    the other depending on the fonts of the machine that prints it."""
+    text = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(answer.content)).pages)
+    return text.replace("\xa0", " ")
 
 
 @pytest.fixture
