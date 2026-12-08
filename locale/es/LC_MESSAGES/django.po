@@ -1448,3 +1448,13 @@ msgstr "Cambiar su propia cuenta: perfil, seguridad, preferencias y claves de AP
 msgctxt "amount in euros"
 msgid "€%(amount)s"
 msgstr "%(amount)s €"
+
+#: base/list_files.py
+msgctxt "list file"
+msgid "Yes"
+msgstr "Sí"
+
+#: base/list_files.py
+msgctxt "list file"
+msgid "No"
+msgstr "No"
