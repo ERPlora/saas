@@ -83,7 +83,8 @@ test('HUBS-F40 — Invoices filtered by status downloads the whole list in Excel
   expect(content.startsWith('﻿')).toBe(true);
   const lines = content.slice(1).trim().split(/\r?\n/);
   expect(lines).toHaveLength(3);
-  expect(lines.slice(1).map((line) => line.split(';')[0]).sort()).toEqual(PAID);
+  expect(lines[0]).toBe('Factura,Fecha,Negocio,Base imponible,IVA,Total,Moneda,Pago,Estado');
+  expect(lines.slice(1).map((line) => line.split(',')[0]).sort()).toEqual(PAID);
 });
 
 test('HUBS-F40 — Businesses, Members, Invoices and Subscriptions offer «Download» at every size', async ({ page }) => {

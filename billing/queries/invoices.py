@@ -3,21 +3,21 @@ billing report shares."""
 
 import logging
 from datetime import date
-from decimal import Decimal
 
 from django.db.models import Q, Subquery, Value
 from django.db.models.functions import Coalesce, Lower, NullIf, TruncDate
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
+from live import list_files
 from live.context import OperationContext
 from live.errors import NotFound, OperationError, Unauthorized
+from live.list_files import Money, Table
 from live.operations import AI, INTERNAL, operation
 
-from base.list_files import csv_document, csv_separators, text_cell
+from base.list_writing import PanelWriting
 from base.ordering import order_for
 from billing.line_text import line_text
 from billing.models import Invoice, PaymentFailure
-from billing.money import from_cents
 from billing.schemas.invoices import (
     InvoiceByIdIn,
     InvoiceDetailOut,
@@ -314,32 +314,24 @@ def platform_invoice_pdf(invoice: Invoice) -> bytes:
         ) from None
 
 
-def _csv_amount(cents: int, separator: str) -> str:
-    return f"{from_cents(cents):.2f}".replace(".", separator)
-
-
-def _csv_rate(rate: Decimal, separator: str) -> str:
-    return f"{rate:.2f}".replace(".", separator)
-
-
 def _invoice_csv_columns() -> dict:
-    """Every column an invoice export can carry: its header and how an invoice fills its cell (given the language's
-    decimal separator). Built under the export's language, so the headers come out translated."""
+    """Every column an invoice export can carry: its header and how an invoice fills its cell. Built under the
+    export's language, so the headers come out translated."""
     return {
-        "number": (_("Invoice"), lambda invoice, sep: text_cell(invoice.number or invoice.stripe_number)),
-        "date": (_("Date"), lambda invoice, sep: _date_of(invoice).isoformat()),
-        "business": (_("Business"), lambda invoice, sep: text_cell(invoice.business_name)),
-        "payer": (_("Payer"), lambda invoice, sep: text_cell(invoice.payer_name)),
-        "tax_id": (_("Tax ID"), lambda invoice, sep: text_cell(invoice.payer_tax_id)),
-        "country": (_("Country"), lambda invoice, sep: text_cell(invoice.payer_country)),
-        "treatment": (_("Tax treatment"), lambda invoice, sep: text_cell(str(invoice.get_tax_treatment_display()))),
-        "rate": (_("VAT %"), lambda invoice, sep: _csv_rate(invoice.tax_rate, sep)),
-        "net": (_("Tax base"), lambda invoice, sep: _csv_amount(invoice.net_cents, sep)),
-        "tax": (_("VAT"), lambda invoice, sep: _csv_amount(invoice.tax_cents, sep)),
-        "total": (_("Total"), lambda invoice, sep: _csv_amount(invoice.total_cents, sep)),
-        "currency": (_("Currency"), lambda invoice, sep: text_cell(invoice.currency)),
-        "payment": (_("Payment"), lambda invoice, sep: text_cell(str(Invoice.PaymentStatus(invoice.payment_status).label))),
-        "status": (_("Status"), lambda invoice, sep: text_cell(str(Invoice.FiscalStatus(invoice.fiscal_status).label))),
+        "number": (_("Invoice"), lambda invoice: invoice.number or invoice.stripe_number),
+        "date": (_("Date"), _date_of),
+        "business": (_("Business"), lambda invoice: invoice.business_name),
+        "payer": (_("Payer"), lambda invoice: invoice.payer_name),
+        "tax_id": (_("Tax ID"), lambda invoice: invoice.payer_tax_id),
+        "country": (_("Country"), lambda invoice: invoice.payer_country),
+        "treatment": (_("Tax treatment"), lambda invoice: str(invoice.get_tax_treatment_display())),
+        "rate": (_("VAT %"), lambda invoice: invoice.tax_rate),
+        "net": (_("Tax base"), lambda invoice: Money(invoice.net_cents, invoice.currency)),
+        "tax": (_("VAT"), lambda invoice: Money(invoice.tax_cents, invoice.currency)),
+        "total": (_("Total"), lambda invoice: Money(invoice.total_cents, invoice.currency)),
+        "currency": (_("Currency"), lambda invoice: invoice.currency),
+        "payment": (_("Payment"), lambda invoice: str(Invoice.PaymentStatus(invoice.payment_status).label)),
+        "status": (_("Status"), lambda invoice: str(Invoice.FiscalStatus(invoice.fiscal_status).label)),
     }
 
 
@@ -351,26 +343,18 @@ REPORT_CSV_COLUMNS = ("number", "date", "business", "payer", "tax_id", "country"
 
 
 def rows_csv(rows, columns, *, language: str, filename: str) -> dict:
-    """``rows`` as CSV for Excel, one line each; ``columns()`` gives the ``(header, cell)`` of each column and is
-    called under ``language``, so the headers come out translated.
-
-    UTF-8 with its BOM, so Excel reads the accents; in a language that writes a decimal comma (Spanish) the
-    columns are split by «;» and the amounts carry the comma, as Excel expects there; elsewhere «,» and «.».
-    Dates in ISO (Excel reads them in every language)."""
+    """``rows`` as a CSV, one line each, written as every list of ERPlora is (``live.list_files``); ``columns()`` gives
+    the ``(header, cell)`` of each column and is called under ``language``, so the headers come out translated."""
     with translation.override(language):
-        delimiter, separator = csv_separators(language)
         chosen = columns()
-        header = [header for header, _cell in chosen]
-        lines = [[cell(row, separator) for _header, cell in chosen] for row in rows]
-    return {
-        "filename": filename,
-        "content_type": "text/csv; charset=utf-8",
-        "content": csv_document(header, lines, delimiter),
-    }
+        header = [str(header) for header, _cell in chosen]
+        lines = [[cell(row) for _header, cell in chosen] for row in rows]
+    table = Table(title="", lines=[], columns=header, rows=lines, writing=PanelWriting(language))
+    return {"filename": filename, "content_type": "text/csv; charset=utf-8", "content": list_files.csv_file(table)}
 
 
 def invoices_csv(invoices, *, columns: tuple[str, ...], language: str, filename: str) -> dict:
-    """The invoices as CSV for the accountant's Excel, with the ``columns`` of ``_invoice_csv_columns``."""
+    """The invoices as CSV for the accountant, with the ``columns`` of ``_invoice_csv_columns``."""
     return rows_csv(
         invoices.iterator(),
         lambda: [_invoice_csv_columns()[column] for column in columns],

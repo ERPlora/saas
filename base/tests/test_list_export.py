@@ -1,6 +1,7 @@
 """Downloading a list of the panel (``base.list.export``): Businesses, Members, Invoices or Subscriptions, asked with the
 filters, the search and the order its table has set, read whole as the person downloading it may read it and written to
-an Excel, a PDF or a CSV with the table's columns and headers. A text a spreadsheet would run never runs, and a list
+an Excel, a PDF or a CSV with the table's columns and headers, by the files of ``live`` the Hub writes too: its CSV is
+the Hub's, split by «,» with a decimal point in any language. A text a spreadsheet would run never runs, and a list
 longer than a download takes is refused saying so."""
 
 import csv
@@ -55,8 +56,8 @@ def sheet_rows(answer) -> list[list]:
     return [list(row) for row in openpyxl.load_workbook(io.BytesIO(answer.content)).active.values]
 
 
-def csv_rows(answer, delimiter=";") -> list[list[str]]:
-    return list(csv.reader(io.StringIO(answer.content.decode("utf-8-sig")), delimiter=delimiter))
+def csv_rows(answer) -> list[list[str]]:
+    return list(csv.reader(io.StringIO(answer.content.decode("utf-8-sig"))))
 
 
 def pdf_text(answer) -> str:
@@ -116,6 +117,16 @@ class TestWhatItWrites:
 
         assert sheet_rows(answer) == [["Módulos", "Próxima"], ["Inventory (es)", 48.39]]
 
+    def test_a_csv_is_the_hubs_split_by_commas_with_a_decimal_point_in_any_language(self, owner, shop, inventory):
+        make_app("inventory")
+        pay(shop, modules=["inventory"])
+        columns = [{"key": "modules.name", "label": "Módulos"}, {"key": "next_invoice.total_cents", "label": "Próxima"}]
+
+        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", format="csv", columns=columns)
+
+        assert answer.content_type == "text/csv; charset=utf-8"
+        assert answer.content.decode("utf-8-sig") == "Módulos,Próxima\nInventory (es),48.39\n"
+
     def test_a_people_list_reads_as_its_screen_for_its_owner(self, owner, team, business):
         columns = [{"key": "email", "label": "Correo"}, {"key": "status_label", "label": "Estado"}]
         params = {"hub_id": str(business.id), "sort": "email"}
@@ -131,7 +142,7 @@ class TestWhatItWrites:
 
         answer = export(ctx_for(owner, "en"), operation="hubs.business.list", format="csv", columns=BUSINESSES[:1])
 
-        assert csv_rows(answer, ",")[1] == ["'=HYPERLINK(\"http://x\")"]
+        assert csv_rows(answer)[1] == ["'=HYPERLINK(\"http://x\")"]
 
     def test_a_list_without_a_title_is_named_as_a_list(self, owner, invoices):
         assert export(ctx_for(owner, "es"), title=" ").filename.startswith("Lista-")

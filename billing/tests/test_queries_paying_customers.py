@@ -223,8 +223,8 @@ def rows_of(document, delimiter):
 
 
 class TestTheExcel:
-    """One row per paying customer with the list's columns, in the billing report's format: UTF-8 with its BOM, the
-    separator and the decimals of the language."""
+    """One row per paying customer with the list's columns, in the billing report's format: UTF-8 with its BOM, split
+    by «,» with a decimal point in any language."""
 
     def test_one_row_per_customer_with_the_lists_columns(self, customer):
         hub = customer(interval="year", tax_id="B12345678", payer="Panadería López SL")
@@ -244,14 +244,14 @@ class TestTheExcel:
             [trial.name, "Payer SL", "ES", "Individual without a tax ID", "Standard", "Monthly", "", "", "Trial"],
         ]
 
-    def test_in_spanish_semicolons_and_a_decimal_comma(self, customer):
+    def test_in_spanish_too_commas_and_a_decimal_point(self, customer):
         hub = customer(interval="year")
         invoiced(hub, net=29000)
 
-        header, row = rows_of(queries.paying_customers_csv(queries.paying_customers(), "es"), ";")
+        header, row = rows_of(queries.paying_customers_csv(queries.paying_customers(), "es"), ",")
 
         assert header[:2] == ["Negocio", "Pagador"]
-        assert row[5:7] == ["Anual", "24,17"]
+        assert row[5:7] == ["Anual", "24.17"]
 
     def test_a_payer_that_looks_like_a_formula_is_text(self, customer):
         customer(payer='=HYPERLINK("http://evil.example","x")')
@@ -365,7 +365,7 @@ class TestTheAdminExcel:
 
         text = staff_client.get(EXCEL, HTTP_ACCEPT_LANGUAGE="es").content.decode("utf-8-sig")
 
-        assert text.startswith("Negocio;Pagador;") and ";Anual;24,17;" in text
+        assert text.startswith("Negocio,Pagador,") and ",Anual,24.17," in text
 
     def test_a_filter_it_does_not_know_goes_back_to_the_list(self, staff_client, customer):
         customer()

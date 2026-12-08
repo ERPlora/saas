@@ -284,7 +284,7 @@ class TestTheKindOfCustomer:
 
 class TestTheExcel:
     """One row per counted invoice of the period, in the format of the panel's «Download Excel» (UTF-8 with its BOM,
-    the separator and the decimals of the language), with what the accountant needs for 303, 349 and 369: the
+    split by «,» with a decimal point in any language), with what the accountant needs for 303, 349 and 369: the
     payer's tax ID, the country and the tax treatment."""
 
     def document(self, language="en", period="q3"):
@@ -315,13 +315,13 @@ class TestTheExcel:
              "-29.99", "-6.30", "-36.29", "EUR", "Paid", "Accepted"],
         ]
 
-    def test_in_spanish_semicolons_and_a_decimal_comma(self):
+    def test_in_spanish_too_commas_and_a_decimal_point(self):
         record(net=10000, tax=2100)
 
-        header, row = self.rows(self.document("es"), ";")
+        header, row = self.rows(self.document("es"), ",")
 
         assert header[0] == "Factura"
-        assert row[7:11] == ["21,00", "100,00", "21,00", "121,00"]
+        assert row[7:11] == ["21.00", "100.00", "21.00", "121.00"]
 
     def test_a_payer_that_looks_like_a_formula_is_text(self):
         record(payer='=HYPERLINK("http://evil.example","x")')
@@ -390,7 +390,7 @@ class TestTheAdminPage:
 
         text = staff_client.get(EXCEL, Q3, HTTP_ACCEPT_LANGUAGE="es").content.decode("utf-8-sig")
 
-        assert text.startswith("Factura;Fecha;") and ";100,00;21,00;121,00;" in text
+        assert text.startswith("Factura,Fecha,") and ",100.00,21.00,121.00," in text
 
     def test_the_excel_of_a_period_it_does_not_know_goes_back_to_the_report(self, staff_client):
         response = staff_client.get(EXCEL, {"year": "2026", "period": "q9"}, follow=True)
