@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:e7d5f975994c87898394500f6f1d507ae8244d9a8f069fb91994e70e77e3adea -->
+<!-- generated from WORKBOOK.md sha256:cc4a75e20eb0c882fa999ffde325be45aad4b702a7858cd682bdba662b15c9d5 -->
 
 ## What it is for and who uses it
 
@@ -187,7 +187,7 @@ Steps:
 In: name, identifier, API, address, key variable, enabled, notes.
 Out: the provider in the list, with its key if its variable has it (ASSISTANT-F09), ready for its models.
 If it fails: an address that is not https is refused with "Use an https address: the provider's key travels to it." (only an address of the machine itself is accepted without https); without a key variable, "This field is required."; a repeated identifier is refused; without permission, the admin does not let in.
-Involved: none
+Involved: ASSISTANT-F02, ASSISTANT-F08, ASSISTANT-F09
 
 ### ASSISTANT-F02 See whether a provider has its key without it being seen
 Status: done

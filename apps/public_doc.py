@@ -165,6 +165,17 @@ def _first_cell(row: str) -> str:
     return row.strip().strip("|").split("|")[0].strip()
 
 
+def flow_fields(markdown: str, language: str) -> dict[str, dict[str, list[str]]]:
+    """The lines of each key of each flow of a document written in ``language``, done or not, by the flow's id."""
+    words = WORDS[language]
+    found: dict[str, dict[str, list[str]]] = {}
+    for section in _sections(_tagged(markdown.splitlines())):
+        heading = None if section[0][1] else _FLOW.match(section[0][0])
+        if heading:
+            found[heading.group(1)] = _fields([line for line, _code in section[1:]], words)
+    return found
+
+
 def _flow(flow_id: str, title: str, lines: list[str], words: Words) -> _Block:
     """A flow as the help publishes it: its title, steps and failure when done; nothing otherwise."""
     fields = _fields(lines, words)

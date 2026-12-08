@@ -10,7 +10,7 @@ by its title, which the reader sees, never by its id.
 import pytest
 from live.shared_catalog import DOC_LANGUAGES
 
-from apps.public_doc import WORDS, public_markdown
+from apps.public_doc import WORDS, flow_fields, public_markdown
 
 SPANISH = """\
 ## Para qué sirve y para quién
@@ -224,3 +224,19 @@ def test_a_document_without_flows_is_published_as_written():
 
 def test_every_language_of_the_documentation_has_its_words():
     assert set(WORDS) == set(DOC_LANGUAGES)
+
+
+def test_each_flow_gives_what_its_keys_say_done_or_not():
+    spanish = flow_fields(SPANISH, "es")
+
+    assert [spanish[flow].get("Implicados", []) for flow in ("TABLE-F01", "TABLE-F02")] == [
+        ["Implicados: TABLE-F02, TABLE-F06", ""],
+        [],
+    ]
+    assert spanish["TABLE-F01"]["Si falla"] == [
+        "Si falla: sin nombre, el botón no se activa. Un nombre repetido dice",
+        "«Ya hay una zona con ese nombre.» (hub#888).",
+    ]
+    english = "## Flows\n\n### TABLE-F03 Merge two zones\nStatus: not done\nInvolved: TABLE-F05\n"
+
+    assert flow_fields(english, "en") == {"TABLE-F03": {"Status": ["Status: not done"], "Involved": ["Involved: TABLE-F05"]}}
