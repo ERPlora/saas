@@ -1,21 +1,21 @@
 {% extends "public/public_base.html" %}
 {% load i18n %}
 {% comment %}
-  /devices/ — the tablets, computers, receipt printers and cash drawers that work with ERPlora out of the
-  box, and how our team gives remote support (public/devices.py). The page names a device only once it has
+  /devices/ — the tablets, phones, computers, receipt printers and cash drawers that work with ERPlora out
+  of the box, and how our team gives remote support (public/devices.py). The page names a device only once it has
   been checked, a tablet by its class and never by a model, and every purchase link is a store's search,
   never a product page.
 {% endcomment %}
 
 {% block title %}{% trans "Devices · ERPlora" %}{% endblock %}
-{% block meta_description %}{% trans "Which tablet or computer, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support." %}{% endblock %}
+{% block meta_description %}{% trans "Which tablet, phone or computer, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support." %}{% endblock %}
 {% block og_title %}{% trans "What to buy to use ERPlora" %}{% endblock %}
-{% block og_description %}{% trans "The tablets, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." %}{% endblock %}
+{% block og_description %}{% trans "The tablets, phones, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." %}{% endblock %}
 
 {% block page_content %}
   {% trans "Devices" as hero_eyebrow %}
   {% trans "What to buy to use ERPlora." as hero_title %}
-  {% trans "The tablets, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." as hero_description %}
+  {% trans "The tablets, phones, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." as hero_description %}
   {% include "public/partials/page_hero.html" with hero_compact=True %}
 
   <section id="tablets" class="ep-section--compact ep-section--soft ep-section--divider ep-section--center">
@@ -23,24 +23,24 @@
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Tablets" %}</span>
         <h2 class="ep-section-title">{% trans "Any tablet with Android and Google Play." %}</h2>
+        <p class="ep-section-sub">{% trans "These are the ones we suggest as the main device at the counter." %}</p>
       </header>
       {% include "public/devices/_groups.html" with groups=tablet_groups icon="lucide:tablet" only %}
     </div>
   </section>
 
-  <section id="computer" class="ep-section--compact ep-section--divider ep-section--center">
-    <div class="ep-container ep-section-content">
-      <header class="ep-section-head">
-        <span class="ep-eyebrow">{% trans "Computer" %}</span>
-        <h2 class="ep-section-title">{% trans "Any computer with Windows 10 or later." %}</h2>
-      </header>
-      <div class="ep-grid-cards">
-        {% include "public/components/feature_card.html" with icon="lucide:monitor" heading=computer.heading body_template="public/devices/_links.html" links=computer.links only %}
-      </div>
-    </div>
-  </section>
+  {% trans "Phone" as phone_eyebrow %}
+  {% trans "Any phone with Android 7 or later and Google Play." as phone_title %}
+  {% trans "The app is made to work on any mobile device, so a phone works as the main device or as a second one." as phone_sub %}
+  {% trans "Open your hub in the browser" as phone_web_heading %}
+  {% trans "A second device with no printer of its own does not need the app: add your hub to its home screen from the browser, and its receipts print on the printer of the main device while the ERPlora app is open there. On an iPhone, this is the version we recommend." as phone_web_body %}
+  {% include "public/devices/_app_block.html" with anchor="phone" eyebrow=phone_eyebrow title=phone_title sub=phone_sub card=phone icon="lucide:smartphone" web_heading=phone_web_heading web_body=phone_web_body only %}
 
-  <section id="receipt-printers" class="ep-section--compact ep-section--soft ep-section--divider">
+  {% trans "Computer" as computer_eyebrow %}
+  {% trans "Any computer with Windows 10 or later." as computer_title %}
+  {% include "public/devices/_app_block.html" with anchor="computer" eyebrow=computer_eyebrow title=computer_title card=computer icon="lucide:monitor" soft=True only %}
+
+  <section id="receipt-printers" class="ep-section--compact ep-section--divider">
     <div class="ep-container ep-section-content">
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Receipt printers" %}</span>
@@ -52,7 +52,7 @@
     </div>
   </section>
 
-  <section id="cash-drawer" class="ep-section--compact ep-section--divider ep-section--center">
+  <section id="cash-drawer" class="ep-section--compact ep-section--soft ep-section--divider ep-section--center">
     <div class="ep-container ep-section-content">
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Cash drawer" %}</span>
@@ -62,7 +62,7 @@
     </div>
   </section>
 
-  <section id="remote-support" class="ep-section--compact ep-section--soft ep-section--divider">
+  <section id="remote-support" class="ep-section--compact ep-section--divider">
     <div class="ep-container ep-section-content">
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Remote support" %}</span>

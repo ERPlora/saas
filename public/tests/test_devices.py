@@ -82,20 +82,21 @@ def test_the_title_and_the_hero_are_translated(client):
     assert "Qué comprar para usar ERPlora." in page(client, PATH, language="es")
 
 
-def test_the_description_of_the_page_names_the_computer_too(client):
+def test_the_description_of_the_page_names_the_phone_and_the_computer_too(client):
     html = page(client, PATH)
 
     assert (
-        '<meta name="description" content="Which tablet or computer, receipt printer and cash drawer to buy to use '
-        'ERPlora, with links to the stores, and how our team gives remote support.">'
+        '<meta name="description" content="Which tablet, phone or computer, receipt printer and cash drawer to buy to '
+        'use ERPlora, with links to the stores, and how our team gives remote support.">'
     ) in html
 
 
-def test_the_page_has_its_five_blocks_in_order(client):
+def test_the_page_has_its_six_blocks_in_order(client):
     html = page(client, PATH)
 
     assert re.findall(r'<section id="([\w-]+)"', html) == [
         "tablets",
+        "phone",
         "computer",
         "receipt-printers",
         "cash-drawer",
@@ -192,6 +193,86 @@ def test_a_device_no_store_returns_is_listed_without_a_purchase_link(client):
             assert (shop.name in card) == (store in device.stores), (device.name, store)
 
 
+@pytest.mark.parametrize(
+    ("language", "sentence"),
+    [
+        ("en", "These are the ones we suggest as the main device at the counter."),
+        ("es", "Estas son las que te sugerimos como dispositivo principal del mostrador."),
+    ],
+)
+def test_the_tablet_cards_read_as_suggestions_for_the_counter_not_a_closed_list(client, language, sentence):
+    tablets = section(page(client, PATH, language=language), "tablets")
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in tablets
+
+
+def test_any_phone_with_android_7_or_later_gets_the_app_from_google_play(client, settings):
+    settings.GOOGLE_PLAY_LISTING_LIVE = True
+
+    phone = section(page(client, PATH), "phone")
+
+    assert "Any phone with Android 7 or later and Google Play." in phone
+    assert (
+        "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
+    ) in phone
+    assert re.search(rf'<a [^>]*href="{reverse("public:app_download", args=["android"])}"[^>]*>', phone)
+    assert "Get it on Google Play" in phone
+    assert not any(host in phone for host in STORE_HOSTS)
+
+
+def test_while_the_play_listing_is_not_live_the_phone_block_says_it_is_coming(client, settings):
+    settings.GOOGLE_PLAY_LISTING_LIVE = False
+
+    phone = section(page(client, PATH), "phone")
+
+    assert f'href="{reverse("public:app_download", args=["android"])}"' in phone
+    assert "Coming to Google Play" in phone
+    assert "Get it on Google Play" not in phone
+
+
+def test_the_phone_block_speaks_spanish(client, settings):
+    settings.GOOGLE_PLAY_LISTING_LIVE = True
+
+    phone = section(page(client, PATH, language="es"), "phone")
+
+    assert "Cualquier teléfono con Android 7 o superior y Google Play." in phone
+    assert (
+        "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo "
+        "principal o como segundo dispositivo."
+    ) in phone
+    assert "Consíguela en Google Play" in phone
+
+
+@pytest.mark.parametrize(
+    ("language", "heading", "body"),
+    [
+        (
+            "en",
+            "Open your hub in the browser",
+            "A second device with no printer of its own does not need the app: add your hub to its home screen from "
+            "the browser, and its receipts print on the printer of the main device while the ERPlora app is open "
+            "there. "
+            "On an iPhone, this is the version we recommend.",
+        ),
+        (
+            "es",
+            "Abre tu hub en el navegador",
+            "Un segundo dispositivo sin impresora propia no necesita la app: añade tu hub a su pantalla de inicio desde "
+            "el navegador, y sus tiques se imprimen en la impresora del dispositivo principal mientras la app de "
+            "ERPlora está abierta en él. En un iPhone, es la versión que te recomendamos.",
+        ),
+    ],
+)
+def test_a_second_device_without_a_printer_and_an_iphone_use_the_hub_from_the_home_screen(
+    client, language, heading, body
+):
+    phone = section(page(client, PATH, language=language), "phone")
+    browser = next(card for card in cards(phone) if f">{heading}<" in card)
+
+    assert body in browser
+    assert "<a " not in browser
+
+
 def test_any_computer_with_windows_10_or_later_gets_the_app_from_microsoft_store(client, settings):
     settings.MICROSOFT_STORE_APP_ID = MICROSOFT_STORE_ID
 
@@ -241,7 +322,7 @@ def test_remote_support_on_a_tablet_is_by_whatsapp_without_promise_of_a_shared_s
     assert "screen" not in str(tablet["body"]).lower()
 
 
-# What PUBLIC-F39 (steps 3, 5 and 8) of the WORKBOOK lists, copied by hand: each group, in order, with each device,
+# What PUBLIC-F39 (steps 3, 6 and 9) of the WORKBOOK lists, copied by hand: each group, in order, with each device,
 # what the stores are asked for and the shops whose search returns it. Nothing here is read from
 # public/devices.py, so a wrong list cannot pass by agreeing with itself.
 WORKBOOK_TABLETS = [
@@ -319,7 +400,7 @@ def test_every_message_of_the_page_has_its_spanish_entry():
     assert untranslated(messages) == []
 
 
-def test_the_names_of_the_groups_the_tablets_the_computer_and_the_remote_support_have_their_spanish_entry(settings):
+def test_the_names_of_the_groups_the_tablets_the_app_cards_and_the_remote_support_have_their_spanish_entry(settings):
     # The names are translated lazily: in English they are the catalog's keys.
     messages = []
     with translation.override("en"):
@@ -327,10 +408,11 @@ def test_the_names_of_the_groups_the_tablets_the_computer_and_the_remote_support
             for group in groups:
                 messages += [str(group.label), *([str(group.description)] if group.description else [])]
         messages += [str(device.name) for group in devices.TABLET_GROUPS for device in group.devices]
-        for store_id in ("", MICROSOFT_STORE_ID):
+        for store_id, play_live in (("", False), (MICROSOFT_STORE_ID, True)):
             settings.MICROSOFT_STORE_APP_ID = store_id
-            computer = devices.computer()
-            messages += [str(computer["heading"]), *(str(link.name) for link in computer["links"])]
+            settings.GOOGLE_PLAY_LISTING_LIVE = play_live
+            for card in (devices.app_card("windows"), devices.app_card("android")):
+                messages += [str(card["heading"]), *(str(link.name) for link in card["links"])]
         for card in devices.remote_support().values():
             messages += [str(card["heading"]), str(card["body"]), *(str(link.name) for link in card["links"])]
 
