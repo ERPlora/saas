@@ -1,5 +1,5 @@
 // The devices page (/devices/, public/devices.py) in a real browser, under the public web's CSP with zero
-// violations: it names the classes of tablet and the receipt printers that work with ERPlora, sends a phone and a
+// violations: it names the classes of tablet, the receipt printers and the cash drawers that work with ERPlora, sends a phone and a
 // Windows computer to the app's downloads, every purchase link is a store's search that opens in a new tab (nothing
 // is clicked here: the stores are other companies' websites), the menus reach the page, and it speaks Spanish. The
 // captures stay in `.artifacts/devices/` for review.
@@ -22,7 +22,9 @@ const PRINTERS = [
   'Epson TM-m50II',
   'Epson TM-T88VII',
   'Citizen CT-E351 Ethernet',
+  'iggual TP EASY 80 WiFi',
 ];
+const DRAWERS = ['iggual IRON-15', 'iggual IRON-50', 'iggual IRON-HD'];
 
 /** The page loaded at each width, captured whole as `devices-<language>-<width>.png`. */
 async function captureAtEveryWidth(page: Page, language: string) {
@@ -36,14 +38,16 @@ async function captureAtEveryWidth(page: Page, language: string) {
   }
 }
 
-test('the page lists the tablets and the printers and links each one to the stores\' search', async ({ page }) => {
+test('the page lists the tablets, the printers and the drawers and links each one to the stores\' search', async ({ page }) => {
   const clean = await watch(page);
   await page.goto('/devices/');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What to buy to use ERPlora.');
-  for (const name of [...TABLETS, ...PRINTERS]) {
+  for (const name of [...TABLETS, ...PRINTERS, ...DRAWERS]) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
+  await expect(page.locator('#receipt-printers [data-group="wifi"]').getByRole('heading')).toHaveText(['iggual TP EASY 80 WiFi']);
+  await expect(page.locator('#cash-drawer [data-group="suggested"]').getByRole('heading')).toHaveText(DRAWERS);
   await expect(page.locator('#tablets a[href*="amazon.es/s?k="]')).toHaveCount(TABLETS.length);
   await expect(page.locator('#phone a[href="/app/download/android/"]')).toBeVisible();
   await expect(page.locator('#phone').getByRole('heading', { name: 'Open your hub in the browser' })).toBeVisible();
@@ -99,6 +103,8 @@ test.describe('in Spanish', () => {
     await expect(page.getByRole('heading', { name: 'Cualquier teléfono con Android 7 o superior y Google Play.' })).toBeVisible();
     await expect(page.locator('#phone').getByRole('heading', { name: 'Abre tu hub en el navegador' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cualquier ordenador con Windows 10 o superior.' })).toBeVisible();
+    await expect(page.locator('#receipt-printers').getByText('Con WiFi', { exact: true })).toBeVisible();
+    await expect(page.locator('#cash-drawer').getByText('Sugeridos por nosotros', { exact: true })).toBeVisible();
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
     await captureAtEveryWidth(page, 'es');
     await clean('/devices/ in Spanish');
