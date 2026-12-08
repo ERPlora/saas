@@ -4235,8 +4235,8 @@ msgstr "Toman la dirección del router solas y hablan ESC/POS por red."
 msgid "The one that connects to your receipt printer."
 msgstr "El que se conecta a tu impresora de tiques."
 
-msgid "It connects to the drawer port of the receipt printer. We are still checking specific models. Each one appears here once we have confirmed it fits one of the printers above."
-msgstr "Se conecta al puerto de cajón de la impresora de tiques. Seguimos comprobando modelos concretos. Cada uno aparece aquí en cuanto confirmamos que encaja con una de las impresoras de arriba."
+msgid "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V."
+msgstr "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. Su voltaje de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la impresora. Las impresoras de esta página dan 24 V; las iggual TP8002 y TP9000 declaran de 12 a 24 V."
 
 msgid "Remote support"
 msgstr "Soporte a distancia"
@@ -4259,6 +4259,12 @@ msgstr "TECLAST, 14 pulgadas"
 
 msgid "DOOGEE, 14 inches"
 msgstr "DOOGEE, 14 pulgadas"
+
+msgid "With WiFi, according to the manufacturer"
+msgstr "Con WiFi, según el fabricante"
+
+msgid "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows computer over USB."
+msgstr "Para la cocina o donde no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows por USB."
 
 msgid "On a tablet"
 msgstr "En una tableta"
