@@ -22,6 +22,7 @@ const PRINTERS = [
   'Epson TM-m50II',
   'Epson TM-T88VII',
   'Citizen CT-E351 Ethernet',
+  'iggual TP EASY 80 WiFi',
 ];
 
 /** The page loaded at each width, captured whole as `devices-<language>-<width>.png`. */
