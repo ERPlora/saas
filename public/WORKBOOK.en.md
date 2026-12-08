@@ -189,7 +189,7 @@ many from the connection, not available, ended) with what can be done. There is 
 | PUBLIC-F35 | From the demo to a real account | done |
 | PUBLIC-F37 | The demo does not count as a business | done |
 | PUBLIC-F38 | Watch an app's video on its page | done |
-| PUBLIC-F39 | Know which tablet, printer and cash drawer to buy | done |
+| PUBLIC-F39 | Know which tablet or computer, printer and cash drawer to buy | done |
 
 ### PUBLIC-F01 See the home page
 Status: done
@@ -676,20 +676,21 @@ Out: nothing saved on erplora.com; YouTube's player keeps its settings in the pe
 If it fails: an app without a video starts with its description, with no gap; offline, the poster says "Offline: the video is not available"; if the player does not load, a link with the video's name stays and opens it on YouTube in another tab.
 Involved: apps (each app's video in the catalogue, APPS-F01), the Hub (BASE-F115, the help that shows the same video)
 
-### PUBLIC-F39 Know which tablet, printer and cash drawer to buy
+### PUBLIC-F39 Know which tablet or computer, printer and cash drawer to buy
 Status: done
 Actor: visitor
 Screen: Devices
 Steps:
 1. The Devices entry of the menu, between Apps and Pricing, and the one in the Product column of the footer open a page that names the devices ERPlora works with as they come from the shop. The supported hardware block of the app page (PUBLIC-F24) links to it.
-2. The page has four blocks: tablets, receipt printers, cash drawer and remote support. A device only appears once it has been checked to work with nothing else needed; until then, it is not named.
-3. Tablets: models with Android and Google Play. Today the TECLAST T70MAX (14.5 inches) and the TECLAST T70 (14 inches) are yet to be checked; they go in once they are confirmed to bring them.
-4. Receipt printers, in two groups the page tells apart. Under tested by us are the Iggual with a network cable (TP7001 with RJ45, TP8002 and TP9000): the installed app gets them ready from its network printer set-up button, with no computer. Under compatible according to the manufacturer are the ones that take their address from the router on their own and speak ESC/POS over the network: Epson TM-T20IV Ethernet, TM-m50II and TM-T88VII, and Citizen CT-E351 Ethernet. The Epson TM-m30III goes in only if its manual confirms that it takes the address on its own from the factory.
-5. Next to the printers, a general sentence: any 80 mm printer with ESC/POS over the network (port 9100) that takes its address from the router on its own works, and a cable is always recommended. The ones that need a computer to be set up, the ones that do not speak ESC/POS and the Iggual with WiFi are not listed; that one goes in when the app can set it up with no computer.
-6. Cash drawer: the one that connects to the printer's drawer port. A drawer goes in only once it has been confirmed to match a printer on the list, by connector and by voltage; today the Iggual of the IRON range is yet to be confirmed.
-7. Each model has shopping links to the shop's search with its exact name, never to a product page: Amazon.es for all of them and PcComponentes only for the ones it sells. They are links with no affiliation and they open in another tab. If a shop's search does not return the model, that link is not added.
-8. Remote support: on the tablet, a WhatsApp video call with the screen shared, with the link to the web's support WhatsApp; on a Windows computer, Microsoft Quick Assist and Chrome Remote Desktop, with their official links. Sharing the screen is promised only once it has been checked on an Android tablet; if it cannot be done, the page says the team guides the person over WhatsApp.
+2. The page has five blocks: tablets, computer, receipt printers, cash drawer and remote support. A device only appears once it has been checked to work with nothing else needed; until then, it is not named.
+3. Tablets with Android and Google Play, in two groups, like the printers. No model is named: models are renewed every few months and whoever buys must be able to take the latest one that works, so each card is a class of tablet, by brand and screen size, and the page writes no tablet model number. Under tested by us is the 12-inch Lenovo, the one we test with. Under compatible according to the manufacturer, the 14-inch TECLAST and the 14-inch DOOGEE, whose models are on Google Play's list of certified devices.
+4. Computer: any one with Windows 10 or later works, with no models and no shopping links. Its card links to the Windows download of the app page (PUBLIC-F24), which leads to the app in Microsoft Store; the button reads «Get it from Microsoft Store» only once the store listing is published, as on the app page.
+5. Receipt printers, in two groups the page tells apart. Under tested by us are the Iggual with a network cable (TP7001 with RJ45, TP8002 and TP9000): the installed app gets them ready from its network printer set-up button, with no computer. Under compatible according to the manufacturer are the ones that take their address from the router on their own and speak ESC/POS over the network: Epson TM-T20IV Ethernet, TM-m50II and TM-T88VII, and Citizen CT-E351 Ethernet. The Epson TM-m30III goes in only if its manual confirms that it takes the address on its own from the factory.
+6. Next to the printers, a general sentence: any 80 mm printer with ESC/POS over the network (port 9100) that takes its address from the router on its own works, and a cable is always recommended. The ones that need a computer to be set up, the ones that do not speak ESC/POS and the Iggual with WiFi are not listed; that one goes in when the app can set it up with no computer.
+7. Cash drawer: the one that connects to the printer's drawer port. A drawer goes in only once it has been confirmed to match a printer on the list, by connector and by voltage; today the Iggual of the IRON range is yet to be confirmed.
+8. Each printer has shopping links to the shop's search with its exact name, never to a product page: Amazon.es for all of them and PcComponentes only for the ones it sells. Each class of tablet has a single link, to the Amazon.es search by brand, «tablet» and inches, which returns the tablets of that class. They are links with no affiliation and they open in another tab. If a shop's search does not return the model or the class, that link is not added, and a class of tablet with no link does not go in.
+9. Remote support: on the tablet, a WhatsApp video call with the screen shared, with the link to the web's support WhatsApp; on a Windows computer, Microsoft Quick Assist and Chrome Remote Desktop, with their official links. Sharing the screen is promised only once it has been checked on an Android tablet; if it cannot be done, the page says the team guides the person over WhatsApp.
 In: nothing; the page reads no data.
 Out: nothing saved on erplora.com; the links lead to the shop or to the support tool.
 If it fails: nothing to fail on erplora.com; a shop that renames a model makes its search miss it, and then that link is corrected or removed.
-Involved: PUBLIC-F24 (the app page links here), PUBLIC-F18 (the support WhatsApp), the Hub (PRINTING-F25, the app gets the network printer ready with no computer)
+Involved: PUBLIC-F24 (the app page links here, and the computer block links to its Windows download), PUBLIC-F18 (the support WhatsApp), the Hub (PRINTING-F25, the app gets the network printer ready with no computer)
