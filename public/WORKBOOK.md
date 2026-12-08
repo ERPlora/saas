@@ -397,7 +397,7 @@ Pasos:
 Entra: las guías que se publican con la web, en inglés y en español.
 Sale: nada guardado.
 Si falla: una guía todavía sin traducir se lee en inglés, y un idioma sin guías también; nunca se enseña un documento que no sea una guía. La ayuda y el soporte no se indexan.
-Implicados: ninguno
+Implicados: ASSISTANT-F27
 
 ### PUBLIC-F16 Escribir al equipo desde el formulario de contacto
 Estado: hecho
