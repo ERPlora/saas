@@ -53,7 +53,7 @@ LLMS_SECTIONS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
             (
                 "public:devices",
                 "Devices",
-                "which tablets, receipt printers and cash drawers to buy, and how remote support works.",
+                "which tablets or computers, receipt printers and cash drawers to buy, and how remote support works.",
             ),
             (
                 "public:compliance",

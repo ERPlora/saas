@@ -100,7 +100,8 @@ def published_release(_bucket: int) -> str | None:
     return version if isinstance(version, str) and version.strip() else None
 
 
-def _store_url(platform: str) -> str | None:
+def app_store_url(platform: str) -> str | None:
+    """Where the store offers the app for ``platform``, or ``None`` while its listing is not live."""
     return store_url_for(platform, **_STORE_SETTINGS)
 
 
@@ -115,8 +116,8 @@ def index(request: HttpRequest) -> HttpResponse:
         request,
         "public/appdist/index.html",
         {
-            "app_ms_store": _store_url("windows") is not None,
-            "app_google_play": _store_url("android") is not None,
+            "app_ms_store": app_store_url("windows") is not None,
+            "app_google_play": app_store_url("android") is not None,
         },
     )
 
@@ -131,7 +132,7 @@ def download(request: HttpRequest, platform: str) -> HttpResponse:
     reach: Android has no binary entry, so without a store it falls on its page, never on the
     presigned APK.
     """
-    store_url = _store_url(platform)
+    store_url = app_store_url(platform)
     if store_url:
         return HttpResponseRedirect(store_url)
     if platform == "android":

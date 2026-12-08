@@ -1,12 +1,14 @@
 """``/devices/``: the hardware that works with ERPlora as it comes out of the box (PUBLIC-F39).
 
-A page without data, over one list released with the product. Two rules keep it honest:
+A page without data, over lists released with the product. Three rules keep it honest:
 
-* a model is written only once it has been checked that it works with nothing else, so a model that is
+* a device is written only once it has been checked that it works with nothing else, so a model that is
   still being confirmed is not in the list;
-* a store link is the store's SEARCH for the model's exact name, never a product page (a page changes
-  or disappears, a search does not), without affiliation, and it goes in only while that search returns
-  the model.
+* a tablet is named by its class, brand and screen size, never by a model: models are renewed every few
+  months, and whoever buys must be able to take the latest one that works;
+* a store link is the store's SEARCH, never a product page (a page changes or disappears, a search does
+  not), without affiliation, and it goes in only while that search returns what the card names: a printer
+  is searched by its exact model, a class of tablet by its brand and inches on Amazon.es.
 """
 
 from __future__ import annotations
@@ -17,8 +19,12 @@ from urllib.parse import quote_plus
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
+from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_safe
+
+from public.appdist import app_store_url
 
 
 @dataclass(frozen=True)
@@ -38,19 +44,25 @@ STORES: dict[str, Store] = {
 
 @dataclass(frozen=True)
 class Device:
-    """A model. ``model`` is both what the card shows and what the stores are asked for."""
+    """A card: ``name`` is what it shows and ``query`` what the stores are asked for, its name if not given."""
 
-    model: str
+    name: str | Promise
     stores: tuple[str, ...] = ()
+    query: str = ""
+
+    @property
+    def search(self) -> str:
+        return self.query or str(self.name)
 
 
 @dataclass(frozen=True)
-class PrinterGroup:
-    """Printers checked to the same degree: ``key`` names the group in the page, ``label`` is what it is called."""
+class DeviceGroup:
+    """Devices checked to the same degree: ``key`` names the group in the page, ``label`` is what it is called."""
 
     key: str
-    label: str
+    label: Promise
     devices: tuple[Device, ...]
+    description: Promise | str = ""
 
 
 @dataclass(frozen=True)
@@ -59,10 +71,28 @@ class Link:
     name: str
 
 
+#: The tablets, by class. ``tested`` is the one our tests run on; ``compatible`` are the ones whose
+#: models are on Google Play's list of certified devices.
+TABLET_GROUPS: tuple[DeviceGroup, ...] = (
+    DeviceGroup(
+        "tested",
+        _("Tested by us"),
+        (Device(_("Lenovo, 12 inches"), ("amazon",), "Lenovo tablet 12 pulgadas"),),
+    ),
+    DeviceGroup(
+        "compatible",
+        _("Compatible according to the manufacturer"),
+        (
+            Device(_("TECLAST, 14 inches"), ("amazon",), "TECLAST tablet 14 pulgadas"),
+            Device(_("DOOGEE, 14 inches"), ("amazon",), "DOOGEE tablet 14 pulgadas"),
+        ),
+    ),
+)
+
 #: The receipt printers, by how far they have been checked. ``tested`` are the ones we have run with
 #: ERPlora; ``compatible`` are the ones the manufacturer declares network ESC/POS printers.
-PRINTER_GROUPS: tuple[PrinterGroup, ...] = (
-    PrinterGroup(
+PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
+    DeviceGroup(
         "tested",
         _("Tested by us"),
         (
@@ -70,8 +100,12 @@ PRINTER_GROUPS: tuple[PrinterGroup, ...] = (
             Device("iggual TP8002", ("amazon", "pccomponentes")),
             Device("iggual TP9000", ("amazon", "pccomponentes")),
         ),
+        _(
+            "iggual printers with a network cable. The app sets them up from its network printer "
+            "button, with no computer."
+        ),
     ),
-    PrinterGroup(
+    DeviceGroup(
         "compatible",
         _("Compatible according to the manufacturer"),
         (
@@ -81,6 +115,7 @@ PRINTER_GROUPS: tuple[PrinterGroup, ...] = (
             Device("Epson TM-T88VII", ("amazon", "pccomponentes")),
             Device("Citizen CT-E351 Ethernet", ("amazon", "pccomponentes")),
         ),
+        _("They get their address from the router on their own and speak ESC/POS over the network."),
     ),
 )
 
@@ -91,27 +126,32 @@ CHROME_REMOTE_DESKTOP_URL = "https://remotedesktop.google.com/"
 
 def purchase_links(device: Device) -> list[Link]:
     return [
-        Link(STORES[store].search.format(query=quote_plus(device.model)), STORES[store].name)
+        Link(STORES[store].search.format(query=quote_plus(device.search)), STORES[store].name)
         for store in device.stores
     ]
 
 
-def printer_models() -> tuple[str, ...]:
-    return tuple(device.model for group in PRINTER_GROUPS for device in group.devices)
-
-
-def printer_groups() -> list[dict]:
-    """What the template paints: each group with its printers and their store links."""
+def device_groups(groups: tuple[DeviceGroup, ...]) -> list[dict]:
+    """What the template paints: each group with its devices and their store links."""
     return [
         {
             "key": group.key,
             "label": group.label,
-            "devices": [
-                {"model": device.model, "links": purchase_links(device)} for device in group.devices
-            ],
+            "description": group.description,
+            "devices": [{"name": device.name, "links": purchase_links(device)} for device in group.devices],
         }
-        for group in PRINTER_GROUPS
+        for group in groups
     ]
+
+
+def computer() -> dict:
+    """The app for Windows, through the app page's own download, named as that page names it."""
+    store_live = app_store_url("windows") is not None
+    label = _("Get it from Microsoft Store") if store_live else _("Download the app")
+    return {
+        "heading": _("The ERPlora app"),
+        "links": [Link(reverse("public:app_download", args=["windows"]), label)],
+    }
 
 
 def remote_support() -> dict[str, dict]:
@@ -144,12 +184,14 @@ def remote_support() -> dict[str, dict]:
 
 @require_safe
 def index(request: HttpRequest) -> HttpResponse:
-    """``/devices/``: the tablets, receipt printers and cash drawers that work with ERPlora."""
+    """``/devices/``: the tablets, computers, receipt printers and cash drawers that work with ERPlora."""
     return render(
         request,
         "public/devices/index.html",
         {
-            "printer_groups": printer_groups(),
+            "tablet_groups": device_groups(TABLET_GROUPS),
+            "computer": computer(),
+            "printer_groups": device_groups(PRINTER_GROUPS),
             "remote_support": remote_support(),
         },
     )
