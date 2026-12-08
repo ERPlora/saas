@@ -138,13 +138,16 @@ def cards(html: str) -> list[str]:
     return html.split('<div class="ep-feature-card">')[1:]
 
 
-@pytest.mark.parametrize("anchor", ["tablets", "receipt-printers"])
-def test_each_group_holds_the_devices_that_belong_to_it(client, anchor):
+@pytest.mark.parametrize(
+    ("anchor", "expected_keys"),
+    [("tablets", ["tested", "compatible"]), ("receipt-printers", ["tested", "compatible", "wifi"])],
+)
+def test_each_group_holds_the_devices_that_belong_to_it(client, anchor, expected_keys):
     painted_section = section(page(client, PATH), anchor)
     groups = listed_sections()[anchor]
     keys = re.findall(r'<div class="ep-grid-cards" data-group="(\w+)">', painted_section)
 
-    assert keys == ["tested", "compatible"]
+    assert keys == expected_keys
     for index, key in enumerate(keys):
         painted = painted_section.split(f'data-group="{key}"')[1].split('class="ep-grid-cards')[0]
         names = {f">{device.name}<" for device in groups[index].devices}
@@ -354,6 +357,7 @@ WORKBOOK_PRINTERS = [
             ("Citizen CT-E351 Ethernet", "Citizen CT-E351 Ethernet", ("Amazon.es", "PcComponentes")),
         ],
     ),
+    ("wifi", [("iggual TP EASY 80 WiFi", "iggual TP EASY 80 WiFi", ("Amazon.es", "PcComponentes"))]),
 ]
 
 QUICK_ASSIST_OFFICIAL_URL = "https://apps.microsoft.com/store/detail/quick-assist/9P7BP5VNWKX5"
@@ -380,6 +384,55 @@ def test_the_tablets_are_the_classes_the_workbook_lists_with_their_group_their_s
 
 def test_the_printers_are_the_ones_the_workbook_lists_with_their_group_and_their_shops():
     assert listed(devices.PRINTER_GROUPS) == WORKBOOK_PRINTERS
+
+
+@pytest.mark.parametrize(
+    ("language", "label", "sentence"),
+    [
+        (
+            "en",
+            "With WiFi, according to the manufacturer",
+            "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows "
+            "computer over USB.",
+        ),
+        (
+            "es",
+            "Con WiFi, según el fabricante",
+            "Para la cocina o donde no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows "
+            "por USB.",
+        ),
+    ],
+)
+def test_the_wifi_printer_says_where_it_fits_and_that_its_wifi_needs_a_windows_computer(
+    client, language, label, sentence
+):
+    printers = section(page(client, PATH, language=language), "receipt-printers")
+    wifi = printers[printers.index(f">{label}<") : printers.index('data-group="wifi"')]
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in wifi
+
+
+@pytest.mark.parametrize(
+    ("language", "sentence"),
+    [
+        (
+            "en",
+            "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its "
+            "opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this "
+            "page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V.",
+        ),
+        (
+            "es",
+            "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. Su voltaje "
+            "de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la impresora. Las impresoras "
+            "de esta página dan 24 V; las iggual TP8002 y TP9000 declaran de 12 a 24 V.",
+        ),
+    ],
+)
+def test_the_drawer_block_explains_what_to_check_when_choosing_one(client, language, sentence):
+    drawer = section(page(client, PATH, language=language), "cash-drawer")
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in drawer
 
 
 def test_remote_support_on_windows_links_the_two_official_tools():
@@ -421,7 +474,7 @@ def test_the_names_of_the_groups_the_tablets_the_app_cards_and_the_remote_suppor
 
 def test_each_device_group_names_itself_in_the_page():
     for groups in listed_sections().values():
-        assert [group["key"] for group in devices.device_groups(groups)] == ["tested", "compatible"]
+        assert [group["key"] for group in devices.device_groups(groups)] == [group.key for group in groups]
 
 
 # --- The menus, the app page, the sitemap and llms.txt -------------------------------------------

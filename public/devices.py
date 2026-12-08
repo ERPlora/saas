@@ -93,7 +93,8 @@ TABLET_GROUPS: tuple[DeviceGroup, ...] = (
 )
 
 #: The receipt printers, by how far they have been checked. ``tested`` are the ones we have run with
-#: ERPlora; ``compatible`` are the ones the manufacturer declares network ESC/POS printers.
+#: ERPlora; ``compatible`` are the ones the manufacturer declares network ESC/POS printers; ``wifi`` is the one
+#: for where a cable does not reach, whose WiFi its manufacturer only sets up from a Windows computer.
 PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
     DeviceGroup(
         "tested",
@@ -119,6 +120,15 @@ PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
             Device("Citizen CT-E351 Ethernet", ("amazon", "pccomponentes")),
         ),
         _("They get their address from the router on their own and speak ESC/POS over the network."),
+    ),
+    DeviceGroup(
+        "wifi",
+        _("With WiFi, according to the manufacturer"),
+        (Device("iggual TP EASY 80 WiFi", ("amazon", "pccomponentes")),),
+        _(
+            "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows "
+            "computer over USB."
+        ),
     ),
 )
 
