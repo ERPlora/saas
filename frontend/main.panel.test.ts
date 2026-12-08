@@ -14,6 +14,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { embedSupportEmail } from '../accounts/frontend/__tests__/support-email';
 import { assign, fakeShell, importBoot, main, ME, renderShellHtml, setUpMain, shellOptions } from './__tests__/main-boot';
 import { sdk } from './__tests__/main-doubles';
+import { exportList } from './export-list';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SAAS_DIR = join(HERE, '..');
@@ -25,6 +26,12 @@ describe('the panel', () => {
   async function signOut(): Promise<void> {
     await shellOptions().userMenu!.logout!();
   }
+
+  it("hands every table's «Download» its download of the whole list (HUBS-F40)", async () => {
+    fakeShell();
+    await main.boot({});
+    expect(shellOptions().chrome?.exportList).toBe(exportList);
+  });
 
   it('hands the shell the user menu: Account, Support, Report a problem, Help and Sign out', async () => {
     fakeShell();

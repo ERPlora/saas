@@ -49,6 +49,7 @@ import { supportMailto } from '../accounts/frontend/support';
 import { SAAS_ASSISTANT } from '../assistant/frontend/options';
 import { useUnpaidNotices } from '../billing/frontend/notices';
 import { OPERATION_ROUTES } from './generated/operation-routes';
+import { exportList } from './export-list';
 import en from './locale/en.json';
 import es from './locale/es.json';
 import type { SessionMeOut } from './sdk-types/base';
@@ -94,11 +95,13 @@ const ENTRY_CATALOGUES = { 'frontend/locale/en.json': en, 'frontend/locale/es.js
 
 /**
  * The panel's pieces of the chrome: the assistant's sparkles at the end of the topbar and its panel beside the pane
- * (the shell mounts the panel only while someone is signed in). Loaded on demand: neither is needed to paint.
+ * (the shell mounts the panel only while someone is signed in), loaded on demand since neither is needed to paint; and
+ * every table's «Download» of its whole list (HUBS-F40).
  */
 export const CHROME: NonNullable<CreateShellOptions['chrome']> = {
   topbar: defineAsyncComponent(() => import('../assistant/frontend/components/AssistantTopbar.vue')),
   background: defineAsyncComponent(() => import('../assistant/frontend/components/AssistantBackground.vue')),
+  exportList,
 };
 
 /** An app's `frontend/routes.ts` default-exports its routes → pages, and nothing else. */

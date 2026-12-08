@@ -8,7 +8,8 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { browser, operationUrl, REVOKE_AFTER_MS } from './browser';
+import { REVOKE_AFTER_MS } from '../../frontend/download';
+import { browser, operationUrl } from './browser';
 
 afterEach(() => {
   vi.useRealTimers();
