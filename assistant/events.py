@@ -19,8 +19,8 @@ ENCRYPTION_ROTATED = "assistant.encryption.rotated"
 MESSAGE_CLAIMED = "assistant.message.claimed"
 #: A turn that failed before answering gave its message back: ``{"hub", "demo", "used"}``.
 MESSAGE_RELEASED = "assistant.message.released"
-#: What a turn, an embedding or the voice spent was added: ``{"hub", "demo", "tokens_input", "tokens_output",
-#: "tokens_embedding", "transcriptions", "speech_characters", "cost_usd"}``.
+#: What a turn or an embedding spent was added: ``{"hub", "demo", "tokens_input", "tokens_output",
+#: "tokens_embedding", "cost_usd"}``.
 USAGE_RECORDED = "assistant.usage.recorded"
 #: An account reached the mail that its messages of the panel's assistant run out (``"near"``, 80 %) or are spent
 #: (``"spent"``), and took its mark of the month (ASSISTANT-F29): ``{"user", "warning", "used", "limit"}``.

@@ -1,4 +1,4 @@
-// Billing → Invoices, the files: «Download PDF (n)» over the selected invoices, and a PDF or the Excel saved only
+// Billing → Invoices, the files: «Download PDF (n)» over the selected invoices, and a PDF saved only
 // when the server answers with the file.
 import { describe, expect, it, vi } from 'vitest';
 
@@ -215,17 +215,6 @@ describe('InvoicesTab: a file is saved only when it is the file', () => {
     await press(s, 'invoices-row-00123-pdf');
     expect(saved).toEqual([]);
     expect(toastError).toHaveBeenCalledExactlyOnceWith('We could not reach ERPlora. Check your connection and try again.');
-  });
-
-  it('«Download Excel» that fails (503): says why and saves nothing', async () => {
-    const asked = serveFiles(() => envelope(503, 'service_unavailable', 'The service is not available right now.'));
-    const saved = watchSaves();
-    const s = await setup('/dashboard/billing/invoices?year=2026');
-    await s.show([PAID]);
-    await press(s, 'invoices-csv');
-    expect(asked).toEqual(['/api/billing/invoices/csv?year=2026']);
-    expect(saved).toEqual([]);
-    expect(toastError).toHaveBeenCalledExactlyOnceWith('The service is not available right now.');
   });
 
   it('«Download PDF (n)»: each file on its own; the ones the server says are still being issued counted once, and they wait', async () => {

@@ -11,8 +11,7 @@
 // problem, Help, Sign out) and the surface the server keeps in the session. What the account chose (Account →
 // Preferences, in `base.session.me`) is painted before the first paint: its theme mode, its transparency
 // effects and its own language; the user menu's theme is kept in the account.
-// The panel's assistant (ASSISTANT-F25): the shared chat configured as the panel's (`panelAssistant`, with the
-// server's voice only when there is one), its sparkles at the end of the topbar and its panel beside the pane
+// The panel's assistant (ASSISTANT-F25): the shared chat configured as the panel's (`SAAS_ASSISTANT`), its sparkles at the end of the topbar and its panel beside the pane
 // (`CHROME`), its words merged under the apps' (`appMessages`), and the tab's conversation forgotten when the
 // account signs out.
 // The bell of the topbar is the shell's action center; the panel hands it its notices, the unpaid invoices.
@@ -24,6 +23,7 @@ import {
   setThemePersister,
   setThemeTransparency,
   shellLocale,
+  screenTitle,
   type ShellUserMenuItem,
   type Surface,
   toastError,
@@ -47,9 +47,10 @@ import { isNavigationFailure, type RouteRecordRaw } from 'vue-router';
 import { ACCOUNT, BUSINESSES, LAUNCHER, REPORT_PROBLEM, SUPPORT } from '../accounts/frontend/paths';
 import { recaptchaSiteKey } from '../accounts/frontend/recaptcha';
 import { supportMailto } from '../accounts/frontend/support';
-import { panelAssistant } from '../assistant/frontend/options';
+import { SAAS_ASSISTANT } from '../assistant/frontend/options';
 import { useUnpaidNotices } from '../billing/frontend/notices';
 import { OPERATION_ROUTES } from './generated/operation-routes';
+import { exportList } from './export-list';
 import en from './locale/en.json';
 import es from './locale/es.json';
 import type { SessionMeOut } from './sdk-types/base';
@@ -235,14 +236,15 @@ export async function boot(
   doc: Document = document,
 ): Promise<void> {
   const config = readSpaConfig(doc);
-  // The shared assistant's chat as the panel's: its routes, base's operations, its words and who uses it; the server's
-  // voice only when erplora.com has one (`spa-config.assistantSpeech`).
-  configureAssistant(panelAssistant(doc));
+  // The shared assistant's chat as the panel's: its routes, base's operations, its words and who uses it.
+  configureAssistant(SAAS_ASSISTANT);
   const client = createLiveClient(config, { routes: OPERATION_ROUTES });
   const auth = createAllauthClient(config);
   const { reload, ...session } = loadSession(client, doc);
   keepThemeInAccount(client, session.session, doc);
   onSessionChanged(() => void reload());
+  // The screen a list is on, once the router is up: what names the download of a table without a title of its own.
+  let screen = (): string => '';
   const { app, router } = await createShell({
     ...session,
     routes: appRoutes(routeFiles),
@@ -258,9 +260,11 @@ export async function boot(
     // AA contrast: the primary solid at 4.87:1 with white, and dark text on the dark theme's
     // (`data-ep-contrast="aa"`, packages/ui theme/variables.css).
     contrast: 'aa',
-    chrome: CHROME,
+    // Every table's «Download» of its whole list (HUBS-F40).
+    chrome: { ...CHROME, exportList: (request) => exportList(request, () => screen()) },
     actionNotices: useUnpaidNotices,
   });
+  screen = () => screenTitle(session.session.value?.menu ?? [], router.currentRoute.value.path);
   provideLiveClient(client, app);
   try {
     await router.isReady();

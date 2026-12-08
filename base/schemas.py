@@ -4,9 +4,10 @@ and the Hub's: one shell for both SPAs."""
 from typing import Annotated, Any, Literal
 
 from ninja import Schema
-from pydantic import Field, StringConstraints
+from pydantic import Field, PrivateAttr, StringConstraints, TypeAdapter, ValidationError, model_validator
+from pydantic_core import InitErrorDetails, PydanticCustomError
 
-from assistant.schemas import DictationIn, ReportFields, SpeechIn
+from assistant.schemas import ReportFields
 
 
 class SessionMeIn(Schema):
@@ -228,23 +229,76 @@ class AssistantReportOut(Schema):
     duplicate: bool
 
 
-class AssistantTranscribeIn(DictationIn):
-    """The panel's dictation: the Hub's same contract, without a ``hub``: it is the session's account's."""
+# --- The download of a list (``base.list.export``) ------------------------------------------------------------------
+
+ListFormat = Literal["xlsx", "pdf", "csv"]
 
 
-class AssistantTranscribeOut(Schema):
-    text: str
-    language: str = Field(description="As asked or the account's, base code (``es``).")
+class ListColumnIn(Schema):
+    key: str = Field(
+        min_length=1,
+        max_length=100,
+        description="The field of a row the column shows; a dotted path reaches a field inside it («business.name»).",
+    )
+    label: str = Field(max_length=120, description="Its header, as the table shows it.")
+    options: dict[str, str] = Field(
+        default_factory=dict,
+        description="The words the table shows for each value the column holds, by value («paid» → «Paid»).",
+    )
 
 
-class AssistantSpeakIn(SpeechIn):
-    """The panel's reading aloud: the Hub's same contract, without a ``hub`` (it is the session's account's) and with
-    the language optional (empty: the account's)."""
-
-    language: Literal["", "es", "en"] = ""
+LIST_PARAMS = TypeAdapter(dict[str, Any])
+LIST_COLUMNS = TypeAdapter(Annotated[list[ListColumnIn], Field(min_length=1, max_length=100)])
 
 
-class AssistantSpeakOut(Schema):
-    """What the operation made ready for its route, which answers with the mp3 itself (``audio/mpeg``)."""
+class ListExportIn(Schema):
+    """A read, so served by GET: the list's params and the table's columns travel in the query, each as JSON."""
 
-    language: str = Field(description="As asked or the account's (English when it has no voice), base code (``es``).")
+    operation: str = Field("", max_length=100, description="The list's read, by its name («billing.invoice.list»).")
+    params: str = Field(
+        "{}",
+        max_length=10_000,
+        description="Its filters, its search and its order as the list takes them, as a JSON object; its pages are the "
+        "download's own.",
+    )
+    format: ListFormat = Field(description="Excel (xlsx), PDF or CSV.")
+    title: str = Field("", max_length=120, description="The list's name: the file's and its heading's.")
+    columns: str = Field(
+        "[]", max_length=20_000, description="The table's columns, in its order, as a JSON list of {key, label, options}."
+    )
+    shown: list[str] = Field(
+        default_factory=list,
+        max_length=12,
+        description="Each filter set, as the list shows it («Status: Paid»), for the heading of a PDF.",
+    )
+    _params: dict[str, Any] = PrivateAttr(default_factory=dict)
+    _columns: list[ListColumnIn] = PrivateAttr(default_factory=list)
+
+    @model_validator(mode="after")
+    def _its_json(self):
+        errors: list[InitErrorDetails] = []
+        for name, adapter in (("params", LIST_PARAMS), ("columns", LIST_COLUMNS)):
+            try:
+                setattr(self, f"_{name}", adapter.validate_json(getattr(self, name)))
+            except ValidationError as invalid:
+                reason = invalid.errors()[0]["msg"]
+                errors.append({"type": PydanticCustomError("invalid_json", reason), "loc": (name,), "input": getattr(self, name)})
+        if errors:
+            raise ValidationError.from_exception_data("ListExportIn", errors)
+        return self
+
+    @property
+    def asked_params(self) -> dict[str, Any]:
+        return self._params
+
+    @property
+    def asked_columns(self) -> list[ListColumnIn]:
+        return self._columns
+
+
+class ListExportOut(Schema):
+    """The file; its route answers it as the file itself."""
+
+    filename: str = Field(description="The file's name: the list's title and the day.")
+    content_type: str = Field(description="The file's type: an Excel, a PDF or a CSV.")
+    content: bytes = Field(description="The file.")

@@ -20,6 +20,7 @@ import { accessibleName, apiError, closeRowMenu, describeCall, flush, mountBilli
 import CancelPlanDialog from './CancelPlanDialog.vue';
 import CheckoutModal from './CheckoutModal.vue';
 import SubscriptionsTab from './SubscriptionsTab.vue';
+import { downloadedFields } from '../../../frontend/__tests__/list-download';
 
 const viewport = (size: { width: number; height: number }) =>
   (window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }).happyDOM.setViewport(size);
@@ -37,8 +38,8 @@ afterEach(() => {
 
 const BAKERY_SUB = subscriptionRow('bakery', 'Panadería López', {
   modules: [
-    { slug: 'booking', interval: 'month', price_cents: 900, source: 'purchase', valid_until: null },
-    { slug: 'loyalty', interval: 'month', price_cents: 600, source: 'purchase', valid_until: '2026-10-31T10:00:00Z' },
+    { slug: 'booking', name: 'Booking', interval: 'month', price_cents: 900, source: 'purchase', valid_until: null },
+    { slug: 'loyalty', name: 'Loyalty', interval: 'month', price_cents: 600, source: 'purchase', valid_until: '2026-10-31T10:00:00Z' },
   ],
   next_invoice: { date: '2026-11-01T10:00:00Z', total_cents: 4718, currency: 'EUR' },
 });
@@ -153,6 +154,9 @@ describe('SubscriptionsTab: the list', () => {
     await flush();
     expect(params().at(-1)).toEqual({ limit: 50, offset: 0, search: 'plaza', sort: '-next_invoice' });
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['next_invoice', 'desc']);
+    // «Download» takes the whole list as it is searched and sorted, each column what it shows in words or as an amount.
+    expect(s.prop('listQuery')).toEqual({ operation: 'billing.subscription.list', params: { search: 'plaza', sort: '-next_invoice' } });
+    expect(downloadedFields(s.prop('columns'))).toEqual(['business.name', 'plan.name', 'modules.name', 'next_invoice.total_cents', 'status_label']);
   });
 
   it('says each plan and module at its net price, the next invoice with VAT, and the status', async () => {
@@ -293,7 +297,7 @@ describe('SubscriptionsTab: the list', () => {
   it('«Cancel plan» opens its dialog for that business, with its modules’ names, Free and that it owes', async () => {
     const s = await setup();
     const module = { interval: 'month', price_cents: 900, source: 'purchase', valid_until: null } as const;
-    await s.show([{ ...PLAZA_SUB, modules: [{ slug: 'booking', ...module }, { slug: 'retired', ...module }] }]);
+    await s.show([{ ...PLAZA_SUB, modules: [{ slug: 'booking', name: 'Booking', ...module }, { slug: 'retired', name: 'retired', ...module }] }]);
     await s.testid('subscriptions-row-plaza-menu').trigger('click');
     await flush();
     await s.testid('subscriptions-row-plaza-cancel_plan').trigger('click');

@@ -273,8 +273,6 @@
       "pay": "Pagar",
       "pdf": "Descargar PDF",
       "pdfSelected": "Descargar PDF ({count})",
-      "csv": "Descargar Excel",
-      "csvHint": "La lista de lo que muestran los filtros, para tu gestoría (se abre en Excel)",
       "pdfNotReady": "Esa factura aún se está emitiendo: su PDF estará en unos minutos. | {count} facturas aún se están emitiendo: su PDF estará en unos minutos.",
       "selectedUnpaid": "{count} factura seleccionada está sin pagar: una factura sin pagar no tiene PDF hasta que se paga. | {count} facturas seleccionadas están sin pagar: una factura sin pagar no tiene PDF hasta que se paga.",
       "selectedIssuing": "{count} factura seleccionada aún se está emitiendo: su PDF estará en unos minutos. | {count} facturas seleccionadas aún se están emitiendo: su PDF estará en unos minutos.",
@@ -292,7 +290,6 @@
       "rectifies": "Rectifica {number}",
       "rectification": "Rectificativa {type} · {reason}",
       "rectificationNoReason": "Rectificativa {type}",
-      "csvShort": "Excel",
       "pdfIssuing": "Esta factura se está emitiendo: su PDF estará listo en cuanto termine.",
       "pdfUnavailable": "El servicio de facturas no responde. Prueba de nuevo en un momento."
     },

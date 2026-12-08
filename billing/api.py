@@ -10,10 +10,10 @@ filtered list and «Pay»), the subscriptions and the payment details. The PDF a
 file itself (``Content-Disposition: attachment``); the operation returns its name, type and bytes.
 """
 
-from django.http import HttpResponse
 from live.ninja import bind, run_operation
 from ninja import Query, Router
 
+from base.downloads import binary_answer, file_response
 from billing import queries
 from billing.schemas.checkout import CheckoutConfirmIn, CheckoutStartIn
 from billing.schemas.common import HubIn
@@ -98,19 +98,6 @@ async def store_catalog(request, params: Query[StoreCatalogIn]):
 # --- The Billing section -------------------------------------------------------------------------------
 
 
-def _file(document) -> HttpResponse:
-    """A document the operation returned, answered as the file itself."""
-    response = HttpResponse(document.content, content_type=document.content_type)
-    response["Content-Disposition"] = f'attachment; filename="{document.filename}"'
-    return response
-
-
-def _binary(content_type: str) -> dict:
-    """The file in the route's 200: keyed by the int ``200``, as ninja keys its own, so the two merge into one
-    response (the text ``"200"`` wrote the key twice in /api/openapi.json)."""
-    return {"responses": {200: {"content": {content_type: {"schema": {"type": "string", "format": "binary"}}}}}}
-
-
 @bind(router, "billing.invoice.list", "/billing/invoices")
 async def invoice_list(request, params: Query[InvoiceListIn]):
     return await run_operation(request, queries.invoice_list, params)
@@ -121,14 +108,14 @@ async def invoice_get(request, params: Query[InvoiceByIdIn]):
     return await run_operation(request, queries.invoice_get, params)
 
 
-@bind(router, "billing.invoice.pdf", "/billing/invoices/pdf", openapi_extra=_binary("application/pdf"))
+@bind(router, "billing.invoice.pdf", "/billing/invoices/pdf", openapi_extra=binary_answer("application/pdf"))
 async def invoice_pdf(request, params: Query[InvoiceByIdIn]):
-    return _file(await run_operation(request, queries.invoice_pdf, params))
+    return file_response(await run_operation(request, queries.invoice_pdf, params))
 
 
-@bind(router, "billing.invoice.csv", "/billing/invoices/csv", openapi_extra=_binary("text/csv"))
+@bind(router, "billing.invoice.csv", "/billing/invoices/csv", openapi_extra=binary_answer("text/csv"))
 async def invoice_csv(request, params: Query[InvoiceFilterIn]):
-    return _file(await run_operation(request, queries.invoice_csv, params))
+    return file_response(await run_operation(request, queries.invoice_csv, params))
 
 
 @bind(router, "billing.invoice.pay", "/billing/invoices/pay")

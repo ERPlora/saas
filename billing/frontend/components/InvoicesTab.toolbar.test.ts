@@ -1,14 +1,12 @@
-// Billing → Invoices, its toolbar: the filters by business, status and year, the search by number and
-// «Download Excel», kept on one line from 641 px.
+// Billing → Invoices, its toolbar: the filters by business, status and year, the search by number and «Download» of
+// the whole list.
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
-import { mockResizeObserver } from '@erplora/ui/testing/data-table';
-
 import { OPEN, PAID, setup, setUpInvoicesTab } from '../__tests__/invoices-tab';
-import { accessibleName, flush } from '../__tests__/mount-billing';
-import { browser } from '../browser';
+import { downloadedFields } from '../../../frontend/__tests__/list-download';
+import { flush } from '../__tests__/mount-billing';
 
 setUpInvoicesTab();
 
@@ -85,64 +83,28 @@ describe('InvoicesTab: filters and search', () => {
     expect(s.params()).toEqual([{ search: '0012', limit: 25, offset: 0 }]);
   });
 
-  it('«Download Excel» downloads what the filters show', async () => {
-    const download = vi.spyOn(browser, 'download').mockResolvedValue();
+  it('«Download» takes the whole list as the filters, the search and the order show it, without its page', async () => {
     const s = await setup('/dashboard/billing/invoices?business=bakery&year=2026');
     await s.show([PAID]);
-    const csv = s.testid('invoices-csv');
-    // On a phone it reads «Excel» (the toolbar stays on two lines); its name is the whole one everywhere.
-    expect(csv.get('.csv-label--long').text()).toBe('Download Excel');
-    expect(csv.get('.csv-label--short').text()).toBe('Excel');
-    expect(accessibleName(csv)).toBe('Download Excel');
-    expect(csv.attributes('title')).toBe('The list of what the filters show, for your accountant (it opens in Excel)');
-    await csv.trigger('click');
-    expect(download).toHaveBeenCalledExactlyOnceWith('/api/billing/invoices/csv?hub_id=bakery&year=2026', 'text/csv');
-  });
-});
-
-describe('InvoicesTab: the toolbar on one line from 641 px', () => {
-  /** A fake layout of the toolbar: the first item on line 1; «Download Excel» on line `csvLine`. */
-  function layOut(csvLine: () => 1 | 2) {
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      const isCsv = this.getAttribute('data-testid') === 'invoices-csv';
-      const top = isCsv ? (csvLine() === 1 ? 2 : 44) : 0;
-      const height = isCsv ? 32 : 36;
-      return { top, bottom: top + height, height, left: 0, right: 0, width: 0, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    s.query.value = '0012';
+    s.table().vm.$emit('sort-change', { sort: 'date', dir: 'desc' });
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'billing.invoice.list',
+      params: { hub_id: 'bakery', year: 2026, search: '0012', sort: '-date' },
     });
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(760);
-  }
-
-  it('when «Download Excel» falls to a second line, it folds to its icon, still named «Download Excel»', async () => {
-    const observers = mockResizeObserver();
-    let line: 1 | 2 = 1;
-    layOut(() => line);
-    const s = await setup('/dashboard/billing/invoices?year=2026');
-    await s.show([PAID]);
-    observers.fire();
-    await flush();
-    expect(s.wrapper.classes()).not.toContain('invoices--compact');
-    line = 2;
-    observers.fire();
-    await flush();
-    expect(s.wrapper.classes()).toContain('invoices--compact');
-    const csv = s.testid('invoices-csv');
-    expect(accessibleName(csv)).toBe('Download Excel');
-    expect(csv.attributes('title')).toBe('The list of what the filters show, for your accountant (it opens in Excel)');
-    expect(csv.get('ion-icon').attributes('aria-hidden')).toBe('true');
+    expect(s.testid('invoices-csv').exists()).toBe(false);
   });
 
-  it('a selection that comes or goes tries the full toolbar again', async () => {
-    const observers = mockResizeObserver();
-    let line: 1 | 2 = 2;
-    layOut(() => line);
-    const s = await setup('/dashboard/billing/invoices?year=2026');
+  it('each column downloads what it shows: the invoice’s name, its business and its status in words', async () => {
+    const s = await setup();
     await s.show([PAID]);
-    observers.fire();
-    await flush();
-    expect(s.wrapper.classes()).toContain('invoices--compact');
-    line = 1;
-    s.table().vm.$emit('update:selected', ['00123']);
-    await flush();
-    expect(s.wrapper.classes()).not.toContain('invoices--compact');
+    expect(downloadedFields(s.prop('columns'))).toEqual([
+      'name',
+      'date',
+      'business.name',
+      'total_cents',
+      'payment_status_label',
+    ]);
   });
 });

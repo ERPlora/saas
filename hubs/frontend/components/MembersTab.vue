@@ -61,6 +61,7 @@ const { text } = useErrorText();
 
 const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'email', 'role', 'status', 'last_opened_at'] });
 const live = useLive('hubs.member.list', () => ({ hub_id: props.id, ...table.params.value }));
+const listQuery = table.listQuery('hubs.member.list', () => ({ hub_id: props.id }));
 // Truthful states: the stream down or no answer in time is the table's error.
 const load = useLiveState(live);
 const loadError = computed(() => (load.failed.value ? text(live.error.value) || t('saas.load.body') : undefined));
@@ -78,11 +79,12 @@ const columns = computed(() => [
     key: 'role',
     label: t('hubs.members.columns.role'),
     format: (_: unknown, row: MemberRowOut) => row.role_label,
+    exportKey: 'role_label',
     priority: 2,
     minWidth: '7rem',
     sortable: true,
   },
-  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', priority: 1, sortable: true },
+  { key: 'status', label: t('hubs.members.columns.status'), cell: 'status', exportKey: 'status_label', priority: 1, sortable: true },
   { key: 'last_opened_at', label: t('hubs.members.columns.lastAccess'), cell: 'last', priority: 3, sortable: true },
 ] satisfies DataTableColumn<MemberRowOut>[]);
 const labels = computed(() => ({
@@ -208,6 +210,7 @@ async function withdrawOffer(id: string): Promise<void> {
       :labels="labels"
       :entity-label="entityLabel"
       :columns="columns"
+      :list-query="listQuery"
       :actions="actions"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

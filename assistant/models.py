@@ -9,7 +9,7 @@ Keys are UUIDv7.
 - ``AIRoutingPolicy``: one row, the model that answers and the fallback one; a model it uses is never deleted.
 - ``AssistantUsage``: what a business (or a demo) spent through the gateway, a row per calendar month
   (UTC; a demo, one row for its whole life): its messages, the tokens of its turns (all of their input, of which
-  those read from the provider's cache and those written to it), its voice and what it cost; its embedding tokens are
+  those read from the provider's cache and those written to it) and what it cost; its embedding tokens are
   only the history of the search fingerprints the documentation search no longer computes.
   Numbers only: never a conversation, a person nor a text.
 - ``DocChunk`` (ASSISTANT-F27): an excerpt of ERPlora's documentation and the words Postgres's full-text search reads
@@ -310,8 +310,6 @@ class AssistantUsage(models.Model):
         _("cache write tokens"), default=0, help_text=_("Of the input tokens, those written to the provider's cache.")
     )
     tokens_embedding = models.PositiveBigIntegerField(_("embedding tokens"), default=0)
-    transcriptions = models.PositiveIntegerField(_("dictations"), default=0)
-    speech_characters = models.PositiveBigIntegerField(_("characters read aloud"), default=0)
     cost_usd = models.DecimalField(_("cost (USD)"), max_digits=14, decimal_places=6, default=Decimal("0"))
     # An account's row only (ASSISTANT-F29): when the mail that its messages are running out (80 %) and the one that
     # they are spent (100 %) were taken to be sent this month; a mail that could not leave frees its mark again.

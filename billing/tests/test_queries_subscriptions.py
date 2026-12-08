@@ -23,6 +23,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from pydantic import ValidationError
 
+from apps.tests.factories import make_app
 from billing import queries
 from billing.models import Invoice, PaymentFailure, PlanChangeSchedule, TaxCategory, TaxRule, VatCheck
 from billing.schemas.common import HubIn
@@ -205,6 +206,12 @@ class TestWhichRows:
 
 
 class TestTheRow:
+    def test_a_module_is_named_as_its_app_in_the_accounts_language(self, owner, shop, inventory):
+        make_app("inventory")
+        pay(shop, modules=["inventory"])
+
+        assert [module["name"] for module in subscriptions(owner, "es")[0]["modules"]] == ["Inventory (es)"]
+
     def test_the_plan_its_modules_and_the_next_invoice_with_vat(
         self, owner, shop, inventory
     ):
@@ -221,6 +228,7 @@ class TestTheRow:
         assert row["modules"] == [
             {
                 "slug": "inventory",
+                "name": "inventory",
                 "interval": "month",
                 "price_cents": 1000,
                 "source": "purchase",

@@ -4,8 +4,8 @@
   on the row of the model asked before it is called and given back there if the turn failed before answering; the
   allowance adds the messages of every model. An account's claim that reaches 80 % of its month, or the last message,
   mails it once that month (``assistant.emails``).
-- ``assistant.usage.record``: what a turn, an embedding or the voice spent with a model (tokens, dictations,
-  characters read aloud) and its cost in USD, on the row of that model.
+- ``assistant.usage.record``: what a turn spent with a model (its tokens) and its cost in USD, on the row of that
+  model.
 """
 
 import logging
@@ -176,8 +176,8 @@ def message_release(ctx: OperationContext, data: MessageReleaseIn) -> dict:
     ai=INTERNAL,  # platform
 )
 def usage_record(ctx: OperationContext, data: UsageRecordIn) -> dict:
-    """Add what a turn, an embedding or the voice spent to the caller's row of its model now (the platform only):
-    tokens, dictations, characters read aloud and their cost in USD. Never a message: those are claimed."""
+    """Add what a turn or an embedding spent to the caller's row of its model now (the platform only): tokens and
+    their cost in USD. Never a message: those are claimed."""
     queries.gates.platform_only(ctx)
     now = timezone.now()
     row = _row_of(data.caller, data.model, now)

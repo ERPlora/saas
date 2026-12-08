@@ -135,7 +135,6 @@
     },
     "list": {
       "title": "Businesses",
-      "lead": "Here you manage your businesses. Press «Open» to work in one.",
       "search": "Search by name or web address",
       "create": "Create business",
       "loadError": "We could not load your businesses",

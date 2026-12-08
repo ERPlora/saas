@@ -1,8 +1,9 @@
 // The state of a list of the panel the server pages (a DataTable with `server-side`): its page, its rows per page and
 // its sort. On a phone the end of the scroll grows the rows from the page's first one (`loadMore`) up to what one
 // answer holds (`MAX_ROWS`, the table's `max-window`); past it the phone pages too. A new page size or sort starts
-// again from the first page. Until the person picks a column, the server keeps its own order.
-import type { DataTableSort } from '@erplora/ui/components';
+// again from the first page, as does a new search. Until the person picks a column, the server keeps its own order. Its
+// «Download» reads the list with its filters and its order, without its page.
+import type { DataTableListQuery, DataTableSort } from '@erplora/ui/components';
 import { computed, type Ref, shallowRef, watch } from 'vue';
 
 /** The most rows one answer of a list of the panel holds (the `limit` its reads take). */
@@ -82,5 +83,32 @@ export function useServerTable<K extends string = never>(options: ServerTableOpt
     });
   }
 
-  return { page, pageSize, sorted, params, goToPage, setPageSize, loadMore, setSort, pageSizeChooser, followResult };
+  /** What the table's «Download» reads (its `list-query`): the list `operation` with its `filters` and its order. */
+  const listQuery = (operation: string, filters: () => object) => listQueryOf(params, operation, filters);
+  const box = useSearchBox(goToPage);
+
+  return { page, pageSize, sorted, params, ...box, goToPage, setPageSize, loadMore, setSort, pageSizeChooser, followResult, listQuery };
+}
+
+/** The table's search, the box's `v-model:search` (`query`): a new search starts again from the first page. `searched()`
+ *  is the search as the list's read takes it, none while the box is empty. */
+function useSearchBox(goToPage: (n: number) => void) {
+  const search = shallowRef('');
+  const query = computed({
+    get: () => search.value,
+    set: (value: string) => {
+      search.value = value;
+      goToPage(0);
+    },
+  });
+  const searched = () => (search.value.trim() ? { search: search.value.trim() } : {});
+  return { search, query, searched };
+}
+
+/** The list `operation` with its `filters` and the order of `params`, without its page. */
+function listQueryOf(params: Readonly<Ref<{ sort?: string }>>, operation: string, filters: () => object): Readonly<Ref<DataTableListQuery>> {
+  return computed(() => {
+    const sort = params.value.sort;
+    return { operation, params: { ...filters(), ...(sort ? { sort } : {}) } };
+  });
 }

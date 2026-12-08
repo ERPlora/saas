@@ -50,36 +50,24 @@ export interface AssistantReportOut {
   duplicate: boolean;
 }
 
-/** `base.AssistantTranscribeIn`: a dictation of the session's account, its audio in base64 (ASSISTANT-F21). */
-export interface AssistantTranscribeIn {
-  audio: string;
-  mime_type: string;
-  language?: string;
-}
-
-/** `base.AssistantTranscribeOut`: the words, for the person to check, and the language they went in. */
-export interface AssistantTranscribeOut {
-  text: string;
-  language: string;
-}
-
-/**
- * `base.AssistantSpeakIn`: an answer to read aloud for the session's account (ASSISTANT-F22), in the language asked
- * (empty: the account's) and a voice of the engine, or its own for the language (empty). Its route answers with the mp3
- * itself (`audio/mpeg`), so the operation has no JSON output; without an engine, 503 `assistant.speech_unavailable`.
- */
-export interface AssistantSpeakIn {
-  text: string;
-  language?: '' | 'es' | 'en';
-  voice?: string;
+/** `base.ListExportIn`: the download of a list (HUBS-F40), a GET whose list params and table columns travel as JSON. */
+export interface ListExportIn {
+  operation: string;
+  /** The list's filters, search and order, as a JSON object. */
+  params: string;
+  format: 'xlsx' | 'pdf' | 'csv';
+  title: string;
+  /** The table's columns, as a JSON list of `{ key, label, options }`. */
+  columns: string;
+  /** Each filter set, as the list shows it, for the heading of a PDF. */
+  shown: string[];
 }
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.session.me': { input: SessionMeIn; output: SessionMeOut };
+    'base.list.export': { input: ListExportIn; output: never };
     'base.assistant.usage': { input: AssistantUsageIn; output: AssistantUsageOut };
     'base.assistant.report': { input: AssistantReportIn; output: AssistantReportOut };
-    'base.assistant.transcribe': { input: AssistantTranscribeIn; output: AssistantTranscribeOut };
-    'base.assistant.speak': { input: AssistantSpeakIn; output: never };
   }
 }

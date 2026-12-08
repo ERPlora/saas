@@ -1,6 +1,5 @@
 // The AI provider of the panel's assistant's e2e (panel/assistant-panel.spec.ts, ASSISTANT-F25): a real HTTP server on
-// 127.0.0.1 that speaks OpenAI's API (`/v1/models`, streamed `/v1/chat/completions`,
-// `/v1/audio/transcriptions`, whose words are always `DICTATION`). The panel's
+// 127.0.0.1 that speaks OpenAI's API (`/v1/models`, streamed `/v1/chat/completions`). The panel's
 // Django calls it through the gateway in its own process, as the model the seed sets to answer
 // (`assistant_seed.py panel http://127.0.0.1:<port>/v1`): no test reaches a real provider nor types a real key. What it
 // answers depends on the conversation, as a model would, in the language the panel's instructions ask for:
@@ -33,7 +32,6 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 export const NEW_BUSINESS = 'E2E Panel Nuevo';
 
 /** What any dictation says (panel/assistant-dictation.spec.ts). */
-export const DICTATION = 'Dos cafés y una tostada';
 
 /** What the model writes beside the read of a check, in English also for a person in Spanish: never the answer. */
 export const WORKING_NOTE = "The business is still in preparing status, so I'll check its real provisioning status.";
@@ -341,7 +339,6 @@ const SEARCH = {
 /** What a route other than the chat answers; `undefined` for a path it does not serve. */
 function routeAnswer(method: string | undefined, path: string): unknown {
   if (method === 'GET' && path === '/v1/models') return MODELS;
-  if (path === '/v1/audio/transcriptions') return { text: DICTATION };
   if (path === '/v1/latest') return RATES;
   if (method === 'GET' && path === '/res/v1/web/search') return SEARCH;
   return undefined;

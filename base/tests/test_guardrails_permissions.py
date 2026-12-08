@@ -73,6 +73,13 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
             "(assistant.knowledge)."
         ),
     ),
+    "base.list.export": (
+        OWN_ACCOUNT,
+        (
+            "The download of a list the signed-in account reads: the list's own read asks for its permission and its "
+            "businesses; an anonymous caller is refused by it."
+        ),
+    ),
     "base.session.me": (
         OWN_ACCOUNT,
         (
@@ -119,7 +126,6 @@ SYSTEM_ONLY = frozenset(
         "assistant.message.claim",
         "assistant.message.release",
         "assistant.report.send",
-        "assistant.service.connection",
         "assistant.usage.record",
         "fiscal.representation.notify",
         "fiscal.representation.submit",
@@ -243,7 +249,7 @@ def anonymous_context() -> OperationContext:
 
 @pytest.mark.django_db
 def test_what_is_the_caller_s_own_tells_an_anonymous_visitor_nothing():
-    assert of_kind(OWN_ACCOUNT) == ["accounts.hub.list", "base.session.me"], (
+    assert of_kind(OWN_ACCOUNT) == ["accounts.hub.list", "base.list.export", "base.session.me"], (
         "Say here what a new operation of the caller's own answers to an anonymous visitor."
     )
     anonymous = anonymous_context()
@@ -254,6 +260,11 @@ def test_what_is_the_caller_s_own_tells_an_anonymous_visitor_nothing():
     session = registry["base.session.me"]
     me = session(anonymous, session.input())
     assert (me.user, me.permissions, me.menu) == (None, [], [])
+
+    download = registry["base.list.export"]
+    asked = {"operation": "hubs.business.list", "format": "csv", "columns": '[{"key": "name", "label": "Name"}]'}
+    with pytest.raises(PermissionDenied):
+        download(anonymous, download.input.model_validate(asked))
 
 
 def test_the_scan_of_who_asks_catches_its_positive():

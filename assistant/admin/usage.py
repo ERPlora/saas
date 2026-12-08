@@ -1,5 +1,5 @@
 """«Assistant usage records»: what each business (or demo) spent by month and model, its messages of the plan's
-allowance, tokens, dictations, characters read aloud and cost. Read only for everybody: rows are written by the gateway
+allowance, tokens and cost. Read only for everybody: rows are written by the gateway
 alone (``assistant.message.claim|release``, ``assistant.usage.record``)."""
 
 from django.contrib import admin
@@ -50,8 +50,6 @@ class AssistantUsageAdmin(admin.ModelAdmin):
         "tokens_cache_write",
         "tokens_output",
         "tokens_embedding",
-        "transcriptions",
-        "speech_characters",
     )
     list_filter = (UsageKindFilter, "month", "model")
     search_fields = ("hub__name", "hub__slug", "demo", "user__email", "model")
@@ -69,8 +67,6 @@ class AssistantUsageAdmin(admin.ModelAdmin):
         "tokens_cache_write",
         "tokens_output",
         "tokens_embedding",
-        "transcriptions",
-        "speech_characters",
         "cost_usd",
         "created_at",
         "updated_at",
