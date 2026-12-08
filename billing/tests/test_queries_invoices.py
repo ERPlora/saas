@@ -216,6 +216,12 @@ class TestTheList:
         )
         assert row["date"] == "2026-10-01"
 
+    def test_what_names_it_is_its_number_once_paid_and_its_reference_before(self, owner, business):
+        issue(business, 1)
+        issue(business, 7, status="open")
+
+        assert [row["name"] for row in listing(owner, sort="number")["rows"]] == ["ABCD-0007", "ERP-2026-00001"]
+
     def test_the_amounts_are_integer_cents(self, owner, business):
         issue(business, 1)
 

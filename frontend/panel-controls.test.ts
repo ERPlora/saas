@@ -72,6 +72,18 @@ const inlineDatetime = (template: string) =>
 const tablesWithoutFill = (template: string) =>
   openingTags(template, 'DataTable').filter((tag) => !/\s:?fill(?=[\s=/>])/.test(tag));
 
+/** The DataTables that hand no list query, so they offer no «Download» of their list. */
+const tablesWithoutListQuery = (template: string) =>
+  openingTags(template, 'DataTable').filter((tag) => !/\s(?:v-bind:|:)list-query=/.test(tag));
+
+/** The tables of the panel without «Download», closed and each with its reason: they are no list of records. */
+const UNDOWNLOADED_TABLES: Readonly<Record<string, string>> = {
+  [join('accounts', 'frontend', 'components', 'SessionsTable.vue')]:
+    "The account's open sessions, a security setting: each is closed from its row, there is nothing to take away.",
+  [join('accounts', 'frontend', 'components', 'ApiKeysTable.vue')]:
+    "The account's API keys, a setting: a key is made, renamed and revoked there, and its secret is never shown again.",
+};
+
 /** Every `.vue`, `.ts` and `.css` of the SPA (`frontend/` and each app's `frontend/`), but tests and their helpers. */
 function spaFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -129,6 +141,12 @@ describe('the guard reads the templates as Vue does', () => {
     expect(tablesWithoutFill('<DataTable testid="x" :fillers="1">')).toHaveLength(1);
   });
 
+  it('finds a DataTable that hands no list query', () => {
+    expect(tablesWithoutListQuery('<DataTable :entity-label="(n: number) => n > 1" testid="x">')).toHaveLength(1);
+    expect(tablesWithoutListQuery('<DataTable testid="x" :list-query-of="q">')).toHaveLength(1);
+    expect(tablesWithoutListQuery('<DataTable\n  fill\n  :list-query="{ operation: \'hubs.business.list\', params }"\n>')).toEqual([]);
+  });
+
   it('finds what is left of the DataTable’s card view, and nothing that only says «card»', () => {
     const found = [
       `<template><DataTable fill :views="['table', 'cards']"></DataTable></template>`,
@@ -178,6 +196,21 @@ describe('the panel: no action sheet, every list fills its page', () => {
   it('every DataTable fills its page (rows scroll inside, toolbar and footer stay)', () => {
     const offenders = SOURCES.flatMap((s) => tablesWithoutFill(s.template).map(() => s.file));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('every list of the panel downloads in Excel, PDF or CSV (HUBS-F40)', () => {
+  it('every DataTable hands its list query, or is one of the tables without «Download», with its reason', () => {
+    const offenders = SOURCES.filter((s) => tablesWithoutListQuery(s.template).length > 0 && !(s.file in UNDOWNLOADED_TABLES));
+    expect(offenders.map((s) => s.file)).toEqual([]);
+  });
+
+  it('each table without «Download» is still a table that hands none, and says why', () => {
+    for (const [file, why] of Object.entries(UNDOWNLOADED_TABLES)) {
+      const source = SOURCES.find((s) => s.file === file);
+      expect(source && tablesWithoutListQuery(source.template).length, file).toBeGreaterThan(0);
+      expect(why.length, file).toBeGreaterThan(20);
+    }
   });
 });
 

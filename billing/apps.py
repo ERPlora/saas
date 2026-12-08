@@ -27,6 +27,8 @@ class BillingConfig(LiveAppConfig):
         "billing.manage": _("Record invoices, refunds and credit notes"),
     }
     role_permissions = {"account": ["billing.view", "billing.vat_check", "billing.pay"]}
+    # The CSV of Invoices is the accountant's, the one the panel always gave (base.list.export).
+    list_exports = {"billing.invoice.list": {"csv": "billing.invoice.csv"}}
 
     def ready(self):
         super().ready()

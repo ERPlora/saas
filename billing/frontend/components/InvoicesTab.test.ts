@@ -355,7 +355,6 @@ describe('InvoicesTab: Spanish', () => {
       '36,29 €',
       'No cobrada',
     ]);
-    expect(s.testid('invoices-csv').get('.csv-label--long').text()).toBe('Descargar Excel');
     expect(s.testid('invoices-row-i9-pay').text()).toBe('Pagar');
   });
 });

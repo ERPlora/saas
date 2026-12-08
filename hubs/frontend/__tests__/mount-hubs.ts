@@ -158,8 +158,11 @@ export function accessibleName(el: { element: Element }): string | null {
   return host.shadowRoot?.querySelector('button, [role]')?.getAttribute('aria-label') ?? host.getAttribute('aria-label') ?? null;
 }
 
-/** Closes the open «⋮» of a DataTable row, as its backdrop does before another row's «⋮» can be tapped. */
+/** Closes the open «⋮» of a DataTable row, as its backdrop does before another row's «⋮» can be tapped: Ionic begins
+ *  closing it (`willDismiss`), when the menu lets it go, and then it is gone (`didDismiss`). */
 export async function closeRowMenu(wrapper: VueWrapper): Promise<void> {
-  wrapper.findComponent(PopoverStub).vm.$emit('didDismiss');
+  const menu = wrapper.findComponent(PopoverStub);
+  menu.vm.$emit('willDismiss');
+  menu.vm.$emit('didDismiss');
   await flush();
 }

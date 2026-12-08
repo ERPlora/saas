@@ -50,9 +50,23 @@ export interface AssistantReportOut {
   duplicate: boolean;
 }
 
+/** `base.ListExportIn`: the download of a list (HUBS-F40), a GET whose list params and table columns travel as JSON. */
+export interface ListExportIn {
+  operation: string;
+  /** The list's filters, search and order, as a JSON object. */
+  params: string;
+  format: 'xlsx' | 'pdf' | 'csv';
+  title: string;
+  /** The table's columns, as a JSON list of `{ key, label, options }`. */
+  columns: string;
+  /** Each filter set, as the list shows it, for the heading of a PDF. */
+  shown: string[];
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.session.me': { input: SessionMeIn; output: SessionMeOut };
+    'base.list.export': { input: ListExportIn; output: never };
     'base.assistant.usage': { input: AssistantUsageIn; output: AssistantUsageOut };
     'base.assistant.report': { input: AssistantReportIn; output: AssistantReportOut };
   }

@@ -1,20 +1,19 @@
 """ERPlora's invoices to an account, ``billing.invoice.{list,get,pdf,csv}``, and the CSV writer the admin's
 billing report shares."""
 
-import csv
-import io
 import logging
 from datetime import date
 from decimal import Decimal
 
 from django.db.models import Q, Subquery, Value
 from django.db.models.functions import Coalesce, Lower, NullIf, TruncDate
-from django.utils import formats, timezone, translation
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from live.context import OperationContext
 from live.errors import NotFound, OperationError, Unauthorized
 from live.operations import AI, INTERNAL, operation
 
+from base.list_files import csv_document, csv_separators, text_cell
 from base.ordering import order_for
 from billing.line_text import line_text
 from billing.models import Invoice, PaymentFailure
@@ -151,6 +150,7 @@ def _invoice_row(invoice: Invoice, user, declined: set[str]) -> dict:
         "kind_label": str(Invoice.Kind(invoice.kind).label),
         "number": invoice.number or None,
         "reference": invoice.stripe_number,
+        "name": invoice.number or invoice.stripe_number,
         "date": _date_of(invoice),
         "business": {"id": invoice.hub_id, "name": invoice.business_name},
         "currency": invoice.currency,
@@ -314,15 +314,6 @@ def platform_invoice_pdf(invoice: Invoice) -> bytes:
         ) from None
 
 
-#: What makes a spreadsheet read a cell as a formula (CSV injection, OWASP).
-FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
-
-
-def _csv_text(value: str) -> str:
-    """A text cell that cannot run as a formula in the accountant's spreadsheet."""
-    return f"'{value}" if value.startswith(FORMULA_STARTS) else value
-
-
 def _csv_amount(cents: int, separator: str) -> str:
     return f"{from_cents(cents):.2f}".replace(".", separator)
 
@@ -335,20 +326,20 @@ def _invoice_csv_columns() -> dict:
     """Every column an invoice export can carry: its header and how an invoice fills its cell (given the language's
     decimal separator). Built under the export's language, so the headers come out translated."""
     return {
-        "number": (_("Invoice"), lambda invoice, sep: _csv_text(invoice.number or invoice.stripe_number)),
+        "number": (_("Invoice"), lambda invoice, sep: text_cell(invoice.number or invoice.stripe_number)),
         "date": (_("Date"), lambda invoice, sep: _date_of(invoice).isoformat()),
-        "business": (_("Business"), lambda invoice, sep: _csv_text(invoice.business_name)),
-        "payer": (_("Payer"), lambda invoice, sep: _csv_text(invoice.payer_name)),
-        "tax_id": (_("Tax ID"), lambda invoice, sep: _csv_text(invoice.payer_tax_id)),
-        "country": (_("Country"), lambda invoice, sep: _csv_text(invoice.payer_country)),
-        "treatment": (_("Tax treatment"), lambda invoice, sep: _csv_text(str(invoice.get_tax_treatment_display()))),
+        "business": (_("Business"), lambda invoice, sep: text_cell(invoice.business_name)),
+        "payer": (_("Payer"), lambda invoice, sep: text_cell(invoice.payer_name)),
+        "tax_id": (_("Tax ID"), lambda invoice, sep: text_cell(invoice.payer_tax_id)),
+        "country": (_("Country"), lambda invoice, sep: text_cell(invoice.payer_country)),
+        "treatment": (_("Tax treatment"), lambda invoice, sep: text_cell(str(invoice.get_tax_treatment_display()))),
         "rate": (_("VAT %"), lambda invoice, sep: _csv_rate(invoice.tax_rate, sep)),
         "net": (_("Tax base"), lambda invoice, sep: _csv_amount(invoice.net_cents, sep)),
         "tax": (_("VAT"), lambda invoice, sep: _csv_amount(invoice.tax_cents, sep)),
         "total": (_("Total"), lambda invoice, sep: _csv_amount(invoice.total_cents, sep)),
-        "currency": (_("Currency"), lambda invoice, sep: _csv_text(invoice.currency)),
-        "payment": (_("Payment"), lambda invoice, sep: _csv_text(str(Invoice.PaymentStatus(invoice.payment_status).label))),
-        "status": (_("Status"), lambda invoice, sep: _csv_text(str(Invoice.FiscalStatus(invoice.fiscal_status).label))),
+        "currency": (_("Currency"), lambda invoice, sep: text_cell(invoice.currency)),
+        "payment": (_("Payment"), lambda invoice, sep: text_cell(str(Invoice.PaymentStatus(invoice.payment_status).label))),
+        "status": (_("Status"), lambda invoice, sep: text_cell(str(Invoice.FiscalStatus(invoice.fiscal_status).label))),
     }
 
 
@@ -367,17 +358,14 @@ def rows_csv(rows, columns, *, language: str, filename: str) -> dict:
     columns are split by «;» and the amounts carry the comma, as Excel expects there; elsewhere «,» and «.».
     Dates in ISO (Excel reads them in every language)."""
     with translation.override(language):
-        separator = formats.get_format("DECIMAL_SEPARATOR", lang=language)
+        delimiter, separator = csv_separators(language)
         chosen = columns()
-        buffer = io.StringIO()
-        writer = csv.writer(buffer, delimiter=";" if separator == "," else ",")
-        writer.writerow([header for header, _cell in chosen])
-        for row in rows:
-            writer.writerow([cell(row, separator) for _header, cell in chosen])
+        header = [header for header, _cell in chosen]
+        lines = [[cell(row, separator) for _header, cell in chosen] for row in rows]
     return {
         "filename": filename,
         "content_type": "text/csv; charset=utf-8",
-        "content": ("\ufeff" + buffer.getvalue()).encode("utf-8"),
+        "content": csv_document(header, lines, delimiter),
     }
 
 

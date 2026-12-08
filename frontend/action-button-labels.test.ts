@@ -41,7 +41,6 @@ const LABELLED_BUTTONS: Record<string, string> = {
   'billing/frontend/components/AnnualSwitchDialog.vue#annual-retry': RETRY,
   'billing/frontend/components/BillingProfileCard.vue#profile-retry': RETRY,
   'billing/frontend/components/CheckoutModal.vue#checkout-retry': RETRY,
-  'billing/frontend/components/InvoicesTab.vue#invoices-csv': 'a second download beside the PDFs, and no icon says Excel',
   'billing/frontend/components/InvoicesTab.vue#invoices-empty-plans': NAVIGATION,
   'billing/frontend/components/InvoicesTab.vue#invoices-pdf-selected': DATUM,
   'billing/frontend/components/InvoicesTab.vue#invoices-show-all': 'an ✕ does not say «Show all»',

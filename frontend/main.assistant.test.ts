@@ -42,7 +42,7 @@ describe("the panel's assistant (ASSISTANT-F25)", () => {
     fakeShell();
     await main.boot({});
     const { chrome } = shellOptions();
-    expect(Object.keys(chrome ?? {}).sort()).toEqual(['background', 'topbar']);
+    expect(Object.keys(chrome ?? {}).sort()).toEqual(['background', 'exportList', 'topbar']);
     expect(await loaded(chrome?.topbar)).toBe(AssistantTopbar);
     expect(await loaded(chrome?.background)).toBe(AssistantBackground);
   });

@@ -63,20 +63,10 @@ const { open, opening } = useOpenBusiness();
 const restore = useCommand('hubs.business.restore');
 
 // ── The list ──────────────────────────────────────────────────────────────────────────────────
-const search = shallowRef('');
 const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'status', 'last_opened_at'] });
-const query = computed({
-  get: () => search.value,
-  set: (value: string) => {
-    search.value = value;
-    table.goToPage(0);
-  },
-});
-
-const live = useLive('hubs.business.list', () => ({
-  ...table.params.value,
-  ...(search.value.trim() ? { search: search.value.trim() } : {}),
-}));
+const { search, query, searched } = table;
+const live = useLive('hubs.business.list', () => ({ ...table.params.value, ...searched() }));
+const listQuery = table.listQuery('hubs.business.list', searched);
 
 const state = useLiveState(live, { isEmpty: (data) => data.rows.length === 0 });
 /** Why the list could not be loaded: the server's sentence, or the connection hint after the time limit. */
@@ -91,14 +81,15 @@ table.followResult(live.data);
 const columns = computed(() => [
   { key: 'name', label: t('hubs.list.columns.name'), cell: 'name', sortable: true },
   { key: 'host', label: t('hubs.list.columns.host'), cell: 'host', priority: 5, minWidth: '9rem' },
-  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', priority: 1, sortable: true },
+  { key: 'status', label: t('hubs.list.columns.status'), cell: 'status', exportKey: 'status_label', priority: 1, sortable: true },
   {
     key: 'plan',
     label: t('hubs.list.columns.plan'),
     format: (_: unknown, row: BusinessRowOut) => row.plan?.name ?? '—',
+    exportKey: 'plan.name',
     priority: 2,
   },
-  { key: 'role', label: t('hubs.list.columns.role'), cell: 'role', priority: 4 },
+  { key: 'role', label: t('hubs.list.columns.role'), cell: 'role', exportKey: 'role_label', priority: 4 },
   {
     key: 'last_opened_at',
     label: t('hubs.list.columns.lastOpened'),
@@ -247,14 +238,6 @@ onIonViewWillEnter(entered);
         @decline="askDecline"
       />
 
-      <p
-        v-if="rows.length"
-        class="list-lead"
-        data-testid="businesses-lead"
-      >
-        {{ $t('hubs.list.lead') }}
-      </p>
-
       <DataTable
         v-model:search="query"
         testid="businesses"
@@ -276,6 +259,7 @@ onIonViewWillEnter(entered);
         :search-placeholder="$t('hubs.list.search')"
         :labels="labels"
         :entity-label="entityLabel"
+        :list-query="listQuery"
         :columns="columns"
         :actions="actions"
         @page-change="table.goToPage"
@@ -410,11 +394,6 @@ onIonViewWillEnter(entered);
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-.list-lead {
-  margin: 0;
-  font-size: 0.82rem;
-  color: color-mix(in oklab, var(--ion-text-color) 65%, transparent);
 }
 .business-name {
   font-weight: 600;

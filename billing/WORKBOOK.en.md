@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:2d122dd43b66f45023a957e1572129cd147048a9723195a9348e451daeaed1fc -->
+<!-- generated from WORKBOOK.md sha256:fe91b9d23fae7472526cb3830a93db7c376f85cb02d35f39232be6982dc0d567 -->
 
 ## What it is for and who it is for
 
@@ -92,9 +92,10 @@ titled "Add …", with "Pay … and add".
 
 ### Billing
 Menu **Billing**, with three tabs: **Invoices** (table with Invoice, Date, Business, Amount and Status;
-filters by business, status and year; search by number; "Download PDF", "View invoice", "Download Excel"
-and "Pay" on the uncollected ones), **Subscriptions** (one row per paying business: plan, modules, next invoice with VAT and
-status; "Change plan", "Keep the plan", "View the invoice", "View invoices" and "Cancel plan") and **Payment
+filters by business, status and year; search by number; the toolbar's "Download" icon (Excel, PDF or CSV); "Download
+PDF", "View invoice" and "Pay" on the uncollected ones), **Subscriptions** (one row per paying business: plan, modules,
+next invoice with VAT and status; the toolbar's "Download" icon; "Change plan", "Keep the plan", "View the invoice",
+"View invoices" and "Cancel plan") and **Payment
 details** (the card with the "Change card" icon and the billing details with the "Edit details" icon; its name shows on hover). Unpaid invoices are not
 announced inside the tabs: they are announced in the bell of the top bar (Bell notices).
 
@@ -474,14 +475,14 @@ Screen: Billing › Invoices
 Steps:
 1. **Billing** opens on **Invoices**, with ERPlora's invoices of all the account's businesses: Invoice, Date, Business, Amount and Status, from newest to oldest. What was paid for an app is a line of its business's invoice.
 2. Filter by business, status ("Paid", "Not collected") and year from the table's funnel, or search by number; the filters are kept in the address. Tapping a column's header sorts by it, one way and the other.
-3. Tap "Download PDF" on a row (or select several and "Download PDF (n)", the download icon with the number of those that have a PDF), or "Download Excel" for the list of what is filtered, ready for the accountant.
+3. Tap "Download PDF" on a row (or select several and "Download PDF (n)", the download icon with the number of those that have a PDF), or "Download" in the table's toolbar for the list of what is filtered in Excel, PDF or CSV (HUBS-F40); the CSV is the accountant's: number, date, business, base, VAT, total, currency, payment and status.
 4. A credit note says "Credit note R1 · reason" and the invoice it corrects.
 5. "View invoice" opens its page (BILLING-F36).
 6. An integration of the account, with a Billing read key, reads the same list with the same filters, each invoice with its business, its lines, its VAT and who it is made out to, its PDF and the spreadsheet.
 In: the invoices the account paid and those of the businesses it owns.
-Out: the PDF of the issued invoice, which ERPlora's platform business makes on each download with its VeriFactu QR (BILLING-F25), and the spreadsheet of what is filtered.
+Out: the PDF of the issued invoice, which ERPlora's platform business makes on each download with its VeriFactu QR (BILLING-F25), and the list of what is filtered in Excel, PDF or CSV.
 If it fails: an invoice still being issued says "Issuing" and offers no PDF; if the invoice service does not answer, "The invoice service is not answering. Try again in a moment"; if in "Download PDF (n)" some fail and others are still being issued, a single notice says both (one download, one notice); without invoices, "No invoices yet". An invoice of another account is not found.
-Involved: none
+Involved: hubs (HUBS-F40: the download of the list)
 
 ### BILLING-F23 See the subscriptions of each business
 Status: done
@@ -490,11 +491,11 @@ Screen: Billing › Subscriptions
 Steps:
 1. In **Billing › Subscriptions** there is one row per paying business: the plan and its paid apps at their price without VAT (a cancelled one says "(until …)" and stops showing once it ends), the next invoice with VAT (with a scheduled downgrade, that of the new plan and billing, with its apps at the price of that billing; keeping the plan brings back the current one's) and the status. A deleted business shows "Being deleted", as its page does, with no next invoice and nothing to change, until the next pass ends its subscription in Stripe; then it stops showing.
 2. Each row has its actions: the main one in view, with its icon and its words ("View the invoice" if there is an uncollected one; otherwise "Keep it with my card", "Change plan" or "Keep the plan"; on a phone, in "⋮", so the status shows) and in "⋮" "View invoices" and "Cancel plan".
-3. They search by business and sort by "Business", "Next invoice" or "Status" by tapping its header.
+3. They search by business and sort by "Business", "Next invoice" or "Status" by tapping its header. "Download" takes the list as it is searched and sorted in Excel, PDF or CSV, with the amount of the next invoice with VAT (HUBS-F40).
 In: the subscriptions of the businesses the account pays (a handed-over one too, while its card is the one charged) or owns.
 Out: nothing.
 If it fails: without paid businesses, "All your businesses are on Free" with "See plans"; without the payer's details, the next invoice cannot work out its VAT and it is said. An owner whose plan is charged to another account's card (the previous owner's after a transfer) sees "Paid with another account’s card": they neither change nor cancel it, they keep it with their card (HUBS-F28).
-Involved: hubs (HUBS-F28: the plan of a business handed over; HUBS-F18: a deleted business)
+Involved: hubs (HUBS-F28: the plan of a business handed over; HUBS-F18: a deleted business; HUBS-F40: the download of the list)
 
 ### BILLING-F24 Open Stripe's payment portal to change the card
 Status: done
@@ -720,7 +721,7 @@ Steps:
 2. It opens on the current quarter; choose the year and the period (the whole year, a quarter or a month) and press "Show".
 3. Read the period's totals: tax base, VAT and total of the invoices (ERP series), of the credit notes (ERPR series, negative) and the net of both.
 4. Below, the breakdown by tax treatment, customer's country and VAT rate, taken from the lines as they reached VeriFactu (domestic goes to form 303, reverse charge to form 349 and the One-Stop Shop, OSS, to form 369), and the breakdown by kind of customer: company (a Spanish tax ID of a company or a tax ID from outside Spain), self-employed or individual with a Spanish tax ID, and individual without a tax ID.
-5. Press "Download Excel": one row per invoice of the period with its number, date, business, payer, tax ID, country, tax treatment, VAT %, base, VAT, total, currency, payment and status, in the format of the panel's Excel (BILLING-F22).
+5. Press "Download Excel": one row per invoice of the period with its number, date, business, payer, tax ID, country, tax treatment, VAT %, base, VAT, total, currency, payment and status, in the format of the panel's CSV of Invoices (BILLING-F22).
 In: the year and the period.
 Out: the totals on screen and the spreadsheet for the accountant; nothing changes.
 If it fails: only invoices collected and already issued by the platform business count, by their issue date; those collected in the period that are still being issued or that the platform business rejected do not add up, and a notice names them ("Collected in this period but not issued yet, so not counted: …"). A period that does not exist shows the error next to the field, and its Excel goes back to the report. Without invoices in the period, the totals are zero and the breakdown says "Nothing was invoiced in this period". Whoever cannot see the invoices in the admin does not open it.

@@ -108,10 +108,10 @@ espera al final del periodo). Añadir una aplicación a un negocio que ya paga a
 
 ### Facturación
 Menú **Facturación**, con tres pestañas: **Facturas** (tabla con Factura, Fecha, Negocio, Importe y
-Estado; filtros por negocio, estado y año; buscador por número; «Descargar PDF», «Ver la factura»,
-«Descargar Excel» y «Pagar» en las no cobradas), **Suscripciones** (una fila por negocio que paga: plan, módulos, próxima
-factura con IVA y estado; «Cambiar plan», «Mantener el plan», «Ver la factura», «Ver facturas» y
-«Cancelar plan») y **Datos de pago** (la tarjeta con el icono «Cambiar tarjeta» y los datos de facturación con
+Estado; filtros por negocio, estado y año; buscador por número; el icono «Descargar» de la barra (Excel, PDF o CSV);
+«Descargar PDF», «Ver la factura» y «Pagar» en las no cobradas), **Suscripciones** (una fila por negocio que paga: plan,
+módulos, próxima factura con IVA y estado; el icono «Descargar» de la barra; «Cambiar plan», «Mantener el plan», «Ver la
+factura», «Ver facturas» y «Cancelar plan») y **Datos de pago** (la tarjeta con el icono «Cambiar tarjeta» y los datos de facturación con
 el icono «Editar datos»; su nombre sale al pasar el ratón). Las facturas sin pagar no se avisan dentro de las pestañas: se avisan en la campana de la barra
 superior (Avisos de la campana).
 
@@ -492,14 +492,14 @@ Pantalla: Facturación › Facturas
 Pasos:
 1. **Facturación** se abre en **Facturas**, con las facturas de ERPlora de todos los negocios de la cuenta: Factura, Fecha, Negocio, Importe y Estado, de la más nueva a la más antigua. Lo pagado por una aplicación es una línea de la factura de su negocio.
 2. Filtra por negocio, estado («Pagadas», «No cobradas») y año desde el embudo de la tabla, o busca por número; los filtros se guardan en la dirección. Pulsar la cabecera de una columna ordena por ella, en un sentido y en el otro.
-3. Pulsa «Descargar PDF» en una fila (o selecciona varias y «Descargar PDF (n)», el icono de descarga con el número de las que tienen PDF), o «Descargar Excel» para la lista de lo filtrado, lista para la gestoría.
+3. Pulsa «Descargar PDF» en una fila (o selecciona varias y «Descargar PDF (n)», el icono de descarga con el número de las que tienen PDF), o «Descargar» en la barra de la tabla para la lista de lo filtrado en Excel, PDF o CSV (HUBS-F40); el CSV es el de la gestoría: número, fecha, negocio, base, IVA, total, moneda, cobro y estado.
 4. Una rectificativa dice «Rectificativa R1 · motivo» y la factura que rectifica.
 5. «Ver la factura» abre su página (BILLING-F36).
 6. Una integración de la cuenta, con una clave de lectura de Facturación, lee la misma lista con los mismos filtros, cada factura con su negocio, sus líneas, su IVA y a quién va, su PDF y la hoja de cálculo.
 Entra: las facturas que pagó la cuenta y las de los negocios de los que es propietaria.
-Sale: el PDF de la factura emitida, que hace en cada descarga el negocio de plataforma de ERPlora con su QR de VeriFactu (BILLING-F25), y la hoja de cálculo de lo filtrado.
+Sale: el PDF de la factura emitida, que hace en cada descarga el negocio de plataforma de ERPlora con su QR de VeriFactu (BILLING-F25), y la lista de lo filtrado en Excel, PDF o CSV.
 Si falla: una factura que aún se emite dice «Emitiéndose» y no ofrece PDF; si el servicio de facturas no responde, «El servicio de facturas no responde. Prueba de nuevo en un momento»; si en «Descargar PDF (n)» unas fallan y otras aún se emiten, un solo aviso dice las dos cosas (una descarga, un aviso); sin facturas, «Aún no hay facturas». Una factura de otra cuenta no se encuentra.
-Implicados: ninguno
+Implicados: hubs (HUBS-F40: la descarga de la lista)
 
 ### BILLING-F23 Ver las suscripciones de cada negocio
 Estado: hecho
@@ -508,11 +508,11 @@ Pantalla: Facturación › Suscripciones
 Pasos:
 1. En **Facturación › Suscripciones** hay una fila por negocio que paga: el plan y sus aplicaciones de pago a precio sin IVA (una cancelada dice «(hasta el …)» y deja de salir cuando termina), la próxima factura con IVA (con una bajada programada, la del plan y el periodo nuevos, con sus aplicaciones al precio de ese periodo; al mantener el plan, vuelve a la del actual) y el estado. Un negocio eliminado sale «En eliminación», como su página, sin próxima factura ni nada que cambiar, hasta que la pasada siguiente termina su suscripción en Stripe; después deja de salir.
 2. Cada fila lleva sus acciones: la principal a la vista, con su icono y su texto («Ver la factura» si hay una sin cobrar; si no, «Mantenerlo con mi tarjeta», «Cambiar plan» o «Mantener el plan»; en el móvil, en «⋮», para que se vea el estado) y en «⋮» «Ver facturas» y «Cancelar plan».
-3. Busca por negocio y ordena por «Negocio», «Próxima factura» o «Estado» pulsando su cabecera.
+3. Busca por negocio y ordena por «Negocio», «Próxima factura» o «Estado» pulsando su cabecera. «Descargar» baja la lista tal como está buscada y ordenada en Excel, PDF o CSV, con el importe de la próxima factura con IVA (HUBS-F40).
 Entra: las suscripciones de los negocios que paga la cuenta (también uno traspasado, mientras su tarjeta sea la que se cobra) o de los que es propietaria.
 Sale: nada.
 Si falla: sin negocios de pago, «Todos tus negocios están en Gratis» con «Ver planes»; sin los datos de quien paga, la próxima factura no puede calcular su IVA y se dice. Un propietario cuyo plan cobra la tarjeta de otra cuenta (la del propietario anterior tras un traspaso) ve «Se paga con la tarjeta de otra cuenta»: no lo cambia ni lo cancela, lo mantiene con su tarjeta (HUBS-F28).
-Implicados: hubs (HUBS-F28: el plan de un negocio traspasado; HUBS-F18: un negocio eliminado)
+Implicados: hubs (HUBS-F28: el plan de un negocio traspasado; HUBS-F18: un negocio eliminado; HUBS-F40: la descarga de la lista)
 
 ### BILLING-F24 Abrir el portal de pagos de Stripe para cambiar la tarjeta
 Estado: hecho
@@ -738,7 +738,7 @@ Pasos:
 2. Se abre en el trimestre en curso; elige el año y el periodo (el año completo, un trimestre o un mes) y pulsa «Ver».
 3. Lee los totales del periodo: base imponible, IVA y total de las facturas (serie ERP), de las rectificativas (serie ERPR, en negativo) y el neto de las dos.
 4. Debajo, el desglose por tratamiento del IVA, país del cliente y tipo de IVA, sacado de las líneas tal como llegaron a VeriFactu (lo nacional va al modelo 303, la inversión del sujeto pasivo al 349 y la ventanilla única, OSS, al 369), y el desglose por tipo de cliente: empresa (NIF español de una sociedad o un NIF de fuera de España), autónomo o particular con NIF español, y particular sin NIF.
-5. Pulsa «Descargar Excel»: una fila por factura del periodo con su número, fecha, negocio, pagador, NIF, país, tratamiento del IVA, % de IVA, base, IVA, total, moneda, cobro y estado, en el formato del Excel del panel (BILLING-F22).
+5. Pulsa «Descargar Excel»: una fila por factura del periodo con su número, fecha, negocio, pagador, NIF, país, tratamiento del IVA, % de IVA, base, IVA, total, moneda, cobro y estado, en el formato del CSV de Facturas del panel (BILLING-F22).
 Entra: el año y el periodo.
 Sale: los totales en pantalla y la hoja de cálculo para la gestoría; nada cambia.
 Si falla: solo cuentan las facturas cobradas y ya emitidas por el negocio de plataforma, por su fecha de expedición; las cobradas del periodo que aún se emiten o que el negocio de plataforma rechazó no suman, y un aviso las nombra («Cobradas en este periodo pero aún sin emitir, así que no se cuentan: …»). Un periodo que no existe dice el error junto al campo, y su Excel vuelve al informe. Sin facturas en el periodo, los totales salen a cero y el desglose dice «No se facturó nada en este periodo». Quien no puede ver las facturas en el admin no lo abre.

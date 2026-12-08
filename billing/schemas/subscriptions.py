@@ -40,6 +40,8 @@ class SubscriptionPlanOut(Schema):
 
 class SubscriptionModuleRowOut(Schema):
     slug: str
+    #: Its app's name in the account's language.
+    name: str
     interval: Interval
     #: Net; ``None`` for a module no longer on sale.
     price_cents: int | None

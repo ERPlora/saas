@@ -2,8 +2,8 @@
 // (saas#54). The panel already set its own gap, on one side only
 // (`hubs/frontend/components/buttons.css`: `margin-inline-end`), so a ui rule that brought back ALL of Ionic's
 // slotted margin (`margin: revert-layer`) also brought its `-0.3em` on the outer side: the icon sank 4.5–5.3 px into
-// the button's padding («Pay the invoice», «Download Excel»).
-// Measured on `/dashboard/billing/invoices` and on the page of an unpaid invoice (rows of billing_seed.py) at 390×844,
+// the button's padding («Pay the invoice»).
+// Measured on the page of an unpaid invoice (rows of billing_seed.py) at 390×844,
 // 834×1112 and 1440×900: the icon's outer margin is `0px` and the icon sits as far from the button's left padding as
 // the label ends from its right one, as on main.
 // flow: ui:ConfirmDialog
@@ -22,7 +22,7 @@ const SHOTS = join(SAAS_DIR, 'tests', 'e2e', '.artifacts', 'fix-ui-confirmdialog
 const BILLING = qaAccount('BILLING', panelAccount('billing'));
 
 /** The panel's buttons with an icon in `slot="start"` and their own gap rule, by the page they are on. */
-const BUTTONS = { list: ['invoices-csv'], invoice: ['pay-invoice'] } as const;
+const BUTTONS = { invoice: ['pay-invoice'] } as const;
 
 seededAndSignedInWarm('billing_seed.py', BILLING);
 
@@ -85,10 +85,8 @@ test('ui:ConfirmDialog — the panel’s buttons keep their icon off the button�
   const invoice = await unpaidInvoicePath(page);
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);
-    await page.goto('/dashboard/billing/invoices');
-    await expectIconsInPlace(page, BUTTONS.list, viewport.width);
-    await page.screenshot({ path: join(SHOTS, `FIX-UI-CONFIRMDIALOG-ICON-GAP-saas-${viewport.width}.png`) });
     await page.goto(invoice);
     await expectIconsInPlace(page, BUTTONS.invoice, viewport.width);
+    await page.screenshot({ path: join(SHOTS, `FIX-UI-CONFIRMDIALOG-ICON-GAP-saas-${viewport.width}.png`) });
   }
 });
