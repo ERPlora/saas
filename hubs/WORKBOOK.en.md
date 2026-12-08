@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:3d0c4cab4f70ebb7dc19f02a5c3b2894dd858d1c2f234945f043dfb89f1e01b4 -->
+<!-- generated from WORKBOOK.md sha256:a09abca0c5c9e4a7949c99557bd90293e6cc2bb149b7a90f15dba92baa6b67c9 -->
 
 ## What it is for and who it is for
 
@@ -77,7 +77,7 @@ and "It opens by itself when it finishes" on the Entrance or "Ready to open" in 
 
 ### Businesses
 The panel's home: the list of the account's businesses with "Business", "Web address", "Status", "Plan", "Role"
-and "Last used", the search box, the "+" "Create business" and, per row, the icons "Open", "Manage" and "Recover". On the phone
+and "Last used", the search box, the "Download" icon (Excel, PDF or CSV), the "+" "Create business" and, per row, the icons "Open", "Manage" and "Recover". On the phone
 it is the same table: each row keeps the name and its icons, and the columns that do not fit, the web address first and
 the status last, show when the row is opened with its arrow. Above, the invitations and the ownership offers. An unpaid invoice is not on the list: it is
 announced in the bell of the top bar (BILLING-F16).
@@ -116,7 +116,8 @@ a business type, also its name in a sentence in both languages, its sector and i
 
 ### Members
 The "Members" tab of each business, for the owner and the administrators: the "Team" table with "Name" (one's own
-row marked "You"), "Email", "Role", "Status" and "Last access", the owner first; per row, only what the person may
+row marked "You"), "Email", "Role", "Status" and "Last access", the owner first, with the "Download" icon (Excel,
+PDF or CSV) in its toolbar; per row, only what the person may
 do with it: a member, "Change role" and "Remove"; an invitation, "Resend" and "Cancel invitation"; and in the row's
 menu, the rest ("Transfer ownership" and, on an invitation, "Change role"). Below, the places of the plan and "What can each one do?"; above, the ownership offered and waiting for an answer,
 with "Withdraw the offer". On a phone it is the same table: each row keeps the name and its actions, and the columns
@@ -196,6 +197,7 @@ last access, with a search by business or by email and a filter by role; it is o
 | HUBS-F37 | Read the sectors and the business types | done |
 | HUBS-F38 | Enter as support the app of a business that allows it | done |
 | HUBS-F39 | Add ERPlora's own business and manage its people | done |
+| HUBS-F40 | Download a list of the panel in Excel, PDF or CSV | done |
 
 ### HUBS-F01 Create the free business with a single question
 Status: done
@@ -309,12 +311,12 @@ Screen: Businesses
 Steps:
 1. In the menu, "Businesses" opens the list of the account's businesses, the last opened first; the old addresses of the businesses panel lead here.
 2. Each row shows the business (a link to its page), its web address, its "Status" ("Active", "Preparing", "Payment due", "Suspended", "Being deleted"), with the reason and the date when it matters ("Deleted. You can recover it until …"; an active business with a maintenance scheduled for its night, "Scheduled maintenance: the business will be unavailable while it lasts, from …", with the day and the hour in the business's time zone), its "Plan", the person's "Role" and its "Last used".
-3. They search by name or web address, sort by "Business", "Status" or "Last used" by tapping its header and open the row's action: "Open", "Manage" (owner and administrators) or "Recover" (the owner, a deleted business within its 90 days).
+3. They search by name or web address, sort by "Business", "Status" or "Last used" by tapping its header and open the row's action: "Open", "Manage" (owner and administrators) or "Recover" (the owner, a deleted business within its 90 days). "Download" takes the list as it is searched and sorted in Excel, PDF or CSV (HUBS-F40).
 4. The list changes by itself when a business becomes ready, changes plan or people, without reloading. The notice of the scheduled maintenance arrives at most a quarter of an hour after ERPlora's team schedules it, and goes away when it starts or when they cancel it.
 In: the businesses the person is a member of with the invitation accepted.
 Out: nothing; the list keeps itself up to date.
 If it fails: without businesses, "Create your first business" with the sign-up form; a search without results, "Nothing matches the search" with "Show all"; offline, the error with "Retry", never an empty list. A purged business no longer shows.
-Involved: billing (the plan of each row and whether its payment is pending)
+Involved: billing (the plan of each row and whether its payment is pending), HUBS-F40 (the download of the list)
 
 ### HUBS-F10 See the panel's home
 Status: done
@@ -581,10 +583,11 @@ Steps:
 1. On the business's page, the "Members" tab shows the "Team" table: the owner first and each person with their email, their role, their status (inside, pending invitation or expired) and their last access; one's own row carries "You". Tapping a column's header sorts by it, one way and the other.
 2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone it is the same table, with what does not fit under the row opened with its arrow, and, with many people, it goes page by page.
 3. Below it says how many places of the plan are used (the accountant takes none) and "What can each one do?", with one line per role, the accountant too; the list changes by itself when somebody accepts, changes role or leaves.
+4. "Download" takes the "Team" table in its order, in Excel, PDF or CSV (HUBS-F40).
 In: the account's session and the business.
 Out: nothing stored.
 If it fails: "We could not load the members" with "Retry". A manager, an employee or the accountant sees "You do not have permission to manage this business"; a business of another account does not exist for whoever asks. An unanswered invitation has no joining date.
-Involved: accounts (the session), billing (the places of the plan)
+Involved: accounts (the session), billing (the places of the plan), HUBS-F40 (the download of the list)
 
 ### HUBS-F30 Look up the accesses of the people in the admin
 Status: done
@@ -720,3 +723,33 @@ In: the identifier of the business and the email of an active account, with its 
 Out: its row on erplora.com, only one. The businesses' service is sent only its people; it is never registered, deleted or recovered there. Records `hubs.business.created`.
 If it fails: if the businesses' service does not answer or says something else, nothing is stored; adding it again changes nothing, and with another identifier it is refused. Nobody else can use the address `erp`, and whoever is not an accepted member does not enter, nor does ERPlora's staff as support (HUBS-F38): "You don't have access to this hub". Changing its name, its address, its country, its language or its time zone, connecting a domain to it, saying who pays for it, buying it or changing a plan or a module, deleting it or recovering it is refused with "ERPlora's own business has no plan or payments, and it cannot be changed, deleted or recovered here.", from the panel's assistant too; the admin says the same in its plan and test clock actions. It is not in the Store nor in the filter of Invoices, no check of payments touches it and its usage is not collected (HUBS-F22). Without a plan it has no WhatsApp: erplora.com answers the businesses' service that it does not know it, as before it was added. The assistant it does have: 5,000 messages a month, fixed and with no charge, and with the allowance spent it is not offered a plan up (ASSISTANT-F18). Its fiscal records still go with ERPlora's seal. Its owner cannot delete their account until they transfer it: **Account › Profile** only asks them to transfer it and leads to "Members" (ACCOUNTS-F27).
 Involved: accounts (the entry pass and its owner's account), billing (refuses the payments), assistant, whatsapp and fiscal (do not know it), the business (receives its people)
+
+### HUBS-F40 Download a list of the panel in Excel, PDF or CSV
+Status: done
+Actor: any account that can see that list
+Screen: the panel's lists, in the toolbar of their table: Businesses, Members, Billing › Invoices and Billing › Subscriptions
+Steps:
+1. In the list, with the search, the filters and the order they want, they press **Download** (the download icon; on
+   the phone, inside the toolbar's "⋮" menu, "List actions").
+2. They choose **Excel**, **PDF** or **CSV**. While it is being prepared, the button spins and cannot be pressed again.
+3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on view,
+   with the table's columns and their headers in their language; a status, a role, a plan or a module comes out in the
+   screen's words ("Active", "Administrator"), never as its code.
+4. In the **Excel**, the amounts are figures with the euro's format and the dates and times are dates the sheet shows
+   in its language; the first row, with the headers, stays fixed.
+5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; the table's
+   header repeats on every page and, with many columns, the page is landscape. The amounts and the dates are written as
+   their language writes them.
+6. The **CSV** carries the mark Excel needs to read the accents and, in Spanish, the columns separated by ";" and the
+   amounts with a decimal comma, as Excel expects them; in English, "," and a point. The dates, as `2026-12-08 10:30`.
+   The CSV of Invoices is the accountant's (BILLING-F22).
+7. The file is named after the list and the day ("Invoices-2026-12-08.xlsx") and is saved like any download.
+In: the list with its search, its filters and its order, and the chosen format.
+Out: the downloaded file. Nothing changes. A text a spreadsheet would run as a formula ("=…", "+…") comes out as text.
+If it fails: a list of more than 50,000 rows in Excel or CSV does not come down: "This list has more than 50,000 rows,
+the most a download takes: filter it more."; in PDF, the cap is 2,000: "This list has more than 2,000 rows, the most a
+PDF takes: filter it more or download it in Excel.". It never comes down half way. Without permission to see that list,
+it says so as its screen does. If it cannot be prepared for another reason, a notice "The list could not be downloaded."
+and the button is ready again. Sessions and API keys, in **Account**, are not downloaded: they are the account's
+settings, not lists.
+Involved: HUBS-F09, HUBS-F29, billing (BILLING-F22 and BILLING-F23)

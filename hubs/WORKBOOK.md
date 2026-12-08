@@ -92,7 +92,7 @@ Si la comprobación no puede hacerse, otro aviso lo dice y deja reintentar.
 
 ### Negocios
 La portada del panel: la lista de los negocios de la cuenta con «Negocio», «Dirección web», «Estado», «Plan»,
-«Rol» y «Último uso», el buscador, el «+» «Crear negocio» y, por fila, los iconos «Abrir», «Gestionar» y «Recuperar». En el móvil
+«Rol» y «Último uso», el buscador, el icono «Descargar» (Excel, PDF o CSV), el «+» «Crear negocio» y, por fila, los iconos «Abrir», «Gestionar» y «Recuperar». En el móvil
 es la misma tabla: cada fila conserva el nombre y sus iconos, y las columnas que no caben, la primera la dirección web
 y la última el estado, se ven al abrir la fila con su flecha. Encima, las invitaciones y las ofertas de propiedad. Una factura sin pagar no sale en la lista: se
 avisa en la campana de la barra superior (BILLING-F16).
@@ -132,7 +132,8 @@ negocio, además, su nombre en una frase en los dos idiomas, su sector y su plan
 
 ### Miembros
 La pestaña «Miembros» de cada negocio, para el propietario y los administradores: la tabla «Equipo» con «Nombre»
-(la fila propia marcada «Tú»), «Correo», «Rol», «Estado» y «Último acceso», el propietario primero; por fila, solo
+(la fila propia marcada «Tú»), «Correo», «Rol», «Estado» y «Último acceso», el propietario primero, con el icono
+«Descargar» (Excel, PDF o CSV) en su barra; por fila, solo
 lo que la persona puede hacer con ella: un miembro, «Cambiar rol» y «Quitar»; una invitación, «Reenviar» y
 «Cancelar invitación»; y en el menú de la fila, lo demás («Transferir propiedad» y, en una invitación, «Cambiar
 rol»). Debajo, las plazas del plan y «¿Qué puede hacer cada uno?»; encima, la
@@ -214,6 +215,7 @@ con buscador por negocio o por correo y filtro por rol; solo se consulta.
 | HUBS-F37 | Leer los sectores y los tipos de negocio | hecho |
 | HUBS-F38 | Entrar como soporte en la app de un negocio que lo permite | hecho |
 | HUBS-F39 | Dar de alta el negocio propio de ERPlora y llevar a sus personas | hecho |
+| HUBS-F40 | Descargar una lista del panel en Excel, PDF o CSV | hecho |
 
 ### HUBS-F01 Crear el negocio gratuito con una sola pregunta
 Estado: hecho
@@ -327,12 +329,12 @@ Pantalla: Negocios
 Pasos:
 1. En el menú, «Negocios» abre la lista de los negocios de la cuenta, el último abierto primero; las direcciones viejas del panel de negocios llevan aquí.
 2. Cada fila enseña el negocio (enlace a su página), su dirección web, su «Estado» («Activo», «Preparando», «Pago pendiente», «Suspendido», «En eliminación»), con el porqué y la fecha cuando importa («Eliminado. Puedes recuperarlo hasta el …»; un negocio activo con un mantenimiento programado para su madrugada, «Mantenimiento programado: el negocio no estará disponible mientras dure, a partir del …», con el día y la hora en la zona horaria del negocio), su «Plan», el «Rol» de la persona y su «Último uso».
-3. Busca por nombre o dirección web, ordena por «Negocio», «Estado» o «Último uso» pulsando su cabecera y abre la acción de la fila: «Abrir», «Gestionar» (propietario y administradores) o «Recuperar» (el propietario, un negocio eliminado dentro de sus 90 días).
+3. Busca por nombre o dirección web, ordena por «Negocio», «Estado» o «Último uso» pulsando su cabecera y abre la acción de la fila: «Abrir», «Gestionar» (propietario y administradores) o «Recuperar» (el propietario, un negocio eliminado dentro de sus 90 días). «Descargar» baja la lista tal como está buscada y ordenada en Excel, PDF o CSV (HUBS-F40).
 4. La lista cambia sola cuando un negocio pasa a estar listo, cambia de plan o de personas, sin recargar. El aviso del mantenimiento programado llega como mucho un cuarto de hora después de que el equipo de ERPlora lo programe, y se va cuando empieza o cuando lo cancela.
 Entra: los negocios de los que la persona es miembro con la invitación aceptada.
 Sale: nada; la lista se mantiene al día sola.
 Si falla: sin negocios, «Crea tu primer negocio» con el formulario del alta; una búsqueda sin resultados, «Nada coincide con la búsqueda» con «Mostrar todo»; sin conexión, el error con «Reintentar», nunca una lista vacía. Un negocio purgado ya no sale.
-Implicados: billing (el plan de cada fila y si tiene el pago pendiente)
+Implicados: billing (el plan de cada fila y si tiene el pago pendiente), HUBS-F40 (la descarga de la lista)
 
 ### HUBS-F10 Ver la portada del panel
 Estado: hecho
@@ -599,10 +601,11 @@ Pasos:
 1. En la página del negocio, la pestaña «Miembros» enseña la tabla «Equipo»: el propietario primero y cada persona con su correo, su rol, su estado (dentro, invitación pendiente o caducada) y su último acceso; la fila propia lleva «Tú». Pulsar la cabecera de una columna ordena por ella, en un sentido y en el otro.
 2. Cada fila ofrece solo lo que la persona puede hacer con ella (HUBS-F24 a HUBS-F28); en el móvil es la misma tabla, con lo que no cabe al abrir la fila con su flecha, y, con muchas personas, se pasa de página.
 3. Debajo dice cuántas plazas del plan se usan (la gestoría no ocupa ninguna) y «¿Qué puede hacer cada uno?», con una línea por rol, también la gestoría; la lista cambia sola cuando alguien acepta, cambia de rol o sale.
+4. «Descargar» baja la tabla «Equipo» en el orden que tenga, en Excel, PDF o CSV (HUBS-F40).
 Entra: la sesión de la cuenta y el negocio.
 Sale: nada guardado.
 Si falla: «No hemos podido cargar los miembros» con «Reintentar». Un encargado, un empleado o la gestoría ve «No tienes permiso para gestionar este negocio»; un negocio ajeno no existe para quien lo pide. Una invitación sin responder no tiene fecha de alta.
-Implicados: accounts (la sesión), billing (las plazas del plan)
+Implicados: accounts (la sesión), billing (las plazas del plan), HUBS-F40 (la descarga de la lista)
 
 ### HUBS-F30 Consultar los accesos de las personas en el admin
 Estado: hecho
@@ -738,6 +741,36 @@ Entra: el identificador del negocio y el correo de una cuenta activa, con su dir
 Sale: su fila en erplora.com, una sola. Al servicio de los negocios solo se le mandan sus personas; nunca se le registra, se le elimina ni se le recupera. Anota `hubs.business.created`.
 Si falla: si el servicio de los negocios no contesta o dice otra cosa, no se guarda nada; darlo de alta otra vez no cambia nada, y con otro identificador se rechaza. Nadie más puede usar la dirección `erp`, y quien no es miembro aceptado no entra, tampoco el personal de ERPlora como soporte (HUBS-F38): «No tienes acceso a este hub». Cambiar su nombre, su dirección, su país, su idioma o su zona horaria, ponerle un dominio, decir quién lo paga, comprarle o cambiarle un plan o un módulo, eliminarlo o recuperarlo se rechaza con «El negocio propio de ERPlora no tiene plan ni pagos, y aquí no se puede cambiar, eliminar ni recuperar.», también desde el asistente del panel; el admin dice lo mismo en sus acciones de planes y de reloj de prueba. No sale en la Tienda ni en el filtro de Facturas, ningún repaso de cobros lo toca y su uso no se recoge (HUBS-F22). Sin plan no tiene WhatsApp: erplora.com contesta al servicio de los negocios que no lo conoce, como antes de darlo de alta. El asistente sí: tiene 5.000 mensajes al mes, fijos y sin cobro, y con el cupo agotado no se le propone subir de plan (ASSISTANT-F18). Sus registros fiscales siguen yendo con el sello de ERPlora. Su propietario no puede eliminar su cuenta hasta traspasarlo: **Cuenta › Perfil** solo le pide que lo transfiera y lo lleva a «Miembros» (ACCOUNTS-F27).
 Implicados: accounts (el pase de entrada y la cuenta de su propietario), billing (rechaza los cobros), assistant, whatsapp y fiscal (no lo conocen), el negocio (recibe a sus personas)
+
+### HUBS-F40 Descargar una lista del panel en Excel, PDF o CSV
+Estado: hecho
+Actor: cualquier cuenta que puede ver esa lista
+Pantalla: las listas del panel, en la barra de su tabla: Negocios, Miembros, Facturación › Facturas y Facturación › Suscripciones
+Pasos:
+1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga; en el
+   teléfono, dentro del menú «⋮» de la barra, «Acciones de la lista»).
+2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
+3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
+   las columnas de la tabla y sus cabeceras en su idioma; un estado, un rol, un plan o un módulo sale con las palabras
+   de la pantalla («Activo», «Administrador»), nunca con su código.
+4. En el **Excel**, los importes son cifras con el formato del euro y las fechas y horas son fechas que la hoja enseña
+   en su idioma; la primera fila, con las cabeceras, se queda fija.
+5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de
+   la tabla se repite en cada página y, con muchas columnas, la página va apaisada. Los importes y las fechas van como
+   se escriben en su idioma.
+6. El **CSV** lleva la marca para que Excel lea bien los acentos y, en español, las columnas separadas por «;» y los
+   importes con coma decimal, como los espera Excel; en inglés, «,» y punto. Las fechas, como `2026-12-08 10:30`. El
+   CSV de Facturas es el de la gestoría (BILLING-F22).
+7. El archivo se llama como la lista y el día («Facturas-2026-12-08.xlsx») y se guarda como cualquier descarga.
+Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
+Sale: el archivo descargado. No cambia nada. Un texto que una hoja de cálculo ejecutaría como una fórmula («=…», «+…»)
+sale como texto.
+Si falla: una lista de más de 50.000 filas en Excel o CSV no baja: «Esta lista tiene más de 50.000 filas, el máximo de
+una descarga: filtra más.»; en PDF, el tope es de 2.000: «Esta lista tiene más de 2.000 filas, el máximo de un PDF:
+filtra más o descárgala en Excel.». Nunca baja a medias. Sin permiso para ver esa lista, lo dice como su pantalla. Si no
+se puede preparar por otra razón, un aviso «No se pudo descargar la lista.» y el botón vuelve a estar listo. Sesiones y
+Claves de API, en **Cuenta**, no se descargan: son ajustes de la cuenta, no listas.
+Implicados: HUBS-F09, HUBS-F29, billing (BILLING-F22 y BILLING-F23)
 
 ## Para quien lo mantiene
 
