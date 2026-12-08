@@ -2,9 +2,9 @@
 {% load i18n %}
 {% comment %}
   /devices/ — the tablets, phones, computers, receipt printers and cash drawers that work with ERPlora out
-  of the box, and how our team gives remote support (public/devices.py). The page names a device only once it has
-  been checked, a tablet by its class and never by a model, and every purchase link is a store's search,
-  never a product page.
+  of the box, and how our team gives remote support (public/devices.py). A device is presented as checked only once
+  it has been checked, a tablet is named by its class and never by a model, and every purchase link is a store's
+  search, never a product page.
 {% endcomment %}
 
 {% block title %}{% trans "Devices · ERPlora" %}{% endblock %}
@@ -57,8 +57,9 @@
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Cash drawer" %}</span>
         <h2 class="ep-section-title">{% trans "The one that connects to your receipt printer." %}</h2>
-        <p class="ep-section-sub">{% trans "It connects to the drawer port of the receipt printer. We are still checking specific models. Each one appears here once we have confirmed it fits one of the printers above." %}</p>
+        <p class="ep-section-sub">{% trans "It connects with an RJ11 cable to the drawer port of the receipt printer, which is what opens it. Any drawer that matches that port, in connector and voltage, works." %}</p>
       </header>
+      {% include "public/devices/_groups.html" with groups=drawer_groups icon="lucide:archive" only %}
     </div>
   </section>
 

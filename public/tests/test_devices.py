@@ -1,8 +1,9 @@
 """``/devices/``: the hardware that works with ERPlora out of the box (public/devices.py, PUBLIC-F39).
 
-A page without data. It names only what has been checked: a model that is still being confirmed is not
-written, a tablet is named by its class (brand and screen size), never by a model number, and a store
-link goes in only when that store's search returns the model or the class.
+A page without data. A device that has not been checked is never presented as checked: the printer with WiFi
+and the drawers go in groups of their own, a model that is still being confirmed is not written, a tablet is
+named by its class (brand and screen size), never by a model number, and a store link goes in only when that
+store's search returns the model or the class.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from django.utils import translation
 from public import devices
 from public.tests.pages import page, untranslated
 from public.tests.template_messages import template_messages
+from public.templatetags.icons import load_icons
 
 pytestmark = pytest.mark.django_db
 
@@ -40,7 +42,19 @@ def section(html: str, anchor: str) -> str:
 
 def listed_sections() -> dict[str, tuple[devices.DeviceGroup, ...]]:
     """Each block of the page that lists devices, with the groups it paints."""
-    return {"tablets": devices.TABLET_GROUPS, "receipt-printers": devices.PRINTER_GROUPS}
+    return {
+        "tablets": devices.TABLET_GROUPS,
+        "receipt-printers": devices.PRINTER_GROUPS,
+        "cash-drawer": devices.DRAWER_GROUPS,
+    }
+
+
+#: The groups each block paints, in order.
+GROUP_KEYS = {
+    "tablets": ["tested", "compatible"],
+    "receipt-printers": ["tested", "compatible", "wifi"],
+    "cash-drawer": ["suggested"],
+}
 
 
 def every_device() -> list[devices.Device]:
@@ -119,7 +133,7 @@ def test_every_device_is_listed_once(client, language):
 def test_no_model_that_is_still_being_confirmed_is_named(client, language):
     html = page(client, PATH, language=language).lower()
 
-    for pending in ("tm-m30iii", "m30iii", "iron"):
+    for pending in ("tm-m30iii", "m30iii"):
         assert pending not in html, pending
 
 
@@ -138,13 +152,13 @@ def cards(html: str) -> list[str]:
     return html.split('<div class="ep-feature-card">')[1:]
 
 
-@pytest.mark.parametrize("anchor", ["tablets", "receipt-printers"])
+@pytest.mark.parametrize("anchor", list(GROUP_KEYS))
 def test_each_group_holds_the_devices_that_belong_to_it(client, anchor):
     painted_section = section(page(client, PATH), anchor)
     groups = listed_sections()[anchor]
     keys = re.findall(r'<div class="ep-grid-cards" data-group="(\w+)">', painted_section)
 
-    assert keys == ["tested", "compatible"]
+    assert keys == GROUP_KEYS[anchor]
     for index, key in enumerate(keys):
         painted = painted_section.split(f'data-group="{key}"')[1].split('class="ep-grid-cards')[0]
         names = {f">{device.name}<" for device in groups[index].devices}
@@ -204,6 +218,81 @@ def test_the_tablet_cards_read_as_suggestions_for_the_counter_not_a_closed_list(
     tablets = section(page(client, PATH, language=language), "tablets")
 
     assert f'<p class="ep-section-sub">{sentence}</p>' in tablets
+
+
+def group(html: str, key: str) -> str:
+    """The header and the cards of the group ``key`` of a block, up to the next group."""
+    start = html.rindex('<header class="ep-section-head', 0, html.index(f'data-group="{key}"'))
+    end = html.find("<header", html.index(f'data-group="{key}"'))
+    return html[start : end if end != -1 else len(html)]
+
+
+@pytest.mark.parametrize(
+    ("language", "label", "sentence"),
+    [
+        (
+            "en",
+            "With WiFi",
+            "For the kitchen or a spot a network cable does not reach. Today its WiFi is set up from a Windows "
+            "computer over USB, the only way its manufacturer documents.",
+        ),
+        (
+            "es",
+            "Con WiFi",
+            "Para la cocina o un sitio al que no llega un cable de red. Hoy su WiFi se configura desde un ordenador "
+            "con Windows, por USB, que es lo único que documenta el fabricante.",
+        ),
+    ],
+)
+def test_the_printer_with_wifi_has_a_group_of_its_own_that_says_how_its_wifi_is_set_up(
+    client, language, label, sentence
+):
+    wifi = group(section(page(client, PATH, language=language), "receipt-printers"), "wifi")
+
+    assert f'<span class="ep-eyebrow">{label}</span>' in wifi
+    assert f'<p class="ep-section-sub">{sentence}</p>' in wifi
+    assert ">iggual TP EASY 80 WiFi<" in wifi
+
+
+@pytest.mark.parametrize(
+    ("language", "sub", "label", "sentence"),
+    [
+        (
+            "en",
+            "It connects with an RJ11 cable to the drawer port of the receipt printer, which is what opens it. Any "
+            "drawer that matches that port, in connector and voltage, works.",
+            "Suggested by us",
+            "According to the iggual spec sheets, the IRON drawers work at 12 V; the TP8002 and the TP9000 give 12 to "
+            "24 V on their drawer port, and the TP7001 and the TP EASY 80 WiFi give 24 V.",
+        ),
+        (
+            "es",
+            "Se conecta con un cable RJ11 al puerto de cajón de la impresora de tiques, que es la que lo abre. Sirve "
+            "cualquier cajón que encaje con ese puerto, por conector y por voltaje.",
+            "Sugeridos por nosotros",
+            "Según las fichas de iggual, los cajones IRON funcionan a 12 V; la TP8002 y la TP9000 dan de 12 a 24 V en "
+            "su puerto de cajón, y la TP7001 y la TP EASY 80 WiFi dan 24 V.",
+        ),
+    ],
+)
+def test_the_drawer_block_says_how_it_connects_and_suggests_the_iron_drawers_with_their_voltages(
+    client, language, sub, label, sentence
+):
+    drawer = section(page(client, PATH, language=language), "cash-drawer")
+    suggested = group(drawer, "suggested")
+
+    assert f'<p class="ep-section-sub">{sub}</p>' in drawer
+    assert f'<span class="ep-eyebrow">{label}</span>' in suggested
+    assert f'<p class="ep-section-sub">{sentence}</p>' in suggested
+    assert load_icons()["lucide:archive"]["body"] in suggested
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_drawer_block_no_longer_says_models_are_still_being_checked(client, language):
+    drawer = section(page(client, PATH, language=language), "cash-drawer").lower()
+
+    for stale in ("still checking", "todavía estamos comprobando", "seguimos comprobando"):
+        assert stale not in drawer, stale
 
 
 def test_any_phone_with_android_7_or_later_gets_the_app_from_google_play(client, settings):
@@ -354,6 +443,18 @@ WORKBOOK_PRINTERS = [
             ("Citizen CT-E351 Ethernet", "Citizen CT-E351 Ethernet", ("Amazon.es", "PcComponentes")),
         ],
     ),
+    ("wifi", [("iggual TP EASY 80 WiFi", "iggual TP EASY 80 WiFi", ("Amazon.es", "PcComponentes"))]),
+]
+
+WORKBOOK_DRAWERS = [
+    (
+        "suggested",
+        [
+            ("iggual IRON-15", "iggual IRON-15", ("Amazon.es", "PcComponentes")),
+            ("iggual IRON-50", "iggual IRON-50", ("Amazon.es", "PcComponentes")),
+            ("iggual IRON-HD", "iggual IRON-HD", ("Amazon.es", "PcComponentes")),
+        ],
+    ),
 ]
 
 QUICK_ASSIST_OFFICIAL_URL = "https://apps.microsoft.com/store/detail/quick-assist/9P7BP5VNWKX5"
@@ -380,6 +481,10 @@ def test_the_tablets_are_the_classes_the_workbook_lists_with_their_group_their_s
 
 def test_the_printers_are_the_ones_the_workbook_lists_with_their_group_and_their_shops():
     assert listed(devices.PRINTER_GROUPS) == WORKBOOK_PRINTERS
+
+
+def test_the_drawers_are_the_ones_the_workbook_lists_with_their_group_and_their_shops():
+    assert listed(devices.DRAWER_GROUPS) == WORKBOOK_DRAWERS
 
 
 def test_remote_support_on_windows_links_the_two_official_tools():
@@ -420,8 +525,8 @@ def test_the_names_of_the_groups_the_tablets_the_app_cards_and_the_remote_suppor
 
 
 def test_each_device_group_names_itself_in_the_page():
-    for groups in listed_sections().values():
-        assert [group["key"] for group in devices.device_groups(groups)] == ["tested", "compatible"]
+    for anchor, groups in listed_sections().items():
+        assert [group["key"] for group in devices.device_groups(groups)] == GROUP_KEYS[anchor]
 
 
 # --- The menus, the app page, the sitemap and llms.txt -------------------------------------------
@@ -456,8 +561,8 @@ def test_the_page_is_in_the_sitemap_and_in_llms_txt(client):
 # --- The list ------------------------------------------------------------------------------------
 
 
-def test_a_printer_is_searched_by_its_exact_name():
-    for group in devices.PRINTER_GROUPS:
+def test_a_printer_and_a_drawer_are_searched_by_their_exact_name():
+    for group in (*devices.PRINTER_GROUPS, *devices.DRAWER_GROUPS):
         for device in group.devices:
             for link in devices.purchase_links(device):
                 assert quote_plus(device.name) in link.url

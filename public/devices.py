@@ -2,8 +2,9 @@
 
 A page without data, over lists released with the product. Three rules keep it honest:
 
-* a device is written only once it has been checked that it works with nothing else, so a model that is
-  still being confirmed is not in the list;
+* a device is presented as checked only once it has been checked that it works with nothing else; one we
+  suggest without that check (the printer with WiFi, the drawers) goes in a group of its own that says what
+  it needs, and a model that is still being confirmed is not in the list;
 * a tablet is named by its class, brand and screen size, never by a model: models are renewed every few
   months, and whoever buys must be able to take the latest one that works;
 * a store link is the store's SEARCH, never a product page (a page changes or disappears, a search does
@@ -93,7 +94,8 @@ TABLET_GROUPS: tuple[DeviceGroup, ...] = (
 )
 
 #: The receipt printers, by how far they have been checked. ``tested`` are the ones we have run with
-#: ERPlora; ``compatible`` are the ones the manufacturer declares network ESC/POS printers.
+#: ERPlora; ``compatible`` are the ones the manufacturer declares network ESC/POS printers; ``wifi`` is
+#: for where a cable does not reach, set up the only way its manufacturer documents.
 PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
     DeviceGroup(
         "tested",
@@ -119,6 +121,33 @@ PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
             Device("Citizen CT-E351 Ethernet", ("amazon", "pccomponentes")),
         ),
         _("They get their address from the router on their own and speak ESC/POS over the network."),
+    ),
+    DeviceGroup(
+        "wifi",
+        _("With WiFi"),
+        (Device("iggual TP EASY 80 WiFi", ("amazon", "pccomponentes")),),
+        _(
+            "For the kitchen or a spot a network cable does not reach. Today its WiFi is set up from a Windows "
+            "computer over USB, the only way its manufacturer documents."
+        ),
+    ),
+)
+
+#: The cash drawers we suggest. Their voltages are the ones on iggual's spec sheets, and the page says
+#: nothing about them beyond that.
+DRAWER_GROUPS: tuple[DeviceGroup, ...] = (
+    DeviceGroup(
+        "suggested",
+        _("Suggested by us"),
+        (
+            Device("iggual IRON-15", ("amazon", "pccomponentes")),
+            Device("iggual IRON-50", ("amazon", "pccomponentes")),
+            Device("iggual IRON-HD", ("amazon", "pccomponentes")),
+        ),
+        _(
+            "According to the iggual spec sheets, the IRON drawers work at 12 V; the TP8002 and the TP9000 give "
+            "12 to 24 V on their drawer port, and the TP7001 and the TP EASY 80 WiFi give 24 V."
+        ),
     ),
 )
 
@@ -202,6 +231,7 @@ def index(request: HttpRequest) -> HttpResponse:
             "phone": app_card("android"),
             "computer": app_card("windows"),
             "printer_groups": device_groups(PRINTER_GROUPS),
+            "drawer_groups": device_groups(DRAWER_GROUPS),
             "remote_support": remote_support(),
         },
     )

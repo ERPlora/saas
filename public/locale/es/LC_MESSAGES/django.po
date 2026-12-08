@@ -4235,8 +4235,8 @@ msgstr "Toman la dirección del router solas y hablan ESC/POS por red."
 msgid "The one that connects to your receipt printer."
 msgstr "El que se conecta a tu impresora de tiques."
 
-msgid "It connects to the drawer port of the receipt printer. We are still checking specific models. Each one appears here once we have confirmed it fits one of the printers above."
-msgstr "Se conecta al puerto de cajón de la impresora de tiques. Seguimos comprobando modelos concretos. Cada uno aparece aquí en cuanto confirmamos que encaja con una de las impresoras de arriba."
+msgid "It connects with an RJ11 cable to the drawer port of the receipt printer, which is what opens it. Any drawer that matches that port, in connector and voltage, works."
+msgstr "Se conecta con un cable RJ11 al puerto de cajón de la impresora de tiques, que es la que lo abre. Sirve cualquier cajón que encaje con ese puerto, por conector y por voltaje."
 
 msgid "Remote support"
 msgstr "Soporte a distancia"
@@ -4250,6 +4250,18 @@ msgstr "Probadas por nosotros"
 
 msgid "Compatible according to the manufacturer"
 msgstr "Compatibles según el fabricante"
+
+msgid "With WiFi"
+msgstr "Con WiFi"
+
+msgid "For the kitchen or a spot a network cable does not reach. Today its WiFi is set up from a Windows computer over USB, the only way its manufacturer documents."
+msgstr "Para la cocina o un sitio al que no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows, por USB, que es lo único que documenta el fabricante."
+
+msgid "Suggested by us"
+msgstr "Sugeridos por nosotros"
+
+msgid "According to the iggual spec sheets, the IRON drawers work at 12 V; the TP8002 and the TP9000 give 12 to 24 V on their drawer port, and the TP7001 and the TP EASY 80 WiFi give 24 V."
+msgstr "Según las fichas de iggual, los cajones IRON funcionan a 12 V; la TP8002 y la TP9000 dan de 12 a 24 V en su puerto de cajón, y la TP7001 y la TP EASY 80 WiFi dan 24 V."
 
 msgid "Lenovo, 12 inches"
 msgstr "Lenovo, 12 pulgadas"
