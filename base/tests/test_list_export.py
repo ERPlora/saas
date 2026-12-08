@@ -35,6 +35,7 @@ INVOICES = [
     {"key": "total_cents", "label": "Importe"},
     {"key": "payment_status_label", "label": "Estado"},
 ]
+SUBSCRIPTIONS = [{"key": "modules.name", "label": "Módulos"}, {"key": "next_invoice.total_cents", "label": "Próxima"}]
 BUSINESSES = [
     {"key": "name", "label": "Negocio"},
     {"key": "status_label", "label": "Estado"},
@@ -62,6 +63,13 @@ def csv_rows(answer) -> list[list[str]]:
 
 def pdf_text(answer) -> str:
     return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(answer.content)).pages)
+
+
+@pytest.fixture
+def paid_inventory(shop, inventory):
+    """The shop paying its plan with the module Inventory: a subscription with an amount and a module's name."""
+    make_app("inventory")
+    pay(shop, modules=["inventory"])
 
 
 @pytest.fixture
@@ -108,21 +116,13 @@ class TestWhatItWrites:
 
         assert csv_rows(answer) == [["Negocio", "Estado", "Plan", "Rol"], ["Bar Manolo", "Preparando", "Gratis", "Propietario"]]
 
-    def test_the_next_invoice_is_an_amount_and_the_modules_their_names(self, owner, shop, inventory):
-        make_app("inventory")
-        pay(shop, modules=["inventory"])
-        columns = [{"key": "modules.name", "label": "Módulos"}, {"key": "next_invoice.total_cents", "label": "Próxima"}]
-
-        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", columns=columns)
+    def test_the_next_invoice_is_an_amount_and_the_modules_their_names(self, owner, paid_inventory):
+        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", columns=SUBSCRIPTIONS)
 
         assert sheet_rows(answer) == [["Módulos", "Próxima"], ["Inventory (es)", 48.39]]
 
-    def test_a_csv_is_the_hubs_split_by_commas_with_a_decimal_point_in_any_language(self, owner, shop, inventory):
-        make_app("inventory")
-        pay(shop, modules=["inventory"])
-        columns = [{"key": "modules.name", "label": "Módulos"}, {"key": "next_invoice.total_cents", "label": "Próxima"}]
-
-        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", format="csv", columns=columns)
+    def test_a_csv_is_the_hubs_split_by_commas_with_a_decimal_point_in_any_language(self, owner, paid_inventory):
+        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", format="csv", columns=SUBSCRIPTIONS)
 
         assert answer.content_type == "text/csv; charset=utf-8"
         assert answer.content.decode("utf-8-sig") == "Módulos,Próxima\nInventory (es),48.39\n"
