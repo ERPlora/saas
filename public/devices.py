@@ -9,6 +9,9 @@ A page without data, over lists released with the product. Three rules keep it h
 * a store link is the store's SEARCH, never a product page (a page changes or disappears, a search does
   not), without affiliation, and it goes in only while that search returns what the card names: a printer
   is searched by its exact model, a class of tablet by its brand and inches on Amazon.es.
+
+A phone and a computer are not bought from the page: any one that runs the app works, and the page links to
+the app page's own download for each.
 """
 
 from __future__ import annotations
@@ -119,6 +122,12 @@ PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
     ),
 )
 
+#: How the app page names the button of each platform: once its store listing is live, and before.
+APP_LABELS = {
+    "windows": (_("Get it from Microsoft Store"), _("Download the app")),
+    "android": (_("Get it on Google Play"), _("Coming to Google Play")),
+}
+
 #: The official pages of the two tools our team uses on a Windows computer.
 QUICK_ASSIST_URL = "https://apps.microsoft.com/store/detail/quick-assist/9P7BP5VNWKX5"
 CHROME_REMOTE_DESKTOP_URL = "https://remotedesktop.google.com/"
@@ -144,13 +153,13 @@ def device_groups(groups: tuple[DeviceGroup, ...]) -> list[dict]:
     ]
 
 
-def computer() -> dict:
-    """The app for Windows, through the app page's own download, named as that page names it."""
-    store_live = app_store_url("windows") is not None
-    label = _("Get it from Microsoft Store") if store_live else _("Download the app")
+def app_card(platform: str) -> dict:
+    """The app for ``platform``, through the app page's own download, named as that page names it."""
+    live, before = APP_LABELS[platform]
+    label = live if app_store_url(platform) is not None else before
     return {
         "heading": _("The ERPlora app"),
-        "links": [Link(reverse("public:app_download", args=["windows"]), label)],
+        "links": [Link(reverse("public:app_download", args=[platform]), label)],
     }
 
 
@@ -184,13 +193,14 @@ def remote_support() -> dict[str, dict]:
 
 @require_safe
 def index(request: HttpRequest) -> HttpResponse:
-    """``/devices/``: the tablets, computers, receipt printers and cash drawers that work with ERPlora."""
+    """``/devices/``: the tablets, phones, computers, receipt printers and cash drawers that work with ERPlora."""
     return render(
         request,
         "public/devices/index.html",
         {
             "tablet_groups": device_groups(TABLET_GROUPS),
-            "computer": computer(),
+            "phone": app_card("android"),
+            "computer": app_card("windows"),
             "printer_groups": device_groups(PRINTER_GROUPS),
             "remote_support": remote_support(),
         },

@@ -62,6 +62,11 @@ RUN rm -rf packages \
 
 # 3. Runtime: read-only code owned by root, run as uid 10001; only /tmp needs to be writable.
 FROM ${PYTHON_IMAGE}
+# WeasyPrint (live.pdf, a list's PDF): Pango and HarfBuzz's subsetter, as its documentation lists them for Debian;
+# DejaVu, the fonts the page prints with (the image has none).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 # TLS verify-full against Aurora (DB_SSLROOTCERT).
 ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/certs/rds-global-bundle.pem
 RUN groupadd --system --gid 10001 app \
@@ -69,10 +74,12 @@ RUN groupadd --system --gid 10001 app \
 COPY --from=build /app/.venv /app/.venv
 COPY --from=build /app/project /app/project
 WORKDIR /app/project
+# XDG_CACHE_HOME: Fontconfig's cache (WeasyPrint) in /tmp, the only writable place.
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    DJANGO_SETTINGS_MODULE=config.settings
+    DJANGO_SETTINGS_MODULE=config.settings \
+    XDG_CACHE_HOME=/tmp/.cache
 USER 10001:10001
 EXPOSE 8000
 # The ALB idle timeout is 120 s; Twisted keeps idle connections far longer, so the ALB always
