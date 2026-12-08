@@ -1,7 +1,8 @@
 // «Download» of a list of the panel (HUBS-F40), the panel's answer to the table's request (`createShell({ chrome:
 // { exportList } })`): `base.list.export` writes the file of the whole list, with the list's params and the table's
 // columns as JSON (a read, served by GET) and each filter set as the list shows it, for the heading of a PDF. The answer
-// is the file itself (`download.ts`); a refusal reaches the table as the API's error, which it says.
+// is the file itself (`download.ts`); a refusal reaches the table as the API's error, which it says. A table without a
+// title of its own is named after its screen.
 import type {
   DataTableColumn,
   DataTableExportFormat,
@@ -32,7 +33,7 @@ export function shownFilters(columns: readonly DataTableColumn<never>[], filters
   });
 }
 
-/** The address of the download the table asks for. */
+/** The address of the download the table asks for (`request.title`: the list's name). */
 export function listExportUrl(request: DataTableExportRequest): string {
   const query = new URLSearchParams({
     operation: request.operation,
@@ -45,8 +46,8 @@ export function listExportUrl(request: DataTableExportRequest): string {
   return `${OPERATION_ROUTES['base.list.export'].path}?${query.toString()}`;
 }
 
-/** Downloads the whole list the table asks for, in its format. */
-export function exportList(request: DataTableExportRequest): Promise<void> {
-  const fallback = `${request.title || 'list'}.${request.format}`;
-  return downloadFile(listExportUrl(request), FILE_TYPES[request.format], fallback);
+/** Downloads the whole list the table asks for, in its format; `screen` names the screen the list is on. */
+export function exportList(request: DataTableExportRequest, screen: () => string): Promise<void> {
+  const named = { ...request, title: request.title || screen() };
+  return downloadFile(listExportUrl(named), FILE_TYPES[request.format], `${named.title || 'list'}.${request.format}`);
 }

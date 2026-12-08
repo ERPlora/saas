@@ -8,13 +8,13 @@ vi.mock('@erplora/ui/shell', async (original) => (await import('./__tests__/main
 vi.mock('@erplora/ui/components', async (original) => (await import('./__tests__/main-doubles')).componentsDouble(original));
 vi.mock('@erplora/ui/sdk', async (original) => (await import('./__tests__/main-doubles')).sdkDouble(original));
 
+import type { DataTableExportRequest } from '@erplora/ui/components';
 import { ApiError, createAllauthClient } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { embedSupportEmail } from '../accounts/frontend/__tests__/support-email';
 import { assign, fakeShell, importBoot, main, ME, renderShellHtml, setUpMain, shellOptions } from './__tests__/main-boot';
 import { sdk } from './__tests__/main-doubles';
-import { exportList } from './export-list';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SAAS_DIR = join(HERE, '..');
@@ -27,10 +27,21 @@ describe('the panel', () => {
     await shellOptions().userMenu!.logout!();
   }
 
-  it("hands every table's «Download» its download of the whole list (HUBS-F40)", async () => {
-    fakeShell();
+  it("hands every table's «Download» its download of the whole list, one without a title named as its screen (HUBS-F40)", async () => {
+    const menu = [{ id: 'panel', label: '', items: [{ path: '/dashboard/businesses', label: 'Negocios', icon: 'ion:storefront-outline' }] }];
+    renderShellHtml({ ...ME, menu });
+    const { router } = fakeShell();
+    Object.assign(router, { currentRoute: { value: { path: '/dashboard/businesses' } } });
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', (url: string) => {
+      asked.push(new URL(url, 'http://localhost').searchParams.get('title') ?? '');
+      return Promise.resolve(Response.json({ error: { code: 'x', message: 'x' } }, { status: 500 }));
+    });
     await main.boot({});
-    expect(shellOptions().chrome?.exportList).toBe(exportList);
+    const request: DataTableExportRequest = { operation: 'hubs.business.list', params: {}, format: 'csv', title: '', columns: [], filterColumns: [], filters: {} };
+    await shellOptions().chrome?.exportList?.(request).catch(() => undefined);
+    vi.unstubAllGlobals();
+    expect(asked).toEqual(['Negocios']);
   });
 
   it('hands the shell the user menu: Account, Support, Report a problem, Help and Sign out', async () => {

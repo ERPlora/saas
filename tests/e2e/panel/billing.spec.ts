@@ -2,7 +2,7 @@
 // billing_seed.py. Stripe and the platform hub do not run here: the spec plays Stripe's pages (the invoice page
 // «Pay» goes to, the Customer Portal) and the platform hub's PDF at their boundaries, and leaves everything else to
 // the real server — the invoices, the subscriptions, «Pay» (`billing.invoice.pay`), the 404 of a PDF not issued
-// yet, the CSV, the billing details and their VIES check.
+// yet, the list's download, the billing details and their VIES check.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
@@ -16,6 +16,7 @@ import { djangoPrintWarm } from './django';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
 import { watchPageErrors } from './page-events';
 import { expectBell, featureNotice, primary } from './notices';
+import { pressDownload } from './list-tools';
 import { HUB_DOUBLE_PORT } from './project';
 import { repeatedTop, settled, shot, sidewaysScroll, toast, toasts, VIEWPORTS } from './screen';
 import { apiPost } from './session';
@@ -188,7 +189,7 @@ test.describe('billing', () => {
     }
   });
 
-  test('PDF and CSV refused: a toast says why, the action waits, and no `.json` is ever saved', async ({ page }) => {
+  test('PDF and list download refused: a toast says why, the action waits, and no `.json` is ever saved', async ({ page }) => {
     const saved: string[] = [];
     page.on('download', (download) => saved.push(download.suggestedFilename()));
     await page.goto('/dashboard/billing/invoices');
@@ -208,23 +209,24 @@ test.describe('billing', () => {
     await issued.click();
     await expect(toast(page, 'This invoice is still being issued: its PDF will be ready as soon as it finishes.')).toBeVisible();
     await expect(issued.locator('button')).toBeDisabled();
-    // The CSV refused the same way: said, not saved.
-    await page.route(/\/api\/billing\/invoices\/csv/, (route) =>
+    // The list's «Download» refused the same way: said, not saved.
+    await page.route(/\/api\/lists\/export/, (route) =>
       route.fulfill({
         status: 503,
         contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'service_unavailable', message: 'The service is not answering.' } }),
       }),
     );
-    await page.getByTestId('invoices-csv').click();
+    await pressDownload(page, 'invoices', 'xlsx');
     await expect(toast(page, 'The service is not answering.')).toBeVisible();
     expect(saved).toEqual([]);
   });
 
   // flow: BILLING-F22. The network drops when the file is asked for (the page is already there): the toast says so
   // in the account's language, never «Network error (Failed to fetch)», and nothing is saved.
-  test('BILLING-F22 without network: «Descargar PDF» and «Descargar Excel» say so in Spanish and save nothing', async ({ page }) => {
+  test('BILLING-F22 without network: «Descargar PDF» and the list’s «Descargar» say so in Spanish and save nothing', async ({ page }) => {
     const offline = 'No hemos podido conectar con ERPlora. Revisa tu conexión e inténtalo de nuevo.';
+    const tableOffline = 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.';
     const saved: string[] = [];
     page.on('download', (download) => saved.push(download.suggestedFilename()));
     const errors = watchPageErrors(page);
@@ -232,7 +234,7 @@ test.describe('billing', () => {
     expect((await apiPost(page.request, '/api/accounts/preferences', { language: 'es' })).status()).toBe(200);
     await page.goto('/dashboard/billing/invoices');
     const ids = await invoiceIds(page);
-    await page.route(/\/api\/billing\/invoices\/(pdf\?|csv)/, (route) => route.abort('internetdisconnected'));
+    await page.route(/\/api\/(billing\/invoices\/pdf\?|lists\/export)/, (route) => route.abort('internetdisconnected'));
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
       // «Descargar PDF» of the invoice's page.
@@ -244,26 +246,14 @@ test.describe('billing', () => {
       await settled(page);
       expect(await toastGap(page), `the toast stops whole on screen at ${viewport.width} px`).toBeGreaterThanOrEqual(8);
       await page.screenshot({ path: shot(`FIX-SAAS-BILLING-INVOICE-DOWNLOAD-NETWORK-ERROR-ENGLISH-${viewport.width}`) });
-      // «Descargar Excel» of the list, the same way.
+      // «Descargar» of the list, the same way, in the table's words.
       await page.goto('/dashboard/billing/invoices');
       await expect(page.getByTestId('invoices-row')).toHaveCount(4);
-      await page.getByTestId('invoices-csv').click();
-      await expect(toast(page, offline)).toBeVisible();
+      await pressDownload(page, 'invoices', 'xlsx');
+      await expect(toast(page, tableOffline)).toBeVisible();
     }
     expect(saved).toEqual([]);
     expect(errors).toEqual([]);
-  });
-
-  test('«Download Excel»: the CSV of what the filters show, ready for Excel', async ({ page }) => {
-    await page.goto('/dashboard/billing/invoices?status=paid');
-    await expect(page.getByTestId('invoices-row')).toHaveCount(2);
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('invoices-csv').click()]);
-    expect(download.suggestedFilename()).toMatch(/^erplora-invoices-\d{4}-\d{2}-\d{2}\.csv$/);
-    const csv = execFileSync('cat', [await download.path()]).toString('utf8');
-    expect(csv.startsWith('﻿')).toBe(true);
-    const lines = csv.slice(1).trim().split(/\r?\n/);
-    expect(lines[0]).toBe('Invoice,Date,Business,Tax base,VAT,Total,Currency,Payment,Status');
-    expect(lines.slice(1).map((line) => line.split(',')[0]).sort()).toEqual(['ERP-2026-90071', 'ERP-2026-90098']);
   });
 
   test('«Pay»: after a declined card it waits for another; otherwise the bell pays once at Stripe and, back, «Invoice paid»', async ({ page }) => {

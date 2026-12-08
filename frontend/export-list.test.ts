@@ -88,7 +88,7 @@ describe('exportList', () => {
       saved.push(this.download);
     });
 
-    await exportList(request({ format: 'pdf' }));
+    await exportList(request({ format: 'pdf' }), () => 'Facturación');
 
     expect(asked).toEqual(['application/pdf /api/lists/export']);
     expect(saved).toEqual(['Facturas-2026-12-08.pdf']);
@@ -97,8 +97,8 @@ describe('exportList', () => {
   it('asks a CSV and an Excel as what they are', async () => {
     const asked = serve(Response.json({ error: { code: 'x', message: 'x' } }, { status: 500 }));
 
-    await exportList(request({ format: 'csv' })).catch(() => undefined);
-    await exportList(request({ format: 'xlsx' })).catch(() => undefined);
+    await exportList(request({ format: 'csv' }), () => '').catch(() => undefined);
+    await exportList(request({ format: 'xlsx' }), () => '').catch(() => undefined);
 
     expect(asked).toEqual([
       'text/csv /api/lists/export',
@@ -106,10 +106,23 @@ describe('exportList', () => {
     ]);
   });
 
+  it('a table without a title of its own is named after its screen, and one with it keeps its own', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', (url: string) => {
+      asked.push(new URL(url, 'http://localhost').searchParams.get('title') ?? '');
+      return Promise.resolve(Response.json({ error: { code: 'x', message: 'x' } }, { status: 500 }));
+    });
+
+    await exportList(request({ title: '' }), () => 'Negocios').catch(() => undefined);
+    await exportList(request(), () => 'Facturación').catch(() => undefined);
+
+    expect(asked).toEqual(['Negocios', 'Facturas']);
+  });
+
   it('rejects with the API’s error, which the table says', async () => {
     serve(Response.json({ error: { code: 'base.list_too_long', message: 'Filtra más.' } }, { status: 422 }));
 
-    const failure = await exportList(request()).catch((error: unknown) => error);
+    const failure = await exportList(request(), () => '').catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(ApiError);
     expect((failure as ApiError).message).toBe('Filtra más.');
