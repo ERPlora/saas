@@ -74,7 +74,7 @@ def pages(ctx: OperationContext, name: str, params: dict, *, most: int) -> Itera
     seen: set = set()
     offset = 0
     while True:
-        page = op(ctx, _input(op, {**asked, "limit": PAGE, "offset": offset}))
+        page = op(ctx, input_of(op, {**asked, "limit": PAGE, "offset": offset}))
         if page.total > most:
             raise TooManyRows(page.total)
         yield [row for row in page.rows if _first_time(row, seen)]
@@ -83,7 +83,7 @@ def pages(ctx: OperationContext, name: str, params: dict, *, most: int) -> Itera
             return
 
 
-def _input(op: Operation, data: dict):
+def input_of(op: Operation, data: dict):
     """``data`` as ``op`` takes it; what it does not take is the caller's invalid payload, as a route answers it."""
     try:
         return op.input.model_validate(data)

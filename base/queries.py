@@ -13,8 +13,17 @@ from live.operations import AI, INTERNAL, operation
 from accounts.queries.account_preferences import preferences_of
 from assistant import queries as gateway_queries
 from assistant.schemas import Caller
-from base import assistant, navigation
-from base.schemas import AssistantUsageIn, AssistantUsageOut, FindToolsIn, FindToolsOut, SessionMeIn, SessionMeOut
+from base import assistant, list_export, navigation
+from base.schemas import (
+    AssistantUsageIn,
+    AssistantUsageOut,
+    FindToolsIn,
+    FindToolsOut,
+    ListExportIn,
+    ListExportOut,
+    SessionMeIn,
+    SessionMeOut,
+)
 from base.surface import sells_nothing
 
 logger = logging.getLogger(__name__)
@@ -113,6 +122,22 @@ def maintenance_state() -> dict[str, str] | None:
         return None
     cache.set(MAINTENANCE_CACHE_KEY, {"state": state}, MAINTENANCE_KEEP_SECONDS)
     return state
+
+
+# --- The download of a list --------------------------------------------------------------------------------------
+
+
+@operation(
+    "base.list.export",
+    kind="query",
+    permission=None,  # The list's own read asks for its permission.
+    input=ListExportIn,
+    output=ListExportOut,
+    ai=INTERNAL,  # file
+)
+def export_list(ctx: OperationContext, data: ListExportIn) -> dict[str, Any]:
+    """«Download» of a list's table: the whole list, as its table has it, in Excel, PDF or CSV."""
+    return list_export.export_file(ctx, data)
 
 
 # --- The panel's assistant ------------------------------------------------------------------------------------------
