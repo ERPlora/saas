@@ -1,7 +1,8 @@
 // The devices page (/devices/, public/devices.py) in a real browser, under the public web's CSP with zero
-// violations: it names the receipt printers that work with ERPlora, every purchase link is a store's search that opens
-// in a new tab (nothing is clicked here: the stores are other companies' websites), the menus reach the page, and it
-// speaks Spanish. The captures stay in `.artifacts/devices/` for review.
+// violations: it names the classes of tablet and the receipt printers that work with ERPlora, sends a Windows computer
+// to the app's download, every purchase link is a store's search that opens in a new tab (nothing is clicked here: the
+// stores are other companies' websites), the menus reach the page, and it speaks Spanish. The captures stay in
+// `.artifacts/devices/` for review.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -12,6 +13,7 @@ import { ARTIFACTS, watch } from './public-web';
 
 const SHOTS = join(ARTIFACTS, 'devices');
 const WIDTHS = [390, 768, 1440];
+const TABLETS = ['Lenovo, 12 inches', 'TECLAST, 14 inches', 'DOOGEE, 14 inches'];
 const PRINTERS = [
   'iggual TP7001 RJ45',
   'iggual TP8002',
@@ -34,14 +36,16 @@ async function captureAtEveryWidth(page: Page, language: string) {
   }
 }
 
-test('the page lists the printers and links each one to the stores\' search', async ({ page }) => {
+test('the page lists the tablets and the printers and links each one to the stores\' search', async ({ page }) => {
   const clean = await watch(page);
   await page.goto('/devices/');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What to buy to use ERPlora.');
-  for (const model of PRINTERS) {
-    await expect(page.getByRole('heading', { name: model, exact: true })).toBeVisible();
+  for (const name of [...TABLETS, ...PRINTERS]) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
+  await expect(page.locator('#tablets a[href*="amazon.es/s?k="]')).toHaveCount(TABLETS.length);
+  await expect(page.locator('#computer a[href="/app/download/windows/"]')).toBeVisible();
 
   const storeLinks = page.locator('main a[href*="amazon.es"], main a[href*="pccomponentes.com"]');
   const urls = await storeLinks.evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
@@ -89,7 +93,8 @@ test.describe('in Spanish', () => {
     await page.goto('/devices/');
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qué comprar para usar ERPlora.');
-    await expect(page.getByText('Seguimos comprobando modelos concretos.').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lenovo, 12 pulgadas', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cualquier ordenador con Windows 10 o superior.' })).toBeVisible();
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
     await captureAtEveryWidth(page, 'es');
     await clean('/devices/ in Spanish');
