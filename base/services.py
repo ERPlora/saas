@@ -18,7 +18,6 @@ from live.errors import OperationError, Unauthorized
 from live.operations import INTERNAL, operation
 from live.operations import get as get_operation
 
-from assistant import media as gateway_media
 from assistant import services as gateway_services
 from assistant import turn as gateway
 from assistant.schemas import Caller, ReportSendIn
@@ -26,10 +25,6 @@ from base import assistant, assistant_instructions
 from base.schemas import (
     AssistantReportIn,
     AssistantReportOut,
-    AssistantSpeakIn,
-    AssistantSpeakOut,
-    AssistantTranscribeIn,
-    AssistantTranscribeOut,
     AssistantTurnIn,
     AssistantTurnOut,
 )
@@ -305,60 +300,3 @@ def assistant_report(ctx: OperationContext, data: AssistantReportIn) -> dict:
                 status=503,
             ) from None
     return sent.model_dump()
-
-
-@operation(
-    "base.assistant.transcribe",
-    kind="command",
-    permission=ASK,
-    input=AssistantTranscribeIn,
-    output=AssistantTranscribeOut,
-    ai=INTERNAL,  # panel
-    # The door, with no transaction open: the route waits on the provider after it (``assistant.transcribed``), and a
-    # connection never waits on the provider inside a transaction.
-    database=False,
-)
-def assistant_transcribe(ctx: OperationContext, data: AssistantTranscribeIn) -> dict:
-    """A dictation of the panel made ready, as a turn is: the session's account, its permission, its budget of the Hub's
-    ``transcribe`` door (``ASSISTANT_TRANSCRIBE_RATELIMIT``, 429 ``rate_limited``) and the language it goes in (as asked,
-    else the account's). The words come from the route (``base.assistant.transcribed``), to the box and never sent by
-    themselves; nothing else is ever written of them."""
-    try:
-        gateway.spend(getattr(ctx, "request", None), "transcribe", settings.ASSISTANT_TRANSCRIBE_RATELIMIT, Caller(user_id=ctx.actor.pk))
-    except gateway.Refused:
-        with translation.override(ctx.language):
-            raise OperationError(
-                gettext("Too many dictations in a short time: wait a moment and try again."),
-                code="rate_limited",
-                status=429,
-            ) from None
-    return {"text": "", "language": gateway_media.base_language(data.language or ctx.language)}
-
-
-@operation(
-    "base.assistant.speak",
-    kind="command",
-    permission=ASK,
-    input=AssistantSpeakIn,
-    output=AssistantSpeakOut,
-    ai=INTERNAL,  # panel
-    # The door, with no transaction open: the route waits on the engine after it (``assistant.spoken``), and a connection
-    # never waits on it inside a transaction.
-    database=False,
-)
-def assistant_speak(ctx: OperationContext, data: AssistantSpeakIn) -> dict:
-    """A reading aloud of the panel made ready, as a dictation is: the session's account, its permission, its budget
-    of the Hub's ``synthesize`` door (``ASSISTANT_SYNTHESIZE_RATELIMIT``, 429 ``rate_limited``) and the language it is
-    read in (as asked, else the account's; English for a language without voices). The audio comes from the route
-    (``base.assistant.spoken``); nothing is written of what is read."""
-    try:
-        gateway.spend(getattr(ctx, "request", None), "synthesize", settings.ASSISTANT_SYNTHESIZE_RATELIMIT, Caller(user_id=ctx.actor.pk))
-    except gateway.Refused:
-        with translation.override(ctx.language):
-            raise OperationError(
-                gettext("Too many readings aloud in a short time: wait a moment and try again."),
-                code="rate_limited",
-                status=429,
-            ) from None
-    language = data.language or gateway_media.base_language(ctx.language)
-    return {"language": language if language in gateway_media.SPEECH_LANGUAGES else "en"}

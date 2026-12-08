@@ -109,11 +109,11 @@ def test_a_handler_that_breaks_still_says_so(error, capsys):
         raise error("the handler broke")
 
     fake = FakeProvider()
-    fake.reply("POST", "/v1/audio/transcriptions", answer=breaks)
+    fake.reply("POST", "/v1/chat/completions", answer=breaks)
     fake.start()
     try:
         with socket.create_connection(fake._server.server_address) as client:
-            client.sendall(b"POST /v1/audio/transcriptions HTTP/1.0\r\nContent-Length: 0\r\n\r\n")
+            client.sendall(b"POST /v1/chat/completions HTTP/1.0\r\nContent-Length: 0\r\n\r\n")
             assert client.recv(1) == b""  # the double closes only once it has reported
     finally:
         fake.stop()

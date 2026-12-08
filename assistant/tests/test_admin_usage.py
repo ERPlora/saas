@@ -1,7 +1,7 @@
 """See what a business spent of the assistant and what it cost: the
 admin's «Assistant usage» (``erplora.com/admin/assistant/assistantusage/``), a row per business and month (a demo,
-one for its whole life) with its messages of the plan's allowance, the tokens of its turns and of its embeddings, its
-dictations, the characters read aloud and the cost in USD (with the prices of the model that answered each turn).
+one for its whole life) with its messages of the plan's allowance, the tokens of its turns and of its embeddings and
+the cost in USD (with the prices of the model that answered each turn).
 
 Read only, for everybody, a superuser included: editing the tokens, adding rows or deleting them would change what a
 business spent, and deleting this month's row would give it its whole allowance back. Only staff with the permission
@@ -32,8 +32,6 @@ def rows(business):
         tokens_input=34_000,
         tokens_output=5_600,
         tokens_embedding=900,
-        transcriptions=3,
-        speech_characters=420,
         cost_usd=Decimal("0.113"),
     )
     demo = AssistantUsage.objects.create(demo="demo-1a2b3c4d", month=month, messages=7)
@@ -53,7 +51,7 @@ def test_the_staff_see_each_businesss_spending_and_its_cost(client, viewer, rows
     assert response.status_code == 200
     page = response.content.decode()
     assert business.name in page and "demo-1a2b3c4d" in page
-    for figure in ("34000", "5600", "900", "420", "0.113"):
+    for figure in ("34000", "5600", "900", "0.113"):
         assert figure in page.replace(",", "").replace(".", ".")
 
 

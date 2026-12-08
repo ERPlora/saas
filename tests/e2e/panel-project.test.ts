@@ -84,10 +84,6 @@ describe('panelServers', () => {
     }
   });
 
-  it("names the e2e's own provider as the assistant's services provider, never a real one of the database", () => {
-    expect(servers(5225)['panel-django'].env).toMatchObject({ ASSISTANT_SERVICE_PROVIDER: 'e2e-local' });
-  });
-
   it("gives the e2e's own provider a made-up OpenAI key and no other AI key, never a developer's real one", () => {
     // The gateway reads each provider's key from the environment only: `.env` or the shell may hold real ones, and
     // the e2e's provider (assistant_seed.py, «E2E Local» on the fake) reads OPENAI_API_KEY. Both Djangos.
@@ -128,7 +124,7 @@ describe('panelServers', () => {
       panelServers(SAAS_DIR, 5225, STACK, { QA_REAL_PROVIDER: '1' }).map((server) => [server.name, server]),
     );
     for (const name of ['panel-django', 'panel-mfa-django']) {
-      expect(real[name].env).toMatchObject({ ASSISTANT_SERVICE_PROVIDER: 'openai', ASSISTANT_ACCOUNT_MESSAGES: '30' });
+      expect(real[name].env).toMatchObject({ ASSISTANT_ACCOUNT_MESSAGES: '30' });
     }
   });
 
@@ -136,7 +132,7 @@ describe('panelServers', () => {
     const fake = Object.fromEntries(
       panelServers(SAAS_DIR, 5225, STACK, { QA_REAL_PROVIDER: '0' }).map((server) => [server.name, server]),
     );
-    expect(fake['panel-django'].env).toMatchObject({ ASSISTANT_SERVICE_PROVIDER: 'e2e-local', ASSISTANT_ACCOUNT_MESSAGES: '2' });
+    expect(fake['panel-django'].env).toMatchObject({ ASSISTANT_ACCOUNT_MESSAGES: '2' });
   });
 
   it('keeps 5174 by default', () => {

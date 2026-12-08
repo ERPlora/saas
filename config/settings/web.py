@@ -53,8 +53,8 @@ SECURE_CSP["form-action"] = [
     HUB_ORIGIN_PATTERN,
     HUB_ADMIN_ORIGIN,
 ]
-# «Read aloud» of the panel's assistant plays the mp3 it fetched from its own route (base.assistant.speak) as a
-# `blob:` URL; without `media-src` the browser falls back to `default-src 'self'` and refuses it.
+# The panel plays what it holds in memory, under a `blob:` address (a video attached to a support chat, while it is
+# previewed); without `media-src` the browser falls back to `default-src 'self'` and refuses it.
 SECURE_CSP["media-src"] = [CSP.SELF, "blob:"]
 
 # Static files: WhiteNoise. The template pages' Ionic (the public web, the error pages) and fonts are

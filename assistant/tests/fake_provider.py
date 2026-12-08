@@ -200,8 +200,6 @@ def serve_e2e(port: int) -> None:
             "[DONE]",
         ],
     )
-    # The services' provider (assistant.media): a dictation.
-    fake.reply("POST", "/v1/audio/transcriptions", always=True, json={"text": "How many appointments do I have today?"})
     fake._server.serve_forever()
 
 

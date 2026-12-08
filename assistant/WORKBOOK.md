@@ -1,13 +1,13 @@
 # Workbook — Asistente de IA (assistant)
 Prefijo: ASSISTANT
-Alcance MVP: fase 1 (la pasarela de IA de erplora.com: los proveedores que paga ERPlora, sus claves del entorno, sus modelos y qué modelo contesta; el turno del asistente de cada negocio con sus herramientas y sus adjuntos, el cupo de mensajes de su plan, la búsqueda en la documentación de ERPlora, el dictado y la lectura en voz alta, las denuncias de una respuesta y lo que gasta cada negocio; el asistente del panel de erplora.com para cada cuenta, con las herramientas del panel, su dictado y su propio cupo)
+Alcance MVP: fase 1 (la pasarela de IA de erplora.com: los proveedores que paga ERPlora, sus claves del entorno, sus modelos y qué modelo contesta; el turno del asistente de cada negocio con sus herramientas y sus adjuntos, el cupo de mensajes de su plan, la búsqueda en la documentación de ERPlora, las denuncias de una respuesta y lo que gasta cada negocio; el asistente del panel de erplora.com para cada cuenta, con las herramientas del panel y su propio cupo)
 Estado de la app: completa (2026-11-05)
 
 > Manual de uso y especificación de la app `assistant` del SaaS (erplora.com). Cuenta lo que hace el personal de
 > ERPlora para que el asistente de IA conteste (dar de alta un proveedor de modelos y su clave, elegir sus modelos,
 > decidir qué modelo contesta y probarlo antes, ver lo que gasta cada negocio) y lo que hace erplora.com cada vez que
 > el asistente de un negocio le pide algo: contestar un turno, leer sus adjuntos, contar sus mensajes, buscar en la
-> documentación de ERPlora o transcribir un dictado. También contesta al asistente del
+> documentación de ERPlora. También contesta al asistente del
 > propio panel de erplora.com, el de cada cuenta: sus negocios, lo que paga a ERPlora y su cuenta. No se publica en la
 > tienda: es la referencia del equipo y de la QA. Ningún cliente ve las pantallas del admin; la cuenta ve el chat del
 > panel (ASSISTANT-F25), y el asistente que usa el negocio vive en el Hub.
@@ -24,7 +24,7 @@ solo sitio.
 - Antes de poner un modelo a contestar se puede probar desde el admin, con lo que tarda, lo que consume y lo que
   cuesta.
 - Cada mensaje que una persona escribe al asistente gasta uno del cupo mensual del plan de su negocio (una demo tiene
-  10 en toda su vida); el resto (las herramientas, los adjuntos, la voz) no gasta mensajes, pero se mide; buscar en la documentación
+  10 en toda su vida); el resto (las herramientas y los adjuntos) no gasta mensajes, pero se mide; buscar en la documentación
   no gasta nada.
 - erplora.com usa la conversación para llamar al modelo y la olvida: no la guarda en ningún sitio.
 
@@ -33,12 +33,12 @@ Quién la usa:
 - El **personal de ERPlora**, en el admin de erplora.com, con los permisos de la pasarela de IA. El grupo de
   soporte no los tiene: las claves son gasto de ERPlora.
 - El **asistente del Hub** de cada negocio (y el de cada demo): manda a erplora.com cada turno, sus adjuntos, las
-  preguntas de cómo se hace algo en ERPlora (ASSISTANT-F28) y los dictados, y enseña
+  preguntas de cómo se hace algo en ERPlora (ASSISTANT-F28), y enseña
   a la persona lo que le queda del cupo.
 - El **personal de ERPlora**, en «Registros de uso del asistente», ve lo que gasta cada negocio con cada modelo y lo que
   cuesta.
 - La **persona con cuenta** en erplora.com, en el panel: abre el asistente con el botón «Asistente» de la barra y le
-  pregunta o le dicta (ASSISTANT-F21) sobre sus negocios, lo que paga y su cuenta (ASSISTANT-F25), con 30 mensajes al
+  pregunta o le dicta sobre sus negocios, lo que paga y su cuenta (ASSISTANT-F25), con 30 mensajes al
   mes (ASSISTANT-F26).
 
 ## Referencia adoptada
@@ -56,8 +56,8 @@ Quién la usa:
 - **Asistentes con cupo** (ChatGPT, Claude, Gemini, Copilot de Microsoft 365, Shopify Magic): un número de mensajes
   por periodo según el plan, que vuelve al empezar el siguiente; al agotarse se avisa y se propone subir de plan; un
   mensaje que falla antes de contestar no se cobra. Las herramientas que no son del negocio las ejecuta el servidor,
-  nunca el dispositivo; la voz es dictado a texto y lectura en voz alta del mismo
-  proveedor (https://platform.openai.com/docs/guides/speech-to-text, https://platform.openai.com/docs/guides/text-to-speech).
+  nunca el dispositivo; el dictado y la lectura en voz alta los hace el propio navegador o el dispositivo (BASE-F94 y
+  BASE-F93 del Hub), y erplora.com no recibe ni guarda su audio ni su texto.
 - **Avisos de cupo por correo** (ASSISTANT-F29): un correo al acercarse al límite y otro al llegar, también en los productos
   que ya lo enseñan en pantalla. GitHub, al 90 % y al 100 % de lo incluido en el plan
   (https://docs.github.com/en/billing/concepts/budgets-and-alerts); HubSpot, al 75 % y al 100 % de su límite mensual
@@ -96,18 +96,16 @@ Quién la usa:
   asistente no contesta y erplora.com funciona igual.
 - Los precios por millón de palabras-unidad (tokens) de cada modelo los escribe el personal: las API de los
   proveedores no los dan. Sin precio, la prueba dice el consumo y un coste de cero.
-- El dictado lo hace el proveedor de servicios (OpenAI): tiene que estar dado de alta, activado y con su clave. La
-  búsqueda en la documentación no necesita ningún proveedor: la hace la propia base de datos de erplora.com.
-- La lectura en voz alta es la del dispositivo: erplora.com no tiene voz propia ni proveedor de voz que dar de alta
-  (ASSISTANT-F22), y el Hub y el panel leen sin pedirle nada.
+- La búsqueda en la documentación no necesita ningún proveedor: la hace la propia base de datos de erplora.com.
+- El dictado y la lectura en voz alta no necesitan ningún proveedor que dar de alta: los hace el propio navegador o el
+  dispositivo, y erplora.com no recibe ni guarda el audio ni el texto leído.
 - El cupo de mensajes de cada plan («Mensajes del asistente de IA al mes») se escribe en el admin de «Planes».
 
 ## Pantallas
 
 ### Admin: Proveedores de IA
 Lista de los proveedores con su API, si está activado, su «Variable de la clave» y su «Clave»: «En el entorno» o «Sin
-clave», nunca nada de la clave. Arriba, si el proveedor de servicios no se puede usar, un aviso dice qué le falta y dónde
-se pone (ASSISTANT-F02). La ficha de cada proveedor tiene, en «Conexión», su dirección, la «Variable de la
+clave», nunca nada de la clave. La ficha de cada proveedor tiene, en «Conexión», su dirección, la «Variable de la
 clave» (una de las cinco del entorno) y si la tiene; ningún campo deja escribir una clave. Debajo, sus modelos, con
 su precio de entrada y de salida, su contexto y si están disponibles. Arriba, «Elegir modelos del proveedor».
 
@@ -134,8 +132,7 @@ entrada», «Tokens de salida», «Tiempo» y «Coste» (en dólares).
 Una fila por negocio, mes y modelo (una demo, una por modelo en toda su vida; una cuenta, una por mes y modelo con el
 asistente del panel) con «Negocio, demo o cuenta» (de una cuenta, su correo), «Mes», «Modelo» (el nombre que le da su
 proveedor; «Sin registrar» en las filas de antes de que se guardara), «Mensajes», «Coste (USD)», «Tokens de entrada»,
-«Tokens leídos de la caché», «Tokens escritos en la caché», «Tokens de salida», «Tokens de huellas», «Dictados» y
-«Caracteres leídos en voz alta». Arriba, el buscador (por nombre
+«Tokens leídos de la caché», «Tokens escritos en la caché», «Tokens de salida», «Tokens de huellas». Arriba, el buscador (por nombre
 o dirección del negocio, por la dirección de la demo, por el correo de la cuenta o por el modelo) y los meses; a la
 derecha, el filtro «Por tipo» («Negocios», «Demos» o «Cuentas»), el del mes y el del modelo. Cada fila se abre para
 verla entera, sin poder cambiarla.
@@ -150,7 +147,7 @@ por tus negocios, tus facturas o tu cuenta.» y tres atajos («¿Qué negocios t
 creo un negocio?»); con ella, las burbujas de la persona y las respuestas, con «Ir a …» para las pantallas del panel
 que nombran, lo hecho bajo cada cambio («Hecho: …», «No se hizo, cancelado: …»), el altavoz «Leer en voz alta» (con la voz
 del propio dispositivo) y «Denunciar un problema». Abajo, el aviso de cuántos mensajes quedan (desde el 80 % del mes), el clip de
-adjuntar, el micrófono «Dictar por voz» («Detener la grabación» mientras graba; gira mientras transcribe) y la caja
+adjuntar, el micrófono «Dictar por voz» («Detener la grabación» mientras escucha) y la caja
 «Escribe un mensaje…» con «Enviar» («Parar» mientras contesta). Un cambio que pide el modelo abre
 encima la tarjeta «¿Ejecutar esta acción?» con «Cancelar» y «Ejecutar»; crear, borrar o cambiar la dirección de un
 negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR».
@@ -161,7 +158,7 @@ negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR�
 |---|---|
 | Cargando | La carga normal de una página del admin; al probar un modelo, «Enviando…» y el botón «Enviar» apagado hasta que acaba («Hecho.»). En el asistente del panel, la burbuja de «El asistente está escribiendo» hasta la primera palabra y «Parar» en lugar de «Enviar». |
 | Vacío | «0 proveedores de IA» y la lista vacía; en «Registros de uso del asistente», «0 registros de uso del asistente» hasta el primer mensaje de un negocio; un proveedor sin clave dice «Sin clave»; sin modelos que puedan contestar, «Todavía no puede contestar ningún modelo: añade un proveedor con su clave y elige sus modelos.» En el asistente del panel, «Pregúntame por tus negocios, tus facturas o tu cuenta.» con sus tres atajos. |
-| Error | En «Proveedores de IA», si el proveedor de servicios no se puede usar, arriba «La búsqueda en la documentación y el dictado no funcionan: …» con lo que le falta y dónde se pone. En «Elegir modelos del proveedor», el motivo en rojo: «Este proveedor no tiene clave en el entorno: rellena la variable que dice su ficha.», «El proveedor no ha dado sus modelos: …» o «El proveedor no tiene modelos de conversación en su lista.»; en las fichas, el error en rojo junto al campo: «Usa una dirección https: la clave del proveedor viaja a ella.» o, sin «Variable de la clave», «Este campo es obligatorio.»; al probar un modelo, en rojo: «El modelo no ha contestado: …», «Demasiadas pruebas en un minuto: espera un momento y vuelve a intentarlo.» o «No se ha podido enviar la prueba: revisa la conexión y vuelve a intentarlo.». En el asistente del panel, bajo la pregunta: «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» con «Reintentar»; con el mes gastado, «Has usado todos los mensajes del asistente de este mes (30 de 30). Se renuevan el 1 de …» y «Cada negocio tiene su propio asistente, con sus propios mensajes: abre el negocio para seguir preguntando allí.», sin «Mejorar plan»; sin conexión, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.»; bajo la caja, lo que impide un dictado: «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.», «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.», «La grabación es demasiado larga: dicta un mensaje más corto.» o «No se ha podido transcribir el audio. Inténtalo de nuevo.» |
+| Error | En «Elegir modelos del proveedor», el motivo en rojo: «Este proveedor no tiene clave en el entorno: rellena la variable que dice su ficha.», «El proveedor no ha dado sus modelos: …» o «El proveedor no tiene modelos de conversación en su lista.»; en las fichas, el error en rojo junto al campo: «Usa una dirección https: la clave del proveedor viaja a ella.» o, sin «Variable de la clave», «Este campo es obligatorio.»; al probar un modelo, en rojo: «El modelo no ha contestado: …», «Demasiadas pruebas en un minuto: espera un momento y vuelve a intentarlo.» o «No se ha podido enviar la prueba: revisa la conexión y vuelve a intentarlo.». En el asistente del panel, bajo la pregunta: «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» con «Reintentar»; con el mes gastado, «Has usado todos los mensajes del asistente de este mes (30 de 30). Se renuevan el 1 de …» y «Cada negocio tiene su propio asistente, con sus propios mensajes: abre el negocio para seguir preguntando allí.», sin «Mejorar plan»; sin conexión, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.»; bajo la caja, lo que impide un dictado: «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.», «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.», «No se ha podido transcribir el audio. Inténtalo de nuevo.» |
 | Sin permiso | Sin los permisos de la pasarela, el admin contesta que no tiene permiso; quien solo puede mirar ve las fichas, con su variable y si tienen clave, sin poder cambiarlas. «Registros de uso del asistente» no se pueden cambiar ni borrar, ni siquiera un superusuario. Sin sesión, el panel lleva a entrar y no hay botón «Asistente»; una sesión que termina a media conversación dice «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». |
 
 ## Flujos
@@ -187,8 +184,6 @@ negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR�
 | ASSISTANT-F17 | No guardar la conversación | hecho |
 | ASSISTANT-F18 | Contar los mensajes del plan de cada negocio | hecho |
 | ASSISTANT-F19 | Leer los adjuntos de una pregunta | hecho |
-| ASSISTANT-F21 | Transcribir un dictado de voz | hecho |
-| ASSISTANT-F22 | Leer una respuesta en voz alta | hecho |
 | ASSISTANT-F23 | Recibir la denuncia de una respuesta del asistente | hecho |
 | ASSISTANT-F24 | Ver lo que ha gastado un negocio del asistente | hecho |
 | ASSISTANT-F25 | Contestar al asistente del panel de una cuenta | hecho |
@@ -219,9 +214,8 @@ Pasos:
 1. En «Proveedores de IA», la columna «Clave» de cada proveedor dice «En el entorno» si su variable tiene una clave, o «Sin clave».
 2. En la ficha del proveedor, «Conexión» dice lo mismo junto a su «Variable de la clave».
 3. Para darle una clave, cambiarla o quitarla no se toca el admin: se hace en el secreto del entorno (ASSISTANT-F09).
-4. Si el proveedor de servicios (el de identificador «openai», que transcribe el dictado) no se puede usar, la lista avisa arriba «El dictado no funciona: …» con lo que le falta y dónde se pone: que no existe (se añade con la API de OpenAI y `OPENAI_API_KEY` como variable de la clave), que habla otra API (se elige «OpenAI»), que está apagado (se activa en su ficha) o que su variable no tiene clave (se pone la clave de OpenAI en esa variable, en el secreto de erplora.com, y se despliega). Con el proveedor listo, no avisa de nada.
 Entra: el proveedor y su variable de la clave.
-Sale: si el proveedor tiene clave, y si el proveedor de servicios se puede usar. Ni la lista, ni la ficha, ni los avisos, ni el registro llevan nunca la clave ni una parte de ella.
+Sale: si el proveedor tiene clave. Ni la lista, ni la ficha, ni los avisos, ni el registro llevan nunca la clave ni una parte de ella.
 Si falla: un proveedor sin clave sale como «Sin clave» y sus modelos no contestan ni se pueden probar (ASSISTANT-F06); quien solo puede mirar ve lo mismo sin poder cambiar la ficha; sin permiso, el admin no deja entrar.
 Implicados: ASSISTANT-F01, ASSISTANT-F09
 
@@ -339,7 +333,7 @@ Estado: hecho
 Actor: el asistente del Hub de un negocio (o de una demo)
 Pantalla: ninguna
 Pasos:
-1. Cada vez que el asistente de un negocio pide algo a erplora.com (un turno, el cupo que le queda, una búsqueda en la documentación, un dictado, una lectura en voz alta o una denuncia), la petición va firmada con el secreto que comparten el Hub y erplora.com, con su hora, y dice de qué negocio es: su dirección, su identificador o, si es una demo, la dirección de la demo.
+1. Cada vez que el asistente de un negocio pide algo a erplora.com (un turno, el cupo que le queda, una búsqueda en la documentación o una denuncia), la petición va firmada con el secreto que comparten el Hub y erplora.com, con su hora, y dice de qué negocio es: su dirección, su identificador o, si es una demo, la dirección de la demo.
 2. erplora.com comprueba la firma y que no tiene más de cinco minutos antes de leer nada más.
 3. Busca el negocio: tiene que existir y estar funcionando (activo, o con un pago pendiente en sus días de gracia); una demo se reconoce por su dirección, y el negocio propio de ERPlora (HUBS-F39), aunque no tenga plan, como cualquier otro.
 4. Con el negocio reconocido, la petición sigue: el freno de tasa, el cupo y lo que haya pedido se aplican a ese negocio y a ningún otro.
@@ -411,7 +405,7 @@ Estado: hecho
 Actor: el asistente del Hub de un negocio
 Pantalla: ninguna
 Pasos:
-1. Cada puerta del asistente tiene un máximo de peticiones por hora para cada negocio (y para cada demo): 600 turnos y consultas de cupo, 600 búsquedas en la documentación, 120 dictados, 120 lecturas en voz alta y 60 denuncias.
+1. Cada puerta del asistente tiene un máximo de peticiones por hora para cada negocio (y para cada demo): 600 turnos y consultas de cupo, 600 búsquedas en la documentación y 60 denuncias.
 2. Solo cuenta una petición con la firma buena y de un negocio que funciona: una petición falsa no gasta el freno de nadie.
 3. Pasado el máximo, se rechaza la petición y se dice cuántos segundos faltan para poder volver a pedir.
 Entra: las peticiones de cada negocio.
@@ -428,9 +422,9 @@ Pasos:
 2. erplora.com solo apunta lo que se gastó: los mensajes, los tokens y el coste del negocio en el mes y, en su registro, las cifras de cada llamada al modelo (cuántas herramientas, cuántos caracteres de cada parte y cuántos tokens), sin una palabra de lo que se le mandó.
 3. Si el proveedor falla, el registro de erplora.com solo apunta el estado de la respuesta del proveedor, nunca sus palabras (pueden citar la conversación).
 Entra: la conversación del turno.
-Sale: la respuesta para el Hub y lo gastado; ni la base de datos, ni los registros, ni el registro de auditoría guardan una palabra de la conversación, de sus adjuntos, de sus dictados, de lo leído en voz alta ni de lo buscado en la web; lo que devuelve una búsqueda solo llega al modelo, en ese turno, y no se guarda ni su título ni su dirección.
+Sale: la respuesta para el Hub y lo gastado; ni la base de datos, ni los registros, ni el registro de auditoría guardan una palabra de la conversación, de sus adjuntos ni de lo buscado en la web; lo que devuelve una búsqueda solo llega al modelo, en ese turno, y no se guarda ni su título ni su dirección.
 Si falla: si algo de la conversación llegara a un registro, un test lo detecta antes de salir.
-Implicados: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F19, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F23
+Implicados: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F19, ASSISTANT-F23
 
 ### ASSISTANT-F18 Contar los mensajes del plan de cada negocio
 Estado: hecho
@@ -440,7 +434,7 @@ Pasos:
 1. El cupo de un negocio es el del plan que tiene ahora («Mensajes del asistente de IA al mes»); 0 es ninguno, nunca ilimitado. Una demo tiene 10 mensajes en toda su vida. El negocio propio de ERPlora (HUBS-F39), que no tiene plan ni cobro, tiene 5.000 al mes, fijos.
 2. Cada mensaje que la persona escribe gasta uno al empezar el turno, antes de llamar al modelo; si dos turnos llegan a la vez con un solo mensaje libre, solo pasa uno.
 3. Si el turno no llega a contestar nada (el proveedor falla, el Hub corta), el mensaje se devuelve al mes en que se tomó.
-4. Cada turno suma sus tokens y su coste al mes del negocio; las herramientas, los dictados y la voz se miden pero no gastan mensajes.
+4. Cada turno suma sus tokens y su coste al mes del negocio; las herramientas se miden pero no gastan mensajes.
 5. El Hub pregunta cuánto le queda (cuántos se han usado, de cuántos y cuándo vuelven) y lo enseña; el cierre de cada turno trae las mismas cifras. El cupo vuelve el día 1 de cada mes a las 00:00 UTC; el de una demo no vuelve.
 Entra: el negocio (o la demo) y su plan.
 Sale: el mensaje tomado o devuelto y lo gastado en el mes (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
@@ -461,31 +455,6 @@ Entra: las imágenes y los documentos de la pregunta.
 Sale: lo que el modelo puede leer de cada adjunto, o una nota si no se puede leer.
 Si falla: un adjunto de más de unos 9 MB o más de 20 adjuntos en una conversación rechazan el turno como demasiado grande, sin cortar nada y sin gastar mensaje; un documento roto, protegido, de un tipo que no se lee o que al abrirse crecería demasiado es una nota para el modelo, nunca un turno fallido; un PDF que el proveedor no acepta (por ejemplo, con más páginas de las que lee de una vez) termina el turno con el aviso de que el proveedor ha rechazado la petición, sin gastar mensaje; una imagen o un documento dados por una dirección no se descargan; el nombre del fichero no llega a ningún registro.
 Implicados: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F25
-
-### ASSISTANT-F21 Transcribir un dictado de voz
-Estado: hecho
-Actor: el asistente del Hub de un negocio; la persona con cuenta en erplora.com, en el asistente del panel
-Pantalla: Panel: Asistente
-Pasos:
-1. La persona dicta su pregunta en el Hub o en el asistente del panel de erplora.com: pulsa «Dictar por voz», el navegador le pide el micrófono si aún no lo tiene, habla y pulsa «Detener la grabación». El Hub manda a erplora.com el audio, su tipo (WebM, Ogg, WAV, MP4, MP3 o FLAC) y, si lo sabe, el idioma; el panel manda lo mismo con la sesión de la cuenta, sin firma.
-2. erplora.com lo pasa al proveedor de servicios desde la memoria, sin escribirlo en disco, y devuelve el texto y el idioma. El texto cae en la caja, detrás de lo que hubiera escrito, para que la persona lo lea y lo envíe: un dictado nunca se envía solo.
-3. El dictado se cuenta en el mes del negocio o, en el panel, en el de la cuenta; no gasta mensajes (el mensaje lo gasta el turno que se envía con ese texto).
-Entra: el negocio o, en el panel, la cuenta de la sesión; el audio, su tipo y su idioma.
-Sale: el texto dictado y su idioma (`assistant.usage.recorded`).
-Si falla: un audio de más de 2 MB se rechaza como demasiado grande; vacío, mal codificado o de otro tipo, se rechaza diciendo qué falla; sin proveedor de servicios configurado, que no está configurado; si el proveedor falla, un error de pasarela que dice si vale la pena repetir. Ni el audio ni el texto quedan guardados ni en un registro. En el panel, sin sesión no hay botón y la petición se rechaza; cada cuenta tiene el mismo máximo de 120 dictados por hora que un negocio; y lo que impide un dictado se dice bajo la caja, que se queda como estaba: un micrófono denegado, dónde permitirlo, sin grabar nada; una grabación en la que no se oye nada, que se intente más cerca; demasiado larga, que se dicte algo más corto; y cualquier rechazo del servidor (el máximo por hora y el proveedor incluidos), que no se ha podido transcribir y se intente de nuevo.
-Implicados: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F24, ASSISTANT-F25, ASSISTANT-F26
-
-### ASSISTANT-F22 Leer una respuesta en voz alta
-Estado: hecho
-Actor: el asistente del Hub de un negocio, o el del panel de erplora.com
-Pantalla: ninguna
-Pasos:
-1. La persona pulsa el altavoz «Leer en voz alta» en una respuesta: el Hub y el panel de erplora.com la leen con la voz del propio dispositivo, sin pedir nada a erplora.com, que no tiene voz propia.
-2. Si aun así se le pide a erplora.com que lea una respuesta (el texto, su idioma, español o inglés, y si se quiere una voz), contesta que la lectura en voz alta no está disponible, y quien la pidió la lee con la voz del dispositivo. No se cuenta nada ni se gasta ningún mensaje.
-Entra: el negocio, el texto, el idioma y la voz.
-Sale: la respuesta de que no está disponible; el texto no queda guardado ni en un registro.
-Si falla: un texto vacío o un idioma que no es español ni inglés se rechazan.
-Implicados: ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F24
 
 ### ASSISTANT-F23 Recibir la denuncia de una respuesta del asistente
 Estado: hecho
@@ -509,12 +478,12 @@ Pantalla: Admin: Registros de uso del asistente
 Pasos:
 1. En el admin de erplora.com, abre «Registros de uso del asistente».
 2. Busca el negocio por su nombre o su dirección (la demo por su dirección, la cuenta por su correo), o filtra «Por tipo» («Negocios», «Demos» o «Cuentas»), por mes y por modelo.
-3. Lee sus filas del mes, una por modelo: «Modelo», los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo: lo leído de la caché del proveedor y lo escrito en ella, a los suyos, y lo demás de la entrada, al de entrada), «Tokens de entrada» (toda la entrada), «Tokens leídos de la caché» y «Tokens escritos en la caché» (de la entrada, lo que el proveedor leyó de su caché y lo que escribió en ella), «Tokens de salida», «Tokens de huellas», «Dictados» y «Caracteres leídos en voz alta». El cupo del mes cuenta los mensajes de todos sus modelos; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
+3. Lee sus filas del mes, una por modelo: «Modelo», los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo: lo leído de la caché del proveedor y lo escrito en ella, a los suyos, y lo demás de la entrada, al de entrada), «Tokens de entrada» (toda la entrada), «Tokens leídos de la caché» y «Tokens escritos en la caché» (de la entrada, lo que el proveedor leyó de su caché y lo que escribió en ella), «Tokens de salida», «Tokens de huellas». El cupo del mes cuenta los mensajes de todos sus modelos; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
 4. Abre la fila para verla entera, con cuándo se creó y cuándo se cambió.
 Entra: el negocio, la demo o la cuenta y el mes.
 Sale: lo gastado por el negocio (o la cuenta) en el mes con cada modelo, sin poder cambiarlo.
 Si falla: nadie puede añadir, cambiar ni borrar una fila, ni siquiera un superusuario (borrar la del mes devolvía al negocio todo su cupo); alguien del equipo sin el permiso para verlo no entra.
-Implicados: ASSISTANT-F18, ASSISTANT-F21, ASSISTANT-F22, ASSISTANT-F26
+Implicados: ASSISTANT-F18, ASSISTANT-F26
 
 ### ASSISTANT-F25 Contestar al asistente del panel de una cuenta
 Estado: hecho
@@ -522,7 +491,7 @@ Actor: la persona con cuenta en erplora.com
 Pantalla: Panel: Asistente
 Pasos:
 1. La persona, con su sesión abierta en el panel de erplora.com, pulsa «Asistente» al final de la barra y se abre el panel del asistente: junto a la pantalla desde 768 px, encima en el móvil. Sin conversación, ve «Pregúntame por tus negocios, tus facturas o tu cuenta.» con tres atajos.
-2. Escribe al asistente, le dicta (ver ASSISTANT-F21) o pulsa un atajo («¿Qué negocios tengo?», «¿Cuánto pago al mes?», «¿Cómo creo un negocio?»); hasta la primera palabra de la respuesta ve la burbuja de «El asistente está escribiendo».
+2. Escribe al asistente, le dicta con el reconocimiento de voz del propio navegador (BASE-F94 del Hub; el audio no pasa ni por el Hub ni por erplora.com) o pulsa un atajo («¿Qué negocios tengo?», «¿Cuánto pago al mes?», «¿Cómo creo un negocio?»); hasta la primera palabra de la respuesta ve la burbuja de «El asistente está escribiendo».
 3. erplora.com le ofrece al modelo las herramientas del panel que esa cuenta puede usar (sus negocios y su gente, los planes, sus facturas y suscripciones, su cuenta, el catálogo de apps), primero las de lo que ha preguntado, y siempre la lista de sus negocios; al final, la búsqueda de las demás, la misma del asistente del Hub. Si ninguna de las que se le ofrecen hace lo que se ha pedido («todo brilla muchísimo por la noche, ¿me oscureces la pantalla?» no nombra el tema), el modelo busca la tarea entre todas las de la cuenta y en la vuelta siguiente se le ofrece lo que encontró; las instrucciones le piden no contestar que algo no se puede hacer, que no hay, que no lo sabe o que no es cosa suya sin haberlo buscado, y no sacar lo que tiene la cuenta de la lista de negocios ni de la documentación; nunca encuentra una que la cuenta no puede usar ni, donde no se vende, las de la Tienda: allí, si lo buscado es de la Tienda (el catálogo de apps, cancelar un plan o deshacer la cancelación), la búsqueda le da al modelo la frase de erplora.com con la que contestar.
 4. Una consulta que el modelo pide se ejecuta sola, como la propia persona: nunca ve un negocio que no es suyo. El modelo sabe además cómo se llaman los negocios de la cuenta, nunca los de otra, porque un nombre como «Base Camp» no dice que sea un negocio: «QA Base ahora lo voy a llevar en inglés» o «switch Base Camp to Spanish» enseñan la tarjeta del idioma de ese negocio (HUBS-F15), y «cámbiame a inglés», la del idioma de la cuenta (ACCOUNTS-F22).
 5. Un cambio que el modelo pide se para en la tarjeta «¿Ejecutar esta acción?», que dice qué va a hacer, dónde (la pantalla del panel: «Negocios», «Facturación», «Cuenta» o «Tienda») y con qué datos, nombrando el negocio por su nombre y el país por el suyo en su idioma («País: España»), y lo demás que el modelo eligió de una lista como lo dijo esa lista, nunca por su identificador: una persona del negocio o su invitación por su nombre o, si no tiene, por su correo («Cancelar invitación en Negocios: marina@correo.com»; al ofrecer un negocio, «Ofrecido a: Tom Ruiz»), una clave de API por su nombre, una invitación a la cuenta o un negocio que le ofrecen por ese negocio y el traspaso que ofreció la cuenta por el correo de quien lo recibe; lo que ninguna lista le dijo no sale; un valor de una lista cerrada (el idioma, el tema, el país) lleva delante el nombre de su dato también cuando va primero, porque suelto no dice qué cambia: «Cambiar las preferencias en Cuenta: Idioma: English», nunca «English» suelto; lo mismo el nombre o los apellidos de la cuenta (ACCOUNTS-F21), que se pueden cambiar por separado: «Cambiar el perfil en Cuenta: Apellidos: García»; solo se hace si la persona pulsa «Ejecutar», y «Cancelar» no cambia nada. Crear, borrar o cambiar la dirección de un negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR». Al cancelar el plan, la tarjeta enseña antes lo que dice el diálogo «Cancelar el plan» de Facturación (BILLING-F13): el plan en que sigue y hasta qué día está pagado (el día del negocio), que después pasa a Gratis, qué módulos se desactivan ese día, cuántas personas y dispositivos caben en Gratis frente a las personas que tiene ahora y, si la hay, la factura sin pagar, que sigue pendiente. Cambiar de plan no se hace desde el chat, sino en la Tienda (BILLING-F11), que enseña antes lo que se cobra: el asistente dice que se hace allí y la enlaza.
@@ -531,7 +500,7 @@ Pasos:
 Entra: la conversación (vive en el navegador de la persona), las herramientas que el modelo pidió y la respuesta de la persona a su tarjeta.
 Sale: lo que se ha hecho y su resultado, la tarjeta del cambio que espera, el texto según llega, el cupo que queda y el cierre; lo que hace cada herramienta deja su propio rastro (`hubs.business.created`…), nunca la conversación.
 Si falla: sin sesión, el panel lleva a entrar y no hay botón «Asistente», y una sesión que termina a media conversación pide volver a entrar; con el cupo del mes gastado, el primer aviso es el cupo agotado, con cuántos se han usado y cuándo vuelven, y que cada negocio tiene su propio asistente, sin «Mejorar plan» (ver ASSISTANT-F26); con demasiados turnos seguidos, avisa de que hay que esperar un momento; sin un modelo que conteste, de que el asistente no puede contestar ahora, con «Reintentar»; sin conexión, el pie lo dice. Una herramienta que la cuenta no tiene, o que no es del chat (descargar un fichero, crear una clave de API, abrir el pago, entrar en un negocio), no se ejecuta nunca. Sin la palabra escrita o con un «no», el cambio no se hace y el modelo lo dice, sin mandar a confirmar una tarjeta que ya se cerró; ese «no» vale hasta que la persona vuelva a escribir: si el modelo pide otra vez el mismo cambio, no sale otra tarjeta ni otro «No se hizo». Unos datos que el cambio no acepta (un país que no es de los que sirve ERPlora, un valor fuera de su lista) o un cambio que no se puede hacer (cancelar el plan de un negocio en Gratis, o el de uno que paga otra cuenta) no llegan a la tarjeta: vuelven al modelo, que los corrige en la misma pregunta, y la persona confirma una sola vez. Un negocio nuevo que no se puede crear (la cuenta ya tiene su negocio gratuito, es del personal de ERPlora o no hay plan Gratis) tampoco llega a la tarjeta: el modelo dice por qué y, si es el negocio gratuito, que se cambie el plan del que ya tiene (HUBS-F01). Donde no se vende (la cuenta abierta desde la aplicación instalada), no se ofrecen la Tienda ni sus cambios de plan. Pasadas veinte rondas de herramientas en una misma pregunta, las mismas que admite el asistente del Hub, se para: es un freno contra los bucles, no un cupo.
-Implicados: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F19, ASSISTANT-F21, ASSISTANT-F23, ASSISTANT-F26, ASSISTANT-F29, ACCOUNTS-F21, HUBS-F01, HUBS-F09, BILLING-F01, BILLING-F11, BILLING-F13
+Implicados: ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F19, ASSISTANT-F23, ASSISTANT-F26, ASSISTANT-F29, ACCOUNTS-F21, HUBS-F01, HUBS-F09, BILLING-F01, BILLING-F11, BILLING-F13
 
 ### ASSISTANT-F26 Contar los mensajes de una cuenta con el asistente del panel
 Estado: hecho
@@ -539,13 +508,13 @@ Actor: la persona con cuenta en erplora.com
 Pantalla: ninguna
 Pasos:
 1. Cada cuenta tiene 30 mensajes al mes con el asistente del panel, tenga los negocios que tenga y en el plan que estén; el cupo de cada negocio es aparte, el de su plan en su Hub (ver ASSISTANT-F18).
-2. Cada mensaje que la persona escribe gasta uno al empezar el turno, antes de llamar al modelo; la vuelta con los resultados de las herramientas que el modelo pidió no gasta otro, ni un dictado, que solo se mide (ver ASSISTANT-F21).
+2. Cada mensaje que la persona escribe gasta uno al empezar el turno, antes de llamar al modelo; la vuelta con los resultados de las herramientas que el modelo pidió no gasta otro.
 3. Si el turno no llega a contestar nada (el proveedor falla, la persona corta), el mensaje se devuelve al mes en que se tomó.
 4. El panel pregunta cuánto le queda (cuántos se han usado, de cuántos y cuándo vuelven); el cierre de cada turno trae las mismas cifras. El cupo vuelve el día 1 de cada mes a las 00:00 UTC.
 Entra: la cuenta de la sesión.
 Sale: el mensaje tomado o devuelto y lo gastado en el mes de la cuenta (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`, con la cuenta).
 Si falla: sin mensajes libres, el turno se rechaza con el cupo agotado y la fecha en que vuelven; no hay plan que subir ni paquetes sueltos. Una cuenta nunca gasta los mensajes de sus negocios, ni un negocio los de su cuenta; al borrar la cuenta se borran sus filas.
-Implicados: ASSISTANT-F18, ASSISTANT-F21, ASSISTANT-F24, ASSISTANT-F25, ASSISTANT-F29
+Implicados: ASSISTANT-F18, ASSISTANT-F24, ASSISTANT-F25, ASSISTANT-F29
 
 ### ASSISTANT-F27 Buscar en la documentación desde el panel
 Estado: hecho
@@ -654,8 +623,6 @@ propio texto por `code`.
 | `/internal/assistant/chat` | igual | `{output, usage, continuation, quota}`; fallo del proveedor: 502 con `code`, `retriable` y `quota` | el mismo |
 | `/internal/assistant/usage` | `hub` | `{used, limit, resets_at, demo}` (`resets_at` UTC; `null` en una demo) | el mismo |
 | `/internal/assistant/docs/search` | `hub`, `query` (1–500, no en blanco), `language` (`en` \| `es`), `limit` (≥1, recortado a 12; 8 por defecto) | `{results: [{source, path, heading, text, score, lang}]}` (vacío con el índice vacío); no llama a ningún proveedor | `ASSISTANT_DOCS_RATELIMIT` 600/h |
-| `/internal/speech/transcribe` | `hub`, `audio` (base64, ≤2 MB), `mime_type`, `language` | `{text, language}` | `ASSISTANT_TRANSCRIBE_RATELIMIT` 120/h |
-| `/internal/speech/synthesize` | `hub`, `text`, `language` (`es` \| `en`), `voice` (opcional) | 503 `assistant.speech_unavailable`, sin motor que lea (`media.SPEECH_ENGINE`); con motor, `audio/mpeg` (≤4096 caracteres leídos) y 502 si falla; 422 con un idioma fuera de `es`/`en` o un texto vacío | `ASSISTANT_SYNTHESIZE_RATELIMIT` 120/h |
 | `/internal/assistant/report` | `hub`, `message_id`, `reason` (`incorrect`, `harmful`, `instructions`, `other`), `comment`, `question`, `answer`, `web` (opcional: `true`, `false` o sin él; con `true`, o sin él y la búsqueda encendida, el correo no lleva la respuesta) | 202 `{sent, duplicate}`; 503 `assistant.report_not_sent` | `ASSISTANT_REPORT_RATELIMIT` 60/h |
 
 - **Frames del turno en directo** (`data: <json>`): `text_delta {text}`, `function_call {name, call_id, arguments}`
@@ -675,8 +642,8 @@ propio texto por `code`.
 - **El cupo lo cuenta erplora.com** (`assistant.message.claim`: bloquea las filas del mes de todos los modelos y hace
   un `UPDATE … WHERE messages < limit - los mensajes de los otros modelos` en la fila del modelo al que se pregunta,
   sin crearla si el mensaje no cabe; `assistant.message.release` si el turno no contestó nada, al mes y al modelo en
-  que se tomó; `assistant.usage.record` para tokens, dictados, caracteres y coste, en la fila del modelo que
-  los gastó: el que contestó cada vuelta del turno y `whisper-1` los dictados; `tokens_embedding` guarda lo que gastaron
+  que se tomó; `assistant.usage.record` para tokens y coste, en la fila del modelo que
+  los gastó: el que contestó cada vuelta del turno; `tokens_embedding` guarda lo que gastaron
   las huellas de los meses en que la documentación se buscaba con ellas),
   en `AssistantUsage` (una fila por negocio, mes y modelo; una demo, una por modelo en su vida, y las de más de un día
   se olvidan al nacer otra). La migración `0011_usage_per_model` deja las filas de antes con el modelo vacío y, al
@@ -714,34 +681,31 @@ propio texto por `code`.
   conversación, `MAX_EXTRACTED_CHARS` por documento, zip comprobado antes de abrirlo; nada a disco (un test lo vigila
   con un audit hook de Python, `test_attachments.py`). Tampoco el cuerpo de la petición: Django lo pasaría a un
   temporal en disco por encima de `FILE_UPLOAD_MAX_MEMORY_SIZE` (2,5 MB) antes de la vista; `config/asgi.py`
-  (`BodiesInMemory`) guarda en memoria el de `/internal/assistant/*` y `/internal/speech/*` hasta `TURN_BODY_BYTES` y
+  (`BodiesInMemory`) guarda en memoria el de `/internal/assistant/*` hasta `TURN_BODY_BYTES` y
   descarta lo que pase (la puerta contesta 413), `test_body_in_memory.py`.
 - **La documentación** (`docs_search`, ASSISTANT-F28): corre la misma operación que el
   panel, `assistant.docs.search`, como la plataforma (`platform_context()`) en el `language` del cuerpo: una sola búsqueda
   para los dos asistentes y un solo índice (`DocChunk`). No llama a ningún proveedor, no toma mensaje ni apunta tokens. En
   el Hub es la herramienta `base__docs__search` (`base.docs.search`, ERPlora/hub).
-- **Voz** (`assistant/media.py`): el proveedor de servicios es el `AIProvider` de slug
-  `ASSISTANT_SERVICE_PROVIDER` («openai»), de API OpenAI, activado y con clave (`assistant.service.connection`);
-  `queries.provider_keys.services_provider_state` dice por qué no se puede usar, y la lista de proveedores del admin lo
-  avisa (`admin/providers.py`, `test_admin_services_provider.py`); modelo fijo `whisper-1`. La lectura en voz alta no tiene motor: `media.SPEECH_ENGINE` es `None`.
-  Un motor que entre ocupa ese sitio:
-  `(texto, idioma, voz)` a un mp3, con la voz vacía para la suya del idioma, y `MediaFailed` si falla.
-- **Privacidad**: ni la conversación, ni los adjuntos, ni el audio, ni el texto leído van a la BD, a un log o al
+- **El dictado y la lectura en voz alta**: los hace `@erplora/ui` con el reconocimiento de voz y la voz del propio
+  navegador o dispositivo (BASE-F94 y BASE-F93 del Hub). erplora.com no tiene ruta, operación ni ajuste para ellos y
+  ninguna grabación llega a su servidor (`base/tests/test_assistant_browser_dictation.py`).
+- **Privacidad**: ni la conversación ni los adjuntos van a la BD, a un log o al
   auditlog; del fallo de un proveedor el log solo lleva el estado (`test_privacy.py`). La línea de cada llamada al modelo
   (`assistant/call_log.py`) solo lleva cifras y nombra el modelo por su id de erplora.com, porque el formateador del log
   tapa un nombre largo con fecha como si fuera una credencial (`test_call_log.py`). Ninguna variable `key`,
   `token` ni `api_key` en una llamada al logger (`test_guardrails.py`).
 - **Ajustes nuevos** (`config/settings/assistant.py`, con valor seguro por defecto): `ASSISTANT_*_RATELIMIT`,
-  `ASSISTANT_DEMO_MESSAGES`, `ASSISTANT_PLATFORM_MESSAGES` y `ASSISTANT_SERVICE_PROVIDER`.
+  `ASSISTANT_DEMO_MESSAGES` y `ASSISTANT_PLATFORM_MESSAGES`.
 - **Tests** (todos contra `assistant/tests/fake_provider.py`, nunca un proveedor real): `test_internal_caller.py`
   (F11), `test_turn.py` (F12, F13, F15), `test_automation_step.py` (F13: el paso de una automatización, que no busca en la web), `test_server_tools.py` (F14), `test_ratelimit.py` (F16),
   `test_privacy.py` (F17), `test_quota.py` y `test_platform_business.py` (F18), `test_attachments.py` (F19),
-  `test_speech.py` (F21, F22), `test_report.py` (F23), `test_admin_usage.py` (F24) y `test_internal_docs.py` (F28); `assistant/tests/doors.py`
+  `test_report.py` (F23), `test_admin_usage.py` (F24) y `test_internal_docs.py` (F28); `assistant/tests/doors.py`
   firma como el Hub, lee los frames y cuelga a medias (`hang_up`). e2e de las puertas y del admin:
-  `tests/e2e/panel/assistant-gateway.spec.ts`. El dictado del panel: `base/tests/test_assistant_transcribe.py` y
-  `tests/e2e/panel/assistant-dictation.spec.ts` (`-denied`: el micrófono que el navegador deniega).
-- Trampas cubiertas por tests: el freno no se gasta antes de comprobar la firma (`test_internal_caller.py`,
-  `test_speech.py`), el nombre del fichero no llega al log (`test_attachments.py`) y la demo tiene tope (`test_quota.py`).
+  `tests/e2e/panel/assistant-gateway.spec.ts`. El dictado del panel, con el reconocimiento de voz del navegador:
+  `base/tests/test_assistant_browser_dictation.py` y `tests/e2e/panel/assistant-dictation.spec.ts` (`-denied`: el
+  micrófono que el navegador deniega).
+- Trampas cubiertas por tests: el freno no se gasta antes de comprobar la firma (`test_internal_caller.py`), el nombre del fichero no llega al log (`test_attachments.py`) y la demo tiene tope (`test_quota.py`).
 
 ### El asistente del panel (`base/assistant.py`, ASSISTANT-F25, F26)
 
@@ -749,9 +713,7 @@ propio texto por `code`.
   `text/event-stream`; cuerpo hasta `TURN_BODY_BYTES` con `base/request_body.py` y en memoria por
   `config.asgi.IN_MEMORY_PATHS`), `GET /api/assistant/usage` (`base.assistant.usage`) y `POST /api/assistant/report`
   (`base.assistant.report`: el freno `ASSISTANT_REPORT_RATELIMIT` de la puerta `report` del Hub, por cuenta, 429
-  `rate_limited` sin correo; 503 `base.assistant_report_not_sent`) y `POST /api/assistant/transcribe`
-  (`base.assistant.transcribe`; cuerpo hasta `TRANSCRIBE_BODY_BYTES`, también en memoria) y `POST /api/assistant/speak`
-  (`base.assistant.speak`, `audio/mpeg`). Permiso `assistant.ask` del rol `account` en las cinco (sin él, 403).
+  `rate_limited` sin correo; 503 `base.assistant_report_not_sent`). Permiso `assistant.ask` del rol `account` en las tres (sin él, 403).
 - **Herramientas**: toda operación del SaaS declara `ai=` (`live.E017`): `AI(description=…, risk=…)` o `INTERNAL` con
   su motivo en un comentario. `catalog(ctx)` = las `AI` que la cuenta puede usar, en todas las apps (son de
   plataforma); en la superficie de la cuenta (`base.surface`) sin las de la pantalla Tienda (`navigation.WEB_ONLY`).
@@ -772,26 +734,6 @@ propio texto por `code`.
   (cupo) → `turn.frames` → `settle`; un `turn.Refused` es el primer marco `error` (`assistant.quota_exceeded` con
   `used/limit/resets_at/demo`, `assistant.rate_limited` + `retry_after`, `assistant.too_large`,
   `assistant.unavailable`), como `_refusal` del Hub. Las puertas del Hub (`internal.py`) usan las mismas piezas.
-- **El dictado** (F21): la operación (`database=False`) es la puerta: sesión, permiso, cubo `transcribe` por `user:<id>`
-  (`ASSISTANT_TRANSCRIBE_RATELIMIT`, 429 `rate_limited`) e idioma (el pedido o el de la cuenta). La ruta espera después
-  al proveedor, sin transacción abierta, con `assistant.internal.dictation`, la misma pieza que la puerta `transcribe`
-  del Hub, y lo anota en la fila del mes de la cuenta (`transcriptions`), sin tocar sus mensajes. `dictation_refusal` da
-  los códigos de la operación del Hub: 413 `base.assistant_audio_too_long`, 422, 503
-  `assistant.provider_not_configured` y 503 `base.assistant_transcribe_failed`, que no nombra al proveedor.
-- **La lectura en voz alta** (F22): como el dictado, la operación (`database=False`) es la puerta: sesión, permiso, cubo
-  `synthesize` por `user:<id>` (`ASSISTANT_SYNTHESIZE_RATELIMIT`, 429 `rate_limited`) e idioma (el pedido o el de la
-  cuenta; inglés si el suyo no tiene voces); el texto y el idioma los valida `assistant.schemas.SpeechIn` antes
-  de gastar el cubo. La ruta espera después al motor con `assistant.internal.speech`, la misma pieza que la puerta
-  `synthesize` del Hub, y anota los caracteres en la fila del mes de la cuenta (`speech_characters`). `speech_refusal`
-  da 503 `assistant.speech_unavailable` sin motor y 503 `base.assistant_speech_failed`, que no nombra al
-  proveedor. El frontend del panel la pide con `speak` de `assistant/frontend/options.ts` (`fetchFile` del SDK con
-  POST, sesión y CSRF: el mp3 o el `ApiError` del sobre, y entonces lee el dispositivo); la CSP del panel deja
-  reproducir su `blob:` (`media-src`). Ese `speak` solo se le da al chat (`panelAssistant`) cuando `spa-config`
-  trae `assistantSpeech: true` (`base/spa.py`: `media.SPEECH_ENGINE` no es `None`); sin él, como está hoy, `@erplora/ui` no
-  pinta la elección de voz y lee con el dispositivo sin pedir la ruta. Los ids de voz no están en `@erplora/ui`: un
-  anfitrión con voces se las da con `AssistantConfig.voices`, y sin ellas `speak` se pide con la voz vacía. e2e:
-  `tests/e2e/panel/assistant-voice.spec.ts` (sin voz: sin elección ni petición; con la marca encendida en el borde del
-  navegador: la petición, su 503 y la lectura del dispositivo).
 - **Cupo por cuenta**: `Caller(user_id=…)`, una fila `AssistantUsage(user, month, model)` (check «negocio, demo o
   cuenta», única por cuenta, mes y modelo; migración `0003_account_usage`, que al volver atrás borra las filas de cuentas),
   `ASSISTANT_ACCOUNT_MESSAGES` (30).
@@ -809,7 +751,7 @@ propio texto por `code`.
   `assistant-panel.spec.ts` comprueba que sale una sola vez y en el idioma de la cuenta.
 - **El chat** (`assistant/frontend/`): el del Hub, de `@erplora/ui/components` (`AssistantPanel`, `AssistantButton`,
   `AssistantEmpty`), configurado en `options.ts` (`SAAS_ASSISTANT`: turno en `/api/assistant/turn`, sin `?surface=`,
-  que el servidor lee de la sesión; cupo, denuncia y dictado por `base.assistant.usage|report|transcribe`; `canUse` =
+  que el servidor lee de la sesión; cupo y denuncia por `base.assistant.usage|report`; `canUse` =
   `assistant.ask`; nadie sube de plan). `frontend/main.ts` lo monta con `chrome: { topbar: AssistantTopbar, background:
   AssistantBackground }`, bajo demanda, y lo olvida al cerrar sesión. Sus palabras van en el catálogo de la entrada
   (`saas.assistant.*` de `frontend/locale`, porque `assistant` es el espacio del chat compartido): el verbo de cada

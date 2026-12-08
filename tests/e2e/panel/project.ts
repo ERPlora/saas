@@ -188,11 +188,6 @@ function panelDjangoEnv(vitePort: number, stack: Stack, real: boolean): Record<s
       WHATSAPP_APP_SECRET: WHATSAPP_E2E.appSecret,
       WHATSAPP_VERIFY_TOKEN: WHATSAPP_E2E.verifyToken,
       WHATSAPP_CONFIG_ID: WHATSAPP_E2E.configId,
-      // The assistant's voice goes to the e2e's own provider (assistant_seed.py, the local fake on
-      // `aiProviderPort`), never to a provider «openai» of the shared database. Only the QA battery with the real model
-      // (QA_REAL_PROVIDER=1, assistant-battery.spec.ts, never in the CI) uses the real «openai» that
-      // `assistant_seed.py real` keeps in the run's own e2e database, and the real keys the runner exports.
-      ASSISTANT_SERVICE_PROVIDER: real ? 'openai' : 'e2e-local',
       ...(real ? {} : E2E_AI_KEYS),
       // A business's own domain (HUBS-F17) is connected here as in production, and AWS is the Hub double's port: ACM,
       // the listener and CloudWatch go there, which hubs-domain.spec.ts plays while it runs; outside it nobody listens and
