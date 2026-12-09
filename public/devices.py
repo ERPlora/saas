@@ -8,7 +8,8 @@ A page without data, over lists released with the product. Three rules keep it h
   months, and whoever buys must be able to take the latest one that works;
 * a store link is the store's SEARCH, never a product page (a page changes or disappears, a search does
   not), without affiliation, and it goes in only while that search returns what the card names: a printer
-  is searched by its exact model, a class of tablet by its brand and inches on Amazon.es.
+  is searched by its exact model, a class of tablet by its brand and inches on Amazon.es. A whole range, as
+  the iggual drawers, links its page on the manufacturer's website instead.
 
 A phone and a computer are not bought from the page: any one that runs the app works, and the page links to
 the app page's own download for each.
@@ -46,12 +47,22 @@ STORES: dict[str, Store] = {
 
 
 @dataclass(frozen=True)
+class Link:
+    url: str
+    name: str
+
+
+@dataclass(frozen=True)
 class Device:
-    """A card: ``name`` is what it shows and ``query`` what the stores are asked for, its name if not given."""
+    """A card: ``name`` is what it shows and ``query`` what the stores are asked for, its name if not given.
+
+    ``links`` are pages that are not a store's search, such as the manufacturer's page of a whole range.
+    """
 
     name: str | Promise
     stores: tuple[str, ...] = ()
     query: str = ""
+    links: tuple[Link, ...] = ()
 
     @property
     def search(self) -> str:
@@ -66,12 +77,6 @@ class DeviceGroup:
     label: Promise
     devices: tuple[Device, ...]
     description: Promise | str = ""
-
-
-@dataclass(frozen=True)
-class Link:
-    url: str
-    name: str
 
 
 #: The tablets, by class. ``tested`` is the one our tests run on; ``compatible`` are the ones whose
@@ -132,6 +137,19 @@ PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
     ),
 )
 
+IGGUAL_DRAWERS_URL = "https://www.iggual.com/tpv/iggual-pos-cajon-portamonedas"
+
+#: The cash drawers. iggual confirms in writing that any drawer of its IRON range opens from any of its TP
+#: printers, because its solenoid takes 12 V and 24 V; the card names the range and links the manufacturer's page.
+DRAWER_GROUPS: tuple[DeviceGroup, ...] = (
+    DeviceGroup(
+        "compatible",
+        _("Compatible according to the manufacturer"),
+        (Device("iggual IRON", links=(Link(IGGUAL_DRAWERS_URL, "iggual.com"),)),),
+        _("They work with both 12 V and 24 V drawer ports, and with every iggual printer on this page."),
+    ),
+)
+
 #: How the app page names the button of each platform: once its store listing is live, and before.
 APP_LABELS = {
     "windows": (_("Get it from Microsoft Store"), _("Download the app")),
@@ -157,7 +175,9 @@ def device_groups(groups: tuple[DeviceGroup, ...]) -> list[dict]:
             "key": group.key,
             "label": group.label,
             "description": group.description,
-            "devices": [{"name": device.name, "links": purchase_links(device)} for device in group.devices],
+            "devices": [
+                {"name": device.name, "links": [*purchase_links(device), *device.links]} for device in group.devices
+            ],
         }
         for group in groups
     ]
@@ -212,6 +232,7 @@ def index(request: HttpRequest) -> HttpResponse:
             "phone": app_card("android"),
             "computer": app_card("windows"),
             "printer_groups": device_groups(PRINTER_GROUPS),
+            "drawer_groups": device_groups(DRAWER_GROUPS),
             "remote_support": remote_support(),
         },
     )

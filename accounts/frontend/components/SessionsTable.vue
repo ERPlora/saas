@@ -137,6 +137,7 @@ async function closeTheOthers(): Promise<void> {
     :error="loadError"
     :labels="{ loadError: $t('accounts.account.sessions.loadError'), retry: $t('accounts.account.retry') }"
     :entity-label="(n: number) => $t('accounts.account.sessions.entity', n)"
+    route-query="sessions"
     @page-change="table.goToPage"
     @load-more="table.loadMore"
     @sort-change="table.setSort"

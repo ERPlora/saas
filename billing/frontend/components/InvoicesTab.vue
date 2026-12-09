@@ -39,8 +39,6 @@ import { usePayInvoice } from '../pay';
 
 const PAGE_SIZES = [10, 25, 50];
 const STATUSES: InvoicePaymentStatus[] = ['paid', 'open'];
-/** The filters the address keeps. */
-const FILTER_KEYS = ['business', 'status', 'year'] as const;
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -55,8 +53,15 @@ const businessList = useLive('hubs.business.list', { limit: 100 });
 const options = computed(() => invoiceBusinesses(businessList.data.value?.rows ?? [], locale.value));
 
 const asked = computed(() => (typeof route.query.business === 'string' && route.query.business) || null);
-const unknownBusiness = computed(() => !!asked.value && !!businessList.data.value && !options.value.some((row) => row.id === asked.value));
-const hubId = computed(() => (unknownBusiness.value ? null : asked.value));
+const isUnknown = (id: string): boolean => !!businessList.data.value && !options.value.some((row) => row.id === id);
+const hubId = computed(() => (asked.value && !isUnknown(asked.value) ? asked.value : null));
+/** A `?business=` that is not one of the account's: every invoice is shown, saying so. The table drops it from the
+ *  address (it filters nothing), so it is kept here until the person picks other filters. */
+const unknownAsked = shallowRef<string | null>(null);
+watch([asked, options], () => {
+  if (asked.value) unknownAsked.value = isUnknown(asked.value) ? asked.value : null;
+});
+const unknownBusiness = computed(() => unknownAsked.value !== null);
 const status = computed(() => {
   const value = route.query.status;
   return typeof value === 'string' && (STATUSES as string[]).includes(value) ? (value as InvoicePaymentStatus) : null;
@@ -91,16 +96,6 @@ const tableFilters = computed<DataTableFilters>(() => ({
   ...(status.value ? { status: status.value } : {}),
   ...(year.value ? { year: String(year.value) } : {}),
 }));
-
-/** The table's filters into the address (the search stays: it is the table's own box). */
-function setFilters(next: DataTableFilters): void {
-  const address = { ...route.query };
-  for (const key of FILTER_KEYS) {
-    if (next[key]) address[key] = next[key];
-    else delete address[key];
-  }
-  void router.replace({ path: route.path, query: address });
-}
 
 function showAll(): void {
   const next = { ...route.query };
@@ -333,11 +328,12 @@ const freeBusiness = computed(() => {
       :columns="columns"
       :actions="actions"
       :list-query="listQuery"
+      route-query
+      @update:filters="unknownAsked = null"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
-      @update:filters="setFilters"
       @action="onAction"
       @retry="state.retry()"
     >

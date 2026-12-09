@@ -115,6 +115,7 @@ async function confirmRevoke(): Promise<void> {
     :error="loadError"
     :labels="{ add: $t('accounts.account.keys.new'), loadError: $t('accounts.account.keys.loadError'), retry: $t('accounts.account.retry') }"
     :entity-label="(n: number) => $t('accounts.account.keys.entity', n)"
+    route-query
     @add="creating = true"
     @action="onAction"
     @retry="state.retry()"

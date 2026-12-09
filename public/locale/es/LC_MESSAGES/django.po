@@ -4235,8 +4235,8 @@ msgstr "Toman la dirección del router solas y hablan ESC/POS por red."
 msgid "The one that connects to your receipt printer."
 msgstr "El que se conecta a tu impresora de tiques."
 
-msgid "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V."
-msgstr "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. Su voltaje de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la impresora. Las impresoras de esta página dan 24 V; las iggual TP8002 y TP9000 declaran de 12 a 24 V."
+msgid "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. In a drawer of another brand, its opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this page give 24 V."
+msgstr "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. En un cajón de otra marca, su voltaje de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la impresora. Las impresoras de esta página dan 24 V."
 
 msgid "Remote support"
 msgstr "Soporte a distancia"
@@ -4265,6 +4265,9 @@ msgstr "Con WiFi, según el fabricante"
 
 msgid "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows computer over USB."
 msgstr "Para la cocina o donde no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows por USB."
+
+msgid "They work with both 12 V and 24 V drawer ports, and with every iggual printer on this page."
+msgstr "Funcionan tanto con puertos de cajón de 12 V como de 24 V, y con todas las impresoras iggual de esta página."
 
 msgid "On a tablet"
 msgstr "En una tableta"
