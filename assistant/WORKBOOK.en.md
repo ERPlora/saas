@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:328547701356cc21e1886b305d20932fadbe99245606a6e2a2a7a5d5b1a05956 -->
+<!-- generated from WORKBOOK.md sha256:18ed8bebdcd0ce2ae7b29ce1b7d1d553c937cc27f441504260a868393334190f -->
 
 ## What it is for and who uses it
 
@@ -331,7 +331,7 @@ Actor: the Hub's assistant of a business
 Screen: none
 Steps:
 1. The person writes to the Hub's assistant; the Hub sends erplora.com the whole conversation (it is its own: it lives in the person's browser), its instructions and the tools the business offers.
-2. erplora.com prepares the conversation: its instructions are the only system ones; the request in progress and the one before (each message of the person with what answered it) go whole; of the older ones, what their tools returned goes as a short note, which the model knows it can ask for again, and only the newest that fit in about 16,000 tokens go; the answer of a tool nobody asked for goes and the attachments become what the model can read.
+2. erplora.com prepares the conversation: its instructions are the only system ones; the request in progress and the one before (each message of the person with what answered it) go whole; of the older ones, what their tools returned goes as a short note, which the model knows it can ask for again, and only the newest that fit in about 16,000 tokens go; the answer of a tool nobody asked for goes, and so does the request for a tool that was left without its answer (a turn cut half way, by reloading the page or by the network dropping, leaves it so); the attachments become what the model can read.
 3. It takes a message from the business's allowance and sends the turn to the model that answers (or to its fallback, if its provider fails before answering anything).
 4. It sends the answer back live, piece by piece, and each tool of the business the model asks for; at the end, the whole answer with its consumption, what the business has left of its allowance and the close.
 5. If the model asked for tools of the business, the turn ends there with a continuation pass: the Hub runs them and sends the conversation back with their results and that pass, and that return spends no other message.

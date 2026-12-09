@@ -100,27 +100,6 @@ def check_roles(messages: list[dict]) -> None:
             )
 
 
-def sanitized(messages: list[dict]) -> list[dict]:
-    """``messages`` with an empty content for a missing one, and without a tool result whose call is not in the
-    assistant message right before it (a provider refuses an orphan result)."""
-    cleaned: list[dict] = []
-    pending: set[str] = set()
-    for message in messages:
-        message = {**message, "content": "" if message.get("content") is None else message["content"]}
-        role = message["role"]
-        if role == "assistant":
-            pending = {call.get("id") for call in message.get("tool_calls") or [] if isinstance(call, dict) and call.get("id")}
-            cleaned.append(message)
-        elif role == "tool":
-            if message.get("tool_call_id") in pending:
-                pending.discard(message["tool_call_id"])
-                cleaned.append(message)
-        else:
-            pending = set()
-            cleaned.append(message)
-    return cleaned
-
-
 def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = False, ours: bool = True) -> list[dict]:
     """The conversation the model sees, or ``TurnRefused``: 422 for a message of an unknown role, 413 for a text
     over ``MAX_TEXT_BYTES`` or an attachment over its limit (``attachments.check``). Its documents are turned into
@@ -132,7 +111,7 @@ def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = Fals
     if text_bytes(messages) > MAX_TEXT_BYTES:
         raise TurnRefused(413, "payload_too_large", f"The conversation's text exceeds {MAX_TEXT_BYTES} bytes.")
     client = [message for message in messages if message["role"] != "system"]
-    conversation = history.window(sanitized(client))
+    conversation = history.window(history.sanitized(client))
     rules = server_tools.rules(answer_kept=answer_kept) if ours else ""
     system = "\n\n".join(part for part in (instructions, rules) if part)
     return [{"role": "system", "content": system}, *attachments.expand(conversation)]

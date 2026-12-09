@@ -11,6 +11,9 @@ that data now. The older requests go, oldest first and whole, beyond ``BUDGET_TO
 
 What changes only changes when the person writes: within a request, its rounds leave the rest as it was, so the
 provider's cache reads it again.
+
+Before that, the conversation is made one a provider takes (``sanitized``): a provider refuses a tool's result without
+its call and a call without its result, which a turn cut half way leaves in the person's browser.
 """
 
 from __future__ import annotations
@@ -69,3 +72,42 @@ def window(messages: list[dict]) -> list[dict]:
             break
         kept.append(request)
     return [message for request in [*reversed(kept), *whole] for message in request]
+
+
+def sanitized(messages: list[dict]) -> list[dict]:
+    """``messages`` with an empty content for a missing one, without a tool result whose call is not in the assistant
+    message right before it and without a call of the model that no result answers (``_answered``)."""
+    cleaned: list[dict] = []
+    pending: set[str] = set()
+    for message in messages:
+        message = {**message, "content": "" if message.get("content") is None else message["content"]}
+        role = message["role"]
+        if role == "assistant":
+            pending = {call.get("id") for call in message.get("tool_calls") or [] if isinstance(call, dict) and call.get("id")}
+            cleaned.append(message)
+        elif role == "tool":
+            if message.get("tool_call_id") in pending:
+                pending.discard(message["tool_call_id"])
+                cleaned.append(message)
+        else:
+            pending = set()
+            cleaned.append(message)
+    return _answered(cleaned)
+
+
+def _answered(messages: list[dict]) -> list[dict]:
+    """``messages`` without the calls of the model that no result answers: what was said and what got its result stay,
+    and a message of the model left with neither text nor call goes."""
+    results = {message.get("tool_call_id") for message in messages if message["role"] == "tool"}
+    kept: list[dict] = []
+    for message in messages:
+        calls = message.get("tool_calls")
+        if message["role"] != "assistant" or not isinstance(calls, list) or not calls:
+            kept.append(message)
+            continue
+        asked = [call for call in calls if isinstance(call, dict) and call.get("id") in results]
+        if asked:
+            kept.append({**message, "tool_calls": asked})
+        elif message["content"]:
+            kept.append({key: value for key, value in message.items() if key != "tool_calls"})
+    return kept
