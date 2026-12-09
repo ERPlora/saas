@@ -15,7 +15,8 @@ describe('InvoicesTab: filters and search', () => {
   const fields = (s: Awaited<ReturnType<typeof setup>>) => s.prop<FilterField[]>('filterFields');
   /** What the table writes when the person applies filters (`route-query`): the list reads them from the address. */
   const filter = async (s: Awaited<ReturnType<typeof setup>>, filters: Record<string, string>) => {
-    const { business: _business, status: _status, year: _year, ...rest } = s.router.currentRoute.value.query;
+    const query = s.router.currentRoute.value.query;
+    const rest = Object.fromEntries(Object.entries(query).filter(([name]) => !['business', 'status', 'year'].includes(name)));
     await s.router.replace({ query: { ...rest, ...filters } });
     await flush();
   };
