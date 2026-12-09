@@ -57,8 +57,9 @@
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Cash drawer" %}</span>
         <h2 class="ep-section-title">{% trans "The one that connects to your receipt printer." %}</h2>
-        <p class="ep-section-sub">{% trans "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V." %}</p>
+        <p class="ep-section-sub">{% trans "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. In a drawer of another brand, its opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this page give 24 V." %}</p>
       </header>
+      {% include "public/devices/_groups.html" with groups=drawer_groups icon="lucide:archive" only %}
     </div>
   </section>
 
