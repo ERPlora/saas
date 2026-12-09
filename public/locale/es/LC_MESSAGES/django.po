@@ -1734,8 +1734,8 @@ msgstr "En tu móvil o tu tablet Android"
 msgid "Open your hub in the browser"
 msgstr "Abre tu hub en el navegador"
 
-msgid "Your hub has its own web address and it works in Chrome on Android, full size. Add it to your home screen and it opens like an app. Everything works there except printing to a thermal printer, which is the one thing that needs the installed app."
-msgstr "Tu hub tiene su propia dirección web y funciona en Chrome de Android, a pantalla completa. Añádelo a la pantalla de inicio y se abre como una app. Ahí funciona todo menos imprimir en una impresora térmica, que es lo único que necesita la app instalada."
+msgid "Your hub has its own web address and it works in Chrome on Android, full size. Install it from Chrome's menu and it opens like an app, without the browser's bar. What you print there comes out through the device that has the app, next to your printers."
+msgstr "Tu hub tiene su propia dirección web y funciona en Chrome de Android, a pantalla completa. Instálalo desde el menú de Chrome y se abre como una app, sin la barra del navegador. Lo que imprimas ahí sale por el dispositivo que tiene la app, junto a tus impresoras."
 
 msgid "Create your free hub"
 msgstr "Crea tu hub gratis"
@@ -1821,8 +1821,8 @@ msgstr "Una app, no dos"
 msgid "There is nothing to pair and nothing else to install."
 msgstr "No hay nada que emparejar ni nada más que instalar."
 
-msgid "ERPlora runs in the browser and works there for everything except one thing: a browser cannot reach a thermal printer. The app is the same ERPlora, in its own window, with that access — so the till that charges is the till that prints."
-msgstr "ERPlora funciona en el navegador, y allí sirve para todo salvo para una cosa: un navegador no puede llegar a una impresora térmica. La app es la misma ERPlora, en su propia ventana, con ese acceso — así el TPV que cobra es el TPV que imprime."
+msgid "ERPlora runs in the browser and works there for everything except one thing: a browser cannot reach a thermal printer. The app is the same ERPlora, in its own window, with that access. Install it on the device next to your printers: the business's other devices print through it, from the browser."
+msgstr "ERPlora funciona en el navegador, y allí sirve para todo salvo para una cosa: un navegador no puede llegar a una impresora térmica. La app es la misma ERPlora, en su propia ventana, con ese acceso. Instálala en el dispositivo que está junto a tus impresoras: los demás dispositivos del negocio imprimen a través de él, desde el navegador."
 
 msgid "Install once"
 msgstr "Se instala una vez"
@@ -1899,8 +1899,8 @@ msgstr "Para una máquina dedicada en la red de tu negocio."
 msgid "Android 9 or later"
 msgstr "Android 9 o posterior"
 
-msgid "The same app on a phone or tablet — for taking orders at the table."
-msgstr "La misma app en un móvil o una tableta — para tomar comandas en la mesa."
+msgid "The same app on an Android tablet next to your printers. A phone that takes orders at the table only needs the browser."
+msgstr "La misma app en una tableta Android junto a tus impresoras. Un móvil que toma comandas en la mesa solo necesita el navegador."
 
 msgid "Get it on Google Play"
 msgstr "Consíguela en Google Play"
@@ -1911,8 +1911,8 @@ msgstr "Muy pronto en Google Play"
 msgid "On a Mac, an iPhone or an iPad"
 msgstr "En un Mac, un iPhone o un iPad"
 
-msgid "There is no build for those yet — open ERPlora in your browser instead. Everything works there except printing thermal receipts, which needs the app."
-msgstr "Todavía no hay versión para esos — abre ERPlora en el navegador. Allí funciona todo salvo imprimir tiques térmicos, que necesita la app."
+msgid "Open ERPlora in the browser: on an iPhone or an iPad you can add your hub to the home screen, and it opens like an app. What you print from there comes out through the device that has the app, next to your printers."
+msgstr "Abre ERPlora en el navegador: en un iPhone o un iPad puedes añadir tu hub a la pantalla de inicio, y se abre como una app. Lo que imprimas desde ahí sale por el dispositivo que tiene la app, junto a tus impresoras."
 
 msgid "See plans"
 msgstr "Ver planes"
@@ -4173,14 +4173,14 @@ msgstr "La IA no tiene acceso directo a la base de datos."
 msgid "Devices · ERPlora"
 msgstr "Dispositivos · ERPlora"
 
-msgid "Which tablet, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support."
-msgstr "Qué tableta, impresora de tiques y cajón portamonedas comprar para usar ERPlora, con enlaces a las tiendas y cómo damos soporte a distancia."
+msgid "Which tablet, phone or computer, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support."
+msgstr "Qué tableta, teléfono u ordenador, impresora de tiques y cajón portamonedas comprar para usar ERPlora, con enlaces a las tiendas y cómo damos soporte a distancia."
 
 msgid "What to buy to use ERPlora"
 msgstr "Qué comprar para usar ERPlora"
 
-msgid "The tablets, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them."
-msgstr "Las tabletas, impresoras de tiques y cajones portamonedas que funcionan con ERPlora tal como salen de la tienda, con enlaces para comprarlos."
+msgid "The tablets, phones, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them."
+msgstr "Las tabletas, teléfonos, ordenadores, impresoras de tiques y cajones portamonedas que funcionan con ERPlora tal como salen de la tienda, con enlaces para comprarlos."
 
 #: templates/public/partials/nav_links.html templates/public/partials/footer_links.html
 msgid "Devices"
@@ -4196,8 +4196,26 @@ msgstr "Tabletas"
 msgid "Any tablet with Android and Google Play."
 msgstr "Cualquier tableta con Android y Google Play."
 
-msgid "We are still checking specific models. Each one appears here once we have confirmed it works out of the box."
-msgstr "Seguimos comprobando modelos concretos. Cada uno aparece aquí en cuanto confirmamos que funciona tal como sale de la tienda."
+msgid "These are the ones we suggest as the main device at the counter."
+msgstr "Estas son las que te sugerimos como dispositivo principal del mostrador."
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Any phone with Android 7 or later and Google Play."
+msgstr "Cualquier teléfono con Android 7 o superior y Google Play."
+
+msgid "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
+msgstr "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo principal o como segundo dispositivo."
+
+msgid "A second device with no printer of its own does not need the app: add your hub to its home screen from the browser, and its receipts print on the printer of the main device while the ERPlora app is open there. On an iPhone, this is the version we recommend."
+msgstr "Un segundo dispositivo sin impresora propia no necesita la app: añade tu hub a su pantalla de inicio desde el navegador, y sus tiques se imprimen en la impresora del dispositivo principal mientras la app de ERPlora está abierta en él. En un iPhone, es la versión que te recomendamos."
+
+msgid "Computer"
+msgstr "Ordenador"
+
+msgid "Any computer with Windows 10 or later."
+msgstr "Cualquier ordenador con Windows 10 o superior."
 
 msgid "Receipt printers"
 msgstr "Impresoras de tiques"
@@ -4217,8 +4235,8 @@ msgstr "Toman la dirección del router solas y hablan ESC/POS por red."
 msgid "The one that connects to your receipt printer."
 msgstr "El que se conecta a tu impresora de tiques."
 
-msgid "It connects to the drawer port of the receipt printer. We are still checking specific models. Each one appears here once we have confirmed it fits one of the printers above."
-msgstr "Se conecta al puerto de cajón de la impresora de tiques. Seguimos comprobando modelos concretos. Cada uno aparece aquí en cuanto confirmamos que encaja con una de las impresoras de arriba."
+msgid "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V."
+msgstr "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. Su voltaje de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la impresora. Las impresoras de esta página dan 24 V; las iggual TP8002 y TP9000 declaran de 12 a 24 V."
 
 msgid "Remote support"
 msgstr "Soporte a distancia"
@@ -4232,6 +4250,21 @@ msgstr "Probadas por nosotros"
 
 msgid "Compatible according to the manufacturer"
 msgstr "Compatibles según el fabricante"
+
+msgid "Lenovo, 12 inches"
+msgstr "Lenovo, 12 pulgadas"
+
+msgid "TECLAST, 14 inches"
+msgstr "TECLAST, 14 pulgadas"
+
+msgid "DOOGEE, 14 inches"
+msgstr "DOOGEE, 14 pulgadas"
+
+msgid "With WiFi, according to the manufacturer"
+msgstr "Con WiFi, según el fabricante"
+
+msgid "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows computer over USB."
+msgstr "Para la cocina o donde no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows por USB."
 
 msgid "On a tablet"
 msgstr "En una tableta"

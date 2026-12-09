@@ -216,6 +216,12 @@ class TestTheList:
         )
         assert row["date"] == "2026-10-01"
 
+    def test_what_names_it_is_its_number_once_paid_and_its_reference_before(self, owner, business):
+        issue(business, 1)
+        issue(business, 7, status="open")
+
+        assert [row["name"] for row in listing(owner, sort="number")["rows"]] == ["ABCD-0007", "ERP-2026-00001"]
+
     def test_the_amounts_are_integer_cents(self, owner, business):
         issue(business, 1)
 
@@ -622,15 +628,15 @@ class TestTheCsv:
             "Accepted",
         ]
 
-    def test_in_spanish_semicolons_and_a_decimal_comma_as_excel_expects(
+    def test_in_spanish_too_commas_and_a_decimal_point_as_every_csv_of_erplora(
         self, owner, business
     ):
         issue(business, 1)
 
-        header, row = self.rows(self.export(owner, "es"), ";")
+        header, row = self.rows(self.export(owner, "es"), ",")
 
         assert header[0] == "Factura"
-        assert row[3:6] == ["29,99", "6,30", "36,29"]
+        assert row[3:6] == ["29.99", "6.30", "36.29"]
 
     def test_it_exports_what_the_filters_show_without_pages(
         self, owner, business, plans

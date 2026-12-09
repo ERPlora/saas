@@ -36,7 +36,6 @@ from billing.queries.promo_codes import PROMO_CHECK_GROUP, promo_check, redeemab
 from billing.queries.invoices import (
     ACCOUNT_CSV_COLUMNS,
     CARD_CACHE_SECONDS,
-    FORMULA_STARTS,
     ISSUED_STATUSES,
     REPORT_CSV_COLUMNS,
     card_change_required,

@@ -57,6 +57,8 @@ export interface InvoiceRowOut {
   /** `null` until it is paid: an unpaid one has only Stripe's `reference`. */
   number: string | null;
   reference: string;
+  /** What names it in a list: its number once paid, its reference before. */
+  name: string;
   /** The day (`YYYY-MM-DD`). */
   date: string;
   business: InvoiceBusinessOut;

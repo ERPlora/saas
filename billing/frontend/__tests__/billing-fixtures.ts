@@ -16,6 +16,7 @@ export function invoiceRow(id: string, extra: Partial<InvoiceRowOut> = {}): Invo
     kind_label: 'Invoice',
     number: `ERP-2026-${id}`,
     reference: `REF-${id}`,
+    name: `ERP-2026-${id}`,
     date: '2026-10-01',
     business: { id: 'bakery', name: 'Panadería López' },
     currency: 'eur',
@@ -40,6 +41,7 @@ export function unpaidRow(id: string, extra: Partial<InvoiceRowOut> = {}): Invoi
   return invoiceRow(id, {
     number: null,
     reference: `REF-${id}`,
+    name: `REF-${id}`,
     date: '2026-10-10',
     business: { id: 'plaza', name: 'Bar La Plaza' },
     payment_status: 'open',

@@ -125,6 +125,21 @@ check "no .env file in the project" \
   run "$IMAGE" sh -c '! test -e .env'
 check "manage.py check passes with DEBUG=False and no database" \
   run "${PROD_ENV[@]}" "$IMAGE" python manage.py check
+# A list's PDF (live.list_files, WeasyPrint): Pango and HarfBuzz load, and Fontconfig keeps its cache in /tmp, the only
+# writable place, so nothing says «Fontconfig error».
+list_pdf() {
+  local out
+  out=$(run "${PROD_ENV[@]}" "$IMAGE" python -c '
+import django
+django.setup()
+from live import list_files
+from base.list_writing import PanelWriting
+table = list_files.Table("Facturas", [], ["Total"], [[list_files.Money(1250, "EUR")]], PanelWriting("es"))
+assert list_files.pdf_file(table).startswith(b"%PDF-")
+' 2>&1) || { printf '%s\n' "$out"; return 1; }
+  ! grep -q "Fontconfig error" <<<"$out" || { printf '%s\n' "$out"; return 1; }
+}
+check "a list prints as a PDF on the read-only filesystem, without a Fontconfig error" list_pdf
 # Outside DEBUG the cache prefix and the Stripe mode are only ever given (ERPlora/aws stacks/prod/apps.tf):
 # a process still without them refuses to start, it never runs on a guess.
 # refuses_without <NAME>: `manage.py check` with PROD_ENV less <NAME> fails, and says which one is missing.

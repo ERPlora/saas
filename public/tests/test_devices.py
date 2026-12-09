@@ -1,7 +1,8 @@
 """``/devices/``: the hardware that works with ERPlora out of the box (public/devices.py, PUBLIC-F39).
 
 A page without data. It names only what has been checked: a model that is still being confirmed is not
-written, and a store link goes in only when that store's search returns the model.
+written, a tablet is named by its class (brand and screen size), never by a model number, and a store
+link goes in only when that store's search returns the model or the class.
 """
 
 from __future__ import annotations
@@ -24,17 +25,32 @@ pytestmark = pytest.mark.django_db
 TEMPLATE = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "devices" / "index.html"
 PATH = "/devices/"
 STORE_HOSTS = ("amazon.es", "pccomponentes.com")
+MICROSOFT_STORE_ID = "9P5C0XP1GS69"
 
 
 def anchors(html: str, host: str) -> list[str]:
     return re.findall(rf"<a [^>]*href=\"[^\"]*{host}[^\"]*\"[^>]*>", html)
 
 
+def section(html: str, anchor: str) -> str:
+    """The block of the page whose ``id`` is ``anchor``, up to its closing tag."""
+    start = html.index(f'<section id="{anchor}"')
+    return html[start : html.index("</section>", start)]
+
+
+def listed_sections() -> dict[str, tuple[devices.DeviceGroup, ...]]:
+    """Each block of the page that lists devices, with the groups it paints."""
+    return {"tablets": devices.TABLET_GROUPS, "receipt-printers": devices.PRINTER_GROUPS}
+
+
+def every_device() -> list[devices.Device]:
+    return [device for groups in listed_sections().values() for group in groups for device in group.devices]
+
+
 def expected_search_links() -> set[str]:
     return {
-        devices.STORES[store].search.format(query=quote_plus(device.model))
-        for group in devices.PRINTER_GROUPS
-        for device in group.devices
+        devices.STORES[store].search.format(query=quote_plus(device.search))
+        for device in every_device()
         for store in device.stores
     }
 
@@ -66,20 +82,55 @@ def test_the_title_and_the_hero_are_translated(client):
     assert "Qué comprar para usar ERPlora." in page(client, PATH, language="es")
 
 
+def test_the_description_of_the_page_names_the_phone_and_the_computer_too(client):
+    html = page(client, PATH)
+
+    assert (
+        '<meta name="description" content="Which tablet, phone or computer, receipt printer and cash drawer to buy to '
+        'use ERPlora, with links to the stores, and how our team gives remote support.">'
+    ) in html
+
+
+def test_the_page_has_its_six_blocks_in_order(client):
+    html = page(client, PATH)
+
+    assert re.findall(r'<section id="([\w-]+)"', html) == [
+        "tablets",
+        "phone",
+        "computer",
+        "receipt-printers",
+        "cash-drawer",
+        "remote-support",
+    ]
+
+
 @pytest.mark.parametrize("language", ["en", "es"])
-def test_every_printer_is_listed_once(client, language):
+def test_every_device_is_listed_once(client, language):
     html = page(client, PATH, language=language)
 
-    for model in devices.printer_models():
-        assert html.count(f">{model}<") == 1, model
+    with translation.override(language):
+        names = [str(device.name) for device in every_device()]
+    assert names
+    for name in names:
+        assert html.count(f">{name}<") == 1, name
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_no_model_that_is_still_being_confirmed_is_named(client, language):
     html = page(client, PATH, language=language).lower()
 
-    for pending in ("teclast", "t70", "tm-m30iii", "m30iii", "iron"):
+    for pending in ("tm-m30iii", "m30iii", "iron"):
         assert pending not in html, pending
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_no_tablet_model_number_is_named_nor_searched(client, language):
+    html = page(client, PATH, language=language)
+    main = html[html.index("<main") : html.index("</main>")]
+    without_icons = re.sub(r"<svg\b.*?</svg>", "", main, flags=re.S).lower()
+
+    for model in ("t70", "t70max", "t70pro", "tb361fu", "idea tab", "e3 max", "e3+max", "u14"):
+        assert model not in without_icons, model
 
 
 def cards(html: str) -> list[str]:
@@ -87,25 +138,27 @@ def cards(html: str) -> list[str]:
     return html.split('<div class="ep-feature-card">')[1:]
 
 
-def test_each_group_holds_the_printers_that_belong_to_it(client):
-    html = page(client, PATH)
-    groups = re.findall(r'<div class="ep-grid-cards" data-group="(\w+)">', html)
+@pytest.mark.parametrize(
+    ("anchor", "expected_keys"),
+    [("tablets", ["tested", "compatible"]), ("receipt-printers", ["tested", "compatible", "wifi"])],
+)
+def test_each_group_holds_the_devices_that_belong_to_it(client, anchor, expected_keys):
+    painted_section = section(page(client, PATH), anchor)
+    groups = listed_sections()[anchor]
+    keys = re.findall(r'<div class="ep-grid-cards" data-group="(\w+)">', painted_section)
 
-    assert groups == ["tested", "compatible"]
-    for index, name in enumerate(groups):
-        painted = html.split(f'data-group="{name}"')[1].split('class="ep-grid-cards')[0]
-        models = {f">{device.model}<" for device in devices.PRINTER_GROUPS[index].devices}
+    assert keys == expected_keys
+    for index, key in enumerate(keys):
+        painted = painted_section.split(f'data-group="{key}"')[1].split('class="ep-grid-cards')[0]
+        names = {f">{device.name}<" for device in groups[index].devices}
         others = {
-            f">{device.model}<"
-            for other, group in enumerate(devices.PRINTER_GROUPS)
-            if other != index
-            for device in group.devices
+            f">{device.name}<" for other, group in enumerate(groups) if other != index for device in group.devices
         }
-        assert all(model in painted for model in models), name
-        assert not any(model in painted for model in others), name
+        assert all(name in painted for name in names), key
+        assert not any(name in painted for name in others), key
 
 
-def test_every_purchase_link_is_the_store_search_of_the_exact_model(client):
+def test_every_purchase_link_is_the_store_search_of_its_device(client):
     html = page(client, PATH)
 
     painted = {re.search(r'href="([^"]*)"', anchor).group(1) for host in STORE_HOSTS for anchor in anchors(html, host)}
@@ -134,14 +187,123 @@ def test_every_link_that_leaves_the_website_opens_in_a_new_tab(client):
         assert 'rel="noopener noreferrer"' in anchor, anchor
 
 
-def test_a_printer_no_store_returns_is_listed_without_a_purchase_link(client):
+def test_a_device_no_store_returns_is_listed_without_a_purchase_link(client):
     html = page(client, PATH)
-    every = [device for group in devices.PRINTER_GROUPS for device in group.devices]
 
-    for device in every:
-        card = next(card for card in cards(html) if f">{device.model}<" in card)
+    for device in every_device():
+        card = next(card for card in cards(html) if f">{device.name}<" in card)
         for store, shop in devices.STORES.items():
-            assert (shop.name in card) == (store in device.stores), (device.model, store)
+            assert (shop.name in card) == (store in device.stores), (device.name, store)
+
+
+@pytest.mark.parametrize(
+    ("language", "sentence"),
+    [
+        ("en", "These are the ones we suggest as the main device at the counter."),
+        ("es", "Estas son las que te sugerimos como dispositivo principal del mostrador."),
+    ],
+)
+def test_the_tablet_cards_read_as_suggestions_for_the_counter_not_a_closed_list(client, language, sentence):
+    tablets = section(page(client, PATH, language=language), "tablets")
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in tablets
+
+
+def test_any_phone_with_android_7_or_later_gets_the_app_from_google_play(client, settings):
+    settings.GOOGLE_PLAY_LISTING_LIVE = True
+
+    phone = section(page(client, PATH), "phone")
+
+    assert "Any phone with Android 7 or later and Google Play." in phone
+    assert (
+        "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
+    ) in phone
+    assert re.search(rf'<a [^>]*href="{reverse("public:app_download", args=["android"])}"[^>]*>', phone)
+    assert "Get it on Google Play" in phone
+    assert not any(host in phone for host in STORE_HOSTS)
+
+
+def test_while_the_play_listing_is_not_live_the_phone_block_says_it_is_coming(client, settings):
+    settings.GOOGLE_PLAY_LISTING_LIVE = False
+
+    phone = section(page(client, PATH), "phone")
+
+    assert f'href="{reverse("public:app_download", args=["android"])}"' in phone
+    assert "Coming to Google Play" in phone
+    assert "Get it on Google Play" not in phone
+
+
+def test_the_phone_block_speaks_spanish(client, settings):
+    settings.GOOGLE_PLAY_LISTING_LIVE = True
+
+    phone = section(page(client, PATH, language="es"), "phone")
+
+    assert "Cualquier teléfono con Android 7 o superior y Google Play." in phone
+    assert (
+        "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo "
+        "principal o como segundo dispositivo."
+    ) in phone
+    assert "Consíguela en Google Play" in phone
+
+
+@pytest.mark.parametrize(
+    ("language", "heading", "body"),
+    [
+        (
+            "en",
+            "Open your hub in the browser",
+            "A second device with no printer of its own does not need the app: add your hub to its home screen from "
+            "the browser, and its receipts print on the printer of the main device while the ERPlora app is open "
+            "there. "
+            "On an iPhone, this is the version we recommend.",
+        ),
+        (
+            "es",
+            "Abre tu hub en el navegador",
+            "Un segundo dispositivo sin impresora propia no necesita la app: añade tu hub a su pantalla de inicio desde "
+            "el navegador, y sus tiques se imprimen en la impresora del dispositivo principal mientras la app de "
+            "ERPlora está abierta en él. En un iPhone, es la versión que te recomendamos.",
+        ),
+    ],
+)
+def test_a_second_device_without_a_printer_and_an_iphone_use_the_hub_from_the_home_screen(
+    client, language, heading, body
+):
+    phone = section(page(client, PATH, language=language), "phone")
+    browser = next(card for card in cards(phone) if f">{heading}<" in card)
+
+    assert body in browser
+    assert "<a " not in browser
+
+
+def test_any_computer_with_windows_10_or_later_gets_the_app_from_microsoft_store(client, settings):
+    settings.MICROSOFT_STORE_APP_ID = MICROSOFT_STORE_ID
+
+    computer = section(page(client, PATH), "computer")
+
+    assert "Any computer with Windows 10 or later." in computer
+    assert re.search(rf'<a [^>]*href="{reverse("public:app_download", args=["windows"])}"[^>]*>', computer)
+    assert "Get it from Microsoft Store" in computer
+    assert not any(host in computer for host in STORE_HOSTS)
+
+
+def test_without_a_published_store_listing_the_computer_block_offers_the_download(client, settings):
+    settings.MICROSOFT_STORE_APP_ID = ""
+
+    computer = section(page(client, PATH), "computer")
+
+    assert f'href="{reverse("public:app_download", args=["windows"])}"' in computer
+    assert "Download the app" in computer
+    assert "Microsoft Store" not in computer
+
+
+def test_the_computer_block_speaks_spanish(client, settings):
+    settings.MICROSOFT_STORE_APP_ID = MICROSOFT_STORE_ID
+
+    computer = section(page(client, PATH, language="es"), "computer")
+
+    assert "Cualquier ordenador con Windows 10 o superior." in computer
+    assert "Consíguela en Microsoft Store" in computer
 
 
 def test_the_remote_support_links_to_the_whatsapp_of_support_and_the_two_windows_tools(client):
@@ -163,46 +325,114 @@ def test_remote_support_on_a_tablet_is_by_whatsapp_without_promise_of_a_shared_s
     assert "screen" not in str(tablet["body"]).lower()
 
 
-# What PUBLIC-F39 (steps 4 and 7) of the WORKBOOK lists, copied by hand: each group, in order, with each printer
-# and the shops whose search returns it. Nothing here is read from public/devices.py, so a wrong list cannot
-# pass by agreeing with itself.
+# What PUBLIC-F39 (steps 3, 6 and 9) of the WORKBOOK lists, copied by hand: each group, in order, with each device,
+# what the stores are asked for and the shops whose search returns it. Nothing here is read from
+# public/devices.py, so a wrong list cannot pass by agreeing with itself.
+WORKBOOK_TABLETS = [
+    ("tested", [("Lenovo, 12 inches", "Lenovo tablet 12 pulgadas", ("Amazon.es",))]),
+    (
+        "compatible",
+        [
+            ("TECLAST, 14 inches", "TECLAST tablet 14 pulgadas", ("Amazon.es",)),
+            ("DOOGEE, 14 inches", "DOOGEE tablet 14 pulgadas", ("Amazon.es",)),
+        ],
+    ),
+]
+
 WORKBOOK_PRINTERS = [
     (
         "tested",
         [
-            ("iggual TP7001 RJ45", ("Amazon.es", "PcComponentes")),
-            ("iggual TP8002", ("Amazon.es", "PcComponentes")),
-            ("iggual TP9000", ("Amazon.es", "PcComponentes")),
+            ("iggual TP7001 RJ45", "iggual TP7001 RJ45", ("Amazon.es", "PcComponentes")),
+            ("iggual TP8002", "iggual TP8002", ("Amazon.es", "PcComponentes")),
+            ("iggual TP9000", "iggual TP9000", ("Amazon.es", "PcComponentes")),
         ],
     ),
     (
         "compatible",
         [
-            ("Epson TM-T20IV Ethernet", ("Amazon.es", "PcComponentes")),
-            ("Epson TM-m50II", ()),
-            ("Epson TM-T88VII", ("Amazon.es", "PcComponentes")),
-            ("Citizen CT-E351 Ethernet", ("Amazon.es", "PcComponentes")),
+            ("Epson TM-T20IV Ethernet", "Epson TM-T20IV Ethernet", ("Amazon.es", "PcComponentes")),
+            ("Epson TM-m50II", "Epson TM-m50II", ()),
+            ("Epson TM-T88VII", "Epson TM-T88VII", ("Amazon.es", "PcComponentes")),
+            ("Citizen CT-E351 Ethernet", "Citizen CT-E351 Ethernet", ("Amazon.es", "PcComponentes")),
         ],
     ),
+    ("wifi", [("iggual TP EASY 80 WiFi", "iggual TP EASY 80 WiFi", ("Amazon.es", "PcComponentes"))]),
 ]
 
 QUICK_ASSIST_OFFICIAL_URL = "https://apps.microsoft.com/store/detail/quick-assist/9P7BP5VNWKX5"
 CHROME_REMOTE_DESKTOP_OFFICIAL_URL = "https://remotedesktop.google.com/"
 
 
-def test_the_printers_are_the_ones_the_workbook_lists_with_their_group_and_their_shops():
-    listed = [
-        (
-            group.key,
-            [
-                (device.model, tuple(devices.STORES[store].name for store in device.stores))
-                for device in group.devices
-            ],
-        )
-        for group in devices.PRINTER_GROUPS
-    ]
+def listed(groups: tuple[devices.DeviceGroup, ...]) -> list:
+    with translation.override("en"):
+        return [
+            (
+                group.key,
+                [
+                    (str(device.name), device.search, tuple(devices.STORES[store].name for store in device.stores))
+                    for device in group.devices
+                ],
+            )
+            for group in groups
+        ]
 
-    assert listed == WORKBOOK_PRINTERS
+
+def test_the_tablets_are_the_classes_the_workbook_lists_with_their_group_their_search_and_their_shop():
+    assert listed(devices.TABLET_GROUPS) == WORKBOOK_TABLETS
+
+
+def test_the_printers_are_the_ones_the_workbook_lists_with_their_group_and_their_shops():
+    assert listed(devices.PRINTER_GROUPS) == WORKBOOK_PRINTERS
+
+
+@pytest.mark.parametrize(
+    ("language", "label", "sentence"),
+    [
+        (
+            "en",
+            "With WiFi, according to the manufacturer",
+            "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows "
+            "computer over USB.",
+        ),
+        (
+            "es",
+            "Con WiFi, según el fabricante",
+            "Para la cocina o donde no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows "
+            "por USB.",
+        ),
+    ],
+)
+def test_the_wifi_printer_says_where_it_fits_and_that_its_wifi_needs_a_windows_computer(
+    client, language, label, sentence
+):
+    printers = section(page(client, PATH, language=language), "receipt-printers")
+    wifi = printers[printers.index(f">{label}<") : printers.index('data-group="wifi"')]
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in wifi
+
+
+@pytest.mark.parametrize(
+    ("language", "sentence"),
+    [
+        (
+            "en",
+            "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its "
+            "opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this "
+            "page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V.",
+        ),
+        (
+            "es",
+            "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. Su voltaje "
+            "de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la impresora. Las impresoras "
+            "de esta página dan 24 V; las iggual TP8002 y TP9000 declaran de 12 a 24 V.",
+        ),
+    ],
+)
+def test_the_drawer_block_explains_what_to_check_when_choosing_one(client, language, sentence):
+    drawer = section(page(client, PATH, language=language), "cash-drawer")
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in drawer
 
 
 def test_remote_support_on_windows_links_the_two_official_tools():
@@ -223,18 +453,28 @@ def test_every_message_of_the_page_has_its_spanish_entry():
     assert untranslated(messages) == []
 
 
-def test_the_names_of_the_printer_groups_and_of_the_remote_support_have_their_spanish_entry():
+def test_the_names_of_the_groups_the_tablets_the_app_cards_and_the_remote_support_have_their_spanish_entry(settings):
     # The names are translated lazily: in English they are the catalog's keys.
+    messages = []
     with translation.override("en"):
-        messages = [str(group.label) for group in devices.PRINTER_GROUPS]
+        for groups in listed_sections().values():
+            for group in groups:
+                messages += [str(group.label), *([str(group.description)] if group.description else [])]
+        messages += [str(device.name) for group in devices.TABLET_GROUPS for device in group.devices]
+        for store_id, play_live in (("", False), (MICROSOFT_STORE_ID, True)):
+            settings.MICROSOFT_STORE_APP_ID = store_id
+            settings.GOOGLE_PLAY_LISTING_LIVE = play_live
+            for card in (devices.app_card("windows"), devices.app_card("android")):
+                messages += [str(card["heading"]), *(str(link.name) for link in card["links"])]
         for card in devices.remote_support().values():
             messages += [str(card["heading"]), str(card["body"]), *(str(link.name) for link in card["links"])]
 
     assert untranslated(messages) == []
 
 
-def test_each_printer_group_names_itself_in_the_page():
-    assert [group["key"] for group in devices.printer_groups()] == ["tested", "compatible"]
+def test_each_device_group_names_itself_in_the_page():
+    for groups in listed_sections().values():
+        assert [group["key"] for group in devices.device_groups(groups)] == [group.key for group in groups]
 
 
 # --- The menus, the app page, the sitemap and llms.txt -------------------------------------------
@@ -269,11 +509,19 @@ def test_the_page_is_in_the_sitemap_and_in_llms_txt(client):
 # --- The list ------------------------------------------------------------------------------------
 
 
-def test_a_printer_is_never_sent_to_a_search_of_another_name():
+def test_a_printer_is_searched_by_its_exact_name():
     for group in devices.PRINTER_GROUPS:
         for device in group.devices:
             for link in devices.purchase_links(device):
-                assert quote_plus(device.model) in link.url
+                assert quote_plus(device.name) in link.url
+
+
+def test_a_tablet_is_searched_by_its_class_only_on_amazon():
+    for group in devices.TABLET_GROUPS:
+        for device in group.devices:
+            assert [link.url for link in devices.purchase_links(device)] == [
+                f"https://www.amazon.es/s?k={quote_plus(device.query)}"
+            ]
 
 
 def test_the_links_of_a_printer_follow_the_order_of_its_stores():

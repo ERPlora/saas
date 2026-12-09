@@ -6,8 +6,8 @@
 //     here with them; an unknown `?business=` shows every invoice, saying so.
 //   - «Download PDF (n)» is its icon and the count of the issued ones; a note above the list names the ones without
 //     a PDF: unpaid (none until it is paid) or still being issued.
-//   - «Download Excel» is the CSV of everything the filters show. When it falls to a second line it folds to its
-//     icon and the search narrows (`toolbar-fit.ts`); on a phone it reads «Excel».
+//   - «Download» of the table's toolbar takes the whole list as the filters, the search and the order show it, in
+//     Excel, PDF or CSV (the accountant's), from its list query.
 // Files are saved only when the answer is the file (`browser.ts`): one still being issued (404) says so, the
 // invoice service down (503) says it, and nothing is ever saved as `pdf.json`.
 import {
@@ -20,10 +20,10 @@ import {
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { HubIcon, toastError, useSurface, WebOnly } from '@erplora/ui/shell';
-import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { HubIcon, useSurface, WebOnly } from '@erplora/ui/shell';
+import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
-import { type ComponentPublicInstance, computed, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -32,12 +32,10 @@ import { useLiveState } from '../../../frontend/live-state';
 import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
 import { useErrorText } from '../../../hubs/frontend/error-text';
 import type { InvoiceFilterIn, InvoicePaymentStatus, InvoiceRowOut } from '../../../frontend/sdk-types/billing-invoices';
-import { browser, operationUrl } from '../browser';
 import { formatDate } from '../format';
 import { useInvoicePdfs, useSelectedPdfs } from '../invoice-pdfs';
 import { formatAmount, invoiceBusinesses, invoiceName, invoicePill, yearOptions } from '../invoices';
 import { usePayInvoice } from '../pay';
-import { useToolbarFit } from '../toolbar-fit';
 
 const PAGE_SIZES = [10, 25, 50];
 const STATUSES: InvoicePaymentStatus[] = ['paid', 'open'];
@@ -69,16 +67,8 @@ const year = computed(() => {
 });
 const years = yearOptions();
 
-const search = shallowRef('');
 const table = useServerTable({ pageSize: 25, pageSizes: PAGE_SIZES, sorts: ['number', 'date', 'business', 'total_cents', 'status'] });
-
-const query = computed({
-  get: () => search.value,
-  set: (value: string) => {
-    search.value = value;
-    table.goToPage(0);
-  },
-});
+const { search, query } = table;
 
 const filterFields = computed<DataTableFilterField[]>(() => [
   {
@@ -128,6 +118,7 @@ const filters = computed<InvoiceFilterIn>(() => ({
   ...(search.value.trim() ? { search: search.value.trim() } : {}),
 }));
 const filtered = computed(() => Object.keys(filters.value).length > 0);
+const listQuery = table.listQuery('billing.invoice.list', () => filters.value);
 
 // Other filters, other invoices: from the first page, nothing selected.
 watch(
@@ -154,6 +145,7 @@ const columns = computed(() => [
     label: t('billing.invoices.columns.number'),
     cell: 'number',
     format: (_: unknown, row: InvoiceRowOut) => invoiceName(row),
+    exportKey: 'name',
     sortable: true,
   },
   {
@@ -169,6 +161,7 @@ const columns = computed(() => [
     label: t('billing.invoices.columns.business'),
     priority: 4,
     format: (_: unknown, row: InvoiceRowOut) => row.business.name,
+    exportKey: 'business.name',
     sortable: true,
   },
   {
@@ -180,7 +173,14 @@ const columns = computed(() => [
     format: (_: unknown, row: InvoiceRowOut) => formatAmount(row.total_cents, row.currency, locale.value),
     sortable: true,
   },
-  { key: 'status', label: t('billing.invoices.columns.status'), cell: 'status', priority: 1, sortable: true },
+  {
+    key: 'status',
+    label: t('billing.invoices.columns.status'),
+    cell: 'status',
+    exportKey: 'payment_status_label',
+    priority: 1,
+    sortable: true,
+  },
 ] satisfies DataTableColumn<InvoiceRowOut>[]);
 
 const labels = computed(() => ({ loadError: t('billing.invoices.loadError'), retry: t('billing.invoices.retry') }));
@@ -274,24 +274,6 @@ function downloadSelected(): void {
   if (selection.value.issued.length) void downloadPdfs(selection.value.issued);
 }
 
-// ── The toolbar on one line ─────────────────────────────────────────────────────────────────────
-const csvButton = useTemplateRef<ComponentPublicInstance>('csvButton');
-const fit = useToolbarFit(computed(() => (csvButton.value?.$el as Element | undefined) ?? null));
-// «Download PDF (n)» comes and goes with the selection: the full toolbar may fit again, or not.
-watch(
-  () => selected.value.length > 0,
-  () => fit.retry(),
-);
-
-async function downloadCsv(): Promise<void> {
-  try {
-    await browser.download(operationUrl('billing.invoice.csv', filters.value), 'text/csv');
-  } catch (error) {
-    console.error('billing: the invoices CSV could not be downloaded', error);
-    toastError(text(error as ApiError));
-  }
-}
-
 // ── Empty ───────────────────────────────────────────────────────────────────────────────────────
 /** Only a business on Free is filtered: it has no invoices, and says so. */
 const freeBusiness = computed(() => {
@@ -302,7 +284,7 @@ const freeBusiness = computed(() => {
 </script>
 
 <template>
-  <div :class="['invoices', 'panel-fill', { 'invoices--compact': fit.compact.value }]">
+  <div class="invoices panel-fill">
     <InlineFeedback
       v-if="unknownBusiness"
       tone="neutral"
@@ -350,6 +332,7 @@ const freeBusiness = computed(() => {
       :entity-label="entityLabel"
       :columns="columns"
       :actions="actions"
+      :list-query="listQuery"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
@@ -377,27 +360,6 @@ const freeBusiness = computed(() => {
             aria-hidden="true"
           />
           <span aria-hidden="true">{{ selection.issued.length }}</span>
-        </ion-button>
-        <ion-button
-          ref="csvButton"
-          class="invoices-tool invoices-csv"
-          size="small"
-          fill="outline"
-          data-testid="invoices-csv"
-          :title="$t('billing.invoices.csvHint')"
-          :aria-label="$t('billing.invoices.csv')"
-          @click="downloadCsv"
-        >
-          <HubIcon
-            slot="start"
-            name="ion:download-outline"
-            aria-hidden="true"
-          />
-          <span class="csv-label--long">{{ $t('billing.invoices.csv') }}</span>
-          <span
-            class="csv-label--short"
-            aria-hidden="true"
-          >{{ $t('billing.invoices.csvShort') }}</span>
         </ion-button>
       </template>
 
@@ -485,30 +447,7 @@ const freeBusiness = computed(() => {
   margin: 0;
   text-transform: none;
 }
-/* «Download Excel», «Excel» on a phone: there the toolbar stays on two lines (search, then the rest). */
-.csv-label--short {
-  display: none;
-}
-/* Folded (`toolbar-fit.ts`): «Download Excel» is its icon, named by its aria-label, and the search narrows
-   (DataTable's own box: 22rem, at least 12rem), so the toolbar keeps one line from 641 px. */
-@media (min-width: 641px) {
-  .invoices--compact .csv-label--long {
-    display: none;
-  }
-  .invoices--compact .invoices-csv > ion-icon {
-    margin-inline-end: 0;
-  }
-  .invoices--compact :deep(.data-table__search) {
-    flex-basis: 14rem;
-  }
-}
 @media (max-width: 640px) {
-  .csv-label--long {
-    display: none;
-  }
-  .csv-label--short {
-    display: inline;
-  }
   /* A real tap target on a phone. */
   .invoices-tool {
     min-height: 44px;

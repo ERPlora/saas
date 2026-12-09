@@ -1,0 +1,16 @@
+{% comment %}
+  A list of devices by group (public/devices.py, device_groups): each group with its name, its sentence if
+  it has one, and a card per device with its store links.
+  Variables: groups; icon, the `set:name` of the cards, written literally by the caller.
+{% endcomment %}
+{% for group in groups %}
+  <header class="ep-section-head mt-10">
+    <span class="ep-eyebrow">{{ group.label }}</span>
+    {% if group.description %}<p class="ep-section-sub">{{ group.description }}</p>{% endif %}
+  </header>
+  <div class="ep-grid-cards" data-group="{{ group.key }}">
+    {% for device in group.devices %}
+      {% include "public/components/feature_card.html" with icon=icon heading=device.name body_template="public/devices/_links.html" links=device.links only %}
+    {% endfor %}
+  </div>
+{% endfor %}

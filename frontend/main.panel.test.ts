@@ -13,6 +13,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { embedSupportEmail } from '../accounts/frontend/__tests__/support-email';
 import { assign, fakeShell, importBoot, main, ME, renderShellHtml, setUpMain, shellOptions } from './__tests__/main-boot';
+import { askedTitles, listRequest } from './__tests__/list-download';
 import { sdk } from './__tests__/main-doubles';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,18 @@ describe('the panel', () => {
   async function signOut(): Promise<void> {
     await shellOptions().userMenu!.logout!();
   }
+
+  it("hands every table's «Download» its download of the whole list, one without a title named as its screen (HUBS-F40)", async () => {
+    const menu = [{ id: 'panel', label: '', items: [{ path: '/dashboard/businesses', label: 'Negocios', icon: 'ion:storefront-outline' }] }];
+    renderShellHtml({ ...ME, menu });
+    const { router } = fakeShell();
+    Object.assign(router, { currentRoute: { value: { path: '/dashboard/businesses' } } });
+    const asked = askedTitles();
+    await main.boot({});
+    await shellOptions().chrome?.exportList?.(listRequest()).catch(() => undefined);
+    vi.unstubAllGlobals();
+    expect(asked).toEqual(['Negocios']);
+  });
 
   it('hands the shell the user menu: Account, Support, Report a problem, Help and Sign out', async () => {
     fakeShell();

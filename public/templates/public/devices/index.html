@@ -1,20 +1,21 @@
 {% extends "public/public_base.html" %}
 {% load i18n %}
 {% comment %}
-  /devices/ — the tablets, receipt printers and cash drawers that work with ERPlora out of the box,
-  and how our team gives remote support (public/devices.py). The page names a device only once it has
-  been checked, and every purchase link is a store's search for the exact model, never a product page.
+  /devices/ — the tablets, phones, computers, receipt printers and cash drawers that work with ERPlora out
+  of the box, and how our team gives remote support (public/devices.py). The page names a device only once it has
+  been checked, a tablet by its class and never by a model, and every purchase link is a store's search,
+  never a product page.
 {% endcomment %}
 
 {% block title %}{% trans "Devices · ERPlora" %}{% endblock %}
-{% block meta_description %}{% trans "Which tablet, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support." %}{% endblock %}
+{% block meta_description %}{% trans "Which tablet, phone or computer, receipt printer and cash drawer to buy to use ERPlora, with links to the stores, and how our team gives remote support." %}{% endblock %}
 {% block og_title %}{% trans "What to buy to use ERPlora" %}{% endblock %}
-{% block og_description %}{% trans "The tablets, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." %}{% endblock %}
+{% block og_description %}{% trans "The tablets, phones, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." %}{% endblock %}
 
 {% block page_content %}
   {% trans "Devices" as hero_eyebrow %}
   {% trans "What to buy to use ERPlora." as hero_title %}
-  {% trans "The tablets, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." as hero_description %}
+  {% trans "The tablets, phones, computers, receipt printers and cash drawers that work with ERPlora as they come out of the box, with links to buy them." as hero_description %}
   {% include "public/partials/page_hero.html" with hero_compact=True %}
 
   <section id="tablets" class="ep-section--compact ep-section--soft ep-section--divider ep-section--center">
@@ -22,10 +23,22 @@
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Tablets" %}</span>
         <h2 class="ep-section-title">{% trans "Any tablet with Android and Google Play." %}</h2>
-        <p class="ep-section-sub">{% trans "We are still checking specific models. Each one appears here once we have confirmed it works out of the box." %}</p>
+        <p class="ep-section-sub">{% trans "These are the ones we suggest as the main device at the counter." %}</p>
       </header>
+      {% include "public/devices/_groups.html" with groups=tablet_groups icon="lucide:tablet" only %}
     </div>
   </section>
+
+  {% trans "Phone" as phone_eyebrow %}
+  {% trans "Any phone with Android 7 or later and Google Play." as phone_title %}
+  {% trans "The app is made to work on any mobile device, so a phone works as the main device or as a second one." as phone_sub %}
+  {% trans "Open your hub in the browser" as phone_web_heading %}
+  {% trans "A second device with no printer of its own does not need the app: add your hub to its home screen from the browser, and its receipts print on the printer of the main device while the ERPlora app is open there. On an iPhone, this is the version we recommend." as phone_web_body %}
+  {% include "public/devices/_app_block.html" with anchor="phone" eyebrow=phone_eyebrow title=phone_title sub=phone_sub card=phone icon="lucide:smartphone" web_heading=phone_web_heading web_body=phone_web_body only %}
+
+  {% trans "Computer" as computer_eyebrow %}
+  {% trans "Any computer with Windows 10 or later." as computer_title %}
+  {% include "public/devices/_app_block.html" with anchor="computer" eyebrow=computer_eyebrow title=computer_title card=computer icon="lucide:monitor" soft=True only %}
 
   <section id="receipt-printers" class="ep-section--compact ep-section--divider">
     <div class="ep-container ep-section-content">
@@ -35,17 +48,7 @@
         <p class="ep-section-sub">{% trans "Any 80 mm printer that speaks ESC/POS over the network (port 9100) and gets its address from the router on its own will work. We recommend one with a cable." %}</p>
       </header>
 
-      {% for group in printer_groups %}
-        <header class="ep-section-head mt-10">
-          <span class="ep-eyebrow">{{ group.label }}</span>
-          <p class="ep-section-sub">{% if group.key == "tested" %}{% trans "iggual printers with a network cable. The app sets them up from its network printer button, with no computer." %}{% else %}{% trans "They get their address from the router on their own and speak ESC/POS over the network." %}{% endif %}</p>
-        </header>
-        <div class="ep-grid-cards" data-group="{{ group.key }}">
-          {% for device in group.devices %}
-            {% include "public/components/feature_card.html" with icon="lucide:printer" heading=device.model body_template="public/devices/_links.html" links=device.links only %}
-          {% endfor %}
-        </div>
-      {% endfor %}
+      {% include "public/devices/_groups.html" with groups=printer_groups icon="lucide:printer" only %}
     </div>
   </section>
 
@@ -54,7 +57,7 @@
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Cash drawer" %}</span>
         <h2 class="ep-section-title">{% trans "The one that connects to your receipt printer." %}</h2>
-        <p class="ep-section-sub">{% trans "It connects to the drawer port of the receipt printer. We are still checking specific models. Each one appears here once we have confirmed it fits one of the printers above." %}</p>
+        <p class="ep-section-sub">{% trans "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V." %}</p>
       </header>
     </div>
   </section>

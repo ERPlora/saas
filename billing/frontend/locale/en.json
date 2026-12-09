@@ -273,8 +273,6 @@
       "pay": "Pay",
       "pdf": "Download PDF",
       "pdfSelected": "Download PDF ({count})",
-      "csv": "Download Excel",
-      "csvHint": "The list of what the filters show, for your accountant (it opens in Excel)",
       "pdfNotReady": "That invoice is still being issued: its PDF is ready in a few minutes. | {count} invoices are still being issued: their PDF is ready in a few minutes.",
       "selectedUnpaid": "{count} selected invoice is unpaid: an unpaid invoice has no PDF until it is paid. | {count} selected invoices are unpaid: an unpaid invoice has no PDF until it is paid.",
       "selectedIssuing": "{count} selected invoice is still being issued: its PDF is ready in a few minutes. | {count} selected invoices are still being issued: their PDF is ready in a few minutes.",
@@ -292,7 +290,6 @@
       "rectifies": "Rectifies {number}",
       "rectification": "Credit note {type} · {reason}",
       "rectificationNoReason": "Credit note {type}",
-      "csvShort": "Excel",
       "pdfIssuing": "This invoice is still being issued: its PDF will be ready as soon as it finishes.",
       "pdfUnavailable": "The invoice service is not answering. Try again in a moment."
     },
