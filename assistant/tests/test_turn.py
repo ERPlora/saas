@@ -154,6 +154,20 @@ class TestTheLiveAnswer:
         [sent] = chat_requests(fake_provider)
         assert [message["role"] for message in sent.body["messages"]] == ["system", "user"]
 
+    def test_a_call_of_the_model_without_its_result_is_dropped(self, client, internal, business, answering, fake_provider):
+        """A turn cut by a reload leaves its calls without their results in the Hub's conversation, and a provider refuses
+        all of it: the question is asked as if those calls were never made."""
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Ok"))
+        question = user("Hazme un resumen de las ventas y las reservas de hoy, con la caja.")
+        names = ("sale__sale__today", "reservation__availability__day", "base__assistant__find_tools")
+        calls = [{"id": f"toolu_{n}", "type": "function", "function": {"name": name, "arguments": "{}"}} for n, name in enumerate(names)]
+
+        got = frames(door(client, STREAM, turn(business, question, {"role": "assistant", "content": "", "tool_calls": calls}, question)))
+
+        [sent] = chat_requests(fake_provider)
+        assert sent.body["messages"][1:] == [question, question]
+        assert got[0] == {"type": "text_delta", "text": "Ok"}
+
     def test_the_hubs_tools_are_offered_plain_or_nested(self, client, internal, business, answering, fake_provider):
         fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Ok"))
         tools = [

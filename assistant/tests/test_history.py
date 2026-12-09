@@ -6,6 +6,7 @@ the model as a short note, and the older requests that do not fit the budget go,
 """
 
 from assistant import history
+from assistant.turn import prepare
 
 
 def user(text: str) -> dict:
@@ -162,3 +163,22 @@ class TestTheEstimate:
         image = {"type": "image_url", "image_url": {"url": "data:image/png;base64," + "A" * 400_000}}
 
         assert history.tokens({"role": "user", "content": [{"type": "text", "text": "Look"}, image]}) < 100
+
+
+class TestWhatAProviderRefuses:
+    """A turn cut half way leaves the model's calls without their results, and a provider refuses a call without its
+    result as it refuses a result without its call."""
+
+    def test_a_call_without_its_result_goes_and_the_answered_ones_stay(self):
+        both = {**calling("call_1"), "tool_calls": [*calling("call_1")["tool_calls"], *calling("call_2")["tool_calls"]]}
+
+        sent = prepare([user("question 1"), both, result("call_1", "r"), user("question 1")], "")
+
+        assert sent[1:] == [user("question 1"), calling("call_1"), result("call_1", "r"), user("question 1")]
+
+    def test_what_the_model_said_with_calls_left_unanswered_stays_without_them(self):
+        said = {**calling("call_1"), "content": "Let me look."}
+
+        sent = prepare([user("question 1"), said, user("question 2")], "")
+
+        assert sent[1:] == [user("question 1"), reply("Let me look."), user("question 2")]
