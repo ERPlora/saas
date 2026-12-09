@@ -671,6 +671,7 @@ class TestTheAppIsOnlyNeededNextToThePrinters:
 
         assert "Install it on the device next to your printers: the business's other devices print through it" in text
         assert "What you print from there comes out through the device that has the app" in text
+        assert "A phone that takes orders at the table only needs the browser" in text
         assert not [stale for stale in self.STALE if stale in text]
 
     def test_the_android_page_says_the_browser_installs_the_hub_and_prints_through_the_app(self, client, settings):
@@ -688,5 +689,6 @@ class TestTheAppIsOnlyNeededNextToThePrinters:
 
         assert "los demás dispositivos del negocio imprimen a través de él" in app
         assert "sale por el dispositivo que tiene la app" in app
+        assert "Un móvil que toma comandas en la mesa solo necesita el navegador" in app
         assert "Instálalo desde el menú de Chrome y se abre como una app" in android
         assert "sale por el dispositivo que tiene la app" in android
