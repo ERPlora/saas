@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:cc4a75e20eb0c882fa999ffde325be45aad4b702a7858cd682bdba662b15c9d5 -->
+<!-- generated from WORKBOOK.md sha256:328547701356cc21e1886b305d20932fadbe99245606a6e2a2a7a5d5b1a05956 -->
 
 ## What it is for and who uses it
 
@@ -432,7 +432,7 @@ Steps:
 1. The person attaches images or documents to their question; the Hub, or erplora.com's panel, sends them inside the turn.
 2. An image (PNG, JPEG, WebP or GIF) goes to the model as it is if it sees images; if it does not, the model gets a note in its place.
 3. A PDF goes to the model as it is if it sees images, and the provider reads it whole: its text and what each page shows, a scanned delivery note or invoice with no text in it too. If the model does not see images, it gets the PDF's text or, for a scan with no text, a note that it could not be read. In a turn that requires a tool there is no note: a photo or a scan is answered only by a model that sees images (ASSISTANT-F13).
-4. The other documents (Word, Excel, text, CSV, Markdown or a .json file) become their text (a spreadsheet, sheet by sheet) and the model reads it with its name.
+4. The other documents (Word, Excel, text, CSV, Markdown or a .json file) become their text (a Word document, with its tables in their place and a line per row; a spreadsheet, sheet by sheet) and the model reads it with its name.
 5. Everything happens in memory: nothing is downloaded from any address nor written to disk.
 In: the question's images and documents.
 Out: what the model can read of each attachment, or a note if it cannot be read.

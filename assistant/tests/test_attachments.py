@@ -77,6 +77,26 @@ def docx_with(*paragraphs: str) -> bytes:
     return out.getvalue()
 
 
+def docx_with_table(before: str, rows: list[list[str]], after: str) -> bytes:
+    """A Word document with a paragraph, a table of ``rows`` (a cell's ``\\n`` starts a second paragraph in it) and
+    another paragraph."""
+    from docx import Document
+
+    document = Document()
+    document.add_paragraph(before)
+    table = document.add_table(rows=len(rows), cols=max(len(row) for row in rows))
+    for table_row, row in zip(table.rows, rows, strict=True):
+        for cell, text in zip(table_row.cells, row, strict=False):
+            first, *more = text.split("\n")
+            cell.text = first
+            for line in more:
+                cell.add_paragraph(line)
+    document.add_paragraph(after)
+    out = io.BytesIO()
+    document.save(out)
+    return out.getvalue()
+
+
 def xlsx_with(sheets: dict) -> bytes:
     from openpyxl import Workbook
 
@@ -124,6 +144,30 @@ class TestDocumentsBecomeText:
         text = expanded_parts(document(data, mime, name))[1]["text"]
 
         assert "Menú del día\nLentejas" in text
+
+    def test_a_word_documents_table_becomes_a_line_per_row_in_its_place(self):
+        rows = [
+            ["Concepto", "Horas", "Precio por hora sin IVA"],
+            ["Curso de peinado (horas)", "6", "40,00 €"],
+            ["Material del curso", "1", "30,00 €"],
+        ]
+        data = docx_with_table("Academia Estilo SL", rows, "IVA 21 %. Forma de pago: transferencia.")
+        mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+        text = expanded_parts(document(data, mime, "presupuesto.docx"))[1]["text"]
+
+        assert text == (
+            "[Attachment: presupuesto.docx]\nAcademia Estilo SL\nConcepto | Horas | Precio por hora sin IVA\n"
+            "Curso de peinado (horas) | 6 | 40,00 €\nMaterial del curso | 1 | 30,00 €\nIVA 21 %. Forma de pago: transferencia."
+        )
+
+    def test_a_table_row_keeps_a_cell_of_two_lines_on_its_line_and_an_empty_row_says_nothing(self):
+        rows = [["Corte\ncon lavado", "1", "", ""], ["", "", "", ""], ["Tinte", "", "35,00 €", ""]]
+        data = docx_with_table("Presupuesto", rows, "Gracias")
+
+        text = attachments.extract(data, attachments.WORD, "presupuesto.docx")
+
+        assert text == "Presupuesto\nCorte con lavado | 1\nTinte |  | 35,00 €\nGracias"
 
     def test_a_spreadsheet_becomes_a_section_per_sheet_without_empty_rows(self):
         data = xlsx_with({"Stock": [["Producto", "Cantidad"], [None, None], ["Café", 12]], "Precios": [["Café", 1.5]]})

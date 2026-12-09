@@ -6,11 +6,11 @@ A user message's content may be a list of parts. Besides ``{"type": "text"}``:
   is if it sees images (``AIModel.supports_vision``); otherwise, or if it is not such an image (an address, another
   type), a note in its place. erplora.com downloads no image: a provider would fetch an address on its own.
 - ``{"type": "input_file", "filename", "mime_type", "data": "<base64>"}``: a PDF (pypdf), a Word document
-  (python-docx), a spreadsheet (openpyxl, a section per sheet, cells joined by « | »), or plain text, CSV, Markdown or
-  JSON, turned into a ``text`` part ``[Attachment: <name>]`` with at most ``MAX_EXTRACTED_CHARS``. A PDF that opens
-  goes as it is to a model that sees images (Chat Completions' ``file`` part, which each provider reads whole, the
-  pictures of a scanned page too); its text is only for a model that cannot see. A document by address
-  (``file_url``) is not downloaded.
+  (python-docx, its tables in their place, a row per line), a spreadsheet (openpyxl, a section per sheet), each row
+  with its cells joined by « | », or plain text, CSV, Markdown or JSON, turned into a ``text`` part
+  ``[Attachment: <name>]`` with at most ``MAX_EXTRACTED_CHARS``. A PDF that opens goes as it is to a model that sees
+  images (Chat Completions' ``file`` part, which each provider reads whole, the pictures of a scanned page too); its
+  text is only for a model that cannot see. A document by address (``file_url``) is not downloaded.
 
 Everything happens in memory: nothing is written to disk. A Word document or a spreadsheet is a zip, checked before
 it is opened (``MAX_UNZIPPED_BYTES``, ``MAX_ZIP_ENTRIES``), so a small file cannot unfold into gigabytes. What cannot
@@ -277,9 +277,18 @@ def _unzippable(raw: bytes) -> None:
 
 def _docx(raw: bytes) -> str:
     from docx import Document
+    from docx.table import Table
 
     _unzippable(raw)
-    return "\n".join(paragraph.text for paragraph in Document(io.BytesIO(raw)).paragraphs)
+    blocks = Document(io.BytesIO(raw)).iter_inner_content()
+    return "\n".join(_table_text(block) if isinstance(block, Table) else block.text for block in blocks)
+
+
+def _table_text(table) -> str:
+    """A line per row with something in it, its cells as a spreadsheet's (``_row_line``); a cell of two lines stays
+    on its row's."""
+    rows = (_row_line(tuple(cell.text.replace("\n", " ") or None for cell in row.cells)) for row in table.rows)
+    return "\n".join(line for line in rows if line is not None)
 
 
 def _xlsx(raw: bytes) -> str:
