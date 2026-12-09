@@ -449,7 +449,7 @@ Pasos:
 1. La persona adjunta a su pregunta imágenes o documentos; el Hub, o el panel de erplora.com, los manda dentro del turno.
 2. Una imagen (PNG, JPEG, WebP o GIF) va tal cual al modelo si ve imágenes; si no las ve, el modelo recibe una nota en su lugar.
 3. Un PDF va tal cual al modelo si ve imágenes, y el proveedor lo lee entero: su texto y lo que se ve en cada página, también un albarán o una factura escaneados que no traen texto. Si el modelo no ve imágenes, recibe el texto del PDF o, si es un escaneado sin texto, una nota de que no lo ha podido leer. En un turno que obliga a una herramienta no hay nota: una foto o un escaneado solo los contesta un modelo que ve imágenes (ASSISTANT-F13).
-4. Los demás documentos (Word, Excel, texto, CSV, Markdown o un fichero .json) se convierten en su texto (una hoja de cálculo, hoja por hoja) y el modelo lo lee con su nombre.
+4. Los demás documentos (Word, Excel, texto, CSV, Markdown o un fichero .json) se convierten en su texto (un Word, con sus tablas en su sitio y una línea por fila; una hoja de cálculo, hoja por hoja) y el modelo lo lee con su nombre.
 5. Todo se hace en memoria: no se descarga nada de ninguna dirección ni se escribe nada en disco.
 Entra: las imágenes y los documentos de la pregunta.
 Sale: lo que el modelo puede leer de cada adjunto, o una nota si no se puede leer.
