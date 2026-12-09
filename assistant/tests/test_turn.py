@@ -155,8 +155,8 @@ class TestTheLiveAnswer:
         assert [message["role"] for message in sent.body["messages"]] == ["system", "user"]
 
     def test_a_call_of_the_model_without_its_result_is_dropped(self, client, internal, business, answering, fake_provider):
-        """A Hub's «Try again» after an answer cut by a reload once sent the calls of the cut turn without their results,
-        and the provider refused the whole message (hub#3395): the question is asked as if those calls were never made."""
+        """A turn cut by a reload leaves its calls without their results in the Hub's conversation, and a provider refuses
+        all of it: the question is asked as if those calls were never made."""
         fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Ok"))
         question = user("Hazme un resumen de las ventas y las reservas de hoy, con la caja.")
         names = ("sale__sale__today", "reservation__availability__day", "base__assistant__find_tools")
