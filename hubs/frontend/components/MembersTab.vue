@@ -212,6 +212,7 @@ async function withdrawOffer(id: string): Promise<void> {
       :columns="columns"
       :list-query="listQuery"
       :actions="actions"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
