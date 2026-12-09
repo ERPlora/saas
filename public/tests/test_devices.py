@@ -40,7 +40,11 @@ def section(html: str, anchor: str) -> str:
 
 def listed_sections() -> dict[str, tuple[devices.DeviceGroup, ...]]:
     """Each block of the page that lists devices, with the groups it paints."""
-    return {"tablets": devices.TABLET_GROUPS, "receipt-printers": devices.PRINTER_GROUPS}
+    return {
+        "tablets": devices.TABLET_GROUPS,
+        "receipt-printers": devices.PRINTER_GROUPS,
+        "cash-drawer": devices.DRAWER_GROUPS,
+    }
 
 
 def every_device() -> list[devices.Device]:
@@ -119,7 +123,7 @@ def test_every_device_is_listed_once(client, language):
 def test_no_model_that_is_still_being_confirmed_is_named(client, language):
     html = page(client, PATH, language=language).lower()
 
-    for pending in ("tm-m30iii", "m30iii", "iron"):
+    for pending in ("tm-m30iii", "m30iii"):
         assert pending not in html, pending
 
 
@@ -140,7 +144,11 @@ def cards(html: str) -> list[str]:
 
 @pytest.mark.parametrize(
     ("anchor", "expected_keys"),
-    [("tablets", ["tested", "compatible"]), ("receipt-printers", ["tested", "compatible", "wifi"])],
+    [
+        ("tablets", ["tested", "compatible"]),
+        ("receipt-printers", ["tested", "compatible", "wifi"]),
+        ("cash-drawer", ["compatible"]),
+    ],
 )
 def test_each_group_holds_the_devices_that_belong_to_it(client, anchor, expected_keys):
     painted_section = section(page(client, PATH), anchor)
@@ -360,6 +368,10 @@ WORKBOOK_PRINTERS = [
     ("wifi", [("iggual TP EASY 80 WiFi", "iggual TP EASY 80 WiFi", ("Amazon.es", "PcComponentes"))]),
 ]
 
+WORKBOOK_DRAWERS = [("compatible", [("iggual IRON", "iggual IRON", ())])]
+
+IGGUAL_DRAWERS_RANGE_URL = "https://www.iggual.com/tpv/iggual-pos-cajon-portamonedas"
+
 QUICK_ASSIST_OFFICIAL_URL = "https://apps.microsoft.com/store/detail/quick-assist/9P7BP5VNWKX5"
 CHROME_REMOTE_DESKTOP_OFFICIAL_URL = "https://remotedesktop.google.com/"
 
@@ -384,6 +396,10 @@ def test_the_tablets_are_the_classes_the_workbook_lists_with_their_group_their_s
 
 def test_the_printers_are_the_ones_the_workbook_lists_with_their_group_and_their_shops():
     assert listed(devices.PRINTER_GROUPS) == WORKBOOK_PRINTERS
+
+
+def test_the_drawers_are_the_ones_the_workbook_lists_with_their_group():
+    assert listed(devices.DRAWER_GROUPS) == WORKBOOK_DRAWERS
 
 
 @pytest.mark.parametrize(
@@ -417,22 +433,54 @@ def test_the_wifi_printer_says_where_it_fits_and_that_its_wifi_needs_a_windows_c
     [
         (
             "en",
-            "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. Its "
-            "opening voltage (12 V or 24 V) has to match that of the drawer port of the printer. The printers on this "
-            "page give 24 V; the iggual TP8002 and TP9000 declare 12 to 24 V.",
+            "The drawer has no power of its own: the receipt printer opens it through the RJ11 or RJ12 cable. In a "
+            "drawer of another brand, its opening voltage (12 V or 24 V) has to match that of the drawer port of the "
+            "printer. The printers on this page give 24 V.",
         ),
         (
             "es",
-            "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. Su voltaje "
-            "de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la impresora. Las impresoras "
-            "de esta página dan 24 V; las iggual TP8002 y TP9000 declaran de 12 a 24 V.",
+            "El cajón no tiene corriente propia: lo abre la impresora de tiques por el cable RJ11 o RJ12. En un cajón "
+            "de otra marca, su voltaje de apertura (12 V o 24 V) tiene que coincidir con el del puerto de cajón de la "
+            "impresora. Las impresoras de esta página dan 24 V.",
         ),
     ],
 )
-def test_the_drawer_block_explains_what_to_check_when_choosing_one(client, language, sentence):
+def test_the_drawer_block_explains_what_to_check_when_choosing_one_of_another_brand(client, language, sentence):
     drawer = section(page(client, PATH, language=language), "cash-drawer")
 
     assert f'<p class="ep-section-sub">{sentence}</p>' in drawer
+
+
+@pytest.mark.parametrize(
+    ("language", "label", "sentence"),
+    [
+        (
+            "en",
+            "Compatible according to the manufacturer",
+            "They work with both 12 V and 24 V drawer ports, and with every iggual printer on this page.",
+        ),
+        (
+            "es",
+            "Compatibles según el fabricante",
+            "Funcionan tanto con puertos de cajón de 12 V como de 24 V, y con todas las impresoras iggual de esta "
+            "página.",
+        ),
+    ],
+)
+def test_the_iggual_iron_drawers_work_at_12_and_24_volts_and_with_every_iggual_printer(
+    client, language, label, sentence
+):
+    drawer = section(page(client, PATH, language=language), "cash-drawer")
+    group = drawer[drawer.index(f">{label}<") : drawer.index('data-group="compatible"')]
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in group
+    assert ">iggual IRON<" in drawer[drawer.index('data-group="compatible"') :]
+
+
+def test_the_iggual_iron_card_links_the_range_on_the_manufacturer_website(client):
+    card = next(card for card in cards(page(client, PATH)) if ">iggual IRON<" in card)
+
+    assert re.findall(r'<a [^>]*href="([^"]*)"[^>]*>([^<]*)</a>', card) == [(IGGUAL_DRAWERS_RANGE_URL, "iggual.com")]
 
 
 def test_remote_support_on_windows_links_the_two_official_tools():
