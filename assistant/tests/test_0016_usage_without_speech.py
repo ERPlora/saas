@@ -12,7 +12,7 @@ from django.db import connection
 from django.db.migrations.loader import MigrationLoader
 from django.utils import timezone
 
-from assistant.tests.conftest import migrate
+from assistant.tests.conftest import migrate, table_columns
 
 pytestmark = pytest.mark.django_db
 
@@ -27,11 +27,6 @@ def before():
     return migrate(BEFORE)
 
 
-def table_columns():
-    with connection.cursor() as cursor:
-        return {column.name: column for column in connection.introspection.get_table_description(cursor, TABLE)}
-
-
 def model_fields(apps):
     return {field.name for field in apps.get_model("assistant", "AssistantUsage")._meta.get_fields()}
 
@@ -44,9 +39,11 @@ def row_of(apps, **speech):
 
 
 def test_the_two_columns_stay_and_get_a_database_default_of_zero(before):
+    assert all(table_columns(TABLE)[name].default is None for name in COLUMNS)
+
     migrate(AFTER)
 
-    columns = table_columns()
+    columns = table_columns(TABLE)
     assert set(COLUMNS) <= set(columns)
     assert all(columns[name].default == "0" for name in COLUMNS)
 

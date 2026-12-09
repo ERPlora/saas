@@ -64,6 +64,12 @@ def migrate(target):
     return MigrationExecutor(connection).loader.project_state(target).apps
 
 
+def table_columns(table):
+    """The columns of ``table`` by name, as the database describes them now."""
+    with connection.cursor() as cursor:
+        return {column.name: column for column in connection.introspection.get_table_description(cursor, table)}
+
+
 #: Every permission the staff who configure the AI hold.
 AI_ADMIN_PERMISSIONS = (
     "view_aiprovider",
