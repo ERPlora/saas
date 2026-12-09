@@ -267,6 +267,7 @@ async function keepPlan(row: Row, id: string): Promise<void> {
     :labels="labels"
     :entity-label="entityLabel"
     :list-query="listQuery"
+    route-query
     @page-change="table.goToPage"
     @load-more="table.loadMore"
     @page-size-change="table.setPageSize"

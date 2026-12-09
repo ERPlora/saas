@@ -13,8 +13,11 @@ setUpInvoicesTab();
 describe('InvoicesTab: filters and search', () => {
   type FilterField = { key: string; type: string; label: string; options?: Array<{ value: string; label: string }> };
   const fields = (s: Awaited<ReturnType<typeof setup>>) => s.prop<FilterField[]>('filterFields');
+  /** What the table writes when the person applies filters (`route-query`): the list reads them from the address. */
   const filter = async (s: Awaited<ReturnType<typeof setup>>, filters: Record<string, string>) => {
-    s.table().vm.$emit('update:filters', filters);
+    const query = s.router.currentRoute.value.query;
+    const rest = Object.fromEntries(Object.entries(query).filter(([name]) => !['business', 'status', 'year'].includes(name)));
+    await s.router.replace({ query: { ...rest, ...filters } });
     await flush();
   };
 
@@ -52,8 +55,9 @@ describe('InvoicesTab: filters and search', () => {
     const s = await setup('/dashboard/billing/invoices?business=plaza&status=open&year=2026');
     await s.show([OPEN]);
     s.query.value = '0004';
+    await flush();
     await filter(s, {});
-    expect(s.router.currentRoute.value.query).toEqual({});
+    expect(s.router.currentRoute.value.query).toEqual({ search: '0004' });
     expect(s.params().at(-1)).toEqual({ search: '0004', limit: 25, offset: 0 });
   });
 
@@ -71,6 +75,15 @@ describe('InvoicesTab: filters and search', () => {
     expect(s.testid('invoices-unknown-business').text()).toBe('We could not find that business among yours: here are the invoices of all of them.');
     expect(s.params()).toEqual([{ limit: 25, offset: 0 }]);
     expect(s.prop('filters')).toEqual({});
+  });
+
+  it('the note of a business that is not the account’s goes once the person picks other filters', async () => {
+    const s = await setup('/dashboard/billing/invoices?business=xyz');
+    await s.show();
+    expect(s.testid('invoices-unknown-business').exists()).toBe(true);
+    s.table().vm.$emit('update:filters', { status: 'paid' });
+    await flush();
+    expect(s.testid('invoices-unknown-business').exists()).toBe(false);
   });
 
   it('searches by number on the server, from the first page', async () => {

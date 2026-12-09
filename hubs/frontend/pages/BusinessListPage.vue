@@ -212,7 +212,8 @@ function entered(): void {
   const current = router.currentRoute.value;
   if (current.query.create !== '1') return;
   startCreate();
-  void router.replace({ path: current.path });
+  // Only `create` leaves: the list's own state (its search, its filters) stays in the address.
+  void router.replace({ path: current.path, query: { ...current.query, create: undefined } });
 }
 onMounted(entered);
 onIonViewWillEnter(entered);
@@ -262,6 +263,7 @@ onIonViewWillEnter(entered);
         :list-query="listQuery"
         :columns="columns"
         :actions="actions"
+        route-query
         @page-change="table.goToPage"
         @load-more="table.loadMore"
         @page-size-change="table.setPageSize"
