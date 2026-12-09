@@ -66,6 +66,7 @@ test('Invoices searched and sorted come back as they were after a reload and fro
     await page.setViewportSize({ width, height });
     await page.reload();
     await expect(page.getByTestId('invoices-search').locator('input')).toHaveValue('E2E');
+    await settledOrder(page);
     await page.screenshot({ path: shot(`LIST-ADDRESS-invoices-${width}x${height}`) });
   }
 });
