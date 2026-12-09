@@ -52,7 +52,6 @@ test('Invoices searched and sorted come back as they were after a reload and fro
     await expect(rows(page).first()).toBeVisible();
     await expect(page.getByTestId('invoices-search').locator('input')).toHaveValue('E2E');
     await expect.poll(() => order(page)).toEqual(left);
-    await page.screenshot({ path: shot(`LIST-ADDRESS-invoices-${size.label}`) });
 
     const shared = await context.newPage();
     await shared.setViewportSize({ width: size.width, height: size.height });
@@ -61,5 +60,12 @@ test('Invoices searched and sorted come back as they were after a reload and fro
     await expect(shared.getByTestId('invoices-search').locator('input')).toHaveValue('E2E');
     await expect.poll(() => order(shared)).toEqual(left);
     await shared.close();
+  }
+  // The list as its address leaves it, at the sizes the screens are checked at.
+  for (const [width, height] of [[1440, 900], [820, 1180], [375, 667]]) {
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    await expect(page.getByTestId('invoices-search').locator('input')).toHaveValue('E2E');
+    await page.screenshot({ path: shot(`LIST-ADDRESS-invoices-${width}x${height}`) });
   }
 });
