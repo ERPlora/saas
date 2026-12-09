@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:70922bf1e62869769702f91ea62d033b0a877f4376bcfb7ddc52eef35a4f4b33 -->
+<!-- generated from WORKBOOK.md sha256:8c1b01d03361de31d57d208fdc74c201c6c7624796e4a70eac212fda738b4544 -->
 
 ## What it is for and who it is for
 
@@ -501,6 +501,7 @@ Steps:
 1. "Downloads" in the footer opens "Two free ways to try ERPlora.": "Create your free hub in the cloud", with the devices and users of the Free plan, or "Install the ERPlora app" on the device at the counter.
 2. Each platform button leads to its store when its listing is published (Microsoft Store, Google Play) and, if not, to the latest installer (Windows and Linux); Android is only installed from Google Play.
 3. The app's page tells what it does at the counter and that a hub comes first: "You need a hub before you need the app.".
+4. The app's page and the Android page say that the app is only needed on the device next to the printers: the business's other devices (a waiter's phone, an iPhone, an iPad, a Mac) come in through the browser, can install the hub or add it to their home screen, where it opens like an app, and what they print comes out through the device that has the app.
 In: the Free plan on sale and the stores' listings.
 Out: nothing saved.
 If it fails: without a Free plan on sale, the card states no limit; a platform without a published version (macOS) is not offered, and the local bridge's address gives "Page not found".

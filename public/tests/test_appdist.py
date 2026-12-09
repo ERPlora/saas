@@ -7,6 +7,7 @@ the 302 picks the channel, and Android never gets the APK.
 
 import json
 import re
+from html import unescape
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -642,3 +643,52 @@ def test_llms_txt_points_at_the_counter_app(client):
         "- [Counter app](https://testserver/app/): the installable app that drives "
         "printers and cash drawer." in body
     )
+
+
+class TestTheAppIsOnlyNeededNextToThePrinters:
+    """The app goes on the device next to the printers; the business's other devices — a waiter's phone, an iPhone, an
+    iPad, a Mac — work in the browser, can add the hub to their home screen and print through that device. The download
+    pages say so, in English and in Spanish, and no longer say that each till needs the app, that those devices have no
+    version yet or that nothing prints from a browser."""
+
+    STALE = (
+        "the till that charges is the till that prints",
+        "There is no build for those yet",
+        "printing thermal receipts, which needs the app",
+        "which is the one thing that needs the installed app",
+        "for taking orders at the table",
+    )
+
+    @staticmethod
+    def _read(client, path: str, language: str = "en") -> str:
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+        response = client.get(path)
+        assert response.status_code == 200
+        return " ".join(unescape(visible_text(response.content.decode())).split())
+
+    def test_the_app_page_says_the_other_devices_print_through_the_one_next_to_the_printers(self, client):
+        text = self._read(client, "/app/")
+
+        assert "Install it on the device next to your printers: the business's other devices print through it" in text
+        assert "What you print from there comes out through the device that has the app" in text
+        assert "A phone that takes orders at the table only needs the browser" in text
+        assert not [stale for stale in self.STALE if stale in text]
+
+    def test_the_android_page_says_the_browser_installs_the_hub_and_prints_through_the_app(self, client, settings):
+        settings.GOOGLE_PLAY_LISTING_LIVE = False
+        text = self._read(client, download_url("android"))
+
+        assert "Install it from Chrome's menu and it opens like an app" in text
+        assert "What you print there comes out through the device that has the app" in text
+        assert not [stale for stale in self.STALE if stale in text]
+
+    def test_both_pages_say_it_in_spanish(self, client, settings):
+        settings.GOOGLE_PLAY_LISTING_LIVE = False
+        app = self._read(client, "/app/", "es")
+        android = self._read(client, download_url("android"), "es")
+
+        assert "los demás dispositivos del negocio imprimen a través de él" in app
+        assert "sale por el dispositivo que tiene la app" in app
+        assert "Un móvil que toma comandas en la mesa solo necesita el navegador" in app
+        assert "Instálalo desde el menú de Chrome y se abre como una app" in android
+        assert "sale por el dispositivo que tiene la app" in android
