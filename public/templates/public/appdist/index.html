@@ -24,7 +24,7 @@
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "One app, not two" %}</span>
         <h2 class="ep-section-title">{% trans "There is nothing to pair and nothing else to install." %}</h2>
-        <p class="ep-section-sub">{% trans "ERPlora runs in the browser and works there for everything except one thing: a browser cannot reach a thermal printer. The app is the same ERPlora, in its own window, with that access — so the till that charges is the till that prints." %}</p>
+        <p class="ep-section-sub">{% trans "ERPlora runs in the browser and works there for everything except one thing: a browser cannot reach a thermal printer. The app is the same ERPlora, in its own window, with that access. Install it on the device next to your printers: the business's other devices print through it, from the browser." %}</p>
       </header>
 
       <div class="ep-reveal" data-reveal="up">
@@ -164,7 +164,7 @@
               </div>
               <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% trans "Android 9 or later" %}</p>
               <ion-card-title class="mb-3">Android</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The same app on a phone or tablet — for taking orders at the table." %}</p>
+              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The same app on an Android tablet next to your printers. A phone that takes orders at the table only needs the browser." %}</p>
               {% comment %} Never «Download»: on Android the only channel is Play. While the
                  listing is under review the button says so instead of promising it, because the
                  destination is the page of /app/download/android/, not Play. {% endcomment %}
@@ -177,7 +177,7 @@
 
       <div class="mt-8 max-w-2xl mx-auto">
         {% trans "On a Mac, an iPhone or an iPad" as heading %}
-        {% trans "There is no build for those yet — open ERPlora in your browser instead. Everything works there except printing thermal receipts, which needs the app." as message %}
+        {% trans "Open ERPlora in the browser: on an iPhone or an iPad you can add your hub to the home screen, and it opens like an app. What you print from there comes out through the device that has the app, next to your printers." as message %}
         {% include "public/components/inline_feedback.html" with tone="info" heading=heading message=message only %}
       </div>
     </div>
