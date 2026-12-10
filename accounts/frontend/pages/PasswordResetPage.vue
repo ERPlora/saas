@@ -4,6 +4,7 @@
 // `/password/reset/key/<key>` (PasswordResetKeyPage) and answers the same whether the address has an
 // account or not, so the page says the same in both cases and never echoes the address. «Try again»
 // goes back to the form with the address kept.
+import { RecaptchaNotice } from '@erplora/ui/components';
 import { ApiError, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput } from '@ionic/vue';
 import { computed, onMounted, shallowRef, watch } from 'vue';
@@ -12,8 +13,7 @@ import { useRouter } from 'vue-router';
 
 import AuthShell from '../components/AuthShell.vue';
 import { LAUNCHER } from '../paths';
-import { createProtectedAllauthClient } from '../recaptcha';
-import RecaptchaNotice from '../components/RecaptchaNotice.vue';
+import { createProtectedAllauthClient, recaptchaSiteKey } from '../recaptcha';
 
 const NON_FIELD = '__all__';
 
@@ -121,7 +121,7 @@ async function submit(): Promise<void> {
       >
         {{ $t('accounts.passwordReset.send') }}
       </ion-button>
-      <RecaptchaNotice />
+      <RecaptchaNotice :site-key="recaptchaSiteKey()" />
     </form>
 
     <template #foot>

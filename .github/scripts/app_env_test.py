@@ -39,6 +39,7 @@ SETTINGS = {
         "saas": {
             **POLICIES_PRE,
             "MICROSOFT_STORE_APP_ID": "9P5C0XP1GS69",
+            "RECAPTCHA_ENABLED": "true",
             "WHATSAPP_WEBHOOK_OVERRIDE_URL": PRE_WEBHOOK,
         },
         "saas-migrate": dict(POLICIES_PRE),
@@ -189,7 +190,8 @@ class TheVariables(FileTestCase):
                 self.assertFalse(any(SECRET_VALUE in problem for problem in problems))
 
     def test_the_booleans_are_true_or_false(self):
-        for variable in ("AEAT_PRODUCTION_ENABLED", "PLATFORM_INVOICING_ENABLED", "PUBLIC_INDEXING_ENABLED"):
+        booleans = ("AEAT_PRODUCTION_ENABLED", "PLATFORM_INVOICING_ENABLED", "PUBLIC_INDEXING_ENABLED", "RECAPTCHA_ENABLED")
+        for variable in booleans:
             for wrong in ("True", "1", "yes", ""):
                 with self.subTest(variable=variable, wrong=wrong):
                     value = settings()
@@ -223,6 +225,7 @@ class TheVariables(FileTestCase):
         del value["prod"]["saas"]["GA_MEASUREMENT_ID"]
         del value["prod"]["saas"]["MICROSOFT_STORE_APP_ID"]
         del value["pre"]["saas"]["MICROSOFT_STORE_APP_ID"]
+        del value["pre"]["saas"]["RECAPTCHA_ENABLED"]
         del value["pre"]["saas"]["WHATSAPP_WEBHOOK_OVERRIDE_URL"]
         self.assertEqual(app_env.file_errors(value), [])
 

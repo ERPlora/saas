@@ -7,7 +7,7 @@
 // server's validators (allauth's and Django's) decide, and their messages paint under the input. Done →
 // the sign-in with «Your password has been changed» (`?notice=password_reset`), or on at once when the
 // server signs the person in.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, RecaptchaNotice } from '@erplora/ui/components';
 import { ApiError, type AuthState, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
 import { computed, onMounted, shallowRef } from 'vue';
@@ -18,8 +18,7 @@ import AuthShell from '../components/AuthShell.vue';
 import PasswordToggle from '../components/PasswordToggle.vue';
 import { passwordStrength } from '../password';
 import { LAUNCHER } from '../paths';
-import { createProtectedAllauthClient } from '../recaptcha';
-import RecaptchaNotice from '../components/RecaptchaNotice.vue';
+import { createProtectedAllauthClient, recaptchaSiteKey } from '../recaptcha';
 
 const props = defineProps<{
   /** The key of the mailed link (the route's `:resetKey`). */
@@ -202,7 +201,7 @@ async function submit(): Promise<void> {
       >
         {{ $t('accounts.passwordReset.change') }}
       </ion-button>
-      <RecaptchaNotice />
+      <RecaptchaNotice :site-key="recaptchaSiteKey()" />
     </form>
 
     <template

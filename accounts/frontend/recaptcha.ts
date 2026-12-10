@@ -1,13 +1,19 @@
 // reCAPTCHA on allauth.headless's public doors (accounts/bot_check.py): the sign-in, the sign-up,
 // «Forgot your password?» and its link, the mailed codes («Send another code» too) and the authenticator app's code.
-// Every POST to one of them carries `recaptcha_token`, Google's token of that door's action (frontend/recaptcha.ts),
+// Every POST to one of them carries `recaptcha_token`, Google's token of that door's action (`@erplora/ui/sdk`),
 // added by the allauth client's own `fetch`: the pages create their client with `createProtectedAllauthClient` and
 // change nothing else. The server refuses a POST without it in allauth's envelope (400 `recaptcha_failed`, one
 // message for the whole form), which the pages already paint. The site key is the page's
 // (`spa-config.recaptchaSiteKey`, base/spa.py); empty, reCAPTCHA is off and nothing is added.
-import { type AllauthClient, type AllauthDeps, createAllauthClient, type SpaConfig } from '@erplora/ui/sdk';
-
-import { type RecaptchaEnv, recaptchaToken, TOKEN_FIELD } from '../../frontend/recaptcha';
+import {
+  type AllauthClient,
+  type AllauthDeps,
+  createAllauthClient,
+  RECAPTCHA_TOKEN_FIELD,
+  type RecaptchaEnv,
+  recaptchaToken,
+  type SpaConfig,
+} from '@erplora/ui/sdk';
 
 const BROWSER = '/_allauth/browser/v1';
 
@@ -47,7 +53,7 @@ export function withRecaptcha(fetchImpl: FetchImpl, siteKey: string, env: Recapt
     return fetchImpl(url, {
       ...init,
       headers: { ...(init.headers as Record<string, string> | undefined), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, [TOKEN_FIELD]: token ?? '' }),
+      body: JSON.stringify({ ...body, [RECAPTCHA_TOKEN_FIELD]: token ?? '' }),
     });
   };
 }
