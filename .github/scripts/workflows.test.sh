@@ -196,6 +196,11 @@ check("pick tells whether the branch picks many specs with e2e-specs.sh --many a
       and (pick.get("outputs") or {}).get("many") == f"${{{{ steps.{count_step.get('id')}.outputs.many }}}}")
 check("a branch that picks many specs gets the timeout of every spec; a few specs keep the short one",
       ejob.get("timeout-minutes") == "${{ (inputs.specs == 'all' || needs.pick.outputs.many == 'true') && 120 || 30 }}")
+free_disk = next((step for step in steps(ejob) if "/usr/local/lib/android" in str(step.get("run", ""))), {})
+check("a run of every spec, or of many, frees the runner's disk before the specs and says what is free before and after",
+      before(ejob, "/usr/local/lib/android", "pnpm e2e:ci")
+      and str(free_disk.get("if", "")) == "inputs.specs == 'all' || needs.pick.outputs.many == 'true'"
+      and str(free_disk.get("run", "")).count("df -h /") == 2)
 
 # --- nightly.yml: every spec, every night on main, with an issue for what comes out red ---------
 nightly_on = nightly.get(True) or {}

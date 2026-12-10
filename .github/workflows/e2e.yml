@@ -62,6 +62,16 @@ jobs:
           --health-timeout 3s
           --health-retries 30
     steps:
+      # Playwright keeps each test's raw trace (its events, network and screencast) until its worker ends, and one
+      # worker runs every spec: some gigabytes by the end of the suite, more than the runner of a private repository
+      # has free (saas#894, ENOSPC). A long run first drops toolchains this job never uses.
+      - name: Free the runner's disk for the traces of every spec
+        if: inputs.specs == 'all' || needs.pick.outputs.many == 'true'
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
       # The panel's Vite serves packages/ui. The whole history: the specs a branch changes are counted from where it
       # left main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
