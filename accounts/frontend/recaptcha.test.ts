@@ -2,10 +2,9 @@
 // `recaptcha_token`, Google's token of that door's action, added by the allauth client's `fetch`; the pages create
 // their client with `createProtectedAllauthClient`. The site key comes from the page (`spa-config.recaptchaSiteKey`,
 // base/spa.py); empty, reCAPTCHA is off and nothing is added.
-import { ALLAUTH_BROWSER_BASE } from '@erplora/ui/sdk';
+import { ALLAUTH_BROWSER_BASE, resetRecaptcha } from '@erplora/ui/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { resetRecaptcha } from '../../frontend/recaptcha';
 import { anonymous, fakeAllauth, pendingLoginCode } from './__tests__/allauth-server';
 import { createProtectedAllauthClient, RECAPTCHA_DOORS, recaptchaSiteKey, withRecaptcha } from './recaptcha';
 

@@ -1,8 +1,8 @@
 {% load i18n %}
 {% comment %}
   Google's attribution of reCAPTCHA Enterprise, under every form that asks it for a token (`data-recaptcha-action`,
-  frontend/recaptcha.ts). The badge Google paints is hidden (`.grecaptcha-badge`, the style frontend/recaptcha.ts puts
-  in with Google's script), which its terms allow only with this text in the visitor's flow (reCAPTCHA FAQ). Nothing
+  frontend/recaptcha.ts). The badge Google paints is hidden (`.grecaptcha-badge`, the style Google's loader of
+  `@erplora/ui/sdk` puts in with Google's script), which its terms allow only with this text in the visitor's flow (reCAPTCHA FAQ). Nothing
   when reCAPTCHA is off (RECAPTCHA_ENABLED, the default).
 {% endcomment %}
 {% if RECAPTCHA_SITE_KEY %}

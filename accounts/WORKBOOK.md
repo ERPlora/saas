@@ -347,7 +347,7 @@ Pasos:
 4. Dentro, va adonde iba (una página de erplora.com o el salto a un negocio) o a la **Entrada** con su sesión, que enseña sus negocios.
 Entra: correo, contraseña, el código y adónde iba (solo páginas de erplora.com).
 Sale: la sesión de ese navegador, que dura aunque se cierre el navegador; su nombre y su correo en el menú de usuario. Toda cuenta recibe el código por correo en cada entrada con contraseña, sin activarlo ni poder apagarlo (la única excepción, la cuenta de revisión de tienda que marca el personal, ACCOUNTS-F49); con la app autenticadora, después del código del correo se pide el de la app (ACCOUNTS-F05).
-Si falla: un correo o una contraseña que no casan, «La dirección de correo electrónico y/o la contraseña que ha indicado no son correctas.» debajo de la contraseña, igual exista o no la cuenta, con «¿Es tu primera vez? Crea tu cuenta». Un código equivocado, debajo del código. Con una sesión ya abierta, la **Entrada** enseña los negocios.
+Si falla: un correo o una contraseña que no casan, «La dirección de correo electrónico y/o la contraseña que ha indicado no son correctas.» debajo de la contraseña, igual exista o no la cuenta, con «¿Es tu primera vez? Crea tu cuenta». Un código equivocado, debajo del código. Si el servidor de correo rechaza el código, no se entra: la **Entrada** dice «No hemos podido enviar el correo ahora mismo. Vuelve a intentarlo en unos minutos.» y volver a pulsar «Entrar» manda uno nuevo. Si el servidor lo acepta pero no llega, **Revisa tu correo** dice «¿No te ha llegado? Vuelve a iniciar sesión y te enviaremos uno nuevo.». Los dos casos quedan en el registro del panel: el rechazo con su motivo y la entrega al servidor con su hora, para seguir ese correo en el servidor de correo. Con una sesión ya abierta, la **Entrada** enseña los negocios.
 Implicados: hubs (la **Entrada** con los negocios y el salto a un negocio)
 
 ### ACCOUNTS-F05 Entrar con el código de la app autenticadora o uno de recuperación
@@ -1055,7 +1055,7 @@ Implicados: support (el chat de soporte del panel)
   claves lo encienden sin tocar código; apagado, ni token, ni script, ni aviso, ni Google en la CSP)
   (`live.recaptcha`, mínimo `RECAPTCHA_MIN_SCORE` 0.5) delante de las puertas de allauth.headless en
   `accounts/bot_check.py` (400 `recaptcha_failed`; abre sin Google solo en `login`, `login_code` y
-  `mfa_authenticate`), aviso en `components/RecaptchaNotice.vue`; `tests/test_bot_check.py`. Detalle y runbook,
+  `mfa_authenticate`), aviso `RecaptchaNotice` de `@erplora/ui/components`; `tests/test_bot_check.py`. Detalle y runbook,
   README de la raíz, «Protección contra bots».
   Los pases del salto a un negocio tienen su propio freno: 20 en 5 minutos por cuenta (`HUB_LOGIN_RATELIMIT`, F28).
 - El alta abre la sesión del navegador y no devuelve credenciales por la API (el Hub recibe al usuario con el
