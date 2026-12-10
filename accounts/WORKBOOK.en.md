@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:b197dc8d780dd48baca2cbe4f830883982aa996d80cb597524da08d8111e11b5 -->
+<!-- generated from WORKBOOK.md sha256:a34c8e0dbc7cf9640ca9a2f0dcb5855936cef1af353e5c9f36530978114ff238 -->
 
 ## What it is for and who it is for
 
@@ -324,7 +324,7 @@ Steps:
 4. Once in, they go where they were going (a page of erplora.com or the jump to a business) or to the **Entrance** with their session, which shows their businesses.
 In: email, password, the code and where they were going (only pages of erplora.com).
 Out: that browser's session, which lasts even if the browser is closed; their name and their email in the user menu. Every account gets the code by email at each sign-in with a password, without turning it on and without being able to turn it off (the only exception, the store review account that staff mark, ACCOUNTS-F49); with the authenticator app, the app's code is asked after the email's (ACCOUNTS-F05).
-If it fails: an email or a password that do not match, "The email address and/or password you specified are not correct." under the password, whether the account exists or not, with "First time here? Create your account". A wrong code, under the code. With a session already open, the **Entrance** shows the businesses.
+If it fails: an email or a password that do not match, "The email address and/or password you specified are not correct." under the password, whether the account exists or not, with "First time here? Create your account". A wrong code, under the code. If the mail server refuses the code, nobody signs in: the **Entrance** says "We could not send the email right now. Try again in a few minutes." and tapping "Sign in" again sends a new one. If the server takes it but it does not arrive, **Check your email** says "Didn't get it? Sign in again and we will email you a new one.". Both cases stay in the panel's log: the refusal with its reason and the hand-over to the server with its time, to follow that mail at the mail server. With a session already open, the **Entrance** shows the businesses.
 Involved: hubs (the **Entrance** with the businesses and the jump to a business)
 
 ### ACCOUNTS-F05 Sign in with the authenticator app's code or a recovery one
