@@ -79,6 +79,7 @@ class TestAFirstFailure:
         assert before <= row["failed_at"] <= timezone.now()
         assert row == {
             "id": row["id"],
+            "custom_data": {},
             "hub_id": running.id,
             "stripe_invoice_id": "in_1",
             "stripe_subscription_id": "sub_1",
