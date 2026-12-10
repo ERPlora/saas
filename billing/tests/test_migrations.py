@@ -45,6 +45,7 @@ def test_billing_migrates_to_zero_and_back_with_its_data():
     call_command("migrate", "billing", "zero", verbosity=0)
     assert _tables().isdisjoint(BILLING_TABLES)
 
+    _immediately()
     call_command("migrate", "billing", verbosity=0)
     assert BILLING_TABLES <= _tables()
     assert TaxRule.objects.filter(country_code="ES", region_code="").exists()
@@ -104,7 +105,8 @@ def test_going_back_before_discounts_is_refused_while_a_code_gives_one():
     with pytest.raises(RuntimeError, match="give a discount"):
         call_command("migrate", "billing", "0011", verbosity=0)
 
-    assert PromoCode.objects.get().discount == given
+    # Going back undid the migrations after 0012 before 0012 refused: the row is read without their columns.
+    assert PromoCode.objects.values_list("code", "discount").get() == ("testers", given.pk)
 
 
 @pytest.mark.django_db
