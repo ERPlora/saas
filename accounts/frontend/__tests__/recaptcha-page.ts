@@ -1,9 +1,8 @@
 // Test helper of the sign-in's pages with reCAPTCHA on (accounts/frontend/recaptcha.ts): the page's site key in
 // `spa-config` (as base/spa.py writes it) and Google's `grecaptcha` already loaded, answering `token-for-<action>`.
 // `forgetRecaptcha` in an `afterEach` undoes both (the stubbed global goes with `vi.unstubAllGlobals`).
+import { resetRecaptcha } from '@erplora/ui/sdk';
 import { vi } from 'vitest';
-
-import { resetRecaptcha } from '../../../frontend/recaptcha';
 
 export const SITE_KEY = 'site-key';
 

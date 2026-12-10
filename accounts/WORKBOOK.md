@@ -1055,7 +1055,7 @@ Implicados: support (el chat de soporte del panel)
   claves lo encienden sin tocar código; apagado, ni token, ni script, ni aviso, ni Google en la CSP)
   (`live.recaptcha`, mínimo `RECAPTCHA_MIN_SCORE` 0.5) delante de las puertas de allauth.headless en
   `accounts/bot_check.py` (400 `recaptcha_failed`; abre sin Google solo en `login`, `login_code` y
-  `mfa_authenticate`), aviso en `components/RecaptchaNotice.vue`; `tests/test_bot_check.py`. Detalle y runbook,
+  `mfa_authenticate`), aviso `RecaptchaNotice` de `@erplora/ui/components`; `tests/test_bot_check.py`. Detalle y runbook,
   README de la raíz, «Protección contra bots».
   Los pases del salto a un negocio tienen su propio freno: 20 en 5 minutos por cuenta (`HUB_LOGIN_RATELIMIT`, F28).
 - El alta abre la sesión del navegador y no devuelve credenciales por la API (el Hub recibe al usuario con el
