@@ -145,10 +145,12 @@ class AccountAdapter(DefaultAccountAdapter):
         """
         brand = SimpleNamespace(name="ERPlora", domain=settings.PUBLIC_HOST)
         try:
-            return super().send_mail(template_prefix, email, {**context, "current_site": brand, **branded_mail.brand()})
+            super().send_mail(template_prefix, email, {**context, "current_site": brand, **branded_mail.brand()})
         except Exception as exc:  # noqa: BLE001 - any failure of the mail backend is reported, not left as a 500
             logger.exception("accounts.mail_failed kind=%s", template_prefix)
             raise MailNotSent from exc
+        # The mail server took it: a mail that never reaches the inbox is then traced at the server, by this time.
+        logger.info("accounts.mail_sent kind=%s", template_prefix)
 
     def render_mail(self, template_prefix, email, context, headers=None):
         """Every allauth mail leaves as text and as HTML on the common template (ACCOUNTS-F46).
