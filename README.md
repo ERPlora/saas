@@ -180,24 +180,24 @@ solo cubre la contraseña):
   `/hub-login/?hub=…&next=…` sigue funcionando tras Google. «Confirma que eres tú» de una cuenta solo de
   Google es entrar otra vez con Google (el mismo redirect, de vuelta a la página).
 
-## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto)
+## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto, encendido en `pre`)
 
 Ioan, 2026-10-22: «siempre que hay un form hay que meter recaptcha», «que no se vea en la pantalla» y «límites en
 los registros de login para que no intenten sin parar». Vuelve reCAPTCHA, que ADR-0154 había retirado: ahora
 **reCAPTCHA Enterprise por puntuación**, sin casilla ni puzle.
 
-**Desde el 2026-10-23 reCAPTCHA está APAGADO por defecto** (Ioan: «quitamos el reCAPTCHA y aplicamos el WAF»). El
-WAF del ALB (`ERPlora/aws`) frena el tráfico sospechoso en el borde y los **límites de intentos** (abajo, sin
-cambios) frenan la fuerza bruta. El código se queda entero, detrás de un interruptor, para encenderlo sin
-reconstruir nada si aparece spam:
+**reCAPTCHA nace APAGADO** (`RECAPTCHA_ENABLED` vale `False` por defecto) y se enciende por entorno: hoy está
+encendido en `pre` y apagado en `prod` y en local; producción se enciende cuando `pre` esté comprobado. Se suma al
+WAF del ALB (`ERPlora/aws`), que frena el tráfico sospechoso en el borde, y a los **límites de intentos** (abajo,
+sin cambios), que frenan la fuerza bruta; no los sustituye.
 
-- **Apagado** (`RECAPTCHA_ENABLED` ausente o `False`, lo normal en `prod`, `pre` y local): ningún formulario pide
+- **Apagado** (`RECAPTCHA_ENABLED` ausente o `False`, lo normal en `prod` y local): ningún formulario pide
   token ni se pregunta a Google; las páginas no cargan `enterprise.js`, no pintan el aviso, no llevan el estilo que
   oculta la insignia ni nombran a Google en la CSP ni en Trusted Types; `spa-config` no lleva `recaptchaSiteKey`. El
   registro avisa una vez por proceso (`recaptcha.disabled`).
-- **Encenderlo**: `RECAPTCHA_ENABLED=true` en el entorno de las tareas `saas*` (la definición de tarea o el secreto
-  `erplora/<env>/saas` de Secrets Manager, `ERPlora/aws`) más las dos claves (`RECAPTCHA_SITE_KEY` y
-  `RECAPTCHA_API_KEY`, que siguen en el secreto) y un despliegue nuevo de las tareas para que lo lean al arrancar.
+- **Encenderlo**: `"RECAPTCHA_ENABLED": "true"` en la web (`saas`) de su entorno en `deploy/app-env.json` y
+  desplegar; las dos claves (`RECAPTCHA_SITE_KEY` y `RECAPTCHA_API_KEY`) siguen en el secreto `erplora/<env>/saas`
+  de Secrets Manager (`ERPlora/aws`). Solo la web pinta formularios: el worker y la migración lo dejan apagado.
   Encendido, sin alguna de las dos claves el proceso **no arranca**. En local, lo mismo en `.env`. Todo lo que sigue
   describe cómo funciona encendido.
 
@@ -209,8 +209,9 @@ reconstruir nada si aparece spam:
   propósito: «Continuar con Google» (lo comprueba Google), el selector de idioma y la búsqueda de la tienda (no
   crean nada) y los formularios del panel, que ya piden una sesión.
 - **Cómo funciona**: la página carga `enterprise.js` de Google con la clave pública; al enviar, pide un token de
-  la acción (`frontend/recaptcha.ts`; en el panel lo añade el `fetch` del cliente de allauth,
-  `accounts/frontend/recaptcha.ts`) y lo manda en `recaptcha_token`. El servidor pregunta a Google con
+  la acción (el cargador y el token son de `@erplora/ui/sdk`, los mismos que usa el Hub; en la web pública los pide
+  `frontend/recaptcha.ts` y en el panel los añade el `fetch` del cliente de allauth, `accounts/frontend/recaptcha.ts`)
+  y lo manda en `recaptcha_token`. El servidor pregunta a Google con
   `live.recaptcha.verify_or_raise` antes de hacer nada: las puertas de allauth.headless en
   `accounts/bot_check.py` (400 `recaptcha_failed` en el sobre de allauth), contacto en `public/landing.py` y la demo
   en `public/demo.py` (`?state=unverified`). Se rechaza sin token, con un token no válido o de otro formulario y con
@@ -232,10 +233,11 @@ reconstruir nada si aparece spam:
   la entrada sigue abierta. 3) Si el registro dice `let_through=True` durante mucho rato, la entrada funciona solo
   con contraseña, código y límites: vigilar `too_many_login_attempts` en el mismo registro. Nada de esto pide
   desplegar código.
-- **Aviso**: la insignia de Google va oculta (`.grecaptcha-badge`, con un estilo que `frontend/recaptcha.ts` mete
-  junto al script de Google, nunca sin él), y por eso cada formulario lleva debajo «Este sitio está protegido por
-  reCAPTCHA y se aplican la Política de Privacidad y las Condiciones del Servicio de Google.» (en + es), como pide
-  Google.
+- **Aviso**: la insignia de Google va oculta (`.grecaptcha-badge`, con un estilo que el cargador de
+  `@erplora/ui/sdk` mete junto al script de Google, nunca sin él), y por eso cada formulario lleva debajo «Este sitio
+  está protegido por reCAPTCHA y se aplican la Política de Privacidad y las Condiciones del Servicio de Google.»
+  (en + es), como pide Google: en el panel, `RecaptchaNotice` de `@erplora/ui/components`; en la web pública,
+  `public/partials/recaptcha_notice.html`.
 - **Claves** (proyecto de Google Cloud `erplora`, tipo «puntuación»): `RECAPTCHA_SITE_KEY` (pública; la de
   producción vale para `erplora.com`, `erplora.es` y sus subdominios, y hay otra para `localhost`) y
   `RECAPTCHA_API_KEY` (secreta, la de la API de evaluaciones). En `prod` y `pre` viven en Secrets Manager y la
@@ -258,8 +260,8 @@ reconstruir nada si aparece spam:
   `https://recaptcha.google.com/recaptcha/` y `connect-src` `https://www.google.com/recaptcha/`
   (`live.recaptcha.with_recaptcha`); el panel mantiene nonce, `'strict-dynamic'` y Trusted Types, con la política
   `goog#html` que crea el script de Google y, en la política `default`, solo sus dos rutas
-  `https://www.google.com/recaptcha/` y `https://www.gstatic.com/recaptcha/` (`frontend/main.ts`; el resto de esos
-  orígenes, no).
+  `https://www.google.com/recaptcha/` y `https://www.gstatic.com/recaptcha/` (`RECAPTCHA_SCRIPT_ORIGINS` de
+  `@erplora/ui/sdk`, que `frontend/main.ts` da al shell; el resto de esos orígenes, no).
 - **Límites de intentos** (`ACCOUNT_RATE_LIMITS`, `config/settings/accounts.py`; por dirección de red, la que el ALB vio,
   `public.client_ip`, y por cuenta, en la caché compartida): 30 entradas por minuto por dirección; 5 contraseñas
   equivocadas en 5 minutos por dirección y por cuenta (la buena devuelve su intento); 10 altas por hora por
@@ -378,7 +380,8 @@ sin `CACHE_KEY_PREFIX` o sin una de las otras tres, en `environment` o en `secre
 ese fichero, por entorno y por familia de tareas (`saas`, `saas-cron`, `saas-migrate` y `saas-worker`; `pre` no
 tiene `saas-cron`): `STRIPE_EXPECTED_MODE`, `PUBLIC_INDEXING_ENABLED`, `AEAT_PRODUCTION_ENABLED` y
 `PLATFORM_INVOICING_ENABLED` en todas, y en la web (`saas`) `MICROSOFT_STORE_APP_ID`, `WHATSAPP_WEBHOOK_OVERRIDE_URL`
-(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar
+(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp), `RECAPTCHA_ENABLED` (hoy solo en `pre`: la
+comprobación de reCAPTCHA de los formularios públicos) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar
 uno es cambiar el fichero y desplegar. `CACHE_KEY_PREFIX`, las direcciones y los
 secretos siguen en `ERPlora/aws`. El despliegue (`ecs_deploy.py`, con `.github/scripts/app_env.py`) lee el
 fichero **del commit que despliega** y, antes de registrar nada, rechaza:

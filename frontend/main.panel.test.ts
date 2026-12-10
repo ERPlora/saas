@@ -106,7 +106,7 @@ describe('the panel', () => {
     fakeShell();
     await main.boot({});
     // Our code inserts `www.google.com/recaptcha/enterprise.js`, which inserts its release from `www.gstatic.com`
-    // (frontend/recaptcha.ts). reCAPTCHA by path only: nothing else of www.google.com or www.gstatic.com.
+    // (`@erplora/ui/sdk`). reCAPTCHA by path only: nothing else of www.google.com or www.gstatic.com.
     expect(shellOptions().trustedScriptOrigins).toEqual([
       'https://js.stripe.com',
       'https://www.google.com/recaptcha/',

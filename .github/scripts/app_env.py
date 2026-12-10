@@ -44,6 +44,7 @@ SETTINGS = {
     "AEAT_PRODUCTION_ENABLED": BOOLEAN,
     "PLATFORM_INVOICING_ENABLED": BOOLEAN,
     "PUBLIC_INDEXING_ENABLED": BOOLEAN,
+    "RECAPTCHA_ENABLED": BOOLEAN,
     "STRIPE_EXPECTED_MODE": (re.compile(r"live|test"), "live or test"),
     "GA_MEASUREMENT_ID": (re.compile(r"G-[0-9A-Z]{4,16}"), "a measurement ID of Google Analytics (G-...)"),
     "MICROSOFT_STORE_APP_ID": (re.compile(r"[0-9A-Z]{12}"), "the 12-character product ID of the Store listing"),

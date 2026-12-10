@@ -35,6 +35,7 @@ import {
   createLiveClient,
   type LiveClient,
   provideLiveClient,
+  RECAPTCHA_SCRIPT_ORIGINS,
   readSpaConfig,
 } from '@erplora/ui/sdk';
 // After the shell's theme, so the SaaS's typeface (IBM Plex) wins the cascade.
@@ -83,13 +84,6 @@ function userMenuItems(doc: Document): ShellUserMenuItem[] {
  * The CSP's `script-src` still decides page by page (the account surface names no Stripe, `base/csp.py`).
  */
 const TRUSTED_SCRIPT_ORIGINS = ['https://js.stripe.com'] as const;
-/**
- * reCAPTCHA Enterprise on the sign-in's pages, only while it is switched on (`spa-config.recaptchaSiteKey`; off by
- * default): our code sets `www.google.com/recaptcha/enterprise.js` as a string and that loader sets its release from
- * `www.gstatic.com/recaptcha/` the same way (frontend/recaptcha.ts): those two paths only, nothing else of Google's
- * origins.
- */
-const RECAPTCHA_SCRIPT_ORIGINS = ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'] as const;
 /** The entry's own texts (the user menu), merged with the apps' catalogues under `saas`; and, at the top, the shell's
  *  texts the panel says otherwise (`notFound`: the panel, not a hub). */
 const ENTRY_CATALOGUES = { 'frontend/locale/en.json': en, 'frontend/locale/es.json': es };
