@@ -330,6 +330,7 @@ class TestWhatItSays:
         unread = {"id", "created_at", "updated_at"}
         assert {name: value for name, value in row.items() if name not in unread} == {
             **self.SEALED,
+            "custom_data": {},
             "kind": "credit_note",
             "hub_id": invoiced.hub_id,
             "billing_profile_id": invoiced.billing_profile_id,
@@ -429,6 +430,7 @@ class TestItsLines:
         corrected = two_lines.lines.get(stripe_line_id="il_module")
         assert line == {
             "id": line["id"],
+            "custom_data": {},
             "invoice_id": rectifying().get().id,
             "position": 1,
             "description": "1 × Inventory",

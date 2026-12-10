@@ -62,6 +62,7 @@ def test_module_holds_only_what_the_saas_sells():
     """Name, texts, icon, category and documentation come from shared.app."""
     assert {field.name for field in Module._meta.get_fields()} == {
         "id",
+        "custom_data",
         "slug",
         "tier",
         "price_monthly_cents",
