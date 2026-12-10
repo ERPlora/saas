@@ -108,9 +108,8 @@ test('«Delete» lives in the business’s Settings and asks for the name; delet
 });
 
 // flow: ninguno — regression test of Businesses. A page declares its live data when it
-// mounts, so its stream (`GET /api/live?s=…`) opens once, with what the bell of the topbar follows; a second
-// subscription arriving after the first open makes the SDK reopen it, and the first request ends `ERR_ABORTED`
-// (`watchLiveStreams`, page-events.ts).
+// mounts, so its stream (`GET /api/live?s=…`) opens once, with what the bell of the topbar follows; a subscription
+// arriving later would be added to the open stream with a POST, never open another (`watchLiveStreams`, page-events.ts).
 
 test('Businesses opens its live stream once, with everything the page shows', async ({ page }) => {
   const streams = watchLiveStreams(page);
