@@ -13,7 +13,7 @@ import pytest
 from django.conf import settings
 from django.core import checks
 from django.test import Client, RequestFactory
-from live import operations
+from live import batch, operations
 from live.executor import BYE_FRAME, Executor, Stream, Subscription
 from live.live_registry import session_events
 from live.operations import get as get_operation
@@ -101,7 +101,7 @@ def test_a_tab_whose_session_lives_stays_and_reruns_nothing(page, ana, password,
     phone = sign_in(Client(), ana.email, password)
     laptop_tab, phone_tab = tab(laptop, ana, page), tab(phone, ana, page)
     runs = []
-    monkeypatch.setattr(Executor, "_run_one", lambda self, stream, sub: runs.append(sub.id))
+    monkeypatch.setattr(batch, "run", lambda stream, subs, post: runs.extend(sub.id for sub in subs))
 
     response = laptop.post("/api/accounts/sessions/close_others", content_type="application/json", HTTP_HOST=HOST)
 
