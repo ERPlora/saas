@@ -94,6 +94,11 @@
   color: var(--ep-muted, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.55));
   font-size: 0.85rem;
 }
+/* On a page with a form protected by reCAPTCHA, Google's badge sits in the bottom right corner, where the legal links
+   end once the page is scrolled to its end. */
+body:has(form[data-recaptcha-site-key]) .ep-footer__bottom {
+  padding-bottom: var(--ep-recaptcha-badge-room);
+}
 .ep-footer__legal {
   display: inline-flex;
   flex-wrap: wrap;

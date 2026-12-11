@@ -6,6 +6,8 @@
 import { ionIconSrc } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonCard, IonCardContent, IonContent, IonHeader, IonIcon, IonPage, IonToolbar } from '@ionic/vue';
 
+import { recaptchaSiteKey } from '../recaptcha';
+
 defineProps<{
   /** The monospaced line under «ERPlora Cloud» (already translated). */
   subtitle: string;
@@ -14,6 +16,8 @@ defineProps<{
 /** Home of the SaaS: the root, which Django sends to the launcher. */
 const HOME = '/';
 const BACK_ICON = ionIconSrc('lucide:arrow-left');
+/** With reCAPTCHA on, Google's badge sits in the bottom right corner, where the foot's last line ends. */
+const protectedPage = Boolean(recaptchaSiteKey());
 </script>
 
 <template>
@@ -41,7 +45,7 @@ const BACK_ICON = ionIconSrc('lucide:arrow-left');
     </ion-header>
 
     <ion-content class="auth-content">
-      <div class="login-shell">
+      <div :class="['login-shell', { 'login-shell--protected': protectedPage }]">
         <div class="auth-card">
           <div class="brand">
             <span
@@ -107,6 +111,9 @@ ion-router-outlet#main.split-pane-main > .ion-page > ion-content.auth-content::p
   display: grid;
   place-items: center;
   padding: 2rem 1rem;
+}
+.login-shell--protected {
+  padding-bottom: var(--ep-recaptcha-badge-room);
 }
 .auth-card {
   width: 100%;
