@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:a5c104ee2ea87f1016b4f2d1d80d810be4d17fc9f8d20eb6fb9d57d5d374e235 -->
+<!-- generated from WORKBOOK.md sha256:45bf72670557a5a3369423ad319ae08fcfd5d4de72cdc8a794b0d94768000efb -->
 
 ## What it is for and who it is for
 
@@ -69,6 +69,10 @@ Who uses it:
 - **Odoo and Dolibarr**: a real demo, with no account and no card, that opens in the browser, lasts a limited time and
   is deleted with everything inside it; whoever wants to keep their work creates their own account
   (https://demo.odoo.com, https://www.dolibarr.org/onlinedemo).
+- **Fresha, SumUp, Clover and Business Central**: neither the home nor the pricing page names other products or gives
+  their prices; Square, Toast, Lightspeed, Shopify and Holded do it, at most, on separate comparison pages, dated and
+  sourced, which still go out of date (https://www.fresha.com/es/pricing, https://www.sumup.com/es-es/precios/,
+  https://www.clover.com/pricing, https://squareup.com/gb/en/compare/square-vs-toast, https://www.shopify.com/compare).
 
 ## Before you start
 
@@ -81,12 +85,12 @@ Who uses it:
 
 ### Home
 The headline "One ERP. Infinite configurations. Yours." with "Start free", "Try the demo" and "Downloads"; below, the
-strip "For businesses of every size", what a typical set of tools costs against ERPlora, the platform, the apps, the
-counter app, the plans, a comparison, the closing call and the contact.
+strip "For businesses of every size", the platform, the apps, the counter app, the ecosystem, the plans, more apps,
+the closing call and the contact.
 
 ### Plans and prices
-"Start free. Scale when you need it." with one card per plan on sale, the table of what each plan includes, the
-comparisons with other ERPs and the frequently asked questions.
+"Start free. Scale when you need it." with one card per plan on sale, the table of what each plan includes and
+the frequently asked questions.
 
 ### Plan detail
 The name, the description, the monthly price per hub with the VAT note, "What's included", the button to get started
@@ -197,11 +201,11 @@ Actor: visitor
 Screen: Home
 Steps:
 1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads".
-2. Scrolling down they find what they would pay separately for invoicing, inventory, customers and sales (with the total added up from those rows) against ERPlora's cheapest plan, the platform, the featured apps, the counter app, the ecosystem, the plans, a comparison, more apps, the closing call and the contact form.
+2. Scrolling down they find the platform, the featured apps, the counter app, the ecosystem, the plans (every one includes all the apps and each card gives its price per hub), more apps, the closing call and the contact form.
 3. The six featured apps and the twelve of the "build to fit" block are the first of the published catalogue by section and name; the plan cards are the plans on sale, the free one first.
 In: the published app catalogue and the plans on sale.
 Out: nothing saved; the structured data of the organisation and of the application (PUBLIC-F14).
-If it fails: without published apps the apps blocks are left out; without plans on sale, the plans block. The cards state the price without VAT with its note, never a total with VAT. The home's figures are not typed by hand: the number of apps, the prices and the table's total come from the data.
+If it fails: without published apps the apps blocks are left out; without plans on sale, the plans block. The cards state the price without VAT with its note, never a total with VAT. The home's figures are not typed by hand: the number of apps and the prices come from the data. The home speaks only of ERPlora: it names no other product and gives no other product's price.
 Involved: hubs (the plans), apps (the catalogue), accounts (the entrance)
 
 ### PUBLIC-F02 See the plans and the prices
@@ -212,10 +216,10 @@ Steps:
 1. The person opens "Pricing" and sees "Start free. Scale when you need it.", that every plan includes all the apps, and one card per plan one can start with (Free, Starter and Standard), with the monthly price per hub, its features, how many apps can be turned on at once ("Up to 20 apps turned on at once"; with no cap, "All the apps turned on at once"), the assistant and WhatsApp messages a month and, on the plans that include it, "Your own domain for your website (www.yourbusiness.com)".
 2. If the plan has an annual price, the card states the year's price and the months it saves ("≈ €299.90/year · 2 months free"), worked out from the two prices; if every paid plan saves the same, the header says it once ("Pay for the year and get 2 months free.").
 3. Further down, "More capacity": the upgrade plans (today Pro, Enterprise and Max), each with its monthly and annual price, its description and its features, and "Available once you are on Starter" instead of the sign-up button; one button, "Start free and upgrade whenever you want", leads to the sign-in screen.
-4. Then the table of what each plan includes (the upgrade plans too), with the apps each one can have turned on at once, the same cap the Hub applies ("Unlimited" with no cap), and its "Own domain" ("For your website" or "Not included"); the comparisons with other ERPs and the frequently asked questions, where the one on switching plans explains that moving down turns no app off: with more apps turned on than the new cap, they stay on and no more can be turned on until under it, and the one on VAT ("Is VAT included in these prices?") says that prices exclude VAT and that, for now, ERPlora only sells to payers billed in Spain: the VAT comes from the billing address; the mainland and the Balearic Islands add 21%; the Canary Islands, Ceuta and Melilla go without VAT and only to businesses and professionals, who give their tax ID and account for the IGIC or the IPSI themselves. Nothing is offered by contact.
+4. Then the table of what each plan includes (the upgrade plans too), with the apps each one can have turned on at once, the same cap the Hub applies ("Unlimited" with no cap), and its "Own domain" ("For your website" or "Not included"), with the sentence that every plan is priced per hub and one hub covers all the devices and users; and the frequently asked questions, where the one on switching plans explains that moving down turns no app off: with more apps turned on than the new cap, they stay on and no more can be turned on until under it, and the one on VAT ("Is VAT included in these prices?") says that prices exclude VAT and that, for now, ERPlora only sells to payers billed in Spain: the VAT comes from the billing address; the mainland and the Balearic Islands add 21%; the Canary Islands, Ceuta and Melilla go without VAT and only to businesses and professionals, who give their tax ID and account for the IGIC or the IPSI themselves. Nothing is offered by contact.
 In: the plans on sale, the upgrade plans too (active and not internal), in the order staff give them.
 Out: nothing saved; the structured data of the frequently asked questions, taken from the same list as the accordion.
-If it fails: without plans on sale, the page says so, offers "Contact us" and paints neither tables nor "More capacity"; without upgrade plans, there is no "More capacity". If the annual price saves no whole month, the card states only the year's price, without "months free". A plan without assistant or WhatsApp messages does not name them; one without an own domain does not name it either, and if no plan on sale includes one, the table has no such column. Neither the VAT question nor the note under the prices says that ERPlora sells to a country the payment does not sell to (VIES, the reverse charge, the United Kingdom).
+If it fails: without plans on sale, the page says so, offers "Contact us" and paints neither tables nor "More capacity"; without upgrade plans, there is no "More capacity". If the annual price saves no whole month, the card states only the year's price, without "months free". A plan without assistant or WhatsApp messages does not name them; one without an own domain does not name it either, and if no plan on sale includes one, the table has no such column. Neither the VAT question nor the note under the prices says that ERPlora sells to a country the payment does not sell to (VIES, the reverse charge, the United Kingdom). The page does not compare itself with other products: it names none and gives none of their prices.
 Involved: hubs (the plans), billing (the charge, PUBLIC-F04; who is sold to, BILLING-F02)
 
 ### PUBLIC-F03 See the detail of a plan
@@ -277,10 +281,10 @@ Screen: Home, Plans and prices, Features, Collaborate
 Steps:
 1. The person reads the home, Plans and prices, the product pages and Collaborate to get an idea of what ERPlora does.
 2. Everything named exists today in the apps: point of sale, invoicing with VeriFactu, inventory, customers, appointments and bookings, staff and time tracking, kitchen and tables.
-3. The table of what one would pay separately lists only functions the apps cover and its total is the sum of its rows.
+3. No page names a product of the competition or gives its price: the web speaks only of ERPlora.
 In: nothing; the pages' text, checked against the product's apps.
 Out: nothing saved.
-If it fails: an online shop, accounting, payroll, support tickets, TicketBAI, the 303, 390 and 347 tax returns, warehouses with lots and expiry dates and bank reconciliation are not advertised, because no app does them; an own domain is advertised only on the plans that include it and only for the business's public website, never for the app, which stays at its erplora.com address (HUBS-F17): the card of each of those plans, its column in the Plans and prices table and the terms of use, which name those plans, say so; with no plan on sale that includes one, none of those pages names it; the industries strip names the businesses served today (hospitality, retail, hair and beauty, professional services). The comparisons with other products may name what those do.
+If it fails: an online shop, accounting, payroll, support tickets, TicketBAI, the 303, 390 and 347 tax returns, warehouses with lots and expiry dates and bank reconciliation are not advertised, because no app does them; an own domain is advertised only on the plans that include it and only for the business's public website, never for the app, which stays at its erplora.com address (HUBS-F17): the card of each of those plans, its column in the Plans and prices table and the terms of use, which name those plans, say so; with no plan on sale that includes one, none of those pages names it; the industries strip names the businesses served today (hospitality, retail, hair and beauty, professional services).
 Involved: hubs (the copy of each plan and whether it includes an own domain; HUBS-F17)
 
 ### PUBLIC-F08 Read what the web says about security, data and availability

@@ -55,17 +55,6 @@ CONTACT_ANCHOR = "#contacto"
 #: What the limiter gets when no address can be read: never the source of a real connection.
 UNKNOWN_ADDRESS = "0.0.0.0"
 
-#: «One platform, one invoice» of the home: what each function costs in the tool a small business
-#: typically pays for it (public vendor pricing, 2026), in euros a month. Only functions the apps of the
-#: Hub cover today (no accounting, payroll, support-ticket or online-shop row); the total is their sum.
-#: The point of sale is the average of Lightspeed Restaurant Basic (89) and Square for Restaurants Plus (59).
-TYPICAL_STACK = (
-    (gettext_lazy("Electronic invoicing"), "FacturaDirecta / Holded", 39),
-    (gettext_lazy("Inventory"), "Zoho Inventory / Sortly", 89),
-    (gettext_lazy("CRM"), "HubSpot / Pipedrive", 95),
-    (gettext_lazy("Point of sale"), "Lightspeed / Square", 74),
-)
-
 #: The topics another page may open the form on (``/contact/?subject=<key>``), and how the mail
 #: to support names them (internal, in English like the rest of the mail). Any other value is ignored.
 CONTACT_TOPICS = {
@@ -169,7 +158,6 @@ def home(request: HttpRequest) -> HttpResponse:
             "plans": [
                 pricing.plan_card(plan) for plan in plans.plans if not plan.upgrade_only
             ],
-            "cheapest_plan": pricing.plan_card(entry) if entry else None,
             "featured_apps": [
                 {**app, "eyebrow": f"{n:02d} · {app['category_label'] or _('App')}"}
                 for n, app in enumerate(apps[:FEATURED_COUNT], start=1)
@@ -178,11 +166,6 @@ def home(request: HttpRequest) -> HttpResponse:
             "total_apps": len(apps),
             "contact_trial_note": contact_trial_note(pricing.trial_days(plans)),
             **contact_form_context(request),
-            "typical_stack": [
-                {"function": function, "tool": tool, "cost": cost}
-                for function, tool, cost in TYPICAL_STACK
-            ],
-            "typical_stack_total": sum(cost for _, _, cost in TYPICAL_STACK),
             # Built here so the price tracks Plan: a price typed into the template is the number
             # an answer engine quotes all year.
             "json_ld_organization": json_ld(

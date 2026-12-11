@@ -404,11 +404,10 @@ def index(request: HttpRequest) -> HttpResponse:
     plans = plans_on_sale(request)
     days = trial_days(plans)
     faq = faq_items(days)
-    entry = cheapest(plans)
     signable = signable_cards(plans)
     upgrades = upgrade_cards(plans) if signable else []
     custom_domain_column = bool(custom_domain_plans(plans))
-    shown = ["plans", *(["upgrades"] if upgrades else []), *(["compare"] if signable else []), "competitors", "faq"]
+    shown = ["plans", *(["upgrades"] if upgrades else []), *(["compare"] if signable else []), "faq"]
     return render(
         request,
         "public/pricing/index.html",
@@ -416,7 +415,6 @@ def index(request: HttpRequest) -> HttpResponse:
             "plans_main": signable,
             "plans_upgrade": upgrades,
             "soft": section_surfaces(shown),
-            "cheapest_plan": plan_card(entry) if entry else None,
             "trial_note": trial_note(days),
             "months_free": common_months_free(plans),
             "custom_domain_column": custom_domain_column,

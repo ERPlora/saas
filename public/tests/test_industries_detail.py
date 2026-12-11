@@ -275,6 +275,22 @@ def test_each_onward_link_is_a_real_link_and_not_a_slot_that_does_not_exist(
     assert 'slot="footer"' not in main
 
 
+@pytest.mark.parametrize(
+    ("language", "sentence"),
+    [
+        ("en", "What each plan includes: one price per business, every app included and no per-user fees."),
+        ("es", "Qué incluye cada plan: un precio por negocio, todas las apps incluidas y sin coste por usuario."),
+    ],
+)
+def test_the_pricing_card_says_what_the_plans_include_and_compares_with_nobody(
+    client, salon, entry_plan, language, sentence
+):
+    main = _main(_page(client, headers={"accept-language": language}).content.decode())
+
+    assert sentence in main
+    assert "how we compare" not in main and "cómo nos comparamos" not in main
+
+
 def test_the_link_check_ignores_the_footer(client, salon, entry_plan):
     """Control: the footer links to /industries/ on every public page, so the assertions above
     would pass on an untouched template if they read the whole document."""

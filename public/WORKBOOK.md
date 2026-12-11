@@ -77,6 +77,10 @@ Quién la usa:
 - **Odoo y Dolibarr**: una demo de verdad, sin cuenta ni tarjeta, que se abre en el navegador, dura un tiempo
   limitado y se borra con todo lo que tenga dentro; quien quiere conservar su trabajo crea su propia cuenta
   (https://demo.odoo.com, https://www.dolibarr.org/onlinedemo).
+- **Fresha, SumUp, Clover y Business Central**: ni la portada ni la página de precios nombran otros productos ni dan
+  sus precios; Square, Toast, Lightspeed, Shopify y Holded lo hacen, como mucho, en páginas de comparación aparte,
+  con fecha y fuente, que aun así caducan (https://www.fresha.com/es/pricing, https://www.sumup.com/es-es/precios/,
+  https://www.clover.com/pricing, https://squareup.com/gb/en/compare/square-vs-toast, https://www.shopify.com/compare).
 
 ## Antes de empezar
 
@@ -89,12 +93,12 @@ Quién la usa:
 
 ### Portada
 El titular «Un ERP. Infinitas configuraciones. Tuyo.» con «Empieza gratis», «Prueba la demo» y «Descargas»; debajo,
-la franja «Para negocios de cualquier tamaño», lo que cuesta un conjunto típico de herramientas frente a ERPlora, la
-plataforma, las apps, la app del mostrador, los planes, una comparativa, la llamada final y el contacto.
+la franja «Para negocios de cualquier tamaño», la plataforma, las apps, la app del mostrador, el ecosistema, los
+planes, más apps, la llamada final y el contacto.
 
 ### Planes y precios
 «Empieza gratis. Escala cuando lo necesites.» con una tarjeta por plan a la venta, la tabla de lo incluido en cada
-plan, las comparativas con otros ERP y las preguntas frecuentes.
+plan y las preguntas frecuentes.
 
 ### Detalle de un plan
 El nombre, la descripción, el precio mensual por hub con la nota de IVA, «Qué incluye», el botón para empezar y
@@ -207,11 +211,11 @@ Actor: visitante
 Pantalla: Portada
 Pasos:
 1. La persona abre erplora.com y ve «Un ERP. Infinitas configuraciones. Tuyo.» con tres botones: «Empieza gratis», «Prueba la demo» y «Descargas».
-2. Al bajar encuentra lo que pagaría por separado por facturación, inventario, clientes y venta (con el total sumado de esas filas) frente al plan más barato de ERPlora, la plataforma, las apps destacadas, la app del mostrador, el ecosistema, los planes, una comparativa, más apps, la llamada final y el formulario de contacto.
+2. Al bajar encuentra la plataforma, las apps destacadas, la app del mostrador, el ecosistema, los planes (todos incluyen todas las apps y cada tarjeta da su precio por hub), más apps, la llamada final y el formulario de contacto.
 3. Las seis apps destacadas y las doce del bloque «a tu medida» son las primeras del catálogo publicado por sección y nombre; las tarjetas de plan son los planes a la venta, el gratuito primero.
 Entra: el catálogo de apps publicado y los planes a la venta.
 Sale: nada guardado; los datos estructurados de la organización y de la aplicación (PUBLIC-F14).
-Si falla: sin apps publicadas se omiten los bloques de apps; sin planes a la venta, el bloque de planes. Las tarjetas dicen el precio sin IVA con su nota, nunca un total con IVA. Las cifras de la portada no se escriben a mano: el número de apps, los precios y el total de la tabla salen de los datos.
+Si falla: sin apps publicadas se omiten los bloques de apps; sin planes a la venta, el bloque de planes. Las tarjetas dicen el precio sin IVA con su nota, nunca un total con IVA. Las cifras de la portada no se escriben a mano: el número de apps y los precios salen de los datos. La portada habla solo de ERPlora: no nombra otros productos ni da sus precios.
 Implicados: hubs (los planes), apps (el catálogo), accounts (la entrada)
 
 ### PUBLIC-F02 Ver los planes y los precios
@@ -222,10 +226,10 @@ Pasos:
 1. La persona abre «Precios» y ve «Empieza gratis. Escala cuando lo necesites.», que todos los planes incluyen todas las apps, y una tarjeta por plan con el que se puede empezar (Gratis, Starter y Standard), con el precio mensual por hub, sus características, cuántas apps se pueden tener activadas a la vez («Hasta 20 apps activadas a la vez»; sin tope, «Todas las apps activadas a la vez»), los mensajes al mes del asistente y de WhatsApp y, en los planes que lo incluyen, «Dominio propio para tu web (www.tunegocio.com)».
 2. Si el plan tiene precio anual, la tarjeta dice el precio del año y los meses que ahorra («≈ 299,90 €/año · 2 meses gratis»), calculados de los dos precios; si todos los planes de pago ahorran lo mismo, la cabecera lo dice una vez («Paga el año y llévate 2 meses gratis.»).
 3. Más abajo, «Más capacidad»: los planes de mejora (hoy Pro, Enterprise y Max), cada uno con su precio mensual y anual, su descripción y sus características, y «Disponible al pasar a Starter» en lugar del botón de alta; un solo botón, «Empieza gratis y mejora cuando quieras», lleva a la pantalla de entrar.
-4. Después, la tabla de lo incluido en cada plan (también los de mejora), con las apps activadas a la vez de cada uno, el mismo tope que aplica el Hub («Ilimitadas» sin tope), y su «Dominio propio» («Para tu web» o «No incluido»); las comparativas con otros ERP y las preguntas frecuentes, donde la de cambiar de plan explica que bajar no apaga ninguna app: con más apps activadas que el tope nuevo, se quedan activadas y no se pueden activar más hasta estar por debajo, y la del IVA («¿Estos precios llevan el IVA incluido?») dice que los precios son sin IVA y que, por ahora, solo se vende a quien se factura en España: el IVA sale de la dirección de facturación; península y Baleares suman el 21 %; Canarias, Ceuta y Melilla van sin IVA y solo a empresas y profesionales, que dan su NIF y declaran ellas el IGIC o el IPSI. Nada se ofrece por contacto.
+4. Después, la tabla de lo incluido en cada plan (también los de mejora), con las apps activadas a la vez de cada uno, el mismo tope que aplica el Hub («Ilimitadas» sin tope), y su «Dominio propio» («Para tu web» o «No incluido»), con la frase de que cada plan se cobra por hub y un hub cubre todos los dispositivos y usuarios; y las preguntas frecuentes, donde la de cambiar de plan explica que bajar no apaga ninguna app: con más apps activadas que el tope nuevo, se quedan activadas y no se pueden activar más hasta estar por debajo, y la del IVA («¿Estos precios llevan el IVA incluido?») dice que los precios son sin IVA y que, por ahora, solo se vende a quien se factura en España: el IVA sale de la dirección de facturación; península y Baleares suman el 21 %; Canarias, Ceuta y Melilla van sin IVA y solo a empresas y profesionales, que dan su NIF y declaran ellas el IGIC o el IPSI. Nada se ofrece por contacto.
 Entra: los planes a la venta, también los de mejora (activos y no internos), en el orden que les da el personal.
 Sale: nada guardado; los datos estructurados de las preguntas frecuentes, salidos de la misma lista que el desplegable.
-Si falla: sin planes a la venta, la página lo dice, ofrece «Contáctanos» y no pinta tablas ni «Más capacidad»; sin planes de mejora, no hay «Más capacidad». Si el precio anual no ahorra ningún mes entero, la tarjeta dice solo el precio del año, sin «meses gratis». Un plan sin mensajes de asistente o de WhatsApp no los nombra; uno sin dominio propio tampoco lo nombra, y si ningún plan a la venta lo incluye, la tabla no tiene esa columna. Ni la pregunta del IVA ni la nota de debajo de los precios dicen que se vende a un país al que el pago no vende (VIES, inversión del sujeto pasivo, Reino Unido).
+Si falla: sin planes a la venta, la página lo dice, ofrece «Contáctanos» y no pinta tablas ni «Más capacidad»; sin planes de mejora, no hay «Más capacidad». Si el precio anual no ahorra ningún mes entero, la tarjeta dice solo el precio del año, sin «meses gratis». Un plan sin mensajes de asistente o de WhatsApp no los nombra; uno sin dominio propio tampoco lo nombra, y si ningún plan a la venta lo incluye, la tabla no tiene esa columna. Ni la pregunta del IVA ni la nota de debajo de los precios dicen que se vende a un país al que el pago no vende (VIES, inversión del sujeto pasivo, Reino Unido). La página no se compara con otros productos: no los nombra ni da sus precios.
 Implicados: hubs (los planes), billing (el cobro, PUBLIC-F04; a quién se vende, BILLING-F02)
 
 ### PUBLIC-F03 Ver el detalle de un plan
@@ -287,10 +291,10 @@ Pantalla: Portada, Planes y precios, Características, Colabora
 Pasos:
 1. La persona lee la portada, Planes y precios, las páginas de producto y Colabora para hacerse una idea de qué hace ERPlora.
 2. Todo lo que se nombra existe hoy en las apps: punto de venta, facturación con VeriFactu, inventario, clientes, citas y reservas, personal y control horario, cocina y mesas.
-3. La tabla de lo que se pagaría por separado solo lista funciones que las apps cubren y su total es la suma de sus filas.
+3. Ninguna página nombra un producto de la competencia ni da su precio: la web habla solo de ERPlora.
 Entra: nada; el texto de las páginas, contrastado con las apps del producto.
 Sale: nada guardado.
-Si falla: no se anuncia tienda online, contabilidad, nóminas, tickets de soporte, TicketBAI, los modelos 303, 390 y 347, almacenes con lotes y caducidades ni conciliación bancaria, porque ninguna app los hace; el dominio propio se anuncia solo en los planes que lo incluyen y solo para la web pública del negocio, nunca para la aplicación, que sigue en su dirección de erplora.com (HUBS-F17): lo dicen la tarjeta de cada uno de esos planes, su columna en la tabla de Planes y precios y los términos de uso, que nombran esos planes; sin ningún plan a la venta que lo incluya, no lo nombra ninguna de esas páginas; la franja de sectores nombra los negocios que se sirven hoy (hostelería, comercio, peluquería y estética, servicios profesionales). Las comparativas con otros productos pueden nombrar lo que hacen ellos.
+Si falla: no se anuncia tienda online, contabilidad, nóminas, tickets de soporte, TicketBAI, los modelos 303, 390 y 347, almacenes con lotes y caducidades ni conciliación bancaria, porque ninguna app los hace; el dominio propio se anuncia solo en los planes que lo incluyen y solo para la web pública del negocio, nunca para la aplicación, que sigue en su dirección de erplora.com (HUBS-F17): lo dicen la tarjeta de cada uno de esos planes, su columna en la tabla de Planes y precios y los términos de uso, que nombran esos planes; sin ningún plan a la venta que lo incluya, no lo nombra ninguna de esas páginas; la franja de sectores nombra los negocios que se sirven hoy (hostelería, comercio, peluquería y estética, servicios profesionales).
 Implicados: hubs (los textos de cada plan y si incluye dominio propio; HUBS-F17)
 
 ### PUBLIC-F08 Leer lo que la web dice de seguridad, datos y disponibilidad
@@ -788,15 +792,15 @@ Implicados: PUBLIC-F24 (la página de la app enlaza aquí, y los bloques de tel�
   «free and premium» de Gratis y Starter por «All apps included» y la tabla no tiene fila «Apps included»: `included_level` queda dormido (modelo, Tienda y checkout) para cuando haya un módulo
   `premium`. Bajar de plan no borra ni apaga nada, y lo que excede el plan nuevo (apps activadas, usuarios, archivos) se
   conserva sin poder añadir más (respuesta «switch» del FAQ).
-  El resto de la web pública tampoco vende niveles de apps: la cabecera de planes, el ecosistema y la comparativa de la portada, `llms.txt`, las
+  El resto de la web pública tampoco vende niveles de apps: la cabecera de planes y el ecosistema de la portada, `llms.txt`, las
   descargas, la tienda (sin insignia «Premium» ni filtro de acceso: `?premium=` se ignora y toda app se ofrece a 0 en
   su JSON-LD), los sectores, «Sobre nosotros» y la cláusula 1 de las condiciones dicen que todos los planes incluyen
   todas las apps. La web no lee la marca `premium` (reservada, sin uso hoy).
-- Promesas (F07, F08): la tabla de la portada es `landing.TYPICAL_STACK` (total sumado); las listas de frases
+- Promesas (F07, F08): las listas de frases
   prohibidas están en `public/tests/test_product.py` (`UNSHIPPED_CLAIMS`, `UNVERIFIED_SECURITY_CLAIMS` y
   `APP_TIER_CLAIMS`, los niveles de apps). `public/tests/test_site_consistency.py` lee todas las páginas ya pintadas, en
-  los dos idiomas: un solo correo de soporte, el plan gratuito por su nombre en el idioma de la página, ninguna librería y
-  ninguna promesa de que los datos no salen de la UE. El
+  los dos idiomas: un solo correo de soporte, el plan gratuito por su nombre en el idioma de la página, ninguna librería,
+  ninguna promesa de que los datos no salen de la UE y ninguna marca de la competencia. El
   balanceador acepta TLS 1.2 y 1.3 (`ssl_policy` de ERPlora/aws).
 - Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El dictado, en el
   hub y en el panel, lo reconoce el reconocimiento de voz del navegador o del dispositivo, y en Chrome ese

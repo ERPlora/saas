@@ -81,8 +81,9 @@ sin SSR y sin prefijo `/es/`; ronda 16 y spec `knowledge/raw/superpowers/specs/2
   su BD propia entera (`purge_demo_data`, tenencia S2a, hub#471; PUBLIC-F34 `hecho` desde CLOSE-PUBLIC, 2026-11-01).
   Y después sus ficheros del almacén, su prefijo `hub-<hex>/` y ningún otro (hub#613). El SaaS no interviene: no guarda
   filas de demo.
-- **Tabla de la portada (PUBLIC-F01):** «Cin7 / TradeGecko» pasa a «Zoho Inventory / Sortly» (TradeGecko lo cerró
-  Intuit; las dos son las que más repiten las comparativas de 2026 para pequeños negocios, con tramos de 49 a 149 $).
+- **Sin comparativas (PUBLIC-F01, PUBLIC-F02, PUBLIC-F07):** la web pública habla solo de ERPlora: no nombra productos
+  de la competencia ni da sus precios, porque escritos a mano caducan sin que nadie lo note. Lo comprueba
+  `public/tests/test_site_consistency.py`, que lee todas las páginas ya pintadas en los dos idiomas.
 
 ## Pruebas
 

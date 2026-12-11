@@ -1287,10 +1287,6 @@ msgid "Included in every plan"
 msgstr "Incluida en todos los planes"
 
 #: store.py
-msgid "Free"
-msgstr "Gratis"
-
-#: store.py
 msgid "All"
 msgstr "Todas"
 
@@ -1651,8 +1647,8 @@ msgid "Plans and prices"
 msgstr "Planes y precios"
 
 #: templates/public/industries/detail.html
-msgid "What each plan includes, and how we compare with the ERPs and the vertical tools you are probably also looking at."
-msgstr "Qué incluye cada plan y cómo nos comparamos con los ERP y las herramientas verticales que probablemente también estés mirando."
+msgid "What each plan includes: one price per business, every app included and no per-user fees."
+msgstr "Qué incluye cada plan: un precio por negocio, todas las apps incluidas y sin coste por usuario."
 
 #: templates/public/industries/detail.html
 msgid "The app catalogue"
@@ -2688,8 +2684,8 @@ msgstr "Introduce un correo electrónico válido"
 msgid "Phone (optional)"
 msgstr "Teléfono (opcional)"
 
-msgid "Migrate from Holded, looking to add payroll and WMS..."
-msgstr "Migrar desde Holded, buscando añadir nóminas y WMS..."
+msgid "We have two registers and a kitchen, and want to bring over our products and customers..."
+msgstr "Tenemos dos cajas y una cocina, y queremos traer nuestros productos y clientes..."
 
 msgid "Get in touch"
 msgstr "Ponte en contacto"
@@ -2749,118 +2745,6 @@ msgstr "Tickets"
 
 msgid "Margin"
 msgstr "Margen"
-
-msgid "How we compare."
-msgstr "Cómo nos comparamos."
-
-msgid "Public pricing data of each product as of May 2026. Competitors bill per user / month — ERPlora does not."
-msgstr "Datos de precios públicos de cada producto a mayo de 2026. La competencia factura por usuario / mes — ERPlora no."
-
-msgid "Entry cost"
-msgstr "Coste de entrada"
-
-msgid "user"
-msgstr "usuario"
-
-msgid "1 free / all paid"
-msgstr "1 gratis / todas de pago"
-
-msgid "40+ (limited)"
-msgstr "40+ (limitado)"
-
-msgid "Per-user pricing"
-msgstr "Precio por usuario"
-
-msgid "Flat per hub"
-msgstr "Fijo por hub"
-
-msgid "per user"
-msgstr "por usuario"
-
-msgid "Free (Win/Linux/Android)"
-msgstr "Gratis (Win/Linux/Android)"
-
-msgid "Cloud PWA — always online"
-msgstr "PWA cloud — siempre online"
-
-msgid "partial"
-msgstr "parcial"
-
-msgid "add-on"
-msgstr "complemento"
-
-msgid "Average rollout"
-msgstr "Despliegue medio"
-
-msgid "A few hours"
-msgstr "Unas horas"
-
-msgid "6 months"
-msgstr "6 meses"
-
-msgid "3 months"
-msgstr "3 meses"
-
-msgid "1 week"
-msgstr "1 semana"
-
-msgid "1 month"
-msgstr "1 mes"
-
-msgid "No"
-msgstr "No"
-
-msgid "Yes"
-msgstr "Sí"
-
-msgid "Full comparison"
-msgstr "Comparación completa"
-
-msgid "One ERP, one invoice"
-msgstr "Un ERP, una factura"
-
-msgid "One platform. Zero technical team. Zero surprises."
-msgstr "Una plataforma. Cero equipo técnico. Cero sorpresas."
-
-msgid "What you probably pay today vs. what it costs to have all of that inside ERPlora."
-msgstr "Lo que probablemente pagas hoy frente a lo que cuesta tener todo eso dentro de ERPlora."
-
-msgid "included"
-msgstr "incluido"
-
-msgid "Function"
-msgstr "Función"
-
-msgid "Typical tool"
-msgstr "Herramienta típica"
-
-msgid "Average cost / month"
-msgstr "Coste medio / mes"
-
-msgid "Status"
-msgstr "Estado"
-
-msgid "Electronic invoicing"
-msgstr "Facturación electrónica"
-
-msgid "Inventory"
-msgstr "Inventario"
-
-msgid "CRM"
-msgstr "CRM"
-
-msgid "Typical stack total"
-msgstr "Total del stack típico"
-
-#, python-format
-msgid "vs. ERPlora from %(price)s"
-msgstr "frente a ERPlora desde %(price)s"
-
-msgid "* Estimated costs for SMBs with 10–25 employees. Public vendor pricing, 2026."
-msgstr "* Costes estimados para pymes de 10–25 empleados. Precios públicos de los proveedores en 2026."
-
-msgid "See the full comparison"
-msgstr "Ver la comparativa completa"
 
 msgid "Start today"
 msgstr "Empieza hoy"
@@ -3311,170 +3195,14 @@ msgstr "Plan"
 msgid "Monthly, per hub"
 msgstr "Mensual, por hub"
 
-msgid "why us"
-msgstr "por qué nosotros"
-
-msgid "We're not the cheapest tool on the market and we're not pretending to be. Here's the honest read on where we win — and against whom."
-msgstr "No somos la herramienta más barata del mercado y no pretendemos serlo. Esta es la lectura honesta de dónde ganamos — y frente a quién."
-
-msgid "block 1"
-msgstr "bloque 1"
-
-msgid "vs. enterprise ERPs"
-msgstr "frente a ERPs empresariales"
-
-msgid "These are powerful systems, but they're priced and built for companies with an IT department and a 6-month implementation budget. If you're an SMB that just needs to start selling on Monday, the gap isn't in features — it's in everything that surrounds them."
-msgstr "Son sistemas potentes, pero su precio y diseño están pensados para empresas con departamento de IT y un presupuesto de implantación de 6 meses. Si eres una pyme que solo necesita empezar a vender el lunes, la diferencia no está en las funciones — está en todo lo que las rodea."
-
-msgid "Monthly entry cost"
-msgstr "Coste de entrada mensual"
-
-msgid "every paid app"
-msgstr "cada app de pago"
-
-msgid "Time to first invoice"
-msgstr "Tiempo hasta la primera factura"
-
-msgid "Same day"
-msgstr "El mismo día"
-
-msgid "3–6 months"
-msgstr "3–6 meses"
-
-msgid "2–3 months"
-msgstr "2–3 meses"
-
-msgid "Consultant / integrator required"
-msgstr "Requiere consultor / integrador"
-
-msgid "Mandatory partner"
-msgstr "Partner obligatorio"
-
 msgid "built-in"
 msgstr "integrado"
 
 msgid "add-on module"
 msgstr "módulo adicional"
 
-msgid "Built for Spanish SMBs"
-msgstr "Hecho para pymes españolas"
-
-msgid "VeriFactu"
-msgstr "VeriFactu"
-
-msgid "included, no add-on"
-msgstr "incluido, sin extra"
-
-msgid "paid localization"
-msgstr "localización de pago"
-
-msgid "third-party"
-msgstr "de terceros"
-
-msgid "Spanish-language support"
-msgstr "Soporte en español"
-
-msgid "via partner"
-msgstr "vía partner"
-
-msgid "EN-first"
-msgstr "Inglés primero"
-
-msgid "Made for 2026, not 2008"
-msgstr "Hecho para 2026, no para 2008"
-
-msgid "Native AI assistant (acts on your data)"
-msgstr "Asistente de IA nativo (actúa sobre tus datos)"
-
-msgid "paid add-on, read-only"
-msgstr "complemento de pago, solo lectura"
-
-msgid "Always online at the counter (cloud PWA)"
-msgstr "Siempre online en el mostrador (PWA cloud)"
-
-msgid "flat, predictable"
-msgstr "tarifa plana, predecible"
-
-msgid "per named user"
-msgstr "por usuario nominal"
-
-msgid "per user × per app"
-msgstr "por usuario × por app"
-
-msgid "Bottom line: if your team is under 50 people, SAP and Odoo are selling you complexity you don't need yet, and charging you to implement it."
-msgstr "En resumen: si tu equipo tiene menos de 50 personas, SAP y Odoo te venden una complejidad que aún no necesitas, y te cobran por implementarla."
-
-msgid "block 2"
-msgstr "bloque 2"
-
-msgid "vs. vertical SaaS"
-msgstr "frente a SaaS verticales"
-
-msgid "These tools are well-made for one slice of your business. The trap is the second tool: by year two most teams are paying for Holded + Factorial + a POS + a separate inventory tool, and copying data between them by hand. We replace that stack with one system."
-msgstr "Estas herramientas están bien hechas para una parte de tu negocio. La trampa es la segunda herramienta: al segundo año la mayoría de equipos pagan Holded + Factorial + un TPV + una herramienta de inventario aparte, y copian datos entre ellas a mano. Nosotros sustituimos ese stack por un solo sistema."
-
-msgid "What it really covers"
-msgstr "Lo que cubre de verdad"
-
-msgid "POS + invoicing + inventory + staff + CRM, in one DB"
-msgstr "TPV + facturación + inventario + personal + CRM, en una sola BD"
-
-msgid "Accounting + light CRM"
-msgstr "Contabilidad + CRM básico"
-
-msgid "HR only"
-msgstr "Solo RRHH"
-
-msgid "40 apps, loosely connected"
-msgstr "40 apps, mal conectadas"
-
-msgid "Things they can't do"
-msgstr "Lo que no pueden hacer"
-
-msgid "POS / TPV at the counter"
-msgstr "POS / TPV en el mostrador"
-
-msgid "Kitchen display, table map, restaurant flow"
-msgstr "Pantalla de cocina, mapa de mesas, flujo de restaurante"
-
 msgid "basic"
 msgstr "básico"
-
-msgid "AI assistant that crosses apps"
-msgstr "Asistente de IA que cruza apps"
-
-msgid "one assistant, all your data"
-msgstr "un asistente, todos tus datos"
-
-msgid "per-app, siloed"
-msgstr "por app, en silos"
-
-msgid "Architectural difference"
-msgstr "Diferencia arquitectónica"
-
-msgid "Single database, one report covers everything"
-msgstr "Una sola base de datos, un informe lo cubre todo"
-
-msgid "single tool"
-msgstr "herramienta única"
-
-msgid "40 silos"
-msgstr "40 silos"
-
-msgid "Total cost at year 2 (POS + invoicing + staff + stock)"
-msgstr "Coste total al 2.º año (TPV + facturación + personal + stock)"
-
-msgid "1 bill"
-msgstr "1 factura"
-
-msgid "+ 2–3 tools"
-msgstr "+ 2–3 herramientas"
-
-msgid "Bottom line: if your business only needs accounting, Holded is fine. The day you add a second register, a warehouse, or a kitchen, you're rebuilding your stack. We're the system you'd buy then — at the price you'd pay now."
-msgstr "En resumen: si tu negocio solo necesita contabilidad, Holded vale. El día que añadas una segunda caja, un almacén o una cocina, estarás rehaciendo tu stack. Somos el sistema que comprarías entonces — al precio que pagarías ahora."
-
-msgid "Pricing and feature data from each vendor's public site, last checked May 2026. We update this page whenever a competitor changes their offering — if you spot something out of date, tell us."
-msgstr "Datos de precios y funciones de la web pública de cada proveedor, última comprobación en mayo de 2026. Actualizamos esta página cuando un competidor cambia su oferta — si ves algo desactualizado, dínoslo."
 
 msgid "Get going whenever you want."
 msgstr "Empieza cuando quieras."
@@ -3580,22 +3308,6 @@ msgstr "Panel en vivo"
 msgid "Build to fit"
 msgstr "Construido a medida"
 
-msgid "Compare"
-msgstr "Comparar"
-
-#, python-format
-msgid "%(apps)s on every plan"
-msgstr "%(apps)s en todos los planes"
-
-msgid "Counter hardware from the app"
-msgstr "Hardware de mostrador desde la app"
-
-msgid "Local fiscal compliance"
-msgstr "Cumplimiento fiscal local"
-
-msgid "Consultant required"
-msgstr "Consultor requerido"
-
 msgid "Want to see ERPlora"
 msgstr "¿Quieres ver ERPlora"
 
@@ -3665,26 +3377,8 @@ msgstr "Otros planes"
 msgid "Start free."
 msgstr "Empieza gratis."
 
-msgid "Why people pick ERPlora"
-msgstr "Por qué eligen ERPlora"
-
-msgid "Strongly recommended"
-msgstr "Muy recomendado"
-
 msgid "custom integration"
 msgstr "integración a medida"
-
-msgid "native"
-msgstr "nativo"
-
-msgid "separate app"
-msgstr "app aparte"
-
-msgid "buy another app"
-msgstr "comprar otra app"
-
-msgid "5+ subscriptions"
-msgstr "5+ suscripciones"
 
 msgid "Whenever you want"
 msgstr "Cuando quieras"
@@ -3759,9 +3453,6 @@ msgid_plural "%(counter)s apps. Turn them on and off without breaking anything. 
 msgstr[0] "%(counter)s app. Actívala y desactívala sin romper nada. Cambia de plan en un clic."
 msgstr[1] "%(counter)s apps. Actívalas y desactívalas sin romper nada. Cambia de plan en un clic."
 
-msgid "ERPlora runs in the browser as an always-online cloud PWA, with a free app (Windows, Linux, Android) that drives the printers and cash drawer at your counter — no per-user fees. Every plan includes all the apps, the Free one too; paid plans add unlimited devices, more capacity and higher AI and WhatsApp quotas. There is no user cap: you scale capacity as you grow."
-msgstr "ERPlora funciona en el navegador como una PWA en la nube siempre en línea, con una app gratuita (Windows, Linux, Android) que maneja las impresoras y el cajón de tu mostrador, sin cuotas por usuario. Todos los planes incluyen todas las apps, también Gratis; los de pago añaden dispositivos ilimitados, más capacidad y más mensajes de IA y WhatsApp. No hay tope de usuarios: amplías la capacidad a medida que creces."
-
 msgid "Start free in minutes with your own hub — the Free plan is free forever, no card required."
 msgstr "Empieza gratis en minutos con tu propio hub: el plan Gratis es gratis para siempre y no pide tarjeta."
 
@@ -3816,18 +3507,6 @@ msgstr "Ahora mismo no hay planes a la venta."
 msgid "Write to us and we will help you get started."
 msgstr "Escríbenos y te ayudamos a empezar."
 
-msgid "POS, kitchen display, counter app"
-msgstr "TPV, pantalla de cocina, app de mostrador"
-
-msgid "Per-hub pricing, not per-user"
-msgstr "Precio por hub, no por usuario"
-
-msgid "Receipt printers and cash drawer (counter app)"
-msgstr "Impresoras de tickets y cajón (app de mostrador)"
-
-msgid "Add an app without buying a new product"
-msgstr "Añadir una app sin comprar otro producto"
-
 msgid "App"
 msgstr "App"
 
@@ -3846,17 +3525,11 @@ msgid_plural "Explore the %(counter)s apps"
 msgstr[0] "Explorar la %(counter)s app"
 msgstr[1] "Explorar las %(counter)s apps"
 
-msgid "Included apps"
-msgstr "Apps incluidas"
-
 msgid "Explore the apps"
 msgstr "Explorar las apps"
 
 msgid "Room to grow"
 msgstr "Espacio para crecer"
-
-msgid "app catalogue, 1 click"
-msgstr "catálogo de apps, 1 clic"
 
 msgid "Managed database, replicated across several European data centres, with continuous backups: recover your data from any moment of the last 14 days, and what was already sent to the tax agency is kept"
 msgstr "Base de datos gestionada, replicada en varios centros de datos europeos, con copias de seguridad continuas: recuperas los datos de cualquier momento de los últimos 14 días, y lo ya enviado a Hacienda se conserva"

@@ -27,11 +27,9 @@ def test_a_page_writes_its_amounts_in_its_language(client, selling, path, langua
     assert wrong.findall(html) == []
 
 
-@pytest.mark.parametrize(("language", "price", "rival"), [("en", "€1,029.90", "€11.90"), ("es", "1.029,90\xa0€", "11,90\xa0€")])
-def test_a_price_and_its_rival_s_are_written_alike(client, selling, language, price, rival):
-    html = html_of(client, "/pricing/", language)
-
-    assert price in html and rival in html
+@pytest.mark.parametrize(("language", "price"), [("en", "€1,029.90"), ("es", "1.029,90\xa0€")])
+def test_a_price_is_written_with_its_thousands_grouped(client, selling, language, price):
+    assert price in html_of(client, "/pricing/", language)
 
 
 @pytest.mark.parametrize(("language", "free"), [("en", ">€0<"), ("es", ">0\xa0€<")])
