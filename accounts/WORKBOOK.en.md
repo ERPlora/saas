@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:52c258f098b60586d6f4e25a9597952d6e95ea67d3ed2917a6c1cf87d04eb3bc -->
+<!-- generated from WORKBOOK.md sha256:4228f44d9d03f8c6dd8770b5c8c51a5dd8540ce1c9f955ec7c132923b7ce2192 -->
 
 ## What it is for and who it is for
 
@@ -416,7 +416,7 @@ Status: done
 Actor: system
 Screen: Entrance, Check your email, Reset your password, Set a new password, Two-step verification
 Steps:
-1. Before anything else, if Google's check is switched on, Google checks without being seen (no checkbox, no puzzle) that whoever sends the form is a person: signing in, creating the account, asking for the reset link, the link's new password, the email's code and "Send a new code", each sign-in's code and the authenticator app's. Under each one, "This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.". On erplora.com it is switched on; switched off, the forms load nothing of Google and do not show that notice. The throttles below stay the same either way. "Continue with Google" does not go through here: Google checks it.
+1. Before anything else, if Google's check is switched on, Google checks without being seen (no checkbox, no puzzle) that whoever sends the form is a person: signing in, creating the account, asking for the reset link, the link's new password, the email's code and "Send a new code", each sign-in's code and the authenticator app's. While one of those forms is on screen, Google's badge shows in the bottom right corner, with no text of ours. On erplora.com it is switched on; switched off, the forms load nothing of Google and the badge does not show. The throttles below stay the same either way. "Continue with Google" does not go through here: Google checks it.
 2. Each wrong password spends from its account's budget and from the network address's (5 in 5 minutes each); once spent, not even the right one gets in until the time is up. A right sign-in gives its attempt back: the owner spends no budget.
 3. Before looking at the password, each network address has 30 sign-ins a minute.
 4. The email's codes allow 3 attempts; the sign-in one lasts 3 minutes. On top of that, each network address has 10 refused codes in 5 minutes, from the email or from the authenticator app; a right one spends nothing.

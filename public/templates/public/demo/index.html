@@ -126,7 +126,6 @@
                   {% if demo_state == "idle" %}{% trans "Try the demo" %}{% elif demo_state == "expired" %}{% trans "Start another demo" %}{% else %}{% trans "Try again" %}{% endif %}
                   <span slot="end">{% icon "lucide:arrow-right" size=15 %}</span>
                 </ion-button>
-                {% include "public/partials/recaptcha_notice.html" %}
               </form>
             {% endif %}
 

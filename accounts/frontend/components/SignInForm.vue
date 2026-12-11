@@ -20,8 +20,8 @@
 // hub, a Django page) or the launcher. «Continue with Google» is allauth.headless's provider redirect, a
 // plain form POST (Django's CSRF token from the cookie) that comes back to the same place; Google itself
 // comes back to the redirect URI registered with it, `/auth/google/callback/`.
-import { InlineFeedback, RecaptchaNotice } from '@erplora/ui/components';
-import { ApiError, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
+import { InlineFeedback } from '@erplora/ui/components';
+import { ApiError, type FieldErrors, useLiveClient, useRecaptcha } from '@erplora/ui/sdk';
 import { IonButton, IonIcon, IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, onMounted, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -81,6 +81,7 @@ const route = useRoute();
 const router = useRouter();
 const client = useLiveClient();
 const auth = createProtectedAllauthClient(client.config);
+useRecaptcha(recaptchaSiteKey());
 
 const googleEnabled = client.config.googleEnabled === true;
 
@@ -397,8 +398,6 @@ async function submit(): Promise<void> {
       </ion-button>
     </form>
   </template>
-
-  <RecaptchaNotice :site-key="recaptchaSiteKey()" />
 </template>
 
 <style scoped>

@@ -1,7 +1,7 @@
 // reCAPTCHA Enterprise on the public web's forms (the contact form, the demo), score-based and invisible. Google's
 // loader and the token are `@erplora/ui/sdk`'s; the server asks Google about the token (live.recaptcha). The public
-// web's policy names Google's `/recaptcha/` paths (public/csp.py) and its notice is
-// public/partials/recaptcha_notice.html.
+// web's policy names Google's `/recaptcha/` paths (public/csp.py). Google's badge in the corner is the only notice:
+// the script loads only on a page with a protected form, so the badge shows only there.
 import { loadRecaptcha, RECAPTCHA_TOKEN_FIELD, type RecaptchaEnv, recaptchaToken } from '@erplora/ui/sdk';
 
 /** The form's token field, added (hidden) when the template has none. */
