@@ -102,8 +102,8 @@ Hub de las specs (por defecto `8010`: `:8011`, `:8012`, `:8013`, `:8015`, `:8016
   foto (`PUT /internal/hubs/{id}/state`) y a la revocación (`POST /internal/sessions/revoke`), y 503 al
   resto (sigue pendiente). Si el puerto está ocupado, esa spec no arranca.
 - **`:8018` (el doble de reCAPTCHA)**: `recaptcha-double.ts`, un servidor de Node que la ejecución arranca y para
-  (`reuseExistingServer: false`). El servidor público, que es de producción, corre con reCAPTCHA **apagado**, como
-  producción desde el 2026-10-23; con `E2E_RECAPTCHA=1` lo enciende (`recaptchaServerEnv`, `recaptcha.ts`) y le pide
+  (`reuseExistingServer: false`). El servidor público, que es de producción, corre con reCAPTCHA **apagado**, el valor
+  por defecto; con `E2E_RECAPTCHA=1` lo enciende (`recaptchaServerEnv`, `recaptcha.ts`) y le pide
   las evaluaciones (`RECAPTCHA_ENDPOINT`) con una clave que no es la de Google; lee los tokens de las specs
   (`e2e-human:<acción>` 0.9, `e2e-bot:<acción>` 0.1; el resto, mal formado) y guarda lo que le preguntan
   (`GET /assessments`). En el navegador, todas las specs del proyecto `public` importan `test` de `public-test.ts`,
