@@ -101,7 +101,7 @@ def test_a_tab_whose_session_lives_stays_and_reruns_nothing(page, ana, password,
     phone = sign_in(Client(), ana.email, password)
     laptop_tab, phone_tab = tab(laptop, ana, page), tab(phone, ana, page)
     runs = []
-    monkeypatch.setattr(batch, "run", lambda stream, subs, post: runs.extend(sub.id for sub in subs))
+    monkeypatch.setattr(batch, "run", lambda stream, subs, *rest: runs.extend(sub.id for sub in subs))
 
     response = laptop.post("/api/accounts/sessions/close_others", content_type="application/json", HTTP_HOST=HOST)
 
