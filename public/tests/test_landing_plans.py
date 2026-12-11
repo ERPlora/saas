@@ -1,5 +1,5 @@
-"""The plans of the home ``/`` (public/landing.py): the ones on sale, their cards, the ex-VAT note and the comparison
-section.
+"""The plans of the home ``/`` (public/landing.py): the ones on sale, their cards, the ex-VAT note and what every plan
+includes.
 
 * The plans come from ``hubs.plan.list``: the cards end with the plan's real trial and carry the ex-VAT note, never a
   «with 21 % Spanish VAT» line.
@@ -14,7 +14,6 @@ from decimal import Decimal
 import pytest
 from django.urls import reverse
 
-from apps.tests.factories import make_app
 from public.tests.landing_pages import html_of, make_plan, page, section
 
 pytestmark = [pytest.mark.django_db]
@@ -70,7 +69,6 @@ def test_the_home_does_not_list_internal_plans(client):
     listed = {plan["slug"] for plan in response.context["plans"]}
     assert "starter" in listed, "control: the home still lists the public plans"
     assert not {"payment-test", "internal-sentinel"} & listed
-    assert not response.context["cheapest_plan"]["internal_only"]
     html = response.content.decode()
     assert "Payment Test (internal)" not in html
     assert "Internal Sentinel Plan" not in html
@@ -167,49 +165,7 @@ def test_the_home_shows_the_net_price_with_the_ex_vat_note_and_no_vat_figure(cli
     assert f'href="{reverse("public:terms")}"' in plans
 
 
-# --- The comparison section -------------------------------------------------------------------
-
-
-@pytest.fixture
-def four_apps_one_flagged_premium():
-    for app_id in ("pos", "inventory", "customers"):
-        make_app(app_id)
-    make_app("assistant", premium=True)
-
-
-@pytest.mark.parametrize(
-    ("language", "cell"),
-    [("en", "4 on every plan"), ("es", "4 en todos los planes")],
-)
-def test_the_comparison_cell_counts_every_app_on_every_plan(
-    client, four_apps_one_flagged_premium, language, cell
-):
-    """Every plan includes all the apps: the cell counts them, never «3 free + 1 premium»."""
-    comparison = section(html_of(client, language=language), "comparativa")
-
-    assert f'<td data-title="ERPlora" class="text-primary font-semibold">{cell}</td>' in comparison
-    assert " free +" not in comparison and " gratis +" not in comparison
-
-
-@pytest.mark.parametrize(
-    ("language", "sentence"),
-    [
-        (
-            "en",
-            "Every plan includes all the apps, the Free one too; paid plans add unlimited devices, "
-            "more capacity and higher AI and WhatsApp quotas.",
-        ),
-        (
-            "es",
-            "Todos los planes incluyen todas las apps, también Gratis; los de pago añaden dispositivos "
-            "ilimitados, más capacidad y más mensajes de IA y WhatsApp.",
-        ),
-    ],
-)
-def test_the_comparison_note_says_what_the_paid_plans_add(client, language, sentence):
-    comparison = section(html_of(client, language=language), "comparativa")
-
-    assert sentence in comparison
+# --- What every plan includes ----------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
