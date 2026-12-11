@@ -17,7 +17,8 @@ import { expect, test } from './fixtures';
 import { settled } from './screen';
 import { CONFIRM_CODE_API, sessionOf, signIn, signInAs } from './session';
 
-const STREAM = /\/api\/live\?/;
+/** The live stream's open, and a change of the open one (a POST to `/api/live` itself). */
+const STREAM = /\/api\/live(\?|$)/;
 const SESSION_API = /\/_allauth\/browser\/v1\/auth\/session$/;
 const SESSION_ENDED = {
   status: 401,
@@ -53,7 +54,8 @@ async function changeAccountWithAPageOpen(page: Page, changeAccount: () => Promi
   await settled(page);
 
   // The rows came through the stream, so the SDK knows the page had a session: a 401 now means it ended. Opening a
-  // business changes the subscriptions, and the stream's reopening is the request that waits for its 401.
+  // business changes the subscriptions: the change sent to the stream, and the stream opened again when it fails, are
+  // the requests that wait for their 401.
   const streamReopening = signal();
   const sessionEnded = signal();
   await page.route(STREAM, async (route) => {

@@ -18,12 +18,13 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import translation
 from live.context import OperationContext, Scope, get_builder
 from live.errors import Unauthorized
-from live.executor import BYE_FRAME, Executor, Stream, Subscription
+from live.executor import BYE_FRAME, Stream, Subscription
 from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get as get_operation
 
 from accounts.tests.conftest import BROWSER, HOST, api_post, sign_in
 from base.operations import ACCOUNT_ROLE, ANONYMOUS_KEY, UserContextBuilder, UserScopeResolver
+from base.tests.live_frames import live_frame
 
 NEW_PASSWORD = "a brand new pass phrase 2026"
 
@@ -231,16 +232,16 @@ class TestASessionThatEnded:
         assert len(queries) == 2, [query["sql"] for query in queries]
 
     def test_the_stream_says_bye_instead_of_a_new_result(self, browser, ctx, ana, password):
-        """The executor's own run (``/api/live``): a result while the session lives, ``bye`` once it ended."""
+        """The stream's own run (``/api/live``): a result while the session lives, ``bye`` once it ended."""
         op = get_operation("base.session.me")
         stream = Stream(ctx)
         sub = Subscription("me", op, op.input())
-        alive = Executor()._run_in_language(stream, sub)
+        alive = live_frame(stream, sub)
         assert alive.startswith(b"event: result\n") and json.loads(alive.split(b"data: ", 1)[1])["data"]["user"]
 
         end_by_signing_out_in_another_tab(browser, ana, password)
 
-        assert Executor()._run_in_language(stream, sub) == BYE_FRAME
+        assert live_frame(stream, sub) == BYE_FRAME
 
     def test_a_session_that_now_signs_in_another_account_ends_this_stream(self, browser, ctx, password):
         """A session row that now names another account (its hash untouched) no longer signs this account in: the

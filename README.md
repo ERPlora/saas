@@ -180,18 +180,18 @@ solo cubre la contraseña):
   `/hub-login/?hub=…&next=…` sigue funcionando tras Google. «Confirma que eres tú» de una cuenta solo de
   Google es entrar otra vez con Google (el mismo redirect, de vuelta a la página).
 
-## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto, encendido en `pre`)
+## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto, encendido en `prod` y `pre`)
 
 Ioan, 2026-10-22: «siempre que hay un form hay que meter recaptcha», «que no se vea en la pantalla» y «límites en
 los registros de login para que no intenten sin parar». Vuelve reCAPTCHA, que ADR-0154 había retirado: ahora
 **reCAPTCHA Enterprise por puntuación**, sin casilla ni puzle.
 
 **reCAPTCHA nace APAGADO** (`RECAPTCHA_ENABLED` vale `False` por defecto) y se enciende por entorno: hoy está
-encendido en `pre` y apagado en `prod` y en local; producción se enciende cuando `pre` esté comprobado. Se suma al
+encendido en `prod` y en `pre` y apagado en local. Se suma al
 WAF del ALB (`ERPlora/aws`), que frena el tráfico sospechoso en el borde, y a los **límites de intentos** (abajo,
 sin cambios), que frenan la fuerza bruta; no los sustituye.
 
-- **Apagado** (`RECAPTCHA_ENABLED` ausente o `False`, lo normal en `prod` y local): ningún formulario pide
+- **Apagado** (`RECAPTCHA_ENABLED` ausente o `False`, lo normal en local): ningún formulario pide
   token ni se pregunta a Google; las páginas no cargan `enterprise.js`, no pintan el aviso, no llevan el estilo que
   oculta la insignia ni nombran a Google en la CSP ni en Trusted Types; `spa-config` no lleva `recaptchaSiteKey`. El
   registro avisa una vez por proceso (`recaptcha.disabled`).
@@ -245,7 +245,7 @@ sin cambios), que frenan la fuerza bruta; no los sustituye.
   en `.env` (ver `.env.example`): tener las claves ya no lo enciende, hace falta `RECAPTCHA_ENABLED=true`; encendido,
   el login local también pasa por Google, y un `runserver` que automatiza un navegador (la e2e del Hub contra
   `:8001`) lo deja apagado, porque Google puntúa bajo a un Chrome sin ventana. Los tests lo apagan siempre
-  (`config/settings_pytest.py`) y el fixture `recaptcha` hace de Google; la e2e corre apagada, como producción, y
+  (`config/settings_pytest.py`) y el fixture `recaptcha` hace de Google; la e2e corre apagada, el valor por defecto, y
   con `E2E_RECAPTCHA=1` lo enciende contra su doble (`tests/e2e/README.md`, `:8018`).
 - **`RECAPTCHA_MIN_SCORE`**: 0.5 por defecto (el umbral de Google: 1.0 casi seguro una persona, 0.0 casi seguro un
   bot); se sube o se baja por entorno sin desplegar código. Una clave nueva da 0.9 las primeras 48 horas.
@@ -380,7 +380,7 @@ sin `CACHE_KEY_PREFIX` o sin una de las otras tres, en `environment` o en `secre
 ese fichero, por entorno y por familia de tareas (`saas`, `saas-cron`, `saas-migrate` y `saas-worker`; `pre` no
 tiene `saas-cron`): `STRIPE_EXPECTED_MODE`, `PUBLIC_INDEXING_ENABLED`, `AEAT_PRODUCTION_ENABLED` y
 `PLATFORM_INVOICING_ENABLED` en todas, y en la web (`saas`) `MICROSOFT_STORE_APP_ID`, `WHATSAPP_WEBHOOK_OVERRIDE_URL`
-(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp), `RECAPTCHA_ENABLED` (hoy solo en `pre`: la
+(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp), `RECAPTCHA_ENABLED` (en `prod` y `pre`: la
 comprobación de reCAPTCHA de los formularios públicos) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar
 uno es cambiar el fichero y desplegar. `CACHE_KEY_PREFIX`, las direcciones y los
 secretos siguen en `ERPlora/aws`. El despliegue (`ecs_deploy.py`, con `.github/scripts/app_env.py`) lee el
