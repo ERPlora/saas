@@ -67,12 +67,8 @@ test('PUBLIC-F07 the home and the plans promise only what the product does', asy
   const clean = await watch(page);
   await page.goto('/');
 
-  const stack = page.locator('table.ep-table-stack', { has: page.locator('tr.font-semibold') });
-  const rows = stack.locator('tbody tr:not(.font-semibold) td.font-mono');
-  const costs = (await rows.allTextContents()).map((cell) => Number(cell.replace('€', '')));
-  const total = Number((await stack.locator('tr.font-semibold td.font-mono').textContent())!.replace('€', ''));
-  expect(costs.length).toBeGreaterThan(0);
-  expect(total).toBe(costs.reduce((sum, cost) => sum + cost, 0));
+  // ERPlora only: no table against other products, nor its link.
+  await expect(page.locator('#comparativa, a[href$="#comparativa"]')).toHaveCount(0);
   for (const claim of ['v3.4', 'QuickBooks', 'HR and payroll', 'Support tickets', 'Healthcare']) {
     await expect(page.getByText(claim, { exact: false })).toHaveCount(0);
   }
@@ -84,7 +80,8 @@ test('PUBLIC-F07 the home and the plans promise only what the product does', asy
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/premium|free apps/i);
 
   await captureEverywhere(page, '/pricing/', 'PUBLIC-G49', async (p) => {
-    await expect(p.locator('.compare-table').first()).toBeVisible();
+    await expect(p.locator('#plan-compare')).toBeVisible();
+    await expect(p.locator('#comparativa')).toHaveCount(0);
   });
   for (const claim of ['TicketBAI', 'bank reconciliation', 'multi-warehouse']) {
     await expect(page.getByText(claim, { exact: false })).toHaveCount(0);

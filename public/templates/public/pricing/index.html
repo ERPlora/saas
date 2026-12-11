@@ -2,11 +2,10 @@
 {% load buttons i18n icons money static %}
 {% comment %}
   /pricing/: the hero, the plan cards with the ex-VAT note and the trial note, the plan-by-plan
-  table, the two competitor tables, the FAQ and the closing band; the styles are
+  table, the FAQ and the closing band, with no table against other products; the styles are
   public/static/public/pricing.css. Every plan includes every module, so the copy sells no tier of
   apps (no «premium», no «Apps included» column: `included_level` stays dormant off the public web)
-  nor prices «per module», and the competitor table says «app catalogue», not «marketplace»; the
-  counter hardware is the ERPlora app. Without any plan on sale the page says so instead of painting
+  nor prices «per module»; the counter hardware is the ERPlora app. Without any plan on sale the page says so instead of painting
   empty tables. The upgrade-only plans are shown, read from the database, under «More capacity» and
   in the table, each marked «Available once you are on Starter» instead of a sign-up button, with
   one call to action to start free. The surfaces alternate whatever the catalogue shows (`soft`,
@@ -98,8 +97,7 @@
       </div>
 
       <div class="ep-table-surface">
-        {% comment %} The id is a contract: /pricing/ renders three `.compare-table`s and the guard
-           in public/tests/pricing_pages.py anchors on it. {% endcomment %}
+        {% comment %} The id is a contract: the guard in public/tests/pricing_pages.py anchors on it. {% endcomment %}
         <table id="plan-compare" class="compare-table ep-table-stack">
           <thead>
             <tr>
@@ -149,94 +147,6 @@
     </div>
   </section>
   {% endif %}
-
-  <section id="comparativa" class="ep-section--compact{% if soft.competitors %} ep-section--soft{% endif %} ep-section--divider">
-    <div class="ep-container ep-section-content">
-      <div class="text-center mb-12 max-w-2xl mx-auto">
-        <div class="kbd-pill mb-3">{% trans "why us" %}</div>
-        <h2 class="font-display font-semibold text-3xl tracking-tighter">{% trans "Why people pick ERPlora" %}</h2>
-        <p class="mt-3 text-fg/65">{% trans "We're not the cheapest tool on the market and we're not pretending to be. Here's the honest read on where we win — and against whom." %}</p>
-      </div>
-
-      <div class="mb-14">
-        <div class="flex items-baseline gap-3 mb-2">
-          <span class="kbd-pill">{% trans "block 1" %}</span>
-          <h3 class="font-display font-semibold text-xl tracking-tight">{% trans "vs. enterprise ERPs" %} <span class="text-fg/50 font-normal">— SAP Business One, Odoo Enterprise</span></h3>
-        </div>
-        <p class="text-fg/65 max-w-3xl mb-5">{% trans "These are powerful systems, but they're priced and built for companies with an IT department and a 6-month implementation budget. If you're an SMB that just needs to start selling on Monday, the gap isn't in features — it's in everything that surrounds them." %}</p>
-
-        <div class="ep-table-surface">
-          <table class="compare-table ep-table-stack">
-            <thead>
-              <tr>
-                <th></th>
-                <th class="primary-col">ERPlora</th>
-                <th>SAP Business One</th>
-                <th>Odoo Enterprise</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>{% trans "Monthly entry cost" %}</td><td data-title="ERPlora" class="primary-col num">{% if cheapest_plan %}{{ cheapest_plan.price_label }}{% else %}—{% endif %}</td><td data-title="SAP Business One" class="num">{{ 108|euros }}<small class="opacity-60">/{% trans "user" %}</small></td><td data-title="Odoo Enterprise" class="num">{{ 11.90|euros }}<small class="opacity-60">/{% trans "user" %} × {% trans "every paid app" %}</small></td></tr>
-              <tr><td>{% trans "Time to first invoice" %}</td><td data-title="ERPlora" class="primary-col">{% trans "Same day" %}</td><td data-title="SAP Business One">{% trans "3–6 months" %}</td><td data-title="Odoo Enterprise">{% trans "2–3 months" %}</td></tr>
-              <tr><td>{% trans "Consultant / integrator required" %}</td><td data-title="ERPlora" class="primary-col yes">{% trans "No" %}</td><td data-title="SAP Business One">{% trans "Mandatory partner" %}</td><td data-title="Odoo Enterprise">{% trans "Strongly recommended" %}</td></tr>
-
-              <tr class="cat ep-table-group"><td colspan="4">{% trans "Built for Spanish SMBs" %}</td></tr>
-              <tr><td>{% trans "VeriFactu" %}</td><td data-title="ERPlora" class="primary-col"><span class="yes">{% icon "lucide:check" %}</span> {% trans "included, no add-on" %}</td><td data-title="SAP Business One">{% trans "paid localization" %}</td><td data-title="Odoo Enterprise">{% trans "paid localization" %}</td></tr>
-              <tr><td>{% trans "POS, kitchen display, counter app" %}</td><td data-title="ERPlora" class="primary-col"><span class="yes">{% icon "lucide:check" %}</span> {% trans "native" %}</td><td data-title="SAP Business One">{% trans "third-party" %}</td><td data-title="Odoo Enterprise">{% trans "third-party" %}</td></tr>
-              <tr><td>{% trans "Spanish-language support" %}</td><td data-title="ERPlora" class="primary-col">{% include "public/pricing/_compare_mark.html" with yes=True only %}</td><td data-title="SAP Business One">{% trans "via partner" %}</td><td data-title="Odoo Enterprise">{% trans "EN-first" %}</td></tr>
-
-              <tr class="cat ep-table-group"><td colspan="4">{% trans "Made for 2026, not 2008" %}</td></tr>
-              <tr><td>{% trans "Native AI assistant (acts on your data)" %}</td><td data-title="ERPlora" class="primary-col">{% include "public/pricing/_compare_mark.html" with yes=True only %}</td><td data-title="SAP Business One">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Odoo Enterprise">{% trans "paid add-on, read-only" %}</td></tr>
-              <tr><td>{% trans "Always online at the counter (cloud PWA)" %}</td><td data-title="ERPlora" class="primary-col">{% include "public/pricing/_compare_mark.html" with yes=True only %}</td><td data-title="SAP Business One">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Odoo Enterprise">{% trans "partial" %}</td></tr>
-              <tr><td>{% trans "Per-hub pricing, not per-user" %}</td><td data-title="ERPlora" class="primary-col"><span class="yes">{% icon "lucide:check" %}</span> {% trans "flat, predictable" %}</td><td data-title="SAP Business One">{% trans "per named user" %}</td><td data-title="Odoo Enterprise">{% trans "per user × per app" %}</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p class="text-sm text-fg/70 mt-3 italic">{% trans "Bottom line: if your team is under 50 people, SAP and Odoo are selling you complexity you don't need yet, and charging you to implement it." %}</p>
-      </div>
-
-      <div>
-        <div class="flex items-baseline gap-3 mb-2">
-          <span class="kbd-pill">{% trans "block 2" %}</span>
-          <h3 class="font-display font-semibold text-xl tracking-tight">{% trans "vs. vertical SaaS" %} <span class="text-fg/50 font-normal">— Holded, Factorial, Zoho One</span></h3>
-        </div>
-        <p class="text-fg/65 max-w-3xl mb-5">{% trans "These tools are well-made for one slice of your business. The trap is the second tool: by year two most teams are paying for Holded + Factorial + a POS + a separate inventory tool, and copying data between them by hand. We replace that stack with one system." %}</p>
-
-        <div class="ep-table-surface">
-          <table class="compare-table ep-table-stack">
-            <thead>
-              <tr>
-                <th></th>
-                <th class="primary-col">ERPlora</th>
-                <th>Holded</th>
-                <th>Factorial</th>
-                <th>Zoho One</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>{% trans "What it really covers" %}</td><td data-title="ERPlora" class="primary-col">{% trans "POS + invoicing + inventory + staff + CRM, in one DB" %}</td><td data-title="Holded">{% trans "Accounting + light CRM" %}</td><td data-title="Factorial">{% trans "HR only" %}</td><td data-title="Zoho One">{% trans "40 apps, loosely connected" %}</td></tr>
-
-              <tr class="cat ep-table-group"><td colspan="5">{% trans "Things they can't do" %}</td></tr>
-              <tr><td>{% trans "POS / TPV at the counter" %}</td><td data-title="ERPlora" class="primary-col"><span class="yes">{% icon "lucide:check" %}</span> {% trans "native" %}</td><td data-title="Holded">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Factorial">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Zoho One">{% trans "separate app" %}</td></tr>
-              <tr><td>{% trans "Kitchen display, table map, restaurant flow" %}</td><td data-title="ERPlora" class="primary-col">{% include "public/pricing/_compare_mark.html" with yes=True only %}</td><td data-title="Holded">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Factorial">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Zoho One">{% include "public/pricing/_compare_mark.html" only %}</td></tr>
-              <tr><td>{% trans "Receipt printers and cash drawer (counter app)" %}</td><td data-title="ERPlora" class="primary-col">{% include "public/pricing/_compare_mark.html" with yes=True only %}</td><td data-title="Holded">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Factorial">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Zoho One">{% include "public/pricing/_compare_mark.html" only %}</td></tr>
-              <tr><td>{% trans "AI assistant that crosses apps" %}</td><td data-title="ERPlora" class="primary-col"><span class="yes">{% icon "lucide:check" %}</span> {% trans "one assistant, all your data" %}</td><td data-title="Holded">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Factorial">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Zoho One">{% trans "per-app, siloed" %}</td></tr>
-
-              <tr class="cat ep-table-group"><td colspan="5">{% trans "Architectural difference" %}</td></tr>
-              <tr><td>{% trans "Single database, one report covers everything" %}</td><td data-title="ERPlora" class="primary-col">{% include "public/pricing/_compare_mark.html" with yes=True only %}</td><td data-title="Holded">{% trans "single tool" %}</td><td data-title="Factorial">{% trans "single tool" %}</td><td data-title="Zoho One"><span class="no">{% icon "lucide:x" %}</span> {% trans "40 silos" %}</td></tr>
-              <tr><td>{% trans "Add an app without buying a new product" %}</td><td data-title="ERPlora" class="primary-col"><span class="yes">{% icon "lucide:check" %}</span> {% trans "app catalogue, 1 click" %}</td><td data-title="Holded">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Factorial">{% include "public/pricing/_compare_mark.html" only %}</td><td data-title="Zoho One">{% trans "buy another app" %}</td></tr>
-              <tr><td>{% trans "Total cost at year 2 (POS + invoicing + staff + stock)" %}</td><td data-title="ERPlora" class="primary-col num">{% trans "1 bill" %}</td><td data-title="Holded" class="num">{% trans "+ 2–3 tools" %}</td><td data-title="Factorial" class="num">{% trans "+ 2–3 tools" %}</td><td data-title="Zoho One" class="num">{% trans "5+ subscriptions" %}</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p class="text-sm text-fg/70 mt-3 italic">{% trans "Bottom line: if your business only needs accounting, Holded is fine. The day you add a second register, a warehouse, or a kitchen, you're rebuilding your stack. We're the system you'd buy then — at the price you'd pay now." %}</p>
-      </div>
-
-      <p class="text-xs text-fg/65 text-center mt-10">{% trans "Pricing and feature data from each vendor's public site, last checked May 2026. We update this page whenever a competitor changes their offering — if you spot something out of date, tell us." %}</p>
-    </div>
-  </section>
 
   <!-- FAQ -->
   <section id="faq" class="ep-section--compact{% if soft.faq %} ep-section--soft{% endif %} ep-section--divider">

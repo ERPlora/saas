@@ -75,22 +75,32 @@ def test_the_home_sections_use_the_shared_section_rhythm():
     assert offenders == []
 
 
-def test_the_home_is_the_eleven_sections_of_the_old_landing_in_order():
-    home = landing_source("home.html")
+def home_sections() -> list[str]:
+    return re.findall(r'include "public/landing/home/(_[a-z_]+)\.html"', landing_source("home.html"))
 
-    assert re.findall(r'include "public/landing/home/(_[a-z_]+)\.html"', home) == [
+
+def test_the_home_is_nine_sections_in_order_with_no_comparison_against_other_products():
+    assert home_sections() == [
         "_hero",
-        "_cost_vs_stack",
         "_platform_bento",
         "_apps",
         "_app",
         "_ecosystem",
         "_plans",
-        "_comparison",
         "_build_to_fit",
         "_cta",
         "_contact",
     ]
+
+
+def test_the_home_sections_under_the_hero_alternate_soft_and_plain():
+    """Never two sections of the same surface side by side; the closing band sits on the page, not on a section."""
+    surfaces = []
+    for name in home_sections()[1:]:
+        if tag := re.search(r'<section\b[^>]*\bclass="([^"]*)"', landing_source("home", f"{name}.html")):
+            surfaces.append((name, "ep-section--soft" in tag.group(1).split()))
+
+    assert [soft for _, soft in surfaces] == [index % 2 == 0 for index in range(len(surfaces))], surfaces
 
 
 # --- Every message has its Spanish entry ------------------------------------------------------

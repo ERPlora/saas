@@ -4,7 +4,9 @@
 * the free plan by the name it has in the language of the page: «Gratis» in Spanish, never «Free»;
 * what ERPlora does, never the libraries it is built with;
 * no promise that the data stays in the European Union: the privacy policy says the assistant's default model may
-  process it outside.
+  process it outside;
+* ERPlora only, never a product of the competition nor its price: written by hand, those figures go out of date
+  without anybody noticing.
 
 The pages come from the routes of ``public/urls.py``, so a new page is read without adding it here.
 """
@@ -37,6 +39,12 @@ DATA_STAYS_IN_THE_EU = re.compile(
     re.IGNORECASE,
 )
 
+#: Products of the competition, as each brand writes itself and as whole words: the icon «message-square» is not Square.
+COMPETITOR = re.compile(
+    r"\b(?:Holded|FacturaDirecta|Zoho|Sortly|HubSpot|Pipedrive|Lightspeed|Square|SAP|Odoo|Factorial|Toast|Fresha"
+    r"|Shopify|WooCommerce|Business Central|SumUp|Clover|QuickBooks)\b"
+)
+
 #: Routes that answer no text to read: form posts, the demo's JSON and its way back, and the sitemap.
 WITHOUT_TEXT = {"set_language", "contact_submit", "demo_start", "demo_enter", "demo_status", "sitemap"}
 NOT_FOUND = "/pricing/no-such-plan/"
@@ -59,7 +67,7 @@ PATHS = [
 def shown(html: str) -> str:
     """What the page shows: its copy without the tags, and the sentences written in an attribute."""
     html = copy_of(html)
-    attributes = re.findall(r'\b(?:content|aria-label|title|alt)="([^"]*)"', html)
+    attributes = re.findall(r'\b(?:content|aria-label|title|alt|placeholder)="([^"]*)"', html)
     return unescape(" ".join([re.sub(r"<[^>]+>", " ", html), *attributes]))
 
 
@@ -70,6 +78,7 @@ def contradictions(html: str, language: str) -> dict[str, list[str]]:
         "plan name": FREE_PLAN_IN_ANOTHER_LANGUAGE[language].findall(text),
         "library": names_the_stack(text),
         "data in the EU": DATA_STAYS_IN_THE_EU.findall(text),
+        "competitor": COMPETITOR.findall(text),
     }
     return {rule: hits for rule, hits in found.items() if hits}
 
@@ -102,6 +111,9 @@ def test_the_page_does_not_contradict_the_rest_of_the_web(client, settings, path
         ("en", "<p>Your data never leaves the EU.</p>", "data in the EU"),
         ("es", "<p>Tus datos nunca salen de la UE.</p>", "data in the EU"),
         ("es", '<meta name="description" content="Tus datos, sólo en la Unión Europea">', "data in the EU"),
+        ("en", "<th>SAP Business One</th><th>Odoo Enterprise</th>", "competitor"),
+        ("es", "<td>Lightspeed / Square</td><td>74 €</td>", "competitor"),
+        ("en", '<ion-textarea placeholder="Migrate from Holded, looking to add payroll"></ion-textarea>', "competitor"),
     ],
 )
 def test_each_rule_catches_the_sentence_it_is_for(language, sentence, rule):
@@ -114,6 +126,9 @@ def test_each_rule_catches_the_sentence_it_is_for(language, sentence, rule):
         ("en", '<p>The Free plan is free forever. <a href="mailto:privacy@erplora.com">Write</a></p>'),
         ("es", "<p>El plan Gratis es gratis para siempre.</p>"),
         ("es", "<p>Dentro de la Unión Europea: en Amazon Web Services, en su región de Irlanda.</p>"),
+        ("en", '<a href="/contact/"><svg data-icon="lucide:message-square"></svg> Write to us</a>'),
+        ("en", "<p>A square table for four, and toast for breakfast.</p>"),
+        ("es", "<!-- Holded and Odoo publish their country list --><p>Cumplimiento</p>"),
     ],
 )
 def test_the_rules_leave_alone_what_is_true(language, sentence):

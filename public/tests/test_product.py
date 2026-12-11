@@ -11,7 +11,6 @@ from django.conf import settings
 from django.urls import reverse
 
 from apps.tests.factories import make_app
-from public.landing import TYPICAL_STACK
 from public.tests.conftest import without_tokens
 from public.tests.industry_pages import make_business_type, make_sector
 from public.tests.test_stack_copy import copy_of, names_the_stack
@@ -536,8 +535,7 @@ def test_security_states_what_the_new_stack_does(client, language, claims):
 # --- The web promises only what the product does today --------------------------------------------
 # Checked against the apps of the Hub: there is no accounting, payroll or support-ticket
 # app, no TicketBAI and no tax returns (303, 390, 347), no warehouses, lots or expiry dates in
-# inventory and no bank reconciliation; the release number is never typed by hand. The competitors' own
-# columns («Accounting + light CRM» of Holded) may still name what THEY do.
+# inventory and no bank reconciliation; the release number is never typed by hand.
 
 UNSHIPPED_CLAIMS = (
     "v3.4",
@@ -598,38 +596,6 @@ def test_the_home_names_the_businesses_it_is_built_for_not_every_sector(client, 
     assert [sector for sector in sectors if sector in strip] == []
     assert "every kind of business" not in strip
     assert "todo tipo de negocio" not in strip
-
-
-STACK_ROW = re.compile(
-    r'<tr><td data-title="[^"]+">([^<]+)</td><td data-title="[^"]+">[^<]+</td>'
-    r'<td data-title="[^"]+" class="font-mono">€(\d+)</td>'
-)
-STACK_TOTAL = re.compile(r'<td colspan="2">[^<]+</td>\s*<td data-title="[^"]+" class="font-mono">€(\d+)</td>')
-
-
-def test_the_typical_stack_total_is_the_sum_of_its_rows(client):
-    """The total is worked out from the rows, never typed next to them."""
-    html = page(client, "/")
-
-    rows = STACK_ROW.findall(html)
-    (total,) = STACK_TOTAL.findall(html)
-
-    assert rows, "no row in the stack table"
-    assert int(total) == sum(int(cost) for _, cost in rows)
-
-
-#: Tools the stack table named that no longer sell: TradeGecko became QuickBooks Commerce, which Intuit
-#: retired in 2022 and ended in August 2023. A visitor compares against what they could buy today.
-RETIRED_TOOLS = ("TradeGecko", "QuickBooks Commerce")
-
-
-def test_the_typical_stack_names_only_tools_on_sale_today(client):
-    """The home's «what you would pay» table compares ERPlora with tools a business can buy."""
-    html = page(client, "/")
-
-    named = " ".join(tool for _, tool, _ in TYPICAL_STACK)
-    assert not [tool for tool in RETIRED_TOOLS if tool in named]
-    assert not [tool for tool in RETIRED_TOOLS if tool in html]
 
 
 # --- What the web says of security and data is what runs -------------------------------------------

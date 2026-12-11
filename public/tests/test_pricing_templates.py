@@ -30,10 +30,11 @@ def source(name: str) -> str:
     return (PRICING_TEMPLATES / name).read_text(encoding="utf-8")
 
 
-def test_pricing_tables_use_the_shared_surface_without_nested_frames():
+def test_the_plan_table_uses_the_shared_surface_without_nested_frames():
+    """One table, the plans': no table against other products."""
     page = source("index.html")
 
-    assert page.count('class="ep-table-surface"') == 3
+    assert page.count('class="ep-table-surface"') == 1
     assert page.count('class="ep-container ep-section-content"') >= 3
     assert (
         "overflow-x-auto bg-surface border border-surface-3/60 rounded-xl" not in page
@@ -67,10 +68,10 @@ def assert_the_surfaces_alternate(sections: list[tuple[str, bool]]) -> None:
 
 
 def test_pricing_uses_the_shared_alternating_section_surface(client, seeded):
-    """Cards, «More capacity» (soft), the table, the competitors (soft) and the FAQ."""
+    """Cards, «More capacity» (soft), the table and the FAQ (soft): no comparison against other products."""
     sections = page_sections(html_of(client))
 
-    assert [section_id for section_id, _ in sections] == ["", "more-capacity", "", "comparativa", "faq"]
+    assert [section_id for section_id, _ in sections] == ["", "more-capacity", "", "faq"]
     assert_the_surfaces_alternate(sections)
 
 
@@ -79,7 +80,7 @@ def test_the_surfaces_still_alternate_without_upgrade_only_plans(client, seeded)
 
     sections = page_sections(html_of(client))
 
-    assert [section_id for section_id, _ in sections] == ["", "", "comparativa", "faq"]
+    assert [section_id for section_id, _ in sections] == ["", "", "faq"]
     assert_the_surfaces_alternate(sections)
 
 
@@ -88,16 +89,16 @@ def test_the_surfaces_still_alternate_without_plans_on_sale(no_plans, client):
 
     sections = page_sections(html_of(client))
 
-    assert [section_id for section_id, _ in sections] == ["", "comparativa", "faq"]
+    assert [section_id for section_id, _ in sections] == ["", "faq"]
     assert_the_surfaces_alternate(sections)
 
 
 @pytest.mark.parametrize(
     ("shown", "soft"),
     [
-        (["plans", "upgrades", "compare", "competitors", "faq"], {"upgrades", "competitors"}),
-        (["plans", "compare", "competitors", "faq"], {"compare", "faq"}),
-        (["plans", "competitors", "faq"], {"competitors"}),
+        (["plans", "upgrades", "compare", "faq"], {"upgrades", "faq"}),
+        (["plans", "compare", "faq"], {"compare"}),
+        (["plans", "faq"], {"faq"}),
     ],
 )
 def test_every_other_section_shown_is_soft(shown, soft):
