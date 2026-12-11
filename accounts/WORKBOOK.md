@@ -439,7 +439,7 @@ Estado: hecho
 Actor: sistema
 Pantalla: Entrada, Revisa tu correo, Restablece tu contraseña, Establece una nueva contraseña, Verificación en dos pasos
 Pasos:
-1. Antes de nada, si la comprobación de Google está encendida, Google comprueba sin que se vea (sin casilla ni puzle) que quien envía el formulario es una persona: entrar, crear la cuenta, pedir el enlace de restablecer, la contraseña nueva del enlace, el código del correo y «Enviar un código nuevo», el código de cada entrada y el de la app autenticadora. Debajo de cada uno, «Este sitio está protegido por reCAPTCHA y se aplican la Política de Privacidad y las Condiciones del Servicio de Google.». En erplora.com está encendida; apagada, los formularios no cargan nada de Google ni muestran ese aviso. Los frenos de abajo siguen igual en los dos casos. «Continuar con Google» no pasa por aquí: lo comprueba Google.
+1. Antes de nada, si la comprobación de Google está encendida, Google comprueba sin que se vea (sin casilla ni puzle) que quien envía el formulario es una persona: entrar, crear la cuenta, pedir el enlace de restablecer, la contraseña nueva del enlace, el código del correo y «Enviar un código nuevo», el código de cada entrada y el de la app autenticadora. Mientras uno de esos formularios está en pantalla se ve abajo a la derecha la insignia de Google, sin ningún texto nuestro. En erplora.com está encendida; apagada, los formularios no cargan nada de Google ni se ve la insignia. Los frenos de abajo siguen igual en los dos casos. «Continuar con Google» no pasa por aquí: lo comprueba Google.
 2. Cada contraseña equivocada gasta del presupuesto de su cuenta y del de la dirección de red (5 en 5 minutos cada uno); agotado, ni la buena entra hasta que pasa el plazo. Una entrada buena devuelve su intento: el dueño no gasta presupuesto.
 3. Antes de mirar la contraseña, cada dirección de red tiene 30 entradas por minuto.
 4. Los códigos del correo admiten 3 intentos; el de la entrada dura 3 minutos. Además, cada dirección de red tiene 10 códigos rechazados en 5 minutos, del correo o de la app autenticadora; uno bueno no gasta.
@@ -1052,10 +1052,10 @@ Implicados: support (el chat de soporte del panel)
   `code_attempts`, nuestro, 10 códigos rechazados en 5 minutos por dirección) sobre la caché de Django (Valkey en
   AWS, `base.cache.FailSoftRedisCache`); `tests/test_throttle.py`. reCAPTCHA Enterprise por puntuación, **apagado
   por defecto** y encendido en `prod` y `pre` (se suma al WAF del ALB y a estos límites; `RECAPTCHA_ENABLED=true` más las dos
-  claves lo encienden sin tocar código; apagado, ni token, ni script, ni aviso, ni Google en la CSP)
+  claves lo encienden sin tocar código; apagado, ni token, ni script, ni insignia, ni Google en la CSP)
   (`live.recaptcha`, mínimo `RECAPTCHA_MIN_SCORE` 0.5) delante de las puertas de allauth.headless en
   `accounts/bot_check.py` (400 `recaptcha_failed`; abre sin Google solo en `login`, `login_code` y
-  `mfa_authenticate`), aviso `RecaptchaNotice` de `@erplora/ui/components`; `tests/test_bot_check.py`. Detalle y runbook,
+  `mfa_authenticate`), carga del script con `useRecaptcha` de `@erplora/ui/sdk` (la insignia de Google, visible mientras hay un formulario protegido en pantalla, es el único aviso); `tests/test_bot_check.py`. Detalle y runbook,
   README de la raíz, «Protección contra bots».
   Los pases del salto a un negocio tienen su propio freno: 20 en 5 minutos por cuenta (`HUB_LOGIN_RATELIMIT`, F28).
 - El alta abre la sesión del navegador y no devuelve credenciales por la API (el Hub recibe al usuario con el

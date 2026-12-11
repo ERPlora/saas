@@ -18,8 +18,8 @@
 // Ionic keeps a page mounted when the visitor goes on and shows the same one again at the next sign-in
 // (another address, maybe the other code): every arrival starts anew from the sign-in's hand-over and the
 // session, with nothing of the last visit; «Use a different email» replaces the page, so Ionic drops it.
-import { InlineFeedback, RecaptchaNotice } from '@erplora/ui/components';
-import { ApiError, type AuthState, type FieldErrors, useLiveClient } from '@erplora/ui/sdk';
+import { InlineFeedback } from '@erplora/ui/components';
+import { ApiError, type AuthState, type FieldErrors, useLiveClient, useRecaptcha } from '@erplora/ui/sdk';
 import { ionIconSrc, useSurface } from '@erplora/ui/shell';
 import { IonButton, IonIcon, onIonViewWillEnter } from '@ionic/vue';
 import { computed, onMounted, shallowRef } from 'vue';
@@ -50,6 +50,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const auth = createProtectedAllauthClient(useLiveClient().config);
+useRecaptcha(recaptchaSiteKey());
 const { surface } = useSurface();
 
 const code = shallowRef('');
@@ -261,7 +262,6 @@ async function useDifferentEmail(): Promise<void> {
     >
       {{ $t('accounts.verifyEmail.useDifferentEmail') }}
     </ion-button>
-    <RecaptchaNotice :site-key="recaptchaSiteKey()" />
 
     <template #foot>
       <p class="foot">

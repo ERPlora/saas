@@ -362,11 +362,12 @@ describe('TwoFactorAuthenticatePage: «Back to sign in»', () => {
 describe('TwoFactorAuthenticatePage: reCAPTCHA, invisible (accounts/frontend/recaptcha.ts)', () => {
   afterEach(forgetRecaptcha);
 
-  it('posts the app’s code with the token of `mfa_authenticate` and says reCAPTCHA protects the form', async () => {
-    withRecaptcha();
+  it('loads Google’s script as the form shows, says nothing of reCAPTCHA and posts the app’s code with the token of `mfa_authenticate`', async () => {
+    const { ready } = withRecaptcha();
     const server = fakeAllauth({ 'GET /auth/session': pendingSecondFactor, 'POST /auth/2fa/authenticate': signedIn });
     const { verify, wrapper } = await mountPage();
-    expect(wrapper.find('[data-testid="recaptcha-notice"]').exists()).toBe(true);
+    expect(ready).toHaveBeenCalledOnce();
+    expect(wrapper.text()).not.toContain('reCAPTCHA');
 
     await verify('654321');
 

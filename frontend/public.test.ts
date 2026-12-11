@@ -411,8 +411,8 @@ describe('reCAPTCHA on the public forms (frontend/recaptcha.ts)', () => {
     expect(SOURCE).toMatch(/export function boot\(doc: Document\): void \{[^}]*protectForms\(doc\)/);
   });
 
-  it('carries no CSS of Google’s badge: Google’s loader hides it only with Google’s script (off by default)', () => {
-    // Its notice is under each protected form (public/partials/recaptcha_notice.html), only while reCAPTCHA is on.
+  it('carries no CSS of Google’s badge: it shows as Google paints it', () => {
+    // Google's badge in the corner is the only notice, painted by Google's script on a page with a protected form.
     for (const sheet of ['landing.css', 'public-landing.css']) {
       const css = readFileSync(join(SAAS_DIR, 'public', 'static', 'public', sheet), 'utf8');
       expect(css, sheet).not.toContain('grecaptcha-badge');

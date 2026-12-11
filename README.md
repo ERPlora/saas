@@ -192,8 +192,8 @@ WAF del ALB (`ERPlora/aws`), que frena el tráfico sospechoso en el borde, y a l
 sin cambios), que frenan la fuerza bruta; no los sustituye.
 
 - **Apagado** (`RECAPTCHA_ENABLED` ausente o `False`, lo normal en local): ningún formulario pide
-  token ni se pregunta a Google; las páginas no cargan `enterprise.js`, no pintan el aviso, no llevan el estilo que
-  oculta la insignia ni nombran a Google en la CSP ni en Trusted Types; `spa-config` no lleva `recaptchaSiteKey`. El
+  token ni se pregunta a Google; las páginas no cargan `enterprise.js` (no hay insignia) ni nombran a Google en la CSP
+  ni en Trusted Types; `spa-config` no lleva `recaptchaSiteKey`. El
   registro avisa una vez por proceso (`recaptcha.disabled`).
 - **Encenderlo**: `"RECAPTCHA_ENABLED": "true"` en la web (`saas`) de su entorno en `deploy/app-env.json` y
   desplegar; las dos claves (`RECAPTCHA_SITE_KEY` y `RECAPTCHA_API_KEY`) siguen en el secreto `erplora/<env>/saas`
@@ -233,11 +233,10 @@ sin cambios), que frenan la fuerza bruta; no los sustituye.
   la entrada sigue abierta. 3) Si el registro dice `let_through=True` durante mucho rato, la entrada funciona solo
   con contraseña, código y límites: vigilar `too_many_login_attempts` en el mismo registro. Nada de esto pide
   desplegar código.
-- **Aviso**: la insignia de Google va oculta (`.grecaptcha-badge`, con un estilo que el cargador de
-  `@erplora/ui/sdk` mete junto al script de Google, nunca sin él), y por eso cada formulario lleva debajo «Este sitio
-  está protegido por reCAPTCHA y se aplican la Política de Privacidad y las Condiciones del Servicio de Google.»
-  (en + es), como pide Google: en el panel, `RecaptchaNotice` de `@erplora/ui/components`; en la web pública,
-  `public/partials/recaptcha_notice.html`.
+- **Aviso**: el único aviso es la insignia que Google pinta abajo a la derecha (`.grecaptcha-badge`), sin frases,
+  enlaces ni botones nuestros. Se ve solo donde hay un formulario protegido: en la web pública, el script se carga
+  solo en la página que lo tiene; en el panel, `useRecaptcha` de `@erplora/ui/sdk` lo carga al mostrarse el
+  formulario y oculta la insignia al pasar sin recargar a una pantalla sin formulario.
 - **Claves** (proyecto de Google Cloud `erplora`, tipo «puntuación»): `RECAPTCHA_SITE_KEY` (pública; la de
   producción vale para `erplora.com`, `erplora.es` y sus subdominios, y hay otra para `localhost`) y
   `RECAPTCHA_API_KEY` (secreta, la de la API de evaluaciones). En `prod` y `pre` viven en Secrets Manager y la

@@ -154,11 +154,12 @@ describe('PasswordResetPage: sending the link', () => {
 describe('PasswordResetPage: reCAPTCHA, invisible (accounts/frontend/recaptcha.ts)', () => {
   afterEach(forgetRecaptcha);
 
-  it('asks the link with the token of `password_reset` and says reCAPTCHA protects the form', async () => {
-    withRecaptcha();
+  it('loads Google’s script as the form shows, says nothing of reCAPTCHA and asks the link with the token of `password_reset`', async () => {
+    const { ready } = withRecaptcha();
     const server = fakeAllauth({ 'POST /auth/password/request': ok() });
     const { send, wrapper } = await mountPage();
-    expect(wrapper.find('[data-testid="recaptcha-notice"]').exists()).toBe(true);
+    expect(ready).toHaveBeenCalledOnce();
+    expect(wrapper.text()).not.toContain('reCAPTCHA');
 
     await send('someone@example.com');
 

@@ -113,7 +113,7 @@ Hub de las specs (por defecto `8010`: `:8011`, `:8012`, `:8013`, `:8015`, `:8016
   `fakeGoogleRecaptcha(context, 'bot' | 'blocked')`. El panel (`:8012`, `:8013`) corre con reCAPTCHA apagado
   (`RECAPTCHA_ENABLED=False`): sus specs entran por la API, sin navegador que pida el token. `recaptcha.spec.ts`
   tiene las dos variantes: por defecto, apagado, comprueba que el contacto y la entrada con su código funcionan sin
-  cargar nada de Google (ni script, ni aviso, ni estilo de la insignia, ni fuentes en la CSP); con
+  cargar nada de Google (ni script, ni estilo de la insignia, ni fuentes en la CSP); con
   `E2E_RECAPTCHA=1 pnpm e2e:ci recaptcha.spec.ts`, encendido, prueba el contacto, la demo y la entrada con su código
   contra el doble; su último test carga el **script real** de Google en
   `localhost` solo si el `.env` del checkout tiene las dos claves (`RECAPTCHA_SITE_KEY` de `localhost` y

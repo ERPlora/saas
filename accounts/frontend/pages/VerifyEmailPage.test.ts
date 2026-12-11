@@ -341,17 +341,18 @@ describe('VerifyEmailPage: «Use a different email»', () => {
 describe('VerifyEmailPage: reCAPTCHA, invisible (accounts/frontend/recaptcha.ts)', () => {
   afterEach(forgetRecaptcha);
 
-  it('posts the address’s code with the token of `verify_email` and says reCAPTCHA protects the form', async () => {
-    withRecaptcha();
+  it('loads Google’s script as the form shows, says nothing of reCAPTCHA and posts the address’s code with the token of `verify_email`', async () => {
+    const { ready } = withRecaptcha();
     const server = fakeAllauth({ 'GET /auth/session': pendingEmailVerification, 'POST /auth/email/verify': signedIn });
     const { verify, wrapper } = await mountPage();
+    expect(ready).toHaveBeenCalledOnce();
+    expect(wrapper.text()).not.toContain('reCAPTCHA');
 
     await verify('654321');
 
     expect(server.callsTo('POST /auth/email/verify').map((c) => c.body)).toEqual([
       { key: '654321', recaptcha_token: 'token-for-verify_email' },
     ]);
-    expect(wrapper.find('[data-testid="recaptcha-notice"]').exists()).toBe(true);
   });
 
   it('posts the sign-in’s code with the token of `login_code`', async () => {
