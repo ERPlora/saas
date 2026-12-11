@@ -9,13 +9,13 @@ export function watchPageErrors(page: Page): string[] {
 
 /**
  * The `/api/live` streams a page opens (the operations of each, from `s=`) and the ones that failed. A page declares
- * its live data when it mounts, so its stream opens once; a subscription arriving after the first open makes the SDK
- * reopen it, and the first request ends `ERR_ABORTED`.
+ * its live data when it mounts, so its stream opens once with all of it; a subscription arriving later is added to the
+ * open stream with a POST to `/api/live` (no `s`), which opens nothing.
  */
 export function watchLiveStreams(page: Page): { opened: string[][]; failed: string[] } {
   const opened: string[][] = [];
   const failed: string[] = [];
-  const isStream = (url: string) => new URL(url).pathname === '/api/live';
+  const isStream = (url: string) => new URL(url).pathname === '/api/live' && new URL(url).searchParams.has('s');
   page.on('request', (request) => {
     if (!isStream(request.url())) return;
     const s = new URL(request.url()).searchParams.get('s') ?? '';
@@ -28,5 +28,5 @@ export function watchLiveStreams(page: Page): { opened: string[][]; failed: stri
   return { opened, failed };
 }
 
-/** Longer than the SDK's resubscribe debounce (150 ms) and a round trip: a late subscription would reopen by then. */
+/** Longer than the SDK's resubscribe debounce (150 ms) and a round trip: a late subscription would have gone by then. */
 export const QUIET_MS = 1500;

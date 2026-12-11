@@ -21,7 +21,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 from live.errors import NotFound
-from live.executor import Executor, Stream, Subscription
+from live.executor import Stream, Subscription
 from live.live_registry import live_registry
 from live.operations import get
 from live.sse import MAX_RESULT_BYTES
@@ -29,6 +29,7 @@ from live.sse import MAX_RESULT_BYTES
 from accounts import events, signals
 from accounts.models import API_KEY_SCOPES, ApiKey
 from accounts.tests.conftest import HOST, api_get, api_post, ctx_for, sign_in
+from base.tests.live_frames import live_frame
 
 pytestmark = pytest.mark.django_db
 
@@ -68,11 +69,11 @@ def _more_sessions(user, count: int) -> list[str]:
 
 
 def _live_frame(client, user, **params) -> bytes:
-    """The frame ``/api/live`` sends ``client``'s browser for ``accounts.session.list``: the executor's own run."""
+    """The frame ``/api/live`` sends ``client``'s browser for ``accounts.session.list``, as its stream runs it."""
     request = RequestFactory().get("/")
     request.session = _session_store()(client.session.session_key)
     op = get("accounts.session.list")
-    return Executor()._run_in_language(Stream(ctx_for(user, request=request)), Subscription("sessions", op, op.input(**params)))
+    return live_frame(Stream(ctx_for(user, request=request)), Subscription("sessions", op, op.input(**params)))
 
 
 @pytest.fixture
