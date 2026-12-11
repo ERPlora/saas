@@ -3,8 +3,9 @@
 // the shell's chrome.
 import { ionIconSrc } from '@erplora/ui/shell';
 import { IonButton, IonIcon } from '@ionic/vue';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { forgetRecaptcha, withRecaptcha } from '../__tests__/recaptcha-page';
 import { mountAccountPage } from '../__tests__/mount-account-page';
 import AuthShell from './AuthShell.vue';
 
@@ -16,6 +17,17 @@ const mountShell = (locale: 'en' | 'es' = 'en') =>
   });
 
 describe('AuthShell', () => {
+  afterEach(forgetRecaptcha);
+
+  it('keeps its last line clear of Google’s badge in the bottom right corner only while reCAPTCHA is on', async () => {
+    const off = await mountShell();
+    expect(off.wrapper.get('.login-shell').classes()).not.toContain('login-shell--protected');
+
+    withRecaptcha();
+    const on = await mountShell();
+    expect(on.wrapper.get('.login-shell').classes()).toContain('login-shell--protected');
+  });
+
   it('paints the logo, «ERPlora Cloud» and the subtitle it is given', async () => {
     const { wrapper } = await mountShell();
     const logo = wrapper.get('.erp-logo.lg');

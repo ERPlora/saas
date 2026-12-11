@@ -49,6 +49,14 @@ def test_the_bar_and_the_footer_are_as_wide_as_today(sheet, selector):
     assert "box-sizing: content-box" in css_rule(COMPONENT_CSS / sheet, selector)
 
 
+def test_on_a_page_with_a_protected_form_the_footer_keeps_clear_of_googles_badge():
+    """Google's reCAPTCHA badge sits in the bottom right corner of the contact and the demo pages, and the last row
+    of the footer, the legal links, ends there when the page is scrolled to its end."""
+    rule = css_rule(COMPONENT_CSS / "footer.css", "body:has(form[data-recaptcha-site-key]) .ep-footer__bottom")
+
+    assert "padding-bottom: var(--ep-recaptcha-badge-room)" in rule
+
+
 def test_on_a_phone_the_footer_brand_takes_a_whole_row():
     """At 390 px the brand spans the row above the columns, never a column next to «Product», whether the grid has
     one column or two."""
