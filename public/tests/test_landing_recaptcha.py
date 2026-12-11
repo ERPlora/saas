@@ -79,16 +79,16 @@ def test_the_unverified_message_speaks_spanish(client, recaptcha):
 
 
 @pytest.mark.parametrize("path", [HOME, CONTACT])
-def test_the_form_with_recaptcha_asks_google_for_its_token_and_says_so(client, recaptcha, path):
+def test_the_form_with_recaptcha_asks_google_for_its_token_without_a_word_of_ours(client, recaptcha, path):
+    # Google's badge in the corner is the only notice: no sentence, link or button of ours about reCAPTCHA.
     html = html_of(client, path)
 
     form = form_of(html)
     assert 'data-recaptcha-action="contact"' in html
     assert 'data-recaptcha-site-key="test-site-key"' in html
     assert 'name="recaptcha_token"' in form
-    assert "This site is protected by reCAPTCHA and the Google" in html
-    assert 'href="https://policies.google.com/privacy"' in html
-    assert 'href="https://policies.google.com/terms"' in html
+    assert "protected by reCAPTCHA" not in html
+    assert "policies.google.com" not in html
 
 
 def test_the_form_without_recaptcha_loads_nothing_of_google(client):
@@ -96,14 +96,6 @@ def test_the_form_without_recaptcha_loads_nothing_of_google(client):
 
     assert "data-recaptcha" not in html
     assert "protected by reCAPTCHA" not in html
-
-
-def test_the_notice_speaks_spanish(client, recaptcha):
-    html = html_of(client, CONTACT, language="es")
-
-    assert "Este sitio está protegido por reCAPTCHA" in html
-    assert "Política de Privacidad" in html
-    assert "Condiciones del Servicio" in html
 
 
 def test_the_context_gives_the_templates_the_site_key(rf, recaptcha, settings):

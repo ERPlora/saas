@@ -1,12 +1,12 @@
 // reCAPTCHA Enterprise, invisible, on every public form, in a real browser against the production-like public server
 // (its CSP, the SPA's Trusted Types): the contact form, the demo and the sign-in with its mailed code. Google is
 // played in the browser by the fake enterprise.js of recaptcha.ts and on the server by the run's double
-// (recaptcha-double.ts), so a refused form is a bot the spec chose. No checkbox, no puzzle: only the notice under the
-// form; Google's badge is hidden. The last test loads Google's REAL script on localhost when the checkout has both
+// (recaptcha-double.ts), so a refused form is a bot the spec chose. No checkbox, no puzzle and no word of ours: only
+// Google's badge in the corner, while a protected form is on screen. The last test loads Google's REAL script on localhost when the checkout has both
 // keys in `.env` (the localhost site key and the API key): its token is made under the very same policies, and Google
 // itself says the token is valid and made for that form (its score of a headless Chrome is not asserted). reCAPTCHA
 // is OFF by default (the WAF on the load balancer and the attempt limits keep bots out): the run checks the
-// switched-off pages (no Google script, notice, badge style nor CSP source; the forms still go), and with
+// switched-off pages (no Google script, badge style nor CSP source; the forms still go), and with
 // `E2E_RECAPTCHA=1` the public server switches it on and the tests above run instead (recaptcha.ts).
 import { readdirSync } from 'node:fs';
 
@@ -90,8 +90,8 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
     const mails = mailCount();
     await page.goto('/contact/');
 
-    await expect(page.getByTestId('recaptcha-notice')).toContainText('This site is protected by reCAPTCHA');
-    await expect(page.locator('.grecaptcha-badge')).toBeHidden();
+    await expect(page.locator('.grecaptcha-badge')).toBeVisible();
+    await expect(page.getByText(/protected by reCAPTCHA/)).toHaveCount(0);
     await sendContactMessage(page);
 
     await expect(page.locator('ion-toast')).toContainText('business hour');
@@ -121,7 +121,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
     const clean = await watch(page);
     await fakeGoogleRecaptcha(context, 'bot');
     await page.goto('/demo/');
-    await expect(page.getByTestId('recaptcha-notice')).toBeVisible();
+    await expect(page.locator('.grecaptcha-badge')).toBeVisible();
 
     await page.getByTestId('demo-start').click();
 
@@ -143,8 +143,8 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
       const clean = await watch(page);
       const asked = await assessmentsSince();
       await page.goto('/launch');
-      await expect(page.getByTestId('recaptcha-notice')).toContainText('This site is protected by reCAPTCHA');
-      await expect(page.locator('.grecaptcha-badge')).toBeHidden();
+      await expect(page.locator('.grecaptcha-badge')).toBeVisible();
+      await expect(page.getByText(/protected by reCAPTCHA/)).toHaveCount(0);
 
       const since = Date.now();
       await submitSignInForm(page, OWNER);
@@ -154,6 +154,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
       await page.getByTestId('verify-email-submit').click();
 
       await expect(page).not.toHaveURL(/\/verify-email(\?|$)/);
+      await expect(page.locator('.grecaptcha-badge')).toBeHidden();
       expect(await asked()).toEqual([
         { token: 'e2e-human:login', expectedAction: 'login' },
         { token: 'e2e-human:login_code', expectedAction: 'login_code' },
@@ -213,7 +214,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
       await sendContactMessage(page);
       const { recaptcha_token: contactToken } = await contact.body;
       expect(contactToken.length, 'Google’s token of `contact`').toBeGreaterThan(100);
-      await expect(page.locator('.grecaptcha-badge')).toBeHidden();
+      await expect(page.locator('.grecaptcha-badge')).toBeVisible();
       await clean('/contact/ with Google');
     });
   });
@@ -239,7 +240,6 @@ test.describe('switched off (the default)', () => {
 
     expect(response?.headers()['content-security-policy']).not.toMatch(/recaptcha|gstatic/);
     await expect(page.locator('#contact-form')).not.toHaveAttribute('data-recaptcha-action', /.*/);
-    await expect(page.getByTestId('recaptcha-notice')).toHaveCount(0);
     await sendContactMessage(page);
 
     await expect(page.locator('ion-toast')).toContainText('business hour');
@@ -264,7 +264,6 @@ test.describe('switched off (the default)', () => {
       const since = Date.now();
       await submitSignInForm(page, OWNER);
       await expect(page).toHaveURL(/\/verify-email(\?|$)/);
-      await expect(page.getByTestId('recaptcha-notice')).toHaveCount(0);
       const code = await readMailCode({ dir: PUBLIC_MAIL_DIR, to: OWNER.email, since });
       await page.getByTestId('code').locator('input').fill(code);
       await page.getByTestId('verify-email-submit').click();

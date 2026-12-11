@@ -84,16 +84,15 @@ def test_the_failed_check_speaks_spanish(client):
 
 
 @pytest.mark.django_db
-def test_the_door_with_recaptcha_asks_google_for_its_token_and_says_so(client, recaptcha):
+def test_the_door_with_recaptcha_asks_google_for_its_token_without_a_word_of_ours(client, recaptcha):
     html = page(client.get(DOOR))
 
     form = html.split('action="/demo/start/"', 1)[1].split("</form>", 1)[0]
     assert 'data-recaptcha-action="demo_request"' in html
     assert 'data-recaptcha-site-key="test-site-key"' in html
     assert 'name="recaptcha_token"' in form
-    assert "This site is protected by reCAPTCHA" in html
-    assert 'href="https://policies.google.com/privacy"' in html
-    assert 'href="https://policies.google.com/terms"' in html
+    assert "protected by reCAPTCHA" not in html
+    assert "policies.google.com" not in html
 
 
 @pytest.mark.django_db

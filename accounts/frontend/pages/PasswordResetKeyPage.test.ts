@@ -259,11 +259,12 @@ describe('PasswordResetKeyPage: changing the password', () => {
 describe('PasswordResetKeyPage: reCAPTCHA, invisible (accounts/frontend/recaptcha.ts)', () => {
   afterEach(forgetRecaptcha);
 
-  it('sets the password with the token of `password_reset_confirm` and says reCAPTCHA protects the form', async () => {
-    withRecaptcha();
+  it('loads Google’s script as the form shows, says nothing of reCAPTCHA and sets the password with the token of `password_reset_confirm`', async () => {
+    const { ready } = withRecaptcha();
     const server = fakeAllauth({ 'GET /auth/password/reset': validKey, 'POST /auth/password/reset': anonymous });
     const { change, wrapper } = await mountPage();
-    expect(wrapper.find('[data-testid="recaptcha-notice"]').exists()).toBe(true);
+    expect(ready).toHaveBeenCalledOnce();
+    expect(wrapper.text()).not.toContain('reCAPTCHA');
 
     await change('a new long password');
 

@@ -377,10 +377,12 @@ describe('SignInForm: signing in', () => {
 describe('SignInForm: reCAPTCHA, invisible (accounts/frontend/recaptcha.ts)', () => {
   afterEach(forgetRecaptcha);
 
-  it('signs in with Google’s token of `login` and says reCAPTCHA protects the form', async () => {
-    withRecaptcha();
+  it('loads Google’s script as the form shows, says nothing of reCAPTCHA and signs in with the token of `login`', async () => {
+    const { ready } = withRecaptcha();
     const { callsTo } = fakeAllauth({ 'GET /auth/session': anonymous, 'POST /auth/login': pendingLoginCode });
     const { wrapper, signIn } = await mountForm();
+    expect(ready).toHaveBeenCalledOnce();
+    expect(wrapper.text()).not.toContain('reCAPTCHA');
 
     await signIn();
 
@@ -389,7 +391,6 @@ describe('SignInForm: reCAPTCHA, invisible (accounts/frontend/recaptcha.ts)', ()
       password: 'owner',
       recaptcha_token: 'token-for-login',
     });
-    expect(wrapper.get('[data-testid="recaptcha-notice"]').text()).toContain('This site is protected by reCAPTCHA');
   });
 
   it('creates the account with the token of `signup`', async () => {
@@ -415,13 +416,13 @@ describe('SignInForm: reCAPTCHA, invisible (accounts/frontend/recaptcha.ts)', ()
     expect(failure().text()).toBe('We could not check that you are a person. Try again.');
   });
 
-  it('without reCAPTCHA sends no token and shows no notice', async () => {
+  it('without reCAPTCHA loads nothing of Google and sends no token', async () => {
     const { callsTo } = fakeAllauth({ 'GET /auth/session': anonymous, 'POST /auth/login': pendingLoginCode });
-    const { wrapper, signIn } = await mountForm();
+    const { signIn } = await mountForm();
 
     await signIn();
 
     expect(callsTo('POST /auth/login')[0].body).toEqual({ email: 'owner@example.com', password: 'owner' });
-    expect(wrapper.find('[data-testid="recaptcha-notice"]').exists()).toBe(false);
+    expect(document.querySelector('script[src*="recaptcha"]')).toBeNull();
   });
 });
