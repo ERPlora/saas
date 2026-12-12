@@ -94,7 +94,7 @@ Quién la usa:
 ### Portada
 El titular «Un ERP. Infinitas configuraciones. Tuyo.» con «Empieza gratis», «Prueba la demo» y «Descargas»; debajo,
 la franja «Para negocios de cualquier tamaño», la plataforma, las apps, la app del mostrador, el ecosistema, los
-planes, más apps, la llamada final y el contacto.
+planes, la llamada final y el contacto.
 
 ### Planes y precios
 «Empieza gratis. Escala cuando lo necesites.» con una tarjeta por plan a la venta, la tabla de lo incluido en cada
@@ -158,7 +158,7 @@ llena, demasiadas desde la conexión, no disponible, terminada) con lo que se pu
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | Las páginas llegan completas del servidor: no hay esqueleto ni espera. |
-| Vacío | Sin planes a la venta, Planes y precios dice que no hay planes y no pinta tablas, y la portada omite el bloque de planes; sin apps publicadas, la portada omite los bloques de apps; sin sectores, «Todavía no hay tipos de negocio». |
+| Vacío | Sin planes a la venta, Planes y precios dice que no hay planes y no pinta tablas, y la portada omite el bloque de planes; sin apps publicadas, la portada omite la rejilla de apps; sin sectores, «Todavía no hay tipos de negocio». |
 | Error | Una dirección que no existe enseña «Página no encontrada» con el menú de la web; un fallo del servidor, «Algo ha fallado por nuestra parte», sin depender de la base de datos. La demo dice en su propia pantalla por qué no se puede dar ahora y qué hacer (PUBLIC-F29 a PUBLIC-F33). |
 | Sin permiso | No aplica: todo es público. Las páginas privadas no aparecen en el mapa del sitio ni se dejan rastrear. |
 
@@ -211,11 +211,11 @@ Actor: visitante
 Pantalla: Portada
 Pasos:
 1. La persona abre erplora.com y ve «Un ERP. Infinitas configuraciones. Tuyo.» con tres botones: «Empieza gratis», «Prueba la demo» y «Descargas».
-2. Al bajar encuentra la plataforma, las apps destacadas, la app del mostrador, el ecosistema, los planes (todos incluyen todas las apps y cada tarjeta da su precio por hub), más apps, la llamada final y el formulario de contacto.
-3. Las seis apps destacadas y las doce del bloque «a tu medida» son las primeras del catálogo publicado por sección y nombre; las tarjetas de plan son los planes a la venta, el gratuito primero.
+2. Al bajar encuentra la plataforma, las apps, la app del mostrador, el ecosistema, los planes (todos incluyen todas las apps y cada tarjeta da su precio por hub), la llamada final y el formulario de contacto. Cada sección empieza con su etiqueta, su título y su entradilla centrados.
+3. Las apps son una sola rejilla de doce, las primeras del catálogo publicado por sección y nombre, cada una una vez; las tarjetas de plan son los planes a la venta, el gratuito primero, todas de la misma altura y con el botón abajo.
 Entra: el catálogo de apps publicado y los planes a la venta.
 Sale: nada guardado; los datos estructurados de la organización y de la aplicación (PUBLIC-F14).
-Si falla: sin apps publicadas se omiten los bloques de apps; sin planes a la venta, el bloque de planes. Las tarjetas dicen el precio sin IVA con su nota, nunca un total con IVA. Las cifras de la portada no se escriben a mano: el número de apps y los precios salen de los datos. La portada habla solo de ERPlora: no nombra otros productos ni da sus precios.
+Si falla: sin apps publicadas se omite la rejilla de apps; sin planes a la venta, el bloque de planes. Las tarjetas dicen el precio sin IVA con su nota, nunca un total con IVA. Las cifras de la portada no se escriben a mano: el número de apps y los precios salen de los datos. La portada habla solo de ERPlora: no nombra otros productos ni da sus precios.
 Implicados: hubs (los planes), apps (el catálogo), accounts (la entrada)
 
 ### PUBLIC-F02 Ver los planes y los precios

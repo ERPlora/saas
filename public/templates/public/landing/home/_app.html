@@ -4,11 +4,10 @@
 {% endcomment %}
   <section id="app" class="ep-section--soft">
     <section class="ep-section ep-section--compact ep-section--center">
-      <header class="ep-section-head">
-        <span class="ep-eyebrow">{% trans 'The ERPlora app' %}</span>
-        <h2 class="ep-section-title">{% trans 'Your hardware, connected.' %}</h2>
-        <p class="ep-section-sub">{% blocktrans trimmed %}One free app on the device at your counter. It opens your ERPlora hub like any other window — and while it is open, it is what prints your receipts and opens your cash drawer.{% endblocktrans %}</p>
-      </header>
+      {% trans 'The ERPlora app' as eyebrow %}
+      {% trans 'Your hardware, connected.' as title %}
+      {% blocktrans trimmed asvar sub %}One free app on the device at your counter. It opens your ERPlora hub like any other window — and while it is open, it is what prints your receipts and opens your cash drawer.{% endblocktrans %}
+      {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title sub=sub only %}
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="ep-reveal" data-reveal="up">{% trans 'Install' as heading %}{% trans "One app for Windows, Linux and Android. Run it on the device that stays next to your hardware." as body %}{% include "public/components/feature_card.html" with icon="lucide:download" eyebrow="01" heading=heading body=body only %}</div>
         <div class="ep-reveal" data-reveal="up" data-reveal-delay="80">{% trans 'Open your hub' as heading %}{% trans "The first launch asks which hub is yours and remembers it. Nothing to pair, no port-forwarding, no public IPs." as body %}{% include "public/components/feature_card.html" with icon="lucide:link" eyebrow="02" heading=heading body=body only %}</div>

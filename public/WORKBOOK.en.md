@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:45bf72670557a5a3369423ad319ae08fcfd5d4de72cdc8a794b0d94768000efb -->
+<!-- generated from WORKBOOK.md sha256:c97b0b8b140b1ac2d902b24f923221584123d16c1e5ac116bfa2b2eea07d75e1 -->
 
 ## What it is for and who it is for
 
@@ -85,8 +85,8 @@ Who uses it:
 
 ### Home
 The headline "One ERP. Infinite configurations. Yours." with "Start free", "Try the demo" and "Downloads"; below, the
-strip "For businesses of every size", the platform, the apps, the counter app, the ecosystem, the plans, more apps,
-the closing call and the contact.
+strip "For businesses of every size", the platform, the apps, the counter app, the ecosystem, the plans, the closing
+call and the contact.
 
 ### Plans and prices
 "Start free. Scale when you need it." with one card per plan on sale, the table of what each plan includes and
@@ -148,7 +148,7 @@ many from the connection, not available, ended) with what can be done. There is 
 | State | What the person sees |
 |---|---|
 | Loading | The pages arrive whole from the server: no skeleton and no wait. |
-| Empty | Without plans on sale, Plans and prices says there are none and paints no tables, and the home leaves out the plans block; without published apps, the home leaves out the apps blocks; without industries, "No business types yet". |
+| Empty | Without plans on sale, Plans and prices says there are none and paints no tables, and the home leaves out the plans block; without published apps, the home leaves out the grid of apps; without industries, "No business types yet". |
 | Error | An address that does not exist shows "Page not found" with the web's menu; a server failure, "Something went wrong on our side", without depending on the database. The demo says on its own screen why it cannot be had now and what to do (PUBLIC-F29 to PUBLIC-F33). |
 | No permission | Does not apply: everything is public. The private pages are not in the sitemap and cannot be crawled. |
 
@@ -201,11 +201,11 @@ Actor: visitor
 Screen: Home
 Steps:
 1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads".
-2. Scrolling down they find the platform, the featured apps, the counter app, the ecosystem, the plans (every one includes all the apps and each card gives its price per hub), more apps, the closing call and the contact form.
-3. The six featured apps and the twelve of the "build to fit" block are the first of the published catalogue by section and name; the plan cards are the plans on sale, the free one first.
+2. Scrolling down they find the platform, the apps, the counter app, the ecosystem, the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form. Each section starts with its label, its title and its intro, centred.
+3. The apps are a single grid of twelve, the first of the published catalogue by section and name, each one once; the plan cards are the plans on sale, the free one first, all the same height and with the button at the bottom.
 In: the published app catalogue and the plans on sale.
 Out: nothing saved; the structured data of the organisation and of the application (PUBLIC-F14).
-If it fails: without published apps the apps blocks are left out; without plans on sale, the plans block. The cards state the price without VAT with its note, never a total with VAT. The home's figures are not typed by hand: the number of apps and the prices come from the data. The home speaks only of ERPlora: it names no other product and gives no other product's price.
+If it fails: without published apps the grid of apps is left out; without plans on sale, the plans block. The cards state the price without VAT with its note, never a total with VAT. The home's figures are not typed by hand: the number of apps and the prices come from the data. The home speaks only of ERPlora: it names no other product and gives no other product's price.
 Involved: hubs (the plans), apps (the catalogue), accounts (the entrance)
 
 ### PUBLIC-F02 See the plans and the prices

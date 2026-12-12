@@ -1,7 +1,7 @@
 {% extends "public/public_base.html" %}
 {% load i18n %}
 {% comment %}
-  / — the landing, its nine sections in public/landing/home/. The JSON-LD is serialised by
+  / — the landing, its eight sections in public/landing/home/. The JSON-LD is serialised by
   the view (public/structured_data.py): the price comes from Plan and the escaping of a closing
   script tag cannot depend on remembering it. Data: public/landing.py. Contract:
   public/tests/test_landing_*.py.
@@ -18,11 +18,10 @@
 {% block page_content %}
   {% include "public/landing/home/_hero.html" %}
   {% include "public/landing/home/_platform_bento.html" %}
-  {% include "public/landing/home/_apps.html" %}
+  {% include "public/landing/home/_build_to_fit.html" %}
   {% include "public/landing/home/_app.html" %}
   {% include "public/landing/home/_ecosystem.html" %}
   {% include "public/landing/home/_plans.html" %}
-  {% include "public/landing/home/_build_to_fit.html" %}
   {% include "public/landing/home/_cta.html" %}
   {% include "public/landing/home/_contact.html" %}
 {% endblock %}

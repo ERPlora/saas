@@ -8,11 +8,10 @@
 {% if plans %}
   <section id="planes" class="ep-section--soft">
     <section class="ep-section ep-section--center">
-      <header class="ep-section-head">
-        <span class="ep-eyebrow">{% trans 'Cloud Hub plans' %}</span>
-        <h2 class="ep-section-title">{% trans 'Start free. Scale when you need it.' %}</h2>
-        <p class="ep-section-sub">{% trans 'Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI and WhatsApp quotas.' %}</p>
-      </header>
+      {% trans 'Cloud Hub plans' as eyebrow %}
+      {% trans 'Start free. Scale when you need it.' as title %}
+      {% trans 'Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI and WhatsApp quotas.' as sub %}
+      {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title sub=sub only %}
       <div class="grid md:grid-cols-3 gap-5 items-stretch max-w-5xl mx-auto">
         {% for plan in plans %}
           <div class="ep-reveal" data-reveal="up" data-reveal-delay="{{ forloop.counter0|add:forloop.counter0 }}00">

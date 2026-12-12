@@ -323,6 +323,21 @@ def test_pricing_card_featured_with_features():
     assert '<span class="ep-pricing-card__amount">29 €</span>' in html
 
 
+def css_declarations(sheet: str, selector: str) -> set[str]:
+    body = re.search(rf"(?m)^{re.escape(selector)}\s*\{{([^}}]*)\}}", sheet)
+    assert body, selector
+    return {" ".join(part.split()) for part in body.group(1).split(";") if part.strip()}
+
+
+def test_the_pricing_card_fills_its_row_and_keeps_its_button_at_the_foot():
+    """The cards of a row stretch to the tallest one: each button sits at the foot of its card, so a short list
+    does not leave its button halfway down with a gap under it, and the buttons of a row line up."""
+    sheet = (COMPONENT_CSS / "pricing-card.css").read_text(encoding="utf-8")
+
+    assert {"height: 100%", "display: flex", "flex-direction: column"} <= css_declarations(sheet, ".ep-pricing-card")
+    assert "margin-top: auto" in css_declarations(sheet, ".ep-pricing-card__cta")
+
+
 def test_logo_cloud_and_empty_state_and_reveal():
     cloud = render_partial(
         "public/components/logo_cloud.html",

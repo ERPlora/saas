@@ -2,9 +2,9 @@
 
 * «Try the demo» in the hero and the closing band leads to ``/demo/`` (public/demo.py); the hero has three doors:
   sign-up, the demo and downloads.
-* The six featured cards and the twelve chips are the first ``listed`` apps by section and name (``apps.app.list``),
-  counted as one catalogue; without any listed app the apps blocks are omitted. The chips link to the store filtered
-  by section (``/apps/?category=``).
+* One grid of apps: its twelve cards are the first ``listed`` apps by section and name (``apps.app.list``), counted
+  as one catalogue, each painted once; without any listed app the apps blocks are omitted. The cards link to the
+  store filtered by section (``/apps/?category=``).
 * The ecosystem section is our own catalogue, with no marketplace and no third party, and every plan includes all the
   apps: the home sells no tier of apps, the paid plans add devices, capacity and quotas.
 """
@@ -133,20 +133,17 @@ def catalogue():
     return apps
 
 
-def test_the_six_featured_apps_are_the_first_listed_by_section_and_name(
-    client, catalogue
-):
-    response = page(client)
+def test_the_home_has_one_grid_of_apps_and_paints_each_app_once(client, catalogue):
+    """The old anchor ``#modulos`` lands on the one grid of apps; a second grid repeated its cards further down."""
+    html = html_of(client)
 
-    featured = [app["id"] for app in response.context["featured_apps"]]
-    assert featured == [f"sales_{n:02d}" for n in range(1, 6)] + ["catalog_01"]
-    html = response.content.decode()
     apps_block = section(html, "modulos")
-    assert apps_block.count('<a class="ep-feature-card"') == 6
-    assert "Sales 01" in apps_block
+    assert apps_block.count('<a class="ep-product-card"') == 12
     # The app's own icon, cleaned by apps.app.list and painted inline.
     assert "m69 153.99 187 110 187-110" in apps_block
-    assert f'href="{reverse("public:store_detail", args=["sales_01"])}"' in apps_block
+    cards = re.findall(r'class="ep-(?:product|feature)-card__(?:name|title)">([^<]+)<', html)
+    assert sorted({name for name in cards if cards.count(name) > 1}) == []
+    assert cards[:6] == [f"Sales {n:02d}" for n in range(1, 6)] + ["Catalog 01"]
 
 
 def test_the_twelve_chips_link_to_the_store_by_section(client, catalogue):
@@ -176,7 +173,7 @@ def test_the_apps_section_points_to_the_store(client, catalogue):
     apps_block = section(html_of(client), "modulos")
 
     assert f'href="{reverse("public:store")}"' in apps_block
-    assert "See the 14 apps" in apps_block
+    assert "Explore the 14 apps" in apps_block
 
 
 def test_without_listed_apps_the_apps_blocks_are_omitted(client):
