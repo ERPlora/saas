@@ -13,10 +13,12 @@ from pathlib import Path
 
 import pytest
 from django.conf import settings
+from django.test.html import parse_html
 from django.utils import translation
 
-from apps.tests.factories import CUBE_SVG
+from apps.tests.factories import CUBE_SVG, make_app
 from public import landing
+from public.tests.landing_pages import html_of
 from public.tests.template_messages import template_messages
 
 pytestmark = [pytest.mark.django_db]
@@ -79,26 +81,74 @@ def home_sections() -> list[str]:
     return re.findall(r'include "public/landing/home/(_[a-z_]+)\.html"', landing_source("home.html"))
 
 
-def test_the_home_is_nine_sections_in_order_with_no_comparison_against_other_products():
+def test_the_home_sections_in_order_with_one_grid_of_apps_and_no_comparison_against_other_products():
     assert home_sections() == [
         "_hero",
         "_platform_bento",
-        "_apps",
+        "_build_to_fit",
         "_app",
         "_ecosystem",
         "_plans",
-        "_build_to_fit",
         "_cta",
         "_contact",
     ]
 
 
+def text_of(node) -> str:
+    if isinstance(node, str):
+        return node
+    return " ".join(text_of(child) for child in node.children).strip()
+
+
+def section_heads(html: str) -> list[dict]:
+    """Each section head of the page: its label, its title and whether a section around it centres it."""
+    heads = []
+
+    def walk(node, centred: bool) -> None:
+        if isinstance(node, str):
+            return
+        classes = (dict(node.attributes).get("class") or "").split()
+        centred = centred or "ep-section--center" in classes
+        if "ep-section-head" in classes:
+            parts = {child.name: text_of(child) for child in node.children if not isinstance(child, str)}
+            heads.append({"label": parts.get("span"), "title": parts.get("h2"), "centred": centred})
+        for child in node.children:
+            walk(child, centred)
+
+    walk(parse_html(html), centred=False)
+    return heads
+
+
+@pytest.fixture
+def listed_apps():
+    """Every section of the home paints: the apps blocks need a listed app."""
+    for n in range(1, 4):
+        make_app(f"sales_{n:02d}", category="sales", name_en=f"Sales {n:02d}")
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_every_section_head_of_the_home_is_centred(client, listed_apps, language):
+    """One alignment for every section head; the hero and the contact block are two-column layouts, not heads."""
+    heads = section_heads(html_of(client, language=language))
+
+    assert len(heads) == 5, heads
+    assert [head["title"] for head in heads if not head["centred"]] == []
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_no_section_label_of_the_home_is_repeated(client, listed_apps, language):
+    labels = [head["label"] for head in section_heads(html_of(client, language=language))]
+
+    assert all(labels), labels
+    assert sorted({label for label in labels if labels.count(label) > 1}) == []
+
+
 def test_the_home_sections_under_the_hero_alternate_soft_and_plain():
-    """Never two sections of the same surface side by side; the closing band sits on the page, not on a section."""
+    """Never two sections of the same surface side by side; the closing band sits on the page's own plain surface."""
     surfaces = []
     for name in home_sections()[1:]:
-        if tag := re.search(r'<section\b[^>]*\bclass="([^"]*)"', landing_source("home", f"{name}.html")):
-            surfaces.append((name, "ep-section--soft" in tag.group(1).split()))
+        tag = re.search(r'<(?:section|div)\b[^>]*\bclass="([^"]*)"', landing_source("home", f"{name}.html"))
+        surfaces.append((name, "ep-section--soft" in tag.group(1).split()))
 
     assert [soft for _, soft in surfaces] == [index % 2 == 0 for index in range(len(surfaces))], surfaces
 

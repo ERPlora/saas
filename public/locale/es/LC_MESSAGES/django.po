@@ -2731,9 +2731,6 @@ msgstr "Imprimir"
 msgid "Receipts, kitchen orders and labels reach the printer, and the cash drawer opens with the sale."
 msgstr "Los tiques, las comandas de cocina y las etiquetas llegan a la impresora, y el cajón se abre con la venta."
 
-msgid "Everything your company needs. In one place."
-msgstr "Todo lo que tu empresa necesita. En un solo lugar."
-
 msgid "See sales, stock and cash in real time"
 msgstr "Ve ventas, stock y caja en tiempo real"
 
@@ -3438,12 +3435,6 @@ msgstr "¿No ves el tuyo? También queremos saber de ti."
 msgid "ERPlora — one modular ERP/POS, infinite configurations. Turn on only the apps your business needs. Cloud Hub per tenant, plug-and-play counter hardware from the ERPlora app."
 msgstr "ERPlora: un ERP/TPV modular, infinitas configuraciones. Activa solo las apps que tu negocio necesita. Hub en la nube por cliente y hardware de mostrador listo para usar desde la app de ERPlora."
 
-#, python-format
-msgid "%(counter)s app designed to fit with the rest. Start with the ones you need today and turn on the rest as you grow."
-msgid_plural "%(counter)s apps designed to fit together. Start with the ones you need today and turn on the rest as you grow."
-msgstr[0] "%(counter)s app diseñada para encajar con el resto. Empieza con las que necesitas hoy y activa las demás a medida que creces."
-msgstr[1] "%(counter)s apps diseñadas para encajar entre sí. Empieza con las que necesitas hoy y activa las demás a medida que creces."
-
 msgid "Turn on only the apps your business needs."
 msgstr "Activa solo las apps que tu negocio necesita."
 
@@ -3507,17 +3498,8 @@ msgstr "Ahora mismo no hay planes a la venta."
 msgid "Write to us and we will help you get started."
 msgstr "Escríbenos y te ayudamos a empezar."
 
-msgid "App"
-msgstr "App"
-
 msgid "Our own app catalogue"
 msgstr "Catálogo de apps propias"
-
-#, python-format
-msgid "See the %(counter)s app"
-msgid_plural "See the %(counter)s apps"
-msgstr[0] "Ver la %(counter)s app"
-msgstr[1] "Ver las %(counter)s apps"
 
 #, python-format
 msgid "Explore the %(counter)s app"

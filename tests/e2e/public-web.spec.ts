@@ -16,7 +16,7 @@ import type { Page } from '@playwright/test';
 import { djangoEnv } from './django-env';
 import { horizontalOverflow } from './horizontal-overflow';
 import { expect, test } from './public-test';
-import { ARTIFACTS, watch } from './public-web';
+import { ARTIFACTS, expectPlanCardsLinedUp, watch } from './public-web';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SAAS_DIR = join(HERE, '..', '..');
@@ -60,6 +60,12 @@ test('PUBLIC-F01 the home shows the product, its apps, its plans and its three d
   await expect(page.locator('section.hero-bg a.ep-button[href="/demo/"]')).toBeVisible();
   await expect(page.locator('section.hero-bg a.ep-button[href="/download/"]')).toBeVisible();
   await expect(page.locator('#planes .ep-pricing-card')).not.toHaveCount(0);
+  // captureEverywhere leaves the page at 1440 px: one alignment for every section head, and the plan cards lined up with their buttons at the foot.
+  const offCentre = await page.locator('.ep-section-head').evaluateAll((heads) =>
+    heads.filter((head) => getComputedStyle(head).textAlign !== 'center').map((head) => head.textContent?.trim()),
+  );
+  expect(offCentre).toEqual([]);
+  await expectPlanCardsLinedUp(page, '/ at 1440px');
   await clean('/');
 });
 
@@ -101,6 +107,7 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
     const spill = await p.locator('#plan-compare').evaluate((table) => table.scrollWidth - (table.parentElement?.clientWidth ?? 0));
     expect(spill, `the plan table spills out of its surface at ${p.viewportSize()?.width}px`).toBeLessThanOrEqual(0);
   });
+  await expectPlanCardsLinedUp(page, '/pricing/ at 1440px');
 
   // More capacity: Pro, Enterprise and Max from their rows, each saying when it opens instead of a
   // sign-up button, and one call to action to start free.

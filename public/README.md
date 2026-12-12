@@ -84,6 +84,11 @@ sin SSR y sin prefijo `/es/`; ronda 16 y spec `knowledge/raw/superpowers/specs/2
 - **Sin comparativas (PUBLIC-F01, PUBLIC-F02, PUBLIC-F07):** la web pública habla solo de ERPlora: no nombra productos
   de la competencia ni da sus precios, porque escritos a mano caducan sin que nadie lo note. Lo comprueba
   `public/tests/test_site_consistency.py`, que lee todas las páginas ya pintadas en los dos idiomas.
+- **Orden de la portada (PUBLIC-F01):** las cabeceras de sección van centradas y salen de un solo parcial
+  (`partials/section_head.html`); el héroe y el contacto, de dos columnas, no son cabeceras. Las apps son una sola
+  rejilla de doce, con el ancla vieja `#modulos`: la de seis repetía las mismas tarjetas más abajo. Las tarjetas de
+  plan de una fila miden lo mismo y llevan el botón al pie, en la portada y en Planes y precios, como Stripe, Shopify o
+  Square. Lo comprueban `public/tests/test_landing_templates.py` y la e2e de PUBLIC-F01 y PUBLIC-F02.
 
 ## Pruebas
 

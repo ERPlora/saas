@@ -5,9 +5,9 @@ and ``/download/`` is ``public/appdist.py``.
 
 * no model: the plans come from ``hubs.plan.list`` (``public.pricing``) and the apps from
   ``apps.app.list``, with ``run_operation_sync`` as ``base/spa.py`` does;
-* the six featured apps and the twelve chips are the first ``listed`` apps by section and name (the
-  order of ``apps.app.list``), counted as one catalogue: every plan includes all the apps, so the
-  home sells no tier of apps. Without a listed app the apps blocks are omitted;
+* the twelve app cards are the first ``listed`` apps by section and name (the order of
+  ``apps.app.list``), counted as one catalogue: every plan includes all the apps, so the home sells
+  no tier of apps. Without a listed app the grid of apps is omitted;
 * the contact mail is rendered from ``public/templates/public/email/`` and sent to ``SUPPORT_EMAIL``
   with the visitor as «Reply-To»; its limit per address reads the address the load balancer saw;
   a refused or failed message comes back typed, and a page that links the form may name its
@@ -47,8 +47,7 @@ from public.structured_data import json_ld, organization, software_application
 
 logger = logging.getLogger(__name__)
 
-#: The featured cards and the chips of the home.
-FEATURED_COUNT = 6
+#: The app cards of the home.
 CHIP_COUNT = 12
 #: The anchor of the contact section, on the home and on /contact/.
 CONTACT_ANCHOR = "#contacto"
@@ -116,7 +115,6 @@ def _app_card(app) -> dict[str, Any]:
         "icon_svg": mark_safe(app.icon_svg),
         "category": app.category or "",
         "category_label": category.label if category else "",
-        "url": reverse("public:store_detail", args=[app.id]),
         "store_url": (
             f"{reverse('public:store')}?category={app.category}"
             if app.category
@@ -157,10 +155,6 @@ def home(request: HttpRequest) -> HttpResponse:
         {
             "plans": [
                 pricing.plan_card(plan) for plan in plans.plans if not plan.upgrade_only
-            ],
-            "featured_apps": [
-                {**app, "eyebrow": f"{n:02d} · {app['category_label'] or _('App')}"}
-                for n, app in enumerate(apps[:FEATURED_COUNT], start=1)
             ],
             "chip_apps": apps[:CHIP_COUNT],
             "total_apps": len(apps),
