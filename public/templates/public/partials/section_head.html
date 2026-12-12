@@ -1,0 +1,15 @@
+{% comment %}
+  The head of a marketing section: label, title and intro. Styles: .ep-section-head in
+  public/static/public/layout.css; the section around it sets the alignment (`ep-section--center`).
+
+  Usage:
+    {% trans "Apps" as eyebrow %}{% trans "One ecosystem." as title %}
+    {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title sub=sub only %}
+
+  Variables: title (the <h2>, required); eyebrow; sub.
+{% endcomment %}
+<header class="ep-section-head">
+  {% if eyebrow %}<span class="ep-eyebrow">{{ eyebrow }}</span>{% endif %}
+  <h2 class="ep-section-title">{{ title }}</h2>
+  {% if sub %}<p class="ep-section-sub">{{ sub }}</p>{% endif %}
+</header>

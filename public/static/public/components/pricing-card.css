@@ -1,6 +1,7 @@
 /* ep-pricing-card (public/components/pricing_card.html): port of <ok-pricing-card>. The feature
- * list is the one the old pages slotted into it: «✓ feature» as text, with no rule above it, and the
- * button right after the list, not pushed to the bottom of the card. */
+ * list is the one the old pages slotted into it: «✓ feature» as text, with no rule above it. The
+ * cards of a row stretch to the tallest one and each button sits at the foot of its card, so the
+ * buttons of a row line up. */
 .ep-pricing-card {
   box-sizing: border-box;
   height: 100%;
@@ -93,7 +94,10 @@
   content: ' ';
   white-space: pre;
 }
-.ep-pricing-card__cta { margin-top: 1.4rem; }
+.ep-pricing-card__cta {
+  margin-top: auto;
+  padding-top: 1.4rem;
+}
 @media (prefers-reduced-motion: reduce) {
   .ep-pricing-card:hover { transform: none; }
 }

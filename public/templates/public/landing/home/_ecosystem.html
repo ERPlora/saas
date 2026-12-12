@@ -5,10 +5,9 @@
   adds.
 {% endcomment %}
   <section id="ecosystem" class="ep-section ep-section--compact ep-section--center ep-section--divider">
-    <header class="ep-section-head">
-      <span class="ep-eyebrow">{% trans 'Apps' %}</span>
-      <h2 class="ep-section-title">{% trans 'One ecosystem. Every app on every plan.' %}</h2>
-    </header>
+    {% trans 'Apps' as eyebrow %}
+    {% trans 'One ecosystem. Every app on every plan.' as title %}
+    {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title only %}
     <div class="ep-reveal" data-reveal="up">
       {% include "public/components/bento.html" with items_template="public/landing/home/_ecosystem_items.html" cols=2 cols_md=2 %}
     </div>

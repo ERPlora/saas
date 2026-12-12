@@ -1,11 +1,10 @@
 {% load i18n %}
   <section class="ep-section--soft">
-    <section class="ep-section">
-      <header class="ep-section-head">
-        <span class="ep-eyebrow">{% trans 'The platform' %}</span>
-        <h2 class="ep-section-title">{% trans 'One dashboard for your whole business.' %}</h2>
-        <p class="ep-section-sub">{% trans 'Every app shares the same data, the same look and the same login. No integrations to maintain.' %}</p>
-      </header>
+    <section class="ep-section ep-section--center">
+      {% trans 'The platform' as eyebrow %}
+      {% trans 'One dashboard for your whole business.' as title %}
+      {% trans 'Every app shares the same data, the same look and the same login. No integrations to maintain.' as sub %}
+      {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title sub=sub only %}
       <div class="ep-reveal" data-reveal="up">
         {% include "public/components/bento.html" with items_template="public/landing/home/_platform_bento_items.html" cols=6 %}
       </div>
