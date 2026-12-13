@@ -40,6 +40,7 @@ VERTICALS = {
     "cleaning_company": "invoicing",
     "property_management": "invoicing",
     "real_estate_agency": "invoicing",
+    "wholesale_distributor": "distribution",
 }
 
 

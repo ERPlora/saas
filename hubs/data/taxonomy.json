@@ -1047,12 +1047,13 @@
       "name_es": "Distribuidor Mayorista",
       "phrase_en": "wholesale distributor",
       "phrase_es": "distribuidora mayorista",
-      "description_en": "B2B wholesale distributor with customer price lists, delivery routes, warehouse management, commission tracking, and grouped invoicing",
-      "description_es": "Distribuidor mayorista B2B con listas de precios por cliente, rutas de reparto, gestión de almacén, comisiones y facturación agrupada",
+      "description_en": "B2B wholesale distributor with sales orders taken by sales reps, customers with their own price list, inventory, and invoicing",
+      "description_es": "Distribuidor mayorista B2B con pedidos de venta tomados por comerciales, clientes con su tarifa, inventario y facturación",
       "icon": "ion:cube-outline",
       "color": "#455a64",
       "display_order": 9,
-      "sector": "retail"
+      "sector": "retail",
+      "vertical": "distribution"
     }
   ]
 }
