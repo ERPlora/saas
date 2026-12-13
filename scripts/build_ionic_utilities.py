@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 from collections import OrderedDict
+from collections.abc import Iterable
 from pathlib import Path
 
 from build_ionic_utilities_colour_engine import MEDIA, PREFIX_PROP, VARIANTS, css_value, selector, token_re
@@ -170,11 +171,27 @@ def _head(colour_rules: list[str], plain: list[str]) -> list[str]:
     ]
 
 
+_MIN_WIDTH = re.compile(r"\(min-width:\s*([\d.]+)(px|rem)\)")
+
+
+def _narrowest_first(queries: Iterable[str]) -> list[str]:
+    """The ``(min-width: …)`` queries from the narrowest screen to the widest, after the others. With the same
+    specificity the last rule wins, so ``lg:grid-cols-3`` must come after ``sm:grid-cols-2``. The colour engine writes
+    px and the utility engine rem, so both are compared in px."""
+
+    def width(query: str) -> float:
+        m = _MIN_WIDTH.fullmatch(query)
+        if not m:
+            return -1
+        return float(m.group(1)) * (16 if m.group(2) == "rem" else 1)
+
+    return sorted(queries, key=width)
+
+
 def _media_blocks(colour: _Rules, utilities: _Rules) -> list[str]:
-    """Each media query in the order it first came, the colour engine's first: its colours outside the layer, then
-    its utilities inside it."""
+    """Each media query, narrowest screen first: its colours outside the layer, then its utilities inside it."""
     out: list[str] = []
-    for query in {**colour.by_media, **utilities.by_media}:
+    for query in _narrowest_first({**colour.by_media, **utilities.by_media}):
         if query in colour.by_media:
             out += ["", f"@media {query} {{", *(f"  {rule}" for rule in colour.by_media[query]), "}"]
         if query in utilities.by_media:
@@ -196,7 +213,8 @@ def _card_blocks(card: _Rules) -> list[str]:
         " * utilities, so these are re-emitted UNLAYERED with two classes. NEVER inside @layer. */",
         *card.plain,
     ]
-    for query, rules in card.by_media.items():
+    for query in _narrowest_first(card.by_media):
+        rules = card.by_media[query]
         out += ["", f"@media {query} {{", *("  " + rule.replace("\n", "\n  ") for rule in rules), "}"]
     return out
 
