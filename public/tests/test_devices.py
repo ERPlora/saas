@@ -120,11 +120,11 @@ def test_every_device_is_listed_once(client, language):
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
-def test_no_model_that_is_still_being_confirmed_is_named(client, language):
+def test_no_printer_left_out_until_it_is_tested_or_sold_on_amazon_is_named(client, language):
     html = page(client, PATH, language=language).lower()
 
-    for pending in ("tm-m30iii", "m30iii"):
-        assert pending not in html, pending
+    for left_out in ("tm-m50ii", "tm-t88vii", "tm-m30iii wifi"):
+        assert left_out not in html, left_out
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
@@ -146,7 +146,7 @@ def cards(html: str) -> list[str]:
     ("anchor", "expected_keys"),
     [
         ("tablets", ["tested", "compatible"]),
-        ("receipt-printers", ["tested", "compatible", "wifi"]),
+        ("receipt-printers", ["recommended", "compatible"]),
         ("cash-drawer", ["compatible"]),
     ],
 )
@@ -349,23 +349,22 @@ WORKBOOK_TABLETS = [
 
 WORKBOOK_PRINTERS = [
     (
-        "tested",
+        "recommended",
         [
-            ("iggual TP7001 RJ45", "iggual TP7001 RJ45", ("Amazon.es", "PcComponentes")),
-            ("iggual TP8002", "iggual TP8002", ("Amazon.es", "PcComponentes")),
-            ("iggual TP9000", "iggual TP9000", ("Amazon.es", "PcComponentes")),
+            ("Epson TM-T20IV Ethernet", "Epson TM-T20IV Ethernet", ("Amazon.es", "PcComponentes")),
+            ("Epson TM-m30III", "Epson TM-m30III", ("Amazon.es", "PcComponentes")),
+            ("Citizen CT-E351 Ethernet", "Citizen CT-E351 Ethernet", ("Amazon.es", "PcComponentes")),
         ],
     ),
     (
         "compatible",
         [
-            ("Epson TM-T20IV Ethernet", "Epson TM-T20IV Ethernet", ("Amazon.es", "PcComponentes")),
-            ("Epson TM-m50II", "Epson TM-m50II", ()),
-            ("Epson TM-T88VII", "Epson TM-T88VII", ("Amazon.es", "PcComponentes")),
-            ("Citizen CT-E351 Ethernet", "Citizen CT-E351 Ethernet", ("Amazon.es", "PcComponentes")),
+            ("iggual TP8002", "iggual TP8002", ("Amazon.es", "PcComponentes")),
+            ("iggual TP7001 RJ45", "iggual TP7001 RJ45", ("Amazon.es", "PcComponentes")),
+            ("iggual TP9000", "iggual TP9000", ("Amazon.es", "PcComponentes")),
+            ("iggual TP EASY 80 WiFi", "iggual IGG319321", ("Amazon.es", "PcComponentes")),
         ],
     ),
-    ("wifi", [("iggual TP EASY 80 WiFi", "iggual TP EASY 80 WiFi", ("Amazon.es", "PcComponentes"))]),
 ]
 
 WORKBOOK_DRAWERS = [("compatible", [("iggual IRON", "iggual IRON", ())])]
@@ -402,30 +401,52 @@ def test_the_drawers_are_the_ones_the_workbook_lists_with_their_group():
     assert listed(devices.DRAWER_GROUPS) == WORKBOOK_DRAWERS
 
 
-@pytest.mark.parametrize(
-    ("language", "label", "sentence"),
-    [
-        (
-            "en",
-            "With WiFi, according to the manufacturer",
-            "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows "
-            "computer over USB.",
-        ),
-        (
-            "es",
-            "Con WiFi, según el fabricante",
-            "Para la cocina o donde no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows "
-            "por USB.",
-        ),
-    ],
-)
-def test_the_wifi_printer_says_where_it_fits_and_that_its_wifi_needs_a_windows_computer(
-    client, language, label, sentence
-):
-    printers = section(page(client, PATH, language=language), "receipt-printers")
-    wifi = printers[printers.index(f">{label}<") : printers.index('data-group="wifi"')]
+PRINTER_GROUP_SENTENCES = [
+    (
+        "en",
+        "recommended",
+        "Recommended: plug them in and they work",
+        "With a network cable. According to their manufacturer, they get their address from the router on their own. "
+        "If the router changes the address of one, search for it again in the app or reserve its address in the "
+        "router.",
+    ),
+    (
+        "es",
+        "recommended",
+        "Recomendadas: se enchufan y funcionan",
+        "Con cable de red. Según su fabricante, toman la dirección del router solas. Si el router le cambia la "
+        "dirección a una, vuelve a buscarla en la app o resérvale su dirección en el router.",
+    ),
+    (
+        "en",
+        "compatible",
+        "Compatible: the ERPlora app sets them up",
+        "Tested by us. The app sets up the iggual printers with a cable, and from the tablet it connects the WiFi one "
+        "to the WiFi of your business, for wherever a cable does not reach. No computer needed.",
+    ),
+    (
+        "es",
+        "compatible",
+        "Compatibles: la app de ERPlora las configura",
+        "Probadas por nosotros. La app deja listas las iggual de cable y, desde la tableta, conecta la de WiFi a la "
+        "WiFi de tu negocio, para donde no llega un cable. Sin ordenador.",
+    ),
+]
 
-    assert f'<p class="ep-section-sub">{sentence}</p>' in wifi
+
+@pytest.mark.parametrize(("language", "key", "label", "sentence"), PRINTER_GROUP_SENTENCES)
+def test_each_printer_group_says_how_its_printers_get_ready(client, language, key, label, sentence):
+    printers = section(page(client, PATH, language=language), "receipt-printers")
+    head = printers[printers.index(f">{label}<") : printers.index(f'data-group="{key}"')]
+
+    assert f'<p class="ep-section-sub">{sentence}</p>' in head
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_no_printer_needs_a_windows_computer_to_be_set_up(client, language):
+    printers = section(page(client, PATH, language=language), "receipt-printers")
+
+    assert "Windows" not in printers
 
 
 @pytest.mark.parametrize(
@@ -557,11 +578,19 @@ def test_the_page_is_in_the_sitemap_and_in_llms_txt(client):
 # --- The list ------------------------------------------------------------------------------------
 
 
-def test_a_printer_is_searched_by_its_exact_name():
+def test_a_printer_is_searched_by_its_exact_name_or_else_by_its_brand_and_reference():
     for group in devices.PRINTER_GROUPS:
         for device in group.devices:
+            brand = device.name.split()[0]
+            expected = device.query if device.query.startswith(f"{brand} ") else device.name
             for link in devices.purchase_links(device):
-                assert quote_plus(device.name) in link.url
+                assert link.url.endswith(f"={quote_plus(expected)}"), (device.name, link.url)
+
+
+def test_every_printer_is_sold_on_amazon():
+    for group in devices.PRINTER_GROUPS:
+        for device in group.devices:
+            assert "amazon" in device.stores, device.name
 
 
 def test_a_tablet_is_searched_by_its_class_only_on_amazon():
@@ -576,12 +605,10 @@ def test_the_links_of_a_printer_follow_the_order_of_its_stores():
     device = devices.PRINTER_GROUPS[0].devices[0]
 
     assert [(link.name, link.url) for link in devices.purchase_links(device)] == [
-        ("Amazon.es", "https://www.amazon.es/s?k=iggual+TP7001+RJ45"),
-        ("PcComponentes", "https://www.pccomponentes.com/search/?query=iggual+TP7001+RJ45"),
+        ("Amazon.es", "https://www.amazon.es/s?k=Epson+TM-T20IV+Ethernet"),
+        ("PcComponentes", "https://www.pccomponentes.com/search/?query=Epson+TM-T20IV+Ethernet"),
     ]
 
 
 def test_a_printer_that_no_store_returns_has_no_links():
-    without_store = next(d for g in devices.PRINTER_GROUPS for d in g.devices if not d.stores)
-
-    assert without_store.stores == () and devices.purchase_links(without_store) == []
+    assert devices.purchase_links(devices.Device("Some printer")) == []

@@ -15,13 +15,12 @@ const SHOTS = join(ARTIFACTS, 'devices');
 const WIDTHS = [390, 768, 1440];
 const TABLETS = ['Lenovo, 12 inches', 'TECLAST, 14 inches', 'DOOGEE, 14 inches'];
 const PRINTERS = [
-  'iggual TP7001 RJ45',
-  'iggual TP8002',
-  'iggual TP9000',
   'Epson TM-T20IV Ethernet',
-  'Epson TM-m50II',
-  'Epson TM-T88VII',
+  'Epson TM-m30III',
   'Citizen CT-E351 Ethernet',
+  'iggual TP8002',
+  'iggual TP7001 RJ45',
+  'iggual TP9000',
   'iggual TP EASY 80 WiFi',
 ];
 
@@ -46,6 +45,12 @@ test('the page lists the tablets and the printers and links each one to the stor
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(page.locator('#tablets a[href*="amazon.es/s?k="]')).toHaveCount(TABLETS.length);
+  const printerGroups = page.locator('#receipt-printers [data-group]');
+  expect(await printerGroups.evaluateAll((grids) => grids.map((grid) => (grid as HTMLElement).dataset.group))).toEqual([
+    'recommended',
+    'compatible',
+  ]);
+  await expect(page.locator('#receipt-printers a[href*="amazon.es/s?k="]')).toHaveCount(PRINTERS.length);
   await expect(page.locator('#phone a[href="/app/download/android/"]')).toBeVisible();
   await expect(page.locator('#phone').getByRole('heading', { name: 'Open your hub in the browser' })).toBeVisible();
   await expect(page.locator('#computer a[href="/app/download/windows/"]')).toBeVisible();
@@ -100,6 +105,8 @@ test.describe('in Spanish', () => {
     await expect(page.getByRole('heading', { name: 'Cualquier teléfono con Android 7 o superior y Google Play.' })).toBeVisible();
     await expect(page.locator('#phone').getByRole('heading', { name: 'Abre tu hub en el navegador' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cualquier ordenador con Windows 10 o superior.' })).toBeVisible();
+    await expect(page.locator('#receipt-printers').getByText('Recomendadas: se enchufan y funcionan')).toBeVisible();
+    await expect(page.locator('#receipt-printers').getByText('Compatibles: la app de ERPlora las configura')).toBeVisible();
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
     await captureAtEveryWidth(page, 'es');
     await clean('/devices/ in Spanish');
