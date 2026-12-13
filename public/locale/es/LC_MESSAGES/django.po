@@ -3870,11 +3870,17 @@ msgstr "Impresoras de tiques de red."
 msgid "Any 80 mm printer that speaks ESC/POS over the network (port 9100) and gets its address from the router on its own will work. We recommend one with a cable."
 msgstr "Sirve cualquier impresora de 80 mm que hable ESC/POS por red (puerto 9100) y tome la dirección sola del router. Recomendamos una con cable."
 
-msgid "iggual printers with a network cable. The app sets them up from its network printer button, with no computer."
-msgstr "Las impresoras iggual con cable de red. La app las deja listas desde su botón de configurar la impresora de red, sin ordenador."
+msgid "Recommended: plug them in and they work"
+msgstr "Recomendadas: se enchufan y funcionan"
 
-msgid "They get their address from the router on their own and speak ESC/POS over the network."
-msgstr "Toman la dirección del router solas y hablan ESC/POS por red."
+msgid "With a network cable. According to their manufacturer, they get their address from the router on their own. If the router changes the address of one, search for it again in the app or reserve its address in the router."
+msgstr "Con cable de red. Según su fabricante, toman la dirección del router solas. Si el router le cambia la dirección a una, vuelve a buscarla en la app o resérvale su dirección en el router."
+
+msgid "Compatible: the ERPlora app sets them up"
+msgstr "Compatibles: la app de ERPlora las configura"
+
+msgid "Tested by us. The app sets up the iggual printers with a cable, and from the tablet it connects the WiFi one to the WiFi of your business, for wherever a cable does not reach. No computer needed."
+msgstr "Probadas por nosotros. La app deja listas las iggual de cable y, desde la tableta, conecta la de WiFi a la WiFi de tu negocio, para donde no llega un cable. Sin ordenador."
 
 msgid "The one that connects to your receipt printer."
 msgstr "El que se conecta a tu impresora de tiques."
@@ -3903,12 +3909,6 @@ msgstr "TECLAST, 14 pulgadas"
 
 msgid "DOOGEE, 14 inches"
 msgstr "DOOGEE, 14 pulgadas"
-
-msgid "With WiFi, according to the manufacturer"
-msgstr "Con WiFi, según el fabricante"
-
-msgid "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows computer over USB."
-msgstr "Para la cocina o donde no llega un cable de red. Hoy su WiFi se configura desde un ordenador con Windows por USB."
 
 msgid "They work with both 12 V and 24 V drawer ports, and with every iggual printer on this page."
 msgstr "Funcionan tanto con puertos de cajón de 12 V como de 24 V, y con todas las impresoras iggual de esta página."

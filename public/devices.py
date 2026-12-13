@@ -8,8 +8,9 @@ A page without data, over lists released with the product. Three rules keep it h
   months, and whoever buys must be able to take the latest one that works;
 * a store link is the store's SEARCH, never a product page (a page changes or disappears, a search does
   not), without affiliation, and it goes in only while that search returns what the card names: a printer
-  is searched by its exact model, a class of tablet by its brand and inches on Amazon.es. A whole range, as
-  the iggual drawers, links its page on the manufacturer's website instead.
+  is searched by its exact model (by its brand and manufacturer reference when a shop misses the model), a
+  class of tablet by its brand and inches on Amazon.es. A whole range, as the iggual drawers, links its page
+  on the manufacturer's website instead.
 
 A phone and a computer are not bought from the page: any one that runs the app works, and the page links to
 the app page's own download for each.
@@ -71,7 +72,7 @@ class Device:
 
 @dataclass(frozen=True)
 class DeviceGroup:
-    """Devices checked to the same degree: ``key`` names the group in the page, ``label`` is what it is called."""
+    """Devices the page shows together: ``key`` names the group in the page, ``label`` is what it is called."""
 
     key: str
     label: Promise
@@ -97,42 +98,38 @@ TABLET_GROUPS: tuple[DeviceGroup, ...] = (
     ),
 )
 
-#: The receipt printers, by how far they have been checked. ``tested`` are the ones we have run with
-#: ERPlora; ``compatible`` are the ones the manufacturer declares network ESC/POS printers; ``wifi`` is the one
-#: for where a cable does not reach, whose WiFi its manufacturer only sets up from a Windows computer.
+#: The receipt printers, by what it takes to get them ready, and all of them sold on Amazon.es. ``recommended``
+#: work as they come out of the box, according to their manufacturer's manual; ``compatible`` are the iggual ones
+#: we have tested, which the ERPlora app sets up.
 PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
     DeviceGroup(
-        "tested",
-        _("Tested by us"),
+        "recommended",
+        _("Recommended: plug them in and they work"),
         (
-            Device("iggual TP7001 RJ45", ("amazon", "pccomponentes")),
-            Device("iggual TP8002", ("amazon", "pccomponentes")),
-            Device("iggual TP9000", ("amazon", "pccomponentes")),
+            Device("Epson TM-T20IV Ethernet", ("amazon", "pccomponentes")),
+            Device("Epson TM-m30III", ("amazon", "pccomponentes")),
+            Device("Citizen CT-E351 Ethernet", ("amazon", "pccomponentes")),
         ),
+        # The app follows an iggual printer by its MAC address when the router moves it; these it does not.
         _(
-            "iggual printers with a network cable. The app sets them up from its network printer "
-            "button, with no computer."
+            "With a network cable. According to their manufacturer, they get their address from the router on their "
+            "own. If the router changes the address of one, search for it again in the app or reserve its address in "
+            "the router."
         ),
     ),
     DeviceGroup(
         "compatible",
-        _("Compatible according to the manufacturer"),
+        _("Compatible: the ERPlora app sets them up"),
         (
-            Device("Epson TM-T20IV Ethernet", ("amazon", "pccomponentes")),
-            # Neither shop's search returns this model today.
-            Device("Epson TM-m50II"),
-            Device("Epson TM-T88VII", ("amazon", "pccomponentes")),
-            Device("Citizen CT-E351 Ethernet", ("amazon", "pccomponentes")),
+            Device("iggual TP8002", ("amazon", "pccomponentes")),
+            Device("iggual TP7001 RJ45", ("amazon", "pccomponentes")),
+            Device("iggual TP9000", ("amazon", "pccomponentes")),
+            # Amazon.es does not return it searching its name, only its manufacturer reference.
+            Device("iggual TP EASY 80 WiFi", ("amazon", "pccomponentes"), "iggual IGG319321"),
         ),
-        _("They get their address from the router on their own and speak ESC/POS over the network."),
-    ),
-    DeviceGroup(
-        "wifi",
-        _("With WiFi, according to the manufacturer"),
-        (Device("iggual TP EASY 80 WiFi", ("amazon", "pccomponentes")),),
         _(
-            "For the kitchen or wherever a network cable does not reach. Today its WiFi is set up from a Windows "
-            "computer over USB."
+            "Tested by us. The app sets up the iggual printers with a cable, and from the tablet it connects the WiFi "
+            "one to the WiFi of your business, for wherever a cable does not reach. No computer needed."
         ),
     ),
 )
