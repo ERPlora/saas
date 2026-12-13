@@ -135,12 +135,10 @@
 }
 
 @layer utilities {
-  @media (min-width:64rem) {
-    .lg\:grid-cols-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
-    .lg\:grid-cols-4 { grid-template-columns: repeat(4,minmax(0,1fr)); }
-    .lg\:grid-cols-\[1\.05fr_1fr\] { grid-template-columns: 1.05fr 1fr; }
-    .lg\:pb-24 { padding-bottom: 6rem; }
-    .lg\:pt-24 { padding-top: 6rem; }
+  @media (min-width:40rem) {
+    .sm\:grid-cols-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .sm\:grid-cols-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .sm\:text-4xl { font-size: 2.5rem; line-height: var(--tw-leading, calc(2.5 / 2.25)); }
   }
 }
 
@@ -156,10 +154,12 @@
 }
 
 @layer utilities {
-  @media (min-width:40rem) {
-    .sm\:grid-cols-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .sm\:grid-cols-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
-    .sm\:text-4xl { font-size: 2.5rem; line-height: var(--tw-leading, calc(2.5 / 2.25)); }
+  @media (min-width:64rem) {
+    .lg\:grid-cols-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .lg\:grid-cols-4 { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .lg\:grid-cols-\[1\.05fr_1fr\] { grid-template-columns: 1.05fr 1fr; }
+    .lg\:pb-24 { padding-bottom: 6rem; }
+    .lg\:pt-24 { padding-top: 6rem; }
   }
 }
 
@@ -266,16 +266,16 @@
 .card-content-ios.text-xs,
 .card-content-md.text-xs { font-size: .75rem; line-height: var(--tw-leading, calc(1 / .75)) }
 
-@media (min-width:64rem) {
-  .card-content-ios.lg\:pb-24,
-  .card-content-md.lg\:pb-24 { padding-bottom: 6rem }
-  .card-content-ios.lg\:pt-24,
-  .card-content-md.lg\:pt-24 { padding-top: 6rem }
-}
-
 @media (min-width:40rem) {
   .card-content-ios .sm\:text-4xl,
   .card-content-md .sm\:text-4xl,
   .card-content-ios.sm\:text-4xl,
   .card-content-md.sm\:text-4xl { font-size: 2.5rem; line-height: var(--tw-leading, calc(2.5 / 2.25)) }
+}
+
+@media (min-width:64rem) {
+  .card-content-ios.lg\:pb-24,
+  .card-content-md.lg\:pb-24 { padding-bottom: 6rem }
+  .card-content-ios.lg\:pt-24,
+  .card-content-md.lg\:pt-24 { padding-top: 6rem }
 }
