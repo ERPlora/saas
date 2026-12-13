@@ -129,10 +129,12 @@ def test_202_then_still_preparing_then_failed_then_ready_by_its_callback(panel, 
         ("installer", "invoicing"),
         ("restaurant", "restaurant"),
         ("hair_salon", "hair_salon"),
+        ("wholesale_distributor", "distribution"),
     ],
 )
 def test_the_type_chosen_at_sign_up_tells_the_hub_its_template(panel, hub_double, business_type, vertical):
-    """With the taxonomy every deploy seeds, a consultancy or an installer is born from the invoicing template."""
+    """With the taxonomy every deploy seeds, a consultancy or an installer is born from the invoicing template and a
+    wholesale distributor from the distribution one."""
     call_command("seed_taxonomy", stdout=StringIO())
 
     created = panel(
