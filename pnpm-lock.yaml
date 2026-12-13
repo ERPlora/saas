@@ -5,6 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  '@ionic/vue-router@8.8.9':
+    hash: 1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4
+    path: packages/ui/patches/@ionic__vue-router@8.8.9.patch
   '@ionic/vue@8.8.9':
     hash: 2854586da1a210efdb94351fe1fd95ab8b2b47ce15dfb9a279f6f2143cf5c9e0
     path: patches/@ionic__vue@8.8.9.patch
@@ -97,7 +100,7 @@ importers:
         version: 8.8.9(patch_hash=2854586da1a210efdb94351fe1fd95ab8b2b47ce15dfb9a279f6f2143cf5c9e0)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       '@ionic/vue-router':
         specifier: 8.8.9
-        version: 8.8.9(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
+        version: 8.8.9(patch_hash=1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@6.4.4(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0))
@@ -2663,7 +2666,7 @@ snapshots:
       ionicons: 8.1.0
       tslib: 2.8.1
 
-  '@ionic/vue-router@8.8.9(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
+  '@ionic/vue-router@8.8.9(patch_hash=1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
     dependencies:
       '@ionic/vue': 8.8.9(patch_hash=2854586da1a210efdb94351fe1fd95ab8b2b47ce15dfb9a279f6f2143cf5c9e0)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
     transitivePeerDependencies:
