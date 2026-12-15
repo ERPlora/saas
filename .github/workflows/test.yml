@@ -30,7 +30,10 @@ jobs:
           POSTGRES_DB: saas
         ports:
           - 5432:5432
+        # --init keeps the postmaster off process 1: a health check Docker kills on its timeout leaves pg_isready
+        # orphaned, and a postmaster that reaps it takes its exit code 2 for a crashed backend and restarts the server.
         options: >-
+          --init
           --health-cmd "pg_isready -U hub -d saas"
           --health-interval 2s
           --health-timeout 3s
