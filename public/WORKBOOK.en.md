@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:3bfa05b3df73f5ca58c3469f0ade683a48bb8ccfc45ed168ba1608cc39f07f63 -->
+<!-- generated from WORKBOOK.md sha256:21bb97c8e6f2fb4510405956b10791cad2a53425a88f6e541a5ba98758c6bffc -->
 
 ## What it is for and who it is for
 
@@ -503,7 +503,7 @@ Actor: visitor
 Screen: Downloads and The ERPlora app
 Steps:
 1. "Downloads" in the footer opens "Two free ways to try ERPlora.": "Create your free hub in the cloud", with the devices and users of the Free plan, or "Install the ERPlora app" on the device at the counter.
-2. Each platform button leads to its store when its listing is published (Microsoft Store, Google Play) and, if not, to the latest installer (Windows and Linux); Android is only installed from Google Play.
+2. Each platform button leads to its store when its listing is published (Microsoft Store, Google Play) and, if not, to the latest installer (Windows and Linux); Android is only installed from Google Play. The Android card states the minimum Android version the published app declares, Android 7 today, the same one as the devices page (PUBLIC-F39).
 3. The app's page tells what it does at the counter and that a hub comes first: "You need a hub before you need the app.".
 4. The app's page and the Android page say that the app is only needed on the device next to the printers: the business's other devices (a waiter's phone, an iPhone, an iPad, a Mac) come in through the browser, can install the hub or add it to their home screen, where it opens like an app, and what they print comes out through the device that has the app.
 In: the Free plan on sale and the stores' listings.

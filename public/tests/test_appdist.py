@@ -501,7 +501,37 @@ class TestTheAppPageIsTranslated:
         )
 
 
-# --- /download/ ----------------------------------------------------------------------------------
+def page_text(client, url_name: str) -> str:
+    return visible_text(client.get(reverse(url_name)).content.decode())
+
+
+class TestTheAppPageAndTheDevicesPageStateTheSameAndroidMinimum:
+    """The oldest Android the published app installs on is said once: a page with its own number sends a person
+    with an Android 7 tablet away from the app page while the devices page and Google Play let them in."""
+
+    @pytest.mark.parametrize(
+        ("language", "app_card", "phone_title"),
+        [
+            ("en", "Android 7 or later", "Any phone with Android 7 or later and Google Play."),
+            ("es", "Android 7 o superior", "Cualquier teléfono con Android 7 o superior y Google Play."),
+        ],
+    )
+    def test_both_pages_say_the_minimum_the_app_declares(self, client, language, app_card, phone_title):
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+
+        assert app_card in page_text(client, "public:app")
+        assert phone_title in page_text(client, "public:devices")
+
+    def test_both_pages_read_the_minimum_from_one_place(self, client, monkeypatch):
+        from public import appdist
+
+        monkeypatch.setattr(appdist, "ANDROID_MIN_VERSION", 12, raising=False)
+
+        assert "Android 12 or later" in page_text(client, "public:app")
+        assert "Any phone with Android 12 or later and Google Play." in page_text(client, "public:devices")
+
+
+# --- /download/----------------------------------------------------------------------------------
 
 
 class TestWaysToTryPage:

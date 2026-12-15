@@ -61,6 +61,10 @@ _APP_PLATFORM_FILES = {
     "windows": "erplora-app-setup.exe",
 }
 
+#: The oldest Android the published app installs on: its ``minSdk`` 24 (ERPlora/app) is Android 7.0. The app page
+#: and the devices page both say it from here.
+ANDROID_MIN_VERSION = 7
+
 #: The settings that pick the store, in one place: `download` decides the destination with them and
 #: `index` names the button with the same, so the page cannot promise another channel than the one
 #: the 302 serves.
@@ -118,6 +122,7 @@ def index(request: HttpRequest) -> HttpResponse:
         {
             "app_ms_store": app_store_url("windows") is not None,
             "app_google_play": app_store_url("android") is not None,
+            "android_min_version": ANDROID_MIN_VERSION,
         },
     )
 

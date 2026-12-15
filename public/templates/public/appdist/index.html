@@ -162,7 +162,7 @@
               <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-5 text-primary">
                 {% icon "logo-google-playstore" size=24 %}
               </div>
-              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% trans "Android 9 or later" %}</p>
+              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% blocktrans with version=android_min_version %}Android {{ version }} or later{% endblocktrans %}</p>
               <ion-card-title class="mb-3">Android</ion-card-title>
               <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The same app on an Android tablet next to your printers. A phone that takes orders at the table only needs the browser." %}</p>
               {% comment %} Never «Download»: on Android the only channel is Play. While the
