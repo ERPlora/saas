@@ -2,7 +2,9 @@
 # here, never inside packages/ui.
 packages:
   - packages/ui
+# The @ionic/vue-router patch lives in the library, which tests what it fixes there.
 patchedDependencies:
+  "@ionic/vue-router@8.8.9": packages/ui/patches/@ionic__vue-router@8.8.9.patch
   "@ionic/vue@8.8.9": patches/@ionic__vue@8.8.9.patch
 onlyBuiltDependencies:
   - esbuild

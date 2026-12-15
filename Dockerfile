@@ -24,6 +24,7 @@ WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches/ patches/
 COPY packages/ui/package.json packages/ui/package.json
+COPY packages/ui/patches/ packages/ui/patches/
 RUN pnpm install --frozen-lockfile
 # The code, packages/ui included (the tsconfig.*.json extend ./packages/ui).
 COPY . .

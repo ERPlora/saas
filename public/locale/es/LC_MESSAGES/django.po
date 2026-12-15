@@ -1892,8 +1892,9 @@ msgstr "Descargar la app"
 msgid "For a dedicated machine on your business network."
 msgstr "Para una máquina dedicada en la red de tu negocio."
 
-msgid "Android 9 or later"
-msgstr "Android 9 o posterior"
+#, python-format
+msgid "Android %(version)s or later"
+msgstr "Android %(version)s o superior"
 
 msgid "The same app on an Android tablet next to your printers. A phone that takes orders at the table only needs the browser."
 msgstr "La misma app en una tableta Android junto a tus impresoras. Un móvil que toma comandas en la mesa solo necesita el navegador."
@@ -3846,8 +3847,9 @@ msgstr "Estas son las que te sugerimos como dispositivo principal del mostrador.
 msgid "Phone"
 msgstr "Teléfono"
 
-msgid "Any phone with Android 7 or later and Google Play."
-msgstr "Cualquier teléfono con Android 7 o superior y Google Play."
+#, python-format
+msgid "Any phone with Android %(version)s or later and Google Play."
+msgstr "Cualquier teléfono con Android %(version)s o superior y Google Play."
 
 msgid "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
 msgstr "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo principal o como segundo dispositivo."

@@ -513,7 +513,7 @@ Actor: visitante
 Pantalla: Descargas y La app de ERPlora
 Pasos:
 1. «Descargas» del pie abre «Dos formas gratuitas de probar ERPlora.»: «Crea tu hub gratis en la nube», con los dispositivos y usuarios del plan Gratis, o «Instala la app de ERPlora» en el dispositivo del mostrador.
-2. Cada botón de plataforma lleva a su tienda cuando su ficha está publicada (Microsoft Store, Google Play) y, si no, al último instalador (Windows y Linux); Android solo se instala desde Google Play.
+2. Cada botón de plataforma lleva a su tienda cuando su ficha está publicada (Microsoft Store, Google Play) y, si no, al último instalador (Windows y Linux); Android solo se instala desde Google Play. La tarjeta de Android dice la versión mínima de Android que declara la app publicada, hoy Android 7, la misma que la página de dispositivos (PUBLIC-F39).
 3. La página de la app cuenta lo que hace en el mostrador y que primero hace falta un hub: «Antes que la app necesitas un hub.».
 4. Las páginas de la app y de Android dicen que la app solo hace falta en el dispositivo que está junto a las impresoras: los demás dispositivos del negocio (el móvil de un camarero, un iPhone, un iPad, un Mac) entran por el navegador, pueden instalar el hub o añadirlo a su pantalla de inicio, donde se abre como una app, y lo que imprimen sale por el dispositivo que tiene la app.
 Entra: el plan Gratis a la venta y las fichas de las tiendas.
