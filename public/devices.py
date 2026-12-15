@@ -29,7 +29,7 @@ from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_safe
 
-from public.appdist import app_store_url
+from public import appdist
 
 
 @dataclass(frozen=True)
@@ -183,7 +183,7 @@ def device_groups(groups: tuple[DeviceGroup, ...]) -> list[dict]:
 def app_card(platform: str) -> dict:
     """The app for ``platform``, through the app page's own download, named as that page names it."""
     live, before = APP_LABELS[platform]
-    label = live if app_store_url(platform) is not None else before
+    label = live if appdist.app_store_url(platform) is not None else before
     return {
         "heading": _("The ERPlora app"),
         "links": [Link(reverse("public:app_download", args=[platform]), label)],
@@ -227,6 +227,7 @@ def index(request: HttpRequest) -> HttpResponse:
         {
             "tablet_groups": device_groups(TABLET_GROUPS),
             "phone": app_card("android"),
+            "android_min_version": appdist.ANDROID_MIN_VERSION,
             "computer": app_card("windows"),
             "printer_groups": device_groups(PRINTER_GROUPS),
             "drawer_groups": device_groups(DRAWER_GROUPS),
