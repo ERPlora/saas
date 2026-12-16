@@ -1811,14 +1811,38 @@ msgstr "Tu hub y tu hardware, en una sola app."
 msgid "Install it on the device at your counter. It opens your hub like any other window — and while it is open, it is what talks to the receipt printer and the cash drawer on your network."
 msgstr "Instálala en el dispositivo de tu mostrador. Abre tu hub como cualquier otra ventana — y mientras está abierta, es la que habla con la impresora de tiques y el cajón portamonedas de tu red."
 
-msgid "One app, not two"
-msgstr "Una app, no dos"
+msgid "Nothing to install"
+msgstr "Nada que instalar"
+
+msgid "One install runs the whole business."
+msgstr "Una sola instalación para todo el negocio."
+
+msgid "Install the app on the till next to your printers. Everyone else opens ERPlora on the phone or tablet they already have and adds it to the home screen: nothing to download, always up to date."
+msgstr "Instala la app en la caja que está junto a tus impresoras. El resto del equipo abre ERPlora en el móvil o la tableta que ya tiene y lo deja en la pantalla de inicio: nada que descargar y siempre al día."
+
+msgid "Phones, tablets and computers, in the browser"
+msgstr "Móviles, tabletas y ordenadores, en el navegador"
+
+msgid "Any phone, tablet or computer opens ERPlora in its browser: Android, iPhone, iPad, Mac or PC. On a phone or tablet you add it to the home screen and it opens like an app, with no store and no updates to wait for. Someone new on the team opens your hub on their own phone and gets to work straight away."
+msgstr "Cualquier móvil, tableta u ordenador abre ERPlora en su navegador: Android, iPhone, iPad, Mac o PC. En un móvil o una tableta lo dejas en la pantalla de inicio y se abre como una app, sin tienda y sin actualizaciones que esperar. Quien entra nuevo en el equipo abre tu hub en su propio móvil y se pone a trabajar al momento."
+
+msgid "The app, on the till next to your printers"
+msgstr "La app, en la caja junto a tus impresoras"
+
+msgid "One install prints for the whole business. It talks to the receipt printer and the cash drawer, and what the other devices print comes out through it while it is open."
+msgstr "Con una sola instalación imprime todo el negocio. Habla con la impresora de tiques y el cajón, y lo que imprimen los demás dispositivos sale por ella mientras está abierta."
+
+msgid "More devices with the app, if you prefer"
+msgstr "Más dispositivos con la app, si lo prefieres"
+
+msgid "Install it on any Windows, Linux or Android device as well: it works the same, with nothing extra to set up."
+msgstr "Instálala también en cualquier dispositivo con Windows, Linux o Android: funciona igual y no hay nada más que configurar."
+
+msgid "The app at the till"
+msgstr "La app en la caja"
 
 msgid "There is nothing to pair and nothing else to install."
 msgstr "No hay nada que emparejar ni nada más que instalar."
-
-msgid "ERPlora runs in the browser and works there for everything except one thing: a browser cannot reach a thermal printer. The app is the same ERPlora, in its own window, with that access. Install it on the device next to your printers: the business's other devices print through it, from the browser."
-msgstr "ERPlora funciona en el navegador, y allí sirve para todo salvo para una cosa: un navegador no puede llegar a una impresora térmica. La app es la misma ERPlora, en su propia ventana, con ese acceso. Instálala en el dispositivo que está junto a tus impresoras: los demás dispositivos del negocio imprimen a través de él, desde el navegador."
 
 msgid "Install once"
 msgstr "Se instala una vez"
@@ -1896,20 +1920,14 @@ msgstr "Para una máquina dedicada en la red de tu negocio."
 msgid "Android %(version)s or later"
 msgstr "Android %(version)s o superior"
 
-msgid "The same app on an Android tablet next to your printers. A phone that takes orders at the table only needs the browser."
-msgstr "La misma app en una tableta Android junto a tus impresoras. Un móvil que toma comandas en la mesa solo necesita el navegador."
+msgid "The same app, on an Android tablet or phone next to your printers."
+msgstr "La misma app, en una tableta o un móvil Android junto a tus impresoras."
 
 msgid "Get it on Google Play"
 msgstr "Consíguela en Google Play"
 
 msgid "Coming to Google Play"
 msgstr "Muy pronto en Google Play"
-
-msgid "On a Mac, an iPhone or an iPad"
-msgstr "En un Mac, un iPhone o un iPad"
-
-msgid "Open ERPlora in the browser: on an iPhone or an iPad you can add your hub to the home screen, and it opens like an app. What you print from there comes out through the device that has the app, next to your printers."
-msgstr "Abre ERPlora en el navegador: en un iPhone o un iPad puedes añadir tu hub a la pantalla de inicio, y se abre como una app. Lo que imprimas desde ahí sale por el dispositivo que tiene la app, junto a tus impresoras."
 
 msgid "See plans"
 msgstr "Ver planes"
