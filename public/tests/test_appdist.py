@@ -833,3 +833,13 @@ def test_every_message_of_the_app_page_has_its_spanish_entry():
 
     assert messages
     assert untranslated(messages) == []
+
+
+def test_the_sections_under_the_hero_alternate_plain_and_soft(client):
+    """Plain under the hero, then soft and plain in turn down to the closing band: never two sections of the same
+    surface side by side."""
+    sections = re.findall(r'<section id="([\w-]+)" class="([^"]*)"', client.get("/app/").content.decode())
+    surfaces = [(section_id, "ep-section--soft" in classes.split()) for section_id, classes in sections]
+
+    assert surfaces[-1][0] == "get-started", surfaces
+    assert [soft for _, soft in surfaces] == [index % 2 == 1 for index in range(len(surfaces))], surfaces
