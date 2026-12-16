@@ -20,6 +20,7 @@ import { closeOverlays, LANGUAGES, type Lang, openUserMenu, reviewOf, t } from '
 import { waitForMailCode, waitForPasswordResetLink } from './mail';
 import { watchPageErrors } from './page-events';
 import { PANEL_MFA_URL } from './project';
+import { afterADoubleTap } from './screen';
 import { sessionOf, signIn, signInThroughPage, submitSignInForm } from './session';
 
 const PREFIX = 'e2e-acc6-';
@@ -132,6 +133,7 @@ for (const { lang, locale } of LANGUAGES) {
         await expect(page.getByTestId('login-submit')).toHaveText(t(lang, 'accounts.login.signIn'));
       });
       for (let attempt = 2; attempt <= 6; attempt += 1) {
+        await afterADoubleTap(page);
         await submitSignInForm(page, { email: account.email, password: `not-the-password-${attempt}` });
         await expect(page.getByTestId('login-submit')).toBeEnabled();
       }

@@ -15,7 +15,7 @@ import { expect, test } from './fixtures';
 import { waitForMailCode } from './mail';
 import { watchPageErrors } from './page-events';
 import { shot, VIEWPORTS } from './screen';
-import { sessionOf, signInThroughPage, submitSignInForm } from './session';
+import { mistypeThenTypeMailCode, sessionOf, signInThroughPage, submitSignInForm } from './session';
 
 /** The launcher's card, signed in: the logo inside it, a heading, and neither loading nor failed. */
 async function expectLauncher(page: Page): Promise<void> {
@@ -99,12 +99,7 @@ test('a wrong sign-in code says so under the input and the right one still signs
   await expect(page.getByTestId('verify-email-help')).toBeVisible();
   const code = await waitForMailCode(owner.email, since);
 
-  await page.getByTestId('code').locator('input').fill(code === '000000' ? '111111' : '000000');
-  await page.getByTestId('verify-email-submit').click();
-  await expect(page.getByTestId('code')).toHaveClass(/ion-invalid/);
-
-  await page.getByTestId('code').locator('input').fill(code);
-  await page.getByTestId('verify-email-submit').click();
+  await mistypeThenTypeMailCode(page, code);
   await expect(page).toHaveURL(/\/dashboard\/account\/profile$/);
   expect((await sessionOf(page.request)).user).toMatchObject({ label: owner.email });
   expect(pageErrors).toEqual([]);
