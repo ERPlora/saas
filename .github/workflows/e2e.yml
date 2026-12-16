@@ -49,7 +49,7 @@ jobs:
     services:
       postgres:
         # As the job python's of test.yml, under the names of .env.example.
-        image: pgvector/pgvector:pg18
+        image: mirror.gcr.io/pgvector/pgvector:pg18
         env:
           POSTGRES_USER: hub
           POSTGRES_PASSWORD: hub

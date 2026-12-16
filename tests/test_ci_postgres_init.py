@@ -10,14 +10,14 @@ from pathlib import Path
 import yaml
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-POSTGRES_IMAGE = re.compile(r"^(postgres|pgvector/pgvector):")
+POSTGRES_IMAGE = re.compile(r"(^|/)(postgres|pgvector/pgvector):")
 
 
 def postgres_services():
     for path in sorted(WORKFLOWS.glob("*.yml")):
         for job_name, job in (yaml.safe_load(path.read_text()).get("jobs") or {}).items():
             for name, service in (job.get("services") or {}).items():
-                if POSTGRES_IMAGE.match(service.get("image", "")):
+                if POSTGRES_IMAGE.search(service.get("image", "")):
                     yield f"{path.name} › {job_name} › {name}", "--init" in service.get("options", "").split()
 
 
