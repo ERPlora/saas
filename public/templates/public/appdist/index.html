@@ -19,51 +19,56 @@
   {% trans "Install it on the device at your counter. It opens your hub like any other window — and while it is open, it is what talks to the receipt printer and the cash drawer on your network." as hero_description %}
   {% include "public/partials/page_hero.html" with hero_compact=True %}
 
-  <section id="what-it-is" class="ep-section--compact ep-section--soft ep-section--divider ep-section--center">
+  <section id="every-device" class="ep-section--compact ep-section--soft ep-section--divider ep-section--center">
     <div class="ep-container ep-section-content">
-      <header class="ep-section-head">
-        <span class="ep-eyebrow">{% trans "One app, not two" %}</span>
-        <h2 class="ep-section-title">{% trans "There is nothing to pair and nothing else to install." %}</h2>
-        <p class="ep-section-sub">{% trans "ERPlora runs in the browser and works there for everything except one thing: a browser cannot reach a thermal printer. The app is the same ERPlora, in its own window, with that access. Install it on the device next to your printers: the business's other devices print through it, from the browser." %}</p>
-      </header>
+      {% trans "Nothing to install" as eyebrow %}
+      {% trans "One install runs the whole business." as title %}
+      {% trans "Install the app on the till next to your printers. Everyone else opens ERPlora on the phone or tablet they already have and adds it to the home screen: nothing to download, always up to date." as sub %}
+      {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title sub=sub only %}
 
       <div class="ep-reveal" data-reveal="up">
-        <div class="ep-grid-cards">
-          <ion-card class="ion-no-margin text-left">
-            <ion-card-content class="p-6">
-              <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-5 text-primary">
-                {% icon "lucide:link" size=24 %}
-              </div>
-              <strong class="block mb-2">{% trans "Install once" %}</strong>
-              <p class="text-sm text-fg/60 m-0">{% trans "The first launch asks which hub is yours and remembers it. From then on the app opens straight into your business." %}</p>
-            </ion-card-content>
-          </ion-card>
+        <div class="ep-grid-cards text-left">
+          {% trans "Phones, tablets and computers, in the browser" as heading %}
+          {% trans "Any phone, tablet or computer opens ERPlora in its browser: Android, iPhone, iPad, Mac or PC. On a phone or tablet you add it to the home screen and it opens like an app, with no store and no updates to wait for. Someone new on the team opens your hub on their own phone and gets to work straight away." as body %}
+          {% include "public/components/feature_card.html" with icon="lucide:smartphone" heading=heading body=body only %}
 
-          <ion-card class="ion-no-margin text-left">
-            <ion-card-content class="p-6">
-              <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-5 text-primary">
-                {% icon "lucide:scan-line" size=24 %}
-              </div>
-              <strong class="block mb-2">{% trans "Finds your printer on its own" %}</strong>
-              <p class="text-sm text-fg/60 m-0">{% trans "It scans your local network and asks it by name, so you never type an IP address. If your router later hands the printer a different address, the app follows it." %}</p>
-            </ion-card-content>
-          </ion-card>
+          {% trans "The app, on the till next to your printers" as heading %}
+          {% trans "One install prints for the whole business. It talks to the receipt printer and the cash drawer, and what the other devices print comes out through it while it is open." as body %}
+          {% include "public/components/feature_card.html" with icon="lucide:printer" heading=heading body=body only %}
 
-          <ion-card class="ion-no-margin text-left">
-            <ion-card-content class="p-6">
-              <div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-5 text-primary">
-                {% icon "lucide:bell" size=24 %}
-              </div>
-              <strong class="block mb-2">{% trans "Tells you when there is a new version" %}</strong>
-              <p class="text-sm text-fg/60 m-0">{% trans "The app checks what we publish and points you at the new installer. It never interrupts a sale to do it, and it never updates itself behind your back." %}</p>
-            </ion-card-content>
-          </ion-card>
+          {% trans "More devices with the app, if you prefer" as heading %}
+          {% trans "Install it on any Windows, Linux or Android device as well: it works the same, with nothing extra to set up." as body %}
+          {% include "public/components/feature_card.html" with icon="lucide:monitor" heading=heading body=body only %}
         </div>
       </div>
     </div>
   </section>
 
-  <section id="hardware" class="ep-section--compact ep-section--divider ep-section--center">
+  <section id="what-it-is" class="ep-section--compact ep-section--divider ep-section--center">
+    <div class="ep-container ep-section-content">
+      {% trans "The app at the till" as eyebrow %}
+      {% trans "There is nothing to pair and nothing else to install." as title %}
+      {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title only %}
+
+      <div class="ep-reveal" data-reveal="up">
+        <div class="ep-grid-cards text-left">
+          {% trans "Install once" as heading %}
+          {% trans "The first launch asks which hub is yours and remembers it. From then on the app opens straight into your business." as body %}
+          {% include "public/components/feature_card.html" with icon="lucide:link" heading=heading body=body only %}
+
+          {% trans "Finds your printer on its own" as heading %}
+          {% trans "It scans your local network and asks it by name, so you never type an IP address. If your router later hands the printer a different address, the app follows it." as body %}
+          {% include "public/components/feature_card.html" with icon="lucide:scan-line" heading=heading body=body only %}
+
+          {% trans "Tells you when there is a new version" as heading %}
+          {% trans "The app checks what we publish and points you at the new installer. It never interrupts a sale to do it, and it never updates itself behind your back." as body %}
+          {% include "public/components/feature_card.html" with icon="lucide:bell" heading=heading body=body only %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hardware" class="ep-section--compact ep-section--soft ep-section--divider ep-section--center">
     <div class="ep-container ep-section-content">
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Supported hardware" %}</span>
@@ -122,7 +127,7 @@
     </div>
   </section>
 
-  <section id="downloads" class="ep-section--compact ep-section--soft ep-section--divider">
+  <section id="downloads" class="ep-section--compact ep-section--divider">
     <div class="ep-container ep-section-content">
       <header class="ep-section-head">
         <span class="ep-eyebrow">{% trans "Free with every plan" %}</span>
@@ -164,7 +169,7 @@
               </div>
               <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% blocktrans with version=android_min_version %}Android {{ version }} or later{% endblocktrans %}</p>
               <ion-card-title class="mb-3">Android</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The same app on an Android tablet next to your printers. A phone that takes orders at the table only needs the browser." %}</p>
+              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The same app, on an Android tablet or phone next to your printers." %}</p>
               {% comment %} Never «Download»: on Android the only channel is Play. While the
                  listing is under review the button says so instead of promising it, because the
                  destination is the page of /app/download/android/, not Play. {% endcomment %}
@@ -173,12 +178,6 @@
             </ion-card-content>
           </ion-card>
         </div>
-      </div>
-
-      <div class="mt-8 max-w-2xl mx-auto">
-        {% trans "On a Mac, an iPhone or an iPad" as heading %}
-        {% trans "Open ERPlora in the browser: on an iPhone or an iPad you can add your hub to the home screen, and it opens like an app. What you print from there comes out through the device that has the app, next to your printers." as message %}
-        {% include "public/components/inline_feedback.html" with tone="info" heading=heading message=message only %}
       </div>
     </div>
   </section>

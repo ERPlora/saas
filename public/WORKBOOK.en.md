@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:21bb97c8e6f2fb4510405956b10791cad2a53425a88f6e541a5ba98758c6bffc -->
+<!-- generated from WORKBOOK.md sha256:bbc635744e4f7b6d08ad273de0021d5c9cb92064a6c8659f043b47f5386acfd5 -->
 
 ## What it is for and who it is for
 
@@ -32,6 +32,11 @@ Who uses it:
   work over the network with nothing else and which need another device or a computer
   (https://www.odoo.com/documentation/19.0/applications/sales/point_of_sale/hardware_network/receipt_printers.html,
   https://learn.microsoft.com/en-us/dynamics365/commerce/retail-peripherals-overview).
+- **Odoo, Lightspeed and Qamarero**: they tell as an advantage, up front, that the POS opens on any phone, tablet
+  or computer from the browser, and the hardware is connected at a single point of the business that the other
+  devices share (Odoo's IoT box) (https://www.odoo.com/app/point-of-sale-hardware,
+  https://www.odoo.com/documentation/master/applications/sales/point_of_sale/hardware_network.html,
+  https://www.lightspeedhq.com/pos/, https://qamarero.com/comandero-digital/).
 - **Shopify, Square and Lightspeed**: a home page with a single main call ("Start free") leading to sign-up, plans
   with the monthly price and the annual saving worked out, and the tax note next to the price
   (https://www.shopify.com/pricing, https://squareup.com/us/en/pricing).
@@ -505,11 +510,11 @@ Steps:
 1. "Downloads" in the footer opens "Two free ways to try ERPlora.": "Create your free hub in the cloud", with the devices and users of the Free plan, or "Install the ERPlora app" on the device at the counter.
 2. Each platform button leads to its store when its listing is published (Microsoft Store, Google Play) and, if not, to the latest installer (Windows and Linux); Android is only installed from Google Play. The Android card states the minimum Android version the published app declares, Android 7 today, the same one as the devices page (PUBLIC-F39).
 3. The app's page tells what it does at the counter and that a hub comes first: "You need a hub before you need the app.".
-4. The app's page and the Android page say that the app is only needed on the device next to the printers: the business's other devices (a waiter's phone, an iPhone, an iPad, a Mac) come in through the browser, can install the hub or add it to their home screen, where it opens like an app, and what they print comes out through the device that has the app.
+4. Right under the header, the app's page tells as an advantage, in a single block, that almost no device needs anything installed: «One install runs the whole business.». The advantage comes first: the app goes on the till next to the printers, and the rest of the team opens ERPlora on the phone or tablet they already have and adds it to the home screen, with nothing to download and always up to date. Then, who uses what: any phone, tablet or computer (Android, iPhone, iPad, Mac or PC) comes in through the browser and, on a phone or a tablet, is added to the home screen, where it opens like an app; the app, installed once on the till, prints for the whole business, because what the other devices print comes out through it while it is open; and whoever prefers it on more devices installs it on any Windows, Linux or Android one and it works the same. The block does not start with what the browser cannot do nor uses words that present it as a limitation of the product, and the rest of the page does not repeat it: the Android download card offers the app for a tablet or a phone next to the printers. The Android page, while Google Play has no listing, says that the hub is installed from Chrome's menu and that what is printed comes out through the device that has the app.
 In: the Free plan on sale and the stores' listings.
 Out: nothing saved.
 If it fails: without a Free plan on sale, the card states no limit; a platform without a published version (macOS) is not offered, and the local bridge's address gives "Page not found".
-Involved: hubs (the Free plan), PUBLIC-F39 (the recommended devices, which the supported hardware block links to)
+Involved: hubs (the Free plan), PUBLIC-F39 (the recommended devices, which the supported hardware block links to), the Hub (PRINTING-F18 and PRINTING-F22, what the other devices print comes out through the one that has the app; BASE-F132, adding the hub to the home screen)
 
 ### PUBLIC-F25 Know which version of the app is published
 Status: done

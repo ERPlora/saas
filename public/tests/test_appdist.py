@@ -15,7 +15,9 @@ import pytest
 from django.conf import settings
 from django.urls import reverse
 from hubs.models import Plan
+from public.tests.pages import untranslated
 from public.tests.pricing_pages import PRICE_400, visible_text
+from public.tests.template_messages import template_messages
 
 pytestmark = pytest.mark.django_db
 
@@ -687,6 +689,8 @@ class TestTheAppIsOnlyNeededNextToThePrinters:
         "printing thermal receipts, which needs the app",
         "which is the one thing that needs the installed app",
         "for taking orders at the table",
+        "only needs the browser",
+        "a browser cannot reach a thermal printer",
     )
 
     @staticmethod
@@ -696,12 +700,10 @@ class TestTheAppIsOnlyNeededNextToThePrinters:
         assert response.status_code == 200
         return " ".join(unescape(visible_text(response.content.decode())).split())
 
-    def test_the_app_page_says_the_other_devices_print_through_the_one_next_to_the_printers(self, client):
+    def test_the_app_page_no_longer_says_the_old_story(self, client):
         text = self._read(client, "/app/")
 
-        assert "Install it on the device next to your printers: the business's other devices print through it" in text
-        assert "What you print from there comes out through the device that has the app" in text
-        assert "A phone that takes orders at the table only needs the browser" in text
+        assert "One install runs the whole business." in text
         assert not [stale for stale in self.STALE if stale in text]
 
     def test_the_android_page_says_the_browser_installs_the_hub_and_prints_through_the_app(self, client, settings):
@@ -712,13 +714,122 @@ class TestTheAppIsOnlyNeededNextToThePrinters:
         assert "What you print there comes out through the device that has the app" in text
         assert not [stale for stale in self.STALE if stale in text]
 
-    def test_both_pages_say_it_in_spanish(self, client, settings):
+    def test_the_android_page_says_it_in_spanish(self, client, settings):
         settings.GOOGLE_PLAY_LISTING_LIVE = False
-        app = self._read(client, "/app/", "es")
         android = self._read(client, download_url("android"), "es")
 
-        assert "los demás dispositivos del negocio imprimen a través de él" in app
-        assert "sale por el dispositivo que tiene la app" in app
-        assert "Un móvil que toma comandas en la mesa solo necesita el navegador" in app
         assert "Instálalo desde el menú de Chrome y se abre como una app" in android
         assert "sale por el dispositivo que tiene la app" in android
+
+
+#: The block of the app page that says which devices need the app and which do not.
+EVERY_DEVICE = "every-device"
+
+#: What the block says, in each language, in reading order: the advantage first, then who uses what.
+EVERY_DEVICE_TEXT = {
+    "en": (
+        "Nothing to install",
+        "One install runs the whole business.",
+        "Install the app on the till next to your printers. Everyone else opens ERPlora on the phone or tablet they"
+        " already have and adds it to the home screen: nothing to download, always up to date.",
+        "Phones, tablets and computers, in the browser",
+        "Any phone, tablet or computer opens ERPlora in its browser: Android, iPhone, iPad, Mac or PC. On a phone or"
+        " tablet you add it to the home screen and it opens like an app, with no store and no updates to wait for."
+        " Someone new on the team opens your hub on their own phone and gets to work straight away.",
+        "The app, on the till next to your printers",
+        "One install prints for the whole business. It talks to the receipt printer and the cash drawer, and what the"
+        " other devices print comes out through it while it is open.",
+        "More devices with the app, if you prefer",
+        "Install it on any Windows, Linux or Android device as well: it works the same, with nothing extra to set up.",
+    ),
+    "es": (
+        "Nada que instalar",
+        "Una sola instalación para todo el negocio.",
+        "Instala la app en la caja que está junto a tus impresoras. El resto del equipo abre ERPlora en el móvil o la"
+        " tableta que ya tiene y lo deja en la pantalla de inicio: nada que descargar y siempre al día.",
+        "Móviles, tabletas y ordenadores, en el navegador",
+        "Cualquier móvil, tableta u ordenador abre ERPlora en su navegador: Android, iPhone, iPad, Mac o PC. En un"
+        " móvil o una tableta lo dejas en la pantalla de inicio y se abre como una app, sin tienda y sin"
+        " actualizaciones que esperar. Quien entra nuevo en el equipo abre tu hub en su propio móvil y se pone a"
+        " trabajar al momento.",
+        "La app, en la caja junto a tus impresoras",
+        "Con una sola instalación imprime todo el negocio. Habla con la impresora de tiques y el cajón, y lo que"
+        " imprimen los demás dispositivos sale por ella mientras está abierta.",
+        "Más dispositivos con la app, si lo prefieres",
+        "Instálala también en cualquier dispositivo con Windows, Linux o Android: funciona igual y no hay nada más que"
+        " configurar.",
+    ),
+}
+
+#: Words that make the block read as a limitation of the product instead of an advantage.
+LIMITATION_WORDS = {
+    "en": ("only", "limitation", "limited", "not supported", "unsupported", "cannot", "can't"),
+    "es": ("solo", "sólo", "limitación", "limitado", "no soportado", "no está soportado", "no puede"),
+}
+
+#: What the rest of the page must not say again: which devices need the app is told in the block alone.
+TOLD_ONCE = {
+    "en": ("home screen", "needs the browser", "print through", "comes out through", "On a Mac, an iPhone or an iPad"),
+    "es": ("pantalla de inicio", "necesita el navegador", "imprimen a través", "sale por", "En un Mac, un iPhone"),
+}
+
+
+def _one_line(html: str) -> str:
+    return " ".join(unescape(visible_text(html)).split())
+
+
+def _section(html: str, anchor: str) -> str:
+    """The visible text of the ``<section id="<anchor>">`` of a page, on one line."""
+    match = re.search(rf'<section id="{anchor}"[^>]*>(.*?)</section>', html, re.DOTALL)
+    assert match, f"no section #{anchor}"
+    return _one_line(match.group(1))
+
+
+class TestMostDevicesNeedNothingInstalled:
+    """The app page tells, first and in one place, that almost no device needs anything installed: every phone, tablet
+    or computer works in the browser and goes on the home screen, Android included, and one install of the app, on the
+    till next to the printers, prints for the whole business. It reads as an advantage, never as a limitation."""
+
+    @staticmethod
+    def _html(client, language: str = "en") -> str:
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+        response = client.get("/app/")
+        assert response.status_code == 200
+        return response.content.decode()
+
+    def test_it_is_the_first_block_under_the_hero(self, client):
+        assert re.findall(r'<section id="([\w-]+)"', self._html(client))[0] == EVERY_DEVICE
+
+    @pytest.mark.parametrize("language", sorted(EVERY_DEVICE_TEXT))
+    def test_it_leads_with_the_advantage_and_then_says_who_uses_what(self, client, language):
+        block = _section(self._html(client, language), EVERY_DEVICE)
+
+        assert block == " ".join(EVERY_DEVICE_TEXT[language])
+
+    @pytest.mark.parametrize("language", sorted(LIMITATION_WORDS))
+    def test_it_never_reads_as_a_limitation(self, client, language):
+        block = _section(self._html(client, language), EVERY_DEVICE).lower()
+
+        assert block, "the block is there"
+        assert not [word for word in LIMITATION_WORDS[language] if re.search(rf"\b{word}\b", block)]
+
+    @pytest.mark.parametrize("language", sorted(TOLD_ONCE))
+    def test_the_rest_of_the_page_does_not_tell_it_again(self, client, language):
+        html = self._html(client, language)
+        rest = _one_line(html).replace(_section(html, EVERY_DEVICE), "")
+
+        assert EVERY_DEVICE_TEXT[language][1] not in rest, "the block was cut out of the page"
+        assert not [phrase for phrase in TOLD_ONCE[language] if phrase.lower() in rest.lower()]
+
+    def test_the_android_card_offers_the_app_for_a_tablet_or_a_phone_next_to_the_printers(self, client):
+        assert "The same app, on an Android tablet or phone next to your printers." in _one_line(self._html(client))
+        assert "La misma app, en una tableta o un móvil Android junto a tus impresoras." in _one_line(
+            self._html(client, "es")
+        )
+
+
+def test_every_message_of_the_app_page_has_its_spanish_entry():
+    messages = template_messages(ROOT / "public" / "templates" / "public" / "appdist" / "index.html")
+
+    assert messages
+    assert untranslated(messages) == []
