@@ -18,7 +18,7 @@ import { watchPageErrors } from './page-events';
 import { expectBell, featureNotice, primary } from './notices';
 import { pressDownload } from './list-tools';
 import { HUB_DOUBLE_PORT } from './project';
-import { repeatedTop, settled, shot, sidewaysScroll, toast, toasts, VIEWPORTS } from './screen';
+import { afterADoubleTap, repeatedTop, settled, shot, sidewaysScroll, toast, toasts, VIEWPORTS } from './screen';
 import { apiPost } from './session';
 import { playStripePortal, STRIPE_PORTAL_URL } from './stripe';
 
@@ -206,6 +206,7 @@ test.describe('billing', () => {
         body: JSON.stringify({ error: { code: 'billing.invoice_not_issued', message: 'This invoice is still being issued.' } }),
       }),
     );
+    await afterADoubleTap(page);
     await issued.click();
     await expect(toast(page, 'This invoice is still being issued: its PDF will be ready as soon as it finishes.')).toBeVisible();
     await expect(issued.locator('button')).toBeDisabled();

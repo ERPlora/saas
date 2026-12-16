@@ -2,6 +2,7 @@ import { type APIRequestContext, type APIResponse, expect, type Page } from '@pl
 
 import type { Credentials } from './accounts';
 import { waitForMailCode } from './mail';
+import { afterADoubleTap } from './screen';
 
 /** allauth.headless's sign-in for the browser client: what the launcher's form posts. */
 const SIGN_IN_API = '/_allauth/browser/v1/auth/login';
@@ -86,6 +87,17 @@ export async function signInThroughPage(page: Page, credentials: Credentials): P
   await page.getByTestId('code').locator('input').fill(code);
   await page.getByTestId('verify-email-submit').click();
   await expect(page).not.toHaveURL(/\/verify-email(\?|$)/);
+}
+
+/** On /verify-email: a wrong code, refused under the input, and then `code`, the mailed one. */
+export async function mistypeThenTypeMailCode(page: Page, code: string): Promise<void> {
+  const field = page.getByTestId('code');
+  await field.locator('input').fill(code === '000000' ? '111111' : '000000');
+  await page.getByTestId('verify-email-submit').click();
+  await expect(field).toHaveClass(/ion-invalid/);
+  await field.locator('input').fill(code);
+  await afterADoubleTap(page);
+  await page.getByTestId('verify-email-submit').click();
 }
 
 /**

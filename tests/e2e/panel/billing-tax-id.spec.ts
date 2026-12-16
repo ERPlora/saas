@@ -4,7 +4,7 @@
 // the mark goes once it is corrected.
 import { panelAccount, qaAccount } from './accounts';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
-import { captureAtEverySize, dialogInPlace, toast } from './screen';
+import { afterADoubleTap, captureAtEverySize, dialogInPlace, toast } from './screen';
 
 seededAndSignedInWarm('billing_seed.py', qaAccount('BILLING', panelAccount('billing')));
 const atEverySize = captureAtEverySize('billing-tax-id');
@@ -31,6 +31,7 @@ test('BILLING-F01: a Spanish tax ID with the wrong control digit is never «vali
   await taxId.locator('input').fill('B12345674');
   await expect(status).toHaveText('Valid tax ID.');
   await expect(taxId).not.toHaveClass(/ion-invalid/);
+  await afterADoubleTap(page);
   await page.getByTestId('billing-profile-submit').click();
   await expect(toast(page, 'Billing details saved')).toBeVisible();
   await expect(page.locator('.kv')).toContainText('B12345674');

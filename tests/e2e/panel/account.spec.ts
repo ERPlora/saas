@@ -17,7 +17,7 @@ import { startHubDouble } from './hub';
 import { waitForMail } from './mail';
 import { watchPageErrors } from './page-events';
 import { PANEL_URL } from './project';
-import { settled, shot, toast, VIEWPORTS } from './screen';
+import { afterADoubleTap, settled, shot, toast, VIEWPORTS } from './screen';
 import { signIn } from './session';
 
 const SHOTS_DIR = process.env.SHOTS_DIR ?? join(shot('account-dir'), '..', 'account');
@@ -260,6 +260,7 @@ test('the password changes with the current one, and only the new one signs in a
   // allauth's refusal of a wrong current password, under its field.
   await expect(page.getByTestId('password-current')).toHaveClass(/ion-invalid/);
   await page.getByTestId('password-current').locator('input').fill(account.password);
+  await afterADoubleTap(page);
   await page.getByTestId('password-change-submit').click();
   await expect(toast(page, 'Password changed')).toBeVisible();
   await expect(page.getByTestId('password-change')).toBeHidden();
@@ -469,6 +470,7 @@ test('the email changes with the code mailed to the new address', async ({ page 
   await expect(page.getByTestId('email-change-sent')).toContainText(next);
   const code = await waitForMail(next, since, /\b\d{6}\b/);
   await page.getByTestId('code').locator('input').fill(code);
+  await afterADoubleTap(page);
   await page.getByTestId('email-change-submit').click();
   await expect(page.getByTestId('profile-email')).toContainText(next);
   answerTheCode();
