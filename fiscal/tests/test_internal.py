@@ -10,6 +10,7 @@ platform, in the owner's channel; every refusal answers the single envelope ``{"
 import base64
 import io
 import json
+import logging
 import time
 import uuid
 from urllib.parse import urlencode
@@ -407,6 +408,32 @@ def test_only_post(client, business):
 
     assert error_of(response) == (405, "method_not_allowed")
     assert response["Allow"] == "POST"
+
+
+def test_another_method_is_405_before_its_length_is_judged(business):
+    request = RequestFactory().put(path_of(business.id), b"{}", content_type="application/json")
+    request.META["CONTENT_LENGTH"] = "lots"
+
+    response = internal.representation(request, business.id)
+
+    assert (response.status_code, json.loads(response.content)["error"]["code"]) == (405, "method_not_allowed")
+
+
+def test_a_body_naming_another_business_is_refused_before_its_fields_are_judged(client, business):
+    response = post(client, business.id, submission(hub_id=str(uuid.uuid7()), signer_email="x@example.com"))
+
+    assert error_of(response) == (400, "invalid_request")
+
+
+def test_the_log_names_the_business_with_its_version_or_its_refusal(client, business, caplog):
+    with caplog.at_level(logging.INFO, logger="fiscal.internal"):
+        post(client, business.id, submission())
+        post(client, business.id, submission(signer_name=""))
+
+    assert [record.getMessage() for record in caplog.records if record.name == "fiscal.internal"] == [
+        f"internal.fiscal.representation hub={business.id} version=1",
+        f"internal.fiscal.representation.refused hub={business.id} code=fiscal.signer_required",
+    ]
 
 
 # --- The blank model ------------------------------------------------------------------------------------
