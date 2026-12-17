@@ -491,9 +491,10 @@ Pasos:
 1. En la página del negocio, la cabecera dice su estado («Activo», «Preparando», «Pago pendiente», «Suspendido» o eliminado), con el aviso del mantenimiento programado para su madrugada mientras no ha empezado (HUBS-F09), y el Resumen, su plan con los dispositivos, las apps que puede tener activadas a la vez y las personas frente a las plazas. Es lo que cubre el plan que tiene el negocio, también un plan interno que no está a la venta, como «Prueba de pago (interno)» (BILLING-F27).
 2. La tarjeta «Uso» («Cómo va tu negocio en ERPlora») enseña el «Almacenamiento» usado del espacio de su plan, con aviso al acercarse al tope, y las personas «Activos ayer» y de los «Últimos 30 días», con «Datos de ayer: se actualizan cada noche.».
 3. Esta tarjeta no enseña las peticiones de cada día, el pico de conexiones ni las peticiones sin hueco: son para el equipo de ERPlora, en su admin (HUBS-F22), y para quien lleva el negocio, en Sistema · Recursos de su hub (BASE-F40).
+4. La página del negocio y cada una de sus secciones tienen su propia dirección, que vuelve al recargar y se abre desde un enlace: «Copiar enlace», el icono del enlace en la barra de arriba, la copia y lo dice con «Enlace copiado».
 Entra: el negocio y lo que midió la última noche.
 Sale: nada se guarda; la página cambia sola cuando llega una noche nueva.
-Si falla: un negocio sin plan dice «—» en los dispositivos y en las apps. Sin ninguna noche medida, «Sin datos todavía. Las cifras llegan cada noche, desde la primera tras crear el negocio.»; con datos de un día anterior a ayer, «Datos del …: se actualizan cada noche.». Un gerente o un empleado no ven la página del negocio, solo «Abrir».
+Si falla: un negocio sin plan dice «—» en los dispositivos y en las apps. Sin ninguna noche medida, «Sin datos todavía. Las cifras llegan cada noche, desde la primera tras crear el negocio.»; con datos de un día anterior a ayer, «Datos del …: se actualizan cada noche.». Un gerente o un empleado no ven la página del negocio, solo «Abrir». Si el aparato no deja copiar el enlace, «No se pudo copiar el enlace.».
 Implicados: el negocio (BASE-F40: mide su uso y enseña esas cifras a quien lo lleva), billing (BILLING-F27: el plan interno que el personal deja comprar)
 
 ### HUBS-F22 Recoger cada noche el uso de cada negocio

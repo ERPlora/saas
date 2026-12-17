@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The page of one ERPlora invoice (`/dashboard/billing/invoices/:id`, opened by «View invoice» on Invoices):
-// `billing.invoice.get`, live, so «Issuing» turns into
-// its fiscal status while it is on screen. Back returns to Invoices. A reading page (`detail`):
+// `billing.invoice.get`, live, so «Issuing» turns into its fiscal status while it is on screen. Back returns to
+// Invoices; «Copy link» in the bar copies its address. A reading page (`detail`):
 //   - its number (Stripe's reference while it is not collected), date, business, status and fiscal status;
 //   - what it charges, line by line (the period, «Prorated», net, VAT and total), and the totals;
 //   - who it is made out to, as on the day it was issued (a later change of the billing details never moves it);
@@ -9,7 +9,7 @@
 //   - «Download PDF» once the platform hub issued it, «Pay» (web only) while it is not collected.
 // The server decides who sees it (its payer that day and the business's current owner): anybody else gets the
 // server's 404, said as not found, without «Retry»; any other failure is «could not load» with «Retry».
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { CopyLinkButton, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage, HubIcon, toastError, toastInfo, WebOnly } from '@erplora/ui/shell';
 import { type ApiError, useLive } from '@erplora/ui/sdk';
 import { IonButton, IonCard, IonCardContent, IonSkeletonText } from '@ionic/vue';
@@ -103,6 +103,12 @@ async function downloadPdf(): Promise<void> {
     :back-href="`${BILLING}/invoices`"
     content-layout="detail"
   >
+    <template
+      v-if="invoice"
+      #actions
+    >
+      <CopyLinkButton data-testid="invoice-copy-link" />
+    </template>
     <div class="invoice-stack">
       <LoadFailed
         v-if="loadFailed"

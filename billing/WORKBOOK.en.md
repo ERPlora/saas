@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:fe91b9d23fae7472526cb3830a93db7c376f85cb02d35f39232be6982dc0d567 -->
+<!-- generated from WORKBOOK.md sha256:f3011f4d1da2e55ae7629997fe08cdb3a9003776ed9c2a6ad8f78fcfc3cf8bdb -->
 
 ## What it is for and who it is for
 
@@ -669,9 +669,10 @@ Steps:
 2. The page says its number (or "Invoice … (not collected)"), the date, the business, the charge and its VeriFactu status; "What it charges", one line per item with its period, "Prorated" if it is, its base and its VAT, and its "Discount" if a code lowered it (the text of each line, whole in the invoice's language: the price and the date Stripe writes inside it come out as that language writes them, "Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026", although the line keeps its text as it came); the taxable base, the VAT and the total; and "Made out to", with the payer's details as they were that day.
 3. From it they download the PDF of an issued invoice, pay an uncollected one or, on a credit note, open the invoice it corrects. While it is being issued, the page turns by itself into its number and its QR.
 4. The arrow at the top goes back to Invoices.
+5. The invoice has its own address, which comes back on a reload and opens from a link: "Copy link", the link icon in the top bar, copies it and says "Link copied".
 In: an invoice of the account.
 Out: nothing.
-If it fails: an invoice of another account, or one that does not exist, says "We could not find this invoice" and "It may not exist, or you may not have access to it.", without "Retry" (the arrow at the top goes back to Invoices); if it does not load, "We could not load this invoice" with "Retry"; one still being issued says its PDF will be there when it ends. In the app it is seen, but not paid.
+If it fails: an invoice of another account, or one that does not exist, says "We could not find this invoice" and "It may not exist, or you may not have access to it.", without "Retry" (the arrow at the top goes back to Invoices); if it does not load, "We could not load this invoice" with "Retry"; one still being issued says its PDF will be there when it ends. If the device does not let the link be copied, "The link could not be copied.". In the app it is seen, but not paid.
 Involved: none
 
 ### BILLING-F37 Forget Stripe's notices older than 30 days
