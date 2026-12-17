@@ -686,9 +686,10 @@ Pasos:
 2. La página dice su número (o «Factura … (no cobrada)»), la fecha, el negocio, el cobro y su estado en VeriFactu; «Lo que se cobra», una línea por concepto con su periodo, «Prorrateado» si lo es, su base y su IVA, y su «Descuento» si un código lo rebajó (el texto de cada línea, entero en el idioma de la factura: el precio y la fecha que Stripe escribe dentro salen como los escribe ese idioma, «Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026», aunque la línea guarda su texto tal como llegó); la base imponible, el IVA y el total; y «A nombre de», con los datos de quien paga tal como estaban ese día.
 3. Desde ella descarga el PDF de una factura emitida, paga una no cobrada o, en una rectificativa, abre la factura que rectifica. Mientras se emite, la página pasa sola a su número y su QR.
 4. La flecha de arriba vuelve a Facturas.
+5. La factura tiene su propia dirección, que vuelve al recargar y se abre desde un enlace: «Copiar enlace», el icono del enlace en la barra de arriba, la copia y lo dice con «Enlace copiado».
 Entra: una factura de la cuenta.
 Sale: nada.
-Si falla: una factura de otra cuenta, o que no existe, dice «No encontramos esta factura» y «Puede que no exista o que no tengas acceso.», sin «Reintentar» (la flecha de arriba vuelve a Facturas); si no carga, «No hemos podido cargar esta factura» con «Reintentar»; una que aún se emite dice que su PDF estará cuando termine. En la app se ve, pero no se paga.
+Si falla: una factura de otra cuenta, o que no existe, dice «No encontramos esta factura» y «Puede que no exista o que no tengas acceso.», sin «Reintentar» (la flecha de arriba vuelve a Facturas); si no carga, «No hemos podido cargar esta factura» con «Reintentar»; una que aún se emite dice que su PDF estará cuando termine. Si el aparato no deja copiar el enlace, «No se pudo copiar el enlace.». En la app se ve, pero no se paga.
 Implicados: ninguno
 
 ### BILLING-F37 Olvidar los avisos de Stripe de más de 30 días

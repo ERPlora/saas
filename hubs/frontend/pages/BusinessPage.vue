@@ -2,8 +2,8 @@
 // A business's page (`/dashboard/businesses/:id/:tab`): the live
 // `hubs.business.get` (owner and admins; anybody else gets the server's 403/404, said as such), a header
 // with the business's name, address, status, plan and role and «Open» (solid on the Summary, outlined
-// elsewhere; gone while suspended or deleted), and four sections in the footer tabbar, each at
-// its own address: Summary · Members · Modules · Settings. Deleted, a banner says until when it can be
+// elsewhere; gone while suspended or deleted), and four sections in the footer tabbar, each at its own address, which
+// «Copy link» in the bar copies: Summary · Members · Modules · Settings. Deleted, a banner says until when it can be
 // recovered (the owner recovers it there); a payment pending or a suspension is said under the header. The Summary
 // ends, for its owner, with «Download the data» (DataCopyCard): always on a deleted business, where its deletion
 // mail leads; on a live one, once its data was reset.
@@ -23,7 +23,7 @@
 // way: it asks with the page and shows only for a Spanish business that lives (`files`); hidden otherwise, so the
 // business's answer never takes a subscription out of the stream. Settings' own domain too: it asks with the page and
 // shows once the business is there, for its owner and its administrators only (the role below lets it go).
-import { formatDateTime, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { CopyLinkButton, formatDateTime, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage, HubIcon, type ShellTab, toastError, toastSuccess, useSurface, WebOnly } from '@erplora/ui/shell';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton, IonCard, IonCardContent, IonSkeletonText, IonSpinner } from '@ionic/vue';
@@ -133,6 +133,12 @@ async function recover(): Promise<void> {
     :tabs="tabs"
     :tabs-label="$t('hubs.business.tabsLabel')"
   >
+    <template
+      v-if="business"
+      #actions
+    >
+      <CopyLinkButton data-testid="business-copy-link" />
+    </template>
     <div
       class="page-stack"
       :class="{ 'panel-fill': fills }"
