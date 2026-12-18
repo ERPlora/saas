@@ -149,13 +149,16 @@ describe('BusinessListPage: a clean page', () => {
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['last_opened_at', 'desc']);
   });
 
-  it('on a phone the end of the scroll grows the rows up to the server’s 100, and past them the table pages', async () => {
+  it('on a phone the end of the scroll keeps growing past the server’s 100 rows, another live window from the 100th', async () => {
     const s = await setup();
     await s.show(page(ROWS, { total: 260 }));
-    expect(s.prop('maxWindow')).toBe(100);
-    for (let n = 0; n < 3; n += 1) s.table().vm.$emit('loadMore');
+    expect(s.prop('maxWindow')).toBeUndefined();
+    for (let n = 0; n < 2; n += 1) s.table().vm.$emit('loadMore');
     await flush();
-    expect(s.params().at(-1)).toEqual({ limit: 100, offset: 0 });
+    expect(s.params()).toEqual([
+      { limit: 100, offset: 0 },
+      { limit: 50, offset: 100 },
+    ]);
   });
 });
 

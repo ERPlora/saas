@@ -20,18 +20,20 @@ import InvoicesTab from './InvoicesTab.vue';
 setUpInvoicesTab();
 
 describe('InvoicesTab: the list', () => {
-  // One page of `billing.invoice.list` holds 100 rows at most; on a phone
-  // the end of the scroll never asks for more, and past them the table pages instead (`maxWindow`).
-  it('on a phone the end of the scroll grows one window from the first row, never past the server’s 100 rows', async () => {
+  // One read of `billing.invoice.list` holds 100 rows at most: past them, a phone follows another live window.
+  it('on a phone the end of the scroll grows from the first row, past the server’s 100 rows too, never by pages', async () => {
     const s = await setup();
     await s.show(ROWS, undefined, 1, { total: 260 });
-    expect(s.prop('maxWindow')).toBe(100);
+    expect(s.prop('maxWindow')).toBeUndefined();
     s.table().vm.$emit('loadMore');
     await flush();
     expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
     for (let n = 0; n < 4; n += 1) s.table().vm.$emit('loadMore');
     await flush();
-    expect(s.params()).toEqual([{ limit: 100, offset: 0 }]);
+    expect(s.params()).toEqual([
+      { limit: 100, offset: 0 },
+      { limit: 50, offset: 100 },
+    ]);
   });
 
   it('sorts by any column on the server, both ways, from the first page', async () => {

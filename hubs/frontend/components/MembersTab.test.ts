@@ -254,13 +254,16 @@ describe('MembersTab: a clean page', () => {
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['role', 'asc']);
   });
 
-  it('on a phone the end of the scroll grows the rows up to the server’s 100, and past them the table pages', async () => {
+  it('on a phone the end of the scroll keeps growing past the server’s 100 rows, another live window from the 100th', async () => {
     const s = await setup();
     await s.show(page(ROWS, { total: 260 }));
-    expect(s.prop('maxWindow')).toBe(100);
-    for (let n = 0; n < 3; n += 1) s.table().vm.$emit('loadMore');
+    expect(s.prop('maxWindow')).toBeUndefined();
+    for (let n = 0; n < 2; n += 1) s.table().vm.$emit('loadMore');
     await flush();
-    expect(s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params).at(-1)).toEqual({ hub_id: 'h1', limit: 100, offset: 0 });
+    expect(s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params)).toEqual([
+      { hub_id: 'h1', limit: 100, offset: 0 },
+      { hub_id: 'h1', limit: 50, offset: 100 },
+    ]);
   });
 
   it('«Download» takes the whole team of the business, its role and its status in words', async () => {

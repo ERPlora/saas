@@ -3,8 +3,7 @@
 // DataTable — device, browser or app, IP address (the location is the IP: no GeoIP) and last use, which sorts it both
 // ways on the server (until then, this session first). The server pages it:
 // an account signed in on more browsers than one live result carries still sees its list; on a phone the end of the
-// scroll grows one window from the first row while every session fits one page of the server, and past it the phone
-// pages too. Each row but this one closes on its own (`accounts.session.close`); an app's session asks first, since it
+// scroll grows it from the first row, to the last session. Each row but this one closes on its own (`accounts.session.close`); an app's session asks first, since it
 // may be charging at a till. «Close other sessions» (toolbar) is confirmed with how many go, every page's, the apps
 // too. Closing a session in the SaaS also ends it in the businesses (the server asks the Hub). Every close ends in a
 // toast naming where. A failed load (an error, or no answer in time) is said with «Retry», never as «no results · 0
@@ -17,16 +16,18 @@ import {
   type DataTableColumn,
   formatDateTime,
   StatusPill,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useLiveState } from '../../../frontend/live-state';
-import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
-import type { SessionListOut, SessionRowOut } from '../../../frontend/sdk-types/accounts-security';
+import type { SessionListOut, SessionRowOut, SessionSort } from '../../../frontend/sdk-types/accounts-security';
 import { browserName, deviceName, isAppSession } from '../devices';
 import { useErrorText } from '../error-text';
 
@@ -34,8 +35,9 @@ const PAGE_SIZE = 25;
 
 const { t, locale } = useI18n();
 const { text, forDialog } = useErrorText();
-const table = useServerTable({ pageSize: PAGE_SIZE, sorts: ['last_seen_at'] });
-const live = useLive('accounts.session.list', () => table.params.value);
+const table = useServerTable<SessionSort>({ pageSize: PAGE_SIZE });
+const paging = tablePaging(table);
+const live = useLiveList('accounts.session.list', () => table.query.value, () => table.windows.value);
 const state = useLiveState(live, { isEmpty: (data) => data.total === 0 });
 /** Why the sessions could not be loaded: the server's reason, or the connection's after a time-out. */
 const loadError = computed(() => (state.failed.value ? text(state.error.value) || t('accounts.account.errors.network') : undefined));
@@ -46,11 +48,10 @@ const rows = computed<SessionRowOut[]>(() => live.data.value?.rows ?? []);
 /** Every session but this one, on any page: what «Close other sessions» ends. */
 const others = computed(() => live.data.value?.others ?? 0);
 
-// A page emptied elsewhere (sessions closed in another tab) steps back to the last page that still has rows,
-// loading meanwhile: never «no sessions» while there are some.
+// A page emptied elsewhere (sessions closed in another tab): the table steps back to the last page that still has
+// rows, loading meanwhile, never «no sessions» while there are some.
 const pastTheEnd = (now: SessionListOut | undefined) => !!now && now.rows.length === 0 && now.total > 0 && now.offset >= now.total;
 const steppingBack = computed(() => pastTheEnd(live.data.value));
-table.followResult(live.data);
 const device = (row: SessionRowOut) => deviceName(t, row.device);
 
 const columns = computed(() => [
@@ -123,14 +124,10 @@ async function closeTheOthers(): Promise<void> {
     :title="$t('accounts.account.sessions.title')"
     :rows="rows"
     :total="live.data.value?.total ?? 0"
-    :page="table.page.value"
+    v-bind="paging"
     :columns="columns"
     :actions="actions"
     :column-picker="false"
-    :page-size="PAGE_SIZE"
-    :max-window="MAX_ROWS"
-    :sort="table.sorted.value?.sort"
-    :sort-dir="table.sorted.value?.dir"
     :page-size-options="[25, 50]"
     :page-size-chooser="false"
     :loading="state.loading.value || steppingBack"
@@ -138,9 +135,6 @@ async function closeTheOthers(): Promise<void> {
     :labels="{ loadError: $t('accounts.account.sessions.loadError'), retry: $t('accounts.account.retry') }"
     :entity-label="(n: number) => $t('accounts.account.sessions.entity', n)"
     route-query="sessions"
-    @page-change="table.goToPage"
-    @load-more="table.loadMore"
-    @sort-change="table.setSort"
     @action="onAction"
     @retry="state.retry()"
   >
