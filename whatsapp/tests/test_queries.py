@@ -39,11 +39,11 @@ def test_a_business_being_deleted_can_still_be_forgotten(business):
 
 
 @pytest.mark.parametrize("live", [True, False])
-def test_erploras_own_business_has_no_whatsapp(db, live):
+def test_erploras_own_business_is_named_as_any_other(db, live):
     own = platform_row()
 
-    assert queries.known_hub(own.slug, live=live) is None
-    assert queries.known_hub(str(own.id), live=live) is None
+    assert queries.known_hub(own.slug, live=live) == own
+    assert queries.known_hub(str(own.id), live=live) == own
 
 
 # --- The channel the Hub learns in its snapshot (door 4) -------------------------------------------------------

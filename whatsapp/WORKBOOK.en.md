@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:2be90dbcd301700edfb8b0736465270d74288172cefc000445751812f233eec3 -->
+<!-- generated from WORKBOOK.md sha256:dcc75efe4dc11f90b82cdcb769788b4b632c3f912a54e84a5c86ac80e1f186ec -->
 
 ## What it is for and who it is for
 
@@ -235,7 +235,7 @@ Steps:
 1. When painting "Your number", the Hub asks erplora.com.
 2. erplora.com answers whether WhatsApp is configured and, if it is, the id of Meta's app, the id of the Embedded Signup configuration, the Meta version it uses and its page Meta brings the code back to; it later exchanges the code with that very page.
 3. Without the app configured, or without a valid return page, it answers that it is not configured, with the ids empty, and the Hub does not show "Connect WhatsApp".
-In: the business.
+In: the business; also ERPlora's own (HUBS-F39), which connects its number, receives, sends and registers templates as any other.
 Out: the app's public ids; the secret and the verification token never go out.
 If it fails: a business erplora.com does not know, or a demo, receives nothing.
 Involved: the Hub's WhatsApp inbox (settings)

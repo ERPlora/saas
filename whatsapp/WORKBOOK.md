@@ -246,7 +246,7 @@ Pasos:
 1. Al pintar «Tu número», el Hub pregunta a erplora.com.
 2. erplora.com contesta si WhatsApp está configurado y, si lo está, el identificador de la app de Meta, el de la configuración del alta embebida, la versión de Meta que usa y su página a la que Meta devuelve el código; con esa misma página canjea después el código.
 3. Sin la app configurada, o sin una página de vuelta válida, contesta que no está configurado, con los identificadores vacíos, y el Hub no enseña «Conectar WhatsApp».
-Entra: el negocio.
+Entra: el negocio; también el propio de ERPlora (HUBS-F39), que conecta su número, recibe, envía y registra plantillas como cualquier otro.
 Sale: los identificadores públicos de la app; el secreto y el token de verificación no salen nunca.
 Si falla: un negocio que erplora.com no conoce, o una demo, no recibe nada.
 Implicados: bandeja de WhatsApp del Hub (ajustes)
@@ -422,8 +422,8 @@ Implicados: ninguno
 - Vuelta de la ventana de Meta: `GET /whatsapp/return?code=…&state=<slug>.<32 hex>` (o `?error=…&error_description=…`;
   `whatsapp/signup_return.py`, WHATSAPP-F01), pública, sin sesión, sin caché y sin BD. Hace
   `window.opener.postMessage({"type": "erplora.whatsapp.signup", "state", "code" | "error", "error_description"},
-  <origen del hub>)` y se cierra; el origen sale del `slug` del `state`, validado con `live.slugs` (ni reservados ni
-  demos), y de `HUB_CALLBACK_TEMPLATE`, nunca `"*"`. Lleva `Cross-Origin-Opener-Policy: unsafe-none` solo en esa
+  <origen del hub>)` y se cierra; el origen sale del `slug` del `state`, validado con `hub_jump.is_hub_slug` (ni demos
+  ni reservados, salvo `erp`, el del negocio propio de ERPlora), y de `HUB_CALLBACK_TEMPLATE`, nunca `"*"`. Lleva `Cross-Origin-Opener-Policy: unsafe-none` solo en esa
   vista (el resto del SaaS, `same-origin` de Django, que corta la ventana de su `opener`; el Hub manda
   `same-origin-allow-popups`) y el dato va como `json_script` leído por su único script, con el nonce de la
   CSP. El Hub abre la ventana sin el SDK de Facebook (su WORKBOOK `whatsapp_inbox`, «La ventana de Meta sin el SDK de
