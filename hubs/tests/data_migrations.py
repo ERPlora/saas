@@ -1,6 +1,6 @@
 """What the tests of the data migrations of hubs share: running a ``RunPython`` function by hand, checking
 that a migration reads nothing of the code, and the plan catalogue each migration leaves (0013) with the
-cards the later ones rewrite (0020, 0021, 0026 and 0029)."""
+cards the later ones rewrite (0020, 0021, 0026, 0029 and 0043)."""
 
 from decimal import Decimal
 from importlib import import_module
@@ -289,4 +289,20 @@ COPY_0029 = {
         for column in LINES_0013
     }
     for slug in DATABASE_LINE_PLANS
+}
+
+# --- 0043: Enterprise's card stops promising more WhatsApp messages -----------------------------------------
+
+#: What 0043 writes: Enterprise's description without WhatsApp messages, which Meta charges each business for.
+COPY_0043 = {
+    "enterprise": {
+        "description_en": (
+            "Twice the database throughput of Pro and more assistant messages, for businesses with many devices and "
+            "users, with support agreed in contract."
+        ),
+        "description_es": (
+            "El doble de capacidad de base de datos que Pro y más mensajes del asistente, para negocios con muchos "
+            "dispositivos y usuarios, con soporte acordado en contrato."
+        ),
+    },
 }
