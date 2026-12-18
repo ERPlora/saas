@@ -30,6 +30,7 @@ import {
 } from '../__tests__/mount-panel';
 import type { SessionListOut, SessionRowOut } from '../../../frontend/sdk-types/accounts-security';
 import SessionsTable from './SessionsTable.vue';
+import { WINDOWS_TO_150 } from '../../../frontend/__tests__/list-windows';
 
 const THIS = session(1, { is_current: true, device: 'mac', browser: 'Chrome', browser_version: '130' });
 const PHONE = session(2, { device: 'iphone', browser: 'Safari', browser_version: '18', ip: '198.51.100.4' });
@@ -265,10 +266,7 @@ describe('SessionsTable: more sessions than a page', () => {
     expect(params(s)).toEqual([{ limit: 50, offset: 0 }]);
     for (let n = 0; n < 4; n += 1) table(s).vm.$emit('loadMore');
     await flush();
-    expect(params(s)).toEqual([
-      { limit: 100, offset: 0 },
-      { limit: 50, offset: 100 },
-    ]);
+    expect(params(s)).toEqual(WINDOWS_TO_150);
   });
 
   it('a page left empty by sessions closed elsewhere steps back to the last page that has rows', async () => {

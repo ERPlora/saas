@@ -21,6 +21,7 @@ import { page, ROWS, row, setup, setUpBusinessListPage } from '../__tests__/busi
 import { INVITATION, OFFER } from '../__tests__/businesses';
 import BusinessCreateForm from '../components/BusinessCreateForm.vue';
 import { downloadedFields } from '../../../frontend/__tests__/list-download';
+import { WINDOWS_TO_150 } from '../../../frontend/__tests__/list-windows';
 
 setUpBusinessListPage();
 
@@ -155,10 +156,7 @@ describe('BusinessListPage: a clean page', () => {
     expect(s.prop('maxWindow')).toBeUndefined();
     for (let n = 0; n < 2; n += 1) s.table().vm.$emit('loadMore');
     await flush();
-    expect(s.params()).toEqual([
-      { limit: 100, offset: 0 },
-      { limit: 50, offset: 100 },
-    ]);
+    expect(s.params()).toEqual(WINDOWS_TO_150);
   });
 });
 

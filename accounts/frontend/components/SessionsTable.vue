@@ -8,18 +8,7 @@
 // too. Closing a session in the SaaS also ends it in the businesses (the server asks the Hub). Every close ends in a
 // toast naming where. A failed load (an error, or no answer in time) is said with «Retry», never as «no results · 0
 // sessions». The list fills what the «Sign-in» card leaves of the page (`fill`).
-import {
-  ConfirmDialog,
-  DataTable,
-  type DataTableAction,
-  type DataTableActionEvent,
-  type DataTableColumn,
-  formatDateTime,
-  StatusPill,
-  tablePaging,
-  useLiveList,
-  useServerTable,
-} from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableActionEvent, type DataTableColumn, formatDateTime, StatusPill, tablePaging, useLiveList, useServerTable } from '@erplora/ui/components';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';

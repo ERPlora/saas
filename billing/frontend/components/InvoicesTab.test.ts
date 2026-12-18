@@ -16,6 +16,7 @@ import { OPEN, PAID, ROWS, setup, setUpInvoicesTab } from '../__tests__/invoices
 import { accessibleName, describeCall, flush, mountBilling } from '../__tests__/mount-billing';
 import { browser } from '../browser';
 import InvoicesTab from './InvoicesTab.vue';
+import { WINDOWS_TO_150 } from '../../../frontend/__tests__/list-windows';
 
 setUpInvoicesTab();
 
@@ -30,10 +31,7 @@ describe('InvoicesTab: the list', () => {
     expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
     for (let n = 0; n < 4; n += 1) s.table().vm.$emit('loadMore');
     await flush();
-    expect(s.params()).toEqual([
-      { limit: 100, offset: 0 },
-      { limit: 50, offset: 100 },
-    ]);
+    expect(s.params()).toEqual(WINDOWS_TO_150);
   });
 
   it('sorts by any column on the server, both ways, from the first page', async () => {

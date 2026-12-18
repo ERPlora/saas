@@ -27,6 +27,7 @@ import { downloadedFields } from '../../../frontend/__tests__/list-download';
 
 // The DataTable's test helpers: its columns, a row's cells and a row's actions wherever they are.
 import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { WINDOWS_TO_150 } from '../../../frontend/__tests__/list-windows';
 
 const BUSINESS = {
   id: 'h1',
@@ -260,10 +261,7 @@ describe('MembersTab: a clean page', () => {
     expect(s.prop('maxWindow')).toBeUndefined();
     for (let n = 0; n < 2; n += 1) s.table().vm.$emit('loadMore');
     await flush();
-    expect(s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params)).toEqual([
-      { hub_id: 'h1', limit: 100, offset: 0 },
-      { hub_id: 'h1', limit: 50, offset: 100 },
-    ]);
+    expect(s.client.stream.subscriptions('hubs.member.list').map((sub) => sub.params)).toEqual(WINDOWS_TO_150.map((window) => ({ hub_id: 'h1', ...window })));
   });
 
   it('«Download» takes the whole team of the business, its role and its status in words', async () => {
