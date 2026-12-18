@@ -30,6 +30,7 @@ import {
 } from '../__tests__/mount-panel';
 import type { SessionListOut, SessionRowOut } from '../../../frontend/sdk-types/accounts-security';
 import SessionsTable from './SessionsTable.vue';
+import { WINDOWS_TO_150 } from '../../../frontend/__tests__/list-windows';
 
 const THIS = session(1, { is_current: true, device: 'mac', browser: 'Chrome', browser_version: '130' });
 const PHONE = session(2, { device: 'iphone', browser: 'Safari', browser_version: '18', ip: '198.51.100.4' });
@@ -209,8 +210,7 @@ describe('SessionsTable: more sessions than a page', () => {
     const s = await mountPanel(SessionsTable);
     expect(params(s)).toEqual([{ limit: 25, offset: 0 }]);
     await s.result(await s.live(), 'accounts.session.list', sessionPage(FIRST_PAGE, { total: 60, others: 59 }));
-    // On a phone, past the 100 rows one page of the server holds, the table pages instead of growing at the end of the scroll.
-    expect(table(s).props()).toMatchObject({ serverSide: true, total: 60, page: 0, pageSize: 25, maxWindow: 100 });
+    expect(table(s).props()).toMatchObject({ serverSide: true, total: 60, page: 0, pageSize: 25, maxWindow: undefined });
     expect(cells('session-device')).toHaveLength(25);
     expect(cells('session-device')[0]).toBe('Mac (macOS)This session');
   });
@@ -259,14 +259,14 @@ describe('SessionsTable: more sessions than a page', () => {
     expect([props().sort, props().sortDir]).toEqual(['last_seen_at', 'desc']);
   });
 
-  it('on a phone the end of the scroll grows one window from the first row, never past the server’s 100 rows', async () => {
+  it('on a phone the end of the scroll grows from the first row, past the server’s 100 rows too, never by pages', async () => {
     const s = await long();
     table(s).vm.$emit('loadMore');
     await flush();
     expect(params(s)).toEqual([{ limit: 50, offset: 0 }]);
     for (let n = 0; n < 4; n += 1) table(s).vm.$emit('loadMore');
     await flush();
-    expect(params(s)).toEqual([{ limit: 100, offset: 0 }]);
+    expect(params(s)).toEqual(WINDOWS_TO_150);
   });
 
   it('a page left empty by sessions closed elsewhere steps back to the last page that has rows', async () => {
