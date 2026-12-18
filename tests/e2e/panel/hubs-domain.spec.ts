@@ -21,7 +21,7 @@ import { djangoPrintWarm } from './django';
 import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
 import { HUB_DOUBLE_PORT } from './project';
-import { captureAtEverySize, catalogueText } from './screen';
+import { afterADoubleTap, captureAtEverySize, catalogueText } from './screen';
 import { signIn } from './session';
 
 const capture = captureAtEverySize('HUBS-F17');
@@ -202,6 +202,7 @@ for (const { language, locale, domain } of RUNS) {
       expect(aws).toEqual([]);
 
       await own.getByTestId('domain-input').locator('input').fill(domain);
+      await afterADoubleTap(page);
       await own.getByTestId('domain-connect').click();
       await expect(page.getByText(say(language, 'connected', { domain }))).toBeVisible();
       const validation = own.getByTestId('domain-record-validation');

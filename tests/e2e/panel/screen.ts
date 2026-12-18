@@ -49,6 +49,13 @@ export async function expectNoSidewaysScroll(page: Page, label: string): Promise
   await expect.poll(() => sidewaysScroll(page), { message: label }).toEqual([]);
 }
 
+/** A second tap on a button that started an action is one of its own only past a double tap (the shell's `DOUBLE_TAP_MS`
+ *  of `@erplora/ui`, 500 ms): sooner, the shell takes it for the repeat of the first. Nobody corrects a field and sends
+ *  it again that soon; Playwright does, so a spec waits this long before it presses the same button again. */
+export async function afterADoubleTap(page: Page): Promise<void> {
+  await page.waitForTimeout(600);
+}
+
 /** How long `settled` waits for the page to stop moving: Ionic's overlays enter in well under a second. */
 const SETTLE_TIMEOUT_MS = 10_000;
 

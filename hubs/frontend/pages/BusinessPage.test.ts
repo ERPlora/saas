@@ -3,6 +3,7 @@
 // sections in the footer tabbar — Summary · Members · Modules · Settings — each at its own address.
 // Deleted, a banner says until when it can be recovered; a payment pending or a suspension is said too.
 // clock: data only — no code under test compares these dates with now.
+import { CopyLinkButton } from '@erplora/ui/components';
 import { RELEASE_GRACE_MS } from '@erplora/ui/sdk';
 import { AppPage, applySurface } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -88,6 +89,13 @@ describe('BusinessPage: the frame', () => {
       { id: 'modules', label: 'Modules', icon: 'ion:apps-outline', to: '/dashboard/businesses/h1/modules' },
       { id: 'settings', label: 'Settings', icon: 'ion:settings-outline', to: '/dashboard/businesses/h1/settings' },
     ]);
+  });
+
+  it('the business is at its own address: «Copy link» in the bar copies it once the business is on screen', async () => {
+    const shown = await setup('members');
+    expect(shown.page().findComponent(CopyLinkButton).attributes('data-testid')).toBe('business-copy-link');
+    const loading = await setup('summary', null);
+    expect(loading.page().findComponent(CopyLinkButton).exists()).toBe(false);
   });
 
   it('the header: name, address, status, plan and role, and «Open» (solid on the Summary)', async () => {

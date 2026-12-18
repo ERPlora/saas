@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:8fce2af826127449fa13102b77779ae3bb8e5faf078eee11e585577fd87f9fcb -->
+<!-- generated from WORKBOOK.md sha256:ef786f525427bdb38def9e253e7c5618e05a45631d06929deb0ba91f5512ec18 -->
 
 ## What it is for and who it is for
 
@@ -473,9 +473,10 @@ Steps:
 1. On the business's page, the header says its status ("Active", "Preparing", "Payment due", "Suspended" or deleted), with the notice of the maintenance scheduled for its night while it has not started (HUBS-F09), and the Summary, its plan with the devices, the apps it can have turned on at once and the people against the seats. It is what the business's own plan covers, also an internal plan that is not on sale, such as "Payment Test (internal)" (BILLING-F27).
 2. The "Usage" card ("How your business is doing in ERPlora") shows the "Storage" used of its plan's space, with a warning when it nears the limit, and the people "Active yesterday" and over the "Last 30 days", with "Yesterday's data: updated every night.".
 3. This card does not show each day's requests, the peak connections or the requests with no room: those are for ERPlora's team, in its admin (HUBS-F22), and for whoever runs the business, in System · Resources of its hub (BASE-F40).
+4. The business's page and each of its sections have their own address, which comes back on a reload and opens from a link: "Copy link", the link icon in the top bar, copies it and says "Link copied".
 In: the business and what it measured last night.
 Out: nothing is saved; the page changes by itself when a new night arrives.
-If it fails: a business without a plan reads "—" in the devices and the apps. Without any night measured, "No data yet. The figures arrive every night, from the first one after the business is created."; with data of a day before yesterday, "Data from …: updated every night.". A manager or an employee do not see the business's page, only "Open".
+If it fails: a business without a plan reads "—" in the devices and the apps. Without any night measured, "No data yet. The figures arrive every night, from the first one after the business is created."; with data of a day before yesterday, "Data from …: updated every night.". A manager or an employee do not see the business's page, only "Open". If the device does not let the link be copied, "The link could not be copied.".
 Involved: the business (BASE-F40: measures its usage and shows those figures to whoever runs it), billing (BILLING-F27: the internal plan the staff lets a business buy)
 
 ### HUBS-F22 Collect every night the usage of each business
@@ -581,7 +582,7 @@ Actor: owner, administrator, integration
 Screen: Members
 Steps:
 1. On the business's page, the "Members" tab shows the "Team" table: the owner first and each person with their email, their role, their status (inside, pending invitation or expired) and their last access; one's own row carries "You". Tapping a column's header sorts by it, one way and the other.
-2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone it is the same table, with what does not fit under the row opened with its arrow, and, with many people, it goes page by page.
+2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone it is the same table, with what does not fit under the row opened with its arrow, and, with many people, the next ones arrive on scrolling to the end, instead of pages.
 3. Below it says how many places of the plan are used (the accountant takes none) and "What can each one do?", with one line per role, the accountant too; the list changes by itself when somebody accepts, changes role or leaves.
 4. "Download" takes the "Team" table in its order, in Excel, PDF or CSV (HUBS-F40).
 In: the account's session and the business.

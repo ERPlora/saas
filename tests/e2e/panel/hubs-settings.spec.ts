@@ -20,7 +20,7 @@ import { expect, test } from './fixtures';
 import { internalSecret, realHubPrint, reportBusinessReady } from './hub';
 import { QUIET_MS, watchLiveStreams, watchPageErrors } from './page-events';
 import { HUB_DOUBLE_PORT } from './project';
-import { captureAtEverySize, settled, shot } from './screen';
+import { afterADoubleTap, captureAtEverySize, settled, shot } from './screen';
 import { apiPost, signIn, signInAs } from './session';
 
 const atEverySize = captureAtEverySize('APP-HUBS-2');
@@ -84,6 +84,7 @@ test('HUBS-F15: the owner renames the business in «General»; an empty name is 
   await general.getByTestId('settings-save').click();
   await expect(general.getByTestId('settings-name')).toHaveClass(/ion-invalid/);
   await typeInto(page, 'settings-name', 'Casa Manolo');
+  await afterADoubleTap(page);
   await general.getByTestId('settings-save').click();
   await expect(page.getByText('Changes saved')).toBeVisible();
   // What waits for the Hub only Django knows: the warm one reads it.
@@ -149,6 +150,7 @@ test('HUBS-F16: the owner moves the business to another web address; the old one
   // No field says it, so it stays until the next try.
   await typeInto(page, 'address-dialog-slug', wanted);
   await expect(dialog.getByTestId('address-dialog-error')).toContainText('This address is reserved. Choose another one.');
+  await afterADoubleTap(page);
   await dialog.getByTestId('address-dialog-submit').click();
   await expect(page.getByText(`The business now opens at ${wanted}.`)).toBeVisible();
   await expect(general.getByTestId('copy-value')).toContainText(`${wanted}.`);

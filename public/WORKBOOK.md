@@ -40,6 +40,11 @@ Quién la usa:
   cuáles funcionan por red sin nada más y cuáles necesitan otro aparato o un ordenador
   (https://www.odoo.com/documentation/19.0/applications/sales/point_of_sale/hardware_network/receipt_printers.html,
   https://learn.microsoft.com/en-us/dynamics365/commerce/retail-peripherals-overview).
+- **Odoo, Lightspeed y Qamarero**: cuentan como una ventaja, al principio, que el TPV se abre en cualquier móvil,
+  tableta u ordenador desde el navegador, y el hardware se conecta en un solo punto del negocio que comparten los
+  demás dispositivos (la caja IoT de Odoo) (https://www.odoo.com/app/point-of-sale-hardware,
+  https://www.odoo.com/documentation/master/applications/sales/point_of_sale/hardware_network.html,
+  https://www.lightspeedhq.com/pos/, https://qamarero.com/comandero-digital/).
 - **Shopify, Square y Lightspeed**: una portada con una sola llamada principal («Empieza gratis») que lleva al alta,
   planes con el precio mensual y el ahorro anual calculado, y la nota de impuestos junto al precio
   (https://www.shopify.com/pricing, https://squareup.com/us/en/pricing).
@@ -515,11 +520,11 @@ Pasos:
 1. «Descargas» del pie abre «Dos formas gratuitas de probar ERPlora.»: «Crea tu hub gratis en la nube», con los dispositivos y usuarios del plan Gratis, o «Instala la app de ERPlora» en el dispositivo del mostrador.
 2. Cada botón de plataforma lleva a su tienda cuando su ficha está publicada (Microsoft Store, Google Play) y, si no, al último instalador (Windows y Linux); Android solo se instala desde Google Play. La tarjeta de Android dice la versión mínima de Android que declara la app publicada, hoy Android 7, la misma que la página de dispositivos (PUBLIC-F39).
 3. La página de la app cuenta lo que hace en el mostrador y que primero hace falta un hub: «Antes que la app necesitas un hub.».
-4. Las páginas de la app y de Android dicen que la app solo hace falta en el dispositivo que está junto a las impresoras: los demás dispositivos del negocio (el móvil de un camarero, un iPhone, un iPad, un Mac) entran por el navegador, pueden instalar el hub o añadirlo a su pantalla de inicio, donde se abre como una app, y lo que imprimen sale por el dispositivo que tiene la app.
+4. Justo debajo de la cabecera, la página de la app cuenta como una ventaja, en un solo bloque, que casi ningún dispositivo necesita instalar nada: «Una sola instalación para todo el negocio.». Primero la ventaja: la app va en la caja que está junto a las impresoras, y el resto del equipo abre ERPlora en el móvil o la tableta que ya tiene y lo deja en la pantalla de inicio, sin nada que descargar y siempre al día. Después, quién usa qué: cualquier móvil, tableta u ordenador (Android, iPhone, iPad, Mac o PC) entra por el navegador y, en un móvil o una tableta, se deja en la pantalla de inicio, donde se abre como una app; la app, instalada una vez en la caja, imprime para todo el negocio, porque lo que imprimen los demás dispositivos sale por ella mientras está abierta; y quien la prefiera en más dispositivos la instala en cualquiera con Windows, Linux o Android y funciona igual. El bloque no empieza por lo que el navegador no puede hacer ni usa palabras que lo presenten como una limitación del producto, y el resto de la página no lo repite: la tarjeta de descarga de Android ofrece la app para una tableta o un móvil junto a las impresoras. La página de Android, mientras Google Play no tiene la ficha, dice que el hub se instala desde el menú de Chrome y que lo que se imprime sale por el dispositivo que tiene la app.
 Entra: el plan Gratis a la venta y las fichas de las tiendas.
 Sale: nada guardado.
 Si falla: sin plan Gratis a la venta, la tarjeta no da ningún límite; una plataforma sin versión publicada (macOS) no se ofrece, y la dirección del puente local da «Página no encontrada».
-Implicados: hubs (el plan Gratis), PUBLIC-F39 (los dispositivos recomendados, a los que enlaza el bloque de hardware compatible)
+Implicados: hubs (el plan Gratis), PUBLIC-F39 (los dispositivos recomendados, a los que enlaza el bloque de hardware compatible), el Hub (PRINTING-F18 y PRINTING-F22, lo que imprimen los demás dispositivos sale por el que tiene la app; BASE-F132, dejar el hub en la pantalla de inicio)
 
 ### PUBLIC-F25 Saber qué versión de la aplicación está publicada
 Estado: hecho

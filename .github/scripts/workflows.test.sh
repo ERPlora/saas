@@ -11,6 +11,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 
 python3 - "$here/../workflows" <<'PYEOF'
 import pathlib
+import re
 import sys
 
 import yaml
@@ -257,6 +258,23 @@ ci_lock = ci.get("concurrency") or {}
 check("ci.yml cancels the run of an older push to the same branch, never a run of the merge queue",
       ci_lock.get("group") == "ci-${{ github.repository }}-${{ github.ref_name }}"
       and ci_lock.get("cancel-in-progress") == "${{ github.event_name == 'push' }}")
+
+# --- Container images: from mirror.gcr.io, Google's public copy of Docker Hub, which turns the runners away at times --
+DOCKER_HUB = ("docker.io", "index.docker.io", "registry-1.docker.io")
+
+
+def from_docker_hub(image):
+    host, slash, _ = image.partition("/")
+    return not slash or host in DOCKER_HUB or not ("." in host or ":" in host or host == "localhost")
+
+
+images = [(path.relative_to(folder.parent).as_posix(), image)
+          for path in sorted(folder.parent.rglob("*.y*ml"))
+          for image in re.findall(r"^\s*image:\s*['\"]?([^\s'\"#]+)", path.read_text(), re.MULTILINE)]
+hub_pulls = [f"{name}: {image}" for name, image in images if from_docker_hub(image)]
+check("the workflows name container images", bool(images))
+check("no container image of CI is pulled straight from Docker Hub" + (": " if hub_pulls else "") + ", ".join(hub_pulls),
+      not hub_pulls)
 
 print()
 if failures:

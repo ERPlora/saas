@@ -12,7 +12,7 @@ import { DESKTOP_FIRST, localAssistant, openPanel } from './assistant-chat';
 import { expect, test } from './fixtures';
 import { endDictation, failDictation, installSpeech, say } from '@erplora/ui/testing/speech';
 import { watchPageErrors } from './page-events';
-import { expectNoSidewaysScroll, settled, shot } from './screen';
+import { afterADoubleTap, expectNoSidewaysScroll, settled, shot } from './screen';
 
 /** What the person sees, in each language (the package's words, `assistant.voice.*`). */
 const WORDS = {
@@ -134,6 +134,7 @@ for (const language of ['es', 'en'] as const) {
     await page.screenshot({ path: shot(`assistant-dictation-failed-${language}`) });
 
     // Nobody spoke: the browser ends the dictation by itself, and the box says so.
+    await afterADoubleTap(page);
     await mic(panel).click();
     await expect(mic(panel)).toHaveAttribute('aria-pressed', 'true');
     await endDictation(page);

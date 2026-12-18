@@ -100,22 +100,23 @@ def _as_secrets(secret: str | Iterable[str]) -> list[str]:
     return [secret] if isinstance(secret, str) else list(secret)
 
 
-def verify(  # noqa: PLR0913
+def verify(
     body: bytes,
-    timestamp: str | None,
-    signature: str | None,
+    headers: Mapping[str, str],
     *,
     secret: str | Iterable[str],
     now: int,
     max_age: int = DEFAULT_MAX_AGE_SECONDS,
 ) -> bool:
-    """Whether the v1 ``signature`` signs ``body`` at ``timestamp`` with ``secret`` (one or several),
-    within ``max_age`` of ``now``."""
-    sent_at = _sent_at(timestamp, now, max_age)
+    """Whether the v1 signature of ``headers`` signs ``body`` at their timestamp with ``secret`` (one or
+    several), within ``max_age`` of ``now``."""
+    sent_at = _sent_at(_header(headers, TIMESTAMP_HEADER), now, max_age)
     if sent_at is None:
         return False
     return _matches(
-        lambda key: sign(body, sent_at, key), signature, _as_secrets(secret)
+        lambda key: sign(body, sent_at, key),
+        _header(headers, SIGNATURE_HEADER),
+        _as_secrets(secret),
     )
 
 
@@ -153,14 +154,7 @@ def verify_signed(  # noqa: PLR0913
     if query_needs_v2(path, headers):
         return False
     if signature_v2 is None:
-        return verify(
-            body,
-            timestamp,
-            _header(headers, SIGNATURE_HEADER),
-            secret=secrets,
-            now=now,
-            max_age=max_age,
-        )
+        return verify(body, headers, secret=secrets, now=now, max_age=max_age)
     sent_at = _sent_at(timestamp, now, max_age)
     if sent_at is None:
         return False

@@ -584,7 +584,7 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   factura se recuerda en `sessionStorage` y, cuando sale de las no cobradas (en cualquier pantalla del panel, en otra
   pestaña o al volver de Stripe), se pregunta `billing.invoice.get` y, pagada, «Factura pagada: … vuelve a estar al día».
 - **Facturas** (`InvoicesTab`): `DataTable` de servidor, ordenada en el servidor por cualquier columna
-  (`useServerTable` de `frontend/server-table.ts`); filtros negocio (también `?business=`; uno ajeno enseña todas y lo
+  (`useServerTable` y `useLiveList` de `@erplora/ui/components`); filtros negocio (también `?business=`; uno ajeno enseña todas y lo
   dice; uno en Gratis dice que no tiene), estado y año tras el embudo de la tabla (`filterFields`), guardados en la
   dirección; búsqueda por número; «Pagar» fija (solo web) y PDF si `can.pdf`; si no, «Emitiéndose». Una
   rectificativa dice su tipo y su motivo («Rectificativa R1 · <motivo>», o solo «Rectificativa R4» sin motivo; sin

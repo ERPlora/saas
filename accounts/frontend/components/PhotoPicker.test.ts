@@ -15,6 +15,8 @@ import { apiError, flush, mountPanel, profile } from '../__tests__/mount-panel';
 import type { ProfileOut } from '../../../frontend/sdk-types/accounts';
 import { PhotoError, preparePhoto } from '../photo';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
+import { FilePicker } from '@erplora/ui/components';
+
 import PhotoPicker from './PhotoPicker.vue';
 
 const SMALL = 'data:image/jpeg;base64,QUJD';
@@ -41,6 +43,12 @@ async function pick(input: HTMLElement | null, file: File) {
 }
 
 describe('PhotoPicker', () => {
+  it('asks for the photo with the file picker, titled «Change photo», for the images the server takes', async () => {
+    const s = await setup();
+    const picker = s.wrapper.findComponent(FilePicker);
+    expect(picker.exists() && [picker.props('title'), picker.props('accept')]).toEqual(['Change photo', 'image/jpeg,image/png,image/webp']);
+  });
+
   it('opens the device’s picker for the images the server takes', async () => {
     const s = await setup();
     const input = s.q('photo-input') as unknown as HTMLInputElement;

@@ -13,8 +13,8 @@ import { expect, test } from './fixtures';
 import { waitForMailCode, waitForPasswordResetLink } from './mail';
 import { watchPageErrors } from './page-events';
 import { PANEL_URL } from './project';
-import { captureAtEverySize, settled, shot, toast, VIEWPORTS } from './screen';
-import { sessionOf, signIn, signInThroughPage, submitSignInForm } from './session';
+import { afterADoubleTap, captureAtEverySize, settled, shot, toast, VIEWPORTS } from './screen';
+import { mistypeThenTypeMailCode, sessionOf, signIn, signInThroughPage, submitSignInForm } from './session';
 
 const atEverySize = captureAtEverySize('APP-ACCOUNTS-1');
 
@@ -117,6 +117,7 @@ test('ACCOUNTS-F01: a new address creates its account on «Create account», ref
   await expect(page).toHaveURL(/\/launch\?tab=signup$/);
   expect(await djangoPrintWarm(`from django.contrib.auth import get_user_model\nprint(get_user_model().objects.filter(email="${email}").exists())`)).toBe('False');
 
+  await afterADoubleTap(page);
   const since = Date.now();
   await submitSignInForm(page, { email, password: PASSWORD });
   await expect(page).toHaveURL(/\/verify-email$/);
@@ -147,11 +148,7 @@ test('ACCOUNTS-F02: the code that proves a new address, with «Send another code
   await page.getByTestId('verify-email-resend').click();
   const code = await waitForMailCode(email, since);
   // A wrong code says so under the input, and the right one still signs in.
-  await page.getByTestId('code').locator('input').fill(code === '000000' ? '111111' : '000000');
-  await page.getByTestId('verify-email-submit').click();
-  await expect(page.getByTestId('code')).toHaveClass(/ion-invalid/);
-  await page.getByTestId('code').locator('input').fill(code);
-  await page.getByTestId('verify-email-submit').click();
+  await mistypeThenTypeMailCode(page, code);
 
   await expect(page).toHaveURL(/\/launch$/);
   expect((await sessionOf(page.request)).user).toMatchObject({ label: email });
@@ -195,6 +192,7 @@ test('ACCOUNTS-F04: the email and the password, then the code mailed at every si
   });
   await submitSignInForm(page, { email, password: 'not-the-password-26' });
   await expect(page.getByTestId('login-password')).toContainText('The email address and/or password you specified are not correct.');
+  await afterADoubleTap(page);
   await signInThroughPage(page, { email, password: PASSWORD });
 
   await expect(page).toHaveURL(onPath('/dashboard/account/security'));
@@ -236,6 +234,7 @@ test('ACCOUNTS-F07: «Forgot your password?» mails a link whose page shows the 
   await expect(field).toContainText('Your new password must be different from the current one.');
   const changed = 'Pan-de-centeno-y-sal-2026';
   await field.locator('input').fill(changed);
+  await afterADoubleTap(page);
   await page.getByTestId('password-reset-key-submit').click();
 
   await expect(page).toHaveURL(/\/launch\?notice=password_reset$/);
@@ -275,6 +274,7 @@ test('ACCOUNTS-F08: «Change password» asks for the current one, refuses it as 
     await page.getByTestId('password-change-submit').click();
     await expect(page.getByTestId('password-new')).toContainText('Your new password must be different from the current one.');
     await page.getByTestId('password-new').locator('input').fill('Pan-de-centeno-y-sal-2026');
+    await afterADoubleTap(page);
     await page.getByTestId('password-change-submit').click();
     await expect(toast(page, 'Password changed')).toBeVisible();
 
@@ -441,6 +441,7 @@ test('ACCOUNTS-F11: five wrong passwords stop the account, also to the right one
   for (let attempt = 0; attempt < 5; attempt += 1) {
     await submitSignInForm(page, { email, password: `a-guess-${attempt}-2026` });
     await expect(page.getByTestId('login-password')).toContainText('The email address and/or password you specified are not correct.');
+    await afterADoubleTap(page);
   }
   await submitSignInForm(page, { email, password: PASSWORD });
   await atEverySize(page, 'ACCOUNTS-G96', async () => {

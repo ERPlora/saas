@@ -7,6 +7,8 @@
 //   - «Download PDF» once issued and «Pay» (web only) while it is not collected;
 //   - loading, a failure said with «Retry», and an invoice that is not the account's said as not found.
 // clock: data only — no code under test compares these dates with now.
+import { CopyLinkButton } from '@erplora/ui/components';
+import { AppPage } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { invoiceRow, unpaidRow } from '../__tests__/billing-fixtures';
@@ -94,6 +96,13 @@ describe('InvoicePage', () => {
     await s.el('topbar-back').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/dashboard/billing/invoices');
+  });
+
+  it('the invoice is at its own address: «Copy link» in the bar copies it once the invoice is on screen', async () => {
+    const shown = await setup(detail());
+    expect(shown.wrapper.getComponent(AppPage).findComponent(CopyLinkButton).attributes('data-testid')).toBe('invoice-copy-link');
+    const loading = await setup(null);
+    expect(loading.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
   });
 
   it('says its date, business, status and fiscal status', async () => {

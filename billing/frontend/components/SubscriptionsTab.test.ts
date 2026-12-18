@@ -125,18 +125,21 @@ describe('SubscriptionsTab: the list', () => {
     expect(change.find('ion-icon, .hub-icon, svg').exists()).toBe(true);
   });
 
-  it('follows one row per business Stripe bills, a page of the server at a time, named by its business, with the names of the modules', async () => {
+  it('follows one row per business Stripe bills, a page of the server at a time (on a phone, past its 100 rows too), named by its business, with the names of the modules', async () => {
     const s = await setup();
     const params = () => s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params);
     expect(params()).toEqual([{ limit: 50, offset: 0 }]);
     await s.show();
-    expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', serverSide: true, searchable: true, total: 2, maxWindow: 100 });
+    expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', serverSide: true, searchable: true, total: 2, maxWindow: undefined });
     expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Plan', 'Modules', 'Next invoice', 'Status']);
     expect(s.calls().map((c) => [c.path, c.query])).toEqual([
       ['/api/apps', { premium: 'true' }],
       ['/api/plans', {}],
     ]);
     expect((s.prop<(n: number) => string>('entityLabel'))(2)).toBe('subscriptions');
+    [1, 2].forEach(() => s.table().vm.$emit('loadMore'));
+    await flush();
+    expect(params()).toEqual([{ limit: 100, offset: 0 }, { limit: 50, offset: 100 }]);
   });
 
   it('searches by business and sorts by business, next invoice or status on the server, from the first page', async () => {

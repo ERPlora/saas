@@ -18,17 +18,20 @@ import {
   InlineFeedback,
   StatusPill,
   type StatusPillSpec,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useLiveState } from '../../../frontend/live-state';
-import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
+import { choosesPageSize } from '../../../frontend/page-sizes';
 import type { BusinessDetailOut } from '../../../frontend/sdk-types/hubs';
-import type { MemberAction, MemberRowOut } from '../../../frontend/sdk-types/hubs-members';
+import type { MemberAction, MemberRowOut, MemberSort } from '../../../frontend/sdk-types/hubs-members';
 import { useErrorText } from '../error-text';
 import { memberTexts } from '../member-texts';
 import InviteModal from './InviteModal.vue';
@@ -59,9 +62,10 @@ const resend = useCommand('hubs.member.resend');
 const withdraw = useCommand('hubs.ownership.cancel');
 const { text } = useErrorText();
 
-const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'email', 'role', 'status', 'last_opened_at'] });
-const live = useLive('hubs.member.list', () => ({ hub_id: props.id, ...table.params.value }));
-const listQuery = table.listQuery('hubs.member.list', () => ({ hub_id: props.id }));
+const table = useServerTable<MemberSort>({ pageSize: 50 });
+const paging = tablePaging(table);
+const listParams = () => ({ hub_id: props.id, ...table.query.value });
+const live = useLiveList('hubs.member.list', listParams, () => table.windows.value);
 // Truthful states: the stream down or no answer in time is the table's error.
 const load = useLiveState(live);
 const loadError = computed(() => (load.failed.value ? text(live.error.value) || t('saas.load.body') : undefined));
@@ -70,7 +74,6 @@ const seats = computed(() => live.data.value?.seats ?? { used: 0, limit: null })
 const invitableRoles = computed(() => live.data.value?.invitable_roles ?? []);
 const freeRoles = computed(() => live.data.value?.free_roles ?? []);
 const texts = computed(() => memberTexts(props.business));
-table.followResult(live.data);
 
 const columns = computed(() => [
   { key: 'name', label: t('hubs.members.columns.name'), cell: 'name', sortable: true },
@@ -197,26 +200,18 @@ async function withdrawOffer(id: string): Promise<void> {
       :title="$t('hubs.members.title')"
       :rows="rows"
       :total="live.data.value?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
+      v-bind="paging"
       :page-size-options="PAGE_SIZES"
-      :page-size-chooser="table.pageSizeChooser(live.data.value?.total ?? 0)"
-      :max-window="MAX_ROWS"
-      :sort="table.sorted.value?.sort"
-      :sort-dir="table.sorted.value?.dir"
+      :page-size-chooser="choosesPageSize(PAGE_SIZES, live.data.value?.total ?? 0)"
       :loading="load.loading.value"
       :error="loadError"
       :addable="invitableRoles.length > 0"
       :labels="labels"
       :entity-label="entityLabel"
       :columns="columns"
-      :list-query="listQuery"
+      :list-query="{ operation: 'hubs.member.list', params: listParams() }"
       :actions="actions"
       route-query
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @add="inviting = true"
       @action="onAction"
       @retry="load.retry()"

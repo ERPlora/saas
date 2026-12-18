@@ -5,7 +5,7 @@ import hmac
 
 import pytest
 
-from accounts.signing import sign, verify
+from accounts.signing import SIGNATURE_HEADER, TIMESTAMP_HEADER, sign, verify
 
 SECRET = "test-internal-secret"
 BODY = b'{"code": "abc", "hub": "a"}'
@@ -16,36 +16,42 @@ def _expected(timestamp, body=BODY, secret=SECRET):
     return hmac.new(secret.encode(), f"{timestamp}.".encode() + body, hashlib.sha256).hexdigest()
 
 
+def v1(timestamp, signature):
+    """The headers of a call signed with v1 alone; a ``None`` leaves its header out."""
+    headers = {TIMESTAMP_HEADER: timestamp, SIGNATURE_HEADER: signature}
+    return {name: value for name, value in headers.items() if value is not None}
+
+
 def test_sign_is_the_hex_hmac_sha256_of_timestamp_dot_body():
     assert sign(BODY, NOW, SECRET) == _expected(NOW)
 
 
 def test_a_fresh_correct_signature_verifies():
-    assert verify(BODY, str(NOW), _expected(NOW), secret=SECRET, now=NOW) is True
+    assert verify(BODY, v1(str(NOW), _expected(NOW)), secret=SECRET, now=NOW) is True
 
 
 @pytest.mark.parametrize("skew", [-300, 300])
 def test_up_to_five_minutes_of_clock_skew_is_accepted(skew):
     timestamp = NOW + skew
 
-    assert verify(BODY, str(timestamp), _expected(timestamp), secret=SECRET, now=NOW) is True
+    assert verify(BODY, v1(str(timestamp), _expected(timestamp)), secret=SECRET, now=NOW) is True
 
 
 @pytest.mark.parametrize("skew", [-301, 301])
 def test_a_timestamp_more_than_five_minutes_away_is_refused(skew):
     timestamp = NOW + skew
 
-    assert verify(BODY, str(timestamp), _expected(timestamp), secret=SECRET, now=NOW) is False
+    assert verify(BODY, v1(str(timestamp), _expected(timestamp)), secret=SECRET, now=NOW) is False
 
 
 def test_another_body_is_refused():
-    assert verify(b'{"code": "abd", "hub": "a"}', str(NOW), _expected(NOW), secret=SECRET, now=NOW) is False
+    assert verify(b'{"code": "abd", "hub": "a"}', v1(str(NOW), _expected(NOW)), secret=SECRET, now=NOW) is False
 
 
 def test_another_secret_is_refused():
     signature = _expected(NOW, secret="someone-else")
 
-    assert verify(BODY, str(NOW), signature, secret=SECRET, now=NOW) is False
+    assert verify(BODY, v1(str(NOW), signature), secret=SECRET, now=NOW) is False
 
 
 @pytest.mark.parametrize(
@@ -55,26 +61,24 @@ def test_another_secret_is_refused():
 def test_missing_or_malformed_headers_are_refused(timestamp, signature):
     signature = _expected(NOW) if signature == "x" else signature
 
-    assert verify(BODY, timestamp, signature, secret=SECRET, now=NOW) is False
+    assert verify(BODY, v1(timestamp, signature), secret=SECRET, now=NOW) is False
 
 
 def test_nothing_verifies_without_a_secret():
-    assert verify(BODY, str(NOW), _expected(NOW, secret=""), secret="", now=NOW) is False
+    assert verify(BODY, v1(str(NOW), _expected(NOW, secret="")), secret="", now=NOW) is False
 
 
 @pytest.mark.parametrize(("timestamp", "signature"), [(str(NOW), "ñ" * 64), ("١٨٠٠٠٠٠٠٠٠", "x")])
 def test_non_ascii_headers_are_refused_without_raising(timestamp, signature):
     signature = _expected(NOW) if signature == "x" else signature
 
-    assert verify(BODY, timestamp, signature, secret=SECRET, now=NOW) is False
+    assert verify(BODY, v1(timestamp, signature), secret=SECRET, now=NOW) is False
 
 
 # --- Two live secrets and the signature that covers method and path ------
 
 from accounts.signing import (  # noqa: E402
-    SIGNATURE_HEADER,
     SIGNATURE_V2_HEADER,
-    TIMESTAMP_HEADER,
     live_secrets,
     sign_v2,
     signed_headers,
@@ -127,6 +131,14 @@ class TestTheSignatureV2:
         headers = {TIMESTAMP_HEADER: str(NOW), SIGNATURE_HEADER: _expected(NOW)}
 
         assert verify_signed("POST", "/internal/auth/redeem", BODY, headers, secrets=[SECRET], now=NOW) is True
+
+    def test_a_call_with_only_v1_is_judged_within_the_window_it_is_given(self):
+        headers = v1(str(NOW - 11), _expected(NOW - 11))
+
+        for max_age, verified in [(10, False), (11, True)]:
+            assert verify_signed(
+                "POST", "/internal/auth/redeem", BODY, headers, secrets=[SECRET], now=NOW, max_age=max_age
+            ) is verified
 
     def test_a_call_with_only_v1_and_a_query_is_refused(self):
         """v1 signs the body only: the query would travel unsigned, so a captured v1 signature could ask, within its
@@ -187,8 +199,8 @@ class TestTwoLiveSecrets:
         assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is False
 
     def test_v1_verify_takes_several_secrets_too(self):
-        assert verify(BODY, str(NOW), _expected(NOW, secret=PREVIOUS), secret=[SECRET, PREVIOUS], now=NOW) is True
-        assert verify(BODY, str(NOW), _expected(NOW, secret=PREVIOUS), secret=[SECRET, ""], now=NOW) is False
+        assert verify(BODY, v1(str(NOW), _expected(NOW, secret=PREVIOUS)), secret=[SECRET, PREVIOUS], now=NOW) is True
+        assert verify(BODY, v1(str(NOW), _expected(NOW, secret=PREVIOUS)), secret=[SECRET, ""], now=NOW) is False
 
     def test_the_live_secrets_are_the_current_and_a_non_empty_previous(self, settings):
         settings.INTERNAL_SHARED_SECRET = SECRET
@@ -249,7 +261,7 @@ from accounts.signing import may_be_signed  # noqa: E402
 @pytest.mark.parametrize("timestamp", ["9" * 5000, "1" * 21], ids=["beyond Python's 4300 digits", "21 digits"])
 def test_a_timestamp_of_too_many_digits_is_refused_without_raising(timestamp):
     """``int()`` raises beyond 4300 digits: such a header would be a 500 on every ``/internal`` door."""
-    assert verify(BODY, timestamp, _expected(NOW), secret=SECRET, now=NOW) is False
+    assert verify(BODY, v1(timestamp, _expected(NOW)), secret=SECRET, now=NOW) is False
     headers = {TIMESTAMP_HEADER: timestamp, SIGNATURE_V2_HEADER: _expected_v2(NOW)}
     assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is False
 

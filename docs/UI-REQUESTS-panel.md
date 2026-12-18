@@ -30,9 +30,9 @@ limpia posible… las tablas tienen que ocupar la altura de la página, el espac
 - **Qué pasa**: la regla de las maquetas (`mockups/saas-panel/README.md` §3b; esa carpeta ya no está en ningún repo) dice «Columnas» y «Filas por
   página» solo desde 1024 px y **cuando hacen falta** (más de 4 columnas; más filas que la página más corta).
   `DataTable` enseña «Filas por página» siempre que `pageSizeChooser` sea `true`.
-- **Rodeo hoy**: una sola pieza del panel, `useServerTable` (`frontend/server-table.ts`), que llevan todas las listas
-  que pagina el servidor (Negocios, Miembros, Facturas, Suscripciones y Sesiones): su `pageSizeChooser(total)` enseña
-  el selector solo cuando el total pasa de la página más corta (Sesiones no ofrece elegir).
+- **Rodeo hoy**: `choosesPageSize(tamaños, total)` (`frontend/page-sizes.ts`), que llevan las listas que pagina el
+  servidor (Negocios, Miembros, Facturas y Suscripciones; Sesiones no ofrece elegir), enseña el selector solo cuando
+  el total pasa de la página más corta.
 - **Propuesta**: que `DataTable` oculte el selector cuando `total` no pasa de la página más corta (y el de
   columnas con 4 o menos), sin que el panel lo calcule.
 
