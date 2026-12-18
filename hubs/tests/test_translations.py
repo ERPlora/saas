@@ -62,10 +62,8 @@ NEW_MESSAGES = [
     "Database",
     # The monthly messages of a plan (Plan and its admin).
     "AI assistant messages a month",
-    "WhatsApp messages a month",
     "Requests to the AI assistant a business may make each month (0 = none).",
-    "WhatsApp messages a business may send each month (0 = none).",
-    "AI assistant and WhatsApp per month",
+    "AI assistant per month",
     # models/plan_catalog.py: Plan.max_apps
     "modules turned on",
     "Modules a business may choose to turn on; the ones they require do not count (0 = unlimited).",

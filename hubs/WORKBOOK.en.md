@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:ef786f525427bdb38def9e253e7c5618e05a45631d06929deb0ba91f5512ec18 -->
+<!-- generated from WORKBOOK.md sha256:e8868b3937d541517a27485b6c17ec5d2346ffd146c92ce0ab467965cc207f90 -->
 
 ## What it is for and who it is for
 
@@ -259,7 +259,7 @@ Actor: ERPlora's staff
 Screen: admin › Businesses › Plans
 Steps:
 1. The staff open the list of plans, search by identifier or name and filter by "active", "only as an upgrade" or "internal".
-2. In a plan's form they write its name, its description, the lines of its card and its badge in English and in Spanish, its monthly and annual price, what it includes (module level, support, own domain, businesses, devices and people), the limits of its database, the assistant and WhatsApp messages per month and its Stripe prices.
+2. In a plan's form they write its name, its description, the lines of its card and its badge in English and in Spanish, its monthly and annual price, what it includes (module level, support, own domain, businesses, devices and people), the limits of its database, the assistant messages per month and its Stripe prices.
 3. They save: the customer sees the texts in their language (English when the Spanish is missing) in the Store and on the pricing web page.
 In: what the staff type.
 Out: the plan, with each text in English and in Spanish. Free is offered at sign-up and without a trial; Pro, Enterprise and Max only as an upgrade; an internal plan is only offered to the business the staff mark in the admin (HUBS-F23).
@@ -607,7 +607,7 @@ Status: done
 Actor: system, ERPlora's staff
 Screen: none; for the staff, admin › Businesses › Plans
 Steps:
-1. Whenever something the business has to know changes —its plan (when it is paid, changed or ended), a paid app bought or cancelled, a person who joins, changes role or leaves, its billing standing or its VeriFactu authorisation—, erplora.com stores it and, as soon as it is stored, sends the business its whole snapshot: the plan with its caps (people, devices, the limits of its database and the assistant and WhatsApp messages a month), its paid apps, its people with their role, its status (with a payment pending, also the day and time it is suspended unless it is paid) and its VeriFactu block.
+1. Whenever something the business has to know changes —its plan (when it is paid, changed or ended), a paid app bought or cancelled, a person who joins, changes role or leaves, its billing standing or its VeriFactu authorisation—, erplora.com stores it and, as soon as it is stored, sends the business its whole snapshot: the plan with its caps (people, devices, the limits of its database and the assistant messages a month), its paid apps, its people with their role, its status (with a payment pending, also the day and time it is suspended unless it is paid) and its VeriFactu block.
 2. The business always keeps the newest snapshot: one that arrives late and is older than the one it has changes nothing. It works with it without asking erplora.com on every sale, so it keeps selling even if erplora.com does not answer.
 3. If the staff change in the admin what a plan gives (its caps, its level of apps or its messages a month), on saving they see "… businesses on this plan get the change within 15 minutes." and every business on that plan gets it on the next pass; changing only its texts, its order or its price sends nothing.
 4. What a business did not receive is sent to it again every 15 minutes (HUBS-F08) and, every night, every business gets its snapshot again.
@@ -635,7 +635,7 @@ Actor: system
 Screen: none
 Steps:
 1. Each plan includes a number of assistant messages a month (Free 30, Starter 300, Standard 600; 0 is no assistant); the staff change it in the plan's form (HUBS-F05).
-2. erplora.com sends it to the business in its snapshot (HUBS-F31), next to WhatsApp's, and again as soon as the plan or the figure changes.
+2. erplora.com sends it to the business in its snapshot (HUBS-F31), and again as soon as the plan or the figure changes.
 3. Each message counts for the business's month: erplora.com counts it in each turn of the assistant (ASSISTANT-F18) and tells the business how many it has used, out of how many and when they come back, so that it warns at 80 %; at 100 % it lets no more questions be asked until the 1st of the next month (00:00 UTC); to get more, the plan is moved up.
 In: the business's plan.
 Out: the plan's messages a month, in the business's snapshot, and those spent each month (ASSISTANT-F18).

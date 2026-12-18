@@ -9,7 +9,7 @@ import uuid
 import pytest
 from django.db import IntegrityError, connection, transaction
 
-from whatsapp.models import Delivery, PhoneNumber, Send, Template, Usage
+from whatsapp.models import Delivery, PhoneNumber, Send, Template
 
 
 def number(hub, **fields) -> PhoneNumber:
@@ -75,20 +75,12 @@ def test_a_template_is_unique_per_business_name_and_language(whatsapp_on, busine
 @pytest.mark.django_db
 def test_a_send_key_is_unique_per_business(whatsapp_on, business, other_business):
     key = str(uuid.uuid7())
-    Send.objects.create(hub=business, idempotency_key=key, month="2026-10")
+    Send.objects.create(hub=business, idempotency_key=key)
     # The same key of another business is another message.
-    Send.objects.create(hub=other_business, idempotency_key=key, month="2026-10")
+    Send.objects.create(hub=other_business, idempotency_key=key)
 
     with pytest.raises(IntegrityError), transaction.atomic():
-        Send.objects.create(hub=business, idempotency_key=key, month="2026-10")
-
-
-@pytest.mark.django_db
-def test_one_counter_per_business_and_month(whatsapp_on, business):
-    Usage.objects.create(hub=business, month="2026-10")
-
-    with pytest.raises(IntegrityError), transaction.atomic():
-        Usage.objects.create(hub=business, month="2026-10")
+        Send.objects.create(hub=business, idempotency_key=key)
 
 
 @pytest.mark.django_db

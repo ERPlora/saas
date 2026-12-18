@@ -1,6 +1,6 @@
 """Django admin of whatsapp (``erplora.com/admin``): what ERPlora's staff sees of the businesses' WhatsApp.
 
-Each business's number, the mirror of its templates at Meta, what waits for its Hub, its sends and its month's count:
+Each business's number, the mirror of its templates at Meta, what waits for its Hub and its sends:
 seen, never written by hand, not even by a superuser (only Meta's window connects a number; the operations of
 ``whatsapp.services`` write the rest). The permission and the PIN of a number are never shown, only whether the
 permission is stored, expired or missing; nobody reads here what a customer wrote nor their number.
@@ -16,7 +16,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
 from whatsapp.gateway import deliveries, message_templates, number_connection
-from whatsapp.models import Delivery, PhoneNumber, Send, Template, Usage
+from whatsapp.models import Delivery, PhoneNumber, Send, Template
 from whatsapp.schemas import DisconnectIn, DueNowIn
 from whatsapp.services import delivery_queue, platform_actor
 
@@ -171,15 +171,8 @@ class DeliveryAdmin(PlatformActions):
 
 @admin.register(Send)
 class SendAdmin(ReadOnly, admin.ModelAdmin):
-    list_display = ("idempotency_key", "hub", "state", "month", "wa_message_id", "created_at")
-    list_filter = ("state", "month")
+    list_display = ("idempotency_key", "hub", "state", "wa_message_id", "created_at")
+    list_filter = ("state",)
     search_fields = ("idempotency_key", "wa_message_id", "hub__slug")
     list_select_related = ("hub",)
 
-
-@admin.register(Usage)
-class UsageAdmin(ReadOnly, admin.ModelAdmin):
-    list_display = ("hub", "month", "used", "updated_at")
-    list_filter = ("month",)
-    search_fields = ("hub__slug", "hub__name")
-    list_select_related = ("hub",)

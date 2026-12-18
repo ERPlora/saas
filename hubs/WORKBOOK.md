@@ -277,7 +277,7 @@ Actor: personal de ERPlora
 Pantalla: admin › Negocios › Planes
 Pasos:
 1. El personal abre la lista de planes, busca por identificador o nombre y filtra por «activo», «solo como mejora» o «interno».
-2. En la ficha de un plan escribe su nombre, su descripción, las líneas de su tarjeta y su distintivo en inglés y en español, su precio mensual y anual, qué incluye (nivel de módulos, soporte, dominio propio, negocios, dispositivos y personas), los límites de su base de datos, los mensajes del asistente y de WhatsApp al mes y sus precios de Stripe.
+2. En la ficha de un plan escribe su nombre, su descripción, las líneas de su tarjeta y su distintivo en inglés y en español, su precio mensual y anual, qué incluye (nivel de módulos, soporte, dominio propio, negocios, dispositivos y personas), los límites de su base de datos, los mensajes del asistente al mes y sus precios de Stripe.
 3. Guarda: el cliente ve los textos en su idioma (el inglés cuando falta el español) en la Tienda y en la web de precios.
 Entra: lo que escribe el personal.
 Sale: el plan, con cada texto en inglés y en español. Gratis se ofrece al darse de alta y sin prueba; Pro, Enterprise y Max solo como mejora; un plan interno solo se ofrece al negocio que el personal marca en el admin (HUBS-F23).
@@ -625,7 +625,7 @@ Estado: hecho
 Actor: sistema, personal de ERPlora
 Pantalla: ninguna; para el personal, admin › Negocios › Planes
 Pasos:
-1. Cada vez que cambia algo que el negocio tiene que saber —su plan (al pagarlo, cambiarlo o terminarlo), una aplicación de pago comprada o cancelada, una persona que entra, cambia de rol o sale, su estado de cobro o su autorización de VeriFactu—, erplora.com lo guarda y, en cuanto queda guardado, manda al negocio su foto entera: el plan con sus topes (personas, dispositivos, los límites de su base de datos y los mensajes del asistente y de WhatsApp al mes), sus aplicaciones de pago, sus personas con su rol, su estado (con un pago pendiente, también el día y la hora en que se suspende si no se paga) y su bloque de VeriFactu.
+1. Cada vez que cambia algo que el negocio tiene que saber —su plan (al pagarlo, cambiarlo o terminarlo), una aplicación de pago comprada o cancelada, una persona que entra, cambia de rol o sale, su estado de cobro o su autorización de VeriFactu—, erplora.com lo guarda y, en cuanto queda guardado, manda al negocio su foto entera: el plan con sus topes (personas, dispositivos, los límites de su base de datos y los mensajes del asistente al mes), sus aplicaciones de pago, sus personas con su rol, su estado (con un pago pendiente, también el día y la hora en que se suspende si no se paga) y su bloque de VeriFactu.
 2. El negocio se queda siempre con la foto más nueva: una que llega tarde y es más vieja que la que ya tiene no cambia nada. Con ella trabaja sin preguntar a erplora.com en cada venta, así que sigue vendiendo aunque erplora.com no responda.
 3. Si el personal cambia en el admin lo que da un plan (sus topes, su nivel de aplicaciones o sus mensajes al mes), al guardar ve «… negocios con este plan reciben el cambio en los próximos 15 minutos.» y cada negocio con ese plan lo recibe en la siguiente pasada; cambiar solo sus textos, su orden o su precio no manda nada.
 4. Lo que un negocio no recibió se le vuelve a mandar cada 15 minutos (HUBS-F08) y, cada noche, todos los negocios reciben su foto otra vez.
@@ -653,7 +653,7 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. Cada plan incluye un número de mensajes del asistente al mes (Gratis 30, Starter 300, Standard 600; 0 es sin asistente); el personal lo cambia en la ficha del plan (HUBS-F05).
-2. erplora.com lo manda al negocio en su foto (HUBS-F31), junto al de WhatsApp, y otra vez en cuanto cambian el plan o la cifra.
+2. erplora.com lo manda al negocio en su foto (HUBS-F31), y otra vez en cuanto cambian el plan o la cifra.
 3. Cada mensaje cuenta para el mes del negocio: erplora.com lo cuenta en cada turno del asistente (ASSISTANT-F18) y le dice al negocio cuántos lleva, de cuántos y cuándo vuelven, para que avise al 80 %; al 100 % no deja preguntar más hasta el día 1 del mes siguiente (00:00 UTC); para tener más, se sube de plan.
 Entra: el plan del negocio.
 Sale: los mensajes al mes del plan, en la foto del negocio, y los gastados de cada mes (ASSISTANT-F18).

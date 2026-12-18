@@ -76,7 +76,6 @@
       "allAppsAtOnce": "All the apps turned on at once",
       "customDomain": "Your own domain for your website (www.yourbusiness.com)",
       "assistantMessages": "AI assistant: {count} message a month | AI assistant: {count} messages a month",
-      "whatsappMessages": "WhatsApp: {count} message a month | WhatsApp: {count} messages a month",
       "kept": "{plan} is kept: it renews on {date}",
       "changed": "{business} is now on {plan}",
       "changeScheduled": "{business} moves to {plan} on {date}",

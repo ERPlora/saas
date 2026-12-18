@@ -1,13 +1,12 @@
-"""Door 5: send. Claim (the month's place, by the key) → Meta, outside any transaction → record how it ended. The
-cap refuses before Meta (409 ``whatsapp.cap_reached``), the claim committed so the Hub gets the month's real usage
-in its snapshot (once per figure, WHATSAPP-F05).
-Meta's refusal frees the place and the key; no answer keeps both (``unknown``: the same key sends again only after
+"""Door 5: send. Claim (the key) → Meta, outside any transaction → record how it ended. Messages are not counted:
+Meta bills the business for them.
+Meta's refusal frees the key; no answer keeps it (``unknown``: the same key sends again only after
 ``message_sends.IN_FLIGHT``); a 2xx without Meta's id is sent for good, never again. Meta's 190 (the
 permission expired or withdrawn) is ``whatsapp.reconnect_needed`` and marks the number «needs reconnecting». A
 template whose header is a photo, a video or a document carries its file (``templates.send_sample``: 409
 ``whatsapp.template_invalid`` before the claim when Meta would refuse it); after the claim it is uploaded to the
 number (``meta.upload_media``) and the message names its id. The upload sends no message: its refusal or silence
-frees the place and the key (the same 409 with a name, or 503 ``whatsapp.meta_unreachable``).
+frees the key (the same 409 with a name, or 503 ``whatsapp.meta_unreachable``).
 """
 
 import logging
@@ -47,8 +46,6 @@ def send(data: SendIn, key: str) -> tuple[int, dict]:
     )
     if claim.outcome == "sent":
         return _sent(claim.wa_message_id)
-    if claim.outcome == "refused":
-        return claim.status, envelope(claim.code, claim.message)
     try:
         media_id = _upload(claim, sample)
     except (meta.MetaRefused, meta.MetaUnreachable) as failure:
@@ -83,7 +80,7 @@ def _upload(claim: SendClaimOut, sample: templates.Sample | None) -> str:
 
 
 def _upload_failed(ctx: OperationContext, send_id: UUID, hub: str, failure: Exception) -> tuple[int, dict]:
-    """Uploading sends no message: whatever happened to it, the place and the key are free and nothing left."""
+    """Uploading sends no message: whatever happened to it, the key is free and nothing left."""
     _release(ctx, send_id, failure)
     if isinstance(failure, meta.MetaRefused):
         logger.warning("whatsapp.send.upload_refused hub=%s meta_code=%s", hub, failure.code)
@@ -107,7 +104,7 @@ def _send_failed(ctx: OperationContext, send_id: UUID, hub: str, failure: Except
 
 
 def _release(ctx: OperationContext, send_id: UUID, failure: Exception) -> None:
-    """Nothing left: the place and the key are free. Meta's 190 marks the number «needs reconnecting»."""
+    """Nothing left: the key is free. Meta's 190 marks the number «needs reconnecting»."""
     expired = isinstance(failure, meta.MetaRefused) and failure.code == EXPIRED_PERMISSION
     message_sends.message_record(ctx, SendRecordIn(send_id=send_id, outcome="released", needs_reconnect=expired))
 

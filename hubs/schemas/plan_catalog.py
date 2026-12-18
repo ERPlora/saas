@@ -31,8 +31,6 @@ class PlanOut(Schema):
     resources_label: str
     #: Requests to the AI assistant the plan includes each month (one request = one message); 0 = none.
     assistant_messages_per_month: int
-    #: WhatsApp messages the plan includes each month; 0 = none.
-    whatsapp_messages_per_month: int
     #: Apps the business may choose to turn on at once, the ones they require aside (the cap the Hub applies);
     #: 0 = no limit.
     max_apps: int

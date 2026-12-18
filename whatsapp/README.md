@@ -2,7 +2,7 @@
 
 App de plataforma del SaaS (`LiveAppConfig`, `kind = "platform"`, siempre activa), en la raíz junto a `billing/` y
 `fiscal_gateway/`. Es la cuenta de WhatsApp Business de cada negocio ante Meta: su número y su permiso (Embedded
-Signup), el webhook de Meta, la entrega al Hub con reintento, los envíos con el cupo del plan, las plantillas y los
+Signup), el webhook de Meta, la entrega al Hub con reintento, los envíos, las plantillas y los
 adjuntos. **Sin pantallas en el panel** (PLAN-SAAS, bloque 12): la bandeja y sus ajustes son del Hub
 (`hub/apps/whatsapp_inbox/`); por eso no hay `frontend/` ni `UI-REQUESTS.md`. Manual y flujos: `WORKBOOK.md`
 (`WHATSAPP-Fnn`). Porte de `erplora-old/saas` `apps/whatsapp_inbox/` (`origin/develop`) y del inventario
@@ -24,8 +24,8 @@ hub#151). Firma de todo `/internal`, en los dos sentidos:
 | 1 `POST /internal/whatsapp/inbound` | SaaS → Hub | un mensaje, eco o historial | `hub_client.post_inbound`, desde `gateway.deliveries.deliver` |
 | 2 `POST /internal/whatsapp/status` | SaaS → Hub | un estado con su `client_message_id`; sin ella, el de una respuesta del dueño desde el móvil ya entregada por la puerta 1 | `hub_client.post_status` |
 | 3 `PUT /internal/whatsapp/channel` | SaaS → Hub | el canal | **no se usa**: va en la foto (puerta 4) |
-| 4 clave `whatsapp` de `PUT /internal/hubs/{id}/state` | SaaS → Hub | el canal con la versión de la foto | `queries.channel_block` en `hubs.queries.hub_sync.hub_snapshot`; `services.channel_snapshot.announce_channel` sube la versión y empuja tras el COMMIT (también el rechazo por tope, una vez por cifra) |
-| 5 `POST /internal/whatsapp/send` + `Idempotency-Key` | Hub → SaaS | enviar; el 409 `whatsapp.reconnect_needed` (Meta dijo 190: el permiso caducó o se retiró; el número queda «Hay que reconectar»), distinto de `not_connected`, ya en el contrato del Hub; una plantilla con foto, vídeo o documento en la cabecera lleva su archivo (`header_format` + `header_sample`), que se sube al número (`meta.upload_media`) antes de enviarla; el 409 `whatsapp.cap_reached` no cambia, pero empuja la foto con el consumo real del mes si no se había avisado esa cifra (WHATSAPP-F05; `WORKBOOK.md`, «Para quien lo mantiene») | `internal.send` → `gateway.sending.send` |
+| 4 clave `whatsapp` de `PUT /internal/hubs/{id}/state` | SaaS → Hub | el canal con la versión de la foto | `queries.channel_block` en `hubs.queries.hub_sync.hub_snapshot`; `services.channel_snapshot.announce_channel` sube la versión y empuja tras el COMMIT |
+| 5 `POST /internal/whatsapp/send` + `Idempotency-Key` | Hub → SaaS | enviar; el 409 `whatsapp.reconnect_needed` (Meta dijo 190: el permiso caducó o se retiró; el número queda «Hay que reconectar»), distinto de `not_connected`, ya en el contrato del Hub; una plantilla con foto, vídeo o documento en la cabecera lleva su archivo (`header_format` + `header_sample`), que se sube al número (`meta.upload_media`) antes de enviarla; sin tope: ningún mensaje se cuenta, porque Meta se los cobra al negocio | `internal.send` → `gateway.sending.send` |
 | 6 `POST /internal/whatsapp/erase` | Hub → SaaS | olvidar un número de cliente | `gateway.deliveries.erase` |
 | 7 | — | envío de estados (obligación de la 2) | el webhook los aparca y `deliver` los empuja |
 | 8 `POST /internal/whatsapp/templates` + `Idempotency-Key` | Hub → SaaS | registrar una plantilla (con una cabecera de foto, vídeo o documento, su muestra en base64, que se sube antes a Meta: cuerpo hasta `MAX_TEMPLATE_BODY_BYTES`, WHATSAPP-F16); a un 190 de Meta, 409 `whatsapp.reconnect_needed` y el número «Hay que reconectar», como en la 5 (el Hub ya lo entiende, hub#245) | `gateway.message_templates.submit_template` |
@@ -43,7 +43,7 @@ Las puertas 10–12 y la página de vuelta de la ventana de Meta (`GET /whatsapp
 
 | Pieza | Qué hace |
 |---|---|
-| `models.py` | `PhoneNumber` (número de un negocio, permiso y PIN cifrados; uno activo por negocio, un dueño por número), `Template` (espejo de las plantillas de Meta), `TemplateSubmission` (clave de cada registro de la puerta 8), `Send` (clave de cada envío de la puerta 5), `Usage` (contador del mes, UTC, y la cifra que el rechazo por tope ya avisó al Hub), `Delivery` (lo que espera al Hub: mensaje o estado) |
+| `models.py` | `PhoneNumber` (número de un negocio, permiso y PIN cifrados; uno activo por negocio, un dueño por número), `Template` (espejo de las plantillas de Meta), `TemplateSubmission` (clave de cada registro de la puerta 8), `Send` (clave de cada envío de la puerta 5), `Delivery` (lo que espera al Hub: mensaje o estado) |
 | `crypto.py` + `fields.py` | Fernet (`FERNET_KEY` + `FERNET_KEY_PREVIOUS`, `MultiFernet`) y el campo cifrado: lo que no se descifra se lee vacío y queda en el registro como error |
 | `meta.py` | Cliente de la API Graph (httpx, 5 s/15 s, 30 s al enviar): token en cabecera, sin redirecciones, `MetaRefused` (código, subcódigo, `error_user_msg`) y `MetaUnreachable(sent)` (también, con `sent=False`, un servidor que no puede cargar sus certificados de confianza: `base.tls`); adjuntos solo de hosts de Meta por https (un 4xx de la descarga es `MetaRefused` con el error de Meta, leído hasta 16 KiB); `redirect_uri` (la página de vuelta válida, o `""`), `exchange_code` (con esa `redirect_uri`), `exchange_token`, `token_expiry`; `upload_sample` (la *Resumable Upload API*: la muestra de una cabecera con archivo → su `header_handle`, 60 s), `upload_media` (el archivo de la cabecera de un envío → su id en el número, 60 s) |
 | `parse.py` | Lectura pura del aviso de Meta: mensajes, ecos, historial y su continuación, estados, veredictos de plantillas |
@@ -56,7 +56,7 @@ Las puertas 10–12 y la página de vuelta de la ventana de Meta (`GET /whatsapp
 | `signup_return.py` | `GET /whatsapp/return`: la vuelta de la ventana de Meta; devuelve el código (o el motivo de Meta) por `postMessage` solo al origen del hub que nombra el `state` y se cierra; COOP `unsafe-none` solo aquí, el dato en `json_script` y el script con el nonce de la CSP; plantilla `templates/whatsapp/signup_return.html` |
 | `media.py` | `GET /whatsapp/media/<id de la entrega>`: el adjunto de un cliente con la sesión de erplora.com y miembro aceptado del negocio, en streaming desde Meta, sin caché; lo que no es imagen, audio o vídeo se descarga con CSP `sandbox`; a un 190 de Meta, al pedir el adjunto o al descargarlo, 409 `whatsapp.reconnect_needed` y el número «Hay que reconectar» (sin número, 409 `whatsapp.not_connected`) |
 | `emails.py` | «Vuelve a conectar WhatsApp», en el idioma del propietario |
-| `admin.py` | Números, plantillas, entregas, envíos y consumo: solo lectura; acciones de superusuario (desconectar, volver a leer las plantillas, entregar ahora). `support` solo mira (`0002`) |
+| `admin.py` | Números, plantillas, entregas y envíos: solo lectura; acciones de superusuario (desconectar, volver a leer las plantillas, entregar ahora). `support` solo mira (`0002`) |
 | `checks.py` | `whatsapp.E001` (`FERNET_KEY` no es una clave Fernet) y `whatsapp.I001` (WhatsApp apagado, informativo; también con una `WHATSAPP_REDIRECT_URI` no válida) |
 
 ## Operaciones (`@operation`, permiso `whatsapp.manage`, contexto de plataforma)
@@ -73,9 +73,10 @@ Las puertas 10–12 y la página de vuelta de la ventana de Meta (`GET /whatsapp
 
 ## Datos
 
-- **Cupo**: `Plan.whatsapp_messages_per_month` (`hubs/0012`: Gratis 30, Starter 150, Standard 300; 0 = ninguno).
-  Reserva atómica al aceptar (`UPDATE … WHERE used < limit`); `Idempotency-Key` repetida = la misma respuesta, sin
-  segundo envío ni segundo consumo; Meta 2xx sin id = enviado para siempre (erplora-old/saas#2653).
+- **Envíos**: sin cupo ni cuenta del mes (Meta cobra al negocio cada mensaje). `Idempotency-Key` repetida = la misma
+  respuesta, sin segundo envío; Meta 2xx sin id = enviado para siempre (erplora-old/saas#2653). La tabla
+  `whatsapp_usage` y el mes de cada envío siguen en la base de datos sin modelo hasta el paso «contract»
+  (migración `0005`).
 - **Retención** (`whatsapp_purge`): entregado > 30 días, estados > 30 días, no recogido > 30 días (con aviso en el
   registro por negocio, erplora-old/saas#1930) y claves de envíos y registros > 30 días (erplora-old/saas#2662).
 - Nada de lo que envía el negocio se guarda, salvo la clave; los adjuntos nunca.
@@ -146,8 +147,7 @@ necesita la pila del Hub y un SaaS de este checkout al lado (receta en su cabece
 puerto de ese SaaS: el Hub solo acepta adjuntos de su `SAAS_URL`); sin `E2E_CROSS_HUB_PORT` se salta. Su siembra,
 `tests/e2e/panel/whatsapp_hub_seed.py` (la misma que usan los e2e de `whatsapp_inbox` del Hub), deja a `a` su número,
 las plantillas que erplora.com guarda tras leer la lista de Meta (aprobadas, en revisión, rechazada con su motivo y una
-con foto en la cabecera hecha en WhatsApp Manager, todas `e2e_…`) y el consumo del mes (`--used N`, 0 por defecto),
-sin llamar a Meta; su test es `tests/test_whatsapp_hub_seed.py`.
+con foto en la cabecera hecha en WhatsApp Manager, todas `e2e_…`), sin llamar a Meta; su test es `tests/test_whatsapp_hub_seed.py`.
 El alta del número, también contra un Hub de verdad: `tests/e2e/panel/fix-saas-whatsapp-embedded-signup-return.spec.ts`
 (la página de vuelta y las puertas 10–12) y, del lado del Hub, `tests/e2e/whatsapp-inbox-connect-return.spec.ts` de
 su repo (WHATSAPP-F01 y WHATSAPP-F11 de punta a punta: «Conectar WhatsApp», la ventana, la vuelta y la puerta 11 hasta

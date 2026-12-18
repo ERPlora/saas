@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:25b5dfbdf091534e62b30ea782c3abfd2788ed97f3c045eb898d746c37ef352d -->
+<!-- generated from WORKBOOK.md sha256:2be90dbcd301700edfb8b0736465270d74288172cefc000445751812f233eec3 -->
 
 ## What it is for and who it is for
 
@@ -10,8 +10,8 @@ What the business sends also goes out through erplora.com, which holds Meta's pe
 - Each business's Meta permission and its number's PIN are kept encrypted and never shown.
 - What a customer writes is kept only until the Hub takes it and the retention period passes (30 days); nothing
   the business sends is kept here, except the key of the send.
-- Each plan brings an allowance of messages a month; at the cap, sending stops until the next month or until the
-  plan is upgraded. Two sends at once never both get past the cap.
+- WhatsApp messages are not counted and have no cap: Meta bills the business for them, and the business adds its
+  payment method in its own Meta account when it connects the number.
 
 Who uses it:
 
@@ -29,8 +29,8 @@ Who uses it:
   connects its number in a Meta window without leaving the Hub, including coexistence with the WhatsApp Business
   app on the phone (https://developers.facebook.com/docs/whatsapp/embedded-signup).
 - **Twilio, WATI, Respond.io, Gupshup and Zoko** as providers that act as intermediaries (one Meta app for many
-  businesses): they route notices by number, keep the business's permission encrypted, retry delivery to their
-  customer with a growing wait and charge per message within a plan allowance.
+  businesses): they route notices by number, keep the business's permission encrypted and retry delivery to their
+  customer with a growing wait. As a Meta Tech Provider, each business pays Meta for its own messages.
 - **Odoo WhatsApp** and **Shopify Inbox**: templates are written in the software itself and sent to Meta's review
   from it; Meta's verdict arrives on its own.
 
@@ -71,9 +71,9 @@ What was received from Meta for each business: message id, kind ("Message" or "D
 received, taken by the Hub, attempts, next attempt and last error. Never what the customer wrote nor their number.
 Filter by kind and by empty "taken by the Hub"; action "Push to the Hub now".
 
-### Admin: WhatsApp templates, sends and monthly usage
-View only: each business's templates with their status and Meta's reason; the keys of the sends with their state
-and their month; and what each business used each month.
+### Admin: WhatsApp templates and sends
+View only: each business's templates with their status and Meta's reason, and the keys of the sends with their
+state.
 
 ## States of each screen
 
@@ -93,7 +93,6 @@ and their month; and what each business used each month.
 | WHATSAPP-F02 | Disconnect the number | done |
 | WHATSAPP-F03 | Tell the Hub which number the business has and whether it needs reconnecting | done |
 | WHATSAPP-F04 | Keep each business's number with its Meta permission encrypted | done |
-| WHATSAPP-F05 | Count the month's messages and stop at the plan's cap | done |
 | WHATSAPP-F06 | Send a WhatsApp on behalf of the business | done |
 | WHATSAPP-F07 | Receive Meta's notices and hand them to the Hub | done |
 | WHATSAPP-F08 | See the WhatsApp numbers in the admin | done |
@@ -140,10 +139,10 @@ Status: done
 Actor: system
 Screen: WhatsApp inbox › Settings (in the Hub)
 Steps:
-1. Every time something of the business's WhatsApp changes (the number, its Meta permission, the month's usage, a template or Meta's verdict on it), erplora.com raises the version of the business's state snapshot and sends it to the Hub.
-2. The snapshot says whether the number is "Connected", "Not connected" or "Needs reconnecting", the number and the name on WhatsApp, the allowance and what was used this month, and the templates with what Meta says of each one. "Needs reconnecting" shows as soon as Meta refuses the business's permission: when renewing it, sending a message, registering or deleting a template or opening an attachment.
+1. Every time something of the business's WhatsApp changes (the number, its Meta permission, a template or Meta's verdict on it), erplora.com raises the version of the business's state snapshot and sends it to the Hub.
+2. The snapshot says whether the number is "Connected", "Not connected" or "Needs reconnecting", the number and the name on WhatsApp, and the templates with what Meta says of each one. "Needs reconnecting" shows as soon as Meta refuses the business's permission: when renewing it, sending a message, registering or deleting a template or opening an attachment.
 3. The Hub applies it and the settings and the inbox show it without reloading.
-In: the business's active number, its plan, what was used this month and its templates.
+In: the business's active number and its templates.
 Out: the WhatsApp part of the business's state snapshot, with a version that only grows.
 If it fails: if the Hub is away, the snapshot is retried by each business's reconciliation; a snapshot older than the stored one is not applied.
 Involved: the Hub's WhatsApp inbox, businesses (the state snapshot)
@@ -161,32 +160,18 @@ Out: the business's number, used by sending, receiving and the templates.
 If it fails: a permission that can no longer be decrypted (the key changed) reads as missing and the number is treated as "Not connected"; it is written as an error for the team.
 Involved: none
 
-### WHATSAPP-F05 Count the month's messages and stop at the plan's cap
-Status: done
-Actor: system
-Screen: WhatsApp inbox (in the Hub)
-Steps:
-1. Each send the Hub asks for takes a place in the monthly allowance of the business's plan before going out to Meta.
-2. If Meta refuses it or it does not get to go out, the place is freed; if it went out, it counts.
-3. At the cap, sending stops and the Hub says the month's cap was reached, until the next month or until the plan is upgraded. The Free plan brings 30, Starter 150 and Standard 300; a plan without WhatsApp sends none.
-4. If the Hub had the month's usage behind and still let messages be sent, the send stopped at the cap brings it up to date at once: the inbox stops letting anyone send, without a reload. Another send stopped with the same usage does not tell it again.
-In: the business's plan and what was used this month.
-Out: the month's usage, which the Hub shows in its settings (`whatsapp.message.recorded`).
-If it fails: two sends at once with a single free place: one goes out and the other stops; the same send repeated (the Hub retries) does not use another place.
-Involved: businesses (each business's plan)
-
 ### WHATSAPP-F06 Send a WhatsApp on behalf of the business
 Status: done
 Actor: system
 Screen: WhatsApp inbox (in the Hub)
 Steps:
 1. In the inbox, someone replies to a customer or sends them an approved template; the Hub passes it to erplora.com with its own key for the send.
-2. erplora.com reserves the allowance place, sends it to Meta with the business's permission and returns the WhatsApp message id.
+2. erplora.com notes the key of the send, sends it to Meta with the business's permission and returns the WhatsApp message id.
 3. If the template has a photo, a video or a document in its header, the Hub sends the file with it: erplora.com tells what it is by its first bytes (the same types and sizes as when registering it, F16), uploads it to the business's number at Meta and sends the template with it.
 4. What Meta says afterwards (delivered, read, failed) reaches the inbox as its status.
 In: to whom, the text or the template with its variables (and its header's file, if it has one), and the key of the send.
 Out: the message sent through WhatsApp; the key noted so it is never sent twice (`whatsapp.message.recorded`).
-If it fails: outside the 24 hours since the customer's last message, it says WhatsApp only lets you write to them with an approved template; a customer who blocked the business, a template not approved or a number not connected say their reason and use no allowance; if Meta's permission expired or the business withdrew it in Meta, nothing goes out nor uses allowance, it says the number has to be connected again (not that it is not connected) and the number shows "Needs reconnecting" in the Hub; if Meta does not answer, it is unknown whether it went out: the Hub retries with the same key and erplora.com never sends it twice. A header file of the wrong type or too heavy says the rule and never reaches Meta; if Meta refuses the file or does not answer while it is uploaded, the message does not go out nor use allowance, and the same key tries again. If erplora.com cannot load its trusted certificates (`SSL_CERT_FILE` names a file that is not there or holds none), it never calls Meta: the message does not go out nor use allowance, the same key tries again and the server's log names the variable and the file.
+If it fails: outside the 24 hours since the customer's last message, it says WhatsApp only lets you write to them with an approved template; a customer who blocked the business, a template not approved or a number not connected say their reason and nothing goes out; if Meta's permission expired or the business withdrew it in Meta, nothing goes out, it says the number has to be connected again (not that it is not connected) and the number shows "Needs reconnecting" in the Hub; if Meta does not answer, it is unknown whether it went out: the Hub retries with the same key and erplora.com never sends it twice. A header file of the wrong type or too heavy says the rule and never reaches Meta; if Meta refuses the file or does not answer while it is uploaded, the message does not go out, and the same key tries again. If erplora.com cannot load its trusted certificates (`SSL_CERT_FILE` names a file that is not there or holds none), it never calls Meta: the message does not go out, the same key tries again and the server's log names the variable and the file.
 Involved: the Hub's WhatsApp inbox
 
 ### WHATSAPP-F07 Receive Meta's notices and hand them to the Hub
@@ -344,7 +329,7 @@ Actor: ERPlora staff
 Screen: Admin: WhatsApp numbers, Admin: WhatsApp deliveries to the Hub
 Steps:
 1. A person from ERPlora enters the admin with their erplora.com account.
-2. They see, read only and in their language, the numbers, the templates, what waits for the Hub, the keys of the sends and what was used each month; never the permission, the PIN nor what a customer wrote.
+2. They see, read only and in their language, the numbers, the templates, what waits for the Hub, the keys of the sends; never the permission, the PIN nor what a customer wrote.
 3. If they are a superuser, they can "Disconnect the number", "Read Meta's templates again" and "Push to the Hub now"; each action says what it did.
 4. The daily tasks of renewing permissions and forgetting old data, and the one that hands over what is waiting, can also be run by hand.
 In: the staff account with its role.

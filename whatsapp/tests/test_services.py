@@ -109,7 +109,7 @@ def test_a_refused_body_is_never_retried(number):
 def test_a_status_that_moved_on_during_the_push_stays_due(number, business):
     from whatsapp.models import Send
 
-    Send.objects.create(hub=business, idempotency_key="k", state=Send.State.SENT, wa_message_id="wamid.S", month="2025-10")
+    Send.objects.create(hub=business, idempotency_key="k", state=Send.State.SENT, wa_message_id="wamid.S")
     status = {"id": "wamid.S", "status": "delivered", "timestamp": "1760522405", "recipient_id": "34600111222"}
     ingest(messages(statuses=[status]))
     (delivered,) = claim()

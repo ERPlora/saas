@@ -71,9 +71,9 @@ def test_a_message_the_hub_never_took_goes_after_30_days_and_says_so(business, c
 
 
 def test_the_keys_of_sends_and_registrations_go_after_30_days(business):
-    old = Send.objects.create(hub=business, idempotency_key="old", month="2026-09", wa_message_id="wamid.1")
+    old = Send.objects.create(hub=business, idempotency_key="old", wa_message_id="wamid.1")
     Send.objects.filter(pk=old.pk).update(created_at=ago(31))
-    Send.objects.create(hub=business, idempotency_key="new", month="2026-10")
+    Send.objects.create(hub=business, idempotency_key="new")
     submission = TemplateSubmission.objects.create(hub=business, idempotency_key="old", state="done")
     TemplateSubmission.objects.filter(pk=submission.pk).update(created_at=ago(31))
 

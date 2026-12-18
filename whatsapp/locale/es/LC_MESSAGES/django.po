@@ -304,14 +304,6 @@ msgstr "Resultado desconocido"
 msgid "WhatsApp message id"
 msgstr "id del mensaje de WhatsApp"
 
-#: models.py:171 models.py:195
-msgid "month"
-msgstr "mes"
-
-#: models.py:171
-msgid "The month of the allowance it took, YYYY-MM."
-msgstr "El mes del cupo que gastó, AAAA-MM."
-
 #: models.py:176
 msgid "WhatsApp send"
 msgstr "Envío de WhatsApp"
@@ -319,18 +311,6 @@ msgstr "Envío de WhatsApp"
 #: models.py:177
 msgid "WhatsApp sends"
 msgstr "Envíos de WhatsApp"
-
-#: models.py:196
-msgid "messages sent"
-msgstr "mensajes enviados"
-
-#: models.py:199
-msgid "usage told at the cap"
-msgstr "consumo avisado al llegar al tope"
-
-#: models.py:203 models.py:204
-msgid "WhatsApp monthly usage"
-msgstr "Consumo mensual de WhatsApp"
 
 #: models.py:218
 msgid "Message"

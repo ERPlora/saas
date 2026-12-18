@@ -123,7 +123,7 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         "drives the counter's receipt printer and cash drawer.",
         "",
         "Hosted in the EU. Free plan with no card; every plan includes all the apps, and paid "
-        "plans add unlimited devices, more capacity and higher AI and WhatsApp quotas. "
+        "plans add unlimited devices, more capacity and higher AI quotas. "
         "Each customer gets an isolated Hub with its own database.",
         "",
     ]

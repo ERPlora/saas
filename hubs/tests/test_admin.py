@@ -38,12 +38,12 @@ def test_changelist_add_and_change_pages_load(staff_client, rows, model):
     assert staff_client.get(f"/admin/hubs/{model}/{rows[model].pk}/change/").status_code == 200
 
 
-def test_staff_edit_the_monthly_messages_of_a_plan(staff_client, rows):
-    """The assistant and WhatsApp messages a plan includes are edited next to its limits."""
+def test_staff_edit_the_monthly_assistant_messages_of_a_plan_and_no_whatsapp_messages(staff_client, rows):
+    """The assistant messages a plan includes are edited next to its limits; WhatsApp's are Meta's to bill."""
     page = staff_client.get(f"/admin/hubs/plan/{rows['plan'].pk}/change/").content.decode()
 
     assert 'name="assistant_messages_per_month"' in page
-    assert 'name="whatsapp_messages_per_month"' in page
+    assert 'name="whatsapp_messages_per_month"' not in page
 
 
 def test_staff_edit_how_many_modules_a_plan_lets_a_business_turn_on(staff_client, rows):

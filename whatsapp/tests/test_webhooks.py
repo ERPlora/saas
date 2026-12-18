@@ -246,7 +246,7 @@ class TestADeliveryStatusReachesTheHub:
     def sent(self, number, business):
         return Send.objects.create(
             hub=business, idempotency_key="0199e7c2-0000-7000-8000-000000000001", state=Send.State.SENT,
-            wa_message_id="wamid.S", month="2025-10",
+            wa_message_id="wamid.S",
         )
 
     def test_it_goes_to_door_2_with_the_hubs_key(self, client, sent, hub_takes_it):

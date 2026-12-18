@@ -59,13 +59,7 @@ def connected(whatsapp_on, business):
     )
 
 
-def this_month():
-    from django.utils import timezone
-
-    return timezone.now().strftime("%Y-%m")
-
-
-def test_a_business_without_a_number_is_not_connected_and_knows_its_allowance(whatsapp_on, business):
+def test_a_business_without_a_number_is_not_connected_and_carries_no_monthly_figures(whatsapp_on, business):
     business.refresh_from_db()
 
     assert queries.channel_block(business.id) == {
@@ -73,9 +67,6 @@ def test_a_business_without_a_number_is_not_connected_and_knows_its_allowance(wh
         "status": "not_connected",
         "phone_number": "",
         "display_name": "",
-        "monthly_limit": 30,
-        "monthly_usage": 0,
-        "usage_month": this_month(),
         # Without an account at Meta nothing is known of its templates: the Hub keeps its own.
         "templates": None,
     }
@@ -103,19 +94,6 @@ def test_a_disconnected_number_is_not_connected(connected, business):
 
     block = queries.channel_block(business.id)
     assert (block["status"], block["phone_number"], block["templates"]) == ("not_connected", "", None)
-
-
-def test_the_usage_is_this_months_and_the_limit_the_plans(connected, business):
-    from hubs.models import Plan, Subscription
-    from whatsapp.models import Usage
-
-    Usage.objects.create(hub=business, month="2000-01", used=99)
-    Usage.objects.create(hub=business, month=this_month(), used=12)
-    Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="starter"))
-
-    block = queries.channel_block(business.id)
-
-    assert (block["monthly_limit"], block["monthly_usage"]) == (150, 12)
 
 
 def test_the_templates_are_the_mirror_in_the_hubs_shape(connected, business):

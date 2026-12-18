@@ -449,6 +449,8 @@ class TestThePlans:
         assert "Up to 3 devices." in starter.text and "Up to 12 apps turned on at once" in starter.text
         assert "300 messages a month with the assistant." in starter.text
         assert "VAT excluded" in starter.text
+        # Meta bills the business for its WhatsApp messages: no plan counts them.
+        assert "WhatsApp" not in starter.text
 
     def test_in_spanish_too(self, plans):
         from hubs.models import Plan

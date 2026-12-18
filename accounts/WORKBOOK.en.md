@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:2a99b03030c86b9eb93d2da14bae995bd4295f8635fc33a954008313963bb416 -->
+<!-- generated from WORKBOOK.md sha256:9068c2d0cc77f6f8957c94a69caf5fec5f57818aa5f9dda1faf31841b581bd00 -->
 
 ## What it is for and who it is for
 
@@ -662,7 +662,7 @@ Status: done
 Actor: any person with an account
 Screen: Entrance, Account, Businesses, Store
 Steps:
-1. Inside their business, the person who came in with their account taps "Upgrade plan" (also the one in the assistant and the one in the WhatsApp Inbox) or "Manage on erplora.com" (the Hub's BASE-F11). The business signs a pass at that moment and opens it on erplora.com, in a new tab; in the installed app, in the device's browser.
+1. Inside their business, the person who came in with their account taps "Upgrade plan" (also the one in the assistant) or "Manage on erplora.com" (the Hub's BASE-F11). The business signs a pass at that moment and opens it on erplora.com, in a new tab; in the installed app, in the device's browser.
 2. erplora.com checks the pass and that the account still belongs to that business, and opens its session without asking for anything, even if that browser did not have it: it takes them to that business's plan page in the **Store** ("Upgrade plan") or to that business in **Businesses** ("Manage on erplora.com").
 3. If that browser already had their session open, it goes on with it to the same place, even if the pass expired or was already used (on a reload or on going back). If it had another account's session and the pass is good, whoever tapped the button comes in instead.
 4. The other links to erplora.com carry no pass: managing their account, "Invite on erplora.com" and "Upgrade plan" on a paid app (it opens that business's **Store**), among others. Those links and a pass that does not arrive open the usual address: if that browser has their erplora.com session, the page opens without asking for anything; if not, the **Entrance** asks them to sign in and, once in, takes them to that same page.

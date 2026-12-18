@@ -11,7 +11,7 @@ export const SAAS_DIR = resolve(HERE, '..', '..', '..');
 
 /**
  * `tests/e2e/panel/<script> <args…>` (`panel_seed.py seed|clear`, `assistant_seed.py <action> <provider address>`,
- * `whatsapp_hub_seed.py <a> <b> --used N`…), against the run's database (DEBUG on) with `env` over it (`MAILING`,
+ * `whatsapp_hub_seed.py <a> <b>`…), against the run's database (DEBUG on) with `env` over it (`MAILING`,
  * another stack's database): the last line it printed, where the seeds that tell what they made print it.
  */
 export function runSeed(script: string, args: string | readonly string[], env: Readonly<Record<string, string>> = {}): string {

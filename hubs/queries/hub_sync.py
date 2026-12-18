@@ -46,8 +46,7 @@ def hub_snapshot(hub_id: UUID) -> dict[str, Any]:
     too. ``verifactu``: the authorisation for ERPlora to file its records as the staff left it
     (``fiscal.queries.snapshot_block``), and nothing of the plan: VeriFactu goes in every plan, Free
     included, so the validated authorisation alone opens the Hub's «live» through ERPlora. ``whatsapp``:
-    the business's WhatsApp channel (its number, the month's usage against the plan's allowance and its
-    templates at Meta), door 4 of the Hub's ``whatsapp_inbox`` contract (``whatsapp.queries.channel_block``).
+    the business's WhatsApp channel (its number and its templates at Meta), door 4 of the Hub's ``whatsapp_inbox`` contract (``whatsapp.queries.channel_block``).
     Of ERPlora's own business, its people alone: the rest is not erplora.com's to say.
     """
     from whatsapp.queries import channel_block  # whatsapp reads hubs; hubs reads it only here
@@ -139,8 +138,8 @@ def _snapshot_deadline(hub: Hub, subscription: Subscription | None) -> dict[str,
 
 
 #: The plan's fields its businesses' snapshots carry (``plan`` of the snapshot): changing one in the admin owes the
-#: Hub a newer snapshot of every business on the plan (``services.subscription_sync.owe_plan_rights``). The monthly messages are counted
-#: and blocked at by the Hub: 0 = none. ``max_apps`` is how many modules the business may choose to turn on, which
+#: Hub a newer snapshot of every business on the plan (``services.subscription_sync.owe_plan_rights``). The monthly
+#: assistant messages are counted and blocked at by the Hub: 0 = none. ``max_apps`` is how many modules the business may choose to turn on, which
 #: the Hub checks when it turns one on: 0 = no limit.
 SNAPSHOT_PLAN_FIELDS = (
     "slug",
@@ -150,7 +149,6 @@ SNAPSHOT_PLAN_FIELDS = (
     "max_db_connections",
     "statement_timeout_seconds",
     "assistant_messages_per_month",
-    "whatsapp_messages_per_month",
     "max_apps",
 )
 

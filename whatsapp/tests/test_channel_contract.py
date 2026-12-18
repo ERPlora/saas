@@ -10,10 +10,9 @@ with whatever its mirror of Meta holds, has to pass it. A change of the Hub's sc
 from typing import Annotated, Any, Literal
 
 import pytest
-from django.utils import timezone
 from pydantic import BaseModel, Field, StringConstraints
 
-from hubs.queries import hub_sync, plan_catalog
+from hubs.queries import hub_sync
 from whatsapp import queries
 from whatsapp.models import PhoneNumber, Template
 
@@ -52,9 +51,6 @@ class HubChannelSyncIn(BaseModel):
     status: Literal["not_connected", "connected", "reconnect_needed"]
     phone_number: Annotated[str, StringConstraints(strip_whitespace=True, pattern=E164_OR_EMPTY)] = ""
     display_name: _text(200) = ""
-    monthly_limit: int = Field(0, ge=0)
-    monthly_usage: int = Field(0, ge=0)
-    usage_month: Annotated[str, StringConstraints(pattern=r"^(\d{4}-(0[1-9]|1[0-2]))?$")] = ""
     templates: list[HubSyncTemplateIn] | None = Field(None, max_length=1000)
 
 
@@ -133,10 +129,3 @@ def test_more_templates_than_the_hub_takes_travel_up_to_its_limit(connected, bus
     assert len(block.templates) == 1000
     assert block.templates[-1].name == "plantilla_0999"
     assert "whatsapp.channel.templates_capped" in caplog.text
-
-
-def test_the_month_and_the_allowance_pass_the_hubs_schema(connected, business):
-    block = as_the_hub_reads_it(business)
-
-    assert (block.usage_month, block.monthly_usage) == (timezone.now().strftime("%Y-%m"), 0)
-    assert block.monthly_limit == plan_catalog.effective_plan(business.id, timezone.now()).whatsapp_messages_per_month
