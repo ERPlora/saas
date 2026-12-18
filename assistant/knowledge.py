@@ -232,7 +232,7 @@ def _plan_markdown(plan) -> str:
         % {"monthly": format_euros(plan.price_monthly), "annual": format_euros(plan.price_annual)}
     )
     users, devices, apps = plan.max_users, plan.max_devices, plan.max_apps
-    assistant, whatsapp = plan.assistant_messages_per_month, plan.whatsapp_messages_per_month
+    assistant = plan.assistant_messages_per_month
     lines += [
         _counted(users, _("Unlimited users."), ngettext("Up to %(count)s user.", "Up to %(count)s users.", users)),
         _counted(
@@ -253,11 +253,6 @@ def _plan_markdown(plan) -> str:
             ngettext(
                 "%(count)s message a month with the assistant.", "%(count)s messages a month with the assistant.", assistant
             ),
-        ),
-        _counted(
-            whatsapp,
-            _("No WhatsApp messages."),
-            ngettext("%(count)s WhatsApp message a month.", "%(count)s WhatsApp messages a month.", whatsapp),
         ),
     ]
     if plan.upgrade_only:

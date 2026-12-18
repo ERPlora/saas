@@ -56,11 +56,11 @@ def test_the_cards_follow_the_row_when_staff_change_the_custom_domain(client, se
 
 
 def test_the_custom_domain_line_comes_before_the_trial(no_plans, client):
-    make_plan("starter", trial_days=15, includes_custom_domain=True, whatsapp_messages_per_month=40)
+    make_plan("starter", trial_days=15, includes_custom_domain=True, assistant_messages_per_month=40)
 
     assert card_items(html_of(client), "Starter") == [
-        "Unlimited users", "All the apps turned on at once", "WhatsApp: 40 messages a month", CUSTOM_DOMAIN_LINE["en"],
-        "15-day free trial",
+        "Unlimited users", "All the apps turned on at once", "AI assistant: 40 messages a month",
+        CUSTOM_DOMAIN_LINE["en"], "15-day free trial",
     ]  # fmt: skip
 
 

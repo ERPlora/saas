@@ -109,9 +109,8 @@ class TestTheSnapshot:
             "max_users": 0,
             "max_db_connections": 3,
             "statement_timeout_seconds": 15,
-            # The monthly messages the Hub counts and blocks at: 0 = none.
+            # The monthly assistant messages the Hub counts and blocks at: 0 = none.
             "assistant_messages_per_month": 300,
-            "whatsapp_messages_per_month": 150,
             # The modules a business may choose to turn on (what they require does not count): Starter's 40.
             "max_apps": 40,
             # The space for the business's files its tier includes, the Hub's «Space» (BASE-F72, F73): 5 GiB.
@@ -132,7 +131,6 @@ class TestTheSnapshot:
             plan["max_db_connections"],
             plan["statement_timeout_seconds"],
             plan["assistant_messages_per_month"],
-            plan["whatsapp_messages_per_month"],
             plan["max_apps"],
             plan["max_storage_bytes"],
         ) == (
@@ -141,7 +139,6 @@ class TestTheSnapshot:
             3,
             1,
             5,
-            30,
             30,
             20,
             1024**3,

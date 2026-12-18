@@ -146,11 +146,8 @@ class SendClaimIn(Schema):
 
 class SendClaimOut(Schema):
     #: ``claimed``: this call sends it now; ``sent``: it went before (``wa_message_id``, maybe empty when Meta gave
-    #: none); ``in_flight``: another call is sending it; ``refused``: it does not leave (``status``, ``code``).
-    outcome: Literal["claimed", "sent", "in_flight", "refused"]
-    status: int = 0
-    code: str = ""
-    message: str = ""
+    #: none); ``in_flight``: another call is sending it.
+    outcome: Literal["claimed", "sent", "in_flight"]
     send_id: UUID | None = None
     hub_id: UUID | None = None
     phone_number_id: str = ""
@@ -161,7 +158,7 @@ class SendClaimOut(Schema):
 class SendRecordIn(Schema):
     send_id: UUID
     #: ``sent``: Meta accepted it (``wa_message_id``, empty if Meta gave none); ``unknown``: no answer came back (the
-    #: place stays taken); ``released``: Meta refused it or was not reached: nothing left, the place is freed.
+    #: key stays taken); ``released``: Meta refused it or was not reached: nothing left, the key is freed.
     outcome: Literal["sent", "unknown", "released"]
     wa_message_id: str = Field("", max_length=255)
     needs_reconnect: bool = False

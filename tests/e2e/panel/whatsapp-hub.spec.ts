@@ -3,9 +3,9 @@
 // `whatsapp` key (door 4) to the Hub, which takes it; then the spec plays only Meta: a customer's message, the owner's
 // reply from the phone app and Meta's «read», each signed as Meta signs its webhook, posted to erplora.com, which
 // hands them to the Hub (doors 1 and 2); the owner sees them arrive in the open inbox without a reload, in three sizes.
-// flow: none of its own — it unblocks the Hub's WHATSAPP_INBOX-F13 (the cap), F27 and F28
+// flow: none of its own — it unblocks the Hub's WHATSAPP_INBOX-F27 and F28
 // The seed's templates (what erplora.com keeps after reading Meta's list) reach the Hub's Settings with Meta's
-// verdict and reason, and with the month at the plan's allowance (`--used`) the Hub says so and «Send» stops.
+// verdict and reason.
 //
 // It needs the Hub's stack and, beside it, a SaaS of this checkout (the CI has no Hub: there it is skipped, and says
 // so). From a Hub checkout (`<port>` = E2E_CROSS_HUB_PORT, e.g. 8440; tests/e2e/README.md of the Hub):
@@ -21,8 +21,8 @@
 //     uv run python manage.py runserver 127.0.0.1:<port+1>
 // Then: `env -u DB_NAME E2E_SAAS_PORT=<base> VITE_DEV_PORT=<vite> E2E_CROSS_HUB_PORT=<port> E2E_MAIL_DIR=<mail dir>
 // pnpm e2e:ci tests/e2e/panel/whatsapp-hub.spec.ts`. The spec seeds erplora.com's side itself (whatsapp_hub_seed.py:
-// `a` and `b` with the Hub's ids, `a`'s number, its templates and the month's usage), by a warm Django of that SaaS
-// started in a `beforeAll`, and names what it writes in the Hub `e2e.…`; it leaves the month's usage at 0.
+// `a` and `b` with the Hub's ids, `a`'s number and its templates), by a warm Django of that SaaS started in a
+// `beforeAll`, and names what it writes in the Hub `e2e.…`.
 import { createHmac } from 'node:crypto';
 
 import { readMailCode } from '@erplora/ui/testing/mail';
@@ -30,7 +30,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { OWNER } from './accounts';
 import { runSeedWarm, warmDjango } from './django';
-import { hubStackIds, hubStackSql } from './hub';
+import { hubStackIds } from './hub';
 import { WHATSAPP_E2E } from './project';
 import { expectNoSidewaysScroll, shot, VIEWPORTS } from './screen';
 import { submitSignInForm } from './session';
@@ -51,7 +51,7 @@ const SEEDED = {
   rejected: 'e2e_seed_cambio_horario',
   photo: 'e2e_seed_bienvenida_foto',
 } as const;
-const TASK = 'FIX-SAAS-WHATSAPP-E2E-SEED-TEMPLATES-AND-USAGE';
+const TASK = 'FIX-SAAS-WHATSAPP-E2E-SEED-TEMPLATES';
 
 test.skip(!HUB_PORT || !MAIL_DIR, 'needs a real Hub stack and its SaaS (E2E_CROSS_HUB_PORT, E2E_MAIL_DIR): see the header');
 // Each test may sign in on a stack just started (FIRST_LOAD on both servers).
@@ -66,10 +66,6 @@ test.beforeAll(async () => {
   [ids] = await Promise.all([hubStackIds(HUB_PORT), warmDjango(ERPLORA)]);
 });
 
-/** `column` of `a`'s WhatsApp channel in the Hub, read in `a`'s own database. */
-const channel = (column: 'monthly_limit' | 'monthly_usage') =>
-  hubStackSql(HUB_PORT, `select ${column} from whatsapp_inbox_channel where host = 'a'`, 'a');
-
 /** What whatsapp_hub_seed.py printed: whether the Hub took erplora.com's snapshot, and its refusal code if not. */
 interface Pushed {
   delivered: boolean;
@@ -78,11 +74,10 @@ interface Pushed {
 
 /**
  * erplora.com's side of the run, and the snapshot of `a` pushed to the Hub, by the warm Django of the Hub's SaaS (no
- * Django boot, and this process keeps running): what the seed printed (`--used N`: the month's usage of `a`, 0 when not
- * given).
+ * Django boot, and this process keeps running): what the seed printed.
  */
-async function seedErplora(...options: string[]): Promise<Pushed> {
-  return JSON.parse(await runSeedWarm('whatsapp_hub_seed.py', [...ids, ...options], ERPLORA)) as Pushed;
+async function seedErplora(): Promise<Pushed> {
+  return JSON.parse(await runSeedWarm('whatsapp_hub_seed.py', [...ids], ERPLORA)) as Pushed;
 }
 
 /** One change of Meta's webhook for `a`'s number, as Meta posts it. */
@@ -144,11 +139,6 @@ async function inSight(target: Locator): Promise<void> {
     await expect(target).toBeInViewport({ timeout: 2_000 });
   }).toPass({ timeout: 15_000 });
 }
-
-test.afterAll(async () => {
-  // The month's usage back to 0: a spec after this one sends again (once the `beforeAll` read the Hub's ids).
-  if (ids) expect(await seedErplora()).toEqual({ delivered: true, hub_error: '' });
-});
 
 test('WHATSAPP-F03: the snapshot erplora.com pushes carries the connected number, and the real Hub takes it', async ({ page }) => {
   expect(await seedErplora()).toEqual({ delivered: true, hub_error: '' });
@@ -212,10 +202,8 @@ test('WHATSAPP-F07: a customer’s message, the owner’s reply from the phone a
   }
 });
 
-// flow: none of its own — it unblocks the Hub's WHATSAPP_INBOX-F13 (the cap), F27 and F28
-test(`${TASK}: the real Hub lists the templates erplora.com keeps and, with the month spent, «Send» stops`, async ({
-  page,
-}) => {
+// flow: none of its own — it unblocks the Hub's WHATSAPP_INBOX-F27 and F28
+test(`${TASK}: the real Hub lists the templates erplora.com keeps`, async ({ page }) => {
   expect(await seedErplora()).toEqual({ delivered: true, hub_error: '' });
   await openInbox(page);
 
@@ -234,94 +222,5 @@ test(`${TASK}: the real Hub lists the templates erplora.com keeps and, with the 
     await inSight(row(SEEDED.rejected));
     await expectNoSidewaysScroll(page, `the templates at ${viewport.width}`);
     await page.screenshot({ path: shot(`${TASK}-${viewport.width}`) });
-  }
-
-  // F13: the month at the plan's allowance (the figure erplora.com's snapshot gave the Hub) is said in Settings.
-  const limit = Number(await channel('monthly_limit'));
-  expect(limit).toBeGreaterThan(0);
-  expect(await seedErplora('--used', String(limit))).toEqual({ delivered: true, hub_error: '' });
-  const month = shown(page).locator('[data-testid=whatsapp-inbox-settings-month]');
-  await expect(month).toContainText(`${limit} of ${limit} messages sent`, { timeout: 30_000 });
-
-  // A customer still writes (the cap only limits what is sent), but «Send» says why instead of sending.
-  await page.goto(INBOX);
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-cap-reached]')).toContainText(
-    'You have used all the WhatsApp messages of your plan this month.',
-  );
-  const customer = `3469901${String(Math.floor(Math.random() * 1e4)).padStart(4, '0')}`;
-  await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(customer.slice(2));
-  const message = notice('messages', {
-    contacts: [{ profile: { name: `e2e.Marta ${Date.now().toString(36)}` }, wa_id: customer }],
-    messages: [{ from: customer, id: `e2e.wamid.${Date.now()}.cap`, timestamp: now(), type: 'text', text: { body: '¿Me dais cita el lunes?' } }],
-  });
-  expect(await meta(page, message)).toBe(200);
-  const conversation = shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: customer.slice(2) });
-  await expect(conversation).toBeVisible({ timeout: 30_000 });
-  await conversation.click();
-  const panel = shown(page).locator('[data-testid=whatsapp-inbox-detail]');
-  const blocked = panel.locator('[data-testid=whatsapp-inbox-composer-blocked]');
-  await expect(blocked).toHaveAttribute('data-code', 'cap_reached');
-  await expect(panel.locator('[data-testid=whatsapp-inbox-composer-send]')).toHaveJSProperty('disabled', true);
-  for (const viewport of VIEWPORTS) {
-    await page.setViewportSize(viewport);
-    await inSight(blocked);
-    await expectNoSidewaysScroll(page, `«Send» stopped at the cap at ${viewport.width}`);
-    await page.screenshot({ path: shot(`${TASK}-cap-${viewport.width}`) });
-  }
-});
-
-// flow: WHATSAPP-F05 (refused at the month's cap)
-const CAP_TASK = 'FIX-SAAS-WHATSAPP-CAP-REFUSAL-DOES-NOT-PUSH-USAGE';
-test(`${CAP_TASK}: WHATSAPP-F05 — a send erplora.com refuses at the cap tells the real Hub the month's usage`, async ({
-  page,
-}) => {
-  expect(await seedErplora()).toEqual({ delivered: true, hub_error: '' });
-  const limit = Number(await channel('monthly_limit'));
-  expect(limit).toBeGreaterThan(0);
-  // erplora.com's month at the allowance while the Hub was told 0 (its snapshot behind): the Hub still offers «Send».
-  expect(await seedErplora('--used', String(limit), '--behind')).toEqual({ delivered: true, hub_error: '' });
-  expect(await channel('monthly_usage')).toBe('0');
-
-  await openInbox(page);
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-cap-reached]')).toBeHidden();
-  const customer = `3469901${String(Math.floor(Math.random() * 1e4)).padStart(4, '0')}`;
-  await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(customer.slice(2));
-  const message = notice('messages', {
-    contacts: [{ profile: { name: `e2e.Olga ${Date.now().toString(36)}` }, wa_id: customer }],
-    messages: [{ from: customer, id: `e2e.wamid.${Date.now()}.f05`, timestamp: now(), type: 'text', text: { body: '¿Abrís el domingo?' } }],
-  });
-  expect(await meta(page, message)).toBe(200);
-  const conversation = shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: customer.slice(2) });
-  await expect(conversation).toBeVisible({ timeout: 30_000 });
-  await conversation.click();
-  await page.evaluate(() => {
-    (window as unknown as { e2eNoReload: boolean }).e2eNoReload = true;
-  });
-
-  // The Hub hands the reply to erplora.com (door 5), which refuses it at the cap (the same 409 as ever)…
-  const panel = shown(page).locator('[data-testid=whatsapp-inbox-detail]');
-  await panel.locator('[data-testid=whatsapp-inbox-composer-text] textarea').fill('No, el domingo cerramos.');
-  await panel.locator('[data-testid=whatsapp-inbox-composer-send]').click();
-  const reply = panel.locator('[data-testid=whatsapp-inbox-message][data-side=outbound]', { hasText: 'el domingo cerramos' });
-  await expect(reply.locator('[data-testid=whatsapp-inbox-message-error]')).toHaveAttribute(
-    'data-code',
-    'whatsapp_inbox.cap_reached',
-    { timeout: 30_000 },
-  );
-  // …and, after its COMMIT, pushes the snapshot with the month's real usage: the open inbox stops offering «Send».
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-cap-reached]')).toContainText(
-    'You have used all the WhatsApp messages of your plan this month.',
-    { timeout: 30_000 },
-  );
-  const blocked = panel.locator('[data-testid=whatsapp-inbox-composer-blocked]');
-  await expect(blocked).toHaveAttribute('data-code', 'cap_reached');
-  await expect(panel.locator('[data-testid=whatsapp-inbox-composer-send]')).toHaveJSProperty('disabled', true);
-  expect(await channel('monthly_usage')).toBe(String(limit));
-  expect(await page.evaluate(() => (window as unknown as { e2eNoReload?: boolean }).e2eNoReload === true)).toBe(true);
-  for (const viewport of VIEWPORTS) {
-    await page.setViewportSize(viewport);
-    await inSight(blocked);
-    await expectNoSidewaysScroll(page, `the refused reply at ${viewport.width}`);
-    await page.screenshot({ path: shot(`${CAP_TASK}-${viewport.width}`) });
   }
 });

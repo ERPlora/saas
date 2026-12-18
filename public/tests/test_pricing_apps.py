@@ -131,12 +131,12 @@ def test_a_cap_of_one_app_reads_in_the_singular(no_plans, client, language, line
 def test_without_an_includes_line_the_cap_ends_the_plans_own_features(no_plans, client):
     """Staff may word the features as they like: without «All apps included» nor «Everything in …», the line goes after
     the plan's own lines, before the messages and the trial."""
-    make_plan("starter", trial_days=15, max_apps=10, assistant_messages_per_month=0, whatsapp_messages_per_month=40)
+    make_plan("starter", trial_days=15, max_apps=10, assistant_messages_per_month=40)
 
     assert card_items(html_of(client), "Starter") == [
         "Unlimited users",
         "Up to 10 apps turned on at once",
-        "WhatsApp: 40 messages a month",
+        "AI assistant: 40 messages a month",
         "15-day free trial",
     ]
 
@@ -221,13 +221,10 @@ def test_no_app_is_sold_on_its_own_and_there_is_no_marketplace(client, seeded):
 # plans) and does not compare the plans on «Apps included» (``included_level``). ``included_level`` stays, dormant, in
 # the model, the Store and the checkout, for when a ``premium`` app exists, but not on the public web.
 
-HERO_EN = (
-    "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI and WhatsApp "
-    "quotas."
-)
+HERO_EN = "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI quotas."
 HERO_ES = (
     "Todos los planes incluyen todas las apps. Los de pago añaden dispositivos ilimitados, más capacidad y más "
-    "mensajes de IA y WhatsApp."
+    "mensajes de IA."
 )
 
 

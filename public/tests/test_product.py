@@ -434,7 +434,7 @@ def test_no_page_promises_what_the_old_stack_did(
 
 
 # --- No tiers of apps ----------------------------------------------------------------------------
-# Every plan includes all the apps; what changes by plan is the devices, the capacity and the AI and WhatsApp quotas,
+# Every plan includes all the apps; what changes by plan is the devices, the capacity and the AI quotas,
 # and a downgrade deletes and turns nothing off. No page (the home, llms.txt, the downloads, the store, the industries,
 # «About» and the terms) says «the free apps come with every plan and the premium ones with the paid plans».
 
@@ -487,7 +487,7 @@ def test_llms_txt_sells_no_tier_of_apps(client, catalogue_with_the_premium_flag)
     assert [claim for claim in APP_TIER_CLAIMS if claim in text] == []
     assert (
         "every plan includes all the apps, and paid plans add unlimited devices, more capacity "
-        "and higher ai and whatsapp quotas." in text
+        "and higher ai quotas." in text
     )
 
 

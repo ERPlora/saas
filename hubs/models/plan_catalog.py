@@ -157,19 +157,14 @@ class Plan(TranslatedFields):
         default=5,
         help_text=_("Longest database statement of a hub, in seconds."),
     )
-    #: What the plan includes of the assistant and of WhatsApp each month: one request of the user to the
-    #: assistant is one message. They travel in the hub's state snapshot and the Hub counts them (warns at
-    #: 80 %, blocks at 100 %, restarts on the 1st, UTC). 0 = none, never «unlimited»; there is no pack nor
-    #: overage: more messages, a plan up.
+    #: What the plan includes of the assistant each month: one request of the user to the assistant is one message.
+    #: It travels in the hub's state snapshot and the Hub counts it (warns at 80 %, blocks at 100 %, restarts on the
+    #: 1st, UTC). 0 = none, never «unlimited»; there is no pack nor overage: more messages, a plan up. WhatsApp's
+    #: messages are not part of the plan: Meta bills the business for them.
     assistant_messages_per_month = models.PositiveIntegerField(
         _("AI assistant messages a month"),
         default=0,
         help_text=_("Requests to the AI assistant a business may make each month (0 = none)."),
-    )
-    whatsapp_messages_per_month = models.PositiveIntegerField(
-        _("WhatsApp messages a month"),
-        default=0,
-        help_text=_("WhatsApp messages a business may send each month (0 = none)."),
     )
     #: How many modules a business may choose to turn on: every module is on every plan, a plan caps only how
     #: many the business picks; the modules they require come along and do not count. It travels in the hub's

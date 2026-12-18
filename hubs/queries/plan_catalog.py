@@ -81,7 +81,6 @@ def plan_card(plan: Plan, language: str) -> dict[str, Any]:
         "included_level_label": plan.included_level_label,
         "resources_label": plan.resources_label,
         "assistant_messages_per_month": plan.assistant_messages_per_month,
-        "whatsapp_messages_per_month": plan.whatsapp_messages_per_month,
         "max_apps": plan.max_apps,
         "includes_custom_domain": plan.includes_custom_domain,
         "upgrade_only": plan.upgrade_only,
@@ -133,8 +132,7 @@ def _effective_plan(subscription: Subscription | None, now: datetime) -> Plan | 
 
 def effective_plan(hub_id: UUID, now: datetime) -> Plan | None:
     """The plan whose rights the business has at ``now`` (its trial's while it lasts; Free without a subscription):
-    the one its snapshot carries, and whose ``whatsapp_messages_per_month`` erplora.com counts its sends against.
-    ``None`` for ERPlora's own business, which has none."""
+    the one its snapshot carries. ``None`` for ERPlora's own business, which has none."""
     subscription = Subscription.objects.select_related("plan", "trial_plan").filter(hub_id=hub_id).first()
     if subscription is None and Hub.objects.filter(pk=hub_id, is_platform=True).exists():
         return None

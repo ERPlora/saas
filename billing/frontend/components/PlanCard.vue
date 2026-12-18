@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A plan of the Store: its name, description, net price, features, the apps it turns on at once (`max_apps`, the
-// cap the Hub applies; 0 = all), the messages a month it includes (assistant and WhatsApp; 0 = none, no line), the
+// cap the Hub applies; 0 = all), the assistant messages a month it includes (0 = none, no line), the
 // custom domain of the business's website when the plan includes one, and its trial, in the order of /pricing/'s
 // cards (public/pricing.py `plan_card`). Then the ONE thing the chosen business can do with it now: the card says
 // which one applies and emits it.
@@ -178,9 +178,7 @@ const lines = computed<Line[]>(() => {
   const feature = (text: string): Line => ({ kind: 'feature', text });
   const result: Line[] = [...own.slice(0, at).map(feature), { kind: 'apps', text: apps }, ...own.slice(at).map(feature)];
   const assistant = plan.assistant_messages_per_month;
-  const whatsapp = plan.whatsapp_messages_per_month;
   if (assistant > 0) result.push({ kind: 'quota', text: t('billing.plans.assistantMessages', { count: assistant }, assistant) });
-  if (whatsapp > 0) result.push({ kind: 'quota', text: t('billing.plans.whatsappMessages', { count: whatsapp }, whatsapp) });
   if (plan.includes_custom_domain) result.push({ kind: 'domain', text: t('billing.plans.customDomain') });
   return [...result, ...trial.map(feature)];
 });

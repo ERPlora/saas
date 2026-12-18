@@ -45,7 +45,7 @@ PLAN_FIELDS = {
     "internal_only", "stripe_product_id", "stripe_price_id", "stripe_price_id_annual", "trial_period_days",
     "display_order", "max_hubs_per_org", "max_devices", "max_users", "max_db_connections",
     "statement_timeout_seconds", "included_level", "support_level", "includes_custom_domain",
-    "assistant_messages_per_month", "whatsapp_messages_per_month", "max_apps",
+    "assistant_messages_per_month", "max_apps",
     "created_at", "updated_at",
     # The reverse relations of Subscription.plan (the hubs on the plan) and of billing's Discount.plans (the
     # discounts that name it), not columns of the plan.
@@ -593,26 +593,23 @@ def test_paid_plans_do_not_cap_people(catalogue):
         )
 
 
-#: Messages a month each plan includes: one request of the
-#: user to the assistant is one message; WhatsApp has its own count. Standard doubles Starter (each plan up
-#: doubles the one below); ``payment-test`` reads as Starter. 0 would mean none, never «unlimited».
+#: Assistant messages a month each plan includes: one request of the user to the assistant is one message. Standard
+#: doubles Starter (each plan up doubles the one below); ``payment-test`` reads as Starter. 0 would mean none, never
+#: «unlimited».
 EXPECTED_MONTHLY_MESSAGES = {
-    "free": (30, 30),
-    "starter": (300, 150),
-    "standard": (600, 300),
+    "free": 30,
+    "starter": 300,
+    "standard": 600,
     # The upgrade-only tiers: the old stack's levels pro and enterprise.
-    "pro": (1000, 500),
-    "enterprise": (3000, 800),
-    "max": (3000, 800),
-    PAYMENT_TEST: (300, 150),
+    "pro": 1000,
+    "enterprise": 3000,
+    "max": 3000,
+    PAYMENT_TEST: 300,
 }
 
 
-def test_each_plan_includes_its_monthly_assistant_and_whatsapp_messages(catalogue):
-    actual = {
-        slug: (plan.assistant_messages_per_month, plan.whatsapp_messages_per_month)
-        for slug, plan in catalogue.items()
-    }
+def test_each_plan_includes_its_monthly_assistant_messages(catalogue):
+    actual = {slug: plan.assistant_messages_per_month for slug, plan in catalogue.items()}
 
     assert actual == EXPECTED_MONTHLY_MESSAGES
 
@@ -621,22 +618,20 @@ def test_standard_includes_twice_the_messages_of_starter(catalogue):
     starter, standard = catalogue["starter"], catalogue["standard"]
 
     assert standard.assistant_messages_per_month == 2 * starter.assistant_messages_per_month
-    assert standard.whatsapp_messages_per_month == 2 * starter.whatsapp_messages_per_month
 
 
 def test_a_plan_without_a_figure_includes_no_messages(db):
     """0 is «none»: a plan staff adds in the admin includes nothing until they say how many."""
     plan = Plan.objects.create(slug="bare", name_en="Bare", price_monthly=Decimal("9.99"))
 
-    assert (plan.assistant_messages_per_month, plan.whatsapp_messages_per_month) == (0, 0)
+    assert plan.assistant_messages_per_month == 0
 
 
-#: What one message costs us at most, net: the model's tokens of one assistant request, and
-#: Meta's dearest billable WhatsApp message (marketing, Spain).
+#: What one assistant message costs us at most, net: the model's tokens of one request. A WhatsApp message costs us
+#: nothing: Meta bills the business for it.
 ASSISTANT_COST_PER_MESSAGE = Decimal("0.02")
-WHATSAPP_COST_PER_MESSAGE = Decimal("0.0509")
-#: The share of a paid plan's net monthly price left when its customer uses up both quotas (the condition: never pay
-#: the model provider or Meta more than half of what the plan charges).
+#: The share of a paid plan's net monthly price left when its customer uses up the assistant's quota (the condition:
+#: never pay the model provider more than half of what the plan charges).
 MIN_MARGIN_PERCENT = 50
 
 
@@ -647,13 +642,10 @@ def _paid_plans(catalogue):
 
 
 def test_a_paid_plan_keeps_half_its_price_when_its_messages_are_used_up(catalogue):
-    """The net monthly price pays for a customer that burns the whole quota of both, and
-    still keeps at least half of it. Assistant at its cost per message; WhatsApp at Meta's dearest rate."""
+    """The net monthly price pays for a customer that burns the assistant's whole quota, at its cost per message, and
+    still keeps at least half of it."""
     for plan in _paid_plans(catalogue):
-        worst_case = (
-            plan.assistant_messages_per_month * ASSISTANT_COST_PER_MESSAGE
-            + plan.whatsapp_messages_per_month * WHATSAPP_COST_PER_MESSAGE
-        )
+        worst_case = plan.assistant_messages_per_month * ASSISTANT_COST_PER_MESSAGE
 
         assert worst_case * 100 <= plan.price_monthly * (100 - MIN_MARGIN_PERCENT), (plan.slug, worst_case)
 
@@ -661,12 +653,12 @@ def test_a_paid_plan_keeps_half_its_price_when_its_messages_are_used_up(catalogu
 def test_the_margin_check_reads_every_paid_plan_at_its_real_cost(catalogue):
     """A plan slipping out of the check or a cost rounded to zero must be noticed."""
     assert {plan.slug for plan in _paid_plans(catalogue)} == {"starter", "standard", *UPGRADE_ONLY}
-    assert (ASSISTANT_COST_PER_MESSAGE, WHATSAPP_COST_PER_MESSAGE) == (Decimal("0.02"), Decimal("0.0509"))
+    assert ASSISTANT_COST_PER_MESSAGE == Decimal("0.02")
 
 
 def test_the_margin_check_catches_a_plan_that_gives_away_too_many_messages():
     """Positive control: Starter's price with ten times its messages would leave less than half."""
-    worst_case = 3000 * ASSISTANT_COST_PER_MESSAGE + 1500 * WHATSAPP_COST_PER_MESSAGE
+    worst_case = 3000 * ASSISTANT_COST_PER_MESSAGE
 
     assert worst_case * 100 > Decimal("29.99") * (100 - MIN_MARGIN_PERCENT)
 
