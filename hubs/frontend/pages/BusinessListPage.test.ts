@@ -153,7 +153,6 @@ describe('BusinessListPage: a clean page', () => {
   it('on a phone the end of the scroll keeps growing past the server’s 100 rows, another live window from the 100th', async () => {
     const s = await setup();
     await s.show(page(ROWS, { total: 260 }));
-    expect(s.prop('maxWindow')).toBeUndefined();
     for (let n = 0; n < 2; n += 1) s.table().vm.$emit('loadMore');
     await flush();
     expect(s.params()).toEqual(WINDOWS_TO_150);

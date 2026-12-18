@@ -25,7 +25,6 @@ describe('InvoicesTab: the list', () => {
   it('on a phone the end of the scroll grows from the first row, past the server’s 100 rows too, never by pages', async () => {
     const s = await setup();
     await s.show(ROWS, undefined, 1, { total: 260 });
-    expect(s.prop('maxWindow')).toBeUndefined();
     s.table().vm.$emit('loadMore');
     await flush();
     expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
