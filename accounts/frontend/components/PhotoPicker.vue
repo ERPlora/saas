@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// «Change photo» / «Remove photo» of Account → Profile (mockups `account.html`, next to the avatar): the device's
+// «Change photo» / «Remove photo» of Account → Profile (mockups `account.html`, next to the avatar): the file
 // picker for a JPEG, PNG or WebP; the image is made small in the browser (`../photo.ts`: 512 px, 150 KB, still)
 // and sent as a data URL (`accounts.photo.upload`). Removing it goes back to the initials. A file that cannot be
 // the photo, or the server's refusal, is said in a toast.
+import { FilePicker } from '@erplora/ui/components';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -21,7 +22,7 @@ const { t } = useI18n();
 const { text } = useErrorText();
 const upload = useCommand('accounts.photo.upload');
 const remove = useCommand('accounts.photo.remove');
-const input = useTemplateRef<HTMLInputElement>('input');
+const picker = useTemplateRef<{ open: () => void }>('picker');
 const busy = computed(() => upload.pending.value || remove.pending.value);
 const ACCEPT = PHOTO_TYPES.join(',');
 
@@ -32,19 +33,13 @@ function failure(error: unknown): string {
   return t('accounts.account.errors.unexpected');
 }
 
-async function onPicked(event: Event): Promise<void> {
-  const field = event.target as HTMLInputElement;
-  const file = field.files?.[0];
-  if (!file) return;
+async function onPicked([file]: File[]): Promise<void> {
   try {
     const image = await preparePhoto(file);
     await upload.run({ image });
     toastSuccess(t('accounts.account.photo.updated'));
   } catch (error) {
     toastError(failure(error));
-  } finally {
-    // The same file picked again is a new pick.
-    field.value = '';
   }
 }
 
@@ -60,16 +55,13 @@ async function clear(): Promise<void> {
 
 <template>
   <div class="photo-picker">
-    <input
-      ref="input"
-      data-testid="photo-input"
-      class="photo-input"
-      type="file"
+    <FilePicker
+      ref="picker"
+      testid="photo-input"
+      :title="$t('accounts.account.photo.change')"
       :accept="ACCEPT"
-      tabindex="-1"
-      aria-hidden="true"
-      @change="onPicked"
-    >
+      @files="onPicked"
+    />
     <ion-button
       data-testid="photo-change"
       fill="outline"
@@ -77,7 +69,7 @@ async function clear(): Promise<void> {
       :disabled="busy"
       :aria-label="$t('accounts.account.photo.change')"
       :title="$t('accounts.account.photo.change')"
-      @click="input?.click()"
+      @click="picker?.open()"
     >
       <ion-spinner
         v-if="upload.pending.value"
