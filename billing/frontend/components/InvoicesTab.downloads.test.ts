@@ -77,6 +77,17 @@ describe('InvoicesTab: selection', () => {
     expect(s.testid('invoices-selection-note').text()).toBe('1 factura seleccionada está sin pagar: una factura sin pagar no tiene PDF hasta que se paga.');
   });
 
+  it('other filters, other invoices: nothing stays selected', async () => {
+    const s = await setup();
+    await s.show([PAID]);
+    s.table().vm.$emit('update:selected', ['00123']);
+    await flush();
+    expect(s.prop('selected')).toEqual(['00123']);
+    await s.router.replace({ query: { status: 'paid' } });
+    await flush();
+    expect(s.prop('selected')).toEqual([]);
+  });
+
   it('keeps the rows selected on another page', async () => {
     const download = vi.spyOn(browser, 'download').mockResolvedValue();
     const s = await setup();

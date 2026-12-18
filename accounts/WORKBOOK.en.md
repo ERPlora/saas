@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:0f8ac060bc5c474e4ba4efbd9126176b8bdad299f56da6fddb0666f2781782d8 -->
+<!-- generated from WORKBOOK.md sha256:9068c2d0cc77f6f8957c94a69caf5fec5f57818aa5f9dda1faf31841b581bd00 -->
 
 ## What it is for and who it is for
 
@@ -553,7 +553,7 @@ Steps:
 1. From the **User menu**, "Account" opens **Account › Profile**: "Your details" with the photo (or the initials), "First name", "Last name" and the "Email you sign in with".
 2. The person changes their first or last name: "Save changes" turns on when something changes ("It turns on when you change something.").
 3. They tap "Save changes": "Changes saved", and the user menu and the businesses they enter call them that.
-4. The "Change photo" icon uploads a photo (JPEG, PNG or WebP), kept clean of the camera's hidden data; the "Remove photo" icon goes back to the initials.
+4. The "Change photo" icon uploads a photo (JPEG, PNG or WebP), kept clean of the camera's hidden data; the "Remove photo" icon goes back to the initials. On Android, "Change photo" first opens a sheet to choose where it comes from: "Take photo" (only in Chrome), "Photos" or "Device files"; "Cancel", tapping outside or Back close it without changing anything.
 5. The email changes with the "Change your email" icon: if their last sign-in is not recent, first they confirm it is them with their password ("Confirm it's you", over the email window); a code arrives at the new address and, once typed, that one becomes the one to sign in with and the page says so ("Your email is now …", even when the profile already shows the new address before the answer); the old one gets a notice of the change. Proving with its code the address it already had says "Your email is verified".
 In: the first name, the last name or both, the photo, or the new email and its code.
 Out: the profile changed, in the panel and in every business entered afterwards. Every account has its profile from the start, with nothing to fill in. The same is read and saved from any program with the person's session. Whoever sends only the first name or only the last name, a program or the panel's assistant (see ASSISTANT-F25), leaves the other as it is.

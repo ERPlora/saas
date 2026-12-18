@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:6637c0e9d4645dd6aadfde68dd0c65ce65c4c432b196794f66c8b524357cef4a -->
+<!-- generated from WORKBOOK.md sha256:e8868b3937d541517a27485b6c17ec5d2346ffd146c92ce0ab467965cc207f90 -->
 
 ## What it is for and who it is for
 
@@ -582,7 +582,7 @@ Actor: owner, administrator, integration
 Screen: Members
 Steps:
 1. On the business's page, the "Members" tab shows the "Team" table: the owner first and each person with their email, their role, their status (inside, pending invitation or expired) and their last access; one's own row carries "You". Tapping a column's header sorts by it, one way and the other.
-2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone it is the same table, with what does not fit under the row opened with its arrow, and, with many people, it goes page by page.
+2. Each row offers only what the person may do with it (HUBS-F24 to HUBS-F28); on a phone it is the same table, with what does not fit under the row opened with its arrow, and, with many people, the next ones arrive on scrolling to the end, instead of pages.
 3. Below it says how many places of the plan are used (the accountant takes none) and "What can each one do?", with one line per role, the accountant too; the list changes by itself when somebody accepts, changes role or leaves.
 4. "Download" takes the "Team" table in its order, in Excel, PDF or CSV (HUBS-F40).
 In: the account's session and the business.

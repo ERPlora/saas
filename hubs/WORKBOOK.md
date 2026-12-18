@@ -600,7 +600,7 @@ Actor: propietario, administrador, integración
 Pantalla: Miembros
 Pasos:
 1. En la página del negocio, la pestaña «Miembros» enseña la tabla «Equipo»: el propietario primero y cada persona con su correo, su rol, su estado (dentro, invitación pendiente o caducada) y su último acceso; la fila propia lleva «Tú». Pulsar la cabecera de una columna ordena por ella, en un sentido y en el otro.
-2. Cada fila ofrece solo lo que la persona puede hacer con ella (HUBS-F24 a HUBS-F28); en el móvil es la misma tabla, con lo que no cabe al abrir la fila con su flecha, y, con muchas personas, se pasa de página.
+2. Cada fila ofrece solo lo que la persona puede hacer con ella (HUBS-F24 a HUBS-F28); en el móvil es la misma tabla, con lo que no cabe al abrir la fila con su flecha, y, con muchas personas, las siguientes llegan al desplazarse hasta el final, en vez de páginas.
 3. Debajo dice cuántas plazas del plan se usan (la gestoría no ocupa ninguna) y «¿Qué puede hacer cada uno?», con una línea por rol, también la gestoría; la lista cambia sola cuando alguien acepta, cambia de rol o sale.
 4. «Descargar» baja la tabla «Equipo» en el orden que tenga, en Excel, PDF o CSV (HUBS-F40).
 Entra: la sesión de la cuenta y el negocio.

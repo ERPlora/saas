@@ -13,9 +13,12 @@ import {
   EmptyState,
   StatusPill,
   type StatusPillTone,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { HubIcon, toastError, toastSuccess, useSurface, WebOnly } from '@erplora/ui/shell';
-import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -23,9 +26,9 @@ import { useRouter } from 'vue-router';
 
 import { BILLING, STORE } from '../../../accounts/frontend/paths';
 import { useLiveState } from '../../../frontend/live-state';
-import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
+import { choosesPageSize } from '../../../frontend/page-sizes';
 import { useErrorText } from '../../../hubs/frontend/error-text';
-import type { SubscriptionAction, SubscriptionRowOut } from '../../../frontend/sdk-types/billing-subscriptions';
+import type { SubscriptionAction, SubscriptionRowOut, SubscriptionSort } from '../../../frontend/sdk-types/billing-subscriptions';
 import type { PlanOut } from '../../../frontend/sdk-types/hubs-catalog';
 import { carriedText } from '../discount-text';
 import { formatDate } from '../format';
@@ -64,16 +67,15 @@ const { text } = useErrorText();
 const { isWeb, surface } = useSurface();
 const keep = useCommand('billing.plan.keep');
 
-const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'next_invoice', 'status'] });
-const { search, query, searched } = table;
-const live = useLive('billing.subscription.list', () => ({ ...table.params.value, ...searched() }));
-const listQuery = table.listQuery('billing.subscription.list', searched);
+const table = useServerTable<SubscriptionSort>({ pageSize: 50 });
+const { search } = table;
+const paging = tablePaging(table);
+const live = useLiveList('billing.subscription.list', () => table.query.value, () => table.windows.value);
 const rows = computed<Row[]>(() =>
   (live.data.value?.rows ?? []).map((row) => ({ ...row, id: row.business.id ?? row.business.name, name: row.business.name })),
 );
 const total = computed(() => live.data.value?.total ?? 0);
 const searching = computed(() => search.value.trim() !== '');
-table.followResult(live.data);
 /** Loading, failed (the query, the stream, or nothing in time) or a real answer: never «All your businesses
  *  are on Free» on a failure. */
 const state = useLiveState(live, { isEmpty: (data) => data.total === 0 });
@@ -243,7 +245,7 @@ async function keepPlan(row: Row, id: string): Promise<void> {
 
 <template>
   <DataTable
-    v-model:search="query"
+    v-model:search="search"
     testid="subscriptions"
     server-side
     searchable
@@ -254,24 +256,16 @@ async function keepPlan(row: Row, id: string): Promise<void> {
     :columns="columns"
     :actions="actions"
     :search-placeholder="$t('billing.subscriptions.search')"
-    :page="table.page.value"
-    :page-size="table.pageSize.value"
+    v-bind="paging"
     :page-size-options="PAGE_SIZES"
-    :page-size-chooser="table.pageSizeChooser(total)"
-    :max-window="MAX_ROWS"
-    :sort="table.sorted.value?.sort"
-    :sort-dir="table.sorted.value?.dir"
+    :page-size-chooser="choosesPageSize(PAGE_SIZES, total)"
     hide-toolbar-when-empty
     :loading="state.loading.value"
     :error="loadError"
     :labels="labels"
     :entity-label="entityLabel"
-    :list-query="listQuery"
+    :list-query="{ operation: 'billing.subscription.list', params: { ...table.query.value } }"
     route-query
-    @page-change="table.goToPage"
-    @load-more="table.loadMore"
-    @page-size-change="table.setPageSize"
-    @sort-change="table.setSort"
     @action="onAction"
     @retry="state.retry()"
   >
@@ -373,7 +367,7 @@ async function keepPlan(row: Row, id: string): Promise<void> {
           <ion-button
             data-testid="subscriptions-show-all"
             fill="outline"
-            @click="query = ''"
+            @click="search = ''"
           >
             {{ $t('billing.subscriptions.showAll') }}
           </ion-button>
