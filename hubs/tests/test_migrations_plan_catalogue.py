@@ -17,6 +17,7 @@ from hubs.tests.data_migrations import (
     COPY_0021,
     COPY_0026,
     COPY_0029,
+    COPY_0043,
     _expected_0013,
     _imported_modules,
     _row,
@@ -234,10 +235,12 @@ def _assert_the_catalogue_of_0013(Plan):
 
 def _assert_the_catalogue_the_migrations_leave(Plan):
     """0013's catalogue as the later data migrations leave it: the cards of Pro, Enterprise and Max of 0020, the
-    features of Free, Starter and Standard of 0021, Standard's card without the custom domain of 0026 and the database
-    line of Free and Starter that says what a recovery keeps of 0029."""
+    features of Free, Starter and Standard of 0021, Standard's card without the custom domain of 0026, the database
+    line of Free and Starter that says what a recovery keeps of 0029 and Enterprise's card without WhatsApp messages
+    of 0043."""
     expected = _expected_0013()
-    for slug, fields in (*COPY_0020.items(), *COPY_0021.items(), *COPY_0026.items(), *COPY_0029.items()):
+    copies = (COPY_0020, COPY_0021, COPY_0026, COPY_0029, COPY_0043)
+    for slug, fields in (item for copy in copies for item in copy.items()):
         expected[slug] = {**expected[slug], **fields}
     for slug, fields in expected.items():
         assert _row(Plan.objects.get(slug=slug), fields) == fields, slug
