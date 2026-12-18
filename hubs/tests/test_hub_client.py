@@ -168,9 +168,9 @@ def test_a_signature_covers_its_own_body_and_no_other(settings):
     body, now = b'{"id": "x"}', int(time.time())
     signed = hub_client.signed_headers("PUT", f"/internal/hubs/{HUB_ID}", body, now)
 
-    timestamp, signature = signed["X-Erplora-Timestamp"], signed["X-Erplora-Signature"]
-    assert verify(body, timestamp, signature, secret=SECRET, now=now)
-    assert not verify(b'{"id": "y"}', timestamp, signature, secret=SECRET, now=now)
+    v1 = {name: signed[name] for name in ("X-Erplora-Timestamp", "X-Erplora-Signature")}
+    assert verify(body, v1, secret=SECRET, now=now)
+    assert not verify(b'{"id": "y"}', v1, secret=SECRET, now=now)
 
 
 def test_every_call_also_signs_its_method_and_path(hub_double):
