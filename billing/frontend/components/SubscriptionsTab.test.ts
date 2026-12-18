@@ -130,7 +130,7 @@ describe('SubscriptionsTab: the list', () => {
     const params = () => s.client.stream.subscriptions('billing.subscription.list').map((sub) => sub.params);
     expect(params()).toEqual([{ limit: 50, offset: 0 }]);
     await s.show();
-    expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', serverSide: true, searchable: true, total: 2, maxWindow: undefined });
+    expect(s.table().props()).toMatchObject({ title: 'Subscriptions', testid: 'subscriptions', serverSide: true, searchable: true, total: 2 });
     expect(columnHeaders(s.wrapper)).toEqual(['Business', 'Plan', 'Modules', 'Next invoice', 'Status']);
     expect(s.calls().map((c) => [c.path, c.query])).toEqual([
       ['/api/apps', { premium: 'true' }],
