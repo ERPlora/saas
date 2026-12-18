@@ -208,7 +208,7 @@ def test_the_ecosystem_is_our_catalogue_not_a_marketplace(client, catalogue):
                 "When your business grows, a paid plan adds:",
                 "Unlimited devices",
                 "More capacity",
-                "Higher AI and WhatsApp quotas",
+                "Higher AI quotas",
             ),
         ),
         (
@@ -221,7 +221,7 @@ def test_the_ecosystem_is_our_catalogue_not_a_marketplace(client, catalogue):
                 "Cuando tu negocio crece, un plan de pago añade:",
                 "Dispositivos ilimitados",
                 "Más capacidad",
-                "Más mensajes de IA y WhatsApp",
+                "Más mensajes de IA",
             ),
         ),
     ],

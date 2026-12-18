@@ -174,12 +174,12 @@ def test_the_home_shows_the_net_price_with_the_ex_vat_note_and_no_vat_figure(cli
         (
             "en",
             "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and "
-            "higher AI and WhatsApp quotas.",
+            "higher AI quotas.",
         ),
         (
             "es",
             "Todos los planes incluyen todas las apps. Los de pago añaden dispositivos ilimitados, "
-            "más capacidad y más mensajes de IA y WhatsApp.",
+            "más capacidad y más mensajes de IA.",
         ),
     ],
 )

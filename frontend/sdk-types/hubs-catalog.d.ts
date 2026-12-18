@@ -51,8 +51,6 @@ export interface PlanOut {
   resources_label: string;
   /** Requests to the AI assistant the plan includes each month (one request = one message); 0 = none. */
   assistant_messages_per_month: number;
-  /** WhatsApp messages the plan includes each month; 0 = none. */
-  whatsapp_messages_per_month: number;
   /** Apps the business may choose to turn on at once, the ones they require aside; 0 = no limit. */
   max_apps: number;
   /** Whether the business's public website may go on a domain of its own (HUBS-F17); never the app. */

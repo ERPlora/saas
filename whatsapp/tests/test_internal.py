@@ -3,31 +3,28 @@
 
 The Hub calls them signed (v1 over the body, as ``apps/whatsapp_inbox/gateway.py`` does), with an
 ``Idempotency-Key`` on the send. Answers of door 5: 200 ``{"wa_message_id"}`` (Meta accepted it); 409
-``whatsapp.cap_reached | not_connected | reconnect_needed | window_closed | template_not_approved |
-recipient_blocked | meta_rejected`` (it did not leave); another 4xx (also 429) did not leave; a 5xx: nobody knows, and the Hub retries with the same key. erplora.com
-never sends the same key twice and reserves the month's allowance atomically when it accepts.
+``whatsapp.not_connected | reconnect_needed | window_closed | template_not_approved | recipient_blocked |
+meta_rejected`` (it did not leave); another 4xx (also 429) did not leave; a 5xx: nobody knows, and the Hub retries with
+the same key. erplora.com never sends the same key twice and counts no message: Meta bills the business for them.
 
 Meta is replaced at the HTTP border only (``respx``).
 """
 
 import json
-import threading
 import time
 from datetime import timedelta
 
 import httpx
 import pytest
 import respx
-from django.db import connection
-from django.test import Client
 from django.utils import timezone
 
 from live.context import Scope, system_context
 from live.errors import OperationError
 
 from accounts.signing import sign
-from hubs.models import Hub, Plan, Subscription
-from whatsapp.models import Delivery, PhoneNumber, Send, Template, Usage
+from hubs.models import Hub
+from whatsapp.models import Delivery, PhoneNumber, Send, Template
 from whatsapp.schemas import SendClaimIn
 from whatsapp.services import message_sends
 from whatsapp.tests.conftest import GRAPH
@@ -71,34 +68,6 @@ def number(internal, business):
         hub=business, phone_number_id=PHONE_NUMBER_ID, display_phone="+34 910 00 00 00", waba_id="W",
         access_token="EAAG-token",
     )
-
-
-def used(hub) -> int:
-    row = Usage.objects.filter(hub=hub).first()
-    return row.used if row else 0
-
-
-def refused_at_the_cap(business, hub_double) -> Hub:
-    """The Free plan's 30 spent while the Hub was told 0: the business pushed and acknowledged (the Hub has its
-    latest version), then the month's usage reached the cap without a newer snapshot (a send whose record never ran)."""
-    from hubs.services import hub_push
-
-    assert hub_push.sync_hub(business.pk)
-    told = hub_double.calls_to("PUT", f"/internal/hubs/{business.pk}/state")[-1].body["whatsapp"]
-    assert told["monthly_usage"] == 0
-    Usage.objects.create(hub=business, month=timezone.now().strftime("%Y-%m"), used=30)
-    hub_double.calls.clear()
-    return Hub.objects.get(pk=business.pk)
-
-
-def send_refused_at_the_cap(client, hub_double, capture):
-    """One send through door 5, with what runs after its COMMIT run; Meta never called (the cap stops it before)."""
-    with respx.mock:
-        respx.route(url__startswith=hub_double.url).pass_through()
-        meta = respx.post(SEND)
-        with capture(execute=True):
-            response = send(client)
-    return response, meta
 
 
 @pytest.mark.django_db
@@ -178,18 +147,17 @@ class TestSending:
             "text": {"preview_url": False, "body": "Sí, mañana a las 10"},
         }
         assert request.extensions["timeout"]["read"] == 30, "the time Meta itself gives a message"
-        assert used(business) == 1
         assert Send.objects.get().wa_message_id == "wamid.HBgLMzQ2MDAxMTEyMjIVAgARGBI"
 
     @respx.mock
-    def test_sending_moves_the_snapshot_forward(self, client, number, business):
-        """The month's usage is in the ``whatsapp`` key of the snapshot: the Hub learns it with a newer version."""
+    def test_sending_leaves_the_snapshot_as_it_was(self, client, number, business):
+        """No message is counted: a send changes nothing the Hub keeps of the channel."""
         respx.post(SEND).mock(return_value=httpx.Response(200, json=ACCEPTED))
         before = Hub.objects.get(pk=business.pk).state_version
 
-        send(client)
+        assert send(client).status_code == 200
 
-        assert Hub.objects.get(pk=business.pk).state_version > before
+        assert Hub.objects.get(pk=business.pk).state_version == before
 
     @respx.mock
     def test_a_template_goes_with_its_language_and_variables(self, client, number):
@@ -213,7 +181,7 @@ class TestSending:
                                  "template": {"name": "recordatorio", "language": "es"}})
 
         assert (response.status_code, error_code(response)) == (409, "whatsapp.template_not_approved")
-        assert not meta.called and used(business) == 0
+        assert not meta.called and not Send.objects.exists()
 
     @respx.mock
     def test_a_template_made_in_whatsapp_manager_is_metas_to_judge(self, client, number):
@@ -230,7 +198,7 @@ class TestSending:
         response = send(client)
 
         assert (response.status_code, error_code(response)) == (409, "whatsapp.not_connected")
-        assert used(business) == 0
+        assert not Send.objects.exists()
 
     def test_a_number_whose_token_cannot_be_read_is_not_connected(self, client, number, settings):
         settings.FERNET_KEY = "SWDVBWsq5tg7Eo92t5sGAbJr_rvRBe0wPKwAaX5pvI8="
@@ -241,19 +209,18 @@ class TestSending:
 @pytest.mark.django_db
 class TestTheSameKeyNeverSendsTwice:
     @respx.mock
-    def test_a_retry_gets_the_first_answer_without_a_second_send_or_charge(self, client, number, business):
+    def test_a_retry_gets_the_first_answer_without_a_second_send(self, client, number, business):
         """The Hub retries a send it could not confirm with the same key."""
         meta = respx.post(SEND).mock(return_value=httpx.Response(200, json=ACCEPTED))
 
         first = send(client)
-        Plan.objects.update(whatsapp_messages_per_month=1)  # the allowance filled meanwhile
         second = send(client)
 
         assert first.json() == second.json() and second.status_code == 200
-        assert meta.call_count == 1 and used(business) == 1
+        assert meta.call_count == 1 and Send.objects.count() == 1
 
     def test_a_key_still_on_its_way_answers_5xx_so_the_hub_retries(self, client, number):
-        Send.objects.create(hub=number.hub, idempotency_key=KEY, month=timezone.now().strftime("%Y-%m"))
+        Send.objects.create(hub=number.hub, idempotency_key=KEY)
 
         with respx.mock:
             meta = respx.post(SEND)
@@ -262,7 +229,7 @@ class TestTheSameKeyNeverSendsTwice:
         assert (response.status_code, error_code(response)) == (503, "whatsapp.send_in_progress")
         assert not meta.called
 
-    def test_a_key_another_call_claimed_a_moment_ago_answers_5xx_without_a_charge(self, client, number, business, monkeypatch):
+    def test_a_key_another_call_claimed_a_moment_ago_answers_5xx_without_a_send(self, client, number, business, monkeypatch):
         """Two calls with one key, both past the lookup: the second insert breaks the key's uniqueness."""
         create = Send.objects.create
 
@@ -276,7 +243,7 @@ class TestTheSameKeyNeverSendsTwice:
             response = send(client)
 
         assert (response.status_code, error_code(response)) == (503, "whatsapp.send_in_progress")
-        assert not meta.called and used(business) == 0
+        assert not meta.called
 
     @respx.mock
     def test_the_same_key_of_another_business_is_another_message(self, client, number, other_business):
@@ -297,7 +264,7 @@ class TestTheSameKeyNeverSendsTwice:
     @respx.mock
     def test_meta_accepting_without_an_id_is_never_sent_again(self, client, number, business, answer):
         """Meta took it (2xx) but gave no id: the Hub reads «unknown» and retries; erplora.com never sends it
-        again, and it counts."""
+        again."""
         meta = respx.post(SEND).mock(return_value=httpx.Response(200, json={"messaging_product": "whatsapp", **answer}))
 
         first = send(client)
@@ -305,7 +272,7 @@ class TestTheSameKeyNeverSendsTwice:
 
         assert first.status_code == second.status_code == 502
         assert error_code(second) == "whatsapp.meta_no_id"
-        assert meta.call_count == 1 and used(business) == 1
+        assert meta.call_count == 1 and Send.objects.get().state == Send.State.SENT
 
     @respx.mock
     def test_an_id_longer_than_what_is_kept_is_cut_and_never_sent_again(self, client, number, business):
@@ -318,7 +285,7 @@ class TestTheSameKeyNeverSendsTwice:
         assert meta.call_count == 1 and Send.objects.get().wa_message_id == "w" * 255
 
     @respx.mock
-    def test_an_answer_meta_never_gave_keeps_the_place_and_resends_after_two_minutes(
+    def test_an_answer_meta_never_gave_keeps_the_key_and_resends_after_two_minutes(
         self, client, number, business, caplog
     ):
         meta = respx.post(SEND).mock(side_effect=httpx.ReadTimeout("slow"))
@@ -333,11 +300,11 @@ class TestTheSameKeyNeverSendsTwice:
         assert "whatsapp.send.unknown hub=bar-manolo" in caplog.text
         assert (soon.status_code, error_code(soon)) == (503, "whatsapp.send_in_progress")
         assert later.status_code == 200
-        assert meta.call_count == 2 and used(business) == 1
+        assert meta.call_count == 2 and Send.objects.get().state == Send.State.SENT
 
-    def test_a_key_that_takes_its_place_again_makes_a_second_call_meanwhile_wait(self, number, business):
+    def test_a_key_that_is_sent_again_makes_a_second_call_meanwhile_wait(self, number, business):
         """Sending a key again starts its wait anew, as a first send does."""
-        Send.objects.create(hub=business, idempotency_key=KEY, month=timezone.now().strftime("%Y-%m"))
+        Send.objects.create(hub=business, idempotency_key=KEY)
         Send.objects.update(updated_at=timezone.now() - timedelta(minutes=3))
         ctx = system_context(Scope("platform", "whatsapp"))
         data = SendClaimIn(hub=business.slug, key=KEY)
@@ -365,7 +332,7 @@ class TestMetasRefusals:
         ],
     )
     @respx.mock
-    def test_a_refusal_is_409_with_its_code_and_frees_the_place(
+    def test_a_refusal_is_409_with_its_code_and_frees_the_key(
         self, client, number, business, caplog, meta_code, code
     ):
         meta = respx.post(SEND).mock(
@@ -378,8 +345,8 @@ class TestMetasRefusals:
         assert (response.status_code, error_code(response)) == (409, code)
         assert "Meta says no" in response.json()["error"]["message"]
         assert f"whatsapp.send.refused hub=bar-manolo meta_status=400 meta_code={meta_code}" in caplog.text
-        # Nothing left, nothing counts, and the same key can go out again (the Hub's «Retry»).
-        assert used(business) == 0 and meta.call_count == 2 and again.status_code == 409
+        # Nothing left, and the same key can go out again (the Hub's «Retry»).
+        assert not Send.objects.exists() and meta.call_count == 2 and again.status_code == 409
 
     @pytest.mark.parametrize(
         ("code", "message", "details", "reason"),
@@ -411,7 +378,7 @@ class TestMetasRefusals:
         response = send(client)
 
         assert (response.status_code, error_code(response)) == (429, "whatsapp.meta_rate_limited")
-        assert used(business) == 0
+        assert not Send.objects.exists()
 
     def test_an_expired_or_withdrawn_permission_asks_to_reconnect_and_tells_the_hub(
         self, client, number, business, hub_double, django_capture_on_commit_callbacks
@@ -434,7 +401,7 @@ class TestMetasRefusals:
         assert (response.status_code, error_code(response)) == (409, "whatsapp.reconnect_needed")
         assert "Session has expired" in response.json()["error"]["message"]
         assert PhoneNumber.objects.get(pk=number.pk).needs_reconnect is True
-        assert used(business) == 0 and not Send.objects.exists()
+        assert not Send.objects.exists()
         version = Hub.objects.get(pk=business.pk).state_version
         assert version > before
         pushed = hub_double.calls_to("PUT", f"/internal/hubs/{business.pk}/state")[-1].body
@@ -461,7 +428,7 @@ class TestMetasRefusals:
         response = send(client)
 
         assert (response.status_code, error_code(response)) == (503, "whatsapp.meta_unreachable")
-        assert used(business) == 0 and not Send.objects.exists()
+        assert not Send.objects.exists()
         meta.mock(return_value=httpx.Response(200, json=ACCEPTED))
         assert send(client).status_code == 200
 
@@ -470,7 +437,7 @@ class TestMetasRefusals:
         self, client, number, business, unreadable_ca, monkeypatch
     ):
         """The server cannot load its trusted
-        certificates, so nothing leaves for Meta: the place and the key are free, as when Meta is not reached, and
+        certificates, so nothing leaves for Meta: the key is free, as when Meta is not reached, and
         the same key sends once the server is fixed."""
         meta = respx.post(SEND).mock(return_value=httpx.Response(200, json=ACCEPTED))
 
@@ -478,176 +445,22 @@ class TestMetasRefusals:
 
         assert (response.status_code, error_code(response)) == (503, "whatsapp.meta_unreachable")
         assert not meta.called
-        assert used(business) == 0 and not Send.objects.exists()
+        assert not Send.objects.exists()
         monkeypatch.delenv("SSL_CERT_FILE")
         assert send(client).status_code == 200
 
 
 @pytest.mark.django_db
-class TestTheMonthsAllowance:
-    def test_a_free_business_sends_its_plans_thirty_then_stops(self, client, number, business):
-        Usage.objects.create(hub=business, month=timezone.now().strftime("%Y-%m"), used=30)
-
-        with respx.mock:
-            meta = respx.post(SEND)
-            response = send(client)
-
-        assert (response.status_code, error_code(response)) == (409, "whatsapp.cap_reached")
-        assert not meta.called
-
-    def test_the_cap_refusal_tells_the_hub_the_months_real_usage(
-        self, client, number, business, hub_double, django_capture_on_commit_callbacks
-    ):
-        """WHATSAPP-F05: a Hub whose snapshot is behind (it was told
-        less than the month's real usage) still offers «Send»; the send erplora.com refuses at the cap answers the same
-        409 and, after the COMMIT, pushes the snapshot with a newer version and the real usage, so the Hub stops
-        offering it. The refusal must not undo its own announcement (a rolled-back ``on_commit`` never runs)."""
-        hub = refused_at_the_cap(business, hub_double)
-        before = hub.state_version
-
-        response, meta = send_refused_at_the_cap(client, hub_double, django_capture_on_commit_callbacks)
-
-        assert (response.status_code, error_code(response)) == (409, "whatsapp.cap_reached")
-        assert response.json()["error"]["message"] == "The plan's WhatsApp messages of this month are spent."
-        assert not meta.called and used(business) == 30 and not Send.objects.exists()
-        version = Hub.objects.get(pk=business.pk).state_version
-        assert version > before
-        pushed = hub_double.calls_to("PUT", f"/internal/hubs/{business.pk}/state")
-        assert len(pushed) == 1
-        block = pushed[0].body["whatsapp"]
-        assert (pushed[0].body["version"], block["monthly_limit"], block["monthly_usage"]) == (version, 30, 30)
-        assert Hub.objects.get(pk=business.pk).pushed_state_version == version
-
-    def test_the_same_usage_refused_again_is_not_pushed_again(
-        self, client, number, business, hub_double, django_capture_on_commit_callbacks
-    ):
-        """A Hub that sends again with the snapshot already saying the cap (or before it arrives) gets the same 409,
-        without a newer version nor another push for the same figure: no push per refused send."""
-        refused_at_the_cap(business, hub_double)
-        send_refused_at_the_cap(client, hub_double, django_capture_on_commit_callbacks)
-        version = Hub.objects.get(pk=business.pk).state_version
-
-        response, _ = send_refused_at_the_cap(client, hub_double, django_capture_on_commit_callbacks)
-
-        assert (response.status_code, error_code(response)) == (409, "whatsapp.cap_reached")
-        assert Hub.objects.get(pk=business.pk).state_version == version
-        assert len(hub_double.calls_to("PUT", f"/internal/hubs/{business.pk}/state")) == 1
-
-    def test_a_new_figure_at_the_cap_is_told_again(
-        self, client, number, business, hub_double, django_capture_on_commit_callbacks
-    ):
-        """The plan grew and its new allowance was spent too: the refusal at the new cap tells the new figure."""
-        refused_at_the_cap(business, hub_double)
-        send_refused_at_the_cap(client, hub_double, django_capture_on_commit_callbacks)
-        Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="starter"))
-        Usage.objects.filter(hub=business).update(used=150)
-        version = Hub.objects.get(pk=business.pk).state_version
-
-        response, _ = send_refused_at_the_cap(client, hub_double, django_capture_on_commit_callbacks)
-
-        assert error_code(response) == "whatsapp.cap_reached"
-        assert Hub.objects.get(pk=business.pk).state_version > version
-        block = hub_double.calls_to("PUT", f"/internal/hubs/{business.pk}/state")[-1].body["whatsapp"]
-        assert (block["monthly_limit"], block["monthly_usage"]) == (150, 150)
-
+class TestNoMonthlyCap:
     @respx.mock
-    def test_a_plan_of_zero_includes_none(self, client, number, business):
-        Plan.objects.update(whatsapp_messages_per_month=0)
-
-        assert error_code(send(client)) == "whatsapp.cap_reached"
-
-    @respx.mock
-    def test_the_paid_plan_gives_its_own_allowance(self, client, number, business):
-        Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="starter"))
-        Usage.objects.create(hub=business, month=timezone.now().strftime("%Y-%m"), used=30)
-        respx.post(SEND).mock(return_value=httpx.Response(200, json=ACCEPTED))
-
-        assert send(client).status_code == 200
-        assert used(business) == 31
-
-    @respx.mock
-    def test_last_months_count_does_not_spend_this_ones(self, client, number, business):
-        Usage.objects.create(hub=business, month="2000-01", used=30)
-        respx.post(SEND).mock(return_value=httpx.Response(200, json=ACCEPTED))
-
-        assert send(client).status_code == 200
-
-
-def waiting_on_a_lock(count: int, *, within: float) -> bool:
-    """Whether ``count`` other sessions of this test database wait on a lock, before ``within`` seconds."""
-    deadline = time.monotonic() + within
-    while time.monotonic() < deadline:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
-            )
-            if cursor.fetchone()[0] >= count:
-                return True
-        time.sleep(0.05)
-    return False
-
-
-#: The sends that race for the last message of the month (see the test below for why six).
-SENDERS = 6
-
-
-@pytest.mark.django_db(transaction=True)
-def test_simultaneous_sends_cannot_pass_the_cap_together(make_user, settings, whatsapp_on):
-    """With one message left, six sends at once: one leaves, five are refused.
-
-    To make them meet where it matters, as several processes would, another connection holds the month's counter
-    until the six wait on it (each one has already read it by then); then it lets go. Six, because with the test's
-    own connection and the one holding the counter they fill the pool (``max_size`` 8): a seventh would wait for a
-    connection instead of for the counter. A reservation
-    that read the counter and wrote it apart would let the six through; ``UPDATE … WHERE used < limit`` lets one.
-    The place is reserved before Meta is called, so Meta's slowness opens no window either."""
-    from django.db import transaction
-
-    from hubs.tests.conftest import create_business, put_the_catalogue_back
-
-    settings.INTERNAL_SHARED_SECRET = SECRET
-    put_the_catalogue_back()
-    business = create_business(make_user("race@example.com"))
-    PhoneNumber.objects.create(hub=business, phone_number_id=PHONE_NUMBER_ID, display_phone="+34", waba_id="W", access_token="t")
-    month = timezone.now().strftime("%Y-%m")
-    Usage.objects.create(hub=business, month=month, used=29)
-    held, release = threading.Event(), threading.Event()
-    answers = []
-
-    def hold_the_counter():
-        try:
-            with transaction.atomic():
-                Usage.objects.select_for_update().get(hub=business, month=month)
-                held.set()
-                release.wait(10)
-        finally:
-            connection.close()
-
-    def one(key):
-        try:
-            payload = {"hub": business.slug, "to": "+34600111222", "type": "text", "text": key}
-            answers.append(send(Client(), payload, key=key).status_code)
-        finally:
-            connection.close()
-
-    with respx.mock:
+    def test_a_free_business_sends_every_message_meta_takes(self, client, number, business):
+        """Meta bills the business for its messages: erplora.com neither counts them nor stops a send."""
         meta = respx.post(SEND).mock(return_value=httpx.Response(200, json=ACCEPTED))
-        holder = threading.Thread(target=hold_the_counter)
-        holder.start()
-        assert held.wait(5)
-        senders = [threading.Thread(target=one, args=(f"k{n}",)) for n in range(SENDERS)]
-        for thread in senders:
-            thread.start()
-        # Let go only once the six wait on the counter (each one has read it by then): never on a guess of time,
-        # which a loaded machine outruns (the read-then-write mutant once survived a fixed second).
-        assert waiting_on_a_lock(SENDERS, within=30), "the sends never met at the month's counter"
-        release.set()
-        for thread in (holder, *senders):
-            thread.join(15)
 
-    assert sorted(answers) == [200] + [409] * (SENDERS - 1)
-    assert meta.call_count == 1
-    assert Usage.objects.get(hub=business, month=month).used == 30
+        answers = {send(client, key=f"key-{n}").status_code for n in range(31)}
+
+        assert answers == {200}
+        assert meta.call_count == 31 and Send.objects.filter(state=Send.State.SENT).count() == 31
 
 
 @pytest.mark.django_db

@@ -149,8 +149,8 @@ msgid "Database limits per hub"
 msgstr "Límites de base de datos por hub"
 
 #: admin.py:121
-msgid "AI assistant and WhatsApp per month"
-msgstr "Asistente de IA y WhatsApp al mes"
+msgid "AI assistant per month"
+msgstr "Asistente de IA al mes"
 
 #: admin.py:122
 msgid "Stripe"
@@ -591,15 +591,6 @@ msgid "Requests to the AI assistant a business may make each month (0 = none)."
 msgstr ""
 "Peticiones al asistente de IA que un negocio puede hacer cada mes (0 = "
 "ninguna)."
-
-#: models.py:187
-msgid "WhatsApp messages a month"
-msgstr "Mensajes de WhatsApp al mes"
-
-#: models.py:189
-msgid "WhatsApp messages a business may send each month (0 = none)."
-msgstr ""
-"Mensajes de WhatsApp que un negocio puede enviar cada mes (0 = ninguno)."
 
 #: models.py
 msgid "modules turned on"

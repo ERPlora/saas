@@ -2,8 +2,8 @@
 
 A business's number and its Meta credentials (``PhoneNumber``), the mirror of its templates at
 Meta (``Template``) and the registrations the Hub asked for (``TemplateSubmission``), what the Hub asked to send,
-by its ``Idempotency-Key`` (``Send``), the month's counter (``Usage``) and what waits to reach the Hub: a message
-of Meta's webhook or a delivery status (``Delivery``). Neither the text of a sent message nor its recipient is kept;
+by its ``Idempotency-Key`` (``Send``) and what waits to reach the Hub: a message of Meta's webhook or a delivery
+status (``Delivery``). Neither the text of a sent message nor its recipient is kept;
 a received message lives here only until the Hub took it and the retention passed. Keys are UUIDv7.
 """
 
@@ -151,9 +151,9 @@ class TemplateSubmission(models.Model):
 
 
 class Send(models.Model):
-    """One message the Hub asked to send, by its ``Idempotency-Key``: written before Meta is called, as a claim
-    that reserves its place in the month's allowance. ``sent`` keeps Meta's id, so a retry gets it back without
-    a second send; ``unknown`` is a call whose outcome Meta did not say. Neither the text nor the recipient."""
+    """One message the Hub asked to send, by its ``Idempotency-Key``: written before Meta is called, as a claim on
+    the key. ``sent`` keeps Meta's id, so a retry gets it back without a second send; ``unknown`` is a call whose
+    outcome Meta did not say. Neither the text nor the recipient."""
 
     class State(models.TextChoices):
         PENDING = "pending", _("Sending")
@@ -167,7 +167,6 @@ class Send(models.Model):
     idempotency_key = models.CharField(_("key"), max_length=255)
     state = models.CharField(_("state"), max_length=8, choices=State.choices, default=State.PENDING)
     wa_message_id = models.CharField(_("WhatsApp message id"), max_length=255, blank=True, default="")
-    month = models.CharField(_("month"), max_length=7, help_text=_("The month of the allowance it took, YYYY-MM."))
     created_at = models.DateTimeField(_("asked"), default=timezone.now)
     updated_at = models.DateTimeField(_("updated"), auto_now=True)
 
@@ -181,30 +180,6 @@ class Send(models.Model):
 
     def __str__(self):
         return f"{self.idempotency_key} → {self.wa_message_id or self.state}"
-
-
-class Usage(models.Model):
-    """The messages a business sent through erplora.com in a calendar month (UTC): what the plan's allowance
-    is counted against, reserved one by one when a send is accepted."""
-
-    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
-    hub = models.ForeignKey(
-        "hubs.Hub", on_delete=models.CASCADE, related_name="whatsapp_usage", verbose_name=_("business")
-    )
-    month = models.CharField(_("month"), max_length=7)
-    used = models.PositiveIntegerField(_("messages sent"), default=0)
-    #: The month's usage a send refused at the cap last told the Hub (empty: none told it yet this month): the same
-    #: figure refused again announces nothing (``services.message_sends._announce_cap``).
-    cap_announced_usage = models.PositiveIntegerField(_("usage told at the cap"), null=True, blank=True)
-    updated_at = models.DateTimeField(_("updated"), auto_now=True)
-
-    class Meta:
-        verbose_name = _("WhatsApp monthly usage")
-        verbose_name_plural = _("WhatsApp monthly usage")
-        constraints = [models.UniqueConstraint(fields=["hub", "month"], name="whatsapp_usage_unique_per_month")]
-
-    def __str__(self):
-        return f"{self.month}: {self.used}"
 
 
 class Delivery(models.Model):

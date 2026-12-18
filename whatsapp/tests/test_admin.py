@@ -2,8 +2,8 @@
 (``erplora.com/admin``).
 
 Each business's number (its business, Meta's ids, whether it comes from the WhatsApp Business app, when its permission
-expires, whether it needs reconnecting), the mirror of its templates, what waits for its Hub, its sends and its
-month's count: seen, never written by hand.
+expires, whether it needs reconnecting), the mirror of its templates, what waits for its Hub and its sends: seen, never
+written by hand.
 The business of a number is not changed nor activated by hand (only Meta's window connects one),
 the permission and the PIN are never shown, nobody reads what a customer wrote, and the pages are translated. The
 platform's actions are superusers' (``support`` only sees): disconnect a number, push to the Hub now what waits,
@@ -18,7 +18,7 @@ import respx
 from django.contrib.auth.models import Group
 from django.utils import timezone, translation
 
-from whatsapp.models import Delivery, PhoneNumber, Send, Template, Usage
+from whatsapp.models import Delivery, PhoneNumber, Send, Template
 from whatsapp.tests.conftest import GRAPH
 
 pytestmark = pytest.mark.django_db
@@ -238,19 +238,16 @@ class TestWhatWaitsForTheHub:
 
 
 class TestTheRest:
-    def test_templates_sends_and_the_months_count_are_seen(self, as_superuser, business):
+    def test_templates_and_sends_are_seen(self, as_superuser, business):
         Template.objects.create(hub=business, name="recordatorio", language="es", status="REJECTED",
                                 rejected_reason="INVALID_FORMAT")
-        Send.objects.create(hub=business, idempotency_key="k-1", month="2026-10", wa_message_id="wamid.9")
-        Usage.objects.create(hub=business, month="2026-10", used=12)
+        Send.objects.create(hub=business, idempotency_key="k-1", wa_message_id="wamid.9")
 
         templates = get(as_superuser, f"{ADMIN}/template/").content.decode()
         sends = get(as_superuser, f"{ADMIN}/send/").content.decode()
-        usage = get(as_superuser, f"{ADMIN}/usage/").content.decode()
 
         assert "recordatorio" in templates and "INVALID_FORMAT" in templates
         assert "k-1" in sends and "wamid.9" in sends
-        assert "2026-10" in usage and ">12<" in usage
 
     def test_the_templates_are_not_written_by_hand(self, as_superuser, business):
         template = Template.objects.create(hub=business, name="recordatorio", language="es")
@@ -263,7 +260,7 @@ class TestWhoSeesWhat:
     def test_support_sees_every_list_and_has_no_action(self, as_support, number, business):
         parked(business)
 
-        for model in ("phonenumber", "template", "delivery", "send", "usage"):
+        for model in ("phonenumber", "template", "delivery", "send"):
             assert get(as_support, f"{ADMIN}/{model}/").status_code == 200, model
         numbers = get(as_support, f"{ADMIN}/phonenumber/").content.decode()
         deliveries = get(as_support, f"{ADMIN}/delivery/").content.decode()

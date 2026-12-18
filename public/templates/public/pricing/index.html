@@ -35,7 +35,7 @@
   {% endif %}
   {% trans "Start free." as hero_title %}
   {% trans "Scale when you need it." as hero_title_accent %}
-  {% trans "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI and WhatsApp quotas. Switch plans in one click, with no migration or data loss. Cancel anytime." as hero_description %}
+  {% trans "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI quotas. Switch plans in one click, with no migration or data loss. Cancel anytime." as hero_description %}
   {% include "public/partials/page_hero.html" with hero_eyebrow=hero_eyebrow hero_title=hero_title hero_title_accent=hero_title_accent hero_description=hero_description hero_note=hero_note hero_compact=True %}
 
   <!-- PLAN CARDS -->
@@ -107,7 +107,6 @@
               <th>{% trans "Apps turned on at once" %}</th>
               <th>{% trans "Database throughput" %}</th>
               <th>{% trans "AI assistant" %}</th>
-              <th>WhatsApp</th>
               {% if custom_domain_column %}<th>{% trans "Own domain" %}</th>{% endif %}
               <th>{% trans "Support" %}</th>
               <th>{% trans "Access" %}</th>

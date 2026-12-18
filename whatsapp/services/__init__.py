@@ -18,9 +18,7 @@ the name of the app's door, not its own:
 - ``phone_numbers``: the business's number, its connection (doors 11 and 12) and the renewal of Meta's permission;
 - ``retention``: the daily forgetting.
 
-A refusal raises the envelope's error (``live.errors``): the transaction rolls back, the reservation with it. The
-cap's is the exception: ``whatsapp.message.claim`` returns it (``refused``) so the snapshot it announces leaves after
-the COMMIT (a rolled-back transaction drops its ``on_commit``), and door 5 answers the same 409.
+A refusal raises the envelope's error (``live.errors``): the transaction rolls back, the claim with it.
 """
 
 # Importing a module registers its operations; the ``as`` tells ruff the import is kept on purpose.

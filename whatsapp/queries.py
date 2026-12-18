@@ -25,7 +25,7 @@ from live.operations import INTERNAL, operation
 
 from hubs.models import Hub, HubMember
 from hubs.services.hub_push import LIVE_STATUSES
-from whatsapp.models import Delivery, PhoneNumber, Template, Usage
+from whatsapp.models import Delivery, PhoneNumber, Template
 from whatsapp.schemas import (
     ConnectingIn,
     ConnectingOut,
@@ -98,27 +98,17 @@ def channel_block(hub_id: UUID, *, version: int | None = None) -> dict[str, Any]
     ``whatsapp`` key of its snapshot (door 4) at ``version`` (the snapshot's; its state version when missing).
 
     ``templates`` is ``None`` without a connected number (nothing is known of an account at Meta: the Hub keeps its
-    own) and the mirror of Meta's otherwise. ``monthly_limit`` is the plan's ``whatsapp_messages_per_month`` (0: the
-    plan includes none, and erplora.com refuses every send), ``monthly_usage`` this calendar month's (UTC) sends.
+    own) and the mirror of Meta's otherwise.
     """
-    from hubs.queries import plan_catalog
-
-    now = timezone.now()
-    month = now.strftime("%Y-%m")
     if version is None:
         version = Hub.objects.filter(pk=hub_id).values_list("state_version", flat=True).get()
-    plan = plan_catalog.effective_plan(hub_id, now)
     number = PhoneNumber.objects.filter(hub_id=hub_id, is_active=True).first()
-    used = Usage.objects.filter(hub_id=hub_id, month=month).values_list("used", flat=True).first() or 0
     status = "not_connected" if number is None else "reconnect_needed" if number.needs_reconnect else "connected"
     return {
         "version": version,
         "status": status,
         "phone_number": e164(number.display_phone) if number else "",
         "display_name": (number.display_name if number else "")[:200],
-        "monthly_limit": plan.whatsapp_messages_per_month if plan is not None else 0,
-        "monthly_usage": used,
-        "usage_month": month,
         "templates": None if number is None else _hub_templates(hub_id),
     }
 

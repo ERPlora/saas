@@ -5,8 +5,8 @@
   `_plan_limits.html`, shared with /download/. No «Apps included» column: every plan includes every
   module and `included_level` stays dormant off the public web. «Database throughput» is the plan's
   `resources_label`: the «resources» that grow from plan to plan are the database's input/output
-  capacity, in words; never an engine, a connection count nor a number. «AI assistant» and
-  «WhatsApp» are the messages a month the plan includes; 0 = «Not included». «Apps turned on at once»
+  capacity, in words; never an engine, a connection count nor a number. «AI assistant» is the
+  messages a month the plan includes; 0 = «Not included». «Apps turned on at once»
   is the plan's `max_apps`, the cap the Hub applies: `apps_label`, the number or «Unlimited» for 0.
   «Own domain» is `includes_custom_domain`: only the business's public website, never the app; the
   column is there while a plan on sale includes one (`custom_domain_column`, public/pricing.py).
@@ -16,6 +16,5 @@
 <td data-title="{% trans 'Database throughput' %}">{{ plan.resources_label }}</td>
 {% trans "Not included" as not_included %}
 <td data-title="{% trans 'AI assistant' %}">{{ plan.assistant_label|default:not_included }}</td>
-<td data-title="WhatsApp">{{ plan.whatsapp_label|default:not_included }}</td>
 {% if custom_domain_column %}<td data-title="{% trans 'Own domain' %}">{% if plan.includes_custom_domain %}{% trans "For your website" %}{% else %}{{ not_included }}{% endif %}</td>{% endif %}
 <td data-title="{% trans 'Support' %}">{{ plan.support_level_label }}</td>

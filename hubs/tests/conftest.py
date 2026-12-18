@@ -1,5 +1,6 @@
 """Fixtures of the hubs tests: the Hub double, accounts, contexts and a business with its four roles."""
 
+import functools
 import uuid
 from decimal import Decimal
 
@@ -67,17 +68,25 @@ def put_the_catalogue_back():
     again, in their order."""
     from importlib import import_module
 
-    from django.apps import apps
-
     from hubs.models import Plan
 
     if not Plan.objects.exists():
+        apps = catalogue_apps()
         import_module("hubs.migrations.0013_plans_in_the_database").put_the_catalogue_in(apps, None)
         import_module("hubs.migrations.0019_plan_max_apps").give_module_caps(apps, None)
         import_module("hubs.migrations.0020_paid_plan_copy").describe_what_the_plans_give(apps, None)
         import_module("hubs.migrations.0021_plan_copy_on_sale").describe_the_cards_on_sale(apps, None)
         import_module("hubs.migrations.0026_no_custom_domain_on_sale").stop_selling_the_custom_domain(apps, None)
         import_module("hubs.migrations.0029_backups_keep_what_was_sent").say_what_a_recovery_keeps(apps, None)
+
+
+@functools.cache
+def catalogue_apps():
+    """The models as the migrations that write the catalogue knew them: the plan still has its WhatsApp messages,
+    whose column stays in the database after ``0042`` took the field off the model."""
+    from django.db.migrations.loader import MigrationLoader
+
+    return MigrationLoader(None).project_state(("hubs", "0041_wholesale_distributor_starts_from_distribution")).apps
 
 
 @pytest.fixture

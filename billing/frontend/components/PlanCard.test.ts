@@ -307,28 +307,28 @@ describe('PlanCard', () => {
   describe('the messages a month it includes', () => {
     const quotas = (s: Awaited<ReturnType<typeof card>>) =>
       s.wrapper.findAll('[data-testid="plan-quota"]').map((item) => (item.element as HTMLElement).innerText.trim());
-    const withMessages = (assistant: number, whatsapp: number) =>
-      plan('standard', 'Standard', '54.99', '549.90', { assistant_messages_per_month: assistant, whatsapp_messages_per_month: whatsapp });
+    const withMessages = (assistant: number) =>
+      plan('standard', 'Standard', '54.99', '549.90', { assistant_messages_per_month: assistant });
 
-    it('says the assistant and WhatsApp messages, after the features', async () => {
-      const s = await card({ plan: withMessages(600, 300), subscription: FREE_SUBSCRIPTION });
-      expect(quotas(s)).toEqual(['AI assistant: 600 messages a month', 'WhatsApp: 300 messages a month']);
+    it('says the assistant messages, after the features, and never WhatsApp messages', async () => {
+      const s = await card({ plan: withMessages(600), subscription: FREE_SUBSCRIPTION });
+      expect(quotas(s)).toEqual(['AI assistant: 600 messages a month']);
       const items = s.wrapper.findAll('ion-item').map((item) => item.attributes('data-testid'));
-      expect(items).toEqual(['plan-feature', 'plan-apps', 'plan-quota', 'plan-quota']);
+      expect(items).toEqual(['plan-feature', 'plan-apps', 'plan-quota']);
+      expect(s.wrapper.text()).not.toContain('WhatsApp');
     });
 
     it('0 is none: no line rather than «0 messages»', async () => {
-      expect(quotas(await card({ plan: withMessages(0, 0) }))).toEqual([]);
-      expect(quotas(await card({ plan: withMessages(0, 40) }))).toEqual(['WhatsApp: 40 messages a month']);
+      expect(quotas(await card({ plan: withMessages(0) }))).toEqual([]);
     });
 
     it('one message reads in the singular', async () => {
-      expect(quotas(await card({ plan: withMessages(1, 0) }))).toEqual(['AI assistant: 1 message a month']);
+      expect(quotas(await card({ plan: withMessages(1) }))).toEqual(['AI assistant: 1 message a month']);
     });
 
     it('in Spanish', async () => {
-      const s = await card({ plan: withMessages(300, 150), locale: 'es' });
-      expect(quotas(s)).toEqual(['Asistente de IA: 300 mensajes al mes', 'WhatsApp: 150 mensajes al mes']);
+      const s = await card({ plan: withMessages(300), locale: 'es' });
+      expect(quotas(s)).toEqual(['Asistente de IA: 300 mensajes al mes']);
     });
   });
 
@@ -343,7 +343,7 @@ describe('PlanCard', () => {
         plan: withDomain(true, {
           features: ['Everything in Starter', '15-day free trial'],
           max_apps: 80,
-          whatsapp_messages_per_month: 300,
+          assistant_messages_per_month: 600,
           trial_period_days: 15,
           has_trial: true,
         }),
@@ -351,7 +351,7 @@ describe('PlanCard', () => {
       expect(lines(s)).toEqual([
         ['plan-feature', 'Everything in Starter'],
         ['plan-apps', 'Up to 80 apps turned on at once'],
-        ['plan-quota', 'WhatsApp: 300 messages a month'],
+        ['plan-quota', 'AI assistant: 600 messages a month'],
         ['plan-domain', 'Your own domain for your website (www.yourbusiness.com)'],
         ['plan-feature', '15-day free trial'],
       ]);
@@ -413,12 +413,12 @@ describe('PlanCard', () => {
 
     it('without such a line it ends the plan’s own features: then the messages, then its trial, as /pricing/', async () => {
       const s = await card({
-        plan: withApps(20, ['Sell and invoice', '15-day free trial'], { trial_period_days: 15, has_trial: true, whatsapp_messages_per_month: 40 }),
+        plan: withApps(20, ['Sell and invoice', '15-day free trial'], { trial_period_days: 15, has_trial: true, assistant_messages_per_month: 40 }),
       });
       expect(lines(s)).toEqual([
         ['plan-feature', 'Sell and invoice'],
         ['plan-apps', 'Up to 20 apps turned on at once'],
-        ['plan-quota', 'WhatsApp: 40 messages a month'],
+        ['plan-quota', 'AI assistant: 40 messages a month'],
         ['plan-feature', '15-day free trial'],
       ]);
     });

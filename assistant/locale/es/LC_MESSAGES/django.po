@@ -607,16 +607,6 @@ msgstr[0] "%(count)s mensaje al mes con el asistente."
 msgstr[1] "%(count)s mensajes al mes con el asistente."
 
 #: knowledge.py
-msgid "No WhatsApp messages."
-msgstr "Sin mensajes de WhatsApp."
-
-#: knowledge.py
-msgid "%(count)s WhatsApp message a month."
-msgid_plural "%(count)s WhatsApp messages a month."
-msgstr[0] "%(count)s mensaje de WhatsApp al mes."
-msgstr[1] "%(count)s mensajes de WhatsApp al mes."
-
-#: knowledge.py
 msgid "Not chosen when signing up: only as an upgrade from another plan."
 msgstr "No se elige al darse de alta: solo como mejora desde otro plan."
 

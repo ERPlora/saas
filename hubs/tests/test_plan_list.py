@@ -78,7 +78,6 @@ def test_the_shape_of_a_plan(seeded):
         "included_level_label",
         "resources_label",
         "assistant_messages_per_month",
-        "whatsapp_messages_per_month",
         "max_apps",
         "includes_custom_domain",
         "upgrade_only",
@@ -101,7 +100,7 @@ def test_the_shape_of_a_plan(seeded):
         False,
     )
     assert (starter["upgrade_only"], starter["internal_only"]) == (False, False)
-    assert (starter["assistant_messages_per_month"], starter["whatsapp_messages_per_month"]) == (300, 150)
+    assert starter["assistant_messages_per_month"] == 300
     # The apps the business may choose to turn on, published on /pricing/ as the Hub applies it.
     assert starter["max_apps"] == 40
     # No trial (the Free plan is the way in): the features end with the plan's own.

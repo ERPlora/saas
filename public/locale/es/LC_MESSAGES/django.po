@@ -3472,11 +3472,11 @@ msgstr "Todas las apps vienen con todos los planes, también con Gratis: activa 
 msgid "When your business grows, a paid plan adds:"
 msgstr "Cuando tu negocio crece, un plan de pago añade:"
 
-msgid "Higher AI and WhatsApp quotas"
-msgstr "Más mensajes de IA y WhatsApp"
+msgid "Higher AI quotas"
+msgstr "Más mensajes de IA"
 
-msgid "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI and WhatsApp quotas."
-msgstr "Todos los planes incluyen todas las apps. Los de pago añaden dispositivos ilimitados, más capacidad y más mensajes de IA y WhatsApp."
+msgid "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI quotas."
+msgstr "Todos los planes incluyen todas las apps. Los de pago añaden dispositivos ilimitados, más capacidad y más mensajes de IA."
 
 msgid "Every app shares the same data, the same look and the same login. No integrations to maintain."
 msgstr "Todas las apps comparten los mismos datos, el mismo aspecto y el mismo acceso. Sin integraciones que mantener."
@@ -3508,8 +3508,8 @@ msgstr[1] "%(users)s usuarios"
 msgid "ERPlora Cloud Hub plans — monthly or annual billing. Every plan includes all the apps. Switch anytime, no migration or data loss."
 msgstr "Planes de Hub en la nube de ERPlora: facturación mensual o anual. Todos los planes incluyen todas las apps. Cambia cuando quieras, sin migraciones ni pérdida de datos."
 
-msgid "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI and WhatsApp quotas. Switch plans in one click, with no migration or data loss. Cancel anytime."
-msgstr "Todos los planes incluyen todas las apps. Los de pago añaden dispositivos ilimitados, más capacidad y más mensajes de IA y WhatsApp. Cambia de plan en un clic, sin migraciones ni pérdida de datos. Cancela cuando quieras."
+msgid "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI quotas. Switch plans in one click, with no migration or data loss. Cancel anytime."
+msgstr "Todos los planes incluyen todas las apps. Los de pago añaden dispositivos ilimitados, más capacidad y más mensajes de IA. Cambia de plan en un clic, sin migraciones ni pérdida de datos. Cancela cuando quieras."
 
 msgid "There are no plans on sale right now."
 msgstr "Ahora mismo no hay planes a la venta."
@@ -3582,9 +3582,6 @@ msgstr[1] "Hasta %(count)d apps activadas a la vez"
 msgctxt "apps turned on at once"
 msgid "Unlimited"
 msgstr "Ilimitadas"
-
-msgid "WhatsApp: %(messages)s"
-msgstr "WhatsApp: %(messages)s"
 
 msgid "AI assistant"
 msgstr "Asistente de IA"

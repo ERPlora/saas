@@ -18,8 +18,9 @@ public pages share (the home, the terms, ``/collaborate/``, ``/download/``).
   offers them to a business that already pays, the checkout from Free refuses them
   (``billing.plan_upgrade_only``) and their detail answers 404;
 * the sections alternate their surface whatever the catalogue shows (:func:`section_surfaces`);
-* the assistant and WhatsApp messages a month each plan includes are a line of every card and a
-  column of the table, in plain words (:func:`messages_a_month`); a quota of 0 is none;
+* the assistant messages a month each plan includes are a line of every card and a column of the
+  table, in plain words (:func:`messages_a_month`); a quota of 0 is none. WhatsApp's messages are not
+  part of any plan: Meta bills the business for them;
 * the apps a business may choose to turn on at once (``max_apps``, the cap the Hub applies; the ones
   they require do not count) are a line of every card, right after what the plan includes, and a
   column of the table next to the devices and users (:func:`apps_at_once`), worked out from the row
@@ -156,16 +157,6 @@ def messages_a_month(count: int) -> str:
     return ngettext("%(count)d message a month", "%(count)d messages a month", count) % {"count": count}
 
 
-def _message_lines(assistant: str, whatsapp: str) -> list[str]:
-    """The card lines of the monthly messages the plan includes; none for a quota of 0."""
-    lines = []
-    if assistant:
-        lines.append(_("AI assistant: %(messages)s") % {"messages": assistant})
-    if whatsapp:
-        lines.append(_("WhatsApp: %(messages)s") % {"messages": whatsapp})
-    return lines
-
-
 #: The card lines that say what a plan includes, in the languages its rows are written in: «All apps included» (Free,
 #: Starter) and «Everything in …» (the plans above include the one below, hubs/0013 and 0021). The apps it turns on at
 #: once go right after the first of them.
@@ -218,17 +209,15 @@ def plan_card(plan) -> dict[str, Any]:
     features = list(plan.features)
     trial = [features.pop()] if _has_trial_line(plan) else []
     assistant = messages_a_month(plan.assistant_messages_per_month)
-    whatsapp = messages_a_month(plan.whatsapp_messages_per_month)
     own_features = [
         *_with_apps_at_once(features, apps_at_once(plan.max_apps)),
-        *_message_lines(assistant, whatsapp),
+        *([_("AI assistant: %(messages)s") % {"messages": assistant}] if assistant else []),
         *([custom_domain_line()] if plan.includes_custom_domain else []),
     ]
     return {
         **plan.model_dump(),
         "apps_label": apps_at_once_label(plan.max_apps),
         "assistant_label": assistant,
-        "whatsapp_label": whatsapp,
         "display_features": [*own_features, *trial],
         "own_features": own_features,
         "price_label": format_euros(plan.price_monthly, trim_cents=True),
@@ -394,7 +383,7 @@ def section_surfaces(shown: list[str]) -> dict[str, bool]:
 
 
 #: The columns of the table that compares the plans, without the custom domain's (shown while a plan on sale has one).
-COMPARE_COLUMNS = 9
+COMPARE_COLUMNS = 8
 
 
 @require_safe

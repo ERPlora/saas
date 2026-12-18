@@ -3,7 +3,7 @@
 The Hub hands the header's file with the template (``header_format`` + ``header_sample`` in base64, as door 8 does):
 erplora.com tells it by its first bytes, never by its name, within Meta's limits, uploads it to the business's number
 (``POST /<PHONE_NUMBER_ID>/media``) and sends the template with the header's parameter naming that upload's id. The
-upload never sends a message: whatever happens to it, the place and the key are free and nothing left. The same key
+upload never sends a message: whatever happens to it, the key is free and nothing left. The same key
 never uploads nor sends twice. Meta is replaced at the HTTP border only (``respx``). A failure of Meta is said as
 Meta's.
 """
@@ -17,7 +17,7 @@ import respx
 
 from whatsapp.models import PhoneNumber, Send
 from whatsapp.tests.conftest import GRAPH
-from whatsapp.tests.test_internal import ACCEPTED, PHONE_NUMBER_ID, SEND, error_code, send, used
+from whatsapp.tests.test_internal import ACCEPTED, PHONE_NUMBER_ID, SEND, error_code, send
 from whatsapp.tests.test_internal import internal, number  # noqa: F401 - fixtures
 
 MEDIA = f"{GRAPH}/{PHONE_NUMBER_ID}/media"
@@ -67,7 +67,7 @@ class TestAHeaderWithAFile:
             {"type": "header", "parameters": [{"type": "image", "image": {"id": "media-1"}}]},
             {"type": "body", "parameters": [{"type": "text", "text": "Ana"}]},
         ]
-        assert used(business) == 1
+        assert Send.objects.get().state == Send.State.SENT
 
     @respx.mock
     def test_a_document_goes_with_its_name(self, client, number):
@@ -107,7 +107,7 @@ class TestAHeaderWithAFile:
         assert (response.status_code, error_code(response)) == (409, "whatsapp.template_invalid")
         assert said in response.json()["error"]["message"]
         assert not upload.called and not meta.called
-        assert used(business) == 0 and not Send.objects.exists()
+        assert not Send.objects.exists()
 
     @respx.mock
     def test_the_same_key_never_uploads_nor_sends_twice(self, client, number, business):
@@ -118,7 +118,7 @@ class TestAHeaderWithAFile:
         again = send(client, with_file())
 
         assert first.json() == again.json()
-        assert (upload.call_count, meta.call_count, used(business)) == (1, 1, 1)
+        assert (upload.call_count, meta.call_count, Send.objects.count()) == (1, 1, 1)
 
 
 @pytest.mark.django_db
@@ -139,7 +139,7 @@ class TestMetaAndTheUpload:
 
         assert (response.status_code, error_code(response)) == (409, code)
         assert "Invalid parameter" in response.json()["error"]["message"], "Meta's own reason, never ERPlora's"
-        assert not meta.called and used(business) == 0 and not Send.objects.exists()
+        assert not meta.called and not Send.objects.exists()
         assert f"whatsapp.send.upload_refused hub=bar-manolo meta_code={meta_code}" in caplog.text
         # Meta's 190 (the permission expired or withdrawn) marks the number, as a refused send does.
         assert PhoneNumber.objects.get(pk=number.pk).needs_reconnect is (meta_code == 190)
@@ -165,8 +165,8 @@ class TestMetaAndTheUpload:
 
         assert (response.status_code, error_code(response)) == (503, "whatsapp.meta_unreachable")
         assert "Meta" in response.json()["error"]["message"] and "ERPlora" not in response.json()["error"]["message"]
-        assert not meta.called and used(business) == 0
+        assert not meta.called and not Send.objects.exists()
         assert "whatsapp.send.upload_unreachable hub=bar-manolo" in caplog.text
         upload.mock(side_effect=None, return_value=httpx.Response(200, json={"id": "media-9"}))
         assert send(client, with_file()).status_code == 200
-        assert (meta.call_count, used(business)) == (1, 1)
+        assert (meta.call_count, Send.objects.get().state) == (1, Send.State.SENT)

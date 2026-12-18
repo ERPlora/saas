@@ -6,11 +6,11 @@ from importlib import import_module
 from io import StringIO
 
 import pytest
-from django.apps import apps as global_apps
 from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
 
+from hubs.tests.conftest import catalogue_apps
 from hubs.tests.data_migrations import (
     CATALOGUE_0013,
     COPY_0020,
@@ -42,7 +42,7 @@ class TestTheCardsReadTheNewCopy:
         """The catalogue, with the three upgrade-only tiers on sale, as production was."""
         from decimal import Decimal
 
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         assert Plan.objects.filter(slug__in=("pro", "enterprise", "max"), is_active=True).count() == 3
         Plan.objects.filter(slug="free").update(
@@ -55,7 +55,7 @@ class TestTheCardsReadTheNewCopy:
         """Pro, Enterprise and Max are kept, active and upgrade-only."""
         before = list(old_catalogue.objects.filter(slug__in=("pro", "enterprise", "max")).order_by("slug").values())
 
-        _three_plans().refresh_the_copy(global_apps, _SchemaEditor())
+        _three_plans().refresh_the_copy(catalogue_apps(), _SchemaEditor())
 
         after = list(old_catalogue.objects.filter(slug__in=("pro", "enterprise", "max")).order_by("slug").values())
         assert after == before
@@ -63,7 +63,7 @@ class TestTheCardsReadTheNewCopy:
 
     def test_the_three_plans_read_the_seed_copy_but_keep_their_prices(self, old_catalogue):
         """Frozen in literals, the migration writes the copy of its day: the one 0013 seeds a new database with."""
-        _three_plans().refresh_the_copy(global_apps, _SchemaEditor())
+        _three_plans().refresh_the_copy(catalogue_apps(), _SchemaEditor())
 
         seed = _plans_in_the_database().CATALOGUE
         for slug in ("free", "starter", "standard"):
@@ -80,18 +80,18 @@ class TestTheCardsReadTheNewCopy:
         """The rows seeded before carried the flat paid ladder (3 and 15 s)."""
         old_catalogue.objects.filter(slug="standard").update(max_db_connections=3)
 
-        _three_plans().refresh_the_copy(global_apps, _SchemaEditor())
+        _three_plans().refresh_the_copy(catalogue_apps(), _SchemaEditor())
 
         standard, starter = (old_catalogue.objects.get(slug=s) for s in ("standard", "starter"))
         assert (standard.max_db_connections, standard.statement_timeout_seconds) == (6, 15)
         assert standard.max_db_connections == 2 * starter.max_db_connections
 
     def test_the_migration_is_idempotent_and_survives_a_database_without_the_rows(self, db):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.all().delete()
-        _three_plans().refresh_the_copy(global_apps, _SchemaEditor())
-        _three_plans().refresh_the_copy(global_apps, _SchemaEditor())
+        _three_plans().refresh_the_copy(catalogue_apps(), _SchemaEditor())
+        _three_plans().refresh_the_copy(catalogue_apps(), _SchemaEditor())
 
         assert Plan.objects.count() == 0
 
@@ -104,7 +104,7 @@ class TestTheCardsReadTheNewCopy:
 
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_the_three_plans_and_forward_again(plans):
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     Plan.objects.filter(slug="free").update(features_en=["1 device", OLD_DATABASE_LINE])
     call_command("migrate", "hubs", "0010", verbosity=0)
@@ -150,18 +150,18 @@ class TestEachPlanGetsItsMonthlyMessages:
 
     @pytest.fixture
     def catalogue_without_messages(self, plans):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.update(assistant_messages_per_month=0, whatsapp_messages_per_month=0)
         return Plan
 
     def test_each_plan_on_sale_and_the_internal_one_get_their_figures(self, catalogue_without_messages):
-        _monthly_messages().give_monthly_messages(global_apps, _SchemaEditor())
+        _monthly_messages().give_monthly_messages(catalogue_apps(), _SchemaEditor())
 
         assert _messages_of(catalogue_without_messages) == {**MESSAGES_0012, **UPGRADE_ONLY_0012}
 
     def test_a_customer_on_an_upgrade_only_tier_never_has_fewer_than_free(self, catalogue_without_messages):
-        _monthly_messages().give_monthly_messages(global_apps, _SchemaEditor())
+        _monthly_messages().give_monthly_messages(catalogue_apps(), _SchemaEditor())
 
         messages = _messages_of(catalogue_without_messages)
         assert messages["pro"] == (1000, 500)
@@ -170,17 +170,17 @@ class TestEachPlanGetsItsMonthlyMessages:
 
     def test_a_plan_without_its_row_is_not_created(self):
         """The migration only writes rows that exist."""
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.filter(slug__in=UPGRADE_ONLY_0012).delete()
 
-        _monthly_messages().give_monthly_messages(global_apps, _SchemaEditor())
+        _monthly_messages().give_monthly_messages(catalogue_apps(), _SchemaEditor())
 
         assert not Plan.objects.filter(slug__in=UPGRADE_ONLY_0012).exists()
         assert _messages_of(Plan) == MESSAGES_0012
 
     def test_the_catalogue_the_migrations_leave_carries_its_figures(self):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         assert _messages_of(Plan) == {**MESSAGES_0012, **UPGRADE_ONLY_0012}
 
@@ -188,11 +188,11 @@ class TestEachPlanGetsItsMonthlyMessages:
         assert [name for name in _imported_modules(_monthly_messages()) if name.startswith("hubs")] == []
 
     def test_it_is_idempotent_and_survives_a_database_without_the_rows(self, db):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.all().delete()
-        _monthly_messages().give_monthly_messages(global_apps, _SchemaEditor())
-        _monthly_messages().give_monthly_messages(global_apps, _SchemaEditor())
+        _monthly_messages().give_monthly_messages(catalogue_apps(), _SchemaEditor())
+        _monthly_messages().give_monthly_messages(catalogue_apps(), _SchemaEditor())
 
         assert Plan.objects.count() == 0
 
@@ -202,7 +202,7 @@ def test_hubs_migrates_back_before_the_monthly_messages_and_forward_again(plans)
     """Back to 0011 the two columns go; forward, they come back with the figures of each plan."""
     from django.db import connection as db
 
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     call_command("migrate", "hubs", "0011", verbosity=0)
     with db.cursor() as cursor:
@@ -268,7 +268,7 @@ PRODUCTION_ROWS = {
 @pytest.fixture
 def production_rows(db):
     """The plan table as production had it on 2026-10-15 (``PRODUCTION_ROWS``), and nothing else."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     Plan.objects.all().delete()
     return {slug: Plan.objects.create(slug=slug, **fields) for slug, fields in PRODUCTION_ROWS.items()}
@@ -282,7 +282,7 @@ class TestThePlansLiveInTheDatabase:
     active and upgrade-only."""
 
     def test_migrating_an_empty_database_leaves_exactly_the_catalogue(self):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         call_command("migrate", "hubs", "0012", verbosity=0)
         # The model of 0012, not today's: a column a later migration adds is not there yet.
@@ -300,7 +300,7 @@ class TestThePlansLiveInTheDatabase:
 
     def test_the_test_database_holds_the_catalogue_the_migrations_leave(self):
         """pytest builds its database by running every migration, so every test starts from the catalogue."""
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         assert set(Plan.objects.values_list("slug", flat=True)) == set(CATALOGUE_0013)
         _assert_the_catalogue_the_migrations_leave(Plan)
@@ -318,11 +318,11 @@ class TestThePlansLiveInTheDatabase:
                 ), slug
 
     def test_production_rows_are_put_right_in_place(self, production_rows):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         stripe_before = {slug: _row(plan, STRIPE_FIELDS) for slug, plan in production_rows.items()}
 
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
 
         assert Plan.objects.count() == len(PRODUCTION_ROWS)
         _assert_the_catalogue_of_0013(Plan)
@@ -335,7 +335,7 @@ class TestThePlansLiveInTheDatabase:
     def test_the_upgrade_only_tiers_stay_active_above_the_plans_on_sale(self, production_rows):
         from hubs.models import Plan
 
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
 
         tiers = Plan.objects.filter(slug__in=UPGRADE_ONLY_TIERS)
         assert tiers.count() == 3
@@ -345,45 +345,45 @@ class TestThePlansLiveInTheDatabase:
     def test_no_plan_has_a_trial_after_it(self, production_rows):
         from hubs.models import Plan
 
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
 
         assert not Plan.objects.filter(trial_period_days__gt=0).exists()
         assert Plan.objects.signup_trial_days() == {"trial_days_min": None, "trial_days_max": None}
 
     def test_it_is_idempotent(self, production_rows):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
         first = _snapshot(Plan)
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
 
         assert _snapshot(Plan) == first
 
     def test_a_plan_staff_added_is_left_as_it_is(self, production_rows):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.create(slug="bakery-special", name_en="Bakery special", price_monthly=Decimal("9.99"))
         before = _snapshot(Plan)["bakery-special"]
 
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
 
         assert _snapshot(Plan)["bakery-special"] == before
 
     def test_on_an_empty_table_it_creates_the_catalogue(self):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.all().delete()
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
 
         assert set(Plan.objects.values_list("slug", flat=True)) == set(CATALOGUE_0013)
         _assert_the_catalogue_of_0013(Plan)
 
     def test_reversing_gives_starter_and_standard_their_trial_back_and_keeps_the_rows(self, production_rows):
         """The values before 0013 are nowhere to be read back from; the trial is the one thing it took away."""
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
-        _plans_in_the_database().put_the_catalogue_in(global_apps, _SchemaEditor())
-        _plans_in_the_database().give_the_trial_back(global_apps, _SchemaEditor())
+        _plans_in_the_database().put_the_catalogue_in(catalogue_apps(), _SchemaEditor())
+        _plans_in_the_database().give_the_trial_back(catalogue_apps(), _SchemaEditor())
 
         assert Plan.objects.count() == len(PRODUCTION_ROWS)
         assert dict(Plan.objects.filter(trial_period_days__gt=0).values_list("slug", "trial_period_days")) == {
@@ -399,7 +399,7 @@ class TestThePlansLiveInTheDatabase:
     def test_the_seed_command_seeds_nothing(self, args):
         """The plans are kept in the admin. ``sync_hub_plans`` stays only as an empty command, because the deploy's
         ``saas-migrate`` still calls it: it writes nothing, ``--update`` included."""
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         before = sorted(Plan.objects.values_list("slug", "updated_at"))
         out, err = StringIO(), StringIO()
@@ -416,7 +416,7 @@ class TestThePlansLiveInTheDatabase:
 
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_the_plans_in_the_database_and_forward_again():
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     call_command("migrate", "hubs", "0012", verbosity=0)
     assert dict(Plan.objects.filter(trial_period_days__gt=0).values_list("slug", "trial_period_days")) == {
@@ -453,34 +453,34 @@ class TestEachPlanGetsItsModuleCap:
 
     @pytest.fixture
     def catalogue_without_caps(self, plans):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.update(max_apps=0)
         return Plan
 
     def test_each_plan_gets_its_figure_and_the_upgrade_only_tiers_none(self, catalogue_without_caps):
-        _module_cap().give_module_caps(global_apps, _SchemaEditor())
+        _module_cap().give_module_caps(catalogue_apps(), _SchemaEditor())
 
         assert _caps_of(catalogue_without_caps) == {**MAX_APPS_0019, **UPGRADE_ONLY_0019}
 
     def test_a_plan_staff_added_is_left_without_a_cap(self, catalogue_without_caps):
         catalogue_without_caps.objects.create(slug="staff-plan", name_en="Staff plan", price_monthly=Decimal("9.99"))
 
-        _module_cap().give_module_caps(global_apps, _SchemaEditor())
+        _module_cap().give_module_caps(catalogue_apps(), _SchemaEditor())
 
         assert catalogue_without_caps.objects.get(slug="staff-plan").max_apps == 0
 
     def test_a_plan_without_its_row_is_not_created(self):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.filter(slug__in=MAX_APPS_0019).delete()
 
-        _module_cap().give_module_caps(global_apps, _SchemaEditor())
+        _module_cap().give_module_caps(catalogue_apps(), _SchemaEditor())
 
         assert not Plan.objects.filter(slug__in=MAX_APPS_0019).exists()
 
     def test_the_catalogue_the_migrations_leave_carries_its_figures(self):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         assert _caps_of(Plan) == {**MAX_APPS_0019, **UPGRADE_ONLY_0019}
 
@@ -488,11 +488,11 @@ class TestEachPlanGetsItsModuleCap:
         assert [name for name in _imported_modules(_module_cap()) if name.startswith("hubs")] == []
 
     def test_it_is_idempotent_and_survives_a_database_without_the_rows(self, db):
-        from hubs.models import Plan
+        Plan = catalogue_apps().get_model("hubs", "Plan")
 
         Plan.objects.all().delete()
-        _module_cap().give_module_caps(global_apps, _SchemaEditor())
-        _module_cap().give_module_caps(global_apps, _SchemaEditor())
+        _module_cap().give_module_caps(catalogue_apps(), _SchemaEditor())
+        _module_cap().give_module_caps(catalogue_apps(), _SchemaEditor())
 
         assert Plan.objects.count() == 0
 
@@ -501,7 +501,7 @@ class TestEachPlanGetsItsModuleCap:
 def test_hubs_migrates_back_before_the_module_cap_and_forward_again():
     """``migrate hubs 0018`` and back: the column goes and comes back with the figure of each plan, and a row written
     without it, as the code before the column writes, gets the database's 0 (no limit)."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     slugs = set(Plan.objects.values_list("slug", flat=True))
     call_command("migrate", "hubs", "0018", verbosity=0)
@@ -532,7 +532,7 @@ def test_hubs_migrates_back_before_the_module_cap_and_forward_again():
 def test_putting_the_catalogue_back_leaves_what_the_migrations_leave():
     """A transactional test starts from a flushed database: ``put_the_catalogue_back`` runs the data migrations of the
     plans again, so it reads what pytest's migrated database reads — 0019's caps and 0020's cards included."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
     from hubs.tests.conftest import put_the_catalogue_back
 
     Plan.objects.all().delete()

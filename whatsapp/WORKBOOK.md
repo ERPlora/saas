@@ -1,12 +1,11 @@
 # Workbook — WhatsApp (whatsapp)
 Prefijo: WHATSAPP
-Alcance MVP: fase 1 (la cuenta de WhatsApp Business de cada negocio en erplora.com: su número, los avisos de Meta, los envíos, el cupo del mes y las plantillas, al servicio de la bandeja del Hub)
+Alcance MVP: fase 1 (la cuenta de WhatsApp Business de cada negocio en erplora.com: su número, los avisos de Meta, los envíos y las plantillas, al servicio de la bandeja del Hub)
 Estado de la app: completa (2026-10-30)
 
 > Manual de uso y especificación de la app `whatsapp` del SaaS (erplora.com). Cuenta qué hace erplora.com con el
 > WhatsApp de cada negocio: guarda su número y el permiso que Meta le da, recibe los avisos de Meta y los entrega
-> al Hub, envía en su nombre lo que el Hub pide, lleva la cuenta del cupo del mes y registra sus plantillas en
-> Meta. Esta parte del manual no se publica en la tienda: es la referencia del equipo y de la QA. Lo que la
+> al Hub, envía en su nombre lo que el Hub pide y registra sus plantillas en Meta. Esta parte del manual no se publica en la tienda: es la referencia del equipo y de la QA. Lo que la
 > persona ve (la bandeja, sus ajustes y las plantillas) lo pinta el Hub y está en el manual de la bandeja de
 > WhatsApp del Hub.
 
@@ -20,8 +19,8 @@ Hub de cada negocio. Lo que el negocio envía también sale por erplora.com, que
 - El permiso de Meta de cada negocio y el PIN de su número se guardan cifrados y nunca se enseñan.
 - Lo que escribe un cliente se guarda solo hasta que el Hub lo recoge y pasa el plazo (30 días); nada de lo que
   envía el negocio se guarda aquí, salvo la clave del envío.
-- Cada plan trae un cupo de mensajes al mes; al llegar al tope, el envío se para hasta el mes siguiente o hasta
-  mejorar el plan. Dos envíos a la vez nunca pasan los dos el tope.
+- Los mensajes de WhatsApp no se cuentan ni tienen tope: Meta se los cobra al negocio, que pone su método de pago en
+  su propia cuenta de Meta al conectar el número.
 
 Quién la usa:
 
@@ -39,8 +38,9 @@ Quién la usa:
   que el negocio conecte su número en una ventana de Meta sin salir del Hub, incluida la coexistencia con la app
   WhatsApp Business del móvil (https://developers.facebook.com/docs/whatsapp/embedded-signup).
 - **Twilio, WATI, Respond.io, Gupshup y Zoko** como proveedores que hacen de intermediario (una app de Meta para
-  muchos negocios): reparten los avisos por número, guardan el permiso del negocio cifrado, reintentan la entrega
-  a su cliente con espera creciente y cobran por mensaje dentro de un cupo del plan.
+  muchos negocios): reparten los avisos por número, guardan el permiso del negocio cifrado y reintentan la entrega
+  a su cliente con espera creciente. Como proveedor de tecnología de Meta (Tech Provider), cada negocio paga a Meta
+  sus propios mensajes.
 - **Odoo WhatsApp** y **Shopify Inbox**: las plantillas se escriben en el propio programa y se mandan a revisión
   de Meta desde él; el veredicto de Meta llega solo.
 
@@ -82,9 +82,9 @@ Lo recibido de Meta para cada negocio: identificador del mensaje, tipo («Mensaj
 recibido, recogido por el Hub, intentos, próximo intento y último error. Nunca lo que escribió el cliente ni su
 número. Filtro por tipo y por «recogido por el Hub» vacío; acción «Entregar al Hub ahora».
 
-### Admin: Plantillas, Envíos y Consumo mensual de WhatsApp
-Solo para mirar: las plantillas de cada negocio con su estado y el motivo de Meta; las claves de los envíos con su
-estado y su mes; y lo gastado cada mes por negocio.
+### Admin: Plantillas y Envíos de WhatsApp
+Solo para mirar: las plantillas de cada negocio con su estado y el motivo de Meta, y las claves de los envíos con su
+estado.
 
 ## Estados de cada pantalla
 
@@ -104,7 +104,6 @@ estado y su mes; y lo gastado cada mes por negocio.
 | WHATSAPP-F02 | Desconectar el número | hecho |
 | WHATSAPP-F03 | Decir al Hub qué número tiene el negocio y si hay que reconectarlo | hecho |
 | WHATSAPP-F04 | Guardar el número de cada negocio con su permiso de Meta cifrado | hecho |
-| WHATSAPP-F05 | Llevar la cuenta de los mensajes del mes y parar al llegar al tope del plan | hecho |
 | WHATSAPP-F06 | Enviar un WhatsApp en nombre del negocio | hecho |
 | WHATSAPP-F07 | Recibir los avisos de Meta y entregarlos al Hub | hecho |
 | WHATSAPP-F08 | Ver los números de WhatsApp en el admin | hecho |
@@ -151,10 +150,10 @@ Estado: hecho
 Actor: sistema
 Pantalla: Bandeja de WhatsApp › Ajustes (en el Hub)
 Pasos:
-1. Cada vez que cambia algo del WhatsApp del negocio (el número, su permiso de Meta, el consumo del mes, una plantilla o el veredicto de Meta sobre ella), erplora.com sube la versión de la foto de estado del negocio y se la manda al Hub.
-2. La foto dice si el número está «Conectado», «Sin conectar» o «Hay que reconectar», el número y el nombre en WhatsApp, el cupo y lo gastado este mes, y las plantillas con lo que dice Meta de cada una. «Hay que reconectar» sale en cuanto Meta rechaza el permiso del negocio: al renovarlo, al enviar un mensaje, al registrar o borrar una plantilla o al abrir un adjunto.
+1. Cada vez que cambia algo del WhatsApp del negocio (el número, su permiso de Meta, una plantilla o el veredicto de Meta sobre ella), erplora.com sube la versión de la foto de estado del negocio y se la manda al Hub.
+2. La foto dice si el número está «Conectado», «Sin conectar» o «Hay que reconectar», el número y el nombre en WhatsApp, y las plantillas con lo que dice Meta de cada una. «Hay que reconectar» sale en cuanto Meta rechaza el permiso del negocio: al renovarlo, al enviar un mensaje, al registrar o borrar una plantilla o al abrir un adjunto.
 3. El Hub la aplica y los ajustes y la bandeja lo enseñan sin recargar.
-Entra: el número activo del negocio, su plan, lo gastado este mes y sus plantillas.
+Entra: el número activo del negocio y sus plantillas.
 Sale: la parte de WhatsApp de la foto de estado del negocio, con una versión que solo crece.
 Si falla: si el Hub no está, la foto se reintenta con la conciliación de cada negocio; una foto más vieja que la guardada no se aplica.
 Implicados: bandeja de WhatsApp del Hub, negocios (la foto de estado)
@@ -172,32 +171,18 @@ Sale: el número del negocio, que usan el envío, la recepción y las plantillas
 Si falla: un permiso que ya no se puede descifrar (la clave cambió) se lee como que falta y el número se trata como «Sin conectar»; queda escrito como error para el equipo.
 Implicados: ninguno
 
-### WHATSAPP-F05 Llevar la cuenta de los mensajes del mes y parar al llegar al tope del plan
-Estado: hecho
-Actor: sistema
-Pantalla: Bandeja de WhatsApp (en el Hub)
-Pasos:
-1. Cada envío que el Hub pide ocupa una plaza del cupo del mes del plan del negocio antes de salir hacia Meta.
-2. Si Meta lo rechaza o no llega a salir, la plaza se libera; si salió, cuenta.
-3. Al llegar al tope, el envío se para y el Hub dice que se llegó al tope del mes, hasta el mes siguiente o hasta mejorar el plan. El plan Gratis trae 30, Starter 150 y Standard 300; un plan sin WhatsApp no envía ninguno.
-4. Si el Hub tenía lo gastado del mes atrasado y aún dejaba enviar, el envío parado en el tope lo pone al día al momento: la bandeja deja de dejar enviar, sin recargar. Otro envío parado con lo mismo gastado no lo vuelve a avisar.
-Entra: el plan del negocio y lo gastado este mes.
-Sale: lo gastado del mes, que el Hub enseña en sus ajustes (`whatsapp.message.recorded`).
-Si falla: dos envíos a la vez con una sola plaza libre: sale uno y el otro se para; el mismo envío repetido (el Hub reintenta) no gasta otra plaza.
-Implicados: negocios (el plan de cada negocio)
-
 ### WHATSAPP-F06 Enviar un WhatsApp en nombre del negocio
 Estado: hecho
 Actor: sistema
 Pantalla: Bandeja de WhatsApp (en el Hub)
 Pasos:
 1. En la bandeja, alguien contesta a un cliente o le envía una plantilla aprobada; el Hub lo pasa a erplora.com con una clave propia del envío.
-2. erplora.com reserva la plaza del cupo, lo envía a Meta con el permiso del negocio y devuelve el identificador del mensaje de WhatsApp.
+2. erplora.com anota la clave del envío, lo envía a Meta con el permiso del negocio y devuelve el identificador del mensaje de WhatsApp.
 3. Si la plantilla lleva en la cabecera una foto, un vídeo o un documento, el Hub manda el archivo con ella: erplora.com mira qué es por sus primeros bytes (los mismos tipos y pesos que al registrarla, F16), lo sube al número del negocio en Meta y envía la plantilla con él.
 4. Lo que Meta diga después (entregado, leído, fallido) llega a la bandeja como su estado.
 Entra: a quién, el texto o la plantilla con sus variables (y el archivo de su cabecera, si lo lleva), y la clave del envío.
 Sale: el mensaje enviado por WhatsApp; la clave anotada para no enviarlo dos veces (`whatsapp.message.recorded`).
-Si falla: fuera de las 24 horas desde el último mensaje del cliente, se dice que WhatsApp solo deja escribirle con una plantilla aprobada; un cliente que bloqueó al negocio, una plantilla no aprobada o un número sin conectar dicen su motivo y no gastan cupo; si el permiso de Meta caducó o el negocio lo retiró en Meta, no sale ni gasta cupo, se dice que hay que volver a conectar el número (no que está sin conectar) y el número queda «Hay que reconectar» en el Hub; si Meta no contesta, no se sabe si salió: el Hub reintenta con la misma clave y erplora.com nunca lo envía dos veces. Un archivo de la cabecera que no es del tipo o pesa de más dice la regla y no llega a Meta; si Meta rechaza el archivo o no contesta al subirlo, el mensaje no sale ni gasta cupo y la misma clave lo vuelve a intentar. Si erplora.com no puede cargar sus certificados de confianza (`SSL_CERT_FILE` nombra un fichero que no está o que no tiene ninguno), no llega a llamar a Meta: el mensaje no sale ni gasta cupo, la misma clave lo vuelve a intentar y el registro del servidor nombra la variable y el fichero.
+Si falla: fuera de las 24 horas desde el último mensaje del cliente, se dice que WhatsApp solo deja escribirle con una plantilla aprobada; un cliente que bloqueó al negocio, una plantilla no aprobada o un número sin conectar dicen su motivo y no sale; si el permiso de Meta caducó o el negocio lo retiró en Meta, no sale, se dice que hay que volver a conectar el número (no que está sin conectar) y el número queda «Hay que reconectar» en el Hub; si Meta no contesta, no se sabe si salió: el Hub reintenta con la misma clave y erplora.com nunca lo envía dos veces. Un archivo de la cabecera que no es del tipo o pesa de más dice la regla y no llega a Meta; si Meta rechaza el archivo o no contesta al subirlo, el mensaje no sale y la misma clave lo vuelve a intentar. Si erplora.com no puede cargar sus certificados de confianza (`SSL_CERT_FILE` nombra un fichero que no está o que no tiene ninguno), no llega a llamar a Meta: el mensaje no sale, la misma clave lo vuelve a intentar y el registro del servidor nombra la variable y el fichero.
 Implicados: bandeja de WhatsApp del Hub
 
 ### WHATSAPP-F07 Recibir los avisos de Meta y entregarlos al Hub
@@ -355,7 +340,7 @@ Actor: personal de ERPlora
 Pantalla: Admin: Números de WhatsApp, Admin: Entregas de WhatsApp al Hub
 Pasos:
 1. Una persona de ERPlora entra en el admin con la cuenta de erplora.com.
-2. Ve, solo para leer y en su idioma, los números, las plantillas, lo que espera al Hub, las claves de los envíos y lo gastado cada mes; nunca el permiso, el PIN ni lo que escribió un cliente.
+2. Ve, solo para leer y en su idioma, los números, las plantillas, lo que espera al Hub, las claves de los envíos; nunca el permiso, el PIN ni lo que escribió un cliente.
 3. Si es superusuario, puede «Desconectar el número», «Volver a leer las plantillas de Meta» y «Entregar al Hub ahora»; cada acción dice qué hizo.
 4. Las tareas diarias de renovar permisos y de olvidar lo viejo, y la de entregar lo que espera, también se pueden lanzar a mano.
 Entra: la cuenta del personal con su papel.
@@ -385,7 +370,7 @@ Implicados: ninguno
   - **12** `POST /internal/whatsapp/disconnect` `{"hub"}` → 200 `{"disconnected": true|false}` (WHATSAPP-F02).
   El canal (puerta 3) no se usa desde el SaaS: la clave `whatsapp` de la foto (puerta 4) es la única fuente, con la
   versión de la foto y el reintento de `reconcile_hub_states`.
-- **El permiso caducado** (puerta 5, puertas 8 y 9 y adjuntos): a los 409 de la puerta 5 (`whatsapp.cap_reached`, `not_connected`, `window_closed`, `template_not_approved`,
+- **El permiso caducado** (puerta 5, puertas 8 y 9 y adjuntos): a los 409 de la puerta 5 (`whatsapp.not_connected`, `window_closed`, `template_not_approved`,
   `recipient_blocked` y `meta_rejected`) y de las puertas 8 y 9 (`whatsapp.meta_unreachable`, `meta_rate_limited`,
   `not_connected` y `template_invalid` en la 8 o `meta_rejected` en la 9) se suma `whatsapp.reconnect_needed`, que también
   contesta `GET /whatsapp/media/<id>`: Meta contestó 190 (el permiso caducó o el negocio lo retiró en Meta), el
@@ -418,20 +403,20 @@ Implicados: ninguno
   al número (`POST /<PHONE_NUMBER_ID>/media`, multipart con `messaging_product` y su tipo; Meta lo guarda 30 días) y
   el mensaje lleva `{"type": "header", "parameters": [{"type": "image|video|document", "<tipo>": {"id"}}]}` (el
   documento, con `filename`). La subida no envía nada: su rechazo es el mismo 409 con nombre que el del envío y su
-  silencio (o una respuesta sin `id`) es 503 `whatsapp.meta_unreachable`, los dos con la plaza y la clave libres. La
+  silencio (o una respuesta sin `id`) es 503 `whatsapp.meta_unreachable`, los dos con la clave libre. La
   misma clave ya enviada no sube ni envía otra vez. El archivo no se guarda en erplora.com.
-- **Puerta 5 y el tope** (WHATSAPP-F05): el 409 `whatsapp.cap_reached` no deshace la transacción: `whatsapp.message.claim` lo
-  devuelve (`refused`, sin la clave: queda libre) y, si el consumo del mes no se había avisado con esa cifra
-  (`Usage.cap_announced_usage`), sube la versión de la foto y la empuja tras el COMMIT, con `monthly_usage` al día
-  (`reconcile_hub_states` la reintenta si el Hub no la toma). La misma cifra rechazada otra vez no sube nada: un
-  empuje por cifra, no por envío rechazado.
+- **Puerta 5 sin tope** (WHATSAPP-F06): `whatsapp.message.claim` solo anota la clave del envío (`Send`) antes de
+  llamar a Meta; ningún mensaje se cuenta y un envío no cambia la foto. La tabla del consumo de cada mes
+  (`whatsapp_usage`), el mes de cada envío y la columna `whatsapp_messages_per_month` de los planes siguen en la base
+  de datos sin modelo (migraciones `whatsapp/0005` y `hubs/0042`) para las tareas de la versión anterior mientras
+  dura el despliegue; su borrado es el paso «contract» de una versión posterior.
 - **Sin los certificados de confianza del servidor** (WHATSAPP-F06, F07, F10): `httpx` carga los certificados al crear
   cada cliente, también para el `http://` del Hub, y con un `SSL_CERT_FILE` que nombra un fichero que no está, una
   carpeta o un fichero sin certificados lanza `FileNotFoundError` o `ssl.SSLError`. Por eso `hub_client` y `meta` sacan el contexto TLS de `base.tls.trusted_context`, que escribe una línea ERROR
   `base.tls.trust_store_unreadable caller=whatsapp.hub_client|whatsapp.meta` con la variable y el fichero, y se lo dan
   al cliente (`verify=`): el Hub es `Unreachable` (la entrega queda en `retry` con el motivo en `last_error` y llega en
-  cuanto se arregla) y Meta es `MetaUnreachable(sent=False)` (puerta 5: 503 `whatsapp.meta_unreachable` con la plaza y la
-  clave libres; plantillas: 409 `whatsapp.meta_unreachable`; conectar: 503; adjuntos: 502 `whatsapp.media_unavailable`;
+  cuanto se arregla) y Meta es `MetaUnreachable(sent=False)` (puerta 5: 503 `whatsapp.meta_unreachable` con la clave
+  libre; plantillas: 409 `whatsapp.meta_unreachable`; conectar: 503; adjuntos: 502 `whatsapp.media_unavailable`;
   renovación del permiso: sin veredicto). Nada se comprueba al arrancar, a propósito: la pila e2e del Hub levanta el SaaS
   antes de crear su CA, y cada llamada vuelve a leer el fichero.
 - Vuelta de la ventana de Meta: `GET /whatsapp/return?code=…&state=<slug>.<32 hex>` (o `?error=…&error_description=…`;
