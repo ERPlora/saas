@@ -378,6 +378,53 @@ class TestTheRulesOfASubmission:
             == "Indica quién firma la autorización: su nombre y su NIF."
         )
 
+    def test_the_fields_come_in_the_order_of_the_form(self, business):
+        refused = refusal(
+            business,
+            signer_tax_id="--",
+            signer_name=" ",
+            signer_document_type="passport",
+            documents={"signed_model": JPEG},
+        )
+
+        assert refused.code == "fiscal.signer_required"
+        assert list(refused.fields) == [
+            "signer_tax_id",
+            "signer_name",
+            "signer_document_type",
+            "documents.signed_model",
+            "documents.id_copy",
+        ]
+
+    def test_a_company_signed_with_a_nie_asks_for_both_extra_documents(self, business):
+        refused = refusal(
+            business,
+            taxpayer_tax_id="B12345678",
+            signer_document_type="nie",
+            documents={"signed_model": pdf_b64("s"), "id_copy": pdf_b64("i")},
+        )
+
+        assert refused.code == "fiscal.signature_sample_required"
+        assert list(refused.fields) == [
+            "documents.signature_sample",
+            "documents.representation_proof",
+        ]
+
+    def test_names_and_the_document_type_are_stored_trimmed(self, business):
+        submit(
+            business,
+            taxpayer_name="  Bar Manolo ",
+            signer_name=" Manolo García ",
+            signer_document_type=" DNI ",
+        )
+
+        grant = grant_of(business, 1)
+        assert (grant.taxpayer_name, grant.signer_name, grant.signer_document_type) == (
+            "Bar Manolo",
+            "Manolo García",
+            "dni",
+        )
+
 
 # --- The staff decide ----------------------------------------------------------------------------------
 

@@ -100,11 +100,42 @@ def representation_submit(ctx: OperationContext, data: RepresentationSubmitIn) -
     }
 
 
-def _checked(data: RepresentationSubmitIn) -> dict[str, Any]:  # noqa: C901
+#: A broken rule: (field, code, message).
+Problem = tuple[str, str, str]
+
+
+def _checked(data: RepresentationSubmitIn) -> dict[str, Any]:
     """The row's fields from ``data`` (tax ids normalised, documents encrypted), or ``InvalidPayload`` naming
     every broken rule, with the first one's code."""
-    problems: list[tuple[str, str, str]] = []  # (field, code, message)
     taxpayer = normalise_nif(data.taxpayer_tax_id)
+    # Normalised before it is judged: «--» leaves nothing, and the column keeps TAX_ID_MAX_LENGTH.
+    signer_tax_id = normalise_nif(data.signer_tax_id)
+    document_type = data.signer_document_type.strip().lower()
+    problems = _identity_problems(data, taxpayer, signer_tax_id, document_type)
+    stored, document_problems = _encrypted_documents(
+        data, _required_documents(taxpayer, document_type)
+    )
+    problems += document_problems
+    if problems:
+        raise fields_refused(
+            {field: message for field, _code, message in problems},
+            code=problems[0][1],
+        )
+    return {
+        "taxpayer_tax_id": taxpayer,
+        "taxpayer_name": data.taxpayer_name.strip(),
+        "signer_tax_id": signer_tax_id,
+        "signer_name": data.signer_name.strip(),
+        "signer_document_type": document_type,
+        **stored,
+    }
+
+
+def _identity_problems(
+    data: RepresentationSubmitIn, taxpayer: str, signer_tax_id: str, document_type: str
+) -> list[Problem]:
+    """The broken rules of who owes the tax and who signs, in the order of the form."""
+    problems: list[Problem] = []
     if not is_spanish_tax_id(taxpayer):
         problems.append(
             (
@@ -114,13 +145,10 @@ def _checked(data: RepresentationSubmitIn) -> dict[str, Any]:  # noqa: C901
             )
         )
     signer_message = _("Say who signs the authorisation: their name and tax ID.")
-    # Normalised before it is judged: «--» leaves nothing, and the column keeps TAX_ID_MAX_LENGTH.
-    signer_tax_id = normalise_nif(data.signer_tax_id)
     if not signer_tax_id or len(signer_tax_id) > TAX_ID_MAX_LENGTH:
         problems.append(("signer_tax_id", "fiscal.signer_required", signer_message))
     if not data.signer_name.strip():
         problems.append(("signer_name", "fiscal.signer_required", signer_message))
-    document_type = data.signer_document_type.strip().lower()
     if document_type not in RepresentationGrant.DocumentType.values:
         problems.append(
             (
@@ -129,6 +157,11 @@ def _checked(data: RepresentationSubmitIn) -> dict[str, Any]:  # noqa: C901
                 _("The signer's identity document is a DNI or a NIE."),
             )
         )
+    return problems
+
+
+def _required_documents(taxpayer: str, document_type: str) -> dict[str, tuple[str, str]]:
+    """The documents this authorisation cannot go without, each with the code and message of its absence."""
     required = {
         "signed_model": ("fiscal.signed_model_required", _("Attach the signed model.")),
         "id_copy": (
@@ -148,7 +181,15 @@ def _checked(data: RepresentationSubmitIn) -> dict[str, Any]:  # noqa: C901
                 "For a company, attach the document that proves the signer represents it."
             ),
         )
+    return required
+
+
+def _encrypted_documents(
+    data: RepresentationSubmitIn, required: dict[str, tuple[str, str]]
+) -> tuple[dict[str, bytes | None], list[Problem]]:
+    """Each document decoded and encrypted (``None`` when it is not sent), and the broken rules of the documents."""
     stored: dict[str, bytes | None] = {}
+    problems: list[Problem] = []
     for name in RepresentationGrant.DOCUMENTS:
         value = getattr(data.documents, name)
         stored[name] = None
@@ -162,19 +203,7 @@ def _checked(data: RepresentationSubmitIn) -> dict[str, Any]:  # noqa: C901
             problems.append(
                 (f"documents.{name}", *_document_refusal(name, refused.code))
             )
-    if problems:
-        raise fields_refused(
-            {field: message for field, _code, message in problems},
-            code=problems[0][1],
-        )
-    return {
-        "taxpayer_tax_id": taxpayer,
-        "taxpayer_name": data.taxpayer_name.strip(),
-        "signer_tax_id": signer_tax_id,
-        "signer_name": data.signer_name.strip(),
-        "signer_document_type": document_type,
-        **stored,
-    }
+    return stored, problems
 
 
 def _document_refusal(name: str, code: str) -> tuple[str, str]:

@@ -145,25 +145,32 @@ def _fields(error: pydantic.ValidationError) -> dict[str, str]:
     return fields
 
 
-@csrf_exempt
-@never_cache
-def representation(request: HttpRequest, hub_id: UUID) -> JsonResponse:  # noqa: C901, PLR0911
+def _refused_by_headers(request: HttpRequest, hub_id: UUID) -> JsonResponse | None:
+    """405 for another method, then the refusal of the ``Content-Length``, then 401 for headers that cannot be
+    signed: nothing beyond the ceiling, nor from a call that cannot be signed, is read."""
     refused = _not_allowed(request, "POST")
-    if refused is not None:
-        return refused
-    # The headers before the body: nothing beyond the ceiling, nor from a call that cannot be signed, is read.
-    refused = _stated_length(request, hub_id)
-    if refused is not None:
-        return refused
-    if not may_be_signed(
+    if refused is None:
+        refused = _stated_length(request, hub_id)
+    if refused is None and not may_be_signed(
         request.headers, now=int(time.time()), max_age=settings.INTERNAL_SIGNATURE_MAX_AGE_SECONDS
     ):
-        return _unauthorized(request)
+        refused = _unauthorized(request)
+    return refused
+
+
+def _signed_body(request: HttpRequest, hub_id: UUID) -> bytes | JsonResponse:
+    """The body of the upload once its headers allow reading it and its signature holds, or the refusal."""
+    refused = _refused_by_headers(request, hub_id)
+    if refused is not None:
+        return refused
     body = _body(request, hub_id)
-    if isinstance(body, JsonResponse):
+    if isinstance(body, JsonResponse) or _signed(request, body):
         return body
-    if not _signed(request, body):
-        return _unauthorized(request)
+    return _unauthorized(request)
+
+
+def _submission(body: bytes, hub_id: UUID) -> RepresentationSubmitIn | JsonResponse:
+    """The upload as the command's input, for the business of the path, or 400/422."""
     try:
         payload = json.loads(body)
     except ValueError:
@@ -173,12 +180,15 @@ def representation(request: HttpRequest, hub_id: UUID) -> JsonResponse:  # noqa:
     # The v1 signature covers the body only: a body that names a business must name the one of the path.
     if payload.get("hub_id", str(hub_id)) != str(hub_id):
         return _error(400, "invalid_request", "The body names another business than the path.")
-    language = translation.get_language_from_request(request)
     try:
-        data = RepresentationSubmitIn.model_validate({**payload, "hub_id": hub_id})
+        return RepresentationSubmitIn.model_validate({**payload, "hub_id": hub_id})
     except pydantic.ValidationError as broken:
         return _error(422, "invalid_payload", "Invalid payload", fields=_fields(broken))
-    ctx = replace(system_ctx_for(hub_id), language=language)
+
+
+def _filed(request: HttpRequest, hub_id: UUID, data: RepresentationSubmitIn) -> JsonResponse:
+    """Runs ``fiscal.representation.submit`` as the platform, in the language the Hub asks: 201 or its refusal."""
+    ctx = replace(system_ctx_for(hub_id), language=translation.get_language_from_request(request))
     try:
         result = representation_grants.representation_submit(ctx, data)
     except OperationError as refusal:
@@ -186,6 +196,18 @@ def representation(request: HttpRequest, hub_id: UUID) -> JsonResponse:  # noqa:
         return JsonResponse(refusal.envelope(), status=refusal.status)
     logger.info("internal.fiscal.representation hub=%s version=%s", hub_id, result.version)
     return JsonResponse(result.model_dump(mode="json"), status=201)
+
+
+@csrf_exempt
+@never_cache
+def representation(request: HttpRequest, hub_id: UUID) -> JsonResponse:
+    body = _signed_body(request, hub_id)
+    if isinstance(body, JsonResponse):
+        return body
+    data = _submission(body, hub_id)
+    if isinstance(data, JsonResponse):
+        return data
+    return _filed(request, hub_id, data)
 
 
 @csrf_exempt
