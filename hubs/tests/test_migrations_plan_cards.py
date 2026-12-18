@@ -16,6 +16,7 @@ from hubs.tests.data_migrations import (
     COPY_0021,
     COPY_0026,
     COPY_0029,
+    COPY_0043,
     DATABASE_LINE_PLANS,
     FEATURES_0026,
     LINES_0013,
@@ -172,14 +173,15 @@ class TestThePaidCardsStopPromisingInfrastructure:
 
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_the_paid_cards_and_forward_again():
-    """``migrate hubs 0019`` and back: the cards read 0013's words again, then 0020's."""
+    """``migrate hubs 0019`` and back: the cards read 0013's words again, then 0020's, with Enterprise's description
+    as 0043 leaves it."""
     from hubs.models import Plan
 
     call_command("migrate", "hubs", "0019", verbosity=0)
     assert _cards_of(Plan) == COPY_0013
 
     call_command("migrate", "hubs", verbosity=0)
-    assert _cards_of(Plan) == COPY_0020
+    assert _cards_of(Plan) == {slug: {**columns, **COPY_0043.get(slug, {})} for slug, columns in COPY_0020.items()}
 
 
 # --- 0021: the cards on sale say what every plan gives ---------------------------------------------
