@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:f3011f4d1da2e55ae7629997fe08cdb3a9003776ed9c2a6ad8f78fcfc3cf8bdb -->
+<!-- generated from WORKBOOK.md sha256:ffaf99640773ed40ee18640c13e30153577580e94d144482f5ecf6ebf50762c5 -->
 
 ## What it is for and who it is for
 
@@ -230,7 +230,6 @@ Steps:
 1. A person of ERPlora edits in the admin the **tax rules** (country, region, category, rate, subject or not, from and until) and the **categories**. The most specific rule wins.
 2. The list shows what is needed to operate and is filtered by country and category; two rules of the same territory starting on the same day are refused when saving.
 3. Every sale reads the table at that moment: a territory without a rule in force is not sold to.
-4. Every day, the **review of the table** looks at every possible sale and goes red for the team, saying what to fix and where, if the rule of the invoicing country is missing, if the Canary Islands, Ceuta or Melilla stop going out without VAT (rule deleted, deactivated, marked as subject or a postal code that no longer recognises them) or if a country with a registered payer has no rate. A country only covered by the general backstop rate is a warning, not a failure.
 In: the table and the businesses' billing details.
 Out: the table changed.
 If it fails: deactivating a territory's rule makes every sale to it be refused from that moment.
