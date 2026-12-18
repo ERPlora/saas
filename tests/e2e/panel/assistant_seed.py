@@ -30,28 +30,12 @@ the account.
   the spec asks the assistant to cancel, so its card shows what cancelling will do (BILLING-F13). ``clear`` also removes
   that invoice and that payer, which outlive a business. Its JSON adds what the invoice owes, in cents.
 
-- ``real [<language>]``: the QA battery with the real model (``assistant-battery.spec.ts``, only with
-  ``QA_REAL_PROVIDER=1``, never in the CI), on the run's own e2e database only (``saas_…_e2e…``; the shared ``saas`` is
-  refused). ``staff`` plus the real providers, each chosen through the gateway's operations: «Anthropic»
-  (``anthropic``, reading ``ANTHROPIC_API_KEY``) with ``claude-haiku-5-5`` answering at its prices, as in production,
-  and «OpenAI» (``openai``, reading ``OPENAI_API_KEY``) with ``gpt-5.4-mini`` as the fallback. The keys stay in the runner's environment, which the
-  run's servers inherit: the seed only checks that each variable is exported, and never reads a key out. With
-  ``QA_ANSWER_MODEL`` (``answer_choice``) the model under test answers instead, alone (no fallback, so a turn it fails
-  is its failure), on a provider of its own (``qa-answer``) of ``QA_ANSWER_KIND`` at ``QA_ANSWER_BASE_URL``, reading
-  its key from ``QA_ANSWER_KEY_ENV`` (one of the variables of the AI keys) and with its prices (``QA_ANSWER_PRICE_IN``,
-  ``QA_ANSWER_PRICE_OUT``, USD per million tokens) typed on its model as the admin does. Then
-  ``e2e-assistant-qa-battery``, an account like any other in ``language``, owner of one working business on the Free
-  plan, «QA Base», with ``INVITED`` invited and not answered yet. Prints one line of JSON: the owner's email, the
-  business, its address and the models.
-
 No action writes a key: every provider reads its own from the environment of the run's servers.
 """
 
 import json
 import os
-import re
 import sys
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 SAAS_DIR = Path(__file__).resolve().parents[3]
@@ -64,40 +48,12 @@ DEMO = "demo-0e2ea55e"
 #: The Stripe ids ``paying`` gives its business, the run's own (``clear`` finds by them what outlives the business).
 STRIPE_PREFIX = {"customer": "cus_e2e_assistant_", "subscription": "sub_e2e_assistant_", "invoice": "in_e2e_assistant_"}
 VIEW_ONLY = ("view_aiprovider", "view_aimodel", "view_airoutingpolicy")
-#: The real providers of ``real``, each with the variable of the environment its key is read from.
-HAIKU = {
-    "slug": "anthropic",
-    "name": "Anthropic",
-    "kind": "anthropic",
-    "base_url": "",
-    "model": "claude-haiku-5-5",
-    "display_name": "Claude Haiku 5.5",
-    "key": "ANTHROPIC_API_KEY",
-}
-OPENAI = {
-    "slug": "openai",
-    "name": "OpenAI",
-    "kind": "openai",
-    "base_url": "",
-    "model": "gpt-5.4-mini",
-    "display_name": "GPT-5.4 mini",
-    "key": "OPENAI_API_KEY",
-}
-#: The model that answers ``real`` without any ``QA_ANSWER_*`` variable: production's, with OpenAI's in reserve.
-PRODUCTION = {**HAIKU, "price_in": Decimal("0.10"), "price_out": Decimal("0.50"), "fallback": True}
-#: The provider of a model under test, apart from production's.
-COMPARED_SLUG = "qa-answer"
-KINDS = ("openai", "anthropic", "gemini", "deepseek")
-COMPARED_NEEDS = ("QA_ANSWER_KIND", "QA_ANSWER_KEY_ENV", "QA_ANSWER_PRICE_IN", "QA_ANSWER_PRICE_OUT")
-#: Who ``real`` leaves invited to «QA Base»: the probes that resend, re-role or withdraw an invitation name them, so
-#: none of them depends on an invitation another probe sent (a failed probe restarts the worker, and its seed).
+#: Who ``invited`` leaves invited to the owner's business, not answered yet.
 INVITED = (
     ("jorge", "Jorge", "Pastor", "hub_employee"),
     ("tom", "Tom", "Baker", "hub_employee"),
     ("marina", "Marina", "Soto", "hub_accountant"),
 )
-#: The run's own e2e database (tests/e2e/stack.ts, ``isE2eDatabase``): the only one ``real`` writes real keys into.
-E2E_DATABASE = re.compile(r"^saas(?:_[a-z0-9]+)*_e2e(?:_[a-z0-9]+)*$")
 
 
 def setup_django() -> None:
@@ -117,7 +73,7 @@ def clear() -> None:
     from hubs.models import BillingProfile, Hub
 
     AssistantUsage.objects.filter(demo=DEMO).delete()
-    # Its businesses, also the ones the assistant created for an account of this seed (the battery's «QA Asistente 31»).
+    # Its businesses, also the ones the assistant created for an account of this seed.
     owned = Hub.objects.filter(members__user__email__startswith=PREFIX, members__user__email__endswith=DOMAIN)
     slugs = Q(slug__startswith=BUSINESS_PREFIX) | Q(pk__in=owned.values("pk"))
     # What ``paying`` leaves outlives the business (``SET_NULL``): its invoice and its payer go by their own ids.
@@ -327,151 +283,6 @@ def _invited(hub, owner) -> None:
         )
 
 
-def keys_exported(choice: dict, environ) -> None:
-    """Refuses ``real`` when the runner lacks a key it needs (the run's servers inherit its environment): the one of
-    the model that answers and OpenAI's. A refusal names only the variable, never a key."""
-    for name in dict.fromkeys((choice["key"], OPENAI["key"])):
-        if not environ.get(name, "").strip():
-            sys.exit(f"real: export {name} (see tests/e2e/README.md, «El asistente con el modelo de verdad»)")
-
-
-def _chosen(ctx, provider, model: dict):
-    """``model`` of ``provider``, chosen as the admin does (``assistant.model.select``)."""
-    from assistant import services
-    from assistant.models import AIModel
-    from assistant.schemas import ListedModel, ModelSelectIn
-
-    listed = ListedModel(model_id=model["model"], display_name=model["display_name"])
-    services.model_choice.model_select(ctx, ModelSelectIn(provider=provider.pk, listed=[listed], selected=[model["model"]]))
-    return AIModel.objects.get(provider=provider, model_id=model["model"])
-
-
-def e2e_only(action: str, database: str | None = None) -> None:
-    """Refuses ``action`` (``real``) on any database but the run's own e2e one (``database``, the configured one by
-    default): never the shared ``saas`` of a developer."""
-    if database is None:
-        from django.conf import settings
-
-        database = settings.DATABASES["default"]["NAME"]
-    if not E2E_DATABASE.match(database):
-        sys.exit(f"{action}: only on the run's own e2e database (saas_…_e2e…), never on {database!r}")
-
-
-def _price(environ, name: str):
-    try:
-        value = Decimal(environ.get(name, "").strip())
-    except InvalidOperation:
-        value = None
-    if value is None or not value.is_finite() or value < 0:
-        sys.exit(f"{name} is a price in USD per million tokens, 0 or more (see tests/e2e/README.md)")
-    return value
-
-
-def answer_choice(environ) -> dict:
-    """The model that answers ``real``: production's without any ``QA_ANSWER_*`` variable; with ``QA_ANSWER_MODEL``,
-    the model under test, alone, at its address and prices. A half-given choice is refused, naming what is missing."""
-    model = environ.get("QA_ANSWER_MODEL", "").strip()
-    if not model:
-        stray = sorted(name for name, value in environ.items() if name.startswith("QA_ANSWER_") and value.strip())
-        if stray:
-            sys.exit(f"{', '.join(stray)} without QA_ANSWER_MODEL: name the model under test, or unset them")
-        return dict(PRODUCTION)
-    if missing := [name for name in COMPARED_NEEDS if not environ.get(name, "").strip()]:
-        sys.exit(f"a model under test needs {', '.join(missing)} (see tests/e2e/README.md)")
-    kind, key = environ["QA_ANSWER_KIND"].strip(), environ["QA_ANSWER_KEY_ENV"].strip()
-    if kind not in KINDS:
-        sys.exit(f"QA_ANSWER_KIND {kind!r} is none of {', '.join(KINDS)}")
-    from assistant.models import KEY_VARIABLES
-
-    if key not in KEY_VARIABLES:
-        sys.exit(f"QA_ANSWER_KEY_ENV names the variable the run's servers read the key from: one of {', '.join(KEY_VARIABLES)}")
-    return {
-        "slug": COMPARED_SLUG,
-        "name": "QA answer",
-        "kind": kind,
-        "base_url": environ.get("QA_ANSWER_BASE_URL", "").strip(),
-        "model": model,
-        "display_name": model,
-        "key": key,
-        "price_in": _price(environ, "QA_ANSWER_PRICE_IN"),
-        "price_out": _price(environ, "QA_ANSWER_PRICE_OUT"),
-        "fallback": False,
-    }
-
-
-def _answering(choice: dict):
-    """The provider of ``choice``, added or set as the admin's form does: its fields validated (the address over
-    https, the variable of its key)."""
-    from assistant.models import AIProvider
-
-    provider = AIProvider.objects.filter(slug=choice["slug"]).first() or AIProvider(slug=choice["slug"])
-    provider.name, provider.kind, provider.base_url = choice["name"], choice["kind"], choice["base_url"]
-    provider.key_variable = choice["key"]
-    provider.is_enabled = True
-    provider.full_clean()
-    provider.save()
-    return provider
-
-
-def _priced(model, choice: dict) -> None:
-    """The prices of ``choice`` typed on its model, as the admin does (no operation sets them); none given, none set."""
-    from assistant.models import AIModel
-
-    if choice["price_in"] is not None:
-        AIModel.objects.filter(pk=model.pk).update(
-            price_input_per_1m=choice["price_in"], price_output_per_1m=choice["price_out"]
-        )
-
-
-def _number(price):
-    return None if price is None else float(price)
-
-
-def _answer_said(provider, model, fallback, choice: dict) -> dict:
-    """What the run's report says of the model that answered."""
-    return {
-        "provider": provider.slug,
-        "kind": provider.kind,
-        "model": model.model_id,
-        "base_url": provider.base_url,
-        "price_in": _number(choice["price_in"]),
-        "price_out": _number(choice["price_out"]),
-        "fallback": fallback.model_id if fallback else None,
-    }
-
-
-def real(choice: dict, language: str = "es") -> dict:
-    from django.contrib.auth import get_user_model
-    from live.context import OperationContext, Scope
-
-    from assistant import services
-    from assistant.schemas import PolicyIn
-
-    staff()
-    admin = get_user_model().objects.get(email=f"{PREFIX}admin{DOMAIN}")
-    # The member of the staff acting, as ``assistant.admin.staff.staff_context`` builds it for the admin's pages.
-    ctx = OperationContext(
-        scope=Scope("user", str(admin.pk)), actor=admin, permissions=frozenset({"assistant.manage"}), language="en"
-    )
-    answering = _answering(choice)
-    openai = _answering(OPENAI)
-    answers = _chosen(ctx, answering, choice)
-    _priced(answers, choice)
-    fallback = _chosen(ctx, openai, OPENAI) if choice["fallback"] else None
-    services.model_choice.policy_update(ctx, PolicyIn(active_model=answers.pk, fallback_model=fallback.pk if fallback else None))
-
-    owner, hub = _owner_with_business("qa-battery", ("Quique", "Battery"), "QA Base", "qa-base", language)
-    _invited(hub, owner)
-    return {
-        "owner": owner.email,
-        "business": hub.name,
-        "slug": hub.slug,
-        "model": f"{answers.model_id} ({answering.name})",
-        "fallback": f"{fallback.model_id} ({openai.name})" if fallback else "none",
-        "answer": _answer_said(answering, answers, fallback, choice),
-    }
-
-
 def main(action: str, address: str, language: str) -> None:
     setup_django()
     from django.conf import settings
@@ -488,14 +299,9 @@ def main(action: str, address: str, language: str) -> None:
         "panel": lambda: panel(address, language),
         "invited": lambda: invited(address, language),
         "paying": lambda: paying(address, language),
-        "real": lambda: real(choice, language),
     }
     if action not in actions:
         sys.exit(f"unknown action {action!r}: one of {', '.join(actions)}")
-    choice = answer_choice(os.environ) if action == "real" else PRODUCTION
-    if action == "real":
-        e2e_only(action)
-        keys_exported(choice, os.environ)
     with transaction.atomic():
         clear()
         made = actions[action]()
@@ -504,6 +310,5 @@ def main(action: str, address: str, language: str) -> None:
 
 if __name__ == "__main__":
     action = sys.argv[1] if len(sys.argv) > 1 else "staff"
-    # ``real`` takes no provider address: ``real [<language>]``.
-    rest = ["", *sys.argv[2:]] if action == "real" else sys.argv[2:]
+    rest = sys.argv[2:]
     main(action, rest[0] if rest else "", rest[1] if len(rest) > 1 else "es")

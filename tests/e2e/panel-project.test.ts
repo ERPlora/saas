@@ -99,40 +99,10 @@ describe('panelServers', () => {
     expect(E2E_AI_KEY).toMatch(/^sk-e2e-/);
   });
 
-  it("with QA_REAL_PROVIDER=1 leaves the AI keys to the runner's environment", () => {
-    // assistant-battery.spec.ts: the runner exports the real keys (tests/e2e/README.md) and the servers inherit them.
-    const real = Object.fromEntries(
-      panelServers(SAAS_DIR, 5225, STACK, { QA_REAL_PROVIDER: '1' }).map((server) => [server.name, server]),
-    );
-    for (const name of ['panel-django', 'panel-mfa-django']) {
-      for (const variable of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'DEEPSEEK_API_KEY', 'DASHSCOPE_API_KEY']) {
-        expect(real[name].env, `${name} ${variable}`).not.toHaveProperty(variable);
-      }
-    }
-  });
-
   it("gives each account 2 messages a month with the panel's assistant, so a spec spends them (ASSISTANT-F26)", () => {
     // assistant-panel.spec.ts asks twice, then sees the month spent; the panel's twin with the second factor too.
     expect(servers(5225)['panel-django'].env).toMatchObject({ ASSISTANT_ACCOUNT_MESSAGES: '2' });
     expect(servers(5225)['panel-mfa-django'].env).toMatchObject({ ASSISTANT_ACCOUNT_MESSAGES: '2' });
-  });
-
-  it("with QA_REAL_PROVIDER=1 names the real «openai» as the services' provider and gives production's 30 messages", () => {
-    // assistant-battery.spec.ts: the services' provider is the real one the seed keeps, and the battery's questions
-    // fit in the month of an account as in production. Both Djangos, so the twin never answers with the fake one.
-    const real = Object.fromEntries(
-      panelServers(SAAS_DIR, 5225, STACK, { QA_REAL_PROVIDER: '1' }).map((server) => [server.name, server]),
-    );
-    for (const name of ['panel-django', 'panel-mfa-django']) {
-      expect(real[name].env).toMatchObject({ ASSISTANT_ACCOUNT_MESSAGES: '30' });
-    }
-  });
-
-  it('keeps the e2e provider and the 2 messages when QA_REAL_PROVIDER is not 1', () => {
-    const fake = Object.fromEntries(
-      panelServers(SAAS_DIR, 5225, STACK, { QA_REAL_PROVIDER: '0' }).map((server) => [server.name, server]),
-    );
-    expect(fake['panel-django'].env).toMatchObject({ ASSISTANT_ACCOUNT_MESSAGES: '2' });
   });
 
   it('keeps 5174 by default', () => {
