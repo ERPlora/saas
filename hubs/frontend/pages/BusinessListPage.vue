@@ -22,6 +22,9 @@ import {
   formatDateTime,
   InlineFeedback,
   StatusPill,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { AppPage, HubIcon, toastError, toastSuccess, useSurface } from '@erplora/ui/shell';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
@@ -41,8 +44,8 @@ import { useRouter } from 'vue-router';
 
 import { BUSINESSES } from '../../../accounts/frontend/paths';
 import { useLiveState } from '../../../frontend/live-state';
-import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
-import type { BusinessDetailOut, BusinessRowOut, InvitationOut, OwnershipOfferOut } from '../../../frontend/sdk-types/hubs';
+import { choosesPageSize } from '../../../frontend/page-sizes';
+import type { BusinessDetailOut, BusinessRowOut, BusinessSort, InvitationOut, OwnershipOfferOut } from '../../../frontend/sdk-types/hubs';
 import { opensAtAll, reasonDate, reasonKey, statusPill } from '../business-status';
 import BusinessCreateForm from '../components/BusinessCreateForm.vue';
 import BusinessCreateModal from '../components/BusinessCreateModal.vue';
@@ -63,10 +66,10 @@ const { open, opening } = useOpenBusiness();
 const restore = useCommand('hubs.business.restore');
 
 // ── The list ──────────────────────────────────────────────────────────────────────────────────
-const table = useServerTable({ pageSize: 50, pageSizes: PAGE_SIZES, sorts: ['name', 'status', 'last_opened_at'] });
-const { search, query, searched } = table;
-const live = useLive('hubs.business.list', () => ({ ...table.params.value, ...searched() }));
-const listQuery = table.listQuery('hubs.business.list', searched);
+const table = useServerTable<BusinessSort>({ pageSize: 50 });
+const { search } = table;
+const paging = tablePaging(table);
+const live = useLiveList('hubs.business.list', () => table.query.value, () => table.windows.value);
 
 const state = useLiveState(live, { isEmpty: (data) => data.rows.length === 0 });
 /** Why the list could not be loaded: the server's sentence, or the connection hint after the time limit. */
@@ -76,7 +79,6 @@ const rows = computed<BusinessRowOut[]>(() => live.data.value?.rows ?? []);
 const invitations = computed<InvitationOut[]>(() => live.data.value?.invitations ?? []);
 const offers = computed<OwnershipOfferOut[]>(() => live.data.value?.ownership_offers ?? []);
 const searching = computed(() => search.value.trim() !== '');
-table.followResult(live.data);
 
 const columns = computed(() => [
   { key: 'name', label: t('hubs.list.columns.name'), cell: 'name', sortable: true },
@@ -240,7 +242,7 @@ onIonViewWillEnter(entered);
       />
 
       <DataTable
-        v-model:search="query"
+        v-model:search="search"
         testid="businesses"
         server-side
         searchable
@@ -248,26 +250,18 @@ onIonViewWillEnter(entered);
         fill
         :rows="rows"
         :total="live.data.value?.total ?? 0"
-        :page="table.page.value"
-        :page-size="table.pageSize.value"
+        v-bind="paging"
         :page-size-options="PAGE_SIZES"
-        :page-size-chooser="table.pageSizeChooser(live.data.value?.total ?? 0)"
-        :max-window="MAX_ROWS"
-        :sort="table.sorted.value?.sort"
-        :sort-dir="table.sorted.value?.dir"
+        :page-size-chooser="choosesPageSize(PAGE_SIZES, live.data.value?.total ?? 0)"
         :loading="state.loading.value"
         :error="loadError"
         :search-placeholder="$t('hubs.list.search')"
         :labels="labels"
         :entity-label="entityLabel"
-        :list-query="listQuery"
+        :list-query="{ operation: 'hubs.business.list', params: { ...table.query.value } }"
         :columns="columns"
         :actions="actions"
         route-query
-        @page-change="table.goToPage"
-        @load-more="table.loadMore"
-        @page-size-change="table.setPageSize"
-        @sort-change="table.setSort"
         @add="startCreate"
         @action="onAction"
         @retry="state.retry()"
@@ -341,7 +335,7 @@ onIonViewWillEnter(entered);
               <ion-button
                 data-testid="businesses-show-all"
                 fill="outline"
-                @click="query = ''"
+                @click="search = ''"
               >
                 <HubIcon
                   slot="start"

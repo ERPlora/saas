@@ -19,6 +19,9 @@ import {
   type DataTableFilters,
   InlineFeedback,
   StatusPill,
+  tablePaging,
+  useLiveList,
+  useServerTable,
 } from '@erplora/ui/components';
 import { HubIcon, useSurface, WebOnly } from '@erplora/ui/shell';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
@@ -29,9 +32,9 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { BILLING, STORE } from '../../../accounts/frontend/paths';
 import { useLiveState } from '../../../frontend/live-state';
-import { MAX_ROWS, useServerTable } from '../../../frontend/server-table';
+import { choosesPageSize } from '../../../frontend/page-sizes';
 import { useErrorText } from '../../../hubs/frontend/error-text';
-import type { InvoiceFilterIn, InvoicePaymentStatus, InvoiceRowOut } from '../../../frontend/sdk-types/billing-invoices';
+import type { InvoiceFilterIn, InvoicePaymentStatus, InvoiceRowOut, InvoiceSort } from '../../../frontend/sdk-types/billing-invoices';
 import { formatDate } from '../format';
 import { useInvoicePdfs, useSelectedPdfs } from '../invoice-pdfs';
 import { formatAmount, invoiceBusinesses, invoiceName, invoicePill, yearOptions } from '../invoices';
@@ -72,8 +75,19 @@ const year = computed(() => {
 });
 const years = yearOptions();
 
-const table = useServerTable({ pageSize: 25, pageSizes: PAGE_SIZES, sorts: ['number', 'date', 'business', 'total_cents', 'status'] });
-const { search, query } = table;
+/** The filters of the address, as the list read takes them: other filters, other invoices, from the first page. */
+const addressFilters = computed<InvoiceFilterIn>(() => ({
+  ...(hubId.value ? { hub_id: hubId.value } : {}),
+  ...(status.value ? { status: status.value } : {}),
+  ...(year.value ? { year: year.value } : {}),
+}));
+const table = useServerTable<InvoiceSort>({
+  pageSize: 25,
+  filters: () => addressFilters.value,
+  narrowed: () => Object.keys(addressFilters.value).length > 0,
+});
+const { search, filtered } = table;
+const paging = tablePaging(table);
 
 const filterFields = computed<DataTableFilterField[]>(() => [
   {
@@ -106,33 +120,16 @@ function showAll(): void {
   void router.replace({ path: route.path, query: next });
 }
 
-const filters = computed<InvoiceFilterIn>(() => ({
-  ...(hubId.value ? { hub_id: hubId.value } : {}),
-  ...(status.value ? { status: status.value } : {}),
-  ...(year.value ? { year: year.value } : {}),
-  ...(search.value.trim() ? { search: search.value.trim() } : {}),
-}));
-const filtered = computed(() => Object.keys(filters.value).length > 0);
-const listQuery = table.listQuery('billing.invoice.list', () => filters.value);
-
-// Other filters, other invoices: from the first page, nothing selected.
-watch(
-  () => [hubId.value, status.value, year.value],
-  () => {
-    table.goToPage(0);
-    selected.value = [];
-  },
-);
+// Other filters, other invoices: nothing selected.
+watch(addressFilters, () => (selected.value = []));
 
 // ── The list ────────────────────────────────────────────────────────────────────────────────────
-const live = useLive('billing.invoice.list', () => ({ ...filters.value, ...table.params.value }));
+const live = useLiveList('billing.invoice.list', () => table.query.value, () => table.windows.value);
 const rows = computed<InvoiceRowOut[]>(() => live.data.value?.rows ?? []);
 /** Loading, failed (the query, the stream, or nothing in time) or a real answer: never «No invoices yet» on a
  *  failure. The businesses only feed the filter: their failure blocks nothing. */
 const state = useLiveState(live, { isEmpty: (data) => data.total === 0 });
 const loadError = computed(() => (state.failed.value ? text(state.error.value) || t('billing.load.reason') : undefined));
-
-table.followResult(live.data);
 
 const columns = computed(() => [
   {
@@ -255,7 +252,7 @@ function creditNoteLabel(row: InvoiceRowOut): string {
 
 /** The invoice a credit note rectifies, found by its number. */
 function showRectified(number: string): void {
-  query.value = number;
+  search.value = number;
 }
 
 // ── Files ───────────────────────────────────────────────────────────────────────────────────────
@@ -300,7 +297,7 @@ const freeBusiness = computed(() => {
     </InlineFeedback>
 
     <DataTable
-      v-model:search="query"
+      v-model:search="search"
       v-model:selected="selected"
       testid="invoices"
       server-side
@@ -310,13 +307,9 @@ const freeBusiness = computed(() => {
       :title="$t('billing.invoices.title')"
       :rows="rows"
       :total="live.data.value?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
+      v-bind="paging"
       :page-size-options="PAGE_SIZES"
-      :max-window="MAX_ROWS"
-      :page-size-chooser="table.pageSizeChooser(live.data.value?.total ?? 0)"
-      :sort="table.sorted.value?.sort"
-      :sort-dir="table.sorted.value?.dir"
+      :page-size-chooser="choosesPageSize(PAGE_SIZES, live.data.value?.total ?? 0)"
       :filters="tableFilters"
       :filter-fields="filterFields"
       :hide-toolbar-when-empty="!filtered"
@@ -327,13 +320,9 @@ const freeBusiness = computed(() => {
       :entity-label="entityLabel"
       :columns="columns"
       :actions="actions"
-      :list-query="listQuery"
+      :list-query="{ operation: 'billing.invoice.list', params: { ...table.query.value } }"
       route-query
       @update:filters="unknownAsked = null"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @action="onAction"
       @retry="state.retry()"
     >

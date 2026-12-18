@@ -195,8 +195,17 @@ async function moreSessions(email: string, count: number): Promise<number> {
   return Number(made);
 }
 
+/** Scrolls the page around the list to its bottom, as a person would: the table asks for the next rows. */
+async function scrollToEnd(page: Page): Promise<void> {
+  await page.locator('ion-infinite-scroll').first().evaluate(async (el) => {
+    const content = el.closest<HTMLElement & { getScrollElement: () => Promise<HTMLElement> }>('ion-content');
+    const scroller = await content?.getScrollElement();
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+  });
+}
+
 // flow: none — regression test: with too many sessions the list said «The result exceeds 262144 bytes».
-test('with more sessions than a page, «Active sessions» loads, this one first, and pages', async ({ page }) => {
+test('with more sessions than a page, «Active sessions» loads, this one first: a desk pages, a phone grows past the 100th', async ({ page }) => {
   const errors = watchPageErrors(page);
   const account = panelAccount('carlos');
   await signIn(page.request, account);
@@ -214,20 +223,16 @@ test('with more sessions than a page, «Active sessions» loads, this one first,
     await settled(page);
     await page.screenshot({ path: shot(`FIX-SAAS-SESSIONS-RESULT-TOO-BIG-${viewport.width}`) });
     if (viewport.width < 640) {
-      // More sessions than one page of the server holds (100): the phone pages too, the end of its scroll never asks
-      // for rows that would not come, and every session stays reachable — here past the 100th.
-      const table = page.locator('.data-table').filter({ has: rows.first() });
-      await expect(table.locator('ion-infinite-scroll')).toHaveJSProperty('disabled', true);
-      await expect(pager.locator('.data-table__page-of')).toHaveText('1 / 73');
-      for (let n = 0; n < 4; n += 1) await page.getByTestId('sessions-page-next').click();
-      await expect(pager).toContainText('Showing 101–125 of');
-      await expect(pager.locator('.data-table__page-of')).toHaveText('5 / 73');
-      await expect(rows).toHaveCount(25);
-      await expect(rows.filter({ hasText: 'This session' })).toHaveCount(0);
+      // More sessions than one read of the server holds (100): the phone keeps growing at the end of its scroll,
+      // past the 100th too, with no pages.
+      await expect(page.getByTestId('sessions-page-next')).toHaveCount(0);
+      for (const shown of [50, 75, 100, 125]) {
+        await scrollToEnd(page);
+        await expect(rows).toHaveCount(shown);
+      }
+      await expect(rows.first()).toContainText('This session');
       await settled(page);
-      await page.screenshot({ path: shot(`FIX-SAAS-SESSIONS-RESULT-TOO-BIG-${viewport.width}-page-5`) });
-      await page.getByTestId('sessions-page-prev').click();
-      await expect(pager).toContainText('Showing 76–100 of');
+      await page.screenshot({ path: shot(`FIX-SAAS-SESSIONS-RESULT-TOO-BIG-${viewport.width}-past-100`) });
     } else {
       await page.getByTestId('sessions-page-next').click();
       await expect(pager).toContainText('Showing 26–50 of');
