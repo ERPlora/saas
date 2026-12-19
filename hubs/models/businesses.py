@@ -24,8 +24,8 @@ class Hub(models.Model):
     set in the command's transaction, cleared when the Hub acknowledges it, retried by
     ``reconcile_hub_states`` meanwhile.
 
-    ERPlora's own business (``is_platform``) is kept only for its people: it has no plan nor payer, and the Hub gets
-    nothing of it but who they are (``services.platform_business``).
+    ERPlora's own business (``is_platform``) is kept for its people and its WhatsApp: it has no plan nor payer, and the
+    Hub gets nothing else of it (``services.platform_business``).
     """
 
     class Status(models.TextChoices):

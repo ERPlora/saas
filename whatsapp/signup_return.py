@@ -23,9 +23,9 @@ from django.http import HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
-from live.slugs import validate_hub_slug
 
 from accounts.queries.hub_links import hub_origin
+from accounts.services.hub_jump import is_hub_slug
 
 #: The type of the message the Hub's page waits for (``RETURN_TYPE`` of its ``lib/metaSignup.ts``).
 MESSAGE_TYPE = "erplora.whatsapp.signup"
@@ -51,14 +51,11 @@ def signup_return(request: HttpRequest) -> HttpResponse:
 
 def _handed(query: QueryDict) -> dict | None:
     """What the page posts (``message``) and to which origin (``target``), or ``None``: a ``state`` that names no
-    hub that could have opened the window (reserved names and demos included), or neither a code nor a reason."""
+    hub that could have opened the window (demos, and reserved names but ERPlora's own business's), or neither a code
+    nor a reason."""
     state = query.get("state", "")
     found = STATE.fullmatch(state)
-    if not found:
-        return None
-    try:
-        slug = validate_hub_slug(found["slug"])
-    except ValueError:
+    if not found or not is_hub_slug(found["slug"]):
         return None
     code = query.get("code", "").strip()
     error = query.get("error", "").strip()[:MAX_ERROR]
@@ -71,4 +68,4 @@ def _handed(query: QueryDict) -> dict | None:
         message = {"type": MESSAGE_TYPE, "state": state, "error": error, "error_description": reason}
     else:
         return None
-    return {"message": message, "target": hub_origin(slug)}
+    return {"message": message, "target": hub_origin(found["slug"])}
