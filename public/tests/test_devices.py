@@ -1,8 +1,8 @@
 """``/devices/``: the hardware that works with ERPlora out of the box (public/devices.py, PUBLIC-F39).
 
 A page without data. It names only what has been checked: a model that is still being confirmed is not
-written, a tablet is named by its class (brand and screen size), never by a model number, and a store
-link goes in only when that store's search returns the model or the class.
+written, the tablets it recommends are the models we use, and a store link goes in only when that store's
+search returns the model. The kit photo and the ERPlora dock are in test_devices_kit.py.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils import translation
 
-from public import devices
+from public import appdist, devices
 from public.tests.pages import page, untranslated
 from public.tests.template_messages import template_messages
 
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.django_db
 
 TEMPLATE = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "devices" / "index.html"
 PATH = "/devices/"
-STORE_HOSTS = ("amazon.es", "pccomponentes.com")
+STORE_HOSTS = ("amazon.es", "pccomponentes.com", "aliexpress.com")
 MICROSOFT_STORE_ID = "9P5C0XP1GS69"
 
 
@@ -95,11 +95,12 @@ def test_the_description_of_the_page_names_the_phone_and_the_computer_too(client
     ) in html
 
 
-def test_the_page_has_its_six_blocks_in_order(client):
+def test_the_page_has_its_seven_blocks_in_order(client):
     html = page(client, PATH)
 
     assert re.findall(r'<section id="([\w-]+)"', html) == [
         "tablets",
+        "dock",
         "phone",
         "computer",
         "receipt-printers",
@@ -127,14 +128,27 @@ def test_no_printer_left_out_until_it_is_tested_or_sold_on_amazon_is_named(clien
         assert left_out not in html, left_out
 
 
-@pytest.mark.parametrize("language", ["en", "es"])
-def test_no_tablet_model_number_is_named_nor_searched(client, language):
-    html = page(client, PATH, language=language)
-    main = html[html.index("<main") : html.index("</main>")]
-    without_icons = re.sub(r"<svg\b.*?</svg>", "", main, flags=re.S).lower()
+@pytest.mark.parametrize(
+    ("language", "details"),
+    [
+        ("en", {"TECLAST T70": "14 inches · 8 GB of RAM", "Lenovo Idea Tab Plus": "12.1 inches · 8 GB of RAM"}),
+        ("es", {"TECLAST T70": "14 pulgadas · 8 GB de RAM", "Lenovo Idea Tab Plus": "12,1 pulgadas · 8 GB de RAM"}),
+    ],
+)
+def test_each_tablet_we_use_says_its_screen_and_its_memory(client, language, details):
+    tablets = section(page(client, PATH, language=language), "tablets")
 
-    for model in ("t70", "t70max", "t70pro", "tb361fu", "idea tab", "e3 max", "e3+max", "u14"):
-        assert model not in without_icons, model
+    for name, detail in details.items():
+        card = next(card for card in cards(tablets) if f">{name}<" in card)
+        assert f'<div class="ep-feature-card__body">{detail}</div>' in card, name
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_no_tablet_we_do_not_use_is_named(client, language):
+    tablets = section(page(client, PATH, language=language), "tablets").lower()
+
+    for left_out in ("doogee", "t70 pro", "t70 max", "idea tab pro"):
+        assert left_out not in tablets, left_out
 
 
 def cards(html: str) -> list[str]:
@@ -145,7 +159,7 @@ def cards(html: str) -> list[str]:
 @pytest.mark.parametrize(
     ("anchor", "expected_keys"),
     [
-        ("tablets", ["tested", "compatible"]),
+        ("tablets", ["recommended"]),
         ("receipt-printers", ["recommended", "compatible"]),
         ("cash-drawer", ["compatible"]),
     ],
@@ -176,7 +190,13 @@ def test_every_purchase_link_is_the_store_search_of_its_device(client):
 
 def test_a_purchase_link_searches_by_name_never_a_product_page():
     for url in expected_search_links():
-        assert url.startswith(("https://www.amazon.es/s?k=", "https://www.pccomponentes.com/search/?query="))
+        assert url.startswith(
+            (
+                "https://www.amazon.es/s?k=",
+                "https://www.pccomponentes.com/search/?query=",
+                "https://es.aliexpress.com/wholesale?SearchText=",
+            )
+        )
 
 
 def test_every_link_that_leaves_the_website_opens_in_a_new_tab(client):
@@ -205,16 +225,38 @@ def test_a_device_no_store_returns_is_listed_without_a_purchase_link(client):
 
 
 @pytest.mark.parametrize(
-    ("language", "sentence"),
+    ("language", "title", "sentence", "group"),
     [
-        ("en", "These are the ones we suggest as the main device at the counter."),
-        ("es", "Estas son las que te sugerimos como dispositivo principal del mostrador."),
+        (
+            "en",
+            "Any tablet with Android {version} or later and Google Play.",
+            "There is no closed list of compatible tablets.",
+            "Recommended: the ones we use",
+        ),
+        (
+            "es",
+            "Cualquier tableta con Android {version} o superior y Google Play.",
+            "No hay una lista cerrada de tabletas compatibles.",
+            "Recomendadas: las que usamos nosotros",
+        ),
     ],
 )
-def test_the_tablet_cards_read_as_suggestions_for_the_counter_not_a_closed_list(client, language, sentence):
+def test_any_tablet_with_the_android_the_app_needs_works_and_the_ones_we_use_are_recommended(
+    client, language, title, sentence, group
+):
     tablets = section(page(client, PATH, language=language), "tablets")
 
+    assert f'<h2 class="ep-section-title">{title.format(version=appdist.ANDROID_MIN_VERSION)}</h2>' in tablets
     assert f'<p class="ep-section-sub">{sentence}</p>' in tablets
+    assert f'<span class="ep-eyebrow">{group}</span>' in tablets
+
+
+def test_the_tablet_title_follows_the_android_version_the_app_declares(client, monkeypatch):
+    monkeypatch.setattr(appdist, "ANDROID_MIN_VERSION", 12)
+
+    tablets = section(page(client, PATH), "tablets")
+
+    assert "Any tablet with Android 12 or later and Google Play." in tablets
 
 
 def test_any_phone_with_android_7_or_later_gets_the_app_from_google_play(client, settings):
@@ -333,16 +375,15 @@ def test_remote_support_on_a_tablet_is_by_whatsapp_without_promise_of_a_shared_s
     assert "screen" not in str(tablet["body"]).lower()
 
 
-# What PUBLIC-F39 (steps 3, 6 and 9) of the WORKBOOK lists, copied by hand: each group, in order, with each device,
+# What PUBLIC-F39 (steps 4, 8, 10 and 11) of the WORKBOOK lists, copied by hand: each group, in order, with each device,
 # what the stores are asked for and the shops whose search returns it. Nothing here is read from
 # public/devices.py, so a wrong list cannot pass by agreeing with itself.
 WORKBOOK_TABLETS = [
-    ("tested", [("Lenovo, 12 inches", "Lenovo tablet 12 pulgadas", ("Amazon.es",))]),
     (
-        "compatible",
+        "recommended",
         [
-            ("TECLAST, 14 inches", "TECLAST tablet 14 pulgadas", ("Amazon.es",)),
-            ("DOOGEE, 14 inches", "DOOGEE tablet 14 pulgadas", ("Amazon.es",)),
+            ("TECLAST T70", "TECLAST T70", ("Amazon.es",)),
+            ("Lenovo Idea Tab Plus", "Lenovo Idea Tab Plus", ("Amazon.es", "PcComponentes", "AliExpress")),
         ],
     ),
 ]
@@ -359,9 +400,9 @@ WORKBOOK_PRINTERS = [
     (
         "compatible",
         [
-            ("iggual TP8002", "iggual TP8002", ("Amazon.es", "PcComponentes")),
+            ("iggual TP8002", "iggual TP8002", ("Amazon.es", "PcComponentes", "AliExpress")),
             ("iggual TP7001 RJ45", "iggual TP7001 RJ45", ("Amazon.es", "PcComponentes")),
-            ("iggual TP9000", "iggual TP9000", ("Amazon.es", "PcComponentes")),
+            ("iggual TP9000", "iggual TP9000", ("Amazon.es", "PcComponentes", "AliExpress")),
             ("iggual TP EASY 80 WiFi", "iggual IGG319321", ("Amazon.es", "PcComponentes")),
         ],
     ),
@@ -389,7 +430,7 @@ def listed(groups: tuple[devices.DeviceGroup, ...]) -> list:
         ]
 
 
-def test_the_tablets_are_the_classes_the_workbook_lists_with_their_group_their_search_and_their_shop():
+def test_the_tablets_are_the_ones_the_workbook_lists_with_their_group_their_search_and_their_shops():
     assert listed(devices.TABLET_GROUPS) == WORKBOOK_TABLETS
 
 
@@ -522,14 +563,16 @@ def test_every_message_of_the_page_has_its_spanish_entry():
     assert untranslated(messages) == []
 
 
-def test_the_names_of_the_groups_the_tablets_the_app_cards_and_the_remote_support_have_their_spanish_entry(settings):
+def test_the_names_of_the_groups_the_tablet_details_the_app_cards_and_the_remote_support_have_their_spanish_entry(
+    settings,
+):
     # The names are translated lazily: in English they are the catalog's keys.
     messages = []
     with translation.override("en"):
         for groups in listed_sections().values():
             for group in groups:
                 messages += [str(group.label), *([str(group.description)] if group.description else [])]
-        messages += [str(device.name) for group in devices.TABLET_GROUPS for device in group.devices]
+        messages += [str(device.detail) for group in devices.TABLET_GROUPS for device in group.devices]
         for store_id, play_live in (("", False), (MICROSOFT_STORE_ID, True)):
             settings.MICROSOFT_STORE_APP_ID = store_id
             settings.GOOGLE_PLAY_LISTING_LIVE = play_live
@@ -578,8 +621,8 @@ def test_the_page_is_in_the_sitemap_and_in_llms_txt(client):
 # --- The list ------------------------------------------------------------------------------------
 
 
-def test_a_printer_is_searched_by_its_exact_name_or_else_by_its_brand_and_reference():
-    for group in devices.PRINTER_GROUPS:
+def test_a_device_is_searched_by_its_exact_name_or_else_by_its_brand_and_reference():
+    for group in (*devices.TABLET_GROUPS, *devices.PRINTER_GROUPS):
         for device in group.devices:
             brand = device.name.split()[0]
             expected = device.query if device.query.startswith(f"{brand} ") else device.name
@@ -587,18 +630,18 @@ def test_a_printer_is_searched_by_its_exact_name_or_else_by_its_brand_and_refere
                 assert link.url.endswith(f"={quote_plus(expected)}"), (device.name, link.url)
 
 
-def test_every_printer_is_sold_on_amazon():
-    for group in devices.PRINTER_GROUPS:
+def test_every_tablet_and_printer_is_sold_on_amazon():
+    for group in (*devices.TABLET_GROUPS, *devices.PRINTER_GROUPS):
         for device in group.devices:
             assert "amazon" in device.stores, device.name
 
 
-def test_a_tablet_is_searched_by_its_class_only_on_amazon():
-    for group in devices.TABLET_GROUPS:
-        for device in group.devices:
-            assert [link.url for link in devices.purchase_links(device)] == [
-                f"https://www.amazon.es/s?k={quote_plus(device.query)}"
-            ]
+def test_the_aliexpress_link_is_its_spanish_search():
+    lenovo = next(device for device in devices.TABLET_GROUPS[0].devices if device.name == "Lenovo Idea Tab Plus")
+
+    assert ("AliExpress", "https://es.aliexpress.com/wholesale?SearchText=Lenovo+Idea+Tab+Plus") in [
+        (link.name, link.url) for link in devices.purchase_links(lenovo)
+    ]
 
 
 def test_the_links_of_a_printer_follow_the_order_of_its_stores():

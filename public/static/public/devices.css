@@ -1,0 +1,36 @@
+/* /devices/ (public/templates/public/devices/): the photo of the kit in the hero and the ERPlora dock. */
+.ep-devices-kit {
+  margin: 0 auto;
+  max-width: 30rem;
+  border-radius: 50%;
+}
+.ep-devices-kit__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The kit is black: on the dark page a soft light halo keeps its outline readable. */
+.ion-palette-dark .ep-devices-kit {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--ep-text, #f4f4f5) 26%, transparent),
+    color-mix(in oklab, var(--ep-text, #f4f4f5) 10%, transparent) 62%,
+    transparent
+  );
+}
+
+.ep-devices-dock {
+  grid-template-columns: minmax(0, 26rem);
+  justify-content: center;
+}
+/* The dock card is not a link yet, so it does not lift under the pointer as a link card does. */
+.ep-devices-dock .ep-product-card:hover {
+  transform: none;
+  border-color: var(--ep-border, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.1));
+  box-shadow: none;
+}
+.ep-devices-dock .ep-product-card__price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}

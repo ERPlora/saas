@@ -1,24 +1,25 @@
 """``/devices/``: the hardware that works with ERPlora as it comes out of the box (PUBLIC-F39).
 
-A page without data, over lists released with the product. Three rules keep it honest:
+A page without data, over lists released with the product. We sell none of these devices, we only link the
+shops, and two rules keep the page honest:
 
 * a device is written only once it has been checked that it works with nothing else, so a model that is
-  still being confirmed is not in the list;
-* a tablet is named by its class, brand and screen size, never by a model: models are renewed every few
-  months, and whoever buys must be able to take the latest one that works;
+  still being confirmed is not in the list; any tablet that runs the app works, and the ones named are the
+  models we use;
 * a store link is the store's SEARCH, never a product page (a page changes or disappears, a search does
-  not), without affiliation, and it goes in only while that search returns what the card names: a printer
-  is searched by its exact model (by its brand and manufacturer reference when a shop misses the model), a
-  class of tablet by its brand and inches on Amazon.es. A whole range, as the iggual drawers, links its page
-  on the manufacturer's website instead.
+  not), without affiliation, and it goes in only while that search returns what the card names: a device
+  is searched by its exact model, or by its brand and manufacturer reference when a shop misses the model.
+  A whole range, as the iggual drawers, links its page on the manufacturer's website instead.
 
 A phone and a computer are not bought from the page: any one that runs the app works, and the page links to
-the app page's own download for each.
+the app page's own download for each. The ERPlora dock is ours, the stand in the photo of the kit, and it is
+not on sale yet.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from urllib.parse import quote_plus
 
 from django.conf import settings
@@ -44,6 +45,7 @@ class Store:
 STORES: dict[str, Store] = {
     "amazon": Store("Amazon.es", "https://www.amazon.es/s?k={query}"),
     "pccomponentes": Store("PcComponentes", "https://www.pccomponentes.com/search/?query={query}"),
+    "aliexpress": Store("AliExpress", "https://es.aliexpress.com/wholesale?SearchText={query}"),
 }
 
 
@@ -57,13 +59,15 @@ class Link:
 class Device:
     """A card: ``name`` is what it shows and ``query`` what the stores are asked for, its name if not given.
 
-    ``links`` are pages that are not a store's search, such as the manufacturer's page of a whole range.
+    ``links`` are pages that are not a store's search, such as the manufacturer's page of a whole range;
+    ``detail`` is a line under the name.
     """
 
     name: str | Promise
     stores: tuple[str, ...] = ()
     query: str = ""
     links: tuple[Link, ...] = ()
+    detail: str | Promise = ""
 
     @property
     def search(self) -> str:
@@ -80,20 +84,18 @@ class DeviceGroup:
     description: Promise | str = ""
 
 
-#: The tablets, by class. ``tested`` is the one our tests run on; ``compatible`` are the ones whose
-#: models are on Google Play's list of certified devices.
+#: The tablets we use, in the variant with 8 GB of RAM.
 TABLET_GROUPS: tuple[DeviceGroup, ...] = (
     DeviceGroup(
-        "tested",
-        _("Tested by us"),
-        (Device(_("Lenovo, 12 inches"), ("amazon",), "Lenovo tablet 12 pulgadas"),),
-    ),
-    DeviceGroup(
-        "compatible",
-        _("Compatible according to the manufacturer"),
+        "recommended",
+        _("Recommended: the ones we use"),
         (
-            Device(_("TECLAST, 14 inches"), ("amazon",), "TECLAST tablet 14 pulgadas"),
-            Device(_("DOOGEE, 14 inches"), ("amazon",), "DOOGEE tablet 14 pulgadas"),
+            Device("TECLAST T70", ("amazon",), detail=_("14 inches · 8 GB of RAM")),
+            Device(
+                "Lenovo Idea Tab Plus",
+                ("amazon", "pccomponentes", "aliexpress"),
+                detail=_("12.1 inches · 8 GB of RAM"),
+            ),
         ),
     ),
 )
@@ -121,9 +123,9 @@ PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
         "compatible",
         _("Compatible: the ERPlora app sets them up"),
         (
-            Device("iggual TP8002", ("amazon", "pccomponentes")),
+            Device("iggual TP8002", ("amazon", "pccomponentes", "aliexpress")),
             Device("iggual TP7001 RJ45", ("amazon", "pccomponentes")),
-            Device("iggual TP9000", ("amazon", "pccomponentes")),
+            Device("iggual TP9000", ("amazon", "pccomponentes", "aliexpress")),
             # Amazon.es does not return it searching its name, only its manufacturer reference.
             Device("iggual TP EASY 80 WiFi", ("amazon", "pccomponentes"), "iggual IGG319321"),
         ),
@@ -146,6 +148,9 @@ DRAWER_GROUPS: tuple[DeviceGroup, ...] = (
         _("They work with both 12 V and 24 V drawer ports, and with every iggual printer on this page."),
     ),
 )
+
+#: The price of the ERPlora dock, without VAT like every price of the website.
+DOCK_PRICE = Decimal("45")
 
 #: How the app page names the button of each platform: once its store listing is live, and before.
 APP_LABELS = {
@@ -173,7 +178,8 @@ def device_groups(groups: tuple[DeviceGroup, ...]) -> list[dict]:
             "label": group.label,
             "description": group.description,
             "devices": [
-                {"name": device.name, "links": [*purchase_links(device), *device.links]} for device in group.devices
+                {"name": device.name, "detail": device.detail, "links": [*purchase_links(device), *device.links]}
+                for device in group.devices
             ],
         }
         for group in groups
@@ -226,6 +232,7 @@ def index(request: HttpRequest) -> HttpResponse:
         "public/devices/index.html",
         {
             "tablet_groups": device_groups(TABLET_GROUPS),
+            "dock_price": DOCK_PRICE,
             "phone": app_card("android"),
             "android_min_version": appdist.ANDROID_MIN_VERSION,
             "computer": app_card("windows"),

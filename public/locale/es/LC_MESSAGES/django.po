@@ -3853,11 +3853,31 @@ msgstr "Qué comprar para usar ERPlora."
 msgid "Tablets"
 msgstr "Tabletas"
 
-msgid "Any tablet with Android and Google Play."
-msgstr "Cualquier tableta con Android y Google Play."
+#, python-format
+msgid "Any tablet with Android %(version)s or later and Google Play."
+msgstr "Cualquier tableta con Android %(version)s o superior y Google Play."
 
-msgid "These are the ones we suggest as the main device at the counter."
-msgstr "Estas son las que te sugerimos como dispositivo principal del mostrador."
+msgid "There is no closed list of compatible tablets."
+msgstr "No hay una lista cerrada de tabletas compatibles."
+
+msgid "Dock"
+msgstr "Dock"
+
+msgid "The ERPlora dock."
+msgstr "El dock de ERPlora."
+
+msgid "The stand in the photo. We design and make it ourselves for ERPlora, and nobody else sells it."
+msgstr "El soporte de la foto. Lo diseñamos y fabricamos nosotros para ERPlora, y no lo vende nadie más."
+
+msgid "ERPlora dock"
+msgstr "Dock de ERPlora"
+
+msgid "Available soon"
+msgstr "Disponible pronto"
+
+#, python-format
+msgid "%(price)s + VAT"
+msgstr "%(price)s + IVA"
 
 msgid "Phone"
 msgstr "Teléfono"
@@ -3912,20 +3932,17 @@ msgid "How we help you from a distance."
 msgstr "Cómo te ayudamos a distancia."
 
 #: public/devices.py
-msgid "Tested by us"
-msgstr "Probadas por nosotros"
+msgid "Recommended: the ones we use"
+msgstr "Recomendadas: las que usamos nosotros"
+
+msgid "14 inches · 8 GB of RAM"
+msgstr "14 pulgadas · 8 GB de RAM"
+
+msgid "12.1 inches · 8 GB of RAM"
+msgstr "12,1 pulgadas · 8 GB de RAM"
 
 msgid "Compatible according to the manufacturer"
 msgstr "Compatibles según el fabricante"
-
-msgid "Lenovo, 12 inches"
-msgstr "Lenovo, 12 pulgadas"
-
-msgid "TECLAST, 14 inches"
-msgstr "TECLAST, 14 pulgadas"
-
-msgid "DOOGEE, 14 inches"
-msgstr "DOOGEE, 14 pulgadas"
 
 msgid "They work with both 12 V and 24 V drawer ports, and with every iggual printer on this page."
 msgstr "Funcionan tanto con puertos de cajón de 12 V como de 24 V, y con todas las impresoras iggual de esta página."
@@ -3950,6 +3967,10 @@ msgstr "Asistencia rápida"
 
 msgid "Chrome Remote Desktop"
 msgstr "Escritorio remoto de Chrome"
+
+#: templates/public/devices/_kit.html
+msgid "The ERPlora point of sale: a 14-inch tablet on the ERPlora dock, an iggual receipt printer and an iggual cash drawer."
+msgstr "El TPV de ERPlora: una tableta de 14 pulgadas sobre el dock de ERPlora, una impresora de tiques iggual y un cajón iggual."
 
 #: templates/public/appdist/index.html
 msgid "See which tablets, printers and cash drawers to buy"
