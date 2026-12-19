@@ -70,6 +70,8 @@ test('the page lists the tablets and the printers and links each one to the stor
     'compatible',
   ]);
   await expect(page.locator('#receipt-printers a[href*="amazon.es/s?k="]')).toHaveCount(PRINTERS.length);
+  await expect(page.locator('#cash-drawer a[href="https://www.amazon.es/s?k=iggual+IRON"]')).toBeVisible();
+  await expect(page.locator('main a[href*="iggual.com"]')).toHaveCount(0);
   await expect(page.locator('#phone a[href="/app/download/android/"]')).toBeVisible();
   for (const guide of ['On Android (Chrome)', 'On iPhone (Safari)']) {
     await expect(page.locator('#phone').getByRole('heading', { name: guide, exact: true })).toBeVisible();
