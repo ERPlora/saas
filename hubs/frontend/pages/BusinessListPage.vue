@@ -66,7 +66,7 @@ const { open, opening } = useOpenBusiness();
 const restore = useCommand('hubs.business.restore');
 
 // ── The list ──────────────────────────────────────────────────────────────────────────────────
-const table = useServerTable<BusinessSort>({ pageSize: 50 });
+const table = useServerTable<BusinessSort>({ operation: 'hubs.business.list', pageSize: 50 });
 const { search } = table;
 const paging = tablePaging(table);
 const live = useLiveList('hubs.business.list', () => table.query.value, () => table.windows.value);
@@ -258,7 +258,7 @@ onIonViewWillEnter(entered);
         :search-placeholder="$t('hubs.list.search')"
         :labels="labels"
         :entity-label="entityLabel"
-        :list-query="{ operation: 'hubs.business.list', params: { ...table.query.value } }"
+        :table="table"
         :columns="columns"
         :actions="actions"
         route-query

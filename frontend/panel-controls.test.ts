@@ -72,9 +72,9 @@ const inlineDatetime = (template: string) =>
 const tablesWithoutFill = (template: string) =>
   openingTags(template, 'DataTable').filter((tag) => !/\s:?fill(?=[\s=/>])/.test(tag));
 
-/** The DataTables that hand no list query, so they offer no «Download» of their list. */
-const tablesWithoutListQuery = (template: string) =>
-  openingTags(template, 'DataTable').filter((tag) => !/\s(?:v-bind:|:)list-query=/.test(tag));
+/** The DataTables not linked to their server table, so they offer no «Download» of their list. */
+const tablesWithoutTable = (template: string) =>
+  openingTags(template, 'DataTable').filter((tag) => !/\s(?:v-bind:|:)table=/.test(tag));
 
 /** The tables of the panel without «Download», closed and each with its reason: they are no list of records. */
 const UNDOWNLOADED_TABLES: Readonly<Record<string, string>> = {
@@ -141,10 +141,11 @@ describe('the guard reads the templates as Vue does', () => {
     expect(tablesWithoutFill('<DataTable testid="x" :fillers="1">')).toHaveLength(1);
   });
 
-  it('finds a DataTable that hands no list query', () => {
-    expect(tablesWithoutListQuery('<DataTable :entity-label="(n: number) => n > 1" testid="x">')).toHaveLength(1);
-    expect(tablesWithoutListQuery('<DataTable testid="x" :list-query-of="q">')).toHaveLength(1);
-    expect(tablesWithoutListQuery('<DataTable\n  fill\n  :list-query="{ operation: \'hubs.business.list\', params }"\n>')).toEqual([]);
+  it('finds a DataTable not linked to its server table', () => {
+    expect(tablesWithoutTable('<DataTable :entity-label="(n: number) => n > 1" testid="x">')).toHaveLength(1);
+    expect(tablesWithoutTable('<DataTable testid="x" :table-of="q">')).toHaveLength(1);
+    expect(tablesWithoutTable('<DataTable\n  fill\n  :list-query="{ operation: \'hubs.business.list\', params }"\n>')).toHaveLength(1);
+    expect(tablesWithoutTable('<DataTable\n  fill\n  :table="table"\n>')).toEqual([]);
   });
 
   it('finds what is left of the DataTable’s card view, and nothing that only says «card»', () => {
@@ -200,15 +201,15 @@ describe('the panel: no action sheet, every list fills its page', () => {
 });
 
 describe('every list of the panel downloads in Excel, PDF or CSV (HUBS-F40)', () => {
-  it('every DataTable hands its list query, or is one of the tables without «Download», with its reason', () => {
-    const offenders = SOURCES.filter((s) => tablesWithoutListQuery(s.template).length > 0 && !(s.file in UNDOWNLOADED_TABLES));
+  it('every DataTable is linked to its server table, or is one of the tables without «Download», with its reason', () => {
+    const offenders = SOURCES.filter((s) => tablesWithoutTable(s.template).length > 0 && !(s.file in UNDOWNLOADED_TABLES));
     expect(offenders.map((s) => s.file)).toEqual([]);
   });
 
-  it('each table without «Download» is still a table that hands none, and says why', () => {
+  it('each table without «Download» is still a table linked to none, and says why', () => {
     for (const [file, why] of Object.entries(UNDOWNLOADED_TABLES)) {
       const source = SOURCES.find((s) => s.file === file);
-      expect(source && tablesWithoutListQuery(source.template).length, file).toBeGreaterThan(0);
+      expect(source && tablesWithoutTable(source.template).length, file).toBeGreaterThan(0);
       expect(why.length, file).toBeGreaterThan(20);
     }
   });

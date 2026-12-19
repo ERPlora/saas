@@ -62,10 +62,10 @@ const resend = useCommand('hubs.member.resend');
 const withdraw = useCommand('hubs.ownership.cancel');
 const { text } = useErrorText();
 
-const table = useServerTable<MemberSort>({ pageSize: 50 });
+const table = useServerTable<MemberSort>({ operation: 'hubs.member.list', pageSize: 50, filters: () => ({ hub_id: props.id }) });
 const paging = tablePaging(table);
-const listParams = () => ({ hub_id: props.id, ...table.query.value });
-const live = useLiveList('hubs.member.list', listParams, () => table.windows.value);
+// The query already carries the business: it is named again because the read's type requires it and `filters` is untyped.
+const live = useLiveList('hubs.member.list', () => ({ hub_id: props.id, ...table.query.value }), () => table.windows.value);
 // Truthful states: the stream down or no answer in time is the table's error.
 const load = useLiveState(live);
 const loadError = computed(() => (load.failed.value ? text(live.error.value) || t('saas.load.body') : undefined));
@@ -209,7 +209,7 @@ async function withdrawOffer(id: string): Promise<void> {
       :labels="labels"
       :entity-label="entityLabel"
       :columns="columns"
-      :list-query="{ operation: 'hubs.member.list', params: listParams() }"
+      :table="table"
       :actions="actions"
       route-query
       @add="inviting = true"
