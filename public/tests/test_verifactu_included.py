@@ -30,12 +30,12 @@ LINK = {"en": "Read our responsible declaration", "es": "Lee nuestra declaració
 QUESTION = {"en": "Is VeriFactu charged separately?", "es": "¿VeriFactu se paga aparte?"}
 ANSWER = {
     "en": (
-        "No. VeriFactu comes with every plan, Free included, at no extra cost. Once you turn it on, every invoice and "
+        "No. VeriFactu comes with every plan, Free included, at no extra cost. Once it is set up, every invoice and "
         "receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax Agency), except in the "
         "Basque Country and Navarre, which have their own systems."
     ),
     "es": (
-        "No. VeriFactu viene con todos los planes, también con el gratuito, sin coste aparte. Al activarlo, cada "
+        "No. VeriFactu viene con todos los planes, también con el gratuito, sin coste aparte. Una vez configurado, cada "
         "factura y cada tique se registra, lleva su código QR y se envía a la AEAT (la Agencia Tributaria), salvo en "
         "el País Vasco y Navarra, que tienen sus propios sistemas."
     ),

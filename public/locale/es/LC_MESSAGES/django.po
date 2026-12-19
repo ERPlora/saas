@@ -3436,8 +3436,8 @@ msgstr "Ni lo uno ni lo otro. Pagas un precio fijo por hub, el de su plan. Todos
 msgid "Is VeriFactu charged separately?"
 msgstr "¿VeriFactu se paga aparte?"
 
-msgid "No. VeriFactu comes with every plan, Free included, at no extra cost. Once you turn it on, every invoice and receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax Agency), except in the Basque Country and Navarre, which have their own systems."
-msgstr "No. VeriFactu viene con todos los planes, también con el gratuito, sin coste aparte. Al activarlo, cada factura y cada tique se registra, lleva su código QR y se envía a la AEAT (la Agencia Tributaria), salvo en el País Vasco y Navarra, que tienen sus propios sistemas."
+msgid "No. VeriFactu comes with every plan, Free included, at no extra cost. Once it is set up, every invoice and receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax Agency), except in the Basque Country and Navarre, which have their own systems."
+msgstr "No. VeriFactu viene con todos los planes, también con el gratuito, sin coste aparte. Una vez configurado, cada factura y cada tique se registra, lleva su código QR y se envía a la AEAT (la Agencia Tributaria), salvo en el País Vasco y Navarra, que tienen sus propios sistemas."
 
 #, python-format
 msgid "Get a full ERPlora Hub on the %(plan)s plan — free for 12 months (valued at %(price)s/year)."

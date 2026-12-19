@@ -348,7 +348,7 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
             "key": "verifactu",
             "question": _("Is VeriFactu charged separately?"),
             "answer": _(
-                "No. VeriFactu comes with every plan, Free included, at no extra cost. Once you turn it on, every "
+                "No. VeriFactu comes with every plan, Free included, at no extra cost. Once it is set up, every "
                 "invoice and receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax "
                 "Agency), except in the Basque Country and Navarre, which have their own systems."
             ),
