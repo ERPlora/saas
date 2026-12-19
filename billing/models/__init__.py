@@ -21,3 +21,4 @@ from billing.models.invoices import TAX_TREATMENTS, Invoice, InvoiceCounter, Inv
 from billing.models.plan_changes import PlanChangeSchedule
 from billing.models.oss_notices import OssNotice
 from billing.models.paying_customers import PayingCustomer
+from billing.models.products import Product, ProductOrder
