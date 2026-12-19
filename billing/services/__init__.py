@@ -50,3 +50,4 @@ from billing.services import (
 )
 # The ``as`` keeps the import on purpose: importing it registers its operations.
 from billing.services import product_orders as product_orders
+from billing.services import product_order_webhooks as product_order_webhooks

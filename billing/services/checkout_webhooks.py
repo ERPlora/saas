@@ -14,7 +14,15 @@ from billing import emails, events, stripe_payments, stripe_service
 from billing.models import CheckoutAttempt
 from billing.money import from_cents
 from billing.schemas.invoice_records import CheckoutRefundRecordIn, CheckoutRefundRecordOut
-from billing.services import discounts, live_subscriptions, promo_holds, stripe_sales, stripe_sync, webhook_targets
+from billing.services import (
+    discounts,
+    live_subscriptions,
+    product_order_webhooks,
+    promo_holds,
+    stripe_sales,
+    stripe_sync,
+    webhook_targets,
+)
 from billing.stripe_checkout import CheckoutKind, checkout_session_kind
 from hubs.queries import membership
 from hubs.models import Hub, Subscription
@@ -57,6 +65,13 @@ def _checkout_paid(session: dict) -> bool:
 
 
 def checkout_completed(session: dict) -> str:
+    """A completed Embedded Checkout: an order of a physical product, or the plan or module of a business."""
+    if checkout_session_kind(session.get("metadata")) is CheckoutKind.PRODUCT_ORDER:
+        return product_order_webhooks.order_completed(session)
+    return _subscription_checkout_completed(session)
+
+
+def _subscription_checkout_completed(session: dict) -> str:
     """A business paid in the Embedded Checkout: its subscription, read LIVE, is applied, the attempt is
     completed and its promo code counted, once whatever the redeliveries."""
     metadata = session.get("metadata") or {}
@@ -237,7 +252,9 @@ def _tell_refunded(account_id, hub_id, cents: int) -> None:
 
 def checkout_closed(session: dict, status: str) -> str:
     """A checkout whose delayed payment failed, or that expired unpaid: its attempt is closed (the next
-    start opens a new session); the business does not change."""
+    start opens a new session); the business does not change. One of an order cancels it."""
+    if checkout_session_kind(session.get("metadata")) is CheckoutKind.PRODUCT_ORDER:
+        return product_order_webhooks.order_closed(session)
     if checkout_session_kind(session.get("metadata")) is CheckoutKind.UNKNOWN:
         return "ignored"
     CheckoutAttempt.objects.filter(

@@ -33,6 +33,8 @@ from billing.models import (
     PaymentFailure,
     PlanChangeSchedule,
     Discount,
+    Product,
+    ProductOrder,
     PromoCode,
     PromoRedemption,
     TaxCategory,
@@ -56,6 +58,8 @@ AUDITED = {
     Invoice,
     InvoiceLine,
     PlanChangeSchedule,
+    Product,
+    ProductOrder,
 }
 
 # Left out, each with its reason: a log, a queue or a counter of its own, never a change somebody makes.
@@ -189,6 +193,20 @@ class TestWhatIsWritten:
         assert entry.changes_dict["status"] == ["open", "completed"]
         assert not {"client_secret", "updated_at"} & _fields_written(_entries_for(attempt).get(action=LogEntry.Action.CREATE))
         assert SECRET not in _everything_written(attempt)
+
+    def test_an_order_is_logged_without_its_client_secret(self, shop):
+        product = Product.objects.create(slug="dock", name_en="The ERPlora dock", price_cents=4500)
+        order = ProductOrder.objects.create(
+            hub=shop, product=product, net_cents=4500, stripe_session_id="cs_test_order", client_secret=SECRET
+        )
+
+        order.status = ProductOrder.Status.SHIPPED
+        order.save()
+
+        entry = _entries_for(order).get(action=LogEntry.Action.UPDATE)
+        assert entry.changes_dict["status"] == ["pending", "shipped"]
+        assert SECRET not in _everything_written(order)
+        assert LogEntry.Action.CREATE in set(_entries_for(product).values_list("action", flat=True))
 
     def test_an_unpaid_renewal_is_logged_without_the_link_to_its_stripe_invoice(self, shop):
         failure = PaymentFailure.objects.create(
