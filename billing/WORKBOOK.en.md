@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:ffaf99640773ed40ee18640c13e30153577580e94d144482f5ecf6ebf50762c5 -->
+<!-- generated from WORKBOOK.md sha256:11b1a758ad8fc46e6d42618eace2435849aa84c68ca4b2695b06c1d4756c5842 -->
 
 ## What it is for and who it is for
 
@@ -178,6 +178,10 @@ to upgrade or change it.
 | BILLING-F39 | Check every day that Stripe sends a notice of everything erplora.com handles | done |
 | BILLING-F40 | Get the billing report of a period for the accountant | done |
 | BILLING-F41 | See which customers pay, on what plan, since when and how much | done |
+| BILLING-F42 | Buy a physical product for a business | partial |
+| BILLING-F43 | See the orders of a business and their status | partial |
+| BILLING-F44 | See the paid orders and mark them as shipped | done |
+| BILLING-F45 | Keep a product and its Stripe price, and put it on sale | done |
 
 ### BILLING-F01 Say where the business is invoiced and with which tax ID
 Status: done
@@ -514,7 +518,7 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. Stripe sends a notice of a paid charge (sign-up, renewal, plan change or module).
+1. Stripe sends a notice of a paid charge (sign-up, renewal, plan change or module, or the purchase of a physical product). A one-off payment without a subscription, such as a product (BILLING-F42), is invoiced the same way to the business it was bought for.
 2. erplora.com qualifies the sale (BILLING-F03), gives it a number of its series (ERP-year-number, consecutive without gaps) and the day's date, and copies the payer's details of that day.
 3. It sends it to ERPlora's platform business, which records it with VeriFactu and returns its status and its QR; when it issues it, the payer gets an email with the invoice's PDF attached and no links: "The invoice is attached. You can also find it in your panel, under Billing.".
 In: Stripe's charge with its lines and the payer's details.
@@ -741,3 +745,57 @@ In: the filters and the search.
 Out: the list on screen and the spreadsheet; nothing changes.
 If it fails: a business without any collected invoice yet (on a trial with a promo code) shows the amount and "customer since" empty ("-"). A subscription that ended (cancelled, or expired without ever being paid) is no longer a paying customer and does not show. Without paying customers, the list says "0 paying customers". Whoever cannot see the subscriptions in the admin neither sees nor downloads it.
 Involved: hubs (the subscriptions and the payers of the businesses)
+
+### BILLING-F42 Buy a physical product for a business
+Status: partial — the panel's screen is missing
+Actor: owner
+Screen: Store, Secure payment
+Steps:
+1. In the **Store**, with the business chosen at the top, the owner sees the products on sale (today, "The ERPlora dock", the tablet stand) with their price without VAT and shipping included, and presses buy.
+2. Stripe's secure payment opens inside the dialog: the card, the billing address, the shipping address (mainland Spain and the Balearic Islands only) and a phone number for the delivery.
+3. They pay the product's price plus the VAT erplora.com works out from where the payer is (BILLING-F02).
+4. Once done, the order is "Paid" in **Billing › Orders** (BILLING-F43), the email of its invoice arrives (BILLING-F25) and ERPlora prepares the shipment (BILLING-F44).
+In: the business (only one the person owns and pays for) and the product. Each purchase is one unit; it can be bought more than once.
+Out: the paid order with its shipping address (`billing.order.paid`), the invoice of the charge and the notice to ERPlora's team.
+If it fails: a product that is not on sale is not bought; with an unpaid invoice, "Pay the pending invoice first"; a payer in the Canary Islands, Ceuta or Melilla is not sold to, because nothing is shipped there; without the billing details, they are asked before paying; a declined card creates no order, and a payment that is not finished expires without charging anything. If the shipping address typed in the payment is in the Canary Islands, Ceuta or Melilla, the notice to the team says so and the team refunds the charge, with its rectifying invoice (BILLING-F26).
+Involved: hubs (the business and its payer)
+
+### BILLING-F43 See the orders of a business and their status
+Status: partial — the panel's screen is missing
+Actor: owner
+Screen: Billing › Orders
+Steps:
+1. In **Billing › Orders**, with the business chosen, the owner sees each paid order: the product, the date of the payment, the amount without VAT, the shipping address and its status, "Paid" or "Shipped".
+2. A shipped order says when it left and its tracking number.
+In: the business.
+Out: the orders of the business, from the newest to the oldest; nothing changes.
+If it fails: without orders, the list says so; a payment that was not finished is not an order and does not show. Only the owner sees the orders of their business.
+Involved: hubs (the owner's businesses)
+
+### BILLING-F44 See the paid orders and mark them as shipped
+Status: done
+Actor: ERPlora staff
+Screen: Admin › Orders
+Steps:
+1. When an order is paid, the support mailbox receives an email with the product, the business, who bought it, the shipping address and the phone; if the address is in the Canary Islands, Ceuta or Melilla, the email says nothing is shipped there and that the charge is to be refunded in Stripe.
+2. In the admin, in **Orders**, they see the orders with their status and filter the "Paid" ones, which are those waiting to be shipped.
+3. They choose the ones they shipped, press "Mark as shipped", type the tracking number of each one (if they have it) and confirm.
+4. Each order is "Shipped" with the date it left and its tracking, and whoever bought it receives an email saying it is on its way, with the tracking and the address.
+In: the paid orders and their tracking.
+Out: the shipped orders (`billing.order.shipped`) and the email to whoever bought them.
+If it fails: an order that is not paid, or that already left, is not marked and the admin says which one; if the email to whoever bought it cannot leave, the order stays shipped all the same and the log says so. Orders are not created, edited or deleted by hand in the admin.
+Involved: hubs (the business of the order)
+
+### BILLING-F45 Keep a product and its Stripe price, and put it on sale
+Status: done
+Actor: ERPlora staff
+Screen: Admin › Products
+Steps:
+1. A person of ERPlora creates in Stripe the product and a one-off price in euros, VAT not included.
+2. In **Admin › Products** they create the product with its identifier, its name in English and in Spanish and its price without VAT, and paste the Stripe product and price.
+3. On saving, erplora.com asks Stripe about the price and only accepts it if it exists with that environment's keys, is active, in euros, one-off, charges the same as the product, is without VAT and is of that product.
+4. A product is born off sale: once "On sale" is ticked, the owners can buy it and the public web shows it.
+In: the product and its Stripe identifiers.
+Out: the product on sale with its price checked.
+If it fails: a price that does not match is not saved and says why under its field ("This price is charged periodically: it must be one-off", "Stripe charges … and the product says …", "This price includes the VAT or does not say…"); if Stripe does not answer, nothing is saved and it asks to try again; without Stripe keys (in development) it is saved and the admin warns that nothing was checked. A product with orders is not deleted: it is taken off sale. A product on sale without its Stripe price is not sold.
+Involved: none
