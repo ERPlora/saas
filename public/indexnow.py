@@ -12,6 +12,7 @@ The daily run is the ``indexnow_submit`` command in a scheduled ECS task.
 from __future__ import annotations
 
 import logging
+from urllib.parse import urlsplit
 
 import requests
 from django.conf import settings
@@ -36,16 +37,15 @@ def public_urls(host: str) -> list[str]:
     lists drift), each built on ``host``: one off-host URL makes IndexNow reject the batch."""
     urls: list[str] = []
     for sitemap_class in SITEMAPS.values():
-        sitemap = sitemap_class(host)
-        for item in sitemap.items():
-            location = sitemap.location(item)
+        for entry in sitemap_class(host).get_urls():
+            url = entry["location"]
+            location = urlsplit(url).path
             # The last gate before we actively announce a URL to a search engine.
             if location.startswith(private_prefixes()):
                 logger.warning(
                     "indexnow: skipping a private path from the sitemap: %s", location
                 )
                 continue
-            url = f"https://{host}{location}"
             if url not in urls:
                 urls.append(url)
     return urls

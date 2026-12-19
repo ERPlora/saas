@@ -17,7 +17,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from public import appdist, devices
-from public.tests.pages import page, untranslated
+from public.tests.pages import address, page, untranslated
 from public.tests.template_messages import template_messages
 
 pytestmark = pytest.mark.django_db
@@ -76,7 +76,7 @@ def test_the_page_answers_with_the_brand_the_navbar_and_the_footer(client, langu
 
     assert 'class="ep-footer"' in html
     assert "ep-navbar" in html
-    assert f'hreflang="{language}" href="https://testserver{PATH}"' in html
+    assert f'hreflang="{language}" href="https://testserver{address(PATH, language)}"' in html
 
 
 def test_the_title_and_the_hero_are_translated(client):

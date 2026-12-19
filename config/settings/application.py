@@ -69,7 +69,8 @@ MIDDLEWARE = [
     # And the admin's: the panel's policy without Trusted Types, which Django's admin cannot run under.
     "base.csp.AdminCSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
+    # Django's LocaleMiddleware, with the address deciding the language on the public web only.
+    "public.i18n.PublicLocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     # A mail allauth cannot send (SES in its sandbox) answers a handled 503, not a 500 (saas#391).

@@ -1,10 +1,12 @@
 """``POST /set-language/``: the public web's language switcher.
 
-The switcher keeps only the ``_lang`` cookie and never writes ``User.language``, which the panel manages (its
+The switcher goes to the same page at the address of the chosen language (English without a prefix, Spanish under
+``/es/``) and keeps the choice only in the ``_lang`` cookie, so an unprefixed page no longer sends a Spanish browser
+to its Spanish address once English was chosen. It never writes ``User.language``, which the panel manages (its
 preferences page), so a public view does not write into ``accounts``.
 
-The order Django reads (``LocaleMiddleware``): the ``_lang`` cookie, then ``Accept-Language``, then ``en``; Django 4+
-no longer reads the session for it.
+Outside the public web (the panel, the sign-in) Django reads the ``_lang`` cookie, then ``Accept-Language``, then
+``en``; Django 4+ no longer reads the session for it.
 """
 
 import re
@@ -19,7 +21,7 @@ HOST = "localhost:8001"
 
 
 def test_the_route_is_named():
-    assert reverse("public:set_language") == URL
+    assert reverse("set_language") == URL
 
 
 def test_the_language_cookie_is_ours_and_lasts_a_year():
@@ -32,7 +34,7 @@ def test_the_language_cookie_is_ours_and_lasts_a_year():
 def test_a_known_language_is_kept_in_the_cookie(client):
     response = client.post(URL, {"language": "es", "next": "/"}, HTTP_HOST=HOST)
 
-    assert (response.status_code, response.url) == (302, "/")
+    assert (response.status_code, response.url) == (302, "/es/")
     cookie = response.cookies["_lang"]
     assert cookie.value == "es"
     assert cookie["max-age"] == 60 * 60 * 24 * 365
@@ -110,7 +112,7 @@ def test_without_next_it_goes_back_to_the_referer(client):
 def test_without_next_nor_referer_it_goes_home(client):
     response = client.post(URL, {"language": "es"}, HTTP_HOST=HOST)
 
-    assert response.url == "/"
+    assert response.url == "/es/"
 
 
 @pytest.mark.django_db
@@ -119,7 +121,7 @@ def test_the_query_of_next_is_kept(client):
         URL, {"language": "es", "next": "/apps/?category=sales"}, HTTP_HOST=HOST
     )
 
-    assert response.url == "/apps/?category=sales"
+    assert response.url == "/es/apps/?category=sales"
 
 
 @pytest.mark.django_db
@@ -129,7 +131,7 @@ def test_the_query_of_next_is_kept(client):
 def test_an_external_next_is_refused(client, next_url):
     response = client.post(URL, {"language": "es", "next": next_url}, HTTP_HOST=HOST)
 
-    assert (response.status_code, response.url) == (302, "/")
+    assert (response.status_code, response.url) == (302, "/es/")
 
 
 @pytest.mark.django_db
@@ -141,7 +143,7 @@ def test_an_external_next_goes_back_to_the_page_it_came_from(client):
         HTTP_REFERER=f"http://{HOST}/pricing/",
     )
 
-    assert (response.status_code, response.url) == (302, f"http://{HOST}/pricing/")
+    assert (response.status_code, response.url) == (302, f"http://{HOST}/es/pricing/")
 
 
 @pytest.mark.django_db
@@ -150,7 +152,7 @@ def test_an_external_referer_is_refused(client):
         URL, {"language": "es"}, HTTP_HOST=HOST, HTTP_REFERER="https://example.com/x"
     )
 
-    assert response.url == "/"
+    assert response.url == "/es/"
 
 
 # --- A visitor without an account can switch ----------------------------------------------------
@@ -161,8 +163,8 @@ FOOTER_SWITCHER = re.compile(r'<div class="ep-footer__language".*?</form>\s*</di
 
 
 def footer_switcher(client, path="/", language="en") -> str:
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    """The switcher of ``path`` read at its address in ``language``."""
+    response = client.get(path if language == settings.LANGUAGE_CODE else f"/{language}{path}")
     assert response.status_code == 200
     (switcher,) = FOOTER_SWITCHER.findall(response.content.decode())
     return switcher
@@ -178,7 +180,7 @@ def test_every_public_page_offers_the_languages_in_its_footer(client, path):
     assert len(forms) == len(settings.LANGUAGES)
     for form in forms:
         assert 'method="post"' in form
-        assert f'action="{reverse("public:set_language")}"' in form
+        assert f'action="{reverse("set_language")}"' in form
         assert 'name="csrfmiddlewaretoken"' in form
         assert f'name="next" value="{path}"' in form
         assert '<ion-button type="submit"' in form
@@ -203,3 +205,41 @@ def test_the_next_page_keeps_its_query(client):
 @pytest.mark.django_db
 def test_the_switcher_is_labelled_in_the_reading_language(client):
     assert 'aria-label="Idioma"' in footer_switcher(client, language="es")
+
+
+# --- The switcher changes the address --------------------------------------------------------------------------------
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("language", "next_url", "address"),
+    [
+        ("en", "/es/pricing/?ref=footer", "/pricing/?ref=footer"),
+        ("en", "/es/", "/"),
+        ("es", "/pricing/", "/es/pricing/"),
+        ("es", "/apps/invoice/docs/", "/es/apps/invoice/docs/"),
+        ("es", "/es/pricing/", "/es/pricing/"),
+    ],
+)
+def test_the_same_page_comes_back_at_the_address_of_the_chosen_language(client, language, next_url, address):
+    response = client.post(URL, {"language": language, "next": next_url}, HTTP_HOST=HOST)
+
+    assert (response.status_code, response.url) == (302, address)
+    assert response.cookies["_lang"].value == language
+
+
+@pytest.mark.django_db
+def test_once_english_is_chosen_a_spanish_browser_reads_the_english_page(client):
+    client.post(URL, {"language": "en", "next": "/es/pricing/"}, HTTP_HOST=HOST)
+
+    response = client.get("/pricing/", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es-ES,es;q=0.9")
+
+    assert response.status_code == 200
+    assert '<html lang="en"' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_the_switcher_of_a_spanish_page_sends_its_own_address_back(client):
+    switcher = footer_switcher(client, "/pricing/", language="es")
+
+    assert 'name="next" value="/es/pricing/"' in switcher

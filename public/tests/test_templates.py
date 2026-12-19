@@ -19,6 +19,7 @@ from accounts.adapters import SPA_LOGIN
 from accounts.handoff import LAUNCHER
 from public.sitemaps import SITEMAPS
 from public.tests.conftest import PUBLIC_CSS, PUBLIC_JS, without_tokens
+from public.tests.pages import address
 from public.tests.template_pages import (
     PUBLIC_STATIC,
     PUBLIC_TEMPLATES,
@@ -97,13 +98,11 @@ def test_the_head_carries_description_open_graph_twitter_favicon_and_canonical(c
 
 
 @pytest.mark.django_db
-def test_hreflang_points_en_es_and_x_default_at_the_same_url(client):
-    """No `/es/` prefix: one URL per page, the language comes from the cookie."""
+def test_a_page_without_an_address_per_language_names_no_other_language(client):
+    """``hreflang`` names real alternates only: the public web's pages have them (public/tests/test_i18n.py)."""
     html = get_page(client).content.decode()
-    url = "https://testserver/test-public-page/"
 
-    for lang in ("en", "es", "x-default"):
-        assert f'<link rel="alternate" hreflang="{lang}" href="{url}">' in html
+    assert 'rel="alternate" hreflang=' not in html
 
 
 @pytest.mark.django_db
@@ -270,8 +269,8 @@ def test_body_order_is_navbar_main_footer_with_nothing_above_the_navbar(client, 
 def test_no_public_page_carries_the_pre_launch_strip(client, language):
     """ERPlora is on sale: no page of the public web says it is a preview in development."""
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    pages = [(location, 200) for location in sitemap_locations()]
-    pages += [(reverse("test_public_page"), 200), ("/pricing/no-such-plan/", 404)]
+    pages = [(address(location, language), 200) for location in sitemap_locations()]
+    pages += [(reverse("test_public_page"), 200), (address("/pricing/no-such-plan/", language), 404)]
 
     offenders = []
     for location, status in pages:
@@ -282,7 +281,7 @@ def test_no_public_page_carries_the_pre_launch_strip(client, language):
             f"{location}: {marker!r}" for marker in RETIRED_PRE_LAUNCH_STRIP if marker.lower() in html
         ]
 
-    assert reverse("public:home") in dict(pages)
+    assert address("/", language) in dict(pages)
     assert offenders == []
 
 

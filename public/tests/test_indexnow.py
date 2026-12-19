@@ -27,8 +27,8 @@ class _Answer:
 
 @pytest.fixture
 def a_public_page(monkeypatch):
-    """A page in the static sitemap: llms.txt stands in for any public page."""
-    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:llms_txt", 0.7),))
+    """A page in the static sitemap: «About» stands in for any public page."""
+    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:about", 0.7),))
 
 
 @pytest.fixture
@@ -106,10 +106,11 @@ def test_it_posts_the_sitemap_urls_with_the_key(settings, sent):
         "host": "erplora.com",
         "key": KEY,
         "keyLocation": f"https://erplora.com/{KEY}.txt",
-        "urlList": ["https://erplora.com/llms.txt"],
+        # The page at its address in each language: Bing indexes the Spanish one too.
+        "urlList": ["https://erplora.com/about/", "https://erplora.com/es/about/"],
     }
     assert call["timeout"] == indexnow.TIMEOUT_SECONDS
-    assert submitted == 1
+    assert submitted == 2
 
 
 def test_every_submitted_url_is_on_our_own_host(settings, sent, monkeypatch):
@@ -118,7 +119,7 @@ def test_every_submitted_url_is_on_our_own_host(settings, sent, monkeypatch):
     monkeypatch.setattr(
         StaticPagesSitemap,
         "pages",
-        (("public:llms_txt", 0.7), ("public:robots_txt", 0.1)),
+        (("public:about", 0.7), ("public:pricing", 0.1)),
     )
 
     indexnow.submit_sitemap_urls(host="erplora.com")
@@ -131,13 +132,13 @@ def test_the_private_half_is_never_submitted(settings, sent, monkeypatch, caplog
     """Submitting is the loudest way to publish a URL: the last gate drops a private one."""
     settings.INDEXNOW_KEY = KEY
     monkeypatch.setattr(
-        StaticPagesSitemap, "pages", (("public:llms_txt", 0.7), ("hub_login", 0.1))
+        StaticPagesSitemap, "pages", (("public:about", 0.7), ("hub_login", 0.1))
     )
 
     indexnow.submit_sitemap_urls(host="erplora.com")
 
     urls = sent[0]["payload"]["urlList"]
-    assert urls == ["https://erplora.com/llms.txt"]
+    assert urls == ["https://erplora.com/about/", "https://erplora.com/es/about/"]
     assert not any(
         url.removeprefix("https://erplora.com").startswith(private_prefixes())
         for url in urls

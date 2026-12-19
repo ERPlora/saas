@@ -113,6 +113,23 @@ def test_the_public_files_stay_indexable(client):
     assert response.get("X-Robots-Tag") is None
 
 
+@pytest.mark.django_db
+@pytest.mark.parametrize("path", ["/es/", "/es/pricing/", "/es/legal/terms/"])
+def test_the_spanish_pages_stay_indexable(client, path):
+    response = client.get(path, HTTP_HOST=HOST)
+
+    assert response.status_code == 200
+    assert response.get("X-Robots-Tag") is None
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("spa_manifest")
+@pytest.mark.parametrize("prefix", private_prefixes())
+def test_nothing_private_answers_under_a_language(client, prefix):
+    """robots.txt keeps out the private half at its one address: none of it lives under ``/es/``."""
+    assert client.get(f"/es{prefix}", HTTP_HOST=HOST).status_code == 404
+
+
 def test_is_private_needs_the_path_or_the_spa_route(rf):
     """Unit cover: a public path resolved to a public route is not private."""
     request = rf.get("/robots.txt")

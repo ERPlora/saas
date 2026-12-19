@@ -5,9 +5,9 @@ import re
 from typing import NamedTuple
 
 import pytest
-from django.conf import settings
 from django.core.management import call_command
 from django.urls import reverse
+from public.tests.pages import address
 
 pytestmark = pytest.mark.urls("public.tests.urls")
 
@@ -90,9 +90,8 @@ def test_back_keeps_the_surface_the_session_remembers(client):
 @pytest.mark.parametrize(("language", "label"), [("en", "Back"), ("es", "Volver")])
 def test_back_is_only_its_arrow_named_and_titled(client, language, label):
     """An arrow back says it alone: the word is the link's name for a screen reader and its title on hover."""
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
 
-    back = back_link(body_of(client.get(f"{TERMS}?surface=desktop")))
+    back = back_link(body_of(client.get(address(f"{TERMS}?surface=desktop", language))))
 
     assert (back.label, back.title, back.text) == (label, label, "")
 

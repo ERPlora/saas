@@ -21,6 +21,7 @@ from django.db import DatabaseError
 from public import industries
 from public.templatetags import icons
 from public.tests.industry_pages import HOST, INDEX, _main, make_business_type, make_sector
+from public.tests.pages import address
 
 pytestmark = [pytest.mark.django_db]
 
@@ -143,7 +144,7 @@ def test_the_index_closes_with_the_store_and_contact(client, sector, salon):
 
 
 def test_the_index_speaks_spanish(client, sector, salon):
-    response = client.get(INDEX, HTTP_HOST=HOST, headers={"accept-language": "es"})
+    response = client.get(address(INDEX, "es"), HTTP_HOST=HOST)
 
     main = _main(response.content.decode())
     assert "Peluquería" in main, "the business type is named in the visitor's language"

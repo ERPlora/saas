@@ -55,7 +55,7 @@
         <div class="ep-footer__language" role="group" aria-label="{% trans 'Language' %}">
             {% icon "lucide:globe" %}
             {% for choice in language_choices %}
-            <form method="post" action="{% url 'public:set_language' %}">
+            <form method="post" action="{% url 'set_language' %}">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
                 <input type="hidden" name="language" value="{{ choice.code }}">

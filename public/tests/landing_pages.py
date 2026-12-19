@@ -11,6 +11,7 @@ from django.conf import settings
 from django.contrib.messages import get_messages
 
 from hubs.models import Plan
+from public.tests.pages import address
 
 HOME = "/"
 CONTACT = "/contact/"
@@ -31,9 +32,7 @@ def make_plan(slug: str, *, trial_days: int = 0, **fields) -> Plan:
 
 
 def page(client, path: str = HOME, language: str | None = None):
-    if language:
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    response = client.get(address(path, language or settings.LANGUAGE_CODE))
     assert response.status_code == 200, path
     return response
 
@@ -61,8 +60,9 @@ VALID = {
 }
 
 
-def submit(client, **overrides):
-    return client.post(SUBMIT, {**VALID, **overrides})
+def submit(client, language: str = "en", **overrides):
+    """The contact form sent from a page in ``language``: it posts to the form's address in that language."""
+    return client.post(address(SUBMIT, language), {**VALID, **overrides})
 
 
 def messages_of(response) -> list[str]:

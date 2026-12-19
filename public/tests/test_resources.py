@@ -7,8 +7,8 @@ partial, and the support page links the contact page at ``/contact/``.
 import re
 
 import pytest
-from django.conf import settings
 from django.urls import reverse
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
@@ -16,8 +16,7 @@ PAGES = ("/support/",)
 
 
 def page(client, path: str, language: str = "en") -> str:
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    response = client.get(address(path, language))
     assert response.status_code == 200, path
     return response.content.decode()
 

@@ -7,6 +7,7 @@ import pytest
 from apps.tests.factories import make_app
 from public.tests.conftest import without_tokens
 from public.tests.industry_pages import HOST, INDEX, _main, _page, make_business_type, make_sector
+from public.tests.pages import address
 
 pytestmark = [pytest.mark.django_db]
 
@@ -68,7 +69,7 @@ def _promises(html: str) -> list[str]:
 def test_the_index_promises_no_app_out_of_the_box(client, sector, salon, language):
     """The hero, the meta description and the Open Graph description: none says «comes with»."""
     html = without_tokens(
-        client.get(INDEX, HTTP_HOST=HOST, headers={"accept-language": language}).content.decode()
+        client.get(address(INDEX, language), HTTP_HOST=HOST).content.decode()
     )
 
     assert _promises(html) == []
@@ -94,7 +95,7 @@ def test_the_index_promises_no_app_out_of_the_box(client, sector, salon, languag
 def test_the_index_speaks_of_the_apps_made_for_each_business_type(
     client, sector, salon, language, hero, meta, og
 ):
-    html = client.get(INDEX, HTTP_HOST=HOST, headers={"accept-language": language}).content.decode()
+    html = client.get(address(INDEX, language), HTTP_HOST=HOST).content.decode()
 
     assert hero in _main(html)
     assert f'<meta name="description" content="{meta}">' in html
@@ -105,7 +106,7 @@ def test_the_index_speaks_of_the_apps_made_for_each_business_type(
 def test_the_detail_promises_no_app_out_of_the_box(client, restaurant, entry_plan, language):
     """Page, FAQ and FAQPage JSON-LD: the whole document, since the markup repeats the answers."""
     html = without_tokens(
-        _page(client, "restaurant", headers={"accept-language": language}).content.decode()
+        _page(client, "restaurant", language=language).content.decode()
     )
 
     assert _promises(html) == []
@@ -118,7 +119,7 @@ def test_the_detail_promises_no_app_out_of_the_box(client, restaurant, entry_pla
 def test_the_apps_block_says_who_they_are_made_for_and_how_they_are_turned_on(
     client, restaurant, language, title
 ):
-    main = _main(_page(client, "restaurant", headers={"accept-language": language}).content.decode())
+    main = _main(_page(client, "restaurant", language=language).content.decode())
     block = main[: main.index('id="faq"')]
 
     assert f'<h2 class="ep-section-title">{title}</h2>' in block
@@ -149,7 +150,7 @@ def test_with_apps_the_faq_names_the_apps_made_for_the_business_and_how_they_sta
 ):
     answers = {
         item["key"]: str(item["answer"])
-        for item in _page(client, "restaurant", headers={"accept-language": language}).context[
+        for item in _page(client, "restaurant", language=language).context[
             "faq_items"
         ]
     }
@@ -166,7 +167,7 @@ def test_without_apps_the_faq_promises_no_core_that_comes_with_every_hub(
 ):
     """Without apps, the FAQ never says the point of sale, the catalogue, customers and invoicing «come with every
     hub» on «the same core»: they are apps too, off like every other."""
-    response = _page(client, headers={"accept-language": language})
+    response = _page(client, language=language)
     answers = {item["key"]: str(item["answer"]) for item in response.context["faq_items"]}
 
     assert answers["start"].endswith(HOW_APPS_TURN_ON[language])

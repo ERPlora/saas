@@ -21,9 +21,11 @@ LANGUAGE_CODE = "en"
 LANGUAGES = [("en", "English"), ("es", "Español")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = "config.formats"
-# LocaleMiddleware reads this cookie, then Accept-Language, then `en`. The public web's switcher
-# (`POST /set-language/`, public/language.py) writes it; `User.language` is the panel's, and wins over
-# the cookie there for a signed-in account (base/language.py).
+# Outside the public web, LocaleMiddleware reads this cookie, then Accept-Language, then `en`; the public web's
+# pages take their language from their address, and the cookie only decides whether an unprefixed page sends its
+# visitor to the Spanish one (public/i18n.py). The public web's switcher (`POST /set-language/`,
+# public/language.py) writes it; `User.language` is the panel's, and wins over the cookie there for a signed-in
+# account (base/language.py).
 LANGUAGE_COOKIE_NAME = "_lang"
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365  # 1 year
 LANGUAGE_COOKIE_SAMESITE = "Lax"

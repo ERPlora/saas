@@ -1,12 +1,16 @@
-"""Routes of the public web (namespace ``public``), mounted at the root by ``config/urls.py`` before
-the SPA's catch-all, and the first segments it owns (``PUBLIC_PREFIXES``, which the project keeps
-out of the SPA).
+"""Routes of the public web, mounted at the root by ``config/urls.py`` before the SPA's catch-all, and the
+first segments it owns (``PUBLIC_PREFIXES``, which the project keeps out of the SPA).
+
+Its pages (``urlpatterns``, namespace ``public``) have an address per language: ``config/urls.py`` mounts them
+under ``i18n_patterns``, English without a prefix and Spanish under ``/es/``. The switcher and the files for
+machines (``unprefixed_urlpatterns``, without a namespace) keep one address.
 
 django-cookie-consent's routes (``/cookies/``) are mounted by ``config/urls.py`` itself: under
 this namespace its names would become ``public:cookie_consent_*`` and break the ``{% url %}`` of the
 package's own templates.
 """
 
+from django.conf import settings
 from django.urls import path, re_path
 from django.views.generic import RedirectView
 
@@ -20,11 +24,12 @@ from public import demo, landing, pricing
 
 app_name = "public"
 
-#: First segments of the public web: the ones it serves and the retired ones that must answer 404,
-#: never the SPA's shell (`developers`, `bridge`). `help` is the public help (`/help/`): the panel has
-#: no help page of its own. An unknown path under one of them is a 404 of the public web
+#: First segments of the public web: the languages its pages answer under, the ones it serves and the retired ones
+#: that must answer 404, never the SPA's shell (`developers`, `bridge`). `help` is the public help (`/help/`): the
+#: panel has no help page of its own. An unknown path under one of them is a 404 of the public web
 #: (public/errors.py).
 PUBLIC_PREFIXES = (
+    *(code for code, _name in settings.LANGUAGES),
     "set-language",
     "robots.txt",
     "llms.txt",
@@ -60,7 +65,7 @@ PUBLIC_PREFIXES = (
     "compliance",
 )
 
-urlpatterns = [
+unprefixed_urlpatterns = [
     path("set-language/", language.set_language, name="set_language"),
     path("robots.txt", seo.robots_txt, name="robots_txt"),
     path("llms.txt", seo.llms_txt, name="llms_txt"),
@@ -71,6 +76,9 @@ urlpatterns = [
         indexnow.key_file,
         name="indexnow_key",
     ),
+]
+
+urlpatterns = [
     # Pages without data: product, company, resources and help.
     path("features/", product.features, name="features"),
     path("security/", product.security, name="security"),

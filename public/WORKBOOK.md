@@ -372,12 +372,13 @@ Estado: hecho
 Actor: visitante
 Pantalla: Pie de página
 Pasos:
-1. La web decide sola el idioma: el que eligió la persona antes, si no el de su navegador y, si ninguno vale, el inglés.
-2. En el pie de cualquier página pulsa «Español» (o «English»); la misma página vuelve en ese idioma, con el idioma activo marcado.
-3. El resto de páginas se leen en el idioma elegido mientras dure la elección (un año).
+1. Cada página tiene una dirección por idioma: la inglesa, la de siempre (`/pricing/`), y la española, con `/es/` delante (`/es/pricing/`); cada dirección se lee siempre en su idioma, sin mirar el navegador.
+2. Quien entra en una dirección inglesa y prefiere el español (lo eligió antes o, si no eligió, es el idioma de su navegador) va a la española de la misma página. Un buscador no dice idioma y se queda en la inglesa.
+3. En el pie de cualquier página pulsa «Español» (o «English»); la misma página vuelve en la dirección de ese idioma, con el idioma activo marcado, y los enlaces de la página llevan a páginas en ese idioma.
+4. La elección dura un año: quien eligió el inglés ya no va a la española aunque su navegador esté en español.
 Entra: el idioma elegido y la página de vuelta.
-Sale: la elección del idioma en el navegador; la preferencia de una cuenta no se toca (es del panel).
-Si falla: un idioma que no está en la lista no cambia nada; una página de vuelta que no es de erplora.com se ignora y se vuelve a la página de la que se venía; si tampoco se sabe cuál es, a la portada.
+Sale: la elección del idioma en el navegador; la preferencia de una cuenta no se toca (es del panel). El panel, el alta y la entrada no cambian de dirección y siguen hablando el idioma elegido o, si no hay elección, el del navegador.
+Si falla: un idioma que no está en la lista no cambia nada; una página de vuelta que no es de erplora.com se ignora y se vuelve a la página de la que se venía; si tampoco se sabe cuál es, a la portada. Una dirección con `/en/` delante o una española que no existe da «Página no encontrada» de la web, nunca la aplicación del panel. Un formulario enviado a una dirección inglesa no se redirige: se atiende tal cual.
 Implicados: ninguno
 
 ### PUBLIC-F14 Que buscadores y asistentes lean la web
@@ -385,10 +386,11 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Las reglas de rastreo dan a cada buscador y asistente conocido su grupo, que deja fuera las partes privadas y deja entrar en la web pública; fuera de producción, no se deja rastrear nada.
-2. El mapa del sitio lista las páginas públicas (también Cumplimiento y Colabora), cada tipo de negocio activo y la ficha de cada app publicada; el resumen para asistentes cuenta qué es ERPlora, enlaza las páginas que contestan lo que pregunta un comprador y lista las apps del catálogo vivo.
-3. La portada, los precios, los sectores y cada app llevan sus datos estructurados, con el precio del plan de entrada y los sistemas en los que funciona: web, Windows, Linux y Android.
-4. Cada día, en producción, se avisa a los buscadores que aceptan avisos (Bing, en el que se apoya la búsqueda de ChatGPT) de las páginas del mapa del sitio, para que las lean ese mismo día; fuera de producción no se avisa a ninguno.
+1. Las reglas de rastreo dan a cada buscador y asistente conocido su grupo, que deja fuera las partes privadas y deja entrar en la web pública; fuera de producción, no se deja rastrear nada. Ninguna parte privada vive bajo `/es/`.
+2. Cada página dice cuál es su dirección (canónica) y cuál es su pareja en el otro idioma: `hreflang` `en`, `es` y `x-default` (la inglesa), las tres en las dos versiones.
+3. El mapa del sitio lista las páginas públicas (también Cumplimiento y Colabora), cada tipo de negocio activo y la ficha de cada app publicada, cada una en sus dos direcciones y con sus parejas; el resumen para asistentes cuenta qué es ERPlora, enlaza las páginas que contestan lo que pregunta un comprador, lista las apps del catálogo vivo y enlaza también la dirección española de las páginas para empezar.
+4. La portada, los precios, los sectores y cada app llevan sus datos estructurados, en el idioma de la página y con sus direcciones, con el precio del plan de entrada y los sistemas en los que funciona: web, Windows, Linux y Android.
+5. Cada día, en producción, se avisa a los buscadores que aceptan avisos (Bing, en el que se apoya la búsqueda de ChatGPT) de las páginas del mapa del sitio, en sus dos direcciones, para que las lean ese mismo día; fuera de producción no se avisa a ninguno.
 Entra: el catálogo publicado, los planes a la venta, la taxonomía y la dirección de la petición; para el aviso diario, la dirección pública de la web.
 Sale: nada guardado; el aviso diario a los buscadores.
 Si falla: las páginas privadas nunca aparecen en el mapa ni en el resumen ni en el aviso, y llevan la marca de no indexar; las páginas «Muy pronto», la ayuda y el soporte tampoco se indexan. Si el buscador rechaza el aviso del día o no contesta, el envío acaba en error y salta la alarma del equipo de ERPlora; sin la clave de aviso configurada (lo normal en desarrollo) no se avisa a nadie y no es un error. Los textos de la web se traducen con los catálogos de idioma (inglés como fuente y su español).

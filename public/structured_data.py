@@ -1,7 +1,8 @@
 """JSON-LD builders of the public web.
 
 Every builder takes its data (prices from ``Plan``, apps from ``apps.*`` operations) and reads no
-model, so the pages that call them decide where the data comes from.
+model, so the pages that call them decide where the data comes from. A block speaks the page's language and
+names the page's addresses in it (``/es/…`` on a Spanish page): it is built with that language active.
 
 Schema.org blocks are what an answer engine parses to state what ERPlora is and what it costs, so
 they are built from live data, never hand-written into a template. Serialisation goes through
@@ -14,7 +15,9 @@ from __future__ import annotations
 import json
 from decimal import Decimal
 
+from django.urls import reverse
 from django.utils.safestring import SafeString, mark_safe
+from django.utils.translation import gettext
 
 # `<`, `>` and `&` escaped as unicode: valid JSON, inert inside <script> (as Django's json_script).
 _SCRIPT_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"}
@@ -48,9 +51,9 @@ def organization(base: str, logo_url: str) -> dict:
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "ERPlora",
-        "url": f"{base}/",
+        "url": f"{base}{reverse('public:home')}",
         "logo": logo_url,
-        "description": (
+        "description": gettext(
             "ERPlora builds a modular cloud ERP and POS for small businesses — "
             "restaurants, salons and retail — with Spanish VeriFactu invoicing built in."
         ),
@@ -58,7 +61,7 @@ def organization(base: str, logo_url: str) -> dict:
         "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "sales",
-            "url": f"{base}/contact/",
+            "url": f"{base}{reverse('public:contact')}",
             "availableLanguage": ["es", "en"],
         },
     }
@@ -79,25 +82,26 @@ def software_application(
         "applicationCategory": "BusinessApplication",
         "applicationSubCategory": "ERP, POS",
         "operatingSystem": OPERATING_SYSTEMS,
-        "url": f"{base}/",
-        "description": (
+        "url": f"{base}{reverse('public:home')}",
+        "description": gettext(
             "Modular cloud ERP and POS for small businesses. Turn on only the apps "
-            f"you need — {app_count} of them, sharing one database, one interface and "
+            "you need — %(count)s of them, sharing one database, one interface and "
             "one login, with no integrations to maintain. Includes point of sale, "
             "inventory, invoicing, appointments and Spanish VeriFactu compliance."
-        ),
+        )
+        % {"count": app_count},
         "featureList": [
-            "Point of sale (restaurant, salon, retail)",
-            "Inventory and catalog",
-            "Invoicing with Spanish VeriFactu compliance",
-            "Appointments and table management",
-            "Receipt printing and cash drawer from an installable app",
-            "App catalogue: turn on only what you need",
+            gettext("Point of sale (restaurant, salon, retail)"),
+            gettext("Inventory and catalog"),
+            gettext("Invoicing with Spanish VeriFactu compliance"),
+            gettext("Appointments and table management"),
+            gettext("Receipt printing and cash drawer from an installable app"),
+            gettext("App catalogue: turn on only what you need"),
         ],
         "inLanguage": ["es", "en"],
     }
     if cheapest_price is not None:
-        block["offers"] = _offer(cheapest_price, f"{base}/pricing/")
+        block["offers"] = _offer(cheapest_price, f"{base}{reverse('public:pricing')}")
     return block
 
 
@@ -138,7 +142,7 @@ def industry_software_application(
         "inLanguage": ["es", "en"],
     }
     if cheapest_price is not None:
-        block["offers"] = _offer(cheapest_price, f"{base}/pricing/")
+        block["offers"] = _offer(cheapest_price, f"{base}{reverse('public:pricing')}")
     return block
 
 

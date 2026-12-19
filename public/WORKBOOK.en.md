@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:0aac07671d0757c05926f02fcd644ab0fe9097a74acbc98c34ee5cdc31c6350f -->
+<!-- generated from WORKBOOK.md sha256:4ae85bc6c894d6f869ee989dc509efa495290e190d949626299cc3ae9b768960 -->
 
 ## What it is for and who it is for
 
@@ -362,12 +362,13 @@ Status: done
 Actor: visitor
 Screen: Footer
 Steps:
-1. The web decides the language by itself: the one the person chose before, otherwise their browser's and, if none applies, English.
-2. In the footer of any page they press "Español" (or "English"); the same page comes back in that language, with the active language marked.
-3. The rest of the pages read in the chosen language while the choice lasts (a year).
+1. Each page has an address per language: the English one, the address it always had (`/pricing/`), and the Spanish one, with `/es/` in front (`/es/pricing/`); each address always reads in its language, whatever the browser says.
+2. Whoever enters an English address and prefers Spanish (they chose it before or, if they never chose, it is their browser's language) goes to the Spanish address of the same page. A search engine sends no language and stays on the English one.
+3. In the footer of any page they press "Español" (or "English"); the same page comes back at the address of that language, with the active language marked, and the page's links lead to pages in that language.
+4. The choice lasts a year: whoever chose English no longer goes to the Spanish address even with a browser in Spanish.
 In: the chosen language and the page to go back to.
-Out: the language choice in the browser; an account's preference is not touched (it belongs to the panel).
-If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the person goes back to the page they came from; if that is not known either, to the home.
+Out: the language choice in the browser; an account's preference is not touched (it belongs to the panel). The panel, the sign-up and the sign-in keep their addresses and still speak the chosen language or, without a choice, the browser's.
+If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the person goes back to the page they came from; if that is not known either, to the home. An address with `/en/` in front or a Spanish one that does not exist gives the web's "Page not found", never the panel's application. A form sent to an English address is not redirected: it is handled as it is.
 Involved: none
 
 ### PUBLIC-F14 Search engines and assistants read the web
@@ -375,10 +376,11 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled.
-2. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app; the summary for assistants tells what ERPlora is, links the pages that answer what a buyer asks and lists the apps of the live catalogue.
-3. The home, pricing, the industries and each app carry their structured data, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android.
-4. Every day, in production, the search engines that take notices (Bing, which ChatGPT search leans on) are told about the sitemap's pages, so they read them that same day; outside production, none is told.
+1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled. No private part lives under `/es/`.
+2. Each page states its own address (canonical) and its pair in the other language: `hreflang` `en`, `es` and `x-default` (the English one), all three in both versions.
+3. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is, links the pages that answer what a buyer asks, lists the apps of the live catalogue and also links the Spanish address of the pages to start with.
+4. The home, pricing, the industries and each app carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android.
+5. Every day, in production, the search engines that take notices (Bing, which ChatGPT search leans on) are told about the sitemap's pages, at both their addresses, so they read them that same day; outside production, none is told.
 In: the published catalogue, the plans on sale, the taxonomy and the request's address; for the daily notice, the web's public address.
 Out: nothing saved; the daily notice to the search engines.
 If it fails: the private pages never appear in the sitemap, the summary or the notice, and carry the no-index mark; the "coming soon" pages, the help and the support page are not indexed either. If the search engine rejects the day's notice or does not answer, the submission ends in an error and the ERPlora team's alarm goes off; with no notice key configured (the normal case in development) nobody is told and it is not an error. The web's texts are translated with the language catalogues (English as the source and its Spanish).

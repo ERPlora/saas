@@ -4012,3 +4012,49 @@ msgstr "Toca «Añadir»."
 #: templates/public/appdist/index.html
 msgid "See which tablets, printers and cash drawers to buy"
 msgstr "Ver qué tabletas, impresoras y cajones portamonedas comprar"
+
+#: structured_data.py
+msgid ""
+"ERPlora builds a modular cloud ERP and POS for small businesses — "
+"restaurants, salons and retail — with Spanish VeriFactu invoicing built in."
+msgstr ""
+"ERPlora crea un ERP y TPV modular en la nube para pequeños negocios "
+"(restaurantes, peluquerías y comercios) con la facturación VeriFactu "
+"española incluida."
+
+#: structured_data.py
+#, python-format
+msgid ""
+"Modular cloud ERP and POS for small businesses. Turn on only the apps you "
+"need — %(count)s of them, sharing one database, one interface and one login, "
+"with no integrations to maintain. Includes point of sale, inventory, "
+"invoicing, appointments and Spanish VeriFactu compliance."
+msgstr ""
+"ERP y TPV modular en la nube para pequeños negocios. Activa solo las apps que "
+"necesitas: hay %(count)s, con una sola base de datos, una sola interfaz y un "
+"solo acceso, sin integraciones que mantener. Incluye punto de venta, "
+"inventario, facturación, citas y cumplimiento de VeriFactu."
+
+#: structured_data.py
+msgid "Point of sale (restaurant, salon, retail)"
+msgstr "Punto de venta (restaurante, peluquería, comercio)"
+
+#: structured_data.py
+msgid "Inventory and catalog"
+msgstr "Inventario y catálogo"
+
+#: structured_data.py
+msgid "Invoicing with Spanish VeriFactu compliance"
+msgstr "Facturación conforme a VeriFactu"
+
+#: structured_data.py
+msgid "Appointments and table management"
+msgstr "Citas y gestión de mesas"
+
+#: structured_data.py
+msgid "Receipt printing and cash drawer from an installable app"
+msgstr "Impresión de tiques y cajón portamonedas desde una app instalable"
+
+#: structured_data.py
+msgid "App catalogue: turn on only what you need"
+msgstr "Catálogo de apps: activa solo lo que necesitas"
