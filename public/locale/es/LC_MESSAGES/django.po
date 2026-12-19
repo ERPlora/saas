@@ -2774,8 +2774,11 @@ msgstr "Sin instalación, sin consultores, sin tarjeta para probarlo. Crea un te
 msgid "One ecosystem. Every app on every plan."
 msgstr "Un ecosistema. Todas las apps en todos los planes."
 
-msgid "Invoicing + VeriFactu"
-msgstr "Facturación + VeriFactu"
+msgid "Point of sale + invoicing"
+msgstr "TPV + facturación"
+
+msgid "VeriFactu included in every plan, Free too, at no extra cost."
+msgstr "VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte."
 
 msgid "Inventory + basic CRM"
 msgstr "Inventario + CRM básico"
@@ -3429,6 +3432,12 @@ msgstr "¿Cobráis por app o por uso?"
 
 msgid "Neither. You pay one fixed price per hub, the price of its plan. Every plan includes all the apps, so turning an app on or off never changes your bill. We don't charge by usage — no per-transaction or metered fees — so your bill stays predictable every month."
 msgstr "Ni lo uno ni lo otro. Pagas un precio fijo por hub, el de su plan. Todos los planes incluyen todas las apps, así que activar o desactivar una app nunca cambia tu factura. No cobramos por uso —ni comisiones por transacción ni tarifas medidas—, así que tu factura es previsible todos los meses."
+
+msgid "Is VeriFactu charged separately?"
+msgstr "¿VeriFactu se paga aparte?"
+
+msgid "No. VeriFactu comes with every plan, Free included, at no extra cost. Once you turn it on, every invoice and receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax Agency), except in the Basque Country and Navarre, which have their own systems."
+msgstr "No. VeriFactu viene con todos los planes, también con el gratuito, sin coste aparte. Al activarlo, cada factura y cada tique se registra, lleva su código QR y se envía a la AEAT (la Agencia Tributaria), salvo en el País Vasco y Navarra, que tienen sus propios sistemas."
 
 #, python-format
 msgid "Get a full ERPlora Hub on the %(plan)s plan — free for 12 months (valued at %(price)s/year)."
