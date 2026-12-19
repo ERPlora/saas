@@ -5,6 +5,7 @@
 // the sign-up form itself.
 // clock: data only — no code under test compares these dates with now.
 import { AppPage } from '@erplora/ui/shell';
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@ionic/vue', async (importOriginal) => ({
@@ -52,7 +53,7 @@ describe('BusinessListPage: the list', () => {
     s.table().vm.$emit('sortChange', { sort: 'name', dir: 'asc' });
     await flush();
 
-    expect(s.prop('listQuery')).toEqual({ operation: 'hubs.business.list', params: { search: 'plaza', sort: 'name' } });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'hubs.business.list', params: { search: 'plaza', sort: 'name' } });
     expect(downloadedFields(s.prop('columns'))).toEqual(['name', 'host', 'status_label', 'plan.name', 'role_label', 'last_opened_at']);
   });
 

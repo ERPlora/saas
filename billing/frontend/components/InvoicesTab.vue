@@ -82,6 +82,7 @@ const addressFilters = computed<InvoiceFilterIn>(() => ({
   ...(year.value ? { year: year.value } : {}),
 }));
 const table = useServerTable<InvoiceSort>({
+  operation: 'billing.invoice.list',
   pageSize: 25,
   filters: () => addressFilters.value,
   narrowed: () => Object.keys(addressFilters.value).length > 0,
@@ -320,7 +321,7 @@ const freeBusiness = computed(() => {
       :entity-label="entityLabel"
       :columns="columns"
       :actions="actions"
-      :list-query="{ operation: 'billing.invoice.list', params: { ...table.query.value } }"
+      :table="table"
       route-query
       @update:filters="unknownAsked = null"
       @action="onAction"

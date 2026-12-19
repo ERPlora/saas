@@ -1,5 +1,6 @@
 // Billing → Invoices, its toolbar: the filters by business, status and year, the search by number and «Download» of
 // the whole list.
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
@@ -102,7 +103,7 @@ describe('InvoicesTab: filters and search', () => {
     s.query.value = '0012';
     s.table().vm.$emit('sort-change', { sort: 'date', dir: 'desc' });
     await flush();
-    expect(s.prop('listQuery')).toEqual({
+    expect(listQueryOf(s.wrapper)).toEqual({
       operation: 'billing.invoice.list',
       params: { hub_id: 'bakery', year: 2026, search: '0012', sort: '-date' },
     });

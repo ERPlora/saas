@@ -67,7 +67,7 @@ const { text } = useErrorText();
 const { isWeb, surface } = useSurface();
 const keep = useCommand('billing.plan.keep');
 
-const table = useServerTable<SubscriptionSort>({ pageSize: 50 });
+const table = useServerTable<SubscriptionSort>({ operation: 'billing.subscription.list', pageSize: 50 });
 const { search } = table;
 const paging = tablePaging(table);
 const live = useLiveList('billing.subscription.list', () => table.query.value, () => table.windows.value);
@@ -264,7 +264,7 @@ async function keepPlan(row: Row, id: string): Promise<void> {
     :error="loadError"
     :labels="labels"
     :entity-label="entityLabel"
-    :list-query="{ operation: 'billing.subscription.list', params: { ...table.query.value } }"
+    :table="table"
     route-query
     @action="onAction"
     @retry="state.retry()"
