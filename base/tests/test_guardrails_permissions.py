@@ -87,6 +87,7 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
             "(the login)."
         ),
     ),
+    "billing.product.list": (PUBLIC, "The physical products on sale and their net prices: the public web and the Store."),
     "hubs.business_type.list": (PUBLIC, "The types of business of each sector: the sign-up and /industries/."),
     "hubs.plan.list": (PUBLIC, "The plans on sale and their prices: /pricing/ and the sign-up, never an internal one."),
     "hubs.sector.list": (PUBLIC, "The sectors a business can belong to: the sign-up and /industries/."),
