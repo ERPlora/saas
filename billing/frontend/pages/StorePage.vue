@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The Store (`/dashboard/store/:tab`): two sections in the footer tabbar, each at its own address and carrying the
+// The Store (`/dashboard/store/:tab`): three sections in the footer tabbar (plans, modules and physical products), each at its own address and carrying the
 // business it sells to (`?business=`, which the shop writes back when the owner picks another). It sells, so it is
 // the web's only: inside the apps and on the account surface it says «The store is not in the app» and how to buy
 // from a browser, WITHOUT a link out (what Google Play admits of a consumption-only app), and nothing of the shop
@@ -14,7 +14,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { BUSINESSES, STORE } from '../../../accounts/frontend/paths';
 import StoreShop from '../components/StoreShop.vue';
 
-type Tab = 'plans' | 'modules';
+type Tab = 'plans' | 'modules' | 'products';
 
 const props = defineProps<{
   /** The section on screen. */
@@ -24,6 +24,7 @@ const props = defineProps<{
 const SECTIONS: Array<{ id: Tab; icon: string }> = [
   { id: 'plans', icon: 'ion:layers-outline' },
   { id: 'modules', icon: 'ion:apps-outline' },
+  { id: 'products', icon: 'ion:cube-outline' },
 ];
 
 const { t } = useI18n();

@@ -12,7 +12,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     // One address per section (the footer tabbar follows it); `?business=` is the business it sells to.
-    path: '/dashboard/store/:tab(plans|modules)',
+    path: '/dashboard/store/:tab(plans|modules|products)',
     component: () => import('./pages/StorePage.vue'),
     props: true,
     meta: { auth: true },
@@ -25,7 +25,7 @@ const routes: RouteRecordRaw[] = [
     meta: { auth: true },
   },
   {
-    path: '/dashboard/billing/:tab(invoices|subscriptions|payment)',
+    path: '/dashboard/billing/:tab(invoices|subscriptions|payment|orders)',
     component: () => import('./pages/BillingPage.vue'),
     props: true,
     meta: { auth: true },
