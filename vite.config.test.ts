@@ -2,6 +2,7 @@
 // The Vite config is a contract with Django (`packages/live/live/spa.py` and `LIVE["spa"]` in
 // `config/settings/web.py`): the dev server URLs and the manifest Django reads come from here. Node's
 // environment: it loads the e2e's Playwright config (see «the tests that load Playwright» below).
+import { spawnSync } from 'node:child_process';
 import { existsSync, globSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -359,5 +360,23 @@ describe('the time a test has', () => {
   // A test that hangs has to go red in time to read why: the job gives up at 30 minutes (`timeout-minutes`).
   it('stays short enough for a hung test to go red in time', () => {
     expect(config.test?.testTimeout).toBeLessThanOrEqual(60_000);
+  });
+});
+
+// The e2e's helpers take their stack from the terminal that runs them (tests/e2e/stack.ts). A terminal with a stack of
+// its own exported, or with the Hub's database of its e2e, turned their tests red or stopped them at the import, with
+// nothing broken.
+describe("the e2e helpers' tests", () => {
+  const VITEST = join(SAAS_DIR, 'node_modules', 'vitest', 'vitest.mjs');
+  const HELPER_TESTS = ['tests/e2e/django-env.test.ts', 'tests/e2e/global-setup.test.ts', 'tests/e2e/panel-project.test.ts'];
+
+  it.each([{ E2E_SAAS_PORT: '13780' }, { DB_NAME: 'hub_e2e_20000' }])('pass the same in a terminal that exports %j', (stack) => {
+    const run = spawnSync(process.execPath, [VITEST, 'run', ...HELPER_TESTS], {
+      cwd: SAAS_DIR,
+      env: { ...process.env, ...stack },
+      encoding: 'utf8',
+    });
+
+    expect(run.status, `${run.stdout}\n${run.stderr}`).toBe(0);
   });
 });

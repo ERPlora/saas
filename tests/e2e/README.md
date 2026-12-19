@@ -207,6 +207,9 @@ env -u DB_NAME E2E_SAAS_PORT=8040 node tests/e2e/database.ts --drop
 - Sin `--` antes de la spec (con él corren todas). `env -u DB_NAME` sobra si la consola no exporta ninguno, pero no
   estorba.
 - Sin `E2E_SAAS_PORT`, todo es como antes: `:8011`, `:8012`, `:8013`, `:8019`, la BD `saas` de `.env` y `.artifacts/panel/mail/`.
+- Vitest (`pnpm test`) no ve `E2E_SAAS_PORT` ni `DB_NAME`: su configuración (`vite.config.ts`) las deja vacías, así que
+  las pruebas de los ayudantes corren siempre sobre la pila compartida, aunque la consola tenga exportada una pila propia o
+  la BD de la e2e del Hub. Una prueba de otra pila se la pasa a mano (`stackFrom({ E2E_SAAS_PORT: '8030' })`).
 - `--drop` nunca fuerza: con un servidor aún conectado, falla y lo dice. Sin `E2E_SAAS_PORT` (pila compartida), no
   toca nada.
 - Para la web pública (`--project=public`) en una pila propia, igual que en la compartida: antes, `pnpm build`.
