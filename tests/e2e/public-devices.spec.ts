@@ -1,7 +1,8 @@
 // The devices page (/devices/, public/devices.py) in a real browser, under the public web's CSP with zero
 // violations: the photo of the kit loads next to the title without making the page scroll sideways, it names the
 // tablets we use and the receipt printers that work with ERPlora, the ERPlora dock shows its price and that it is
-// coming, it sends a phone and a Windows computer to the app's downloads, every purchase link is a store's search
+// coming, the phone block shows how to add the hub to the home screen in Chrome and in Safari, it sends the device
+// that prints and a Windows computer to the app's downloads, every purchase link is a store's search
 // that opens in a new tab (nothing is clicked here: the stores are other companies' websites), the menus reach the
 // page, and it speaks Spanish. The captures stay in `.artifacts/devices/` for review.
 import { mkdirSync } from 'node:fs';
@@ -69,7 +70,10 @@ test('the page lists the tablets and the printers and links each one to the stor
   ]);
   await expect(page.locator('#receipt-printers a[href*="amazon.es/s?k="]')).toHaveCount(PRINTERS.length);
   await expect(page.locator('#phone a[href="/app/download/android/"]')).toBeVisible();
-  await expect(page.locator('#phone').getByRole('heading', { name: 'Open your hub in the browser' })).toBeVisible();
+  for (const guide of ['On Android (Chrome)', 'On iPhone (Safari)']) {
+    await expect(page.locator('#phone').getByRole('heading', { name: guide, exact: true })).toBeVisible();
+  }
+  await expect(page.locator('#phone ol li')).toHaveCount(9);
   await expect(page.locator('#computer a[href="/app/download/windows/"]')).toBeVisible();
 
   const storeLinks = page.locator('main a[href*="amazon.es"], main a[href*="pccomponentes.com"], main a[href*="aliexpress.com"]');
@@ -120,10 +124,10 @@ test.describe('in Spanish', () => {
     await page.goto('/devices/');
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qué comprar para usar ERPlora.');
-    await expect(page.locator('#tablets').getByText('12,1 pulgadas · 8 GB de RAM', { exact: true })).toBeVisible();
+    await expect(page.locator('#tablets').getByText('12,1 pulgadas · 8 GB de RAM o más', { exact: true })).toBeVisible();
     await expect(page.locator('#dock').getByText('Disponible pronto', { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Cualquier teléfono con Android 7 o superior y Google Play.' })).toBeVisible();
-    await expect(page.locator('#phone').getByRole('heading', { name: 'Abre tu hub en el navegador' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cualquier teléfono con un navegador actualizado.' })).toBeVisible();
+    await expect(page.locator('#phone').getByText('Toca «Añadir a pantalla de inicio».', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cualquier ordenador con Windows 10 o superior.' })).toBeVisible();
     await expect(page.locator('#receipt-printers').getByText('Recomendadas: se enchufan y funcionan')).toBeVisible();
     await expect(page.locator('#receipt-printers').getByText('Compatibles: la app de ERPlora las configura')).toBeVisible();

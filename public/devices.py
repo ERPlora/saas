@@ -84,17 +84,17 @@ class DeviceGroup:
     description: Promise | str = ""
 
 
-#: The tablets we use, in the variant with 8 GB of RAM.
+#: The tablets we use, each in a variant with 8 GB of RAM or more.
 TABLET_GROUPS: tuple[DeviceGroup, ...] = (
     DeviceGroup(
         "recommended",
         _("Recommended: the ones we use"),
         (
-            Device("TECLAST T70", ("amazon",), detail=_("14 inches · 8 GB of RAM")),
+            Device("TECLAST T70", ("amazon",), detail=_("14 inches · 8 GB of RAM or more")),
             Device(
                 "Lenovo Idea Tab Plus",
                 ("amazon", "pccomponentes", "aliexpress"),
-                detail=_("12.1 inches · 8 GB of RAM"),
+                detail=_("12.1 inches · 8 GB of RAM or more"),
             ),
         ),
     ),

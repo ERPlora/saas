@@ -46,12 +46,23 @@
     </div>
   </section>
 
-  {% trans "Phone" as phone_eyebrow %}
-  {% blocktrans with version=android_min_version asvar phone_title %}Any phone with Android {{ version }} or later and Google Play.{% endblocktrans %}
-  {% trans "The app is made to work on any mobile device, so a phone works as the main device or as a second one." as phone_sub %}
-  {% trans "Open your hub in the browser" as phone_web_heading %}
-  {% trans "A second device with no printer of its own does not need the app: add your hub to its home screen from the browser, and its receipts print on the printer of the main device while the ERPlora app is open there. On an iPhone, this is the version we recommend." as phone_web_body %}
-  {% include "public/devices/_app_block.html" with anchor="phone" eyebrow=phone_eyebrow title=phone_title sub=phone_sub card=phone icon="lucide:smartphone" web_heading=phone_web_heading web_body=phone_web_body soft=True only %}
+  <section id="phone" class="ep-section--compact ep-section--soft ep-section--divider ep-section--center">
+    <div class="ep-container ep-section-content">
+      <header class="ep-section-head">
+        <span class="ep-eyebrow">{% trans "Phone" %}</span>
+        <h2 class="ep-section-title">{% trans "Any phone with an up-to-date browser." %}</h2>
+        <p class="ep-section-sub">{% trans "Waiters and the rest of the team use their own phone, Android or iPhone: ERPlora works fully on a phone. We recommend adding it to the home screen from the browser." %}</p>
+      </header>
+      {% trans "On Android (Chrome)" as android_heading %}
+      {% trans "On iPhone (Safari)" as iphone_heading %}
+      {% blocktrans with version=android_min_version asvar app_body %}For the device that prints: Android {{ version }} or later and Google Play. A second device with no printer of its own does not need the app: its receipts print on the printer of the device that has the app open.{% endblocktrans %}
+      <div class="ep-grid-cards">
+        {% include "public/components/feature_card.html" with icon="mdi:android" heading=android_heading body_template="public/devices/_install_android.html" only %}
+        {% include "public/components/feature_card.html" with icon="mdi:apple" heading=iphone_heading body_template="public/devices/_install_iphone.html" only %}
+        {% include "public/components/feature_card.html" with icon="mdi:google-play" heading=phone.heading body=app_body body_template="public/devices/_links.html" links=phone.links only %}
+      </div>
+    </div>
+  </section>
 
   {% trans "Computer" as computer_eyebrow %}
   {% trans "Any computer with Windows 10 or later." as computer_title %}

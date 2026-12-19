@@ -3882,15 +3882,21 @@ msgstr "%(price)s + IVA"
 msgid "Phone"
 msgstr "Teléfono"
 
+msgid "Any phone with an up-to-date browser."
+msgstr "Cualquier teléfono con un navegador actualizado."
+
+msgid "Waiters and the rest of the team use their own phone, Android or iPhone: ERPlora works fully on a phone. We recommend adding it to the home screen from the browser."
+msgstr "Los camareros y el resto del equipo usan su propio teléfono, Android o iPhone: ERPlora funciona entero en el móvil. Te recomendamos añadirlo a la pantalla de inicio desde el navegador."
+
+msgid "On Android (Chrome)"
+msgstr "En Android (Chrome)"
+
+msgid "On iPhone (Safari)"
+msgstr "En iPhone (Safari)"
+
 #, python-format
-msgid "Any phone with Android %(version)s or later and Google Play."
-msgstr "Cualquier teléfono con Android %(version)s o superior y Google Play."
-
-msgid "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
-msgstr "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo principal o como segundo dispositivo."
-
-msgid "A second device with no printer of its own does not need the app: add your hub to its home screen from the browser, and its receipts print on the printer of the main device while the ERPlora app is open there. On an iPhone, this is the version we recommend."
-msgstr "Un segundo dispositivo sin impresora propia no necesita la app: añade tu hub a su pantalla de inicio desde el navegador, y sus tiques se imprimen en la impresora del dispositivo principal mientras la app de ERPlora está abierta en él. En un iPhone, es la versión que te recomendamos."
+msgid "For the device that prints: Android %(version)s or later and Google Play. A second device with no printer of its own does not need the app: its receipts print on the printer of the device that has the app open."
+msgstr "Para el dispositivo que imprime: Android %(version)s o superior y Google Play. Un segundo dispositivo sin impresora propia no necesita la app: sus tiques se imprimen en la impresora del dispositivo que tiene la app abierta."
 
 msgid "Computer"
 msgstr "Ordenador"
@@ -3935,11 +3941,11 @@ msgstr "Cómo te ayudamos a distancia."
 msgid "Recommended: the ones we use"
 msgstr "Recomendadas: las que usamos nosotros"
 
-msgid "14 inches · 8 GB of RAM"
-msgstr "14 pulgadas · 8 GB de RAM"
+msgid "14 inches · 8 GB of RAM or more"
+msgstr "14 pulgadas · 8 GB de RAM o más"
 
-msgid "12.1 inches · 8 GB of RAM"
-msgstr "12,1 pulgadas · 8 GB de RAM"
+msgid "12.1 inches · 8 GB of RAM or more"
+msgstr "12,1 pulgadas · 8 GB de RAM o más"
 
 msgid "Compatible according to the manufacturer"
 msgstr "Compatibles según el fabricante"
@@ -3971,6 +3977,37 @@ msgstr "Escritorio remoto de Chrome"
 #: templates/public/devices/_kit.html
 msgid "The ERPlora point of sale: a 14-inch tablet on the ERPlora dock, an iggual receipt printer and an iggual cash drawer."
 msgstr "El TPV de ERPlora: una tableta de 14 pulgadas sobre el dock de ERPlora, una impresora de tiques iggual y un cajón iggual."
+
+#: templates/public/devices/_install_android.html templates/public/devices/_install_iphone.html
+msgid "Open your hub in Chrome: in the hub's side menu, «Open on your phone» shows the code to scan."
+msgstr "Abre tu hub en Chrome: en el menú lateral del hub, «Ábrelo en el móvil» enseña el código para escanearlo."
+
+msgid "Tap «More» (⋮), to the right of the address bar."
+msgstr "Toca «Más» (⋮), a la derecha de la barra de direcciones."
+
+msgid "Tap «Install and create shortcut»."
+msgstr "Toca «Instalar y crear acceso directo»."
+
+msgid "Tap «Install»."
+msgstr "Toca «Instalar»."
+
+msgid "ERPlora stays on the home screen and opens full screen, like an app."
+msgstr "ERPlora queda en la pantalla de inicio y se abre a pantalla completa, como una app."
+
+msgid "Open your hub in Safari: in the hub's side menu, «Open on your phone» shows the code to scan."
+msgstr "Abre tu hub en Safari: en el menú lateral del hub, «Ábrelo en el móvil» enseña el código para escanearlo."
+
+msgid "Tap the «Page Menu» button (⋯), then «Share». With the tabs at the bottom or top, tap the Share button."
+msgstr "Toca el botón «Menú de página» (⋯) y después «Compartir». Con las pestañas abajo o arriba, toca el botón Compartir."
+
+msgid "Tap «Add to Home Screen»."
+msgstr "Toca «Añadir a pantalla de inicio»."
+
+msgid "Turn on «Open as Web App»."
+msgstr "Activa «Abrir como app web»."
+
+msgid "Tap «Add»."
+msgstr "Toca «Añadir»."
 
 #: templates/public/appdist/index.html
 msgid "See which tablets, printers and cash drawers to buy"

@@ -34,3 +34,62 @@
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+
+/* The numbered steps to add the hub to a phone's home screen (public/devices/_install_step.html). */
+.ep-devices-steps {
+  counter-reset: ep-devices-step;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.ep-devices-steps__step {
+  counter-increment: ep-devices-step;
+  display: grid;
+  grid-template-columns: 1.5rem 2rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  align-items: center;
+}
+.ep-devices-steps__step::before {
+  content: counter(ep-devices-step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ion-color-primary, #1496d6);
+  background: color-mix(in oklab, var(--ion-color-primary, #1496d6) 14%, transparent);
+}
+.ep-devices-steps__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  color: var(--ep-text, var(--ion-text-color, #18181b));
+  background: color-mix(in oklab, var(--ep-text, #18181b) 7%, transparent);
+}
+.ep-devices-steps__icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.ep-devices-steps__text {
+  color: var(--ep-text, var(--ion-text-color, #18181b));
+  line-height: 1.45;
+}
+.ep-devices-steps__image {
+  grid-column: 3;
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  height: auto;
+  margin-top: 0.5rem;
+  border-radius: 12px;
+}
+.ep-devices-steps__outcome {
+  margin: 1rem 0 0;
+}

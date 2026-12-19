@@ -2,7 +2,7 @@
 
 A page without data. It names only what has been checked: a model that is still being confirmed is not
 written, the tablets it recommends are the models we use, and a store link goes in only when that store's
-search returns the model. The kit photo and the ERPlora dock are in test_devices_kit.py.
+search returns the model. The kit photo and the ERPlora dock are in test_devices_kit.py; the phone, in test_devices_phone.py.
 """
 
 from __future__ import annotations
@@ -131,8 +131,8 @@ def test_no_printer_left_out_until_it_is_tested_or_sold_on_amazon_is_named(clien
 @pytest.mark.parametrize(
     ("language", "details"),
     [
-        ("en", {"TECLAST T70": "14 inches · 8 GB of RAM", "Lenovo Idea Tab Plus": "12.1 inches · 8 GB of RAM"}),
-        ("es", {"TECLAST T70": "14 pulgadas · 8 GB de RAM", "Lenovo Idea Tab Plus": "12,1 pulgadas · 8 GB de RAM"}),
+        ("en", {"TECLAST T70": "14 inches · 8 GB of RAM or more", "Lenovo Idea Tab Plus": "12.1 inches · 8 GB of RAM or more"}),
+        ("es", {"TECLAST T70": "14 pulgadas · 8 GB de RAM o más", "Lenovo Idea Tab Plus": "12,1 pulgadas · 8 GB de RAM o más"}),
     ],
 )
 def test_each_tablet_we_use_says_its_screen_and_its_memory(client, language, details):
@@ -259,20 +259,6 @@ def test_the_tablet_title_follows_the_android_version_the_app_declares(client, m
     assert "Any tablet with Android 12 or later and Google Play." in tablets
 
 
-def test_any_phone_with_android_7_or_later_gets_the_app_from_google_play(client, settings):
-    settings.GOOGLE_PLAY_LISTING_LIVE = True
-
-    phone = section(page(client, PATH), "phone")
-
-    assert "Any phone with Android 7 or later and Google Play." in phone
-    assert (
-        "The app is made to work on any mobile device, so a phone works as the main device or as a second one."
-    ) in phone
-    assert re.search(rf'<a [^>]*href="{reverse("public:app_download", args=["android"])}"[^>]*>', phone)
-    assert "Get it on Google Play" in phone
-    assert not any(host in phone for host in STORE_HOSTS)
-
-
 def test_while_the_play_listing_is_not_live_the_phone_block_says_it_is_coming(client, settings):
     settings.GOOGLE_PLAY_LISTING_LIVE = False
 
@@ -281,49 +267,6 @@ def test_while_the_play_listing_is_not_live_the_phone_block_says_it_is_coming(cl
     assert f'href="{reverse("public:app_download", args=["android"])}"' in phone
     assert "Coming to Google Play" in phone
     assert "Get it on Google Play" not in phone
-
-
-def test_the_phone_block_speaks_spanish(client, settings):
-    settings.GOOGLE_PLAY_LISTING_LIVE = True
-
-    phone = section(page(client, PATH, language="es"), "phone")
-
-    assert "Cualquier teléfono con Android 7 o superior y Google Play." in phone
-    assert (
-        "La app está pensada para funcionar en cualquier dispositivo móvil, así que un teléfono sirve como dispositivo "
-        "principal o como segundo dispositivo."
-    ) in phone
-    assert "Consíguela en Google Play" in phone
-
-
-@pytest.mark.parametrize(
-    ("language", "heading", "body"),
-    [
-        (
-            "en",
-            "Open your hub in the browser",
-            "A second device with no printer of its own does not need the app: add your hub to its home screen from "
-            "the browser, and its receipts print on the printer of the main device while the ERPlora app is open "
-            "there. "
-            "On an iPhone, this is the version we recommend.",
-        ),
-        (
-            "es",
-            "Abre tu hub en el navegador",
-            "Un segundo dispositivo sin impresora propia no necesita la app: añade tu hub a su pantalla de inicio desde "
-            "el navegador, y sus tiques se imprimen en la impresora del dispositivo principal mientras la app de "
-            "ERPlora está abierta en él. En un iPhone, es la versión que te recomendamos.",
-        ),
-    ],
-)
-def test_a_second_device_without_a_printer_and_an_iphone_use_the_hub_from_the_home_screen(
-    client, language, heading, body
-):
-    phone = section(page(client, PATH, language=language), "phone")
-    browser = next(card for card in cards(phone) if f">{heading}<" in card)
-
-    assert body in browser
-    assert "<a " not in browser
 
 
 def test_any_computer_with_windows_10_or_later_gets_the_app_from_microsoft_store(client, settings):

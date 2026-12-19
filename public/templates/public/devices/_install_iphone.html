@@ -1,0 +1,18 @@
+{% load i18n %}
+{% comment %}
+  How to add the hub to the home screen of an iPhone, with the names of Apple's own help
+  (support.apple.com/guide/iphone/iphea86e5236).
+{% endcomment %}
+<ol class="ep-devices-steps">
+  {% trans "Open your hub in Safari: in the hub's side menu, «Open on your phone» shows the code to scan." as step %}
+  {% include "public/devices/_install_step.html" with icon="mdi:apple-safari" text=step only %}
+  {% trans "Tap the «Page Menu» button (⋯), then «Share». With the tabs at the bottom or top, tap the Share button." as step %}
+  {% include "public/devices/_install_step.html" with icon="ion:share-outline" text=step only %}
+  {% trans "Tap «Add to Home Screen»." as step %}
+  {% include "public/devices/_install_step.html" with icon="lucide:square-plus" text=step only %}
+  {% trans "Turn on «Open as Web App»." as step %}
+  {% include "public/devices/_install_step.html" with icon="lucide:toggle-right" text=step only %}
+  {% trans "Tap «Add»." as step %}
+  {% include "public/devices/_install_step.html" with icon="lucide:check" text=step only %}
+</ol>
+<p class="ep-devices-steps__outcome">{% trans "ERPlora stays on the home screen and opens full screen, like an app." %}</p>
