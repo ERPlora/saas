@@ -263,6 +263,15 @@ ion-card-content .ep-prose p {
   font-size: inherit;
 }
 
+/* In a card, its padding is the room around the text. */
+ion-card-content .ep-prose > :first-child {
+  margin-top: 0;
+}
+
+ion-card-content .ep-prose > :last-child {
+  margin-bottom: 0;
+}
+
 .ep-prose :is(ul, ol) {
   margin: 0.5rem 0;
   padding-inline-start: 1.5rem;

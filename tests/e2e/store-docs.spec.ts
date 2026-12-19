@@ -208,6 +208,16 @@ test('the manual in its card reads like any other text of the web, each title ab
   expect(h3.size).toBeGreaterThan(h4.size);
   expect(h4.size).toBeGreaterThanOrEqual(paragraph.size);
   for (const title of [h2, h3, h4]) expect(title.weight).toBeGreaterThanOrEqual(600);
+
+  // The card's padding is the room around its text: the first title and the last paragraph add no margin to it.
+  const edges = await page.locator('article.ep-store-docs').evaluate((article) => {
+    article.innerHTML = '<h2>Flujos</h2><p>Pulsa «Cobrar».</p>';
+    return [
+      getComputedStyle(article.firstElementChild as Element).marginTop,
+      getComputedStyle(article.lastElementChild as Element).marginBottom,
+    ];
+  });
+  expect(edges).toEqual(['0px', '0px']);
 });
 
 for (const locale of ['en-GB', 'es-ES']) {
