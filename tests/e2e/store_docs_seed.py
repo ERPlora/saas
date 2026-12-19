@@ -7,7 +7,8 @@ addresses longer than a phone's line (one in code, one in plain text) and a tabl
 phone, and no English one, so the page also shows the «only in Spanish» notice;
 it requires a premium app, so its overview also paints the «Required apps» card; its name holds a word as long as
 the real ones («Customers», «Impuestos»), which a phone has to show whole.
-It has a video in each language (store-video.spec.ts); the app it requires has none.
+It has a video in each language (store-video.spec.ts), and its one task a short video in each language
+(store-docs-videos.spec.ts); the app it requires has none.
 """
 
 import os
@@ -18,6 +19,7 @@ SAAS_DIR = Path(__file__).resolve().parents[2]
 APP_ID = "e2e_store_docs"
 REQUIRED_ID = "e2e_store_base"
 VIDEOS = {"es": "DOqTuM2fCJE", "en": "uFhhYJm3Mr8"}
+FLOW_VIDEOS = {"E2E-F01": {"es": ["aBcDeFgHiJk"], "en": ["kJiHgFeDcBa"]}}
 DOC = """# Documentación de prueba
 
 Un diagrama del flujo de una venta:
@@ -39,6 +41,13 @@ Quién puede qué:
 | Abrir y cerrar la caja | Sí | Sí | Sí | No |
 | Cambiar los precios | Sí | Sí | No | No |
 | `appointment.customer_cancellation_disabled` | Sí | Sí | No | No |
+
+## Flujos
+
+### E2E-F01 Cobrar una venta
+Estado: hecho
+Pasos:
+1. Pulsa «Cobrar» y elige cómo paga el cliente.
 """
 
 
@@ -68,6 +77,7 @@ def main(action: str) -> None:
             category="organization",
             requires=[REQUIRED_ID],
             videos=VIDEOS,
+            flow_videos=FLOW_VIDEOS,
         )
         make_doc(app, "es", DOC)
     print(f"{action}: {APP_ID}, {REQUIRED_ID}")

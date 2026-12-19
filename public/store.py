@@ -270,14 +270,14 @@ def store_detail(request: HttpRequest, app_id: str) -> HttpResponse:
 
 @require_safe
 def store_docs(request: HttpRequest, app_id: str) -> HttpResponse:
-    """``/apps/<id>/docs/``, the «Documentation» tab: the WORKBOOK's user part.
+    """``/apps/<id>/docs/``, the «Documentation» tab: the WORKBOOK's user part, each task with its short videos.
 
     In English without an English document, the Spanish one is served with a notice and
     ``lang="es"`` on its container. An app without documentation is a 404.
     """
     app = _run(request, "apps.app.get", AppByIdIn(id=app_id))
     doc = _run(request, "apps.app.doc", AppByIdIn(id=app_id))
-    return render(
+    response = render(
         request,
         "public/store/docs.html",
         {
@@ -286,8 +286,10 @@ def store_docs(request: HttpRequest, app_id: str) -> HttpResponse:
             "doc_html": mark_safe(doc.html),  # noqa: S308
             "doc_lang": doc.lang,
             "doc_fallback": doc.fallback,
+            "doc_videos": doc.videos,
         },
     )
+    return _admitting_the_video(response) if doc.videos else response
 
 
 # --- The old addresses --------------------------------------------------------------------------
