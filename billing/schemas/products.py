@@ -66,7 +66,7 @@ class OrderOut(Schema):
     id: UUID
     product: ProductOut
     status: OrderStatus
-    net_cents: int
+    net_cents: int = Field(json_schema_extra={"money": True})
     paid_at: datetime | None
     shipped_at: datetime | None
     tracking: str
