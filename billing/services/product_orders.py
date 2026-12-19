@@ -93,7 +93,7 @@ def _order(ctx: OperationContext, hub: Hub, product: Product, tax_rates: list[st
     """The open order of this selection, reused for a while, or a new one with its Checkout Session."""
     buyer = access_control.account_of(ctx)
     locale = stripe_customers.stripe_locale(buyer)
-    selection = f"{product.slug}:{locale}:{','.join(tax_rates)}"[:255]
+    selection = f"{product.slug}:{product.stripe_price_id}:{locale}:{','.join(tax_rates)}"[:255]
     reusable = (
         ProductOrder.objects.filter(
             hub=hub,

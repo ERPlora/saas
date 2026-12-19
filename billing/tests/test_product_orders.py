@@ -102,6 +102,18 @@ class TestTheCheckoutOfAnOrder:
         assert len(stripe_double.calls_to("checkout.sessions.create")) == 1
         assert ProductOrder.objects.count() == 1
 
+    def test_a_new_price_of_the_product_is_another_session_never_the_old_one(self, shop, owner, dock, stripe_double):
+        start(owner, shop)
+        Product.objects.filter(pk=dock.pk).update(stripe_price_id="price_dock_2", price_cents=4900)
+
+        start(owner, shop)
+
+        assert [call.params["line_items"][0]["price"] for call in stripe_double.calls_to("checkout.sessions.create")] == [
+            "price_dock",
+            "price_dock_2",
+        ]
+        assert ProductOrder.objects.order_by("created_at").last().net_cents == 4900
+
     def test_the_account_in_another_language_gets_another_session(self, shop, owner, dock, stripe_double):
         start(owner, shop)
         owner.language = "en"

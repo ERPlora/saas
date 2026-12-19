@@ -71,7 +71,7 @@ class ProductOrder(UUIDModel):
     )
     net_cents = models.PositiveIntegerField(_("net amount (cents)"))
     status = models.CharField(_("status"), max_length=12, choices=Status.choices, default=Status.PENDING)
-    #: The language and tax rates the session was opened with: the same selection reuses the open session.
+    #: The Stripe price, language and tax rates the session was opened with: the same selection reuses it.
     selection = models.CharField(_("selection"), max_length=255, blank=True)
     stripe_session_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
     client_secret = models.CharField(max_length=512, blank=True)

@@ -485,6 +485,24 @@ PDF). Aquí nunca se simula VeriFactu: sin respuesta del Hub la factura sigue «
 | `emails.py` | El aviso al pagador cuando el Hub la emite (texto plano en su idioma, con enlace a Facturación) |
 | `management/commands/reconcile_platform_invoices.py` | La pasada a mano; el `saas-worker` corre la misma cada 15 min (`services.platform_invoices.reconcile_platform_invoices_exclusively`): reintenta lo que el Hub debe y los correos que no salieron |
 
+### Productos físicos (BILLING-F42 a BILLING-F45)
+
+Un producto de pago único con el envío incluido (hoy, el dock de tableta) se compra para un negocio sin construir una
+tienda: cada producto es una fila `billing.Product` y cada compra, un `billing.ProductOrder` con su propio checkout.
+
+| Pieza | Qué hace |
+|---|---|
+| `models/products.py` | `Product` (identificador, nombre en inglés y español, precio neto en céntimos, ids de Stripe, «A la venta», que nace apagado) y `ProductOrder` (`pending` → `paid` → `shipped`, o `cancelled` si el pago caduca; la dirección de envío y el teléfono que recoge Stripe, el seguimiento) |
+| `services/product_orders.py` | `billing.order.start`: el propietario y pagador abre un Checkout incrustado en `mode=payment` con nuestro IVA de `product.hardware` en la línea, `shipping_address_collection` solo a España, el teléfono y `invoice_creation` con `metadata.hub_id`; un pagador de Canarias, Ceuta, Melilla o de otro país, 409 `billing.product_not_shipped_there`. `billing.order.ship` (el admin): enviado con su seguimiento y correo a quien lo compró |
+| `services/product_order_webhooks.py` | El checkout de un pedido (`CheckoutKind.PRODUCT_ORDER`, desde `checkout_webhooks`): pagado una sola vez (`billing.order.mark_paid`, interna) con la dirección de `collected_information.shipping_details` y aviso a `SUPPORT_EMAIL` tras el COMMIT; caducado o fallido, cancelado |
+| `queries/products.py` | `billing.product.list` (también anónima, solo los que están a la venta) y `billing.order.list` (los pagados y enviados de un negocio, solo su propietario) |
+| `admin/products.py`, `order_emails.py` | El admin del producto comprueba su precio en Stripe (`price_checks.product_price_problems`: de pago único, en euros, neto, del importe y del producto); el de pedidos solo lee y «Marcar como enviado» pide el seguimiento de cada uno |
+
+La factura no tiene camino propio: `invoice.paid` no encuentra suscripción y `_invoice_paid_elsewhere` reconoce el
+negocio por `metadata.hub_id` (`tests/test_invoice_one_off.py`, con la factura real capturada). Su línea queda como
+`other` con la categoría de la suscripción y el mismo tipo; la devolución en Stripe hace la rectificativa como
+cualquier cobro.
+
 ### Contrato con el hub de plataforma (lo implementa el carril Hub; firma HMAC v1 + v2 como todo `/internal`)
 
 - `GET /internal/platform/invoices/health` — 200 `{"status": "ok"}` cuando el Hub emite facturas: abre el cobro

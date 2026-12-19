@@ -1,7 +1,6 @@
 """The physical products on sale (``billing.product.list``, also for the public web) and the orders of a business
 (``billing.order.list``)."""
 
-from django.utils import translation
 from live.context import OperationContext
 from live.operations import AI, operation
 
@@ -29,9 +28,8 @@ def product_card(product: Product, language: str) -> dict:
     permission=None,
     input=ProductListIn,
     output=ProductListOut,
-    expose_api=True,
     ai=AI(
-        description="The physical products ERPlora sells, such as the tablet dock, with their price without VAT.",
+        description="The price of the physical products ERPlora ships, such as the tablet dock, without VAT.",
         asks={
             "en": ("how much is the tablet dock?", "do you sell a stand for the tablet?"),
             "es": ("¿cuánto cuesta el dock de la tablet?", "¿vendéis un soporte para la tablet?"),
@@ -40,8 +38,7 @@ def product_card(product: Product, language: str) -> dict:
 )
 def product_list(ctx: OperationContext, data: ProductListIn) -> dict:
     """The products on sale, by identifier, named in the language of the caller (anonymous too)."""
-    with translation.override(ctx.language):
-        return {"products": [product_card(product, ctx.language) for product in Product.objects.filter(is_active=True)]}
+    return {"products": [product_card(product, ctx.language) for product in Product.objects.filter(is_active=True)]}
 
 
 def _shipping(order: ProductOrder) -> dict:
