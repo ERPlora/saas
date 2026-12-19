@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}
+<ol class="breadcrumbs">
+<li><a href="{% url 'admin:index' %}">{% translate 'Home' %}</a></li>
+<li><a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a></li>
+<li><a href="{% url 'admin:billing_productorder_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a></li>
+<li aria-current="page">{{ title }}</li>
+</ol>
+{% endblock breadcrumbs %}
+{% block content %}
+<div id="content-main">
+<p>{% translate "Type the tracking number of each order (leave it blank if it has none) and confirm: its buyer is told it is on its way." %}</p>
+<form method="post">
+{% csrf_token %}
+<div class="module">
+<table>
+<thead><tr>
+<th scope="col">{% translate "Product" %}</th>
+<th scope="col">{% translate "Business" %}</th>
+<th scope="col">{% translate "Ship to" %}</th>
+<th scope="col">{% translate "Tracking number" %}</th>
+</tr></thead>
+<tbody>
+{% for order in orders %}
+<tr>
+<td>{{ order.product }}</td>
+<td>{{ order.hub.name|default:"-" }}</td>
+<td>{{ order.shipping_name }}, {{ order.shipping_postal_code }} {{ order.shipping_city }}</td>
+<td>
+<input type="hidden" name="_selected_action" value="{{ order.pk }}">
+<label class="visually-hidden" for="tracking-{{ order.pk }}">{% translate "Tracking number" %}</label>
+<input type="text" id="tracking-{{ order.pk }}" name="tracking-{{ order.pk }}" maxlength="120">
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<input type="hidden" name="action" value="mark_shipped">
+<input type="hidden" name="apply" value="1">
+<input type="submit" class="default" value="{% translate 'Mark as shipped' %}">
+<a href="{% url 'admin:billing_productorder_changelist' %}" class="button cancel-link">{% translate "Cancel" %}</a>
+</form>
+</div>
+{% endblock content %}
