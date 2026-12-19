@@ -765,11 +765,10 @@ propio texto por `code`.
   del panel no guarda la conversación); Vitest de `assistant/frontend/` y `frontend/main.assistant.test.ts`; e2e
   `tests/e2e/panel/assistant-panel.spec.ts` (proveedor `tests/e2e/assistant-provider.ts`, siembra
   `assistant_seed.py panel`, `ASSISTANT_ACCOUNT_MESSAGES=2` en `panel/project.ts`).
-- **QA**: capa 1, `base/tests/test_assistant_asks.py` (cada frase de `asks` llega a su herramienta, sin modelo ni red);
-  capa 2, con el modelo de verdad (`QA_REAL_PROVIDER=1`) y frases que no están en `asks`:
-  `tests/e2e/panel/assistant-probes.spec.ts` (sondas en `tests/e2e/qa/probes/`) y la batería
-  `tests/e2e/panel/assistant-battery.spec.ts`. Receta en `tests/e2e/README.md`, «Sondas del asistente (capa 2)»; el
-  catálogo que leen sale de `manage.py export_assistant_catalog`.
+- **QA**: en cada PR, `base/tests/test_assistant_asks.py` (cada frase de `asks` llega a su herramienta, sin modelo ni
+  red); con el modelo de verdad y frases que no están en `asks`, por pantalla en `pre`, con las cuentas y los negocios
+  que crea cada pasada (`tests/e2e/README.md`, «El asistente con el modelo de verdad»). Lo que se le pide sale de
+  `manage.py export_assistant_catalog`.
 
 ### La documentación del asistente del panel (`assistant/knowledge.py`, ASSISTANT-F27)
 
@@ -808,9 +807,9 @@ propio texto por `code`.
 - **Donde no se vende** (`base.surface.sells_nothing`): `base.assistant.nothing_sold_here` abre
   las instrucciones del turno con la regla y las dos frases de las pantallas (en el catálogo de Django, y un test las
   compara con `hubs` y `billing` de `frontend/locale`); el catálogo no ofrece lo de la tienda, tampoco `hubs.plan.list`;
-  y `assistant.docs.search` no lee `queries.SELLING_WORKBOOKS` ni los planes. La redacción la pone el modelo: se mide con
-  las sondas `*-app-*` de `tests/e2e/qa/probes/` (capa 2). Va la primera y dice «tu respuesta entera es esta frase» porque
-  medido con el modelo de verdad, detrás de las demás reglas o como consejo, a veces mandaba a Facturación.
+  y `assistant.docs.search` no lee `queries.SELLING_WORKBOOKS` ni los planes. La redacción la pone el modelo: se mide en
+  la QA con el modelo de verdad. Va la primera y dice «tu respuesta entera es esta frase» porque medido con el modelo de
+  verdad, detrás de las demás reglas o como consejo, a veces mandaba a Facturación.
 - **`assistant.docs.search`** (`queries/docs.py`, `kind="query"`, `assistant.ask`, herramienta
   `assistant__docs__search`): la búsqueda de texto completo de Postgres. De la pregunta solo se leen sus palabras
   (`\w+`, nunca una sintaxis de búsqueda), unidas con «or» en un `websearch_to_tsquery` con el diccionario del idioma:

@@ -169,7 +169,7 @@ export function stackServers(saasDir: string, stack: Stack = STACK, env: Record<
     recaptchaDoubleServer(saasDir, stack),
     publicServer(saasDir, stack, env),
     publicNoticeServer(saasDir, stack, env),
-    ...panelServers(saasDir, undefined, stack, env),
+    ...panelServers(saasDir, undefined, stack),
   ];
 }
 
