@@ -8,7 +8,7 @@ phone, and no English one, so the page also shows the «only in Spanish» notice
 it requires a premium app, so its overview also paints the «Required apps» card; its name holds a word as long as
 the real ones («Customers», «Impuestos»), which a phone has to show whole.
 It has a video in each language (store-video.spec.ts), and its one task a short video in each language
-(store-docs-videos.spec.ts); the app it requires has none.
+(store-video.spec.ts); the app it requires has none.
 """
 
 import os

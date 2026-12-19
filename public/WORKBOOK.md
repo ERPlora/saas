@@ -760,7 +760,7 @@ Implicados: PUBLIC-F24 (la página de la app enlaza aquí, y los bloques de tel�
 - Los vídeos de cada tarea de la documentación (F23, paso 3): `apps.app.doc` da, con el HTML, el ancla del título de
   cada tarea con vídeos (`FlowVideosOut`), y el filtro `task_videos` de `templatetags/prose.py` pinta debajo de ese
   título el mismo `components/youtube_video.html`; la respuesta admite el marco de YouTube solo si hay alguno. Lo
-  guardan `public/tests/test_store_docs_videos.py` y `public/tests/test_prose.py`.
+  guardan `public/tests/test_store_docs_videos.py`, `public/tests/test_prose.py` y `tests/e2e/store-video.spec.ts`.
 - Modo aplicación (F26): la entrada de la SPA (`hubs/frontend/pages/LaunchPage.vue`, `VerifyEmailPage.vue`) enlaza
   los textos con `accounts/frontend/legal.ts` (`?surface=<superficie>` fuera de la web); `context_processors.app_surface`
   lo guarda en la sesión (`public.surface`; `?surface=web` lo quita) y `public_base.html` pinta `partials/app_bar.html`
