@@ -30,7 +30,6 @@ from billing.services import (
     plan_changes,
     platform_invoices,
     price_checks,
-    product_orders,
     promo_codes,
     promo_holds,
     rectifying_invoices,
@@ -49,3 +48,5 @@ from billing.services import (
     webhook_events,
     webhook_targets,
 )
+# The ``as`` keeps the import on purpose: importing it registers its operations.
+from billing.services import product_orders as product_orders
