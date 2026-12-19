@@ -1,0 +1,16 @@
+{% load i18n %}
+{% comment %}
+  How to add the hub to the home screen of an Android phone, with the names of Google Chrome's own help
+  (support.google.com/chrome/answer/9658361).
+{% endcomment %}
+<ol class="ep-devices-steps">
+  {% trans "Open your hub in Chrome: in the hub's side menu, «Open on your phone» shows the code to scan." as step %}
+  {% include "public/devices/_install_step.html" with icon="mdi:google-chrome" text=step only %}
+  {% trans "Tap «More» (⋮), to the right of the address bar." as step %}
+  {% include "public/devices/_install_step.html" with icon="material-symbols:more-vert" text=step only %}
+  {% trans "Tap «Install and create shortcut»." as step %}
+  {% include "public/devices/_install_step.html" with icon="material-symbols:install-mobile" text=step only %}
+  {% trans "Tap «Install»." as step %}
+  {% include "public/devices/_install_step.html" with icon="material-symbols:download" text=step only %}
+</ol>
+<p class="ep-devices-steps__outcome">{% trans "ERPlora stays on the home screen and opens full screen, like an app." %}</p>

@@ -1,19 +1,22 @@
 // The devices page (/devices/, public/devices.py) in a real browser, under the public web's CSP with zero
-// violations: it names the classes of tablet and the receipt printers that work with ERPlora, sends a phone and a
-// Windows computer to the app's downloads, every purchase link is a store's search that opens in a new tab (nothing
-// is clicked here: the stores are other companies' websites), the menus reach the page, and it speaks Spanish. The
-// captures stay in `.artifacts/devices/` for review.
+// violations: the photo of the kit loads next to the title without making the page scroll sideways, it names the
+// tablets we use and the receipt printers that work with ERPlora, the ERPlora dock shows its price and that it is
+// coming, the phone block shows how to add the hub to the home screen in Chrome and in Safari, it sends the device
+// that prints and a Windows computer to the app's downloads, every purchase link is a store's search
+// that opens in a new tab (nothing is clicked here: the stores are other companies' websites), the menus reach the
+// page, and it speaks Spanish. The captures stay in `.artifacts/devices/` for review.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Page } from '@playwright/test';
 
+import { horizontalOverflow } from './horizontal-overflow';
 import { expect, test } from './public-test';
 import { ARTIFACTS, watch } from './public-web';
 
 const SHOTS = join(ARTIFACTS, 'devices');
-const WIDTHS = [390, 768, 1440];
-const TABLETS = ['Lenovo, 12 inches', 'TECLAST, 14 inches', 'DOOGEE, 14 inches'];
+const WIDTHS = [390, 820, 1440];
+const TABLETS = ['TECLAST T70', 'Lenovo Idea Tab Plus'];
 const PRINTERS = [
   'Epson TM-T20IV Ethernet',
   'Epson TM-m30III',
@@ -32,8 +35,20 @@ async function captureAtEveryWidth(page: Page, language: string) {
     // A fresh load at each width: a full-page capture of a resized page repeats its top.
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectTheKitPhotoInsideThePage(page);
     await page.screenshot({ path: join(SHOTS, `devices-${language}-${width}.png`), fullPage: true });
   }
+}
+
+/** The kit photo has loaded, fits the width of the page and nothing scrolls sideways. */
+async function expectTheKitPhotoInsideThePage(page: Page) {
+  const photo = page.locator('.ep-hero__media img');
+  await expect(photo).toBeVisible();
+  expect(await photo.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const box = await photo.boundingBox();
+  const width = page.viewportSize()?.width ?? 0;
+  expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+  expect(await horizontalOverflow(page)).toBe(0);
 }
 
 test('the page lists the tablets and the printers and links each one to the stores\' search', async ({ page }) => {
@@ -45,6 +60,10 @@ test('the page lists the tablets and the printers and links each one to the stor
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(page.locator('#tablets a[href*="amazon.es/s?k="]')).toHaveCount(TABLETS.length);
+  await expect(page.locator('#tablets a[href*="es.aliexpress.com/wholesale?SearchText="]')).toHaveCount(1);
+  await expect(page.locator('#dock').getByRole('heading', { name: 'ERPlora dock', exact: true })).toBeVisible();
+  await expect(page.locator('#dock').getByText('Available soon', { exact: true })).toBeVisible();
+  await expect(page.locator('#dock').getByText('€45 + VAT', { exact: true })).toBeVisible();
   const printerGroups = page.locator('#receipt-printers [data-group]');
   expect(await printerGroups.evaluateAll((grids) => grids.map((grid) => (grid as HTMLElement).dataset.group))).toEqual([
     'recommended',
@@ -52,14 +71,19 @@ test('the page lists the tablets and the printers and links each one to the stor
   ]);
   await expect(page.locator('#receipt-printers a[href*="amazon.es/s?k="]')).toHaveCount(PRINTERS.length);
   await expect(page.locator('#phone a[href="/app/download/android/"]')).toBeVisible();
-  await expect(page.locator('#phone').getByRole('heading', { name: 'Open your hub in the browser' })).toBeVisible();
+  for (const guide of ['On Android (Chrome)', 'On iPhone (Safari)']) {
+    await expect(page.locator('#phone').getByRole('heading', { name: guide, exact: true })).toBeVisible();
+  }
+  await expect(page.locator('#phone ol li')).toHaveCount(9);
   await expect(page.locator('#computer a[href="/app/download/windows/"]')).toBeVisible();
 
-  const storeLinks = page.locator('main a[href*="amazon.es"], main a[href*="pccomponentes.com"]');
+  const storeLinks = page.locator('main a[href*="amazon.es"], main a[href*="pccomponentes.com"], main a[href*="aliexpress.com"]');
   const urls = await storeLinks.evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
   expect(urls.length).toBeGreaterThan(0);
   for (const url of urls) {
-    expect(url, url).toMatch(/^https:\/\/www\.amazon\.es\/s\?k=|^https:\/\/www\.pccomponentes\.com\/search\/\?query=/);
+    expect(url, url).toMatch(
+      /^https:\/\/www\.amazon\.es\/s\?k=|^https:\/\/www\.pccomponentes\.com\/search\/\?query=|^https:\/\/es\.aliexpress\.com\/wholesale\?SearchText=/,
+    );
   }
   for (const link of await storeLinks.all()) {
     await expect(link).toHaveAttribute('target', '_blank');
@@ -101,9 +125,10 @@ test.describe('in Spanish', () => {
     await page.goto('/devices/');
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qué comprar para usar ERPlora.');
-    await expect(page.getByRole('heading', { name: 'Lenovo, 12 pulgadas', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Cualquier teléfono con Android 7 o superior y Google Play.' })).toBeVisible();
-    await expect(page.locator('#phone').getByRole('heading', { name: 'Abre tu hub en el navegador' })).toBeVisible();
+    await expect(page.locator('#tablets').getByText('12,1 pulgadas · 8 GB de RAM o más', { exact: true })).toBeVisible();
+    await expect(page.locator('#dock').getByText('Disponible pronto', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cualquier teléfono con un navegador actualizado.' })).toBeVisible();
+    await expect(page.locator('#phone').getByText('Toca «Añadir a pantalla de inicio».', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Cualquier ordenador con Windows 10 o superior.' })).toBeVisible();
     await expect(page.locator('#receipt-printers').getByText('Recomendadas: se enchufan y funcionan')).toBeVisible();
     await expect(page.locator('#receipt-printers').getByText('Compatibles: la app de ERPlora las configura')).toBeVisible();
