@@ -247,7 +247,6 @@ Pasos:
 1. Una persona de ERPlora edita en el admin las **reglas fiscales** (país, región, categoría, tipo, sujeta o no, desde y hasta) y las **categorías**. Gana la regla más concreta.
 2. La lista enseña lo necesario para operar y se filtra por país y por categoría; dos reglas del mismo territorio que empiezan el mismo día se rechazan al guardar.
 3. Toda venta lee la tabla en el momento: un territorio sin regla vigente no se vende.
-4. Cada día, la **revisión de la tabla** mira cada venta posible y se pone en rojo para el equipo, con qué arreglar y dónde, si falta la regla del país que factura, si Canarias, Ceuta o Melilla dejan de salir sin IVA (regla borrada, desactivada, marcada como sujeta o un código postal que ya no las reconoce) o si un país con un pagador dado de alta no tiene tipo. Un país que solo cubre el tipo general de respaldo sale como aviso, no como fallo.
 Entra: la tabla y los datos de facturación de los negocios.
 Sale: la tabla cambiada.
 Si falla: desactivar la regla de un territorio hace que toda venta a él se niegue desde ese momento.
@@ -777,13 +776,12 @@ Implicados: hubs (las suscripciones y los pagadores de los negocios)
   lanzarla a mano. Lo que deja pendiente escribe la línea ERROR `saas.worker.pass_failed task=reconcile_platform_invoices
   left work owed: …`, que es lo que avisa la alarma. En el worker la pasada
   tiene 50 s y oye la parada entre dos facturas (`go_on`): lo que no entra va en la pasada siguiente (`cut_short=1`).
-- Tareas programadas (ECS, `saas-cron`): `manage.py audit_tax_rules` (BILLING-F04),
-  `manage.py retax_subscriptions` (BILLING-F02, BILLING-F06) y `manage.py sync_subscriptions` (BILLING-F38;
-  `--dry-run` solo informa) salen con error si dejan algo por hacer, que es lo que la alarma `task_failed`
+- Tareas programadas (ECS, `saas-cron`): `manage.py retax_subscriptions` (BILLING-F02, BILLING-F06) y
+  `manage.py sync_subscriptions` (BILLING-F38; `--dry-run` solo informa) salen con error si dejan algo por hacer, que es lo que la alarma `task_failed`
   avisa al equipo; `manage.py purge_webhook_events` (BILLING-F37) solo borra. Las programa el repo de
   infraestructura (`stacks/prod/scheduler.tf` de `ERPlora/aws`): `sync_subscriptions` cada noche a las 00:10 UTC
   (antes de la foto de las 00:30 y de la re-tarificación), `purge_webhook_events` a las 00:50 UTC,
-  `audit_tax_rules` cada día a las 05:10 UTC, `retax_subscriptions` a las 05:20 UTC y `audit_stripe_webhooks`
+  `retax_subscriptions` cada día a las 05:20 UTC y `audit_stripe_webhooks`
   (BILLING-F39) a las 05:40 UTC (`audit-stripe-webhooks-daily`). Solo cuenta un endpoint activo: la cuenta de Stripe
   tiene otros tres en `erplora.com`, `disabled` y sin borrar (`we_1UIyXWG5mOoM2dqitS8TFImp` a
   `/marketplace/webhooks/stripe/`, `we_1UIyXVG5mOoM2dqidg2Ai6WD` a `/dashboard/billing/webhooks/stripe-connect/` y

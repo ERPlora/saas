@@ -25,13 +25,6 @@ from billing.queries.tax import (
     vat_verdict_as_of,
     vies_requester,
 )
-from billing.queries.tax_audit import (
-    NON_VAT_TERRITORIES,
-    TAX_RULE_ADMIN_URL,
-    TaxRuleAuditLine,
-    TaxRuleAuditReport,
-    tax_rule_audit,
-)
 from billing.queries.promo_codes import PROMO_CHECK_GROUP, promo_check, redeemable_promo
 from billing.queries.invoices import (
     ACCOUNT_CSV_COLUMNS,

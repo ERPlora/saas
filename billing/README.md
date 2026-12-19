@@ -53,11 +53,6 @@ pago); detalle en «Facturas de ERPlora (L3-C)».
   y anterior, en céntimos). Sin esos importes el total es «desconocido» en el admin. Desde el año arrastrado
   (`oss_carried_year`) el total se sabe solo: los años siguientes son las facturas de aquí y el «año en curso»
   arrastrado pasa a ser el «año anterior», sin tocar el admin cada enero.
-- **Revisión de la tabla** (`manage.py audit_tax_rules`, BILLING-F04, erplora-old/saas#1968/#1995): `queries.tax_rule_audit`
-  comprueba que el emisor está en la TABLA (no solo en el respaldo `EU_VAT_RATES`), que IC/CE/ML resuelven «no
-  sujeto» en la tabla y por el código postal (35001/51001/52001, la misma puerta que el cobro) y que cada
-  territorio con un pagador en `hubs.BillingProfile` tiene tipo. Sale con error en el primer problema (alarma
-  `task_failed`); un territorio que solo cubre el respaldo es un aviso.
 - **Tipo de la suscripción viva** (`services.live_rates.retax_subscription`, BILLING-F02/F06, erplora-old/saas#2293): al guardar los datos
   de facturación (`hubs.billing_profile.update`, tras el COMMIT, en `services.live_rates.retax_payer`, que antes pone los
   datos en el cliente de Stripe con `services.stripe_customers.push_payer_to_stripe`, BILLING-F01: los mismos parámetros que
@@ -110,7 +105,6 @@ pago); detalle en «Facturas de ERPlora (L3-C)».
 | `webhooks.py` | `POST /webhooks/stripe/`: firma de Stripe → reclamo del evento (`services/webhook_events.py`) → `services.webhook_dispatch.process_stripe_event`, que lo entrega a su manejador: el checkout (`services/checkout_webhooks.py`), la factura pagada o sin cobrar (`services/invoice_webhooks.py`), la suscripción y la tarjeta del pagador (`services/subscription_webhooks.py`); el negocio del que habla un evento, en `services/webhook_targets.py` |
 | `management/commands/sweep_unpaid.py` | `saas-cron`: impagos que Stripe dejó de reintentar, suscripciones de negocios eliminados, pagadores de cuentas eliminadas (`payers_forgotten`) y usos de códigos reservados por pagos que ya no se pueden completar (`promo_holds_released`) |
 | `management/commands/retax_subscriptions.py` | `saas-cron` (diaria): el tipo de hoy en cada suscripción viva y en las fases de su bajada programada (cambio de dirección no empujado, umbral OSS) y el reenvío de los avisos de la OSS que no salieron |
-| `management/commands/audit_tax_rules.py` | `saas-cron` (diaria) o a mano: la tabla de IVA cobra cada venta posible |
 | `management/commands/audit_stripe_webhooks.py` | `saas-cron` (diaria, 05:40 UTC, `ERPlora/aws#21`) o a mano (`--base-url` para otro entorno): Stripe manda a `/webhooks/stripe/` exactamente `STRIPE_WEBHOOK_EVENTS` (BILLING-F39) |
 
 ### Operaciones (solo el propietario del negocio; permiso `billing.pay`)
@@ -348,9 +342,8 @@ trata como ninguna (`UNKNOWN`: 503 `billing.payments_unavailable`, nunca un cobr
 - **L2-B (hecho)**: `hubs.billing_profile.update` llama a `validate_vat_for_profile` y exige cinco dígitos al
   código postal español; checkout con `TaxRateSpec` → `TaxRate` de Stripe; webhook con `resolve_vat`; la suma
   OSS desconocida frena toda venta con clave live (409 `billing.oss_total_unknown`); umbral de factura completa
-  (400 € con IVA). `audit_tax_rules` llegó después (BILLING-F04, «Reglas que conviene saber»); el cliente de HMRC
-  no se porta, a propósito (PLAN-SAAS §1.1: el Reino Unido se vende solo a empresas, y un número británico no se
-  pregunta a VIES).
+  (400 € con IVA). El cliente de HMRC no se porta, a propósito
+  (PLAN-SAAS §1.1: el Reino Unido se vende solo a empresas, y un número británico no se pregunta a VIES).
 - **L3-C (hecho)**: `Invoice`; `queries.cross_border_b2c_cents` suma sus facturas (el tripwire se sustituyó por
   los dos tests portados de `fiscal/tests/test_tax_rules.py` y cuatro más) y las pruebas de la factura de
   `test_vies_contract`, `test_payer_vat_reaches_the_invoice` y `test_reverse_charge_switch` están en
@@ -384,8 +377,8 @@ trata como ninguna (`UNKNOWN`: 503 `billing.payments_unavailable`, nunca un cobr
 - **aws**: `sweep_unpaid` corre cada hora (`sweep-unpaid-hourly` en `stacks/prod/scheduler.tf`);
   `reconcile_platform_invoices` cada 15 minutos en el proceso `saas-worker` (`base/worker.py`, saas#305; L3-C);
   `sync_subscriptions` y `purge_webhook_events` cada noche (`sync-subscriptions-nightly`, 00:10 UTC, y
-  `purge-webhook-events-nightly`, 00:50 UTC; FIX-AWS-BILLING-SYNC-AND-PURGE-NOT-SCHEDULED), y `audit_tax_rules` y
-  `retax_subscriptions` cada día (`audit-tax-rules-daily`, 05:10 UTC, y `retax-subscriptions-daily`, 05:20 UTC;
+  `purge-webhook-events-nightly`, 00:50 UTC; FIX-AWS-BILLING-SYNC-AND-PURGE-NOT-SCHEDULED),
+  `retax_subscriptions` cada día (`retax-subscriptions-daily`, 05:20 UTC;
   FIX-AWS-BILLING-DAILY-TASKS-NOT-SCHEDULED), y `audit_stripe_webhooks` a las 05:40 UTC
   (`audit-stripe-webhooks-daily`, `ERPlora/aws#21`, aplicada el 2026-10-28). Los tres endpoints del stack viejo en
   `erplora.com` (`/marketplace/webhooks/stripe/`, `/dashboard/billing/webhooks/stripe-connect/` y
