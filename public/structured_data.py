@@ -24,6 +24,9 @@ _SCRIPT_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"
 #: through Google Play. No macOS build nor iOS app is published.
 OPERATING_SYSTEMS = "Web, Windows, Linux, Android"
 
+#: VeriFactu comes with every plan, Free included: the descriptions search engines and assistants read say so.
+VERIFACTU_IN_EVERY_PLAN = "included in every plan (Free too)"
+
 
 def json_ld(payload: dict) -> SafeString:
     """Serialise a schema.org block for ``<script type="application/ld+json">``."""
@@ -52,7 +55,7 @@ def organization(base: str, logo_url: str) -> dict:
         "logo": logo_url,
         "description": (
             "ERPlora builds a modular cloud ERP and POS for small businesses — "
-            "restaurants, salons and retail — with Spanish VeriFactu invoicing built in."
+            f"restaurants, salons and retail — with Spanish VeriFactu invoicing built in, {VERIFACTU_IN_EVERY_PLAN}."
         ),
         "areaServed": "ES",
         "contactPoint": {
@@ -84,7 +87,7 @@ def software_application(
             "Modular cloud ERP and POS for small businesses. Turn on only the apps "
             f"you need — {app_count} of them, sharing one database, one interface and "
             "one login, with no integrations to maintain. Includes point of sale, "
-            "inventory, invoicing, appointments and Spanish VeriFactu compliance."
+            f"inventory, invoicing, appointments and Spanish VeriFactu compliance, {VERIFACTU_IN_EVERY_PLAN}."
         ),
         "featureList": [
             "Point of sale (restaurant, salon, retail)",

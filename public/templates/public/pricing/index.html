@@ -50,7 +50,8 @@
         {% endfor %}
       </div>
 
-      {% include "public/partials/_vat_note.html" with class="mt-8 text-center text-xs text-fg/70" %}
+      {% include "public/partials/_verifactu_included.html" with class="mt-8 text-center text-sm font-medium" %}
+      {% include "public/partials/_vat_note.html" with class="mt-2 text-center text-xs text-fg/70" %}
       <p id="pricing-trial-note" class="mt-2 text-center text-xs text-fg/70">{{ trial_note }}</p>
       {% else %}
         {% trans "There are no plans on sale right now." as empty_heading %}

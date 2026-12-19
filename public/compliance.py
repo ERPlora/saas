@@ -34,6 +34,7 @@ FISCAL_SYSTEMS = {
                 "Every invoice and receipt is recorded in an unalterable chain, carries its QR code and is "
                 "sent to the AEAT (the Spanish Tax Agency) as you sell."
             ),
+            "plans": _("VeriFactu included in every plan, Free too, at no extra cost."),
             "out": _(
                 "The Basque Country (TicketBAI) and Navarre have their own invoicing systems, which ERPlora "
                 "does not connect to yet."
