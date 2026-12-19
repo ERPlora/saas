@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 import type { Page } from '@playwright/test';
 
+import { horizontalOverflow } from './horizontal-overflow';
 import { expect, test } from './public-test';
 import { ARTIFACTS, watch } from './public-web';
 
@@ -47,7 +48,7 @@ async function expectTheKitPhotoInsideThePage(page: Page) {
   const box = await photo.boundingBox();
   const width = page.viewportSize()?.width ?? 0;
   expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  expect(await horizontalOverflow(page)).toBe(0);
 }
 
 test('the page lists the tablets and the printers and links each one to the stores\' search', async ({ page }) => {
