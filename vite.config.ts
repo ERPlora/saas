@@ -71,6 +71,9 @@ export default defineConfig({
     // vite.config.test.ts). A failed assertion goes red at once whatever this says.
     testTimeout: 60_000,
     hookTimeout: 60_000,
+    // The shared e2e stack, whatever the terminal exports: the e2e's helpers read their stack from these at import
+    // (tests/e2e/stack.ts), and a test of another stack passes it explicitly.
+    env: { E2E_SAAS_PORT: '', DB_NAME: '' },
     include: [
       'frontend/**/*.test.ts',
       ...FRONTEND_APPS.map((app) => `${app}/frontend/**/*.test.ts`),
