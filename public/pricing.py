@@ -303,7 +303,7 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
         },
         {
             "key": "limits",
-            "question": _("What happens when I reach my user or invoice limits?"),
+            "question": _("What happens when I reach the limits of my plan?"),
             "answer": _(
                 "There are no overage charges or surprise bills. We notify you as you "
                 "approach your plan's limits, and you can track your usage anytime from "

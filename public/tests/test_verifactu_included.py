@@ -157,3 +157,13 @@ def test_no_sentence_claims_an_approval_the_tax_agency_does_not_give(client, pla
         said = " ".join((note_paragraph(html, language), str(faq["question"]), str(faq["answer"]))).lower()
 
     assert [word for word in WORDS_THE_TAX_AGENCY_DOES_NOT_GIVE if word in said] == []
+
+
+@LANGUAGES
+def test_the_limits_question_names_no_invoice_limit_no_plan_has(language):
+    """No plan caps the invoices, so the FAQ does not ask about reaching one next to «VeriFactu at no extra cost»."""
+    wanted = {"en": "What happens when I reach the limits of my plan?", "es": "¿Qué pasa cuando alcanzo los límites de mi plan?"}
+    with translation.override(language):
+        limits = next(item for item in pricing.faq_items() if item["key"] == "limits")
+
+        assert str(limits["question"]) == wanted[language]

@@ -2498,8 +2498,8 @@ msgstr "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre
 msgid "Can I switch plans at any time?"
 msgstr "¿Puedo cambiar de plan en cualquier momento?"
 
-msgid "What happens when I reach my user or invoice limits?"
-msgstr "¿Qué pasa cuando alcanzo los límites de usuarios o facturas?"
+msgid "What happens when I reach the limits of my plan?"
+msgstr "¿Qué pasa cuando alcanzo los límites de mi plan?"
 
 msgid "There are no overage charges or surprise bills. We notify you as you approach your plan's limits, and you can track your usage anytime from your Hub control panel. When you reach a limit, just upgrade to the next plan in one click — each plan up doubles your resources, and your service is never interrupted."
 msgstr "No hay cargos por exceso ni facturas sorpresa. Te avisamos a medida que te acercas a los límites de tu plan y puedes consultar tu consumo en cualquier momento desde el panel de control de tu Hub. Cuando alcanzas un límite, basta con actualizar al siguiente plan con un clic: cada plan superior dobla tus recursos y el servicio nunca se interrumpe."
