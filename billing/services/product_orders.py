@@ -129,8 +129,9 @@ def _session_params(base: str, order: ProductOrder, *, customer: str, locale: st
         "ui_mode": EMBEDDED_UI_MODE,
         "mode": "payment",
         "customer": customer,
-        # With a customer, what the buyer types in the checkout is saved on it.
-        "customer_update": {"name": "auto", "address": "auto", "shipping": "auto"},
+        # With a customer, the billing details typed in the checkout are saved on it; the shipping address stays on
+        # the order (Stripe does not need it on the customer to collect it).
+        "customer_update": {"name": "auto", "address": "auto"},
         "line_items": [{"price": order.product.stripe_price_id, "quantity": 1, "tax_rates": tax_rates}],
         "metadata": {KIND_METADATA_KEY: CheckoutKind.PRODUCT_ORDER.value, "product": order.product.slug, **tag},
         # The invoice of the payment names the business: ``invoice.paid`` records ERPlora's invoice by it.

@@ -1,0 +1,303 @@
+{
+  "id": "evt_1UoVxwQGRHzdOa9Lav9DOyKi",
+  "object": "event",
+  "api_version": "2024-04-10",
+  "created": 1797718739,
+  "data": {
+    "object": {
+      "id": "in_1UoVxtQGRHzdOa9L4ST1juoF",
+      "object": "invoice",
+      "account_country": "ES",
+      "account_name": "Azure Jumper",
+      "account_tax_ids": null,
+      "amount_due": 5445,
+      "amount_overpaid": 0,
+      "amount_paid": 5445,
+      "amount_remaining": 0,
+      "amount_shipping": 0,
+      "application": null,
+      "application_fee_amount": null,
+      "attempt_count": 1,
+      "attempted": true,
+      "auto_advance": false,
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": false,
+        "liability": null,
+        "provider": null,
+        "status": null
+      },
+      "automatically_finalizes_at": null,
+      "billing_reason": "manual",
+      "charge": "ch_3UoVxsQGRHzdOa9L0AqIimLG",
+      "collection_method": "send_invoice",
+      "created": 1797718736,
+      "currency": "eur",
+      "custom_fields": null,
+      "customer": "cus_VqCImIRHFTVqg4",
+      "customer_account": null,
+      "customer_address": {
+        "city": "Madrid",
+        "country": "ES",
+        "line1": "Calle Mayor 1",
+        "line2": "Bajo",
+        "postal_code": "28001",
+        "state": "M"
+      },
+      "customer_email": "verify-6f1f94@example.com",
+      "customer_name": "Panaderia Verificacion",
+      "customer_phone": "+34600111222",
+      "customer_shipping": {
+        "address": {
+          "city": "Madrid",
+          "country": "ES",
+          "line1": "Calle Mayor 1",
+          "line2": "Bajo",
+          "postal_code": "28001",
+          "state": "M"
+        },
+        "name": "Panaderia Verificacion",
+        "phone": null
+      },
+      "customer_tax_exempt": "none",
+      "customer_tax_ids": [],
+      "default_payment_method": null,
+      "default_source": null,
+      "default_tax_rates": [],
+      "description": null,
+      "discount": null,
+      "discounts": [],
+      "due_date": 1797718736,
+      "effective_at": 1797718736,
+      "ending_balance": 0,
+      "footer": null,
+      "from_invoice": null,
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1SZA6NQGRHzdOa9L/test_YWNjdF8xU1pBNk5RR1JIemRPYTlMLF9WcUNNdXpJVWVqM0Z4T0dKektuZVU2d1NycTRobEZCLDE4ODI1OTU0MA0200Ei7MnMdY?s=ap",
+      "invoice_pdf": "https://pay.stripe.com/invoice/acct_1SZA6NQGRHzdOa9L/test_YWNjdF8xU1pBNk5RR1JIemRPYTlMLF9WcUNNdXpJVWVqM0Z4T0dKektuZVU2d1NycTRobEZCLDE4ODI1OTU0MA0200Ei7MnMdY/pdf?s=ap",
+      "issuer": {
+        "type": "self"
+      },
+      "last_finalization_error": null,
+      "latest_revision": null,
+      "lines": {
+        "object": "list",
+        "data": [
+          {
+            "id": "il_1UoVxtQGRHzdOa9LQPD2DM3T",
+            "object": "line_item",
+            "amount": 4500,
+            "amount_excluding_tax": 4500,
+            "currency": "eur",
+            "description": "El dock de ERPlora",
+            "discount_amounts": [],
+            "discountable": true,
+            "discounts": [],
+            "invoice": "in_1UoVxtQGRHzdOa9L4ST1juoF",
+            "invoice_item": "ii_1UoVxtQGRHzdOa9LGsie98j3",
+            "livemode": false,
+            "metadata": {},
+            "parent": {
+              "invoice_item_details": {
+                "invoice_item": "ii_1UoVxtQGRHzdOa9LGsie98j3",
+                "proration": false,
+                "proration_details": {
+                  "credited_items": null
+                },
+                "subscription": null
+              },
+              "license_fee_subscription_details": null,
+              "subscription_item_details": null,
+              "type": "invoice_item_details"
+            },
+            "period": {
+              "end": 1797718737,
+              "start": 1797718737
+            },
+            "plan": null,
+            "pretax_credit_amounts": [],
+            "price": {
+              "id": "price_1UoVuDQGRHzdOa9LyWCf5af3",
+              "object": "price",
+              "active": true,
+              "billing_scheme": "per_unit",
+              "created": 1797718509,
+              "currency": "eur",
+              "custom_unit_amount": null,
+              "livemode": false,
+              "lookup_key": null,
+              "metadata": {},
+              "nickname": null,
+              "product": "prod_VqCIte6d0socg6",
+              "recurring": null,
+              "tax_behavior": "exclusive",
+              "tiers_mode": null,
+              "transform_quantity": null,
+              "type": "one_time",
+              "unit_amount": 4500,
+              "unit_amount_decimal": "4500"
+            },
+            "pricing": {
+              "price_details": {
+                "price": "price_1UoVuDQGRHzdOa9LyWCf5af3",
+                "product": "prod_VqCIte6d0socg6"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": "4500"
+            },
+            "proration": false,
+            "proration_details": {
+              "credited_items": null
+            },
+            "quantity": 1,
+            "quantity_decimal": "1",
+            "subscription": null,
+            "subtotal": 4500,
+            "tax_amounts": [
+              {
+                "amount": 945,
+                "inclusive": false,
+                "tax_rate": "txr_1UDu40QGRHzdOa9LOvNODTMj",
+                "taxability_reason": null,
+                "taxable_amount": 4500
+              }
+            ],
+            "tax_rates": [
+              {
+                "id": "txr_1UDu40QGRHzdOa9LOvNODTMj",
+                "object": "tax_rate",
+                "active": true,
+                "country": "ES",
+                "created": 1788993236,
+                "description": "ERPlora \u2014 ES 21.00%",
+                "display_name": "IVA",
+                "effective_percentage": 21.0,
+                "flat_amount": null,
+                "inclusive": false,
+                "jurisdiction": null,
+                "jurisdiction_level": null,
+                "livemode": false,
+                "metadata": {},
+                "percentage": 21.0,
+                "rate_type": "percentage",
+                "state": null,
+                "tax_type": "vat"
+              }
+            ],
+            "taxes": [
+              {
+                "amount": 945,
+                "tax_behavior": "exclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_1UDu40QGRHzdOa9LOvNODTMj"
+                },
+                "taxability_reason": "not_available",
+                "taxable_amount": 4500,
+                "type": "tax_rate_details"
+              }
+            ],
+            "type": "invoiceitem",
+            "unit_amount_excluding_tax": "4500"
+          }
+        ],
+        "has_more": false,
+        "total_count": 1,
+        "url": "/v1/invoices/in_1UoVxtQGRHzdOa9L4ST1juoF/lines"
+      },
+      "livemode": false,
+      "metadata": {
+        "hub_id": "01a2905f-83c6-7757-9d4f-2d9d6e781068",
+        "order": "01a2905f-8d33-75bd-a987-5a32b7ce6494"
+      },
+      "next_payment_attempt": null,
+      "number": "6393ED0E-1957",
+      "on_behalf_of": null,
+      "paid": true,
+      "paid_out_of_band": false,
+      "parent": null,
+      "payment_intent": "pi_3UoVxsQGRHzdOa9L0Xqvn41D",
+      "payment_settings": {
+        "default_mandate": null,
+        "payment_method_options": null,
+        "payment_method_types": null
+      },
+      "period_end": 1797718736,
+      "period_start": 1797718736,
+      "post_payment_credit_notes_amount": 0,
+      "pre_payment_credit_notes_amount": 0,
+      "quote": null,
+      "receipt_number": null,
+      "rendering": {
+        "amount_tax_display": null,
+        "pdf": {
+          "page_size": "letter"
+        },
+        "template": null,
+        "template_version": null
+      },
+      "shipping_cost": null,
+      "shipping_details": {
+        "address": {
+          "city": "Madrid",
+          "country": "ES",
+          "line1": "Calle Mayor 1",
+          "line2": "Bajo",
+          "postal_code": "28001",
+          "state": "M"
+        },
+        "name": "Panaderia Verificacion",
+        "phone": null
+      },
+      "starting_balance": 0,
+      "statement_descriptor": null,
+      "status": "paid",
+      "status_transitions": {
+        "finalized_at": 1797718736,
+        "marked_uncollectible_at": null,
+        "paid_at": 1797718736,
+        "voided_at": null
+      },
+      "subscription": null,
+      "subscription_details": {
+        "metadata": null
+      },
+      "subtotal": 4500,
+      "subtotal_excluding_tax": 4500,
+      "tax": 945,
+      "test_clock": null,
+      "total": 5445,
+      "total_discount_amounts": [],
+      "total_excluding_tax": 4500,
+      "total_pretax_credit_amounts": [],
+      "total_tax_amounts": [
+        {
+          "amount": 945,
+          "inclusive": false,
+          "tax_rate": "txr_1UDu40QGRHzdOa9LOvNODTMj",
+          "taxability_reason": null,
+          "taxable_amount": 4500
+        }
+      ],
+      "total_taxes": [
+        {
+          "amount": 945,
+          "tax_behavior": "exclusive",
+          "tax_rate_details": {
+            "tax_rate": "txr_1UDu40QGRHzdOa9LOvNODTMj"
+          },
+          "taxability_reason": "not_available",
+          "taxable_amount": 4500,
+          "type": "tax_rate_details"
+        }
+      ],
+      "transfer_data": null,
+      "webhooks_delivered_at": null
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": null,
+    "idempotency_key": null
+  },
+  "type": "invoice.paid"
+}

@@ -73,7 +73,7 @@ class TestTheCheckoutOfAnOrder:
             "ui_mode": "embedded_page",
             "mode": "payment",
             "customer": "cus_new",
-            "customer_update": {"name": "auto", "address": "auto", "shipping": "auto"},
+            "customer_update": {"name": "auto", "address": "auto"},
             "line_items": [{"price": "price_dock", "quantity": 1, "tax_rates": [stripe_double.tax_rates[0]["id"]]}],
             "metadata": {"kind": "product_order", "product": "dock", **tag},
             "invoice_creation": {"enabled": True, "invoice_data": {"metadata": tag}},
