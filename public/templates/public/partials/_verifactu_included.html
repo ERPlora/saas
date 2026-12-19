@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}
+  The sentence that VeriFactu comes with every plan, with our responsible declaration as its proof: the Tax Agency
+  approves no software, so it never says «approved» or «certified».
+
+  Usage:
+    {% include "public/partials/_verifactu_included.html" with class="mt-8 text-center text-sm font-medium" %}
+{% endcomment %}
+<p class="{{ class|default:'text-sm' }}">
+  {% trans "VeriFactu included in every plan, Free too, at no extra cost." %}
+  <a href="{% url 'public:declaracion_responsable' %}" class="text-primary">{% trans "Read our responsible declaration" %}</a>
+</p>

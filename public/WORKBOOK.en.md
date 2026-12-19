@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:0aac07671d0757c05926f02fcd644ab0fe9097a74acbc98c34ee5cdc31c6350f -->
+<!-- generated from WORKBOOK.md sha256:b5c39fa67ecbc8bd7780592a4a954f87d2c29f6e121971633f7d50e62dca1d54 -->
 
 ## What it is for and who it is for
 
@@ -94,8 +94,8 @@ strip "For businesses of every size", the platform, the apps, the counter app, t
 call and the contact.
 
 ### Plans and prices
-"Start free. Scale when you need it." with one card per plan on sale, the table of what each plan includes and
-the frequently asked questions.
+"Start free. Scale when you need it." with one card per plan on sale, the sentence that VeriFactu is included in
+every plan, the table of what each plan includes and the frequently asked questions.
 
 ### Plan detail
 The name, the description, the monthly price per hub with the VAT note, "What's included", the button to get started
@@ -206,7 +206,7 @@ Actor: visitor
 Screen: Home
 Steps:
 1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads".
-2. Scrolling down they find the platform, the apps, the counter app, the ecosystem, the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form. Each section starts with its label, its title and its intro, centred.
+2. Scrolling down they find the platform, the apps, the counter app, the ecosystem (every app on every plan and, in a sentence of its own, the same one as on Pricing: "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration"), the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form. Each section starts with its label, its title and its intro, centred.
 3. The apps are a single grid of twelve, the first of the published catalogue by section and name, each one once; the plan cards are the plans on sale, the free one first, all the same height and with the button at the bottom.
 In: the published app catalogue and the plans on sale.
 Out: nothing saved; the structured data of the organisation and of the application (PUBLIC-F14).
@@ -218,13 +218,13 @@ Status: done
 Actor: visitor
 Screen: Plans and prices
 Steps:
-1. The person opens "Pricing" and sees "Start free. Scale when you need it.", that every plan includes all the apps, and one card per plan one can start with (Free, Starter and Standard), with the monthly price per hub, its features, how many apps can be turned on at once ("Up to 20 apps turned on at once"; with no cap, "All the apps turned on at once"), the assistant messages a month and, on the plans that include it, "Your own domain for your website (www.yourbusiness.com)".
+1. The person opens "Pricing" and sees "Start free. Scale when you need it.", that every plan includes all the apps, and one card per plan one can start with (Free, Starter and Standard), with the monthly price per hub, its features, how many apps can be turned on at once ("Up to 20 apps turned on at once"; with no cap, "All the apps turned on at once"), the assistant messages a month and, on the plans that include it, "Your own domain for your website (www.yourbusiness.com)". Under the cards, once on the page and not on every card, "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration", which opens the responsible declaration; then the VAT note.
 2. If the plan has an annual price, the card states the year's price and the months it saves ("≈ €299.90/year · 2 months free"), worked out from the two prices; if every paid plan saves the same, the header says it once ("Pay for the year and get 2 months free.").
 3. Further down, "More capacity": the upgrade plans (today Pro, Enterprise and Max), each with its monthly and annual price, its description and its features, and "Available once you are on Starter" instead of the sign-up button; one button, "Start free and upgrade whenever you want", leads to the sign-in screen.
-4. Then the table of what each plan includes (the upgrade plans too), with the apps each one can have turned on at once, the same cap the Hub applies ("Unlimited" with no cap), and its "Own domain" ("For your website" or "Not included"), with the sentence that every plan is priced per hub and one hub covers all the devices and users; and the frequently asked questions, where the one on switching plans explains that moving down turns no app off: with more apps turned on than the new cap, they stay on and no more can be turned on until under it, and the one on VAT ("Is VAT included in these prices?") says that prices exclude VAT and that, for now, ERPlora only sells to payers billed in Spain: the VAT comes from the billing address; the mainland and the Balearic Islands add 21%; the Canary Islands, Ceuta and Melilla go without VAT and only to businesses and professionals, who give their tax ID and account for the IGIC or the IPSI themselves. Nothing is offered by contact.
+4. Then the table of what each plan includes (the upgrade plans too), with the apps each one can have turned on at once, the same cap the Hub applies ("Unlimited" with no cap), and its "Own domain" ("For your website" or "Not included"), with the sentence that every plan is priced per hub and one hub covers all the devices and users; and the frequently asked questions, where the one on switching plans explains that moving down turns no app off: with more apps turned on than the new cap, they stay on and no more can be turned on until under it, and the one on VAT ("Is VAT included in these prices?") says that prices exclude VAT and that, for now, ERPlora only sells to payers billed in Spain: the VAT comes from the billing address; the mainland and the Balearic Islands add 21%; the Canary Islands, Ceuta and Melilla go without VAT and only to businesses and professionals, who give their tax ID and account for the IGIC or the IPSI themselves; and the one on VeriFactu ("Is VeriFactu charged separately?") answers no: it comes with every plan, Free included, and once set up every invoice and receipt is recorded, carries its QR code and is sent to the AEAT, except in the Basque Country and Navarre, which have their own systems. Nothing is offered by contact.
 In: the plans on sale, the upgrade plans too (active and not internal), in the order staff give them.
 Out: nothing saved; the structured data of the frequently asked questions, taken from the same list as the accordion.
-If it fails: without plans on sale, the page says so, offers "Contact us" and paints neither tables nor "More capacity"; without upgrade plans, there is no "More capacity". If the annual price saves no whole month, the card states only the year's price, without "months free". A plan without assistant messages does not name them; one without an own domain does not name it either, and if no plan on sale includes one, the table has no such column. Neither the VAT question nor the note under the prices says that ERPlora sells to a country the payment does not sell to (VIES, the reverse charge, the United Kingdom). The page does not compare itself with other products: it names none and gives none of their prices.
+If it fails: without plans on sale, the page says so, offers "Contact us" and paints neither tables nor "More capacity"; without upgrade plans, there is no "More capacity". If the annual price saves no whole month, the card states only the year's price, without "months free". A plan without assistant messages does not name them; one without an own domain does not name it either, and if no plan on sale includes one, the table has no such column. Neither the VAT question nor the note under the prices says that ERPlora sells to a country the payment does not sell to (VIES, the reverse charge, the United Kingdom). Neither the VeriFactu sentence nor its question says that the software is approved, certified or endorsed by the AEAT: the Tax Agency does not approve software, and what exists is the maker's responsible declaration. The page does not compare itself with other products: it names none and gives none of their prices.
 Involved: hubs (the plans), billing (the charge, PUBLIC-F04; who is sold to, BILLING-F02)
 
 ### PUBLIC-F03 See the detail of a plan
@@ -311,7 +311,7 @@ Actor: visitor
 Screen: Compliance
 Steps:
 1. The person opens "Compliance" from the footer of any page (or from the page of a business type) and sees "EU compliance." with three figures: the EU countries where they can sell, those connected to their fiscal system and those not yet.
-2. Under "Ready for real operations." they see Spain, "Connected", with VeriFactu: every invoice and receipt is recorded in an unalterable chain, carries its QR code and is sent to the AEAT; and what is left out: the Basque Country (TicketBAI) and Navarre have their own systems, which ERPlora does not connect to yet. "Read our responsible declaration" opens the declaration.
+2. Under "Ready for real operations." they see Spain, "Connected", with VeriFactu: every invoice and receipt is recorded in an unalterable chain, carries its QR code and is sent to the AEAT; "VeriFactu included in every plan, Free too, at no extra cost."; and what is left out: the Basque Country (TicketBAI) and Navarre have their own systems, which ERPlora does not connect to yet. "Read our responsible declaration" opens the declaration.
 3. Under "Other EU countries." they see the rest, each with "Not connected yet": they can create their business and sell, and should check with their adviser what their country requires before using the point of sale there.
 In: the countries where a business can be created and the fiscal systems the apps connect to.
 Out: nothing saved.
@@ -376,8 +376,8 @@ Actor: system
 Screen: none
 Steps:
 1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled.
-2. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app; the summary for assistants tells what ERPlora is, links the pages that answer what a buyer asks and lists the apps of the live catalogue.
-3. The home, pricing, the industries and each app carry their structured data, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android.
+2. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app; the summary for assistants tells what ERPlora is (also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks and lists the apps of the live catalogue.
+3. The home, pricing, the industries and each app carry their structured data, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too.
 4. Every day, in production, the search engines that take notices (Bing, which ChatGPT search leans on) are told about the sitemap's pages, so they read them that same day; outside production, none is told.
 In: the published catalogue, the plans on sale, the taxonomy and the request's address; for the daily notice, the web's public address.
 Out: nothing saved; the daily notice to the search engines.
