@@ -30,6 +30,7 @@ from billing.services import (
     plan_changes,
     platform_invoices,
     price_checks,
+    product_orders,
     promo_codes,
     promo_holds,
     rectifying_invoices,

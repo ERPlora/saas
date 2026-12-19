@@ -56,6 +56,8 @@ class CheckoutKind(StrEnum):
     MODULE_PURCHASE = "module_purchase"
     #: The new owner of a handed-over business keeps its plan with their own card.
     PLAN_TAKEOVER = "plan_takeover"
+    #: One unit of a physical product bought for a business (``billing.ProductOrder``).
+    PRODUCT_ORDER = "product_order"
     #: Not ERPlora's billing of a business: ignored by the webhook.
     UNKNOWN = "unknown"
 

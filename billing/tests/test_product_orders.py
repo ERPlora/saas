@@ -1,0 +1,179 @@
+"""``billing.order.start``: the owner buys one unit of a physical product for a business in an Embedded Checkout of its
+own, at its net price plus OUR tax (BILLING-F42)."""
+
+import pytest
+from live.errors import InvalidPayload, NotFound, PermissionDenied
+from live.models import OutboxEvent
+
+from base.navigation import BILLING
+from billing.models import Product, ProductOrder
+from billing.schemas.products import OrderStartIn
+from billing.services import product_orders
+from billing.services.checkouts import INTEGRATION_IDENTIFIER
+from billing.tests.checkout_calls import payer, refused
+from billing.tests.conftest import ctx_for, pay
+from hubs import emails as hub_emails
+from hubs.models import HubMember
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def dock(db):
+    return Product.objects.create(
+        slug="dock",
+        name_en="The ERPlora dock",
+        name_es="El dock de ERPlora",
+        price_cents=4500,
+        stripe_product_id="prod_dock",
+        stripe_price_id="price_dock",
+        is_active=True,
+    )
+
+
+def start(user, hub, product="dock"):
+    return product_orders.order_start(ctx_for(user, "es"), OrderStartIn(hub_id=hub.id, product=product)).model_dump()
+
+
+def session_params(double):
+    return double.last("checkout.sessions.create").params
+
+
+class TestTheCheckoutOfAnOrder:
+    def test_the_owner_gets_an_embedded_checkout_and_a_pending_order(self, shop, owner, dock, stripe_double):
+        started = start(owner, shop)
+
+        order = ProductOrder.objects.get()
+        assert started == {
+            "order_id": order.id,
+            "session_id": order.stripe_session_id,
+            "client_secret": order.client_secret,
+            "publishable_key": "pk_test_double",
+        }
+        assert order.client_secret.startswith(order.stripe_session_id)
+        assert (order.status, order.hub_id, order.buyer_id, order.product_id, order.net_cents) == (
+            "pending",
+            shop.id,
+            owner.id,
+            dock.id,
+            4500,
+        )
+
+    def test_stripe_is_sent_a_payment_of_the_product_with_our_tax_shipping_and_its_invoice(
+        self, shop, owner, dock, stripe_double
+    ):
+        start(owner, shop)
+
+        order = ProductOrder.objects.get()
+        params = session_params(stripe_double)
+        rate = stripe_double.last("tax_rates.create")
+        assert (rate.params["percentage"], rate.params["inclusive"], rate.params["country"]) == (21.0, False, "ES")
+        tag = {"hub_id": str(shop.id), "order": str(order.id)}
+        assert params == {
+            "ui_mode": "embedded_page",
+            "mode": "payment",
+            "customer": "cus_new",
+            "customer_update": {"name": "auto", "address": "auto", "shipping": "auto"},
+            "line_items": [{"price": "price_dock", "quantity": 1, "tax_rates": [stripe_double.tax_rates[0]["id"]]}],
+            "metadata": {"kind": "product_order", "product": "dock", **tag},
+            "invoice_creation": {"enabled": True, "invoice_data": {"metadata": tag}},
+            "shipping_address_collection": {"allowed_countries": ["ES"]},
+            "phone_number_collection": {"enabled": True},
+            "redirect_on_completion": "if_required",
+            "return_url": f"{hub_emails.base_url(None)}{BILLING}/orders?business={shop.id}&checkout={{CHECKOUT_SESSION_ID}}",
+            "locale": "es",
+            "billing_address_collection": "required",
+            "tax_id_collection": {"enabled": False},
+            "integration_identifier": INTEGRATION_IDENTIFIER,
+        }
+        assert stripe_double.last("checkout.sessions.create").options["idempotency_key"] == f"order-{order.id}"
+
+    def test_opening_it_is_recorded_for_the_buyer(self, shop, owner, dock, stripe_double):
+        start(owner, shop)
+
+        event = OutboxEvent.objects.get(name="billing.order.started")
+        assert event.payload == {"hub_id": str(shop.id), "order": str(ProductOrder.objects.get().id), "product": "dock"}
+
+    def test_the_same_order_opened_again_reuses_its_open_session(self, shop, owner, dock, stripe_double):
+        first = start(owner, shop)
+        again = start(owner, shop)
+
+        assert again == first
+        assert len(stripe_double.calls_to("checkout.sessions.create")) == 1
+        assert ProductOrder.objects.count() == 1
+
+    def test_the_account_in_another_language_gets_another_session(self, shop, owner, dock, stripe_double):
+        start(owner, shop)
+        owner.language = "en"
+        owner.save(update_fields=["language"])
+        start(owner, shop)
+
+        assert [call.params["locale"] for call in stripe_double.calls_to("checkout.sessions.create")] == ["es", "en"]
+
+
+class TestWhatIsNotSold:
+    def test_a_product_off_sale_is_refused_and_stripe_is_not_asked(self, shop, owner, dock, stripe_double):
+        Product.objects.filter(pk=dock.pk).update(is_active=False)
+
+        refused("billing.product_not_on_sale", lambda: start(owner, shop))
+        assert stripe_double.calls == []
+        assert not ProductOrder.objects.exists()
+
+    def test_a_product_that_does_not_exist_is_an_invalid_field(self, shop, owner, stripe_double):
+        with pytest.raises(InvalidPayload) as error:
+            start(owner, shop, product="nothing")
+
+        assert set(error.value.envelope()["error"]["fields"]) == {"product"}
+
+    def test_a_product_on_sale_without_its_stripe_price_is_not_sold(self, shop, owner, dock, stripe_double):
+        Product.objects.filter(pk=dock.pk).update(stripe_price_id="")
+
+        refused("billing.not_on_sale", lambda: start(owner, shop))
+        assert stripe_double.calls_to("checkout.sessions.create") == []
+
+    @pytest.mark.parametrize(
+        ("postal_code", "tax_id"), [("35001", "ESB27593136"), ("38001", ""), ("51001", ""), ("52001", "ESB27593136")]
+    )
+    def test_a_payer_where_nothing_is_shipped_is_refused(self, shop, owner, dock, stripe_double, postal_code, tax_id):
+        payer(shop, billing_postal_code=postal_code, tax_id=tax_id)
+
+        refused("billing.product_not_shipped_there", lambda: start(owner, shop))
+        assert stripe_double.calls_to("checkout.sessions.create") == []
+
+    @pytest.mark.usefixtures("every_country_sold")
+    def test_a_payer_whose_sale_is_not_domestic_is_refused(self, shop, owner, dock, stripe_double):
+        payer(shop, billing_country="DE", billing_postal_code="10115")
+
+        refused("billing.product_not_shipped_there", lambda: start(owner, shop))
+
+    def test_the_balearic_islands_are_sold_to_with_spanish_vat(self, shop, owner, dock, stripe_double):
+        payer(shop, billing_postal_code="07001", billing_city="Palma")
+
+        start(owner, shop)
+
+        assert stripe_double.last("tax_rates.create").params["percentage"] == 21.0
+
+    def test_a_business_with_an_unpaid_invoice_buys_nothing(self, shop, owner, dock, stripe_double):
+        pay(shop, status="past_due")
+
+        refused("billing.invoice_unpaid", lambda: start(owner, shop))
+
+    def test_without_a_billing_location_it_is_asked_first(self, shop, owner, dock, stripe_double):
+        payer(shop, billing_postal_code="")
+
+        refused("billing.billing_location_required", lambda: start(owner, shop))
+
+
+class TestWhoBuys:
+    def test_an_employee_of_the_business_cannot_buy_for_it(self, shop, make_user, dock, stripe_double):
+        employee = make_user("employee@example.com")
+        HubMember.objects.create(hub=shop, user=employee, role=HubMember.Role.EMPLOYEE, joined_at=shop.created_at,
+                                 accepted_at=shop.created_at)
+
+        with pytest.raises(PermissionDenied):
+            start(employee, shop)
+
+    def test_somebody_without_access_does_not_learn_the_business_exists(self, shop, make_user, dock, stripe_double):
+        with pytest.raises(NotFound):
+            start(make_user("stranger@example.com"), shop)
+        assert stripe_double.calls == []
