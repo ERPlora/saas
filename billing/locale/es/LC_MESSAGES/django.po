@@ -2358,3 +2358,170 @@ msgstr "Comprar, cambiar y cancelar planes y módulos"
 
 msgid "Record invoices, refunds and credit notes"
 msgstr "Registrar facturas, devoluciones y abonos"
+
+msgid "Price (VAT excluded)"
+msgstr "Precio (sin IVA)"
+
+msgid "Net amount"
+msgstr "Importe sin IVA"
+
+msgid "Ship to"
+msgstr "Enviar a"
+
+msgid "Mark as shipped"
+msgstr "Marcar como enviado"
+
+#, python-format
+msgid "%(count)d order(s) marked as shipped."
+msgstr "%(count)d pedido(s) marcado(s) como enviado(s)."
+
+#, python-format
+msgid "%(order)s: %(reason)s"
+msgstr "%(order)s: %(reason)s"
+
+msgid "identifier"
+msgstr "identificador"
+
+msgid "name (English)"
+msgstr "nombre (inglés)"
+
+msgid "name (Spanish)"
+msgstr "nombre (español)"
+
+msgid "price (cents)"
+msgstr "precio (céntimos)"
+
+msgid "Stripe product"
+msgstr "Producto de Stripe"
+
+msgid "Stripe price"
+msgstr "Precio de Stripe"
+
+msgid "on sale"
+msgstr "a la venta"
+
+msgid "product"
+msgstr "producto"
+
+msgid "products"
+msgstr "productos"
+
+msgid "net amount (cents)"
+msgstr "importe sin IVA (céntimos)"
+
+msgid "ship to"
+msgstr "enviar a"
+
+msgid "address"
+msgstr "dirección"
+
+msgid "address (line 2)"
+msgstr "dirección (línea 2)"
+
+msgid "tracking number"
+msgstr "número de seguimiento"
+
+msgid "shipped at"
+msgstr "enviado el"
+
+msgid "order"
+msgstr "pedido"
+
+msgid "orders"
+msgstr "pedidos"
+
+msgid "Net price in euro cents, VAT excluded, shipping included."
+msgstr "Precio sin IVA en céntimos de euro, con el envío incluido."
+
+msgid "The owners can buy it and the public web shows it."
+msgstr "Los propietarios lo pueden comprar y la web pública lo enseña."
+
+msgid "Pending payment"
+msgstr "Pendiente de pago"
+
+msgid "Paid"
+msgstr "Pagado"
+
+msgid "Shipped"
+msgstr "Enviado"
+
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgid "bought by"
+msgstr "comprado por"
+
+#, python-format
+msgid "Order paid: %(product)s for %(business)s"
+msgstr "Pedido pagado: %(product)s para %(business)s"
+
+msgid "Ship it to:"
+msgstr "Envíalo a:"
+
+#, python-format
+msgid "Your order of %(product)s is on its way"
+msgstr "Tu pedido de %(product)s está en camino"
+
+msgid "It goes to:"
+msgstr "Va a:"
+
+#, python-format
+msgid "%(product)s was paid for %(business)s, %(amount)s without VAT."
+msgstr "Se ha pagado %(product)s para %(business)s, %(amount)s sin IVA."
+
+#, python-format
+msgid "Bought by: %(email)s"
+msgstr "Lo compró: %(email)s"
+
+#, python-format
+msgid "Order: %(order)s"
+msgstr "Pedido: %(order)s"
+
+#, python-format
+msgid "Phone: %(phone)s"
+msgstr "Teléfono: %(phone)s"
+
+msgid "This address is in the Canary Islands, Ceuta or Melilla, where we do not ship: refund the payment in Stripe and its rectifying invoice is issued on its own."
+msgstr "Esta dirección está en Canarias, Ceuta o Melilla, donde no enviamos: devuelve el cobro en Stripe y su factura rectificativa se emite sola."
+
+#, python-format
+msgid "We have shipped the %(product)s for %(business)s."
+msgstr "Hemos enviado %(product)s para %(business)s."
+
+#, python-format
+msgid "Tracking number: %(tracking)s"
+msgstr "Número de seguimiento: %(tracking)s"
+
+msgid "This price is charged periodically: it must be one-off."
+msgstr "Este precio se cobra de forma periódica: debe ser de pago único."
+
+#, python-format
+msgid "Stripe charges %(stripe)s and the product says %(product)s."
+msgstr "Stripe cobra %(stripe)s y el producto dice %(product)s."
+
+msgid "There is no product with this identifier."
+msgstr "No hay ningún producto con este identificador."
+
+msgid "This product is not on sale."
+msgstr "Este producto no está a la venta."
+
+msgid "We only ship to mainland Spain and the Balearic Islands, so this product is not sold to this billing address."
+msgstr "Solo enviamos a la España peninsular y a Baleares, así que este producto no se vende a esta dirección de facturación."
+
+msgid "There is no such order."
+msgstr "No existe ese pedido."
+
+msgid "This order has already been shipped."
+msgstr "Este pedido ya se ha enviado."
+
+msgid "This order is not paid, so it cannot be shipped."
+msgstr "Este pedido no está pagado, así que no se puede enviar."
+
+msgid "Type the tracking number of each order (leave it blank if it has none) and confirm: its buyer is told it is on its way."
+msgstr "Escribe el número de seguimiento de cada pedido (déjalo en blanco si no tiene) y confirma: a quien lo compró se le avisa de que va en camino."
+
+msgid "Product"
+msgstr "Producto"
+
+msgid "Tracking number"
+msgstr "Número de seguimiento"
