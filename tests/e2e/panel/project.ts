@@ -22,7 +22,6 @@ import { fileURLToPath } from 'node:url';
 
 import type { PlaywrightTestConfig, Project } from '@playwright/test';
 
-import { realProviderMode } from '../assistant-battery';
 import { djangoEnv } from '../django-env';
 import { STACK, type Stack } from '../stack';
 
@@ -166,7 +165,7 @@ export const panelProject: Project = {
 };
 
 /** The environment of the panel's Django of `stack` (and of its twin, which adds the second factor on). */
-function panelDjangoEnv(vitePort: number, stack: Stack, real: boolean): Record<string, string> {
+function panelDjangoEnv(vitePort: number, stack: Stack): Record<string, string> {
   // Playwright puts its own environment under these, DEBUG included, and the stack's database (django-env.ts).
   return djangoEnv(
     true,
@@ -188,7 +187,7 @@ function panelDjangoEnv(vitePort: number, stack: Stack, real: boolean): Record<s
       WHATSAPP_APP_SECRET: WHATSAPP_E2E.appSecret,
       WHATSAPP_VERIFY_TOKEN: WHATSAPP_E2E.verifyToken,
       WHATSAPP_CONFIG_ID: WHATSAPP_E2E.configId,
-      ...(real ? {} : E2E_AI_KEYS),
+      ...E2E_AI_KEYS,
       // A business's own domain (HUBS-F17) is connected here as in production, and AWS is the Hub double's port: ACM,
       // the listener and CloudWatch go there, which hubs-domain.spec.ts plays while it runs; outside it nobody listens and
       // every call fails at once, as with AWS away. The keys are made up and come first in boto3, so no session of this
@@ -204,18 +203,13 @@ function panelDjangoEnv(vitePort: number, stack: Stack, real: boolean): Record<s
       AWS_SESSION_TOKEN: '',
       AWS_EC2_METADATA_DISABLED: 'true',
       // Each account's messages a month with the panel's assistant (30 in production): assistant-panel.spec.ts asks
-      // twice, then sees the month spent (ASSISTANT-F26). The real battery asks as in production.
-      ASSISTANT_ACCOUNT_MESSAGES: real ? '30' : '2',
+      // twice, then sees the month spent (ASSISTANT-F26).
+      ASSISTANT_ACCOUNT_MESSAGES: '2',
       // erplora.com's own tools (ASSISTANT-F14) go to the same double, with a made-up key that offers the search
-      // (assistant-web-tools.spec.ts): no spec reaches the real rates or the real search. The real battery leaves them
-      // to `.env`.
-      ...(real
-        ? {}
-        : {
-            BRAVE_SEARCH_API_KEY: 'e2e-made-up-key',
-            ASSISTANT_SEARCH_URL: `http://127.0.0.1:${stack.aiProviderPort}/res/v1/web/search`,
-            ASSISTANT_RATES_URL: `http://127.0.0.1:${stack.aiProviderPort}/v1/latest`,
-          }),
+      // (assistant-web-tools.spec.ts): no spec reaches the real rates or the real search.
+      BRAVE_SEARCH_API_KEY: 'e2e-made-up-key',
+      ASSISTANT_SEARCH_URL: `http://127.0.0.1:${stack.aiProviderPort}/res/v1/web/search`,
+      ASSISTANT_RATES_URL: `http://127.0.0.1:${stack.aiProviderPort}/v1/latest`,
     },
     stack,
   );
@@ -237,16 +231,10 @@ function panelDjango(name: string, saasDir: string, port: number, env: Record<st
 
 /**
  * Django on `stack`'s panel port (:8012 by default), its twin with the second factor on (:8013) and Vite on
- * `vitePort` (:5174 by default), from saas/ (`saasDir`). With `QA_REAL_PROVIDER=1` in `env` the assistant's services go
- * to the real «openai» and an account has production's messages (assistant-battery.spec.ts).
+ * `vitePort` (:5174 by default), from saas/ (`saasDir`).
  */
-export function panelServers(
-  saasDir: string,
-  vitePort = VITE_PORT,
-  stack: Stack = STACK,
-  env: Record<string, string | undefined> = process.env,
-): WebServer[] {
-  const django = panelDjangoEnv(vitePort, stack, realProviderMode(env));
+export function panelServers(saasDir: string, vitePort = VITE_PORT, stack: Stack = STACK): WebServer[] {
+  const django = panelDjangoEnv(vitePort, stack);
   return [
     panelDjango('panel-django', saasDir, stack.panelPort, django),
     panelDjango('panel-mfa-django', saasDir, stack.panelMfaPort, {
