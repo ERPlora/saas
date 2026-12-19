@@ -75,12 +75,13 @@ test('PUBLIC-F07 the home and the plans promise only what the product does', asy
 
   // ERPlora only: no table against other products, nor its link.
   await expect(page.locator('#comparativa, a[href$="#comparativa"]')).toHaveCount(0);
-  for (const claim of ['v3.4', 'QuickBooks', 'HR and payroll', 'Support tickets', 'Healthcare']) {
+  // No plan caps WhatsApp messages (Meta bills the business for them), so no plan sells a WhatsApp quota.
+  for (const claim of ['v3.4', 'QuickBooks', 'HR and payroll', 'Support tickets', 'Healthcare', 'WhatsApp quota']) {
     await expect(page.getByText(claim, { exact: false })).toHaveCount(0);
   }
   // Every plan includes all the apps: the home sells no tier of apps.
   await expect(page.locator('#planes .ep-section-sub')).toHaveText(
-    'Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI and WhatsApp quotas.',
+    'Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI quotas.',
   );
   await expect(page.locator('#ecosystem')).toContainText('One ecosystem. Every app on every plan.');
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/premium|free apps/i);
@@ -89,7 +90,7 @@ test('PUBLIC-F07 the home and the plans promise only what the product does', asy
     await expect(p.locator('#plan-compare')).toBeVisible();
     await expect(p.locator('#comparativa')).toHaveCount(0);
   });
-  for (const claim of ['TicketBAI', 'bank reconciliation', 'multi-warehouse']) {
+  for (const claim of ['TicketBAI', 'bank reconciliation', 'multi-warehouse', 'WhatsApp quota']) {
     await expect(page.getByText(claim, { exact: false })).toHaveCount(0);
   }
   await clean('/ and /pricing/');
@@ -125,8 +126,11 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
   await expect(page.getByText('all your locations', { exact: false })).toHaveCount(0);
   // Every plan includes all the apps: no tier of apps on the page, no «Apps included» column.
   await expect(page.getByText('Every plan includes all the apps. Paid plans add unlimited devices', { exact: false })).toBeVisible();
-  await expect(table.locator('thead th')).toHaveCount(10);
+  await expect(table.locator('thead th')).toHaveCount(9);
   await expect(table.locator('thead th', { hasText: 'Apps included' })).toHaveCount(0);
+  // WhatsApp is no part of any plan: neither a column of the table nor a line of a card.
+  await expect(table.locator('thead th', { hasText: 'WhatsApp' })).toHaveCount(0);
+  await expect(page.locator('.ep-pricing-card li', { hasText: 'WhatsApp' })).toHaveCount(0);
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/premium/i);
 
   const starter = page.locator('.ep-pricing-card', { has: page.locator('.ep-pricing-card__name', { hasText: 'Starter' }) });

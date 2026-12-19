@@ -26,7 +26,7 @@ import TransferDialog from './TransferDialog.vue';
 import { downloadedFields } from '../../../frontend/__tests__/list-download';
 
 // The DataTable's test helpers: its columns, a row's cells and a row's actions wherever they are.
-import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, listQueryOf, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { WINDOWS_TO_150 } from '../../../frontend/__tests__/list-windows';
 
 const BUSINESS = {
@@ -266,7 +266,7 @@ describe('MembersTab: a clean page', () => {
   it('«Download» takes the whole team of the business, its role and its status in words', async () => {
     const s = await setup();
     await s.show(page());
-    expect(s.prop('listQuery')).toEqual({ operation: 'hubs.member.list', params: { hub_id: 'h1' } });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'hubs.member.list', params: { hub_id: 'h1' } });
     expect(downloadedFields(s.prop('columns'))).toEqual(['name', 'email', 'role_label', 'status_label', 'last_opened_at']);
   });
 });

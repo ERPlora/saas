@@ -1,0 +1,12 @@
+{% load icons static %}
+{% comment %}
+  One numbered step of a guide to add the hub to a phone's home screen: its icon, its text and, when it has one, a
+  screenshot of the phone under the text.
+  Variables: icon (a baked `set:name`, written literally by the caller), text, and optionally image (a static path),
+  image_alt, image_width and image_height.
+{% endcomment %}
+<li class="ep-devices-steps__step">
+  <span class="ep-devices-steps__icon">{% icon icon %}</span>
+  <span class="ep-devices-steps__text">{{ text }}</span>
+  {% if image %}<img class="ep-devices-steps__image" src="{% static image %}" alt="{{ image_alt }}" width="{{ image_width }}" height="{{ image_height }}" loading="lazy" decoding="async">{% endif %}
+</li>

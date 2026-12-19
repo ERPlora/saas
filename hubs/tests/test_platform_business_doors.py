@@ -225,7 +225,7 @@ class TestThePasses:
             ("state", 2),
             ("state", 3),
         ]
-        assert all(set(call.body) == {"hub_id", "slug", "version", "members"} for call in hub_double.calls)
+        assert all(set(call.body) == {"hub_id", "slug", "version", "members", "whatsapp"} for call in hub_double.calls)
 
     def test_the_clock_of_the_suspended_never_sees_it(self, platform_business, hub_double):
         assert not any(suspensions.age_suspended().values())

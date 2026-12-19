@@ -45,7 +45,7 @@ def version_of(hub) -> int:
 
 
 class TestItsPhoto:
-    def test_it_names_its_people_and_its_version_and_nothing_else(self, platform_business, founder):
+    def test_it_carries_its_people_its_whatsapp_and_its_version_and_nothing_else(self, platform_business, founder):
         photo = hub_sync.hub_snapshot(platform_business.id)
 
         assert photo == {
@@ -60,6 +60,9 @@ class TestItsPhoto:
                     "role": "hub_owner",
                 }
             ],
+            "whatsapp": {
+                "version": 1, "status": "not_connected", "phone_number": "", "display_name": "", "templates": None,
+            },
         }
 
     def test_only_accepted_people_are_in_it(self, platform_business, founder, make_user):

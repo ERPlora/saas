@@ -3,7 +3,7 @@
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
 import { applySurface } from '@erplora/ui/shell';
-import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -158,7 +158,7 @@ describe('SubscriptionsTab: the list', () => {
     expect(params().at(-1)).toEqual({ limit: 50, offset: 0, search: 'plaza', sort: '-next_invoice' });
     expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['next_invoice', 'desc']);
     // «Download» takes the whole list as it is searched and sorted, each column what it shows in words or as an amount.
-    expect(s.prop('listQuery')).toEqual({ operation: 'billing.subscription.list', params: { search: 'plaza', sort: '-next_invoice' } });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'billing.subscription.list', params: { search: 'plaza', sort: '-next_invoice' } });
     expect(downloadedFields(s.prop('columns'))).toEqual(['business.name', 'plan.name', 'modules.name', 'next_invoice.total_cents', 'status_label']);
   });
 

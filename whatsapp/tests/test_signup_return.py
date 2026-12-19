@@ -90,6 +90,7 @@ def test_meta_s_refusal_goes_back_with_its_reason(client, hubs_in_production):
         f"Bar-Manolo.{NONCE}",  # a hub's name is lowercase
         f"-bar.{NONCE}",
         f"www.{NONCE}",  # reserved
+        f"erplora.{NONCE}",  # reserved: the name ERPlora's own business had, not the one it goes by
         f"hubs.{NONCE}",  # the Hub's admin, never a business
         f"demo-bar.{NONCE}",  # a demo connects no number
         f"evil.example/x.{NONCE}",

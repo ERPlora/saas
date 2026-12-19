@@ -47,19 +47,23 @@ def hub_snapshot(hub_id: UUID) -> dict[str, Any]:
     (``fiscal.queries.snapshot_block``), and nothing of the plan: VeriFactu goes in every plan, Free
     included, so the validated authorisation alone opens the Hub's «live» through ERPlora. ``whatsapp``:
     the business's WhatsApp channel (its number and its templates at Meta), door 4 of the Hub's ``whatsapp_inbox`` contract (``whatsapp.queries.channel_block``).
-    Of ERPlora's own business, its people alone: the rest is not erplora.com's to say.
+    Of ERPlora's own business, its people and its WhatsApp: it has no plan nor payer, so the rest is not erplora.com's
+    to say.
     """
     from whatsapp.queries import channel_block  # whatsapp reads hubs; hubs reads it only here
 
     hub = Hub.objects.get(pk=hub_id)
-    people = {
+    of_any_business = {
         "hub_id": str(hub.id),
         "slug": hub.slug,
         "version": hub.state_version,
         "members": _snapshot_members(hub),
+        # The business's WhatsApp channel, door 4 of the Hub's whatsapp_inbox contract: the body of its door 3 at the
+        # snapshot's version (whatsapp.queries.channel_block).
+        "whatsapp": channel_block(hub.id, version=hub.state_version),
     }
     if hub.is_platform:
-        return people
+        return of_any_business
     now = timezone.now()
     subscription = (
         Subscription.objects.select_related("plan", "trial_plan")
@@ -73,7 +77,7 @@ def hub_snapshot(hub_id: UUID) -> dict[str, Any]:
         else []
     )
     return {
-        **people,
+        **of_any_business,
         "status": SNAPSHOT_STATUS.get(hub.status, "suspended"),
         "plan": _snapshot_plan(plan),
         "modules": [
@@ -87,9 +91,6 @@ def hub_snapshot(hub_id: UUID) -> dict[str, Any]:
             for item in items
         ],
         "verifactu": verifactu_representation(hub.id),
-        # The business's WhatsApp channel, door 4 of the Hub's whatsapp_inbox contract: the body of its door 3 at the
-        # snapshot's version (whatsapp.queries.channel_block).
-        "whatsapp": channel_block(hub.id, version=hub.state_version),
         **_snapshot_custom_domain(hub, plan),
         **_snapshot_deadline(hub, subscription),
     }

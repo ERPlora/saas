@@ -1,4 +1,5 @@
-"""ERPlora's own business, which erplora.com keeps only for its people (HUBS-F39, ``manage.py create_platform_business``)."""
+"""ERPlora's own business, which erplora.com keeps for its people and its WhatsApp (HUBS-F39,
+``manage.py create_platform_business``)."""
 
 import logging
 from uuid import UUID
@@ -44,7 +45,8 @@ def platform_business_create(ctx: OperationContext, data: PlatformBusinessIn) ->
     Only the platform runs it, once: again with the same id, it changes nothing.
 
     The Hub is asked about that id first, and only its own hub is taken. The row is born active, with nothing to
-    register nor to pay: after the COMMIT the Hub gets its people and nothing else (``hub_sync.hub_snapshot``).
+    register nor to pay: after the COMMIT the Hub gets its people and its WhatsApp, nothing else
+    (``hub_sync.hub_snapshot``).
     """
     if ctx.actor != "system":
         raise PermissionDenied(_("Only the platform creates ERPlora's own business."), code="internal_command")

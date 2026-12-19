@@ -3,10 +3,8 @@
 The form's list and the table that prices the sale were two lists nobody kept
 in step: a country added to a form without its rule fails here, before it refuses a customer's checkout.
 
-Adapted: the lists are ``billing.vat_countries.BILLING_COUNTRIES`` and the countries a business may be created in
-(``hubs.schemas.common.COUNTRIES``). The old ``test_a_uk_payer_on_file_keeps_the_audit_green`` drove the
-tax-rule audit (``audit_tax_rules``), which is not ported in this lot; its fact —a UK payer on file
-prices— is the first test of ``TestUnitedKingdom`` through the sale door.
+The lists are ``billing.vat_countries.BILLING_COUNTRIES`` and the countries a business may be created in
+(``hubs.schemas.common.COUNTRIES``).
 """
 
 from decimal import Decimal

@@ -35,7 +35,7 @@ hub#151). Firma de todo `/internal`, en los dos sentidos:
 | 12 `POST /internal/whatsapp/disconnect` | Hub → SaaS | desconectar | `gateway.number_connection.disconnect` |
 
 Respuestas y códigos de cada puerta: el docstring de `internal.py` (comunes: 401 `unauthorized`, 405, 413, 422
-`invalid_payload` con `fields`, 404 `hub_unknown`, también para una demo) y el de cada función de `gateway/`.
+`invalid_payload` con `fields`, 404 `hub_unknown`, también para una demo; el negocio propio de ERPlora, `Hub.is_platform`, es uno más) y el de cada función de `gateway/`.
 Las puertas 10–12 y la página de vuelta de la ventana de Meta (`GET /whatsapp/return`) están escritas en el
 `WORKBOOK.md`, «Para quien lo mantiene»; el Hub las llama desde sus ajustes de la bandeja (hub#151).
 

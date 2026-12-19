@@ -136,6 +136,5 @@ ese mismo servidor en el puerto `E2E_SAAS_PORT + 7` (`aiProviderPort` de `tests/
 de las puertas del Hub y de «Registros de uso del asistente», `tests/e2e/panel/assistant-gateway.spec.ts`, llama firmado como el
 Hub contra el mismo servidor falso. El del chat del panel, `tests/e2e/panel/assistant-panel.spec.ts`.
 
-La QA del asistente del panel: capa 1 en cada PR, `base/tests/test_assistant_asks.py`, sin modelo ni red; capa 2 a
-petición, con el modelo de verdad y frases nuevas de la gente, `tests/e2e/panel/assistant-probes.spec.ts` y
-`assistant-battery.spec.ts` (`tests/e2e/README.md`, «Sondas del asistente (capa 2)»).
+La QA del asistente del panel: en cada PR, `base/tests/test_assistant_asks.py`, sin modelo ni red; con el modelo de
+verdad, por pantalla en `pre`, como la usa un cliente (`tests/e2e/README.md`, «El asistente con el modelo de verdad»).

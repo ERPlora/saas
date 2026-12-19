@@ -512,17 +512,17 @@ class TestTheAppPageAndTheDevicesPageStateTheSameAndroidMinimum:
     with an Android 7 tablet away from the app page while the devices page and Google Play let them in."""
 
     @pytest.mark.parametrize(
-        ("language", "app_card", "phone_title"),
+        ("language", "app_card", "tablet_title"),
         [
-            ("en", "Android 7 or later", "Any phone with Android 7 or later and Google Play."),
-            ("es", "Android 7 o superior", "Cualquier teléfono con Android 7 o superior y Google Play."),
+            ("en", "Android 7 or later", "Any tablet with Android 7 or later and Google Play."),
+            ("es", "Android 7 o superior", "Cualquier tableta con Android 7 o superior y Google Play."),
         ],
     )
-    def test_both_pages_say_the_minimum_the_app_declares(self, client, language, app_card, phone_title):
+    def test_both_pages_say_the_minimum_the_app_declares(self, client, language, app_card, tablet_title):
         client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
 
         assert app_card in page_text(client, "public:app")
-        assert phone_title in page_text(client, "public:devices")
+        assert tablet_title in page_text(client, "public:devices")
 
     def test_both_pages_read_the_minimum_from_one_place(self, client, monkeypatch):
         from public import appdist
@@ -530,7 +530,7 @@ class TestTheAppPageAndTheDevicesPageStateTheSameAndroidMinimum:
         monkeypatch.setattr(appdist, "ANDROID_MIN_VERSION", 12, raising=False)
 
         assert "Android 12 or later" in page_text(client, "public:app")
-        assert "Any phone with Android 12 or later and Google Play." in page_text(client, "public:devices")
+        assert "Any tablet with Android 12 or later and Google Play." in page_text(client, "public:devices")
 
 
 # --- /download/----------------------------------------------------------------------------------

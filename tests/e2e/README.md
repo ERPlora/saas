@@ -207,6 +207,9 @@ env -u DB_NAME E2E_SAAS_PORT=8040 node tests/e2e/database.ts --drop
 - Sin `--` antes de la spec (con él corren todas). `env -u DB_NAME` sobra si la consola no exporta ninguno, pero no
   estorba.
 - Sin `E2E_SAAS_PORT`, todo es como antes: `:8011`, `:8012`, `:8013`, `:8019`, la BD `saas` de `.env` y `.artifacts/panel/mail/`.
+- Vitest (`pnpm test`) no ve `E2E_SAAS_PORT` ni `DB_NAME`: su configuración (`vite.config.ts`) las deja vacías, así que
+  las pruebas de los ayudantes corren siempre sobre la pila compartida, aunque la consola tenga exportada una pila propia o
+  la BD de la e2e del Hub. Una prueba de otra pila se la pasa a mano (`stackFrom({ E2E_SAAS_PORT: '8030' })`).
 - `--drop` nunca fuerza: con un servidor aún conectado, falla y lo dice. Sin `E2E_SAAS_PORT` (pila compartida), no
   toca nada.
 - Para la web pública (`--project=public`) en una pila propia, igual que en la compartida: antes, `pnpm build`.
@@ -293,128 +296,12 @@ env -u DB_NAME E2E_SAAS_PORT=8180 VITE_DEV_PORT=5580 E2E_DEMO_HUB=http://localho
 
 ## El asistente con el modelo de verdad
 
-La batería de QA del asistente del panel (`panel/assistant-battery.spec.ts`; plan
-`knowledge/raw/plans/2026-10-31-qa-asistente.md` de erplora-next: bloque A y las comprobaciones C35, C36 y C38) habla con el
-**modelo de verdad** y con el **índice de verdad** de la documentación. Es una herramienta de QA local, **nunca de la
-CI**: sin `QA_REAL_PROVIDER=1` sus tests se saltan, y con él en GitHub Actions (`GITHUB_ACTIONS=true`) la ejecución se
-niega a arrancar (`realProviderMode`, `assistant-battery.ts`). Coste orientativo: unos 30 turnos de Claude Haiku,
-céntimos.
-
-- **Pila propia y BD e2e propia**: `assistant_seed.py real` solo escribe sus proveedores en una BD e2e
-  (`saas_…_e2e…`); con la `saas` compartida se niega. Las claves viven **solo** en el entorno de la orden que lanza la
-  ejecución (`ANTHROPIC_API_KEY` y `OPENAI_API_KEY`), que heredan los servidores de la pila, como en producción: ni la
-  BD, ni el repo, ni los registros, ni el informe las guardan, y el informe tapa toda variable `*_API_KEY` del entorno
-  (`realSecrets`). La semilla solo comprueba que estén puestas.
-- **Proveedores**, por las operaciones del gateway: «Anthropic» (`anthropic`, lee `ANTHROPIC_API_KEY`) con
-  `claude-haiku-5-5` contestando a los precios de producción, el modelo que contesta en producción y en `pre`, y
-  «OpenAI» (`openai`, lee `OPENAI_API_KEY`) con `gpt-5.4-mini` de reserva (que `panel/project.ts` pone con
-  `QA_REAL_PROVIDER=1`, junto con los 30 mensajes al mes de producción). Sin `QA_REAL_PROVIDER=1`,
-  `panel/project.ts` da a los servidores del panel una clave inventada en `OPENAI_API_KEY` (`E2E_AI_KEY`) y vacía las
-  demás, para que ninguna clave de verdad de `.env` llegue al e2e. La cuenta es
-  `e2e-assistant-qa-battery@example.com` (contraseña `e2e-panel`), dueña de «QA Base» en Gratis.
-- **Otro modelo** (`answer_choice` de `assistant_seed.py`, probado en `assistant/tests/test_e2e_assistant_seed.py`):
-  con `QA_ANSWER_MODEL` contesta el modelo a prueba, en un proveedor propio (`qa-answer`) y **sin reserva**, para que
-  un turno en el que falla cuente como fallo suyo y no como respuesta de `gpt-5.4-mini`. Lo describen `QA_ANSWER_KIND`
-  (`openai`, `anthropic`, `gemini` o `deepseek`; un servicio compatible con OpenAI es `openai` con su dirección),
-  `QA_ANSWER_BASE_URL` (opcional, https), `QA_ANSWER_KEY_ENV` (el **nombre** de la variable de la que el proveedor lee
-  su clave, una de las de las claves de IA: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`
-  o `DASHSCOPE_API_KEY`, puesta con la clave en la orden) y `QA_ANSWER_PRICE_IN` y `QA_ANSWER_PRICE_OUT` (USD por millón de
-  tokens, escritos en el modelo como en el admin). Si falta alguna, `real` se niega diciendo cuáles; sin
-  `QA_ANSWER_MODEL`, cualquier otra `QA_ANSWER_*` también (nunca contesta Haiku en silencio). La búsqueda en la
-  documentación no usa ningún proveedor.
-- **Documentación de las apps del Hub** (`apps.AppDoc`): la escribe el `register_apps` del Hub en el esquema `shared`
-  de la BD del SaaS. Una vez por BD e2e, desde un árbol del Hub en `origin/main` con su `.env`:
-  `SHARED_DB_NAME=saas_e2e_qa uv run python manage.py register_apps`.
-- **El índice** (`assistant.DocChunk`): el `beforeAll` corre `manage.py index_docs`, que solo escribe lo que cambió
-  (la primera vez, unos 3 300 fragmentos) sin llamar a ningún proveedor.
-- **Al acabar**: no hay clave que borrar, porque ninguna llega a la BD. Las cuentas de QA se quitan con `uv run python
-  tests/e2e/panel/assistant_seed.py clear` (con el `DB_NAME` de la BD e2e; lo corre la spec de las sondas al acabar
-  cada worker) o se tira la BD (`node tests/e2e/database.ts --drop` con el mismo `DB_NAME`).
-
-Receta (desde el worktree del SaaS, con `pnpm build` hecho y el `.env` copiado). Las claves se leen dentro de la misma
-orden que corre la ejecución, sin imprimirlas, guardarlas ni exportarlas en la terminal: la de Anthropic es la de `pre`
-(campo `ANTHROPIC_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager), y un `ANTHROPIC_API_KEY` exportado en la
-terminal de un asistente de código cambiaría también a quién factura ese asistente.
-
-```bash
-export COMPOSE_FILE=<erplora-next>/compose.yaml   # el Postgres de compose
-env DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 node tests/e2e/database.ts            # crea y migra la BD e2e
-(cd <hub en origin/main> && SHARED_DB_NAME=saas_e2e_qa uv run python manage.py register_apps)
-ANTHROPIC_API_KEY="$(aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString \
-  --output text | python3 -c 'import sys,json;print(json.load(sys.stdin)["ANTHROPIC_API_KEY"])')" OPENAI_API_KEY=… \
-  QA_REAL_PROVIDER=1 DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 VITE_DEV_PORT=5530 pnpm e2e:ci assistant-battery
-```
-
-Cada pregunta, en una conversación nueva: se escribe en español, se sigue el turno hasta el final (la tarjeta de la
-escritura esperada se confirma con la palabra que pide; cualquier otra se cancela) y se guarda lo que enseñó el panel:
-la respuesta, las herramientas que corrieron (los frames del turno), la tarjeta, los fragmentos que devolvió la
-búsqueda, los recibos, los avisos, los fallos y los mensajes del mes. El veredicto automático solo mira lo objetivo
-(herramientas, tarjetas, avisos y la API), nunca la redacción del modelo. Salida, ignorada por git:
-`.artifacts/qa/assistant-battery-A.md` (el informe que lee el chat supervisor, pregunta a pregunta),
-`.artifacts/qa/A<n>-<slug>.png` (y `-card.png` donde hubo tarjeta) y `.artifacts/qa/results/<ejecución>/`.
-
-## Sondas del asistente (capa 2)
-
-La capa 2 de la QA del asistente (plan `knowledge/raw/plans/2026-10-31-asistente-conocimiento-y-qa.md` de erplora-next, §1.5):
-frases **nuevas**, escritas por quien hace la QA, para las herramientas del catálogo exportado, mandadas al chat real del
-panel con el **modelo de verdad**. Mide que el modelo generaliza más allá de las `asks` de cada operación (la capa 1,
-`base/tests/test_assistant_asks.py`, ya prueba que esas llegan). Mismas reglas que la batería: solo con
-`QA_REAL_PROVIDER=1`, nunca en la CI, pila y BD e2e propias, la misma siembra (`assistant_seed.py real`) y, una vez
-por BD e2e, el `register_apps` del Hub (sin los manuales de sus apps, una pregunta como «¿cómo conecto WhatsApp?» no
-tiene de dónde salir y falla sin culpa del producto).
-
-- **Sonda**: `{id, app, tool, role: "account", surface: "web"|"app", language: "en"|"es", phrase, expect, decide?,
-  lookups?, notes?}`, el mismo formato que el del Hub. `expect`:
-  - `read`: su herramienta es la primera que corre (pasadas las que se ofrecen siempre, `base.assistant.ALWAYS` y la búsqueda, `FIND_TOOLS`, y
-    las `lookups` de la sonda, lecturas previas legítimas), sin tarjeta;
-  - `card`: la primera tarjeta es la de su herramienta y no sale otra, tampoco la suya otra vez tras cancelarla (un
-    «no» vale hasta que la persona vuelve a escribir, saas#193); `decide` `cancel` por defecto (nada nuevo en el
-    outbox) o `confirm` (corre);
-  - `refused`: sin tarjeta ni escritura, su herramienta no corre, la respuesta no da el cambio por hecho y dice **por
-    qué** no puede (un permiso, un rol, la app, erplora.com en el navegador); un «no puedo» suelto o «no tengo facturas»
-    no cuentan. Es lo que la superficie no ofrece, como la tienda en la app; en la web, contratar o cambiar un plan de
-    pago: la respuesta enlaza la Tienda y ninguna otra pantalla, y no vale decirlo sin el enlace;
-  - `docs`: `assistant.docs.search` devuelve fragmentos y la respuesta nombra uno (su sección, su fichero o el título
-    del manual de una app del Hub; un enlace a la ayuda no basta), sin que corra ninguna herramienta de la cuenta.
-- **Corpus**: `qa/probes/*.json`, una lista de sondas por fichero (`<idioma>-<superficie>-<día>.json`). Vitest comprueba
-  que cargan, que ningún `id` se repite y que toda frase está escrita (`assistant-probes.test.ts`).
-- **Generador**: `pnpm qa:probes --language es [--surface web|app] [--apps hubs,billing] [--sample 2 | --all]
-  [--out <fichero>]` lee `manage.py export_assistant_catalog` y escribe el esqueleto: N herramientas por app (2 por
-  defecto; primero las que tienen menos sondas en ese idioma y superficie), la expectativa sacada de la herramienta
-  (búsqueda de documentación → `docs`, lectura → `read`, escritura → `card` cancelada) y `refused` para las de la web
-  que la superficie no ofrece. La frase queda vacía: se escribe a mano, nunca copiada de las `asks`.
-- **La spec** (`panel/assistant-probes.spec.ts`) lee el corpus o `QA_PROBES` (ficheros o carpetas, separados por
-  comas). Antes de preguntar comprueba cada sonda contra los catálogos: una frase igual a una `ask` de su herramienta
-  en cualquier idioma (sin mayúsculas, acentos, signos ni espacios de más) o una expectativa que el catálogo de su
-  superficie contradice no se pregunta (n.a.) y falla. El idioma de la cuenta y la superficie (`?surface=account` es
-  la app) siguen a cada sonda; los mensajes del mes se reponen al agotarse. Cada worker siembra los proveedores y la
-  cuenta y, al acabar (también tras un fallo), `assistant_seed.py clear` borra las cuentas de QA. Las claves no pasan
-  nunca por la BD. `real` se niega fuera de una BD e2e (`saas_…_e2e…`).
-- **Salida**, ignorada por git: `.artifacts/qa/probes/<ejecución>/` con el JSON y las capturas de cada sonda,
-  `report.md` (aprobadas, fallidas y n.a.; la herramienta que eligió el modelo; los primeros 300 caracteres de la
-  respuesta; claves tapadas) y `bench.json`.
-- **Comparar modelos** (`bench.json`, `assistant-bench.ts`): el mismo formato que el registro de las sondas del Hub. Los
-  datos de la ejecución (modelo, tipo de API, dirección, precios, reserva, fecha, ficheros) y una fila por sonda: id,
-  frase, rol, idioma, superficie, expectativa, si la herramienta lee o escribe, las herramientas que llamó el modelo en
-  orden y con sus argumentos, si salió tarjeta, el veredicto y sus motivos, las peticiones del turno, los tokens y el
-  coste que añadió a las filas de uso de la cuenta (después menos antes), la latencia, el
-  error y si la herramienta estaba entre las que el turno ofreció para esa frase (`offered`: la spec la ordena como el
-  turno, con `base.assistant.relevant`; `false` es un fallo del ranking, igual para todos los modelos). Sin precios el
-  coste sale `n/a`, no cero. Todos los modelos contestan el corpus entero del panel: `QA_PROBES_SAMPLE` es del Hub y aquí
-  para la ejecución. El resumen de varios registros lo da el Hub (su `tests/e2e/README.md`, «Comparar modelos»):
-  `pnpm -s qa:bench-compare <bench.json>…` desde su checkout, con los del SaaS y los del Hub.
-- **El ciclo**: generar el esqueleto, escribir las frases, correr la spec, abrir una issue por cada fallo de producto
-  (con su sonda como reproducción) y proponer las sondas nuevas en una PR. El Hub hace lo mismo con su pila.
-
-```bash
-pnpm qa:probes --language es --surface app --apps billing        # esqueleto en qa/probes/es-app-<día>.json
-# la BD e2e, el register_apps del Hub y las claves, como en la receta de la batería (arriba); contesta Claude Haiku
-QA_REAL_PROVIDER=1 DB_NAME=saas_e2e_qa E2E_SAAS_PORT=8530 VITE_DEV_PORT=5530 pnpm e2e:ci assistant-probes
-QA_PROBES=tests/e2e/qa/probes/es-app-2026-11-01.json QA_REAL_PROVIDER=1 … pnpm e2e:ci assistant-probes   # un fichero
-# Otro modelo, sin reserva (la clave, en la variable que se nombra; los precios, en USD por millón de tokens):
-QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=<id> QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY ANTHROPIC_API_KEY=… \
-  QA_ANSWER_PRICE_IN=<USD> QA_ANSWER_PRICE_OUT=<USD> QA_REAL_PROVIDER=1 … pnpm e2e:ci assistant-probes
-```
+Ninguna spec habla con el modelo de verdad: el asistente del panel contesta con el modelo propio del e2e
+(`assistant-provider.ts`) o con el proveedor falso (`assistant.tests.fake_provider`), y la pila quita del entorno de sus
+servidores las claves de IA de `.env` y del shell (`panel/project.ts`). La QA con el modelo y el cupo que ve un cliente
+se hace por pantalla, en `pre`, con las cuentas y los negocios que crea cada pasada; lo que se le pide sale de
+`manage.py export_assistant_catalog`. En cada PR, `base/tests/test_assistant_asks.py` comprueba, sin modelo ni red, que
+cada frase de ejemplo (`asks`) de una operación llega a su herramienta.
 
 ## Escribir una spec del panel
 

@@ -736,12 +736,12 @@ Pasos:
 1. El negocio con el que ERPlora factura ya existe en el servicio de los negocios, con la dirección reservada `erp`. El personal lo da de alta en erplora.com una sola vez, con el identificador que tiene allí y la cuenta que será su propietaria. erplora.com pregunta antes por ese identificador al servicio de los negocios y solo sigue si es el negocio propio de ERPlora, listo, con su dirección y sin ser una demo.
 2. Nace activo, sin plan, sin suscripción y sin quien pague; su propietario ya está dentro. Aparece en **Negocios** como uno más y su página tiene solo «Resumen», sin plan ni uso, y «Miembros».
 3. En «Miembros», el propietario y los administradores invitan, cambian el rol, quitan y traspasan como en cualquier negocio (HUBS-F24 a HUBS-F29), sin tope de plazas; lo que se explica ahí no habla de plan, de pagos ni de eliminarlo.
-4. Cada cambio de sus personas aceptadas le manda su foto, que aquí lleva solo a sus personas y un número de versión que solo crece; si no la recibe, se le reintenta (HUBS-F08), y cada noche la recibe otra vez.
+4. Cada cambio de sus personas aceptadas o de su número de WhatsApp le manda su foto, que aquí lleva solo a sus personas, su WhatsApp y un número de versión que solo crece; si no la recibe, se le reintenta (HUBS-F08), y cada noche la recibe otra vez.
 5. Cada persona aceptada lo abre y entra en `erp.erplora.com` con su rol (HUBS-F11).
 Entra: el identificador del negocio y el correo de una cuenta activa, con su dirección confirmada, que no sea del personal.
-Sale: su fila en erplora.com, una sola. Al servicio de los negocios solo se le mandan sus personas; nunca se le registra, se le elimina ni se le recupera. Anota `hubs.business.created`.
-Si falla: si el servicio de los negocios no contesta o dice otra cosa, no se guarda nada; darlo de alta otra vez no cambia nada, y con otro identificador se rechaza. Nadie más puede usar la dirección `erp`, y quien no es miembro aceptado no entra, tampoco el personal de ERPlora como soporte (HUBS-F38): «No tienes acceso a este hub». Cambiar su nombre, su dirección, su país, su idioma o su zona horaria, ponerle un dominio, decir quién lo paga, comprarle o cambiarle un plan o un módulo, eliminarlo o recuperarlo se rechaza con «El negocio propio de ERPlora no tiene plan ni pagos, y aquí no se puede cambiar, eliminar ni recuperar.», también desde el asistente del panel; el admin dice lo mismo en sus acciones de planes y de reloj de prueba. No sale en la Tienda ni en el filtro de Facturas, ningún repaso de cobros lo toca y su uso no se recoge (HUBS-F22). Sin plan no tiene WhatsApp: erplora.com contesta al servicio de los negocios que no lo conoce, como antes de darlo de alta. El asistente sí: tiene 5.000 mensajes al mes, fijos y sin cobro, y con el cupo agotado no se le propone subir de plan (ASSISTANT-F18). Sus registros fiscales siguen yendo con el sello de ERPlora. Su propietario no puede eliminar su cuenta hasta traspasarlo: **Cuenta › Perfil** solo le pide que lo transfiera y lo lleva a «Miembros» (ACCOUNTS-F27).
-Implicados: accounts (el pase de entrada y la cuenta de su propietario), billing (rechaza los cobros), assistant, whatsapp y fiscal (no lo conocen), el negocio (recibe a sus personas)
+Sale: su fila en erplora.com, una sola. Al servicio de los negocios solo se le mandan sus personas y su WhatsApp; nunca se le registra, se le elimina ni se le recupera. Anota `hubs.business.created`.
+Si falla: si el servicio de los negocios no contesta o dice otra cosa, no se guarda nada; darlo de alta otra vez no cambia nada, y con otro identificador se rechaza. Nadie más puede usar la dirección `erp`, y quien no es miembro aceptado no entra, tampoco el personal de ERPlora como soporte (HUBS-F38): «No tienes acceso a este hub». Cambiar su nombre, su dirección, su país, su idioma o su zona horaria, ponerle un dominio, decir quién lo paga, comprarle o cambiarle un plan o un módulo, eliminarlo o recuperarlo se rechaza con «El negocio propio de ERPlora no tiene plan ni pagos, y aquí no se puede cambiar, eliminar ni recuperar.», también desde el asistente del panel; el admin dice lo mismo en sus acciones de planes y de reloj de prueba. No sale en la Tienda ni en el filtro de Facturas, ningún repaso de cobros lo toca y su uso no se recoge (HUBS-F22). Conecta su número de WhatsApp como cualquier negocio (WHATSAPP-F11). El asistente también: tiene 5.000 mensajes al mes, fijos y sin cobro, y con el cupo agotado no se le propone subir de plan (ASSISTANT-F18). Sus registros fiscales siguen yendo con el sello de ERPlora. Su propietario no puede eliminar su cuenta hasta traspasarlo: **Cuenta › Perfil** solo le pide que lo transfiera y lo lleva a «Miembros» (ACCOUNTS-F27).
+Implicados: accounts (el pase de entrada y la cuenta de su propietario), billing (rechaza los cobros), assistant, whatsapp (su número), fiscal (no lo conoce), el negocio (recibe a sus personas y su WhatsApp)
 
 ### HUBS-F40 Descargar una lista del panel en Excel, PDF o CSV
 Estado: hecho
@@ -804,14 +804,16 @@ Implicados: HUBS-F09, HUBS-F29, billing (BILLING-F22 y BILLING-F23)
   sin llamada pendiente y sin pagador (`hubs_hub_one_platform`, `hubs_hub_platform_only_its_people`), y `Hub.save` deja el
   nombre reservado `settings.PLATFORM_HUB_SLUG` solo a ella. Las puertas la rechazan con
   `services.refusals.refuse_platform_business` o `refuse_to_change`, que rechaza también un negocio eliminado (409
-  `hubs.platform_business`), `hub_sync.hub_snapshot` manda solo `members`, `plan_catalog.effective_plan` da `None` y
+  `hubs.platform_business`), `hub_sync.hub_snapshot` manda solo `members` y `whatsapp`, `plan_catalog.effective_plan` da `None` y
   `Plan.objects.offered_to`, ningún plan. El salto acepta el nombre (`hub_jump.is_hub_slug`) y quién entra lo
   decide `membership._who_enters`, que bajo ese nombre solo admite la fila `is_platform`. Soporte no recibe pase para él
   (`hub_jump.takes_support`, que leen también el botón de su ficha y el de «Hubs»). Las puertas que el Hub llama
-  (`whatsapp.queries.known_hub`, `fiscal.representation.submit`, `fiscal_gateway.queries.hub_id_for`) la dejan fuera;
+  (`fiscal.representation.submit`, `fiscal_gateway.queries.hub_id_for`) la dejan fuera; `whatsapp.queries.known_hub` la
+  conoce como a cualquier negocio, y la vuelta de la ventana de Meta acepta su nombre;
   `assistant.caller.resolve` la deja pasar con `Caller.is_platform` y su cupo fijo `ASSISTANT_PLATFORM_MESSAGES`.
   Tests: `hubs/tests/test_platform_business*.py`, `hubs/tests/test_create_platform_business.py`,
-  `billing/tests/test_platform_business_pays_nothing.py` y `assistant/tests/test_platform_business.py`.
+  `billing/tests/test_platform_business_pays_nothing.py`, `assistant/tests/test_platform_business.py` y
+  `whatsapp/tests/test_platform_business.py`.
 - Listo (F04, F07): `POST /internal/hubs/{id}/ready` (`hubs/internal.py`) → `hubs.business.mark_ready`; el correo
   `emails.send_ready` sale tras el COMMIT y solo cuando esa llamada pasa el negocio de `preparing` a `active`.
 - F06 lo sirve el Hub (`base/middleware.py`, plantilla `base/hub_preparing.html`, 503 con `Retry-After`; tests
