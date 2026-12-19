@@ -17,3 +17,4 @@ from billing.schemas import invoices as invoices
 from billing.schemas import invoice_records as invoice_records
 from billing.schemas import subscriptions as subscriptions
 from billing.schemas import payment_methods as payment_methods
+from billing.schemas import products as products
