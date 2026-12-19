@@ -75,3 +75,25 @@ class TestTheTeamIsToldWhatToShip:
 
 def _broken(*args, **kwargs):
     raise OSError("SMTP away")
+
+
+class TestTheBuyerIsToldItIsOnItsWay:
+    def test_in_their_language_with_the_tracking_and_the_address(self, paid, mailoutbox):
+        paid.tracking = "PK123ES"
+
+        order_emails.send_order_shipped(paid)
+
+        message = mailoutbox[0]
+        assert message.to == ["owner@example.com"]
+        assert message.extra_headers == {"X-ERPlora-Notice": "billing.order_shipped"}
+        assert message.subject == "Tu pedido de El dock de ERPlora está en camino"
+        for said in ("Panadería López", "PK123ES", "Calle Mayor 1", "28001 Madrid"):
+            assert said in message.body
+
+    def test_without_a_tracking_number_it_does_not_mention_one(self, paid, mailoutbox, owner):
+        owner.language = "en"
+
+        order_emails.send_order_shipped(paid)
+
+        assert "tracking" not in mailoutbox[0].body.lower()
+        assert mailoutbox[0].subject == "Your order of The ERPlora dock is on its way"

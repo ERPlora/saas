@@ -177,3 +177,93 @@ class TestWhoBuys:
         with pytest.raises(NotFound):
             start(make_user("stranger@example.com"), shop)
         assert stripe_double.calls == []
+
+
+def staff_ctx(user, hub):
+    """The staff in the admin, acting in the channel of the business's owner (its list of orders re-runs)."""
+    from live.context import OperationContext, Scope
+
+    from hubs.queries import membership
+
+    return OperationContext(
+        scope=Scope("user", str(membership.owner_id(hub.id))), actor=user, permissions=frozenset({"billing.manage"})
+    )
+
+
+def paid_order(hub, buyer, product):
+    from django.utils import timezone
+
+    return ProductOrder.objects.create(
+        hub=hub, buyer=buyer, product=product, net_cents=4500, status=ProductOrder.Status.PAID, paid_at=timezone.now(),
+        shipping_name="Panadería López", shipping_line1="Calle Mayor 1", shipping_postal_code="28001",
+        shipping_city="Madrid", shipping_country="ES",
+    )
+
+
+class TestShipping:
+    """BILLING-F44: the staff mark a paid order shipped, with its tracking, and its buyer is told."""
+
+    def ship(self, order, tracking="  PK123ES  "):
+        from billing.schemas.products import OrderShipIn
+
+        return product_orders.order_ship(
+            staff_ctx(self.staff, order.hub), OrderShipIn(order_id=order.id, tracking=tracking)
+        ).model_dump()
+
+    @pytest.fixture(autouse=True)
+    def _staff(self, make_user):
+        self.staff = make_user("staff@example.com", is_staff=True)
+
+    def test_a_paid_order_is_shipped_with_its_tracking_and_recorded_for_its_owner(self, shop, owner, dock):
+        order = paid_order(shop, owner, dock)
+
+        assert self.ship(order) == {"order_id": order.id, "status": "shipped"}
+
+        order.refresh_from_db()
+        assert (order.status, order.tracking) == ("shipped", "PK123ES")
+        assert order.shipped_at is not None
+        event = OutboxEvent.objects.get(name="billing.order.shipped")
+        assert event.payload == {"hub_id": str(shop.id), "order": str(order.id), "product": "dock"}
+        assert (event.scope_key, event.actor) == (str(owner.id), str(self.staff))
+
+    def test_the_buyer_is_told_after_the_commit(self, shop, owner, dock, mailoutbox, django_capture_on_commit_callbacks):
+        order = paid_order(shop, owner, dock)
+
+        with django_capture_on_commit_callbacks(execute=True):
+            self.ship(order)
+
+        assert [message.to for message in mailoutbox] == [["owner@example.com"]]
+        assert mailoutbox[0].extra_headers == {"X-ERPlora-Notice": "billing.order_shipped"}
+
+    def test_a_mail_that_cannot_leave_leaves_the_order_shipped(
+        self, shop, owner, dock, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        from billing import emails
+
+        monkeypatch.setattr(emails, "branded_message", _broken_mail)
+        order = paid_order(shop, owner, dock)
+
+        with django_capture_on_commit_callbacks(execute=True):
+            self.ship(order)
+
+        order.refresh_from_db()
+        assert order.status == "shipped"
+
+    def test_an_order_shipped_already_is_refused(self, shop, owner, dock):
+        order = paid_order(shop, owner, dock)
+        self.ship(order)
+
+        refused("billing.order_already_shipped", lambda: self.ship(order, tracking="OTHER"))
+        order.refresh_from_db()
+        assert order.tracking == "PK123ES"
+
+    @pytest.mark.parametrize("status", [ProductOrder.Status.PENDING, ProductOrder.Status.CANCELLED])
+    def test_an_order_not_paid_is_never_shipped(self, shop, owner, dock, status):
+        order = ProductOrder.objects.create(hub=shop, buyer=owner, product=dock, net_cents=4500, status=status)
+
+        refused("billing.order_not_paid", lambda: self.ship(order))
+        assert not OutboxEvent.objects.filter(name="billing.order.shipped").exists()
+
+
+def _broken_mail(*args, **kwargs):
+    raise OSError("SMTP away")

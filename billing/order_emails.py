@@ -59,3 +59,18 @@ def send_order_paid(order) -> None:
                 ),
             ]
     emails._send_notice(ORDER_PAID, subject, lines, settings.SUPPORT_EMAIL, language=settings.LANGUAGE_CODE)
+
+
+def send_order_shipped(order) -> None:
+    """Tell the buyer, in their language, that the order for their business is on its way: the tracking number when
+    the staff gave one, and the address. ``MailNotSent`` when it cannot leave."""
+    language = getattr(order.buyer, "language", "") or settings.LANGUAGE_CODE
+    with translation.override(language):
+        product = order.product.translated("name")
+        business = order.hub.name if order.hub else ""
+        subject = _("Your order of %(product)s is on its way") % {"product": product}
+        lines = [_("We have shipped the %(product)s for %(business)s.") % {"product": product, "business": business}]
+        if order.tracking:
+            lines.append(_("Tracking number: %(tracking)s") % {"tracking": order.tracking})
+        lines += ["", _("It goes to:"), *_address(order)]
+    emails._send_notice(ORDER_SHIPPED, subject, lines, order.buyer.email, language=language)

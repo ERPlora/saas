@@ -2,26 +2,31 @@
 own (``mode=payment``) at the product's net price plus OUR tax, shipping and phone collected by Stripe, and the
 invoice Stripe creates with the payment, which names the business."""
 
+import logging
 from decimal import Decimal
+from functools import partial
 
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from live.context import OperationContext
-from live.errors import Conflict, InvalidPayload
+from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from base.navigation import BILLING
-from billing import events, queries, stripe_service, vat_countries
+from billing import emails, events, order_emails, queries, stripe_service, vat_countries
 from billing.models import Product, ProductOrder
-from billing.schemas.products import OrderStartIn, OrderStartOut
+from billing.schemas.products import OrderShipIn, OrderShipOut, OrderStartIn, OrderStartOut
 from billing.services import payment_gates, stripe_customers, stripe_sales
 from billing.services.checkouts import INTEGRATION_IDENTIFIER
 from billing.stripe_checkout import EMBEDDED_UI_MODE, KIND_METADATA_KEY, CheckoutKind
 from hubs import emails as hub_emails
 from hubs.models import Hub
 from hubs.queries import access_control
+
+logger = logging.getLogger("billing.services")
 
 #: The tax category of a supply of goods (seeded by ``billing.seed``).
 HARDWARE_CATEGORY = "product.hardware"
@@ -147,3 +152,47 @@ def _session_params(base: str, order: ProductOrder, *, customer: str, locale: st
         "tax_id_collection": {"enabled": False},
         "integration_identifier": INTEGRATION_IDENTIFIER,
     }
+
+
+@operation(
+    "billing.order.ship",
+    kind="command",
+    permission="billing.manage",
+    input=OrderShipIn,
+    output=OrderShipOut,
+    ai=INTERNAL,  # staff, from the admin
+)
+def order_ship(ctx: OperationContext, data: OrderShipIn) -> dict:
+    """The staff shipped a paid order (from the admin; no route): shipped now with its tracking number, the event
+    goes to the context's channel and the buyer is told after the COMMIT. An order not paid, or shipped already, is
+    refused."""
+    order = ProductOrder.objects.select_for_update().select_related("product").filter(pk=data.order_id).first()
+    if order is None:
+        raise NotFound(_("There is no such order."))
+    if order.status == ProductOrder.Status.SHIPPED:
+        raise Conflict(_("This order has already been shipped."), code="billing.order_already_shipped")
+    if order.status != ProductOrder.Status.PAID:
+        raise Conflict(_("This order is not paid, so it cannot be shipped."), code="billing.order_not_paid")
+    order.status = ProductOrder.Status.SHIPPED
+    order.shipped_at = timezone.now()
+    order.tracking = data.tracking.strip()
+    order.save(update_fields=["status", "shipped_at", "tracking", "updated_at"])
+    record_event(
+        ctx, events.ORDER_SHIPPED, {"hub_id": str(order.hub_id), "order": str(order.id), "product": order.product.slug}
+    )
+    transaction.on_commit(partial(_tell_the_buyer, order.id), robust=True)
+    return {"order_id": order.id, "status": order.status}
+
+
+def _tell_the_buyer(order_id) -> None:
+    """The buyer's mail of a shipped order (after the COMMIT). One that cannot leave, or an order whose buyer is gone,
+    is logged: the order stays shipped."""
+    order = ProductOrder.objects.select_related("hub", "buyer", "product").get(pk=order_id)
+    if order.buyer is None:
+        logger.error("[BILLING] Order %s was shipped and nobody is left to tell", order.id)
+        return
+    try:
+        order_emails.send_order_shipped(order)
+    except emails.MailNotSent:
+        return
+
