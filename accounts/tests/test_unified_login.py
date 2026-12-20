@@ -404,7 +404,7 @@ class TestCreateAccountCreatesTheAccount:
 
 class TestCreateAccountNeverSignsIn:
     """An address an account already holds: the same answer as a new one, no second account,
-    no session, and a mail to the holder (allauth's «an account using that email address already exists»)."""
+    no session, and a mail to the holder («You already have an ERPlora account»)."""
 
     def test_a_held_address_answers_as_a_new_one(self, verified):
         new = _create_account(_browser(), NEWCOMER)
@@ -427,7 +427,7 @@ class TestCreateAccountNeverSignsIn:
 
         [message] = mail.outbox
         assert message.to == [verified.email]
-        assert "an account using that email address already exists" in message.body
+        assert message.subject == "You already have an ERPlora account"
         assert f"http://{HOST}/password/reset" in message.body
         assert not re.search(r"^\s*\d{6}\s*$", message.body, re.MULTILINE)
 
@@ -645,19 +645,20 @@ class TestTheSessionIsRemembered:
 
 
 class TestTheCodeMail:
-    """allauth names the host the address was given on from the ``Site`` row (``example.com``): the first mail
-    ERPlora sends would read like phishing. It names ``PUBLIC_HOST``."""
+    """allauth names its site from the ``Site`` row (``example.com``): the first mail ERPlora sends would read like
+    phishing. It names ERPlora, and its link goes to ``PUBLIC_HOST``."""
 
-    def test_it_names_erplora_com_not_the_site_row(self, browser):
+    def test_it_names_erplora_not_the_site_row(self, browser):
         _create_account(browser, NEWCOMER)
 
         [message] = mail.outbox
-        assert "register an account on erplora.com." in message.body
-        assert "account on example.com" not in message.body
+        assert f"Type this code in ERPlora to confirm {NEWCOMER} as the email of your account:" in message.body
+        assert "example.com" not in message.body.replace(NEWCOMER, "")
 
     def test_the_host_comes_from_the_setting(self, browser, settings):
         settings.PUBLIC_HOST = "pre.erplora.com"
 
         _create_account(browser, NEWCOMER)
 
-        assert "register an account on pre.erplora.com." in mail.outbox[0].body
+        [(html, _mimetype)] = mail.outbox[0].alternatives
+        assert 'href="https://pre.erplora.com"' in html

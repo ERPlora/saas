@@ -16,6 +16,7 @@ import unicodedata
 from types import SimpleNamespace
 from urllib.parse import urlencode
 
+from allauth.account import app_settings as account_settings
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.adapter import get_adapter as get_account_adapter
 from allauth.account.utils import has_verified_email
@@ -73,6 +74,16 @@ def plain_email(email: str) -> str:
 
 def _is_store_review_account(user) -> bool:
     return user is not None and user.is_store_review_account and not (user.is_staff or user.is_superuser)
+
+
+def _code_minutes(template_prefix: str) -> dict[str, int]:
+    """How long the code of a code mail works, in minutes, for its text to say it."""
+    seconds = {
+        "account/email/login_code": account_settings.LOGIN_BY_CODE_TIMEOUT,
+        "account/email/email_confirmation": account_settings.EMAIL_VERIFICATION_BY_CODE_TIMEOUT,
+        "account/email/email_confirmation_signup": account_settings.EMAIL_VERIFICATION_BY_CODE_TIMEOUT,
+    }.get(template_prefix)
+    return {} if seconds is None else {"minutes": seconds // 60}
 
 
 class AccountAdapter(DefaultAccountAdapter):
@@ -144,8 +155,9 @@ class AccountAdapter(DefaultAccountAdapter):
         a misconfigured row must not make the first mail of an account read like phishing.
         """
         brand = SimpleNamespace(name="ERPlora", domain=settings.PUBLIC_HOST)
+        context = {**context, "current_site": brand, **branded_mail.brand(), **_code_minutes(template_prefix)}
         try:
-            super().send_mail(template_prefix, email, {**context, "current_site": brand, **branded_mail.brand()})
+            super().send_mail(template_prefix, email, context)
         except Exception as exc:  # noqa: BLE001 - any failure of the mail backend is reported, not left as a 500
             logger.exception("accounts.mail_failed kind=%s", template_prefix)
             raise MailNotSent from exc
@@ -155,10 +167,9 @@ class AccountAdapter(DefaultAccountAdapter):
     def render_mail(self, template_prefix, email, context, headers=None):
         """Every allauth mail leaves as text and as HTML on the common template (ACCOUNTS-F46).
 
-        A notice ERPlora wrote has its own ``<prefix>_message.html`` (``templates/socialaccount/email/``); the
-        mails allauth ships come only as text, so their text is shown on the common template, escaped, with the
-        code boxed (``base.emails``): one wrapper for all instead of
-        a copy of each of allauth's texts and translations.
+        A mail written only as text (the sign-in code, the password reset…) has its text shown on the common
+        template, escaped, with the code boxed (``base.emails``): one HTML for all, never a second copy of each text.
+        A notice with a layout of its own (the list of «Google was linked») has its ``<prefix>_message.html``.
         """
         message = super().render_mail(template_prefix, email, context, headers=headers)
         if isinstance(message, EmailMultiAlternatives) and not any(

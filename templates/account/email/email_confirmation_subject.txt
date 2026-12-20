@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktrans %}Your ERPlora code: {{ code }}{% endblocktrans %}{% endautoescape %}

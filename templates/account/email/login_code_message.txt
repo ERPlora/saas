@@ -1,0 +1,8 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+
+{% block content %}{% autoescape off %}{% blocktrans %}Type this code in ERPlora to sign in:{% endblocktrans %}
+
+{{ code }}
+
+{% blocktrans %}It works for {{ minutes }} minutes. If you did not try to sign in, someone knows your password: change it in Account → Security.{% endblocktrans %}{% endautoescape %}{% endblock content %}
