@@ -80,6 +80,13 @@
   color: rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.6);
   overflow-wrap: anywhere;
 }
+/* The support WhatsApp: its icon and its number on one line. */
+.ep-footer__column a.ep-footer__whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
 .ep-footer__bottom {
   box-sizing: content-box;
   max-width: var(--ep-container-max, 1140px);

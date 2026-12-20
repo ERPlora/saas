@@ -466,7 +466,9 @@ def names_a_route(href: str) -> bool:
 
 def test_navbar_and_footer_link_only_to_routes_that_exist():
     """Nothing points at a page that does not exist. An internal link is a `{% url %}` or the name of a route (the
-    ``href`` of a ``{% button %}``), or a page of the SPA: its launcher or its sign-in."""
+    ``href`` of a ``{% button %}``), or a page of the SPA: its launcher or its sign-in. The support chat is an
+    external address that comes from the settings."""
+    assert settings.SUPPORT_WHATSAPP_URL.startswith("https://")
     for name in ("navbar.html", "nav_links.html", "footer.html", "footer_links.html"):
         source = without_comments(
             (PUBLIC_TEMPLATES / "public" / "partials" / name).read_text(
@@ -476,7 +478,7 @@ def test_navbar_and_footer_link_only_to_routes_that_exist():
         for href in re.findall(r'href="([^"]*)"', source):
             assert (
                 href.startswith(("{% url ", "mailto:", "https://", "{% static "))
-                or href in (LAUNCHER, SPA_LOGIN)
+                or href in (LAUNCHER, SPA_LOGIN, "{{ SUPPORT_WHATSAPP_URL }}")
                 or names_a_route(href)
             ), f"{name}: {href}"
 

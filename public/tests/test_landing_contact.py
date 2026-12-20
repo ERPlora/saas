@@ -4,6 +4,8 @@ other ways to reach us and the reply time, each written in one place.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from django.conf import settings
 from django.urls import reverse
@@ -126,8 +128,52 @@ def test_the_reply_time_in_spanish(client):
 
 
 def test_the_chat_is_written_once(client, settings):
+    settings.SUPPORT_WHATSAPP_NUMBER = "+34 600 00 00 00"
     settings.SUPPORT_WHATSAPP_URL = "https://wa.me/34600000000"
 
-    for html in (html_of(client, CONTACT), section(html_of(client), "contacto")):
+    for html in (html_of(client, CONTACT), section(html_of(client), "contacto"), footer(html_of(client))):
         assert 'href="https://wa.me/34600000000"' in html
+        assert "+34 600 00 00 00" in html
         assert "34643759040" not in html
+        assert "643 75 90 40" not in html
+
+
+# --- The WhatsApp number ------------------------------------------------------------------------
+
+
+def footer(html: str) -> str:
+    return html[html.index('class="ep-footer"') :]
+
+
+def whatsapp_links(html: str) -> list[str]:
+    """What each link to the support chat holds, its icon and text included."""
+    return re.findall(rf'<a [^>]*href="{re.escape(settings.SUPPORT_WHATSAPP_URL)}"[^>]*>(.*?)</a>', html, flags=re.S)
+
+
+def test_the_chat_link_is_the_number_on_wa_me():
+    digits = "".join(character for character in settings.SUPPORT_WHATSAPP_NUMBER if character.isdigit())
+
+    assert settings.SUPPORT_WHATSAPP_NUMBER == "+34 643 75 90 40"
+    assert settings.SUPPORT_WHATSAPP_URL == f"https://wa.me/{digits}"
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_contact_page_the_home_and_the_footer_show_the_whatsapp_number_with_its_icon(client, language):
+    home = html_of(client, language=language)
+    contact = html_of(client, CONTACT, language=language)
+
+    for place, html in (
+        ("contact page", contact[: contact.index('class="ep-footer"')]),
+        ("home", section(home, "contacto")),
+        ("footer", footer(home)),
+    ):
+        links = whatsapp_links(html)
+        assert len(links) == 1, place
+        assert settings.SUPPORT_WHATSAPP_NUMBER in links[0], place
+        assert "<svg" in links[0], place
+        assert "WhatsApp" in html, place
+
+
+def test_the_whatsapp_number_is_never_a_number_to_call(client):
+    for html in (html_of(client, CONTACT), html_of(client), html_of(client, CONTACT, language="es")):
+        assert 'href="tel:' not in html
