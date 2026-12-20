@@ -10,11 +10,19 @@ import { flush, mountHubs } from '../__tests__/mount-hubs';
 import BusinessSummary from './BusinessSummary.vue';
 import DeviceAccessCard from './DeviceAccessCard.vue';
 
-// The plan travels with the business, with what it covers: 0 is unlimited.
-const FREE = { slug: 'free', name: 'Free', price_monthly: '0.00', max_devices: 1, max_apps: 20 };
-const STARTER = { slug: 'starter', name: 'Starter', price_monthly: '19.00', max_devices: 0, max_apps: 0 };
+// The plan travels with the business, with what it covers: 0 is unlimited, and so is a cap of apps the catalogue does
+// not reach (Starter's 40 against the 32 apps it lists): the server says it with `all_apps_at_once`.
+const FREE = { slug: 'free', name: 'Free', price_monthly: '0.00', max_devices: 1, max_apps: 20, all_apps_at_once: false };
+const STARTER = { slug: 'starter', name: 'Starter', price_monthly: '19.00', max_devices: 0, max_apps: 40, all_apps_at_once: true };
 /** Not on sale: only the business ERPlora's staff marks may buy it (BILLING-F27). */
-const PAYMENT_TEST = { slug: 'payment-test', name: 'Payment Test (internal)', price_monthly: '1.00', max_devices: 0, max_apps: 40 };
+const PAYMENT_TEST = {
+  slug: 'payment-test',
+  name: 'Payment Test (internal)',
+  price_monthly: '1.00',
+  max_devices: 0,
+  max_apps: 40,
+  all_apps_at_once: false,
+};
 const BUSINESS = {
   id: 'h1',
   slug: 'bakery',
@@ -89,7 +97,7 @@ describe('BusinessSummary', () => {
     expect(s.wrapper.findComponent(DeviceAccessCard).exists()).toBe(true);
   });
 
-  it('the apps it turns on at once, from the plan it uses (`max_apps`, the cap the Hub applies): 0 is unlimited', async () => {
+  it('the apps it turns on at once, from the plan it uses: a cap that does not bind is unlimited, never its number', async () => {
     const trying = await setup({ trial_plan: STARTER, trial_end: '2026-10-30T10:00:00Z' });
     expect(trying.kv('summary-plan')).toMatchObject({ 'Apps turned on at once': 'Unlimited' });
   });

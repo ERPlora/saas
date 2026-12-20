@@ -15,6 +15,7 @@ import type { Page } from '@playwright/test';
 
 import { djangoEnv } from './django-env';
 import { horizontalOverflow } from './horizontal-overflow';
+import { capCell, capLine, catalogueSize } from './plan-caps';
 import { expect, test } from './public-test';
 import { ARTIFACTS, expectPlanCardsLinedUp, watch } from './public-web';
 
@@ -40,21 +41,6 @@ async function captureEverywhere(page: Page, path: string, key: string, ready: (
 }
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
-
-/** How many apps the catalogue of this run lists, as llms.txt says it (the seeds add theirs to the local database's). */
-async function catalogueSize(page: Page): Promise<number> {
-  const llms = await (await page.request.get('/llms.txt')).text();
-  return Number(/\((\d+) listed apps\)/.exec(llms)?.[1] ?? 0);
-}
-
-/** A plan's cap as the page words it: a cap of 0, or one the catalogue does not reach, is every app. */
-function capsEveryApp(cap: number, catalogue: number): boolean {
-  return cap === 0 || (catalogue > 0 && cap >= catalogue);
-}
-
-const capCell = (cap: number, catalogue: number) => (capsEveryApp(cap, catalogue) ? 'Unlimited' : String(cap));
-const capLine = (cap: number, catalogue: number) =>
-  capsEveryApp(cap, catalogue) ? 'All the apps turned on at once' : `Up to ${cap} apps turned on at once`;
 
 test.beforeAll(() => {
   // The industries are the taxonomy every deploy seeds (saas-migrate runs seed_taxonomy): the same here.
@@ -154,7 +140,7 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
   // The apps a business may turn on at once, the cap the Hub applies, read from each plan's row: a column
   // next to the devices and users, and a line of every card right after what the plan includes. A cap the
   // catalogue does not reach reads as every app.
-  const catalogue = await catalogueSize(page);
+  const catalogue = await catalogueSize(page.request);
   await expect(table.locator('thead th').nth(3)).toHaveText('Apps turned on at once');
   await expect(table.locator('thead th').nth(2)).toHaveText('Devices and users');
   await expect(table.locator('tbody td[data-title="Apps turned on at once"]')).toHaveText([20, 40, 80, 0, 0, 0].map((cap) => capCell(cap, catalogue)));
@@ -191,7 +177,7 @@ test('PUBLIC-F03 PUBLIC-F04 a plan page paints the price of its card', async ({ 
   });
 
   expect(painted).toBe('€54.99');
-  await expect(page.getByText(capLine(80, await catalogueSize(page)))).toBeVisible();
+  await expect(page.getByText(capLine(80, await catalogueSize(page.request)))).toBeVisible();
   await expect(page.getByText('€54.99', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('All prices exclude VAT', { exact: false }).first()).toBeVisible();
   expect((await page.goto('/pricing/pro/'))?.status()).toBe(404);

@@ -7,6 +7,7 @@
 // flow: BILLING-F33 BILLING-F34 BILLING-F35 — what the Hub then receives: billing/tests/test_module_end_reaches_the_hub.py.
 import type { Locator, Page } from '@playwright/test';
 
+import { capLine, catalogueSize } from '../plan-caps';
 import { panelAccount, qaAccount } from './accounts';
 import { businessIdOf } from './businesses';
 import { expect, seededAndSignedInWarm, test } from './fixtures';
@@ -234,12 +235,14 @@ test.describe('billing part 2: paid apps and the pages of Billing', () => {
     // A card shows its first five lines; the line of the apps can sit below them.
     await page.getByTestId('plan-features-toggle').first().click();
     await expect(page.getByRole('button', { name: 'Show fewer', expanded: true }).first()).toBeVisible();
+    const catalogue = await catalogueSize(page.request);
     await atEverySize(page, 'BILLING-G95', async () => {
       await expect(page.getByTestId('plan-free').getByTestId('plan-current')).toBeVisible();
       await expect(page.getByTestId('plan-starter').getByTestId('plan-upgrade')).toBeVisible();
-      // The apps each plan turns on at once, from the plan's `max_apps` (hubs/0021), worded as /pricing/ (saas#121).
-      await expect(page.getByTestId('plan-free').getByTestId('plan-apps')).toHaveText('Up to 20 apps turned on at once');
-      await expect(page.getByTestId('plan-starter').getByTestId('plan-apps')).toHaveText('Up to 40 apps turned on at once');
+      // The apps each plan turns on at once, from the plan's `max_apps`, worded as /pricing/: a cap the catalogue does
+      // not reach is every app.
+      await expect(page.getByTestId('plan-free').getByTestId('plan-apps')).toHaveText(capLine(20, catalogue));
+      await expect(page.getByTestId('plan-starter').getByTestId('plan-apps')).toHaveText(capLine(40, catalogue));
     });
     expect(errors).toEqual([]);
   });

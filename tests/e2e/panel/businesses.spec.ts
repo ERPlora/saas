@@ -3,6 +3,7 @@
 // same table on a phone, «Manage» into a business's page and its four sections, and «Delete» → «Recover».
 import { type Page } from '@playwright/test';
 
+import { capCell, catalogueSize } from '../plan-caps';
 import { panelAccount } from './accounts';
 import { businessIdOf, seedPanel } from './businesses';
 import { expect, test } from './fixtures';
@@ -66,9 +67,10 @@ test('«Manage» opens the business’s page, whose tabbar walks its four sectio
   await expect(page).toHaveURL(/\/dashboard\/businesses\/[0-9a-f-]+\/summary$/);
   await expect(page.getByTestId('business-header')).toContainText('Panadería López');
   await expect(page.getByTestId('summary-plan')).toContainText('Starter');
-  // The apps Starter turns on at once (its `max_apps`), as /pricing/'s table says it (saas#121).
+  // The apps Starter turns on at once (its `max_apps`), as /pricing/'s table says it: a cap the catalogue does not
+  // reach is unlimited.
   await expect(page.getByTestId('summary-plan-apps').locator('dt')).toHaveText('Apps turned on at once');
-  await expect(page.getByTestId('summary-plan-apps').locator('dd')).toHaveText('40');
+  await expect(page.getByTestId('summary-plan-apps').locator('dd')).toHaveText(capCell(40, await catalogueSize(page.request)));
   // A Spanish business that never sent its signed authorisation (fiscal.representation.status) is not offered one:
   // production no longer lets a business ask ERPlora to file its invoices.
   await expect(page.getByTestId('representation')).toHaveCount(0);

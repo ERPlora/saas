@@ -10,6 +10,7 @@ from django.utils import timezone, translation
 from live.context import OperationContext
 from live.operations import AI, operation
 
+from apps import queries as app_queries
 from base.ordering import order_for
 from hubs.models import Hub, HubMember, HubOwnershipTransfer, Subscription
 from hubs.queries.access_control import (
@@ -90,8 +91,9 @@ def business_list(ctx: OperationContext, data: BusinessListIn) -> dict[str, Any]
     total = ordered.count()
     page = ordered[data.offset : data.offset + data.limit]
     now = timezone.now()
+    apps = app_queries.catalogue_size()
     with translation.override(ctx.language):
-        rows = [business_row(member, now) for member in page]
+        rows = [business_row(member, now, apps) for member in page]
         invitations = invitations_of(user, now)
         offers = ownership_offers_of(user, now)
     free = free_business_filling_quota(user)
@@ -106,9 +108,10 @@ def business_list(ctx: OperationContext, data: BusinessListIn) -> dict[str, Any]
     }
 
 
-def business_row(member: HubMember, now: datetime) -> dict[str, Any]:
+def business_row(member: HubMember, now: datetime, catalogue_size: int) -> dict[str, Any]:
+    """A row of the list; ``catalogue_size`` is how many apps the catalogue lists, counted once for every row."""
     hub = member.hub
-    plan = _plan_of(hub, now)
+    plan = _plan_of(hub, catalogue_size)
     return {
         "id": hub.id,
         "slug": hub.slug,
@@ -139,11 +142,11 @@ def business_row(member: HubMember, now: datetime) -> dict[str, Any]:
     }
 
 
-def _plan_of(hub: Hub, now: datetime) -> dict[str, Any] | None:
+def _plan_of(hub: Hub, catalogue_size: int) -> dict[str, Any] | None:
     subscription = getattr(hub, "subscription", None)
     if subscription is None:
         return None
-    return plan_ref(subscription.plan)
+    return plan_ref(subscription.plan, catalogue_size)
 
 
 @operation(
@@ -201,6 +204,7 @@ def business_detail(member: HubMember) -> dict[str, Any]:
         if member.role == Role.OWNER
         else None
     )
+    apps = app_queries.catalogue_size()
     return {
         "id": hub.id,
         "slug": hub.slug,
@@ -227,8 +231,8 @@ def business_detail(member: HubMember) -> dict[str, Any]:
         "purge_after": hub.purge_after,
         "role": member.role,
         "role_label": str(member.get_role_display()),
-        "plan": plan_ref(subscription.plan) if subscription else None,
-        "trial_plan": plan_ref(subscription.trial_plan) if trial_live else None,
+        "plan": plan_ref(subscription.plan, apps) if subscription else None,
+        "trial_plan": plan_ref(subscription.trial_plan, apps) if trial_live else None,
         "trial_end": subscription.trial_end if trial_live else None,
         "seats": seats_of(hub, now),
         "pending_transfer": (

@@ -29,6 +29,7 @@ class PlanRefOut(Schema):
     #: As in ``PlanOut``: 0 = unlimited.
     max_devices: int
     max_apps: int
+    all_apps_at_once: bool
 
 
 #: The columns the list sorts by, both ways.
