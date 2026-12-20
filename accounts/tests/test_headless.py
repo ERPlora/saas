@@ -111,7 +111,7 @@ def test_the_errors_speak_the_language_of_the_request(browser, owner):
         HTTP_ACCEPT_LANGUAGE="es",
     )
 
-    assert "no son correctas" in response.json()["errors"][0]["message"]
+    assert response.json()["errors"][0]["message"] == "El correo electrónico o la contraseña no son correctos."
 
 
 def test_a_login_without_the_csrf_token_is_refused(browser, owner):
