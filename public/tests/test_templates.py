@@ -499,12 +499,13 @@ def test_the_footer_brand_social_support_and_bottom_bar(client, settings):
         ("https://x.com/erplora", "X (Twitter)"),
         ("https://www.linkedin.com/company/erplora", "LinkedIn"),
         ("https://www.tiktok.com/@erplora", "TikTok"),
+        ("https://www.youtube.com/@ERPlora", "YouTube"),
     ):
         assert (
-            f'href="{url}" target="_blank" rel="noopener" aria-label="{label}"'
+            f'href="{url}" target="_blank" rel="noopener" aria-label="{label}" title="{label}"'
             in footer
         )
-    assert footer.count("<svg") >= 4
+    assert footer.count("<svg") >= 5
     assert 'href="mailto:help@example.com"' in footer
     assert f'href="{reverse("cookie_consent_cookie_group_list")}"' in footer
     assert f"© {date.today().year} erplora.com · Made in Madrid. All rights reserved." in footer
