@@ -77,7 +77,9 @@ def assert_branded(message, language: str) -> None:
     assert f'<html lang="{language}"' in html_body
     assert f'src="{LOGO}"' in html_body
     assert 'alt="ERPlora"' in html_body
-    assert BRAND_COLOUR in html_body
+    # The brand blue paints the band on top and the link of the footer.
+    assert f"background-color:{BRAND_COLOUR};" in html_body
+    assert f'style="color:{BRAND_COLOUR};text-decoration:none;"' in html_body
     lowered = html_body.lower()
     for tag in ("<style", "<link", "<script", "<iframe", "<form"):
         assert tag not in lowered, tag
@@ -338,6 +340,13 @@ def test_every_allauth_mail_is_branded(prefix, language, allauth_context):
 
     [message] = mail.outbox
     assert_branded(message, language)
+
+
+def test_the_closing_link_of_allauth_s_html_layout_is_the_brand_blue(allauth_context):
+    get_adapter().send_mail("socialaccount/email/account_connected", ADDRESS, allauth_context)
+
+    [message] = mail.outbox
+    assert f'<a href="https://erplora.com" style="color:{BRAND_COLOUR};">' in html_of(message)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
