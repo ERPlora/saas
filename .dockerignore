@@ -11,9 +11,11 @@
 frontend/dist
 staticfiles
 docs
-# …except the guides /help/ renders (public/help.py).
+# …except the guides /help/ renders (public/help.py) and the buyer's guides of /guides/ (public/guides.py).
 !docs/en/help/**
 !docs/es/help/**
+!docs/en/guides/**
+!docs/es/guides/**
 db.sqlite3
 **/.terraform
 # Local development mail (EMAIL_FILE_PATH) and the e2e runs' traces and screenshots.

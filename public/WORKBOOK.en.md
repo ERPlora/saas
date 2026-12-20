@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5bd788b09c28f97c117898ed66c3729d34e3a0b29380f79371c83aeb16cd2689 -->
+<!-- generated from WORKBOOK.md sha256:98906ebf7611490f20e6524e779e935e1ae94c0294c4b086dcb590266bdcd122 -->
 
 ## What it is for and who it is for
 
@@ -122,6 +122,11 @@ Blog, Careers and Press, which only announce what is coming.
 The social icons (Facebook, X, LinkedIn, TikTok and YouTube), each opening its profile in a new tab, the Product,
 Company and Support columns, the legal links and the language switcher "English · Español".
 
+### Guides
+"Guides for choosing your POS and ERP." with a card per guide and its summary; each guide on its own page, with the date
+of its last update, its sections in the form of a question, its sources when it cites them, its frequently asked
+questions and the closing call to start free.
+
 ### Help center and Support
 "Help center." with one folded guide per topic and its search; Support, with the three routes to ask for help and
 what to tell in the message.
@@ -200,6 +205,7 @@ many from the connection, not available, ended) with what can be done. There is 
 | PUBLIC-F37 | The demo does not count as a business | done |
 | PUBLIC-F38 | Watch an app's video on its page | done |
 | PUBLIC-F39 | Know which tablet, phone or computer, printer and cash drawer to buy | done |
+| PUBLIC-F40 | Read the guides for choosing a POS or an ERP | done |
 
 ### PUBLIC-F01 See the home page
 Status: done
@@ -380,8 +386,8 @@ Screen: none
 Steps:
 1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled. No private part lives under `/es/`.
 2. Each page states its own address (canonical) and its pair in the other language: `hreflang` `en`, `es` and `x-default` (the English one), all three in both versions.
-3. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is (also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks, lists the apps of the live catalogue and also links the Spanish address of the pages to start with.
-4. The home, pricing, the industries and each app carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too.
+3. The sitemap lists the public pages (Compliance, Collaborate and the guides included, each guide with the day of its last update), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is (also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks, lists the apps of the live catalogue and the guides, and also links the Spanish address of the pages to start with and of each guide.
+4. The home, pricing, the industries, each app and each guide carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too. Each guide carries its article, with its dates, and its frequently asked questions, the same ones read on the page.
 5. Every day, in production, the search engines that take notices (Bing, which ChatGPT search leans on) are told about the sitemap's pages, at both their addresses, so they read them that same day; outside production, none is told.
 In: the published catalogue, the plans on sale, the taxonomy and the request's address; for the daily notice, the web's public address.
 Out: nothing saved; the daily notice to the search engines.
@@ -478,7 +484,7 @@ Steps:
 In: the versions of the declaration published with the web.
 Out: nothing saved.
 If it fails: a version that does not exist, or the copy of a version not signed yet, gives "Page not found": never a broken file.
-Involved: none
+Involved: PUBLIC-F40 (the VeriFactu guide links the declaration)
 
 ### PUBLIC-F22 Browse the app store
 Status: done
@@ -712,3 +718,17 @@ In: nothing; the page reads no data.
 Out: nothing saved on erplora.com; the links lead to the shop or to the support tool.
 If it fails: nothing to fail on erplora.com; if the photo does not load, its alternative text stays. A shop that renames a model makes its search miss it, and then that link is corrected or removed.
 Involved: PUBLIC-F24 (the app page links here, and the phone and computer blocks link to its Android and Windows downloads), PUBLIC-F18 (the support WhatsApp), the Hub (PRINTING-F25, the app gets the network printer ready with no computer; PRINTING-F22 and PRINTING-F18, a device with no receipt printer of its own prints on the business's one, which the device with the app open brings out; BASE-F132, keeping the hub on the phone's home screen)
+
+### PUBLIC-F40 Read the guides for choosing a POS or an ERP
+Status: done
+Actor: visitor
+Screen: Guides
+Steps:
+1. From the Company column of the footer, "Guides" opens "Guides for choosing your POS and ERP." with a card per guide: its title, which is the question a buyer would ask, and its summary. Today there are six: what VeriFactu is and what a bar, a restaurant or a salon has to do; how to choose a POS for a bar or restaurant; how to choose software for a hair salon; what a modular ERP is and when it suits a small business; what an AI assistant inside an ERP does; and how to compare POS systems for hospitality.
+2. Tapping a card opens the guide: the title and the summary at the top, the date of its last update and that it is written by the team that makes ERPlora, its sections with the question as their title, a final section with what ERPlora does and its frequently asked questions; at the bottom, "All guides" goes back to the index and the closing call leads to starting free.
+3. About ERPlora, a guide only tells what the product does today and writes no count of apps. About the rules, only what the Tax Agency or the BOE say, linked in its sources; the VeriFactu guide gives the deadline the Tax Agency publishes today. The comparison names and scores no product of others: it gives the criteria, what to ask each provider and ERPlora's answers with the date they were checked, and says that it is written by the maker of ERPlora.
+4. Each guide has its address in English and in Spanish, with the words of each language, and reads entirely in the language of its address.
+In: the guides published with the web, in English and in Spanish.
+Out: nothing saved.
+If it fails: an address of a guide that does not exist shows the public web's "Page not found", never the panel. The guides are indexed (PUBLIC-F14), unlike the help.
+Involved: PUBLIC-F14 (sitemap, summary for assistants and structured data), PUBLIC-F21 (the VeriFactu guide links the responsible declaration), PUBLIC-F02 (the guides link the plans and prices), PUBLIC-F39 (the POS guides link the devices)
