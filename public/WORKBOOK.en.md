@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:310ec39c44340dba2f092bea419e6d37f31a190ce918339bbe8fbd36f4d857e0 -->
+<!-- generated from WORKBOOK.md sha256:3fea5d34eff1d2f5b949d129dc4ebb4860e92394fd50451cedd0bb65ee6c06c4 -->
 
 ## What it is for and who it is for
 
@@ -119,7 +119,8 @@ ERPlora's mission, the collaborator programme with the free year valued at the p
 Blog, Careers and Press, which only announce what is coming.
 
 ### Footer
-The Product, Company and Support columns, the legal links and the language switcher "English · Español".
+The social icons (Facebook, X, LinkedIn, TikTok and YouTube), each opening its profile in a new tab, the Product,
+Company and Support columns, the legal links and the language switcher "English · Español".
 
 ### Guides
 "Guides for choosing your POS and ERP." with a card per guide and its summary; each guide on its own page, with the date
