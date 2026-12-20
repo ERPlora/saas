@@ -1,5 +1,5 @@
-"""What the privacy policy says of the AI assistant: who hears its dictation, who receives its web searches, and when
-the assistant is used.
+"""What the privacy policy says of the AI assistant: who receives its web searches, where its models take the
+queries, and when the assistant is used.
 """
 
 import re
@@ -13,39 +13,10 @@ from accounts.models import PRIVACY_VERSION
 from public.tests.legal_pages import list_items_naming, paragraphs_of, section, spanish
 
 
-# --- The assistant's dictation --------------------------------------------------------------------------------------
-# In the Hub the dictation is heard by the speech recognition of the browser or the device: no audio reaches ERPlora
-# and no provider transcribes it, and nothing computes search fingerprints any more. Reading an answer aloud is the
-# device's own voice (the browser's or the system's): erplora.com has no voice of its own, so no processor receives
-# that text. Google Play checks the app's «Data safety › Audio» against this page.
-
-#: What the policy says of a dictation: heard where it is spoken, who hears it in Chrome, and the audio kept by ERPlora
-#: and by the hub.
-DICTATION = {
-    "en": (
-        "Voice dictation:",
-        (
-            "in your hub and in your account's panel on erplora.com, the words are recognised by the speech "
-            "recognition that comes with your browser or your device",
-            "In Chrome, that speech recognition is a service of Google, which receives the audio",
-            "Neither your hub nor ERPlora receives or keeps the audio",
-        ),
-    ),
-    "es": (
-        "Dictado por voz:",
-        (
-            "en tu hub y en el panel de tu cuenta de erplora.com, las palabras las reconoce el reconocimiento de voz "
-            "que trae tu navegador o tu dispositivo",
-            "En Chrome, ese reconocimiento de voz es un servicio de Google, que recibe el audio",
-            "Ni tu hub ni ERPlora recibe ni guarda el audio",
-        ),
-    ),
-}
-
 #: How section 6 would point at transfers it has just stopped naming.
 POINTING_AT_NOTHING = {"en": "These transfers", "es": "Estas transferencias"}
 
-#: What only a provider of the dictation or of search fingerprints would be named by.
+#: What only a provider of a transcription or of search fingerprints, which ERPlora no longer uses, would be named by.
 GONE_SERVICES = {
     "en": ("OpenAI", "transcription provider", "search fingerprints", "embeddings"),
     "es": ("OpenAI", "proveedor de transcripción", "huellas de búsqueda", "embeddings"),
@@ -58,9 +29,9 @@ def privacy(client, language: str) -> str:
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("language", ["en", "es"])
-def test_privacy_names_no_provider_of_dictation_or_search_fingerprints(client, language):
-    """Art. 13.1.e GDPR: nobody receives the audio of a dictation and nothing computes search fingerprints, so no
-    processor is named for either."""
+def test_privacy_names_no_provider_of_transcription_or_search_fingerprints(client, language):
+    """Art. 13.1.e GDPR: nothing is transcribed and nothing computes search fingerprints, so no processor is named for
+    either."""
     html = " ".join(privacy(client, language).split())
 
     assert [gone for gone in GONE_SERVICES[language] if gone in html] == []
@@ -68,65 +39,9 @@ def test_privacy_names_no_provider_of_dictation_or_search_fingerprints(client, l
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("language", ["en", "es"])
-def test_privacy_names_no_provider_that_reads_answers_aloud(client, language):
-    """Art. 13.1.e GDPR: nobody receives the text of an answer read aloud, so no processor is named for it."""
-    html = privacy(client, language)
-
-    for server_voice in ("server's voice", "voz del servidor", "speech provider", "proveedor de voz"):
-        assert server_voice not in html
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("language", "marker", "claims"),
-    [
-        (
-            "en",
-            "Reading aloud:",
-            (
-                "the answer is read by your device's own voice (the browser's or the system's)",
-                "its text never leaves the device",
-            ),
-        ),
-        (
-            "es",
-            "Lectura en voz alta:",
-            (
-                "la respuesta la lee la voz de tu propio dispositivo (la del navegador o la del sistema)",
-                "su texto no sale de él",
-            ),
-        ),
-    ],
-)
-def test_privacy_says_an_answer_read_aloud_never_leaves_the_device(client, language, marker, claims):
-    """The panel and the Hub read with the device's voice (``@erplora/ui``, with no voice of the server): the text is
-    not sent anywhere, and nothing is counted."""
-    [reading] = list_items_naming(privacy(client, language), marker)
-
-    assert [claim for claim in claims if claim not in " ".join(reading.split())] == []
-    for gone in ("characters", "caracteres", "platform", "plataforma"):
-        assert gone not in reading
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize("language", ["en", "es"])
-def test_privacy_says_the_dictation_is_heard_by_the_browser_and_that_nobody_keeps_the_audio(client, language):
-    """The dictation of the Hub and of the panel is the browser's own speech recognition, which in Chrome is Google's
-    service: the audio reaches neither the hub nor ERPlora, and nothing is counted."""
-    marker, claims = DICTATION[language]
-    [dictation] = list_items_naming(privacy(client, language), marker)
-    dictation = " ".join(dictation.split())
-
-    assert [claim for claim in claims if claim not in dictation] == []
-    for counted in ("usage", "uso del mes"):
-        assert counted not in dictation
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize("language", ["en", "es"])
 def test_privacy_section_on_transfers_names_what_is_transferred(client, language):
-    """No paragraph of section 6 points at «these transfers» without saying which: with the dictation gone from
-    erplora.com, only what section 6 names itself is transferred."""
+    """No paragraph of section 6 points at «these transfers» without saying which: only what section 6 names itself is
+    transferred."""
     paragraphs = paragraphs_of(section(privacy(client, language), 6))
 
     assert paragraphs
@@ -179,11 +94,11 @@ def test_privacy_says_where_the_default_model_takes_the_queries_and_under_what(c
     ],
 )
 def test_privacy_transfers_only_what_the_two_models_and_the_web_search_receive(client, language, backup):
-    """Section 6: Frankfurt serves the backup model, and with no dictation sent out there is no other transfer to tell."""
+    """Section 6: Frankfurt serves the backup model, and there is no other transfer to tell."""
     paragraphs = transfer_paragraphs(client, language)
 
     assert [text for text in paragraphs if backup in text]
-    assert [text for text in paragraphs for gone in (*GONE_SERVICES[language], "voice", "voz") if gone in text] == []
+    assert [text for text in paragraphs for gone in GONE_SERVICES[language] if gone in text] == []
 
 
 @pytest.mark.django_db
@@ -319,23 +234,23 @@ def test_the_search_the_assistant_calls_is_the_one_the_policy_names():
 @pytest.mark.django_db
 def test_the_privacy_date_moved_with_the_last_change(client):
     """The version an account accepts is the date of the page (``accounts/tests/test_terms.py`` keeps them equal):
-    a dictation heard by the browser and no provider of speech is a new text, so both move, and every account accepts
-    it at its next sign-in."""
-    assert PRIVACY_VERSION > date(2026, 12, 3)
-    assert "December 3, 2026" not in privacy(client, "en")
-    assert "3 de diciembre de 2026" not in privacy(client, "es")
+    an assistant with no dictation and no reading aloud is a new text, so both move, and every account accepts it at
+    its next sign-in."""
+    assert PRIVACY_VERSION > date(2026, 12, 7)
+    assert "December 7, 2026" not in privacy(client, "en")
+    assert "7 de diciembre de 2026" not in privacy(client, "es")
 
 
 # What decides that the assistant is used: the Hub has no switch for it and asks for no consent. Anyone with
 # ``base.view_home`` sees its button (hub ``base/frontend/components/TopbarChrome.vue``), it is used when someone sends
-# it a message or dictates, and the plan's monthly messages (``Plan.assistant_messages_per_month``, 0 = none;
+# it a message, and the plan's monthly messages (``Plan.assistant_messages_per_month``, 0 = none;
 # ``assistant/queries/usage.py`` ``monthly_limit``) bound the questions that reach the model. The account's panel on
 # erplora.com has an assistant of its own, with the same chat.
 ASSISTANT_CONDITION = {
     "en": {
         "promises": ("explicit consent in the Hub", "does not enable it", "the customer enables"),
         "condition": (
-            "it is used only when someone sends a message or dictates to the assistant of your hub or of your account's panel on erplora.com",
+            "it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com",
             "A plan without assistant messages sends no question to the model",
         ),
         "basis": "Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, to provide the contracted service (Art. 6.1.b GDPR)",
@@ -343,7 +258,7 @@ ASSISTANT_CONDITION = {
     "es": {
         "promises": ("consentimiento explícito en el Hub", "no lo activa", "el cliente activa"),
         "condition": (
-            "solo se usa cuando alguien envía un mensaje o dicta al asistente de tu hub o al del panel de tu cuenta en erplora.com",
+            "solo se usa cuando alguien envía un mensaje al asistente de tu hub o al del panel de tu cuenta en erplora.com",
             "Un plan sin mensajes del asistente no envía ninguna pregunta al modelo",
         ),
         "basis": "Usado ÚNICAMENTE cuando alguien usa el asistente de tu hub o el del panel de tu cuenta en erplora.com, para prestar el servicio contratado (Art. 6.1.b RGPD)",

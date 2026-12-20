@@ -731,8 +731,8 @@ msgid "What the AI assistant does — and does not — receive"
 msgstr "Qué recibe —y qué no recibe— el asistente IA"
 
 #: templates/public/legal/privacy.html
-msgid "The assistant is OPTIONAL: it is used only when someone sends a message or dictates to the assistant of your hub or of your account's panel on erplora.com, and until then nothing is sent to any of these providers. A plan without assistant messages sends no question to the model."
-msgstr "El asistente es OPCIONAL: solo se usa cuando alguien envía un mensaje o dicta al asistente de tu hub o al del panel de tu cuenta en erplora.com, y hasta entonces no se envía nada a ninguno de estos proveedores. Un plan sin mensajes del asistente no envía ninguna pregunta al modelo."
+msgid "The assistant is OPTIONAL: it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com, and until then nothing is sent to any of these providers. A plan without assistant messages sends no question to the model."
+msgstr "El asistente es OPCIONAL: solo se usa cuando alguien envía un mensaje al asistente de tu hub o al del panel de tu cuenta en erplora.com, y hasta entonces no se envía nada a ninguno de estos proveedores. Un plan sin mensajes del asistente no envía ninguna pregunta al modelo."
 
 #: templates/public/legal/privacy.html
 msgid ""
@@ -767,14 +767,6 @@ msgstr ""
 "No conservamos el contenido de la conversación: la plataforma actúa como "
 "pasarela sin estado entre tu hub y el proveedor. Solo registramos un "
 "contador de mensajes y el consumo de tokens, a efectos de facturación."
-
-#: templates/public/legal/privacy.html
-msgid "Voice dictation: in your hub and in your account's panel on erplora.com, the words are recognised by the speech recognition that comes with your browser or your device, and written into the message box, where you review them before sending them. In Chrome, that speech recognition is a service of Google, which receives the audio. Neither your hub nor ERPlora receives or keeps the audio."
-msgstr "Dictado por voz: en tu hub y en el panel de tu cuenta de erplora.com, las palabras las reconoce el reconocimiento de voz que trae tu navegador o tu dispositivo, y se escriben en la caja del mensaje, donde las revisas antes de enviarlas. En Chrome, ese reconocimiento de voz es un servicio de Google, que recibe el audio. Ni tu hub ni ERPlora recibe ni guarda el audio."
-
-#: templates/public/legal/privacy.html
-msgid "Reading aloud: the answer is read by your device's own voice (the browser's or the system's), and its text never leaves the device."
-msgstr "Lectura en voz alta: la respuesta la lee la voz de tu propio dispositivo (la del navegador o la del sistema), y su texto no sale de él."
 
 #: templates/public/legal/privacy.html
 msgid ""
@@ -982,8 +974,8 @@ msgid "December 3, 2026"
 msgstr "3 de diciembre de 2026"
 
 #: templates/public/legal/privacy.html
-msgid "December 7, 2026"
-msgstr "7 de diciembre de 2026"
+msgid "December 20, 2026"
+msgstr "20 de diciembre de 2026"
 
 #: templates/public/legal/cookies.html
 msgid ""
@@ -2139,8 +2131,8 @@ msgstr "La app del mostrador"
 msgid "It opens your ERPlora, prints your receipts and opens the cash drawer. Free for Windows, Linux and Android."
 msgstr "Abre tu ERPlora, imprime los tiques y abre el cajón portamonedas. Gratis para Windows, Linux y Android."
 
-msgid "Ask it in your own words, typing or by voice: it answers with your business's data and does the task for you. Before it changes anything, it asks you to confirm."
-msgstr "Pídeselo con tus palabras, por escrito o por voz: responde con los datos de tu negocio y hace la tarea por ti. Antes de cambiar algo, te pide que lo confirmes."
+msgid "Ask it in your own words: it answers with your business's data and does the task for you. Before it changes anything, it asks you to confirm."
+msgstr "Pídeselo con tus palabras: responde con los datos de tu negocio y hace la tarea por ti. Antes de cambiar algo, te pide que lo confirmes."
 
 msgid "What ERPlora does: point of sale, product and service catalogue, AI assistant and the app for your counter, with only the apps you need."
 msgstr "Qué hace ERPlora: punto de venta, catálogo de productos y servicios, asistente de IA y la aplicación del mostrador, solo con las apps que necesitas."

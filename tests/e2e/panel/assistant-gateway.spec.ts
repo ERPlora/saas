@@ -11,7 +11,6 @@
 // flow: ASSISTANT-F13 — the same turn answered at once.
 // flow: ASSISTANT-F15 — a turn refused with its code before the model is called.
 // flow: ASSISTANT-F18 — each turn spends one message of the plan; a demo has its own few.
-// flow: ASSISTANT-F25 — the panel's assistant has no door for a dictation: the browser's own recognition hears it.
 // flow: ASSISTANT-F23 — the report of an answer, mailed once.
 // flow: ASSISTANT-F24 — the staff see what each business spent and what it cost, without changing it.
 import type { ChildProcess } from 'node:child_process';
