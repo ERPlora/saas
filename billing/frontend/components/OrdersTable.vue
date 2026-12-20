@@ -33,7 +33,7 @@ const business = defineModel<string>('business', { required: true });
 const { t, locale } = useI18n();
 const { text } = useErrorText();
 
-const table = useServerTable({ pageSize: 25, filters: () => ({ hub_id: business.value }) });
+const table = useServerTable({ operation: 'billing.order.list', pageSize: 25, filters: () => ({ hub_id: business.value }) });
 const paging = tablePaging(table);
 const live = useLiveList('billing.order.list', () => ({ ...table.query.value, hub_id: business.value }), () => table.windows.value);
 const rows = computed<OrderOut[]>(() => live.data.value?.rows ?? []);
@@ -123,7 +123,7 @@ const productsLink = computed(() => `${STORE}/products?business=${encodeURICompo
     :labels="labels"
     :entity-label="entityLabel"
     :columns="columns"
-    :list-query="{ operation: 'billing.order.list', params: { ...table.query.value } }"
+    :table="table"
     route-query
     @retry="state.retry()"
   >
