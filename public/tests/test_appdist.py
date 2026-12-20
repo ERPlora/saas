@@ -14,8 +14,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from django.conf import settings
 from django.urls import reverse
+from django.utils import translation
 from hubs.models import Plan
-from public.tests.pages import untranslated
+from public.tests.pages import address, untranslated
 from public.tests.pricing_pages import PRICE_400, visible_text
 from public.tests.template_messages import template_messages
 
@@ -349,8 +350,7 @@ class TestAndroidPageWhileThePlayListingIsNotLive:
         assert 'rel="canonical" href="https://testserver/app/download/android/"' in html
 
     def test_the_page_is_translated_into_spanish(self, client):
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-        html = client.get(download_url("android")).content.decode()
+        html = client.get(address(download_url("android"), "es")).content.decode()
 
         assert "Muy pronto en Google Play" in html
 
@@ -408,8 +408,7 @@ class TestInstallableAppPage:
 
     def test_android_button_says_get_it_on_play_with_no_env(self, client):
         html = client.get("/app/").content.decode()
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-        html_es = client.get("/app/").content.decode()
+        html_es = client.get(address("/app/", "es")).content.decode()
 
         assert "Get it on Google Play" in html
         assert "Coming to Google Play" not in html
@@ -477,8 +476,7 @@ class TestTheDownloadPagesSellNoInfrastructure:
 
     @pytest.mark.parametrize(("page", "language"), sorted(LINUX_CARD))
     def test_no_dedicated_infrastructure_nor_its_price(self, client, page, language):
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-        response = client.get(reverse("public:app") if page == "app" else download_url("android"))
+        response = client.get(address(reverse("public:app") if page == "app" else download_url("android"), language))
 
         assert response.status_code == 200
         text = visible_text(response.content.decode())
@@ -491,8 +489,7 @@ class TestTheDownloadPagesSellNoInfrastructure:
 
 class TestTheAppPageIsTranslated:
     def test_spanish_visitors_get_spanish(self, client):
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-        html = client.get("/app/").content.decode()
+        html = client.get(address("/app/", "es")).content.decode()
 
         assert "Tu hub y tu hardware, en una sola app." in html
         assert "Hardware compatible" in html
@@ -503,8 +500,10 @@ class TestTheAppPageIsTranslated:
         )
 
 
-def page_text(client, url_name: str) -> str:
-    return visible_text(client.get(reverse(url_name)).content.decode())
+def page_text(client, url_name: str, language: str = "en") -> str:
+    with translation.override(language):
+        path = reverse(url_name)
+    return visible_text(client.get(path).content.decode())
 
 
 class TestTheAppPageAndTheDevicesPageStateTheSameAndroidMinimum:
@@ -519,10 +518,8 @@ class TestTheAppPageAndTheDevicesPageStateTheSameAndroidMinimum:
         ],
     )
     def test_both_pages_say_the_minimum_the_app_declares(self, client, language, app_card, tablet_title):
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-
-        assert app_card in page_text(client, "public:app")
-        assert tablet_title in page_text(client, "public:devices")
+        assert app_card in page_text(client, "public:app", language)
+        assert tablet_title in page_text(client, "public:devices", language)
 
     def test_both_pages_read_the_minimum_from_one_place(self, client, monkeypatch):
         from public import appdist
@@ -565,15 +562,13 @@ class TestWaysToTryPage:
     def test_the_free_hub_comes_with_every_app(self, client, language, line):
         """Every plan includes all the apps, so the free hub never reads as if the paid plans had others; the web
         says «apps», never «modules»."""
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-        html = client.get("/download/").content.decode()
+        html = client.get(address("/download/", language)).content.decode()
 
         assert "All modules included" not in html
         assert f"<span>{line}</span>" in html
 
     def test_download_in_spanish(self, client):
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-        html = client.get("/download/").content.decode()
+        html = client.get(address("/download/", "es")).content.decode()
 
         assert "Dos formas gratuitas de probar ERPlora." in html
 
@@ -605,9 +600,8 @@ class TestTheFreeHubStatesTheFreePlan:
 
     def test_in_spanish_it_reads_the_same_plan(self, client):
         Plan.objects.filter(slug="free").update(max_devices=1, max_users=4)
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
 
-        card = free_hub_card(client.get("/download/").content.decode(), "Opción A", "Opción B")
+        card = free_hub_card(client.get(address("/download/", "es")).content.decode(), "Opción A", "Opción B")
 
         assert "1 dispositivo · 4 usuarios" in card
 
@@ -695,8 +689,7 @@ class TestTheAppIsOnlyNeededNextToThePrinters:
 
     @staticmethod
     def _read(client, path: str, language: str = "en") -> str:
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-        response = client.get(path)
+        response = client.get(address(path, language))
         assert response.status_code == 200
         return " ".join(unescape(visible_text(response.content.decode())).split())
 
@@ -792,8 +785,7 @@ class TestMostDevicesNeedNothingInstalled:
 
     @staticmethod
     def _html(client, language: str = "en") -> str:
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-        response = client.get("/app/")
+        response = client.get(address("/app/", language))
         assert response.status_code == 200
         return response.content.decode()
 

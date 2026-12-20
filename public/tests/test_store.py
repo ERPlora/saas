@@ -34,6 +34,7 @@ from hubs.models import BusinessType
 from public import seo, sitemaps
 from public.sitemaps import SITEMAPS
 from public.tests.conftest import without_tokens
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
@@ -47,8 +48,9 @@ def text_of(html: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
 
 
-def get_html(client, path, status=200, **headers) -> str:
-    response = client.get(path, **headers)
+def get_html(client, path, status=200, language="en", **headers) -> str:
+    """The page of ``path`` (an English address) at its address in ``language``."""
+    response = client.get(address(path, language), **headers)
     assert response.status_code == status, (path, response.status_code)
     return response.content.decode()
 
@@ -67,7 +69,7 @@ def cards(html: str) -> list[str]:
 
 
 def card_of(html: str, app_id: str) -> str:
-    (card,) = [card for card in cards(html) if f'href="/apps/{app_id}/"' in card]
+    (card,) = [card for card in cards(html) if re.search(rf'href="(?:/es)?/apps/{app_id}/"', card)]
     return card
 
 
@@ -179,7 +181,7 @@ def test_the_apps_are_grouped_by_category_in_the_order_of_live_meta(client, cata
 
 
 def test_a_spanish_visitor_reads_the_store_in_spanish(client, catalog):
-    html = get_html(client, "/apps/", **SPANISH)
+    html = get_html(client, "/apps/", language="es")
 
     assert section_titles(html)[0] == "Venta, cobro y fiscalidad 1"
     card = card_of(html, "invoice")
@@ -327,7 +329,7 @@ def test_without_any_listed_app_the_store_says_so_and_is_not_indexed(client):
 
 
 def test_the_empty_store_in_spanish(client):
-    html = get_html(client, "/apps/", **SPANISH)
+    html = get_html(client, "/apps/", language="es")
 
     assert "Todavía no hay apps publicadas." in html
 
@@ -344,7 +346,7 @@ def test_filters_without_results_offer_to_clear_them(client, catalog):
 
 
 def test_filters_without_results_in_spanish(client, catalog):
-    html = get_html(client, "/apps/?q=zzz-nothing", **SPANISH)
+    html = get_html(client, "/apps/?q=zzz-nothing", language="es")
 
     assert "Ninguna app coincide con tu búsqueda." in html
     assert "Quitar filtros" in html
@@ -399,7 +401,7 @@ def test_the_app_page_names_the_business_types_it_is_built_for(client, catalog):
     )
 
     english = text_of(get_html(client, "/apps/invoice/"))
-    spanish = text_of(get_html(client, "/apps/invoice/", **SPANISH))
+    spanish = text_of(get_html(client, "/apps/invoice/", language="es"))
 
     assert "Built for Barbershop, Hair salon" in english
     assert "Pensada para Barbería, Peluquería" in spanish
@@ -456,12 +458,12 @@ def test_the_button_on_a_free_app_too(client, catalog, ana):
 
 
 def test_the_button_is_translated(client, catalog, ana):
-    hero = hero_of(get_html(client, "/apps/invoice/", **SPANISH))
+    hero = hero_of(get_html(client, "/apps/invoice/", language="es"))
     assert "Empieza gratis" in hero
     assert "Actívala desde tu Hub" in hero
 
     client.force_login(ana)
-    assert "Ir al panel" in hero_of(get_html(client, "/apps/invoice/", **SPANISH))
+    assert "Ir al panel" in hero_of(get_html(client, "/apps/invoice/", language="es"))
 
 
 # The «Required apps» card
@@ -497,14 +499,14 @@ def test_each_listed_required_app_is_a_linked_row_with_icon_name_and_access(
 
 
 @pytest.mark.parametrize(
-    ("headers", "title", "free"),
+    ("language", "title", "free"),
     [
-        ({}, "Required apps", "Included in every plan"),
-        (SPANISH, "Apps necesarias", "Incluida en todos los planes"),
+        ("en", "Required apps", "Included in every plan"),
+        ("es", "Apps necesarias", "Incluida en todos los planes"),
     ],
 )
-def test_the_required_apps_card_is_translated(client, catalog, headers, title, free):
-    card = required_card(get_html(client, "/apps/tables/", **headers))
+def test_the_required_apps_card_is_translated(client, catalog, language, title, free):
+    card = required_card(get_html(client, "/apps/tables/", language=language))
 
     assert re.search(rf"<ion-card-title>\s*{title}\s*</ion-card-title>", card)
     assert free in text_of(rows(card)[0])
@@ -602,7 +604,7 @@ def test_the_documentation_comes_from_shared_app_doc(client, catalog):
     make_doc(catalog["invoice"], "es", "# Facturas\n\nFactura a tus **clientes**.\n")
 
     english = get_html(client, "/apps/invoice/docs/")
-    spanish = get_html(client, "/apps/invoice/docs/", **SPANISH)
+    spanish = get_html(client, "/apps/invoice/docs/", language="es")
 
     assert "<strong>customers</strong>" in english
     assert "<strong>clientes</strong>" in spanish
@@ -628,7 +630,7 @@ def test_without_english_the_documentation_is_the_spanish_one_with_a_notice(
 def test_the_notice_is_never_shown_to_a_spanish_reader(client, catalog):
     make_doc(catalog["invoice"], "es", "# Facturas\n\nTexto.\n")
 
-    html = get_html(client, "/apps/invoice/docs/", **SPANISH)
+    html = get_html(client, "/apps/invoice/docs/", language="es")
 
     assert "Esta documentación solo está disponible en español." not in html
     assert "This documentation is only available in Spanish." not in html
@@ -700,7 +702,7 @@ def test_a_flow_shows_only_what_its_reader_can_use(client, catalog):
         "Si falla: un nombre repetido no se guarda (hub#888).\nImplicados: TABLE-F06\n",
     )
 
-    html = get_html(client, "/apps/tables/docs/", **SPANISH)
+    html = get_html(client, "/apps/tables/docs/", language="es")
     page = text_of(html)
 
     assert "<li>Pulsa «Añadir zona».</li>" in html
@@ -813,8 +815,8 @@ def test_llms_txt_puts_the_apps_between_start_here_and_optional(
         seo,
         "LLMS_SECTIONS",
         (
-            ("Start here", (("public:robots_txt", "Robots", "who may crawl."),)),
-            ("Optional", (("public:sitemap", "Sitemap", "every page."),)),
+            ("Start here", (("public:about", "About", "who builds it."),)),
+            ("Optional", (("public:terms", "Terms", "the terms of use."),)),
         ),
     )
 
@@ -843,15 +845,16 @@ def test_every_app_linked_by_llms_txt_answers_200(client, catalog):
 # --- Navigation ----------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("headers", [{}, SPANISH])
-def test_the_menu_and_the_footer_link_the_store_as_apps(client, catalog, headers):
-    """«Apps» in English and in Spanish."""
-    html = get_html(client, "/apps/", **headers)
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_menu_and_the_footer_link_the_store_as_apps(client, catalog, language):
+    """«Apps» in English and in Spanish, each linking the store in its own language."""
+    html = get_html(client, "/apps/", language=language)
     navbar = html[html.index('<nav class="ep-navbar"') : html.index("</nav>")]
     footer = html[html.index('<footer class="ep-footer"') :]
+    store = address("/apps/", language)
 
-    assert re.search(r'<a href="/apps/"[^>]*>\s*Apps\s*</a>', navbar)
-    assert re.search(r'<a href="/apps/"[^>]*>\s*Apps\s*</a>', footer)
+    assert re.search(rf'<a href="{store}"[^>]*>\s*Apps\s*</a>', navbar)
+    assert re.search(rf'<a href="{store}"[^>]*>\s*Apps\s*</a>', footer)
 
 
 # --- The views read through operations, never the ORM --------------------------------------------

@@ -21,6 +21,7 @@ import pytest
 from django.urls import resolve, reverse
 
 from public import declaracion
+from public.tests.pages import address
 from public.declaracion import (
     DECLARATIONS_DIR,
     MODALITY_SOLO_VERIFACTU,
@@ -148,8 +149,7 @@ def test_the_deed_is_marked_as_spanish_whatever_the_page_language(
     client, settings, language
 ):
     """The deed is Spanish in every language of the page: a screen reader must read it as such."""
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    html = client.get(URL).content.decode()
+    html = client.get(address(URL, language)).content.decode()
     deed = html.index('<div lang="es" class="ep-prose">')
 
     assert html.index("1. Declarante") > deed
@@ -176,9 +176,8 @@ def test_the_chrome_is_translated_even_though_the_deed_is_spanish(client, settin
     Deliberately a string that exists ONLY in the page chrome: "Declaración responsable" also
     appears inside the Spanish deed, so asserting on it would pass with i18n switched off.
     """
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
 
-    assert "Archivo de todas las versiones" in client.get(URL).content.decode()
+    assert "Archivo de todas las versiones" in client.get(address(URL, "es")).content.decode()
 
 
 def test_only_the_version_in_force_is_not_marked_superseded(client):
@@ -319,8 +318,7 @@ class TestThePageLinksIt:
         self, client, signed_declaration, settings
     ):
         """A PDF viewer shows the document and says nothing about the signature."""
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-        html = client.get(f"{URL}{signed_declaration.version}/").content.decode()
+        html = client.get(address(f"{URL}{signed_declaration.version}/", "es")).content.decode()
 
         assert "valide.redsara.es" in html
 
@@ -370,7 +368,7 @@ class TestWhenTheOneInForceIsNotSignedYet:
             declaracion, "declarations", lambda: [*archive[:-1], pending]
         )
         monkeypatch.setattr(declaracion, "current_declaration", lambda: pending)
-        return lambda: client.get(URL).content.decode()
+        return lambda language="en": client.get(address(URL, language)).content.decode()
 
     def test_the_page_says_the_signature_is_pending(self, unsigned_page):
         assert PENDING_MARKER in unsigned_page()
@@ -395,9 +393,7 @@ class TestWhenTheOneInForceIsNotSignedYet:
 
     def test_the_note_is_served_in_spanish(self, client, unsigned_page, settings):
         """English source + its `es`: the Spanish customer reads the page in Spanish."""
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-
-        assert "Pendiente de firma." in _pending_note(unsigned_page())
+        assert "Pendiente de firma." in _pending_note(unsigned_page("es"))
 
     def test_the_note_itself_points_at_the_last_signed_copy(
         self, unsigned_page, signed_declaration

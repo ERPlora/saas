@@ -16,7 +16,7 @@ Al pie del menú lateral, el código QR «Ábrelo en el móvil» abre el negocio
 
 Para imprimir tiques térmicos o abrir el cajón portamonedas, instala la **aplicación de ERPlora** en el dispositivo que está junto a la impresora: en su red, con su cable USB o emparejada por Bluetooth. Desde un navegador no se llega a las impresoras. No hay ningún programa aparte: es el mismo Hub.
 
-Después, en la app Impresión (desde **Ajustes › Impresión**, «Impresoras y tique»), da de alta la impresora en «Impresoras» y, desde ese mismo dispositivo, pulsa «Imprimir desde este dispositivo» en «Dispositivos». Consulta [la app de ERPlora](/app/) para ver el hardware compatible.
+Después, en la app Impresión (desde **Ajustes › Impresión**, «Impresoras y tique»), da de alta la impresora en «Impresoras» y, desde ese mismo dispositivo, pulsa «Imprimir desde este dispositivo» en «Dispositivos». Consulta [la app de ERPlora](/es/app/) para ver el hardware compatible.
 
 ## Usar varios dispositivos
 
@@ -24,4 +24,4 @@ Varios dispositivos pueden trabajar en el mismo negocio, y todos comparten su ba
 
 ## Empezar
 
-¿Aún no tienes un Hub? En la [página de opciones para probar ERPlora](/download/) puedes **crear un Hub gratuito** en la nube o **descargar la aplicación de ERPlora**. Ambos caminos pasan por el alta gratuita.
+¿Aún no tienes un Hub? En la [página de opciones para probar ERPlora](/es/descargar/) puedes **crear un Hub gratuito** en la nube o **descargar la aplicación de ERPlora**. Ambos caminos pasan por el alta gratuita.

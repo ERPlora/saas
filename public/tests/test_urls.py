@@ -1,5 +1,6 @@
-"""The public web's routes (``public/urls.py``, namespace ``public``) and how the project mounts them
-(``config/urls.py``): before the SPA's catch-all, its first segments out of the SPA."""
+"""The public web's routes (``public/urls.py``) and how the project mounts them (``config/urls.py``): before the
+SPA's catch-all, its first segments out of the SPA. Its pages (namespace ``public``) answer at an address per
+language; the switcher and the files for machines, without a namespace, at one."""
 
 import pytest
 from django.urls import resolve, reverse
@@ -13,10 +14,10 @@ HOST = "localhost:8001"
 @pytest.mark.parametrize(
     ("name", "path"),
     [
-        ("public:set_language", "/set-language/"),
-        ("public:robots_txt", "/robots.txt"),
-        ("public:llms_txt", "/llms.txt"),
-        ("public:sitemap", "/sitemap.xml"),
+        ("set_language", "/set-language/"),
+        ("robots_txt", "/robots.txt"),
+        ("llms_txt", "/llms.txt"),
+        ("sitemap", "/sitemap.xml"),
         # django-cookie-consent's own names, without a namespace: its templates reverse them so.
         ("cookie_consent_cookie_group_list", "/cookies/"),
         ("cookie_consent_accept", "/cookies/accept/"),
@@ -31,18 +32,21 @@ def test_the_public_routes(name, path):
 
 def test_the_indexnow_key_file_route():
     assert (
-        reverse("public:indexnow_key", args=["0123456789abcdef"])
+        reverse("indexnow_key", args=["0123456789abcdef"])
         == "/0123456789abcdef.txt"
     )
 
 
 def test_robots_and_llms_win_over_the_key_file():
-    assert resolve("/robots.txt").view_name == "public:robots_txt"
-    assert resolve("/llms.txt").view_name == "public:llms_txt"
+    assert resolve("/robots.txt").view_name == "robots_txt"
+    assert resolve("/llms.txt").view_name == "llms_txt"
 
 
-# Each first segment the public web serves and the retired ones that must answer 404, never the SPA's shell.
+# Each first segment the public web serves (its pages' languages first) and the retired ones that must answer 404,
+# never the SPA's shell.
 PUBLIC_SEGMENTS = (
+    "en",
+    "es",
     "set-language",
     "robots.txt",
     "llms.txt",

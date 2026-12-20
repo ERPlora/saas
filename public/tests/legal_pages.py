@@ -5,6 +5,8 @@ from pathlib import Path
 
 from django.conf import settings
 
+from public.tests.pages import address
+
 ROOT = Path(settings.BASE_DIR)
 LEGAL_TEMPLATES = ROOT / "public" / "templates" / "public" / "legal"
 
@@ -18,10 +20,8 @@ PAGES = {
 
 
 def spanish(client, path: str) -> str:
-    # English is the source language (real i18n via {% trans %}), so the Spanish page has to be
-    # asked for with the language cookie.
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-    return client.get(path).content.decode()
+    """The page at its Spanish address (English is the source language, real i18n via {% trans %})."""
+    return client.get(address(path, "es")).content.decode()
 
 
 def list_items_naming(html: str, name: str) -> list[str]:

@@ -43,6 +43,7 @@ from billing.tests.conftest import stripe_double, stripe_keys  # noqa: F401 - St
 from hubs.events import BUSINESS_CREATED
 from hubs.models import Hub
 from hubs.tests.conftest import SECRET, offline_hub, plans  # noqa: F401 - the plans a new business takes, no Hub
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -317,7 +318,7 @@ def test_a_read_of_the_panel_that_stays_cut_says_come_back_as_its_envelope(perso
 def test_a_page_that_stays_cut_says_come_back_in_the_language_of_the_visitor(visitor, language):
     """With no database at all: every statement is cut, so a page that needed one would be the 500's fallback."""
     with connections["default"].execute_wrapper(Cut()):
-        response = visitor.get(PAGE, headers={"accept-language": language})
+        response = visitor.get(address(PAGE, language))
 
     with translation.override(language):
         message = DatabaseCut(repeatable=True).message

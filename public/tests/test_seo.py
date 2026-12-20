@@ -4,14 +4,16 @@ robots.txt: the answer engines reach the public web and nothing else. A robots.t
 the most specific that matches its token, so a named group REPLACES ``*``: each named group repeats every private
 path, asserted agent by agent and by a real parser.
 
-llms.txt: what ERPlora is, then the pages that answer what buyers ask. It links only pages that exist
-(``LLMS_SECTIONS``) and has no apps section without listed apps.
+llms.txt: what ERPlora is, then the pages that answer what buyers ask, and their Spanish addresses. It links only
+pages that exist (``LLMS_SECTIONS``) and has no apps section without listed apps.
 """
 
 import re
 from urllib.robotparser import RobotFileParser
 
 import pytest
+from django.urls import reverse
+from django.utils import translation
 
 from public import seo
 from public.crawlers import ANSWER_ENGINE_AGENTS, private_prefixes
@@ -170,13 +172,13 @@ def test_a_registered_page_is_listed_with_an_absolute_url(client, monkeypatch):
     monkeypatch.setattr(
         seo,
         "LLMS_SECTIONS",
-        (("Start here", (("public:robots_txt", "Robots", "who may crawl."),)),),
+        (("Start here", (("public:about", "About", "who builds it."),)),),
     )
 
     body = client.get("/llms.txt", HTTP_HOST=HOST).content.decode()
 
     assert "## Start here" in body
-    assert f"- [Robots]({ORIGIN}/robots.txt): who may crawl." in body
+    assert f"- [About]({ORIGIN}/about/): who builds it." in body
 
 
 @pytest.mark.django_db
@@ -199,6 +201,19 @@ def test_every_linked_page_exists(client, llms):
         assert (
             client.get(link.removeprefix(ORIGIN), HTTP_HOST=HOST).status_code == 200
         ), link
+
+
+@pytest.mark.django_db
+def test_llms_links_the_spanish_address_of_every_page_to_start_with(llms):
+    """A model asked in Spanish cites the Spanish page, not the English one."""
+    spanish = llms.content.decode().split("## Pages in Spanish", 1)[1]
+    (start_here,) = (pages for title, pages in seo.LLMS_SECTIONS if title == "Start here")
+
+    for name, text, _note in start_here:
+        with translation.override("es"):
+            address = f"{ORIGIN}{reverse(name)}"
+        assert address.startswith(f"{ORIGIN}/es/")
+        assert f"- [{text}]({address})" in spanish
 
 
 # Outside prod (pre.erplora.com) nothing is crawled: pre is the team's, and

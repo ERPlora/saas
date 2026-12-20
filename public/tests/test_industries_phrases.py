@@ -96,7 +96,7 @@ def test_every_page_of_the_taxonomy_names_its_type_with_its_phrase(client, taxon
     for row in taxonomy:
         for language in LANGUAGES:
             phrase = row[f"phrase_{language}"]
-            main = _main(_page(client, row["code"], headers={"accept-language": language}).content.decode())
+            main = _main(_page(client, row["code"], language=language).content.decode())
             seen = {
                 "headline": _text(main, "<h1", "</h1>"),
                 "fit": FIT_QUESTION[language].format(phrase) in main,
@@ -128,7 +128,7 @@ def test_every_page_of_the_taxonomy_names_its_type_with_its_phrase(client, taxon
     ],
 )
 def test_the_types_the_issue_saw_read_as_spanish_and_english(client, taxonomy, code, language, headline):
-    main = _main(_page(client, code, headers={"accept-language": language}).content.decode())
+    main = _main(_page(client, code, language=language).content.decode())
 
     assert _text(main, "<h1", "</h1>") == headline
 
@@ -162,7 +162,7 @@ def consulting():
 def test_a_type_whose_template_has_no_point_of_sale_is_not_sold_one(
     client, consulting, language, headline, point_of_sale
 ):
-    response = _page(client, "consulting", headers={"accept-language": language})
+    response = _page(client, "consulting", language=language)
     main = _main(response.content.decode())
 
     assert _text(main, "<h1", "</h1>") == headline
@@ -181,7 +181,7 @@ def test_a_type_whose_template_has_the_point_of_sale_keeps_it_in_the_headline(cl
     make_app("sale", verticals=["restaurant"])
     make_app("kitchen", verticals=["restaurant"])
 
-    main = _main(_page(client, "restaurant", headers={"accept-language": language}).content.decode())
+    main = _main(_page(client, "restaurant", language=language).content.decode())
 
     assert _text(main, "<h1", "</h1>") == headline
 
@@ -194,6 +194,6 @@ def test_a_type_without_a_phrase_is_called_a_business(client, language, headline
     """A type staff created in the admin before writing its phrase: the page never falls back to the label."""
     make_business_type("kiosk", name_en="Kiosk / News Stand", name_es="Quiosco / Prensa")
 
-    main = _main(_page(client, "kiosk", headers={"accept-language": language}).content.decode())
+    main = _main(_page(client, "kiosk", language=language).content.decode())
 
     assert _text(main, "<h1", "</h1>") == headline
