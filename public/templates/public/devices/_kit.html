@@ -1,15 +1,7 @@
-{% load i18n static %}
+{% load i18n %}
 {% comment %}
   The photo of the kit in the hero of /devices/: the point of sale as we use it, a transparent WebP in two sizes. It
-  is at the top of the page, so it is fetched first and never lazily. Styles: public/static/public/devices.css.
+  is at the top of the page, so it is fetched first and never lazily.
 {% endcomment %}
 {% trans "The ERPlora point of sale: a 14-inch tablet on the ERPlora dock, an iggual receipt printer and an iggual cash drawer." as kit_alt %}
-<figure class="ep-devices-kit">
-  <img class="ep-devices-kit__photo"
-       src="{% static 'public/img/devices/kit-1200.webp' %}"
-       srcset="{% static 'public/img/devices/kit-600.webp' %} 600w, {% static 'public/img/devices/kit-1200.webp' %} 1200w"
-       sizes="(max-width: 767px) 100vw, 460px"
-       width="1200" height="1100"
-       alt="{{ kit_alt }}"
-       fetchpriority="high" decoding="async">
-</figure>
+{% include "public/devices/_photo.html" with name="kit" small="600" large="1200" height="1100" sizes="(max-width: 767px) 100vw, 460px" alt=kit_alt first=True class="ep-devices-kit" only %}

@@ -3983,6 +3983,18 @@ msgstr "Asistencia rápida"
 msgid "Chrome Remote Desktop"
 msgstr "Escritorio remoto de Chrome"
 
+#: templates/public/devices/_dock_photos.html
+msgid "Render of the ERPlora dock with its magnets."
+msgstr "Render del dock de ERPlora con sus imanes."
+
+#: templates/public/devices/_dock_photos.html
+msgid "Render of the underside of the ERPlora dock with its magnets."
+msgstr "Render de la base del dock de ERPlora por debajo, con sus imanes."
+
+#: templates/public/devices/_dock_photos.html
+msgid "Render of one of the magnets of the ERPlora dock in its recess."
+msgstr "Render de uno de los imanes del dock de ERPlora en su hueco."
+
 #: templates/public/devices/_kit.html
 msgid "The ERPlora point of sale: a 14-inch tablet on the ERPlora dock, an iggual receipt printer and an iggual cash drawer."
 msgstr "El TPV de ERPlora: una tableta de 14 pulgadas sobre el dock de ERPlora, una impresora de tiques iggual y un cajón iggual."

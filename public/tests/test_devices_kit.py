@@ -158,3 +158,64 @@ def test_the_dock_cannot_be_bought_from_the_page_yet(client):
     assert "<form" not in block
     assert "<button" not in block
     assert re.findall(r'<a [^>]*href="([^"]*)"', block) == [reverse("public:terms")]
+
+
+# --- The pictures of the dock --------------------------------------------------------------------
+
+DOCK_TEMPLATE = KIT_TEMPLATE.with_name("_dock_photos.html")
+DOCK_ALT = {
+    "en": (
+        "Render of the ERPlora dock with its magnets.",
+        "Render of the underside of the ERPlora dock with its magnets.",
+        "Render of one of the magnets of the ERPlora dock in its recess.",
+    ),
+    "es": (
+        "Render del dock de ERPlora con sus imanes.",
+        "Render de la base del dock de ERPlora por debajo, con sus imanes.",
+        "Render de uno de los imanes del dock de ERPlora en su hueco.",
+    ),
+}
+
+
+def dock_images(html: str) -> list[str]:
+    return re.findall(r"<img\b[^>]*>", dock(html), flags=re.S)
+
+
+def test_the_dock_shows_itself_whole_its_underside_and_a_magnet(client):
+    names = [Path(attribute(img, "src")).stem for img in dock_images(page(client, PATH))]
+
+    assert names == ["dock-front-800", "dock-below-480", "dock-detail-480"]
+
+
+def test_every_picture_of_the_dock_is_a_transparent_webp_as_wide_as_the_page_says(client):
+    for img in dock_images(page(client, PATH)):
+        candidates = [candidate.split() for candidate in attribute(img, "srcset").split(",")]
+
+        assert len(candidates) == 2
+        for url, width in candidates:
+            with Image.open(static_file(url)) as picture:
+                assert picture.format == "WEBP", url
+                assert picture.mode == "RGBA", url
+                assert picture.width == int(width.removesuffix("w")), url
+
+
+def test_every_picture_of_the_dock_declares_its_real_size_and_waits_until_it_is_near(client):
+    for img in dock_images(page(client, PATH)):
+        with Image.open(static_file(attribute(img, "src"))) as picture:
+            assert (int(attribute(img, "width")), int(attribute(img, "height"))) == picture.size
+        assert attribute(img, "sizes")
+        assert attribute(img, "loading") == "lazy"
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_pictures_of_the_dock_say_in_the_language_of_the_page_that_they_are_renders(client, language):
+    images = dock_images(page(client, PATH, language=language))
+
+    assert tuple(attribute(img, "alt") for img in images) == DOCK_ALT[language]
+
+
+def test_every_message_of_the_pictures_of_the_dock_has_its_spanish_entry():
+    messages = template_messages(DOCK_TEMPLATE)
+
+    assert len(messages) == 3
+    assert untranslated(messages) == []
