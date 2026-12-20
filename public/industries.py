@@ -45,6 +45,7 @@ from apps.schemas import AppListIn
 from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
 from hubs.retired_codes import current_business_type_code
+from public import store
 from public.structured_data import faq_page, industry_software_application, json_ld
 from public.templatetags import icons
 
@@ -371,7 +372,7 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
     subject = _subject(business_type)
     apps = _vertical_apps(request, business_type.vertical)
     point_of_sale = _uses_point_of_sale(apps)
-    catalogue_size = len(run_operation_sync(request, "apps.app.list").apps)
+    catalogue_size = store.catalogue_size()
     plan = _entry_plan(request)
     lead = _lead(subject, catalogue_size, plan, point_of_sale)
     faq = faq_items(subject, apps, plan)
