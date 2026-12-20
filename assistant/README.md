@@ -115,8 +115,7 @@ Todas llevan `ai=INTERNAL` (son la pasarela, no herramientas del asistente) salv
 - `ASSISTANT_ACCOUNT_MESSAGES` (`30`): los mensajes al mes de cada cuenta con el asistente del panel de erplora.com,
   fijos, aparte del cupo del plan de cada uno de sus negocios. El freno de turnos del panel es el mismo
   `ASSISTANT_TURN_RATELIMIT`, por cuenta.
-- El dictado y la lectura en voz alta no tienen ajuste ni proveedor: los hace el propio navegador o el dispositivo, y
-  erplora.com no recibe ni guarda el audio ni el texto leído. La búsqueda en la documentación tampoco usa proveedor.
+- La búsqueda en la documentación no usa proveedor.
 - Postgres con la extensión `vector` (pgvector, imagen `pgvector/pgvector` en local y CI) solo para crear una base
   nueva: las migraciones `assistant/0004_doc_chunks` y `0005_drop_doc_chunk_hnsw` la usan y la `0014_doc_chunk_text_search`
   quita la columna de huellas. En Aurora no es de confianza (solo `rds_superuser`): la crea antes el arranque de

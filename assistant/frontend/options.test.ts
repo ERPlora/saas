@@ -1,6 +1,6 @@
 // The panel's configuration of the shared assistant (`options.ts`): the same chat as the Hub's, wired to the SaaS's
-// own routes and operations (base/api.py), the account's words for its writes and its screens, its dictation heard by
-// the browser and nobody upgrading (an account has no plan for its 30 messages).
+// own routes and operations (base/api.py), the account's words for its writes and its screens, and nobody upgrading
+// (an account has no plan for its 30 messages).
 // clock: data only — no code under test compares these dates with now.
 import { createShellSession, type SessionMe } from '@erplora/ui/shell';
 import type { LiveClient } from '@erplora/ui/sdk';
@@ -69,11 +69,6 @@ describe('SAAS_ASSISTANT', () => {
     await SAAS_ASSISTANT.report!(client, report);
 
     expect(call).toHaveBeenCalledWith('base.assistant.report', report);
-  });
-
-  it('carries no dictation and no reading to a server: the browser recognizes what is spoken and the device reads', () => {
-    expect(SAAS_ASSISTANT).not.toHaveProperty('transcribe');
-    expect(SAAS_ASSISTANT).not.toHaveProperty('speak');
   });
 
   it('shows the button to whoever may ask the assistant (assistant.ask), to nobody else', () => {

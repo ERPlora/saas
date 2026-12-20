@@ -185,7 +185,7 @@ def test_privacy_names_the_terms_of_use_and_links_the_cookie_policy(client):
     [
         "Hetzner",  # the old hosting, in Germany
         "Cloudflare",  # replaced by AWS WAF + ALB + Route 53
-        # No voice of the server: reading aloud is the device's, and no text goes to Azure AI Speech.
+        # Azure AI Speech, a voice the assistant no longer has.
         "Microsoft Ireland Operations",
         "Azure",
     ],

@@ -321,7 +321,7 @@ test.describe('in Spanish', () => {
   test.use({ locale: 'es-ES' });
 
   // flow: PUBLIC-F20 PUBLIC-F08
-  test('PUBLIC-F20 the privacy policy says who hears a dictation and that ERPlora keeps no audio', async ({ page }) => {
+  test('PUBLIC-F20 the privacy policy says when the assistant is used and what its model receives', async ({ page }) => {
     const clean = await watch(page);
     mkdirSync(ARTIFACTS, { recursive: true });
     for (const viewport of VIEWPORTS) {
@@ -329,11 +329,9 @@ test.describe('in Spanish', () => {
       await page.goto('/legal/privacy/');
       const recipients = page.getByRole('heading', { level: 2, name: '5. Destinatarios — Encargados del tratamiento' });
       const transfers = page.getByRole('heading', { level: 2, name: '6. Transferencias internacionales' });
-      const dictation = page.locator('li', { hasText: 'Dictado por voz:' });
-      await expect(dictation).toContainText('en tu hub y en el panel de tu cuenta de erplora.com');
-      await expect(dictation).toContainText('En Chrome, ese reconocimiento de voz es un servicio de Google, que recibe el audio');
-      await expect(dictation).toContainText('Ni tu hub ni ERPlora recibe ni guarda el audio');
-      // erplora.com no longer sends a dictation to any provider.
+      await expect(page.locator('li', { hasText: 'El asistente es OPCIONAL:' })).toContainText(
+        'solo se usa cuando alguien envía un mensaje al asistente de tu hub o al del panel de tu cuenta en erplora.com',
+      );
       await expect(page.locator('li', { hasText: 'API de OpenAI:' })).toHaveCount(0);
       await expect(transfers).toBeVisible();
       await expect(page.getByText('Estas transferencias', { exact: false })).toHaveCount(0);
@@ -344,7 +342,7 @@ test.describe('in Spanish', () => {
       const top = await recipients.evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
       const bottom = await transfers.evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
       await page.screenshot({
-        path: join(ARTIFACTS, `PUBLIC-F20-privacy-dictation-${viewport.width}.png`),
+        path: join(ARTIFACTS, `PUBLIC-F20-privacy-recipients-${viewport.width}.png`),
         fullPage: true,
         clip: { x: 0, y: Math.max(0, top - 16), width: viewport.width, height: bottom - top + 16 },
       });

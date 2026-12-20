@@ -31,8 +31,6 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 /** The business the spec asks the assistant to create (and declines). */
 export const NEW_BUSINESS = 'E2E Panel Nuevo';
 
-/** What any dictation says (panel/assistant-dictation.spec.ts). */
-
 /** What the model writes beside the read of a check, in English also for a person in Spanish: never the answer. */
 export const WORKING_NOTE = "The business is still in preparing status, so I'll check its real provisioning status.";
 
