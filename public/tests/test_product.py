@@ -569,6 +569,8 @@ UNSHIPPED_CLAIMS = (
     "Reports + audit",
     "Informes + auditoría",
     "E-commerce",
+    "typing or by voice",
+    "por escrito o por voz",
 )
 
 

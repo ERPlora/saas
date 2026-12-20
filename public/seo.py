@@ -119,8 +119,9 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
     lines = [
         "# ERPlora",
         "",
-        "> ERPlora is a modular cloud ERP and POS for small businesses — restaurants, "
-        "hair and beauty salons, and retail. You turn on only the apps you need; they all "
+        "> ERPlora is a company from Madrid, Spain, that makes a modular cloud ERP and POS for small "
+        "businesses — restaurants, hair and beauty salons, and retail — and sells it across Spain. "
+        "You turn on only the apps you need; they all "
         "share one database, one interface and one login, so there are no integrations to "
         f"maintain. Spanish VeriFactu invoicing is built in, {VERIFACTU_IN_EVERY_PLAN} at no extra cost, and a "
         "free desktop/mobile app drives the counter's receipt printer and cash drawer.",

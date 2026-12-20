@@ -21,7 +21,7 @@
 .ep-status-pill--warning { --ep-tone: var(--ion-color-warning, #ffc409); --ep-tone-text: var(--ion-color-warning-shade, #e0ac08); }
 .ep-status-pill--danger { --ep-tone: var(--ion-color-danger, #c5000f); --ep-tone-text: var(--ion-color-danger-shade, #ad000d); }
 .ep-status-pill--info { --ep-tone: var(--ion-color-secondary, #0163aa); --ep-tone-text: var(--ion-color-secondary-shade, #015896); }
-.ep-status-pill--primary { --ep-tone: var(--ion-color-primary, #3880ff); --ep-tone-text: var(--ion-color-primary-shade, #3171e0); }
+.ep-status-pill--primary { --ep-tone: var(--ion-color-primary, #0091ce); --ep-tone-text: var(--ion-color-primary-shade, #0080b5); }
 .ep-status-pill--sm {
   font-size: 0.72rem;
   padding: 0.2em 0.6em;

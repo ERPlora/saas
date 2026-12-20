@@ -280,3 +280,110 @@ class TestACustomerIsNoStaff:
         assert _save(client, ana, is_staff="on").status_code == 302
         ana.refresh_from_db()
         assert ana.is_staff is True
+
+
+class TestTheSignupOrigin:
+    """Where each account came from (ACCOUNTS-F52): a column and filters on the list, the whole origin on its page."""
+
+    LIST = "/admin/accounts/user/"
+
+    @staticmethod
+    def _origin(user, **values):
+        from django.utils import timezone
+
+        from accounts.models import SignupOrigin
+
+        return SignupOrigin.objects.create(user=user, first_visit_at=timezone.now(), **values)
+
+    def _rows(self, client, **filters) -> list[str]:
+        response = client.get(self.LIST, filters)
+        assert response.status_code == 200
+        return sorted(user.email for user in response.context["cl"].result_list)
+
+    def test_the_list_shows_the_campaign_source_else_the_referring_site(self, staff_client, ana):
+        client, _ = staff_client
+        bo = get_user_model().objects.create_user(email="bo@example.com", password="x")
+        self._origin(ana, utm_source="facebook", utm_medium="paid", utm_campaign="tpv", referrer="l.facebook.com")
+        self._origin(bo, referrer="chatgpt.com")
+
+        page = client.get(self.LIST)
+
+        assert ">Origin<" in page.text
+        rows = {row.split("</th>", 1)[0]: row for row in page.text.split('<th class="field-email">')[1:]}
+        assert '<td class="field-origin">facebook</td>' in next(row for key, row in rows.items() if "ana@" in key)
+        assert '<td class="field-origin">chatgpt.com</td>' in next(row for key, row in rows.items() if "bo@" in key)
+
+    def test_a_tag_from_the_visitors_browser_is_shown_as_text(self, staff_client, ana):
+        client, _ = staff_client
+        self._origin(ana, utm_source="<script>alert(1)</script>")
+
+        page = client.get(self.LIST)
+
+        assert "<script>alert(1)</script>" not in page.text
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in page.text
+
+    @pytest.mark.parametrize(
+        ("filters", "found"),
+        [
+            ({"signup_origin__utm_source": "facebook"}, ["ana@example.com"]),
+            ({"signup_origin__utm_medium": "paid"}, ["ana@example.com"]),
+            ({"signup_origin__utm_campaign": "tpv"}, ["ana@example.com"]),
+            ({"signup_origin__referrer": "chatgpt.com"}, ["bo@example.com"]),
+            ({"signup_origin__utm_source__isnull": "True"}, ["root@example.com"]),
+        ],
+    )
+    def test_the_staff_filter_by_source_medium_campaign_and_referring_site(self, staff_client, ana, filters, found):
+        client, _ = staff_client
+        bo = get_user_model().objects.create_user(email="bo@example.com", password="x")
+        self._origin(ana, utm_source="facebook", utm_medium="paid", utm_campaign="tpv")
+        self._origin(bo, referrer="chatgpt.com")
+
+        assert self._rows(client, **filters) == found
+        offered = {spec.field_path for spec in client.get(self.LIST).context["cl"].filter_specs}
+        assert {
+            "signup_origin__utm_source",
+            "signup_origin__utm_medium",
+            "signup_origin__utm_campaign",
+            "signup_origin__referrer",
+        } <= offered
+
+    def test_an_empty_value_is_no_choice_of_its_own(self, staff_client, ana):
+        """An origin with no tag leaves the field empty: a blank link in the filter would read as nothing."""
+        client, _ = staff_client
+        self._origin(ana, referrer="chatgpt.com")
+
+        response = client.get(self.LIST)
+        specs = response.context["cl"].filter_specs
+        [source] = [spec for spec in specs if spec.field_path == "signup_origin__utm_source"]
+
+        assert "" not in [choice["display"] for choice in source.choices(response.context["cl"])]
+
+    def test_the_list_reads_the_origins_with_the_accounts(self, staff_client, ana):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        client, _ = staff_client
+        self._origin(ana, utm_source="facebook")
+        client.get(self.LIST)  # the first request of a session reads and writes more than the list itself
+        with CaptureQueriesContext(connection) as one:
+            client.get(self.LIST)
+        for number in range(3):
+            user = get_user_model().objects.create_user(email=f"u{number}@example.com", password="x")
+            self._origin(user, utm_source="tiktok")
+        with CaptureQueriesContext(connection) as four:
+            client.get(self.LIST)
+
+        assert len(four) == len(one)
+
+    def test_the_account_page_shows_the_whole_origin_read_only(self, staff_client, ana):
+        from accounts.models import SignupOrigin
+
+        client, _ = staff_client
+        self._origin(ana, utm_source="youtube", utm_medium="paid", utm_campaign="tpv", landing_page="/es/")
+
+        page = client.get(f"/admin/accounts/user/{ana.pk}/change/")
+
+        assert SignupOrigin in [inline.opts.model for inline in page.context["inline_admin_formsets"]]
+        for text in ("Campaign source", "youtube", "Landing page", "/es/", "First visit"):
+            assert text in page.text
+        assert 'name="signup_origin-0-utm_source"' not in page.text

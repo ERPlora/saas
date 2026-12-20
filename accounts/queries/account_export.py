@@ -8,7 +8,7 @@ from django.utils import timezone
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from accounts.models import ApiKey, ProfilePhoto
+from accounts.models import ApiKey, ProfilePhoto, SignupOrigin
 from accounts.queries.account_lookup import account_of
 from accounts.queries.account_preferences import preferences_of
 from accounts.queries.account_sessions import live_sessions, session_row
@@ -23,6 +23,8 @@ INVOICE_GET = "billing.invoice.get"
 SUPPORT_MESSAGES = "support.message.export"
 #: The largest page each of those reads gives.
 EXPORT_PAGE = 100
+#: Where the account came from before it signed up (ACCOUNTS-F52), as it was kept.
+SIGNUP_ORIGIN_FIELDS = ("utm_source", "utm_medium", "utm_campaign", "referrer", "landing_page", "first_visit_at")
 
 
 def _every_row(ctx: OperationContext, name: str, **params) -> list:
@@ -116,6 +118,7 @@ def data_export(ctx: OperationContext, data: DataExportIn) -> dict[str, Any]:
             }
             for key in ApiKey.objects.filter(user=user).order_by("-created_at", "-pk")
         ],
+        "signup_origin": SignupOrigin.objects.filter(user=user).values(*SIGNUP_ORIGIN_FIELDS).first(),
         "businesses": [row.model_dump(mode="json") for row in _every_row(ctx, BUSINESS_LIST)],
         "invoices": invoices,
         "support_messages": support_messages(ctx, support_messages.input()).model_dump(mode="json")["messages"],

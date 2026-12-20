@@ -97,12 +97,12 @@ Quién la usa:
 ## Pantallas
 
 ### Portada
-El titular «Un ERP. Infinitas configuraciones. Tuyo.» con «Empieza gratis», «Prueba la demo» y «Descargas»; debajo,
+El titular «ERP y TPV», con «con VeriFactu.» y «Tuyo.» debajo, y «Empieza gratis», «Prueba la demo» y «Descargas»; debajo,
 la franja «Para negocios de cualquier tamaño», la plataforma, las apps, la app del mostrador, el ecosistema, los
 planes, la llamada final y el contacto.
 
 ### Planes y precios
-«Empieza gratis. Escala cuando lo necesites.» con una tarjeta por plan a la venta, la frase de que VeriFactu va
+«Precios del TPV y ERP.», con «Empieza gratis y crece cuando lo necesites.» debajo, con una tarjeta por plan a la venta, la frase de que VeriFactu va
 incluido en todos los planes, la tabla de lo incluido en cada plan y las preguntas frecuentes.
 
 ### Detalle de un plan
@@ -128,7 +128,8 @@ Blog, Empleos y Prensa, que solo anuncian lo que viene.
 
 ### Pie de página
 Los iconos de las redes (Facebook, X, LinkedIn, TikTok y YouTube), que abren cada perfil en otra pestaña, las columnas
-Producto, Empresa y Soporte, los enlaces legales y el selector de idioma «English · Español».
+Producto, Empresa y Soporte, «Hecho en Madrid.» en la línea del copyright, los enlaces legales y el selector de idioma
+«English · Español».
 
 ### Guías
 «Guías para elegir tu TPV y tu ERP.» con una tarjeta por guía y su resumen; cada guía en su página, con la fecha de su
@@ -222,8 +223,8 @@ Estado: hecho
 Actor: visitante
 Pantalla: Portada
 Pasos:
-1. La persona abre erplora.com y ve «Un ERP. Infinitas configuraciones. Tuyo.» con tres botones: «Empieza gratis», «Prueba la demo» y «Descargas».
-2. Al bajar encuentra la plataforma, las apps, la app del mostrador, el ecosistema (todas las apps en todos los planes y, con su propia frase, la misma de Precios: «VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte.» con «Lee nuestra declaración responsable»), los planes (todos incluyen todas las apps y cada tarjeta da su precio por hub), la llamada final y el formulario de contacto. Cada sección empieza con su etiqueta, su título y su entradilla centrados.
+1. La persona abre erplora.com y ve el titular «ERP y TPV», con «con VeriFactu.» y «Tuyo.» debajo, y tres botones: «Empieza gratis», «Prueba la demo» y «Descargas». En español, el título de la página, su descripción en el buscador y el párrafo de arriba usan las palabras con las que busca un negocio en España: TPV, facturación VeriFactu, ERP para pymes y autónomos, y bares, restaurantes y peluquerías de Madrid y de toda España; no son una traducción literal del inglés.
+2. Al bajar encuentra la plataforma, las apps, la app del mostrador, el ecosistema (todas las apps en todos los planes y, con su propia frase, la misma de Precios: «VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte.» con «Lee nuestra declaración responsable»), los planes (todos incluyen todas las apps y cada tarjeta da su precio por hub), la llamada final y el formulario de contacto, junto a «ERPlora es una empresa de Madrid que vende en toda España.». Cada sección empieza con su etiqueta, su título y su entradilla centrados.
 3. Las apps son una sola rejilla de doce, las primeras del catálogo publicado por sección y nombre, cada una una vez; las tarjetas de plan son los planes a la venta, el gratuito primero, todas de la misma altura y con el botón abajo.
 Entra: el catálogo de apps publicado y los planes a la venta.
 Sale: nada guardado; los datos estructurados de la organización y de la aplicación (PUBLIC-F14).
@@ -235,7 +236,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Planes y precios
 Pasos:
-1. La persona abre «Precios» y ve «Empieza gratis. Escala cuando lo necesites.», que todos los planes incluyen todas las apps, y una tarjeta por plan con el que se puede empezar (Gratis, Starter y Standard), con el precio mensual por hub, sus características, cuántas apps se pueden tener activadas a la vez («Hasta 20 apps activadas a la vez»; sin tope, o con un tope al que no llega el catálogo, «Todas las apps activadas a la vez», y en la tabla, «Ilimitadas»), los mensajes al mes del asistente y, en los planes que lo incluyen, «Dominio propio para tu web (www.tunegocio.com)». Debajo de las tarjetas, una sola vez en la página y no en cada tarjeta, «VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte.» con «Lee nuestra declaración responsable», que abre la declaración responsable; después, la nota del IVA.
+1. La persona abre «Precios» (en el buscador, «Precios del TPV y ERP con VeriFactu») y ve «Precios del TPV y ERP.», con «Empieza gratis y crece cuando lo necesites.» debajo, que todos los planes incluyen todas las apps, y una tarjeta por plan con el que se puede empezar (Gratis, Starter y Standard), con el precio mensual por hub, sus características, cuántas apps se pueden tener activadas a la vez («Hasta 20 apps activadas a la vez»; sin tope, o con un tope al que no llega el catálogo, «Todas las apps activadas a la vez», y en la tabla, «Ilimitadas»), los mensajes al mes del asistente y, en los planes que lo incluyen, «Dominio propio para tu web (www.tunegocio.com)». Debajo de las tarjetas, una sola vez en la página y no en cada tarjeta, «VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte.» con «Lee nuestra declaración responsable», que abre la declaración responsable; después, la nota del IVA.
 2. Si el plan tiene precio anual, la tarjeta dice el precio del año y los meses que ahorra («≈ 299,90 €/año · 2 meses gratis»), calculados de los dos precios; si todos los planes de pago ahorran lo mismo, la cabecera lo dice una vez («Paga el año y llévate 2 meses gratis.»).
 3. Más abajo, «Más capacidad»: los planes de mejora (hoy Pro, Enterprise y Max), cada uno con su precio mensual y anual, su descripción y sus características, y «Disponible al pasar a Starter» en lugar del botón de alta; un solo botón, «Empieza gratis y mejora cuando quieras», lleva a la pantalla de entrar.
 4. Después, la tabla de lo incluido en cada plan (también los de mejora), con las apps activadas a la vez de cada uno, el mismo tope que aplica el Hub («Ilimitadas» sin tope), y su «Dominio propio» («Para tu web» o «No incluido»), con la frase de que cada plan se cobra por hub y un hub cubre todos los dispositivos y usuarios; y las preguntas frecuentes, donde la de cambiar de plan explica que bajar no apaga ninguna app: con más apps activadas que el tope nuevo, se quedan activadas y no se pueden activar más hasta estar por debajo, y la del IVA («¿Estos precios llevan el IVA incluido?») dice que los precios son sin IVA y que, por ahora, solo se vende a quien se factura en España: el IVA sale de la dirección de facturación; península y Baleares suman el 21 %; Canarias, Ceuta y Melilla van sin IVA y solo a empresas y profesionales, que dan su NIF y declaran ellas el IGIC o el IPSI; y la de VeriFactu («¿VeriFactu se paga aparte?») responde que no: viene con todos los planes, también con el gratuito, y, una vez configurado, cada factura y cada tique se registra, lleva su código QR y se envía a la AEAT, salvo en el País Vasco y Navarra, que tienen sus propios sistemas. Nada se ofrece por contacto.
@@ -276,7 +277,7 @@ Actor: visitante
 Pantalla: Sectores
 Pasos:
 1. La persona abre «Industrias» y ve «ERPlora para tu negocio.» con los tipos de negocio, que puede filtrar por sector.
-2. Abre uno y ve el titular con la pregunta que escribiría en un buscador («Software TPV y ERP para tu peluquería»; en un tipo cuya plantilla no trae el TPV, como una asesoría, «Software de gestión para tu asesoría fiscal y contable»), un arranque con el precio de entrada y cuántas apps hay, las apps pensadas para ese tipo de negocio, con cómo se activan (la plantilla que propone el Inicio del negocio, o una a una), y sus preguntas frecuentes. Las frases nombran el tipo de negocio como se dice detrás de «tu» («Apps pensadas para tu despacho de abogados», «Arranca tu empresa de servicios informáticos con ERPlora»), nunca con su nombre de la lista. Nunca dice que el negocio las trae de serie: todo negocio nace con todas las apps apagadas.
+2. Abre uno y ve el titular con la pregunta que escribiría en un buscador («Programa de citas y TPV para tu peluquería» en un tipo cuya plantilla trae la agenda de citas; «Software TPV y ERP para tu restaurante» en uno con TPV; en un tipo cuya plantilla no trae el TPV, como una asesoría, «Software de gestión para tu asesoría fiscal y contable»), un arranque cuya primera frase dice qué es ERPlora para ese negocio (la agenda de citas con las reservas online, el cobro y la facturación; el TPV con las mesas, las comandas a cocina y las reservas; o el TPV con el catálogo, los clientes y la facturación) y es la descripción que enseña el buscador, seguida del precio de entrada y de cuántas apps hay, las apps pensadas para ese tipo de negocio, con cómo se activan (la plantilla que propone el Inicio del negocio, o una a una), y sus preguntas frecuentes. Las frases nombran el tipo de negocio como se dice detrás de «tu» («Apps pensadas para tu despacho de abogados», «Arranca tu empresa de servicios informáticos con ERPlora»), nunca con su nombre de la lista. Nunca dice que el negocio las trae de serie: todo negocio nace con todas las apps apagadas.
 3. Abajo tiene los enlaces a precios, a la tienda de apps, al producto y al cumplimiento, y «Empieza gratis» y «Explorar apps».
 Entra: los sectores y tipos de negocio activos y las apps publicadas de su sector.
 Sale: nada guardado; los datos estructurados de la aplicación y de las preguntas frecuentes.
@@ -341,7 +342,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Sobre nosotros, Colabora
 Pasos:
-1. «Sobre Nosotros» cuenta la misión, cómo se guardan los datos de cada negocio y que todas las apps son de ERPlora.
+1. «Sobre Nosotros» dice que ERPlora es una empresa de Madrid y cuenta la misión, cómo se guardan los datos de cada negocio y que todas las apps son de ERPlora. Fuera de los textos legales, la web dice de dónde es la empresa con una sola palabra, Madrid: en «Sobre Nosotros», en el contacto de la portada, en el pie de cada página («Hecho en Madrid»), en el resumen para asistentes y en los datos estructurados de la organización (la Comunidad de Madrid y España, sin localidad ni calle); el domicilio social sale solo en el aviso legal, la declaración responsable y los datos de facturación (PUBLIC-F20).
 2. «Colabora» explica el programa en tres pasos y ofrece un negocio completo gratis durante un año, valorado en lo que cuesta un año del plan de pago más barato (su precio anual), con los sectores y tipos de negocio que hay hoy; «Solicitar Ahora» lleva al contacto con el asunto del programa.
 3. La dirección antigua de la empresa lleva para siempre a «Sobre Nosotros»; Blog, Empleos y Prensa son páginas «Muy pronto» (PUBLIC-F12).
 Entra: los planes a la venta y la taxonomía (sectores y tipos de negocio activos).
@@ -396,12 +397,12 @@ Pantalla: ninguna
 Pasos:
 1. Las reglas de rastreo dan a cada buscador y asistente conocido su grupo, que deja fuera las partes privadas y deja entrar en la web pública; fuera de producción, no se deja rastrear nada. Ninguna parte privada vive bajo `/es/`.
 2. Cada página dice cuál es su dirección (canónica) y cuál es su pareja en el otro idioma: `hreflang` `en`, `es` y `x-default` (la inglesa), las tres en las dos versiones.
-3. El mapa del sitio lista las páginas públicas (también Cumplimiento, Colabora y las guías, cada guía con el día de su última actualización), cada tipo de negocio activo y la ficha de cada app publicada, cada una en sus dos direcciones y con sus parejas; el resumen para asistentes cuenta qué es ERPlora (también que VeriFactu va incluido en todos los planes, también en el gratuito, sin coste aparte), enlaza las páginas que contestan lo que pregunta un comprador, lista las apps del catálogo vivo y las guías, y enlaza también la dirección española de las páginas para empezar y de cada guía.
-4. La portada, los precios, los sectores, cada app y cada guía llevan sus datos estructurados, en el idioma de la página y con sus direcciones, con el precio del plan de entrada y los sistemas en los que funciona: web, Windows, Linux y Android; la descripción de ERPlora de la portada dice que VeriFactu va incluido en todos los planes, también en el gratuito. Cada guía lleva su artículo, con sus fechas, y sus preguntas frecuentes, las mismas que se leen en la página.
+3. El mapa del sitio lista las páginas públicas (también Cumplimiento, Colabora y las guías, cada guía con el día de su última actualización), cada tipo de negocio activo y la ficha de cada app publicada, cada una en sus dos direcciones y con sus parejas; el resumen para asistentes cuenta qué es ERPlora (una empresa de Madrid que vende en toda España; también que VeriFactu va incluido en todos los planes, también en el gratuito, sin coste aparte), enlaza las páginas que contestan lo que pregunta un comprador, lista las apps del catálogo vivo y las guías, y enlaza también la dirección española de las páginas para empezar y de cada guía.
+4. La portada, los precios, los sectores, cada app y cada guía llevan sus datos estructurados, en el idioma de la página y con sus direcciones, con el precio del plan de entrada y los sistemas en los que funciona: web, Windows, Linux y Android; la descripción de ERPlora de la portada dice que VeriFactu va incluido en todos los planes, también en el gratuito, y la organización da como dirección solo la Comunidad de Madrid y España, sin calle ni localidad, y España como zona a la que da servicio. Cada guía lleva su artículo, con sus fechas, y sus preguntas frecuentes, las mismas que se leen en la página.
 5. Cada día, en producción, se avisa a los buscadores que aceptan avisos (Bing, en el que se apoya la búsqueda de ChatGPT) de las páginas del mapa del sitio, en sus dos direcciones, para que las lean ese mismo día; fuera de producción no se avisa a ninguno.
 Entra: el catálogo publicado, los planes a la venta, la taxonomía y la dirección de la petición; para el aviso diario, la dirección pública de la web.
 Sale: nada guardado; el aviso diario a los buscadores.
-Si falla: las páginas privadas nunca aparecen en el mapa ni en el resumen ni en el aviso, y llevan la marca de no indexar; las páginas «Muy pronto», la ayuda y el soporte tampoco se indexan. Si el buscador rechaza el aviso del día o no contesta, el envío acaba en error y salta la alarma del equipo de ERPlora; sin la clave de aviso configurada (lo normal en desarrollo) no se avisa a nadie y no es un error. Los textos de la web se traducen con los catálogos de idioma (inglés como fuente y su español).
+Si falla: las páginas privadas nunca aparecen en el mapa ni en el resumen ni en el aviso, y llevan la marca de no indexar; las páginas «Muy pronto», la ayuda y el soporte tampoco se indexan. Ninguna página ni fichero para máquinas nombra el domicilio social, salvo el aviso legal y la declaración responsable (PUBLIC-F20). Si el buscador rechaza el aviso del día o no contesta, el envío acaba en error y salta la alarma del equipo de ERPlora; sin la clave de aviso configurada (lo normal en desarrollo) no se avisa a nadie y no es un error. Los textos de la web se traducen con los catálogos de idioma (inglés como fuente y su español).
 Implicados: apps (el catálogo), hubs (los planes y la taxonomía)
 
 ### PUBLIC-F15 Leer la ayuda y el soporte
@@ -465,22 +466,23 @@ Pasos:
 2. Si se activa la medición de visitas, cada página enseña el aviso hasta que la persona elige «Aceptar todas», «Rechazar» o «Personalizar», y la política de cookies dice que el aviso sale hasta elegir y nombra las cookies de esa medición. El menú del móvil, al abrirlo, queda por encima del aviso, y sus botones se ven y se pueden pulsar; al cerrarlo, el aviso sigue ahí.
 3. «Cookies» del pie abre «Preferencias de cookies»: las «Cookies esenciales», «Siempre activas», y cada categoría opcional («Cookies analíticas», «Cookies de marketing») con sus cookies y su interruptor; la elección dura un año.
 4. Sin aceptar las analíticas no se carga ninguna medición, y en las pantallas de contraseñas y códigos no se carga nunca.
+5. Aceptarlas deja también que erplora.com guarde en la cookie `signup_origin`, de 30 días, de dónde llegó la persona por primera vez, para guardarlo con su cuenta si la crea (ACCOUNTS-F52); la política de cookies la nombra entre las analíticas.
 Entra: la elección de la persona.
 Sale: la elección, guardada en el navegador; las cookies de una categoría rechazada se borran.
 Si falla: las cookies esenciales nunca se borran (cerrarían la sesión); si la memoria rápida del servidor no contesta, la página sale igual y la limpieza se hace en la siguiente; la política de cookies nunca promete un aviso que la web no enseña.
-Implicados: accounts (las pantallas de entrada)
+Implicados: accounts (las pantallas de entrada, ACCOUNTS-F52)
 
 ### PUBLIC-F20 Leer los textos legales
 Estado: hecho
 Actor: visitante
 Pantalla: Textos legales
 Pasos:
-1. En el pie, «Aviso legal», «Privacidad» y «Términos» abren cada texto en su página; la política de cookies se abre desde la privacidad.
-2. La privacidad nombra a quién se confían los datos: Amazon Web Services en la región de Irlanda para el alojamiento, OVH para el correo (el envío del correo del servicio y los buzones de erplora.com), el modelo de lenguaje que usa por defecto el asistente, el de Anthropic, que puede tratar los datos fuera del Espacio Económico Europeo y los guarda en Estados Unidos, con las cláusulas contractuales tipo de su acuerdo de tratamiento de datos, el de respaldo en Fráncfort, ninguno de los dos entrenando con ellos. Aparte de esos encargados, nombra a Brave Search, en Estados Unidos, que recibe las consultas de la búsqueda en la web del asistente y las conserva hasta 90 días: su acuerdo de tratamiento de datos las deja fuera y las cláusulas contractuales tipo no las cubren. Nombra también a Google, que sirve desde YouTube los vídeos que explican las apps, en su ficha y en la ayuda del hub, y recibe la dirección IP y los datos del navegador de quien reproduce uno, nunca antes. Leer una respuesta en voz alta lo hace la voz del propio dispositivo (la del navegador o la del sistema): su texto no sale de él. El dictado por voz, en el hub y en el panel de la cuenta en erplora.com, lo reconoce el reconocimiento de voz que trae el navegador o el dispositivo; en Chrome ese reconocimiento es un servicio de Google, al que va el audio, y ni el hub ni ERPlora lo reciben ni lo guardan. Dice también qué se guarda de una conversación con soporte y hasta cuándo: los mensajes, los archivos y desde dónde se escribió, hasta que se elimina la cuenta (SUPPORT-F05).
+1. En el pie, «Aviso legal», «Privacidad» y «Términos» abren cada texto en su página; la política de cookies se abre desde la privacidad. El domicilio social completo figura en el aviso legal y en la declaración responsable; la privacidad y los términos nombran a ERPLORA CLOUD S.L. con su CIF y remiten al aviso legal con «Su domicilio social figura en el», y la privacidad sitúa al responsable en «Madrid, España.».
+2. La privacidad nombra a quién se confían los datos: Amazon Web Services en la región de Irlanda para el alojamiento, OVH para el correo (el envío del correo del servicio y los buzones de erplora.com), el modelo de lenguaje que usa por defecto el asistente, el de Anthropic, que puede tratar los datos fuera del Espacio Económico Europeo y los guarda en Estados Unidos, con las cláusulas contractuales tipo de su acuerdo de tratamiento de datos, el de respaldo en Fráncfort, ninguno de los dos entrenando con ellos. Aparte de esos encargados, nombra a Brave Search, en Estados Unidos, que recibe las consultas de la búsqueda en la web del asistente y las conserva hasta 90 días: su acuerdo de tratamiento de datos las deja fuera y las cláusulas contractuales tipo no las cubren. Nombra también a Google, que sirve desde YouTube los vídeos que explican las apps, en su ficha y en la ayuda del hub, y recibe la dirección IP y los datos del navegador de quien reproduce uno, nunca antes. Dice también qué se guarda de una conversación con soporte y hasta cuándo: los mensajes, los archivos y desde dónde se escribió, hasta que se elimina la cuenta (SUPPORT-F05).
 3. Los términos dan los números que el producto cumple: los días del paquete de salida, los días que espera un negocio suspendido antes de borrarse, los días tras los que se borran la base de datos y los ficheros de un negocio eliminado, salvo sus ventas, facturas y demás documentos fiscales, que se guardan los 6 años que exige la ley en un archivo que nadie puede modificar ni borrar (BASE-F109 del Hub), y la prueba de los planes a la venta (ninguna si ninguno la tiene); y nombran los planes a la venta que incluyen dominio propio para la web pública del negocio (ninguno si ninguno lo incluye), con la aplicación y la entrada al negocio en erplora.com. Su apartado 3.1 dice dónde vende ERPlora sus planes de pago, lo mismo que hace el pago: por ahora, solo a clientes con la dirección de facturación en España; en la península y en Baleares, con el IVA español; en Canarias, Ceuta y Melilla, solo a empresas y profesionales, con su NIF y sin IVA español (el cliente declara el IGIC o el IPSI); el plan gratuito no cambia. Su uso aceptable prohíbe guardar, redistribuir o entrenar con los resultados de la web que trae el asistente, como piden los términos de su proveedor.
 Entra: los planes a la venta (los términos).
 Sale: nada guardado.
-Si falla: ningún texto nombra un proveedor que ya no se usa ni otro alojamiento, ni calla a quién va el audio de un dictado, ni promete para él residencia en la UE o un plazo de conservación, ni promete que una consulta a la web no lleve nunca un dato personal (es una regla que se da al modelo, no una garantía), ni un consentimiento o un interruptor del asistente que el hub no tiene (el asistente se usa cuando alguien le escribe o le dicta: en el hub, con los mensajes que dé el plan; en el panel de erplora.com, con los de la cuenta), y ningún enlace entre textos lleva a una página que no existe. Los términos no venden a un país al que el pago no vende ni callan uno al que vende: volver a vender fuera de España cambia el apartado 3.1 y la versión de los términos.
+Si falla: ningún texto nombra un proveedor que ya no se usa ni otro alojamiento, ni promete que una consulta a la web no lleve nunca un dato personal (es una regla que se da al modelo, no una garantía), ni un consentimiento o un interruptor del asistente que el hub no tiene (el asistente se usa cuando alguien le escribe: en el hub, con los mensajes que dé el plan; en el panel de erplora.com, con los de la cuenta), y ningún enlace entre textos lleva a una página que no existe. Los términos no venden a un país al que el pago no vende ni callan uno al que vende: volver a vender fuera de España cambia el apartado 3.1 y la versión de los términos.
 Implicados: hubs (los planes), billing (a quién se vende, BILLING-F02), ASSISTANT-F14, SUPPORT-F05
 
 ### PUBLIC-F21 Consultar la declaración responsable del sistema de facturación
@@ -842,15 +844,12 @@ Implicados: PUBLIC-F14 (mapa del sitio, resumen para asistentes y datos estructu
   los dos idiomas: un solo correo de soporte, el plan gratuito por su nombre en el idioma de la página, ninguna librería,
   ninguna promesa de que los datos no salen de la UE y ninguna marca de la competencia. El
   balanceador acepta TLS 1.2 y 1.3 (`ssl_policy` de ERPlora/aws).
-- Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El dictado, en el
-  hub y en el panel, lo reconoce el reconocimiento de voz del navegador o del dispositivo, y en Chrome ese
-  reconocimiento es un servicio de Google, al que va el audio: ni el hub ni erplora.com lo reciben ni lo guardan, así
-  que §5 no nombra a ningún encargado del dictado (`test_legal_privacy_assistant.py`). El índice del Hub ya no se
-  calcula con huellas: nada de eso sale del Hub, así que la privacidad no nombra a ese proveedor.
-  La lectura en voz alta es la del dispositivo: erplora.com no tiene voz propia, así que §5 no nombra a ningún
-  encargado de esa lectura (`test_legal_privacy.py` prohíbe «Azure» y «Microsoft Ireland Operations»). Un servicio que
-  vuelva a recibir el audio o el texto es volver a nombrar a su encargado en §5, con lo que recibe y dónde, en la misma
-  entrega. Cambiarlo es cambiar en la misma entrega §5 y §6 de la privacidad, la respuesta «storage» de `/pricing/` y la
+- Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El asistente solo
+  recibe texto: no tiene dictado ni lectura en voz alta propios (para hablar, el micrófono del teclado del
+  dispositivo), así que §5 no nombra a ningún encargado de audio (`test_legal_privacy.py` prohíbe «Azure» y
+  «Microsoft Ireland Operations»). El índice del Hub ya no se calcula con huellas: nada de eso sale del Hub, así que la
+  privacidad no nombra a ese proveedor (`test_legal_privacy_assistant.py`). Un servicio que reciba datos nuevos es
+  nombrar a su encargado en §5, con lo que recibe y dónde, en la misma entrega. Cambiarlo es cambiar en la misma entrega §5 y §6 de la privacidad, la respuesta «storage» de `/pricing/` y la
   celda del asistente de la portada (`test_legal_privacy_assistant.py`, `test_product.py` y
   `test_landing_data_residency.py`, en `en` y `es`).
   La búsqueda en la web (`assistant/server_tools.py`, ASSISTANT-F14) va a Brave Search: destinatario aparte en §5 y

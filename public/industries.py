@@ -59,6 +59,9 @@ RELATED_LIMIT = 8
 EXAMPLES_LIMIT = 3
 #: The Hub's «Sales & POS» app.
 POINT_OF_SALE_APP = "sale"
+#: The Hub's appointment book and its floor plan of tables: what a page sells first when they are made for the type.
+APPOINTMENT_APP = "appointment"
+TABLE_APP = "table"
 #: ``#rgb``, ``#rgba``, ``#rrggbb`` or ``#rrggbbaa``: the only colour that reaches a style attribute.
 HEX_COLOUR = re.compile(r"^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
@@ -145,16 +148,48 @@ def _subject(business_type) -> str:
     return business_type.phrase or _("business")
 
 
-def _uses_point_of_sale(apps: list[dict[str, Any]]) -> bool:
-    """Without the apps of a template the page offers the whole catalogue, the point of sale included."""
-    return not apps or any(app["id"] == POINT_OF_SALE_APP for app in apps)
+def _offer(apps: list[dict[str, Any]]) -> str:
+    """What the page sells first, from the apps made for the type: its appointment book, its tables, its point of sale
+    or the rest of the ERP. Without the apps of a template the page offers the whole catalogue, the point of sale
+    included."""
+    ids = {app["id"] for app in apps}
+    if apps and POINT_OF_SALE_APP not in ids:
+        return "erp"
+    if APPOINTMENT_APP in ids:
+        return "appointments"
+    return "tables" if TABLE_APP in ids else "point_of_sale"
 
 
-def _headline(subject: str, point_of_sale: bool) -> str:
+def _headline(subject: str, offer: str) -> str:
     """H1 = the phrase the buyer types into a search box, not the taxonomy label."""
-    if point_of_sale:
-        return _("POS and ERP software for your %(business)s") % {"business": subject}
-    return _("ERP software for your %(business)s") % {"business": subject}
+    business = {"business": subject}
+    if offer == "appointments":
+        return _("Appointment and POS software for your %(business)s") % business
+    if offer == "erp":
+        return _("ERP software for your %(business)s") % business
+    return _("POS and ERP software for your %(business)s") % business
+
+
+def _answer(subject: str, offer: str) -> str:
+    """The first sentence of the lead, and the page's meta description: what ERPlora is for the type, in the words a
+    search result shows whole."""
+    business = {"business": subject}
+    if offer == "appointments":
+        return _(
+            "ERPlora is the cloud appointment book and point of sale for your %(business)s: online booking, "
+            "checkout and invoicing, from any device."
+        ) % business
+    if offer == "tables":
+        return _(
+            "ERPlora is the cloud point of sale for your %(business)s: tables, orders sent to the kitchen, "
+            "reservations, stock and invoicing, from any device."
+        ) % business
+    if offer == "point_of_sale":
+        return _(
+            "ERPlora is one modular cloud app that runs your %(business)s: point of sale, "
+            "catalogue and stock, customers and invoicing, from any device."
+        ) % business
+    return _("ERPlora is one modular cloud app that runs your %(business)s from any device.") % business
 
 
 def _price_sentence(plan) -> str:
@@ -167,22 +202,14 @@ def _price_sentence(plan) -> str:
     }
 
 
-def _lead(subject: str, app_count: int, plan, point_of_sale: bool) -> str:
+def _lead(answer: str, app_count: int, plan) -> str:
     """The answer in the first two sentences, the part a model quotes verbatim.
 
     Every clause is a product fact or a live figure: the app count is dropped with an empty
     catalogue and the price with no plan on sale, since a lead that boasts «0 apps» or invents a
     price is worse than a shorter one.
     """
-    if point_of_sale:
-        lead = _(
-            "ERPlora is one modular cloud app that runs your %(business)s: point of sale, "
-            "catalogue and stock, customers and invoicing, from any device."
-        ) % {"business": subject}
-    else:
-        lead = _("ERPlora is one modular cloud app that runs your %(business)s from any device.") % {
-            "business": subject
-        }
+    lead = answer
     if app_count:
         lead += " " + _(
             "You turn on only the apps you need — %(count)s in the catalogue — and they share "
@@ -371,10 +398,11 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
 
     subject = _subject(business_type)
     apps = _vertical_apps(request, business_type.vertical)
-    point_of_sale = _uses_point_of_sale(apps)
+    offer = _offer(apps)
+    answer = _answer(subject, offer)
     catalogue_size = store.catalogue_size()
     plan = _entry_plan(request)
-    lead = _lead(subject, catalogue_size, plan, point_of_sale)
+    lead = _lead(answer, catalogue_size, plan)
     faq = faq_items(subject, apps, plan)
 
     icon = _IconPicker()
@@ -399,7 +427,8 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
                 "name": business_type.name,
                 "vertical": business_type.vertical,
                 "subject": subject,
-                "headline": _headline(subject, point_of_sale),
+                "headline": _headline(subject, offer),
+                "summary": answer,
                 "lead": lead,
                 "sector_name": sector.name if sector else "",
             },

@@ -30,14 +30,14 @@
 
 <script nonce="{{ csp_nonce }}">
 (function () {
-    function sendConsent(url) {
+    function sendConsent(url, body) {
         return fetch(url, {
             method: 'POST',
             headers: {
                 'X-CSRFToken': '{{ csrf_token }}',
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: 'all_groups=on',
+            body: body,
             credentials: 'same-origin'
         }).then(function (response) {
             if (!response.ok) throw new Error('cookie consent: HTTP ' + response.status);
@@ -57,15 +57,24 @@
             action();
         });
     }
+    // Accepting also sends the site this page was reached from: with the analytical consent, the server keeps it
+    // with the page as where the visitor first came from (public/visit_origin.py).
+    function acceptAll() {
+        var referrer = 'referrer=' + encodeURIComponent(document.referrer);
+        sendConsent('{% url "cookie_consent_accept" %}', 'all_groups=on&' + referrer);
+    }
+    function declineAll() {
+        sendConsent('{% url "cookie_consent_decline" %}', 'all_groups=on');
+    }
     var customize = document.getElementById('cookie-customize');
     var accept = document.getElementById('cookie-accept');
     var decline = document.getElementById('cookie-decline');
-    if (accept) accept.addEventListener('click', function () { sendConsent('{% url "cookie_consent_accept" %}'); });
-    if (decline) decline.addEventListener('click', function () { sendConsent('{% url "cookie_consent_decline" %}'); });
+    if (accept) accept.addEventListener('click', acceptAll);
+    if (decline) decline.addEventListener('click', declineAll);
     activateOnKeyboard(customize, function () {
         window.location.assign(customize.getAttribute('href'));
     });
-    activateOnKeyboard(decline, function () { sendConsent('{% url "cookie_consent_decline" %}'); });
-    activateOnKeyboard(accept, function () { sendConsent('{% url "cookie_consent_accept" %}'); });
+    activateOnKeyboard(decline, declineAll);
+    activateOnKeyboard(accept, acceptAll);
 })();
 </script>

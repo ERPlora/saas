@@ -16,7 +16,7 @@
   Data: public/pricing.py (hubs.plan.list). Contract: public/tests/test_pricing_*.py.
 {% endcomment %}
 
-{% block title %}{% trans "Plans" %} · ERPlora{% endblock %}
+{% block title %}{% trans "Plans" context "pricing page title" %} · ERPlora{% endblock %}
 {% block meta_description %}{% trans "ERPlora Cloud Hub plans — monthly or annual billing. Every plan includes all the apps. Switch anytime, no migration or data loss." %}{% endblock %}
 
 {% block extra_css %}<link rel="stylesheet" href="{% static 'public/pricing.css' %}">{% endblock %}
@@ -33,8 +33,8 @@
   {% else %}
     {% trans "Cloud Hub plans" as hero_eyebrow %}
   {% endif %}
-  {% trans "Start free." as hero_title %}
-  {% trans "Scale when you need it." as hero_title_accent %}
+  {% trans "Start free." context "pricing heading" as hero_title %}
+  {% trans "Scale when you need it." context "pricing heading" as hero_title_accent %}
   {% trans "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI quotas. Switch plans in one click, with no migration or data loss. Cancel anytime." as hero_description %}
   {% include "public/partials/page_hero.html" with hero_eyebrow=hero_eyebrow hero_title=hero_title hero_title_accent=hero_title_accent hero_description=hero_description hero_note=hero_note hero_compact=True %}
 
