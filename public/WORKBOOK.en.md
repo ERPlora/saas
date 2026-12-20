@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:dd1e5f228006623721e55274e2117eb599358c9871a8861cb27adc2cd5a09077 -->
+<!-- generated from WORKBOOK.md sha256:5bd788b09c28f97c117898ed66c3729d34e3a0b29380f79371c83aeb16cd2689 -->
 
 ## What it is for and who it is for
 
@@ -119,7 +119,8 @@ ERPlora's mission, the collaborator programme with the free year valued at the p
 Blog, Careers and Press, which only announce what is coming.
 
 ### Footer
-The Product, Company and Support columns, the legal links and the language switcher "English · Español".
+The social icons (Facebook, X, LinkedIn, TikTok and YouTube), each opening its profile in a new tab, the Product,
+Company and Support columns, the legal links and the language switcher "English · Español".
 
 ### Help center and Support
 "Help center." with one folded guide per topic and its search; Support, with the three routes to ask for help and
