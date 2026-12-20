@@ -6,9 +6,7 @@
 //   (base/surface.py): the route carries no `?surface=`, which would stick to the session and hide the Store from the
 //   web too.
 // - Whoever may ask the assistant sees its button (`assistant.ask`, every account's); nobody upgrades a plan from it:
-//   the account's 30 messages a month are no plan's. The chat dictates with the browser's own speech recognition and
-//   reads aloud in the device's voice: no recording and no reading goes to the server, so the configuration wires
-//   neither. No approvals: the panel has no manager's approval (the Hub's).
+//   the account's 30 messages a month are no plan's. No approvals: the panel has no manager's approval (the Hub's).
 // - The panel's words (`saas.assistant.*`, frontend/locale): the verb of each write the assistant may run, by its
 //   operation (`card.operations.<app>.<entity>.<action>`, one per write: guardrail base/tests/
 //   test_assistant_panel_words.py), else by its action (`card.actions.<action>`), else the chat's «Do this»; and the
@@ -66,7 +64,6 @@ export function panelScreenKey(path: string): string | null {
   return Object.hasOwn(PANEL_SCREENS, path) ? `saas.assistant.screens.${PANEL_SCREENS[path]}` : null;
 }
 
-/** The panel's chat, reading aloud in the device's voice (no `speak`: no server voice to offer). */
 export const SAAS_ASSISTANT: AssistantConfig = {
   turnUrl: '/api/assistant/turn',
   usage: (client) => client.api.call('base.assistant.usage', {}),
