@@ -1,10 +1,11 @@
 // The devices page (/devices/, public/devices.py) in a real browser, under the public web's CSP with zero
 // violations: the photo of the kit loads next to the title without making the page scroll sideways, it names the
 // tablets we use and the receipt printers that work with ERPlora, the ERPlora dock shows its price, that it is
-// coming and its three pictures inside its card in the light and the dark theme, the phone block shows how to add the hub to the home screen in Chrome and in Safari, it sends the device
-// that prints and a Windows computer to the app's downloads, every purchase link is a store's search
-// that opens in a new tab (nothing is clicked here: the stores are other companies' websites), the menus reach the
-// page, and it speaks Spanish. The captures stay in `.artifacts/devices/` for review.
+// coming and its two pictures inside its card in the light and the dark theme, the phone block shows how to add the
+// hub to the home screen in Chrome and in Safari, it sends the device that prints and a Windows computer to the app's
+// downloads, every purchase link is a store's search that opens in a new tab (nothing is clicked here: the stores
+// are other companies' websites), the menus reach the page, and it speaks Spanish. The captures stay in
+// `.artifacts/devices/` for review.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -51,11 +52,11 @@ async function expectTheKitPhotoInsideThePage(page: Page) {
   expect(await horizontalOverflow(page)).toBe(0);
 }
 
-/** The three pictures of the dock have loaded inside its card, and nothing scrolls sideways. */
+/** The two pictures of the dock have loaded inside its card, and nothing scrolls sideways. */
 async function expectTheDockPicturesInsideTheCard(page: Page) {
   const card = page.locator('#dock .ep-product-card');
   const pictures = card.locator('img');
-  await expect(pictures).toHaveCount(3);
+  await expect(pictures).toHaveCount(2);
   for (const picture of await pictures.all()) {
     await picture.scrollIntoViewIfNeeded();
     await expect
@@ -66,22 +67,6 @@ async function expectTheDockPicturesInsideTheCard(page: Page) {
   }
   expect(await horizontalOverflow(page)).toBe(0);
 }
-
-test('the dock shows itself, its underside and a magnet inside its card, in light and in dark', async ({ page }) => {
-  const clean = await watch(page);
-  mkdirSync(SHOTS, { recursive: true });
-  for (const colorScheme of ['light', 'dark'] as const) {
-    // Reduced motion: the scroll reveal shows the block at once, so the capture has it.
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto('/devices/');
-      await expectTheDockPicturesInsideTheCard(page);
-      await page.locator('#dock').screenshot({ path: join(SHOTS, `dock-${colorScheme}-${width}.png`) });
-    }
-  }
-  await clean('the pictures of the dock');
-});
 
 test('the page lists the tablets and the printers and links each one to the stores\' search', async ({ page }) => {
   const clean = await watch(page);
@@ -169,5 +154,22 @@ test.describe('in Spanish', () => {
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
     await captureAtEveryWidth(page, 'es');
     await clean('/devices/ in Spanish');
+  });
+
+  test('the dock shows itself whole and its underside inside its card, in light and in dark', async ({ page }) => {
+    const clean = await watch(page);
+    mkdirSync(SHOTS, { recursive: true });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      // Reduced motion: the scroll reveal shows the block at once, so the capture has it.
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/devices/');
+        await expect(page.locator('#dock').getByRole('img', { name: 'Render del dock de ERPlora con sus imanes.' })).toBeAttached();
+        await expectTheDockPicturesInsideTheCard(page);
+        await page.locator('#dock').screenshot({ path: join(SHOTS, `dock-${colorScheme}-${width}.png`) });
+      }
+    }
+    await clean('the pictures of the dock');
   });
 });
