@@ -21,8 +21,14 @@
   outline: 2px solid var(--ion-color-primary, #1496d6);
   outline-offset: 3px;
 }
-.ep-youtube-video__caption {
+/* Inside a rendered text the caption is a paragraph of it too, and keeps its own size over the text's. */
+.ep-youtube-video__caption,
+.ep-prose .ep-youtube-video__caption {
   margin: 8px 2px 0;
   color: var(--ep-muted, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.72));
   font-size: 0.75rem;
+}
+/* Inside a rendered text (a task of an app's documentation), apart from the title above it and the text below it. */
+.ep-prose .ep-youtube-video {
+  margin: 0.75rem 0 1.25rem;
 }

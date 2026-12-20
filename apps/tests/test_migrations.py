@@ -4,7 +4,8 @@
 ``app_doc``, never in ``public``. It is reversible: ``migrate apps zero`` drops both tables and keeps
 the schema, which production's ``bootstrap_databases`` creates with its default privileges for the
 Hub's role. ``0002_module`` creates ``Module`` in the SaaS's own schema. ``0003_app_videos`` adds the videos of each
-app, with a default in the database: the Hub that is running still registers its apps without them.
+app and ``0005_app_flow_videos`` the short videos of each of its tasks, both with a default in the database: the Hub
+that is running still registers its apps without them.
 
 The tests migrate inside the test's transaction (Postgres DDL is transactional), so the rollback at
 the end restores everything, ``TestCase``-style.
@@ -133,3 +134,26 @@ def test_the_videos_can_be_taken_back():
     migrate_apps("0003_app_videos")
 
     assert "videos" in columns_of_app()
+
+
+def test_a_hub_that_sends_no_flow_videos_still_registers_its_apps():
+    """The INSERT of a Hub older than the column leaves it out."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            'INSERT INTO "shared"."app" (id, name_en, name_es, summary_en, summary_es, description_en, description_es, '
+            "icon, icon_svg, category, premium, requires, verticals, listed, hub_version, registered_at) "
+            "VALUES ('sale', 'Sales', 'Ventas', '', '', '', '', 'ion:cart-outline', '', 'sales', false, '[]', '[]', "
+            "true, 'old', now()) RETURNING flow_videos::text"
+        )
+
+        assert cursor.fetchone() == ("{}",)
+
+
+def test_the_flow_videos_can_be_taken_back():
+    migrate_apps("0004_custom_data")
+
+    assert "flow_videos" not in columns_of_app()
+
+    migrate_apps("0005_app_flow_videos")
+
+    assert "flow_videos" in columns_of_app()

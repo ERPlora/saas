@@ -9,7 +9,8 @@
 // which no server test can submit. The third measures a table wider than a phone: it scrolls
 // sideways inside its own box, and on a desktop it still fills the text. The fourth, a long address
 // in a sentence: on a phone it wraps inside the text, while in a table and on a desktop it stays whole.
-// The fifth, the names of the required apps on a phone: each one is read whole.
+// The fifth, the names of the required apps on a phone: each one is read whole. The sixth, the manual's
+// titles inside its card: sized like any other text of the web, each one above the text under it.
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -172,6 +173,51 @@ test('a long address in the text wraps inside the card on a phone and stays whol
   // On a desktop, where it fits, it stays on one line.
   await page.setViewportSize({ width: 1440, height: 900 });
   expect(await lineCount(inText)).toBe(1);
+});
+
+type TextStyle = { size: number; weight: number; margin: string; font: string };
+
+test('the manual in its card reads like any other text of the web, each title above its text', async ({ page }) => {
+  await page.goto(`/apps/${APP}/docs/`);
+  await expect(page.locator('ion-card.ep-store-card ion-card-content.hydrated')).toBeVisible();
+
+  // The same titles and paragraph as the manual renders them, in the card's manual and in a text outside any card.
+  const read = await page.locator('.ep-store-docs-page').evaluate((docsPage) => {
+    const manual = '<h2>Flujos</h2><h3>Cobrar una venta</h3><h4>Detalle</h4><p>Pulsa «Cobrar».</p>';
+    const styles = (parent: Element): TextStyle[] => {
+      const box = parent.appendChild(document.createElement('div'));
+      box.innerHTML = manual;
+      return [...box.children].map((element) => {
+        const style = getComputedStyle(element);
+        return {
+          size: parseFloat(style.fontSize),
+          weight: Number(style.fontWeight),
+          margin: `${style.marginTop} ${style.marginBottom}`,
+          font: style.fontFamily,
+        };
+      });
+    };
+    const text = docsPage.appendChild(document.createElement('div'));
+    text.className = 'ep-prose';
+    return { card: styles(docsPage.querySelector('article.ep-store-docs') as Element), web: styles(text) };
+  });
+
+  expect(read.card).toEqual(read.web);
+  const [h2, h3, h4, paragraph] = read.card;
+  expect(h2.size).toBeGreaterThan(h3.size);
+  expect(h3.size).toBeGreaterThan(h4.size);
+  expect(h4.size).toBeGreaterThanOrEqual(paragraph.size);
+  for (const title of [h2, h3, h4]) expect(title.weight).toBeGreaterThanOrEqual(600);
+
+  // The card's padding is the room around its text: the first title and the last paragraph add no margin to it.
+  const edges = await page.locator('article.ep-store-docs').evaluate((article) => {
+    article.innerHTML = '<h2>Flujos</h2><p>Pulsa «Cobrar».</p>';
+    return [
+      getComputedStyle(article.firstElementChild as Element).marginTop,
+      getComputedStyle(article.lastElementChild as Element).marginBottom,
+    ];
+  });
+  expect(edges).toEqual(['0px', '0px']);
 });
 
 for (const locale of ['en-GB', 'es-ES']) {

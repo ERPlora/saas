@@ -351,9 +351,7 @@ WORKBOOK_PRINTERS = [
     ),
 ]
 
-WORKBOOK_DRAWERS = [("compatible", [("iggual IRON", "iggual IRON", ())])]
-
-IGGUAL_DRAWERS_RANGE_URL = "https://www.iggual.com/tpv/iggual-pos-cajon-portamonedas"
+WORKBOOK_DRAWERS = [("compatible", [("iggual IRON", "iggual IRON", ("Amazon.es", "PcComponentes"))])]
 
 QUICK_ASSIST_OFFICIAL_URL = "https://apps.microsoft.com/store/detail/quick-assist/9P7BP5VNWKX5"
 CHROME_REMOTE_DESKTOP_OFFICIAL_URL = "https://remotedesktop.google.com/"
@@ -482,10 +480,14 @@ def test_the_iggual_iron_drawers_work_at_12_and_24_volts_and_with_every_iggual_p
     assert ">iggual IRON<" in drawer[drawer.index('data-group="compatible"') :]
 
 
-def test_the_iggual_iron_card_links_the_range_on_the_manufacturer_website(client):
+def test_the_iggual_iron_card_links_the_shops_that_sell_the_range_not_the_manufacturer_website(client):
     card = next(card for card in cards(page(client, PATH)) if ">iggual IRON<" in card)
 
-    assert re.findall(r'<a [^>]*href="([^"]*)"[^>]*>([^<]*)</a>', card) == [(IGGUAL_DRAWERS_RANGE_URL, "iggual.com")]
+    assert re.findall(r'<a [^>]*href="([^"]*)"', card) == [
+        "https://www.amazon.es/s?k=iggual+IRON",
+        "https://www.pccomponentes.com/search/?query=iggual+IRON",
+    ]
+    assert "iggual.com" not in page(client, PATH)
 
 
 def test_remote_support_on_windows_links_the_two_official_tools():

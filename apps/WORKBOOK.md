@@ -116,8 +116,9 @@ Pasos:
 3. De cada flujo enseña lo mismo que la ayuda de la app dentro del Hub: solo los que están hechos, cada uno con su título, sus pasos y qué pasa si falla. Sin la tabla de flujos ni nada que el cliente no pueda seguir: un flujo se nombra por su título, nunca por su código, y salen los números de incidencias y, dentro de los paréntesis de un flujo, las medidas en píxeles y los nombres de operaciones, avisos y errores.
 4. Va en el idioma de quien la pide; si la app aún no tiene el manual en ese idioma, va el español, diciendo que es el original.
 5. Las imágenes salen de los ficheros de la propia app en el Hub; una imagen de cualquier otro sitio se quita.
+6. Con el manual van los vídeos cortos de cada flujo publicado que los tenga, los mismos que la ayuda de la app enseña junto a esa tarea dentro del Hub: en el idioma de quien la pide o, a falta de ese, en español, aunque el manual le llegue en español.
 Entra: la app y el idioma de quien pide.
-Sale: nada guardado en la app; la página ya pintada se guarda un día y se rehace sola en cuanto el Hub registra un manual nuevo.
+Sale: nada guardado en la app; la página ya pintada se guarda un día y se rehace sola en cuanto el Hub registra un manual nuevo; los vídeos no se guardan con ella, y uno nuevo se ve en cuanto el Hub lo registra.
 Si falla: una app que no existe, o que está fuera de la tienda, responde que no está en el catálogo; una app sin manual responde que aún no tiene documentación.
 Implicados: el Hub (registra el manual), public (la pestaña de documentación y el mapa del sitio)
 
@@ -200,7 +201,8 @@ Implicados: el Hub (su página de apps, BASE-F20), billing (la Tienda)
   `saas-migrate`. Sin `live.py`: el catálogo solo cambia con un despliegue del Hub, que no avisa a nadie.
 - Tests por flujo (los citan en el nombre o en el docstring): F01 `apps/tests/test_queries.py` (lista, ficha,
   iconos, consultas planas) y `apps/tests/test_api.py` (rutas, idioma y `Vary`); F02 `test_queries.py`
-  (documentación, caché, imágenes) y `packages/live/tests/test_markdown.py`; F03 `apps/tests/test_models.py`
+  (documentación, caché, imágenes, vídeos de cada tarea), `apps/tests/test_public_doc.py` (`flow_headings`: dónde
+  empieza cada flujo publicado en el HTML) y `packages/live/tests/test_markdown.py`; F03 `apps/tests/test_models.py`
   (`clean()`, `apps.E001`, admin); F04 `apps/tests/test_admin.py` (el formulario del admin con el doble de Stripe)
   y `billing/tests/test_services.py::TestThePricesOfAModule` (`module_price_problems`); F05 `test_queries.py` (no listadas), `billing/tests/test_queries_catalog.py`,
   `billing/tests/test_module_cancel.py` y `billing/tests/test_admin.py` (borrado protegido); F06
@@ -226,7 +228,7 @@ Implicados: el Hub (su página de apps, BASE-F20), billing (la Tienda)
 
 ## Lo que NO hace, a propósito
 
-- No escribe el catálogo: nombre, textos, icono, sección y manual de cada app los registra el Hub.
+- No escribe el catálogo: nombre, textos, icono, sección, manual y vídeos de cada app los registra el Hub.
 - No sirve un catálogo distinto a cada negocio: el Hub conoce sus propias apps y sus derechos le llegan con
   su plan.
 - No vende planes distintos de una misma app, ni pruebas gratuitas, ni cobro por uso: una app de pago tiene

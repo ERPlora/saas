@@ -63,6 +63,7 @@
         {% for system in country.systems %}
         <p class="compliance-country__system">{{ system.name }}</p>
         <p class="compliance-country__text">{{ system.does }}</p>
+        {% if system.plans %}<p class="compliance-country__text">{{ system.plans }}</p>{% endif %}
         <p class="compliance-country__text compliance-country__text--muted">{{ system.out }}</p>
         {% endfor %}
         <a class="compliance-country__link" href="{% url 'public:declaracion_responsable' %}">{% trans "Read our responsible declaration" %}</a>

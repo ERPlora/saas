@@ -2,9 +2,10 @@
 {% comment %} The first cell of the ecosystem section: every app comes with every plan. {% endcomment %}
 <p style="margin:0 0 .25rem">{% trans "Every app comes with every plan, Free included: turn on the ones your business needs." %}</p>
 <ul style="list-style:none;padding:0;margin:.75rem 0 0;display:flex;flex-direction:column;gap:.5rem;font-size:.92rem">
-  <li>✓ {% trans "Invoicing + VeriFactu" %}</li>
+  <li>✓ {% trans "Point of sale + invoicing" %}</li>
   <li>✓ {% trans "Inventory + basic CRM" %}</li>
   <li>✓ {% trans "Employees + time tracking" %}</li>
   <li>✓ {% trans "Appointments + online booking" %}</li>
   <li>✓ {% trans "Mobile + cloud PWA" %}</li>
 </ul>
+{% include "public/partials/_verifactu_included.html" with class="mt-4 text-sm font-medium" %}
