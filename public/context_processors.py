@@ -30,7 +30,8 @@ CREDENTIALS_SPA_PAGES = (
 
 
 #: How soon support answers, in business hours: the contact form, the contact page and the home state this number
-#: and no other. The address and the chat are ``SUPPORT_EMAIL`` and ``SUPPORT_WHATSAPP_URL`` (settings).
+#: and no other. The address and the chat are ``SUPPORT_EMAIL``, ``SUPPORT_WHATSAPP_NUMBER`` and ``SUPPORT_WHATSAPP_URL``
+#: (settings).
 SUPPORT_REPLY_HOURS = 4
 
 
@@ -82,6 +83,7 @@ def public_site(request: HttpRequest) -> dict:
         # The visible support contact (footer, help, landing): one source each.
         "SUPPORT_EMAIL": settings.SUPPORT_EMAIL,
         "SUPPORT_REPLY_HOURS": SUPPORT_REPLY_HOURS,
+        "SUPPORT_WHATSAPP_NUMBER": settings.SUPPORT_WHATSAPP_NUMBER,
         "SUPPORT_WHATSAPP_URL": settings.SUPPORT_WHATSAPP_URL,
         # Opened from the installed app: no menu, footer, cookie notice nor measurement, and a way back (PUBLIC-F26).
         "app_surface": app_surface(request),
