@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:8c1337aa552955557233ec9c94bc76622cae6d1a44a1380b0df8b46b6001a843 -->
+<!-- generated from WORKBOOK.md sha256:af26ccf387ed4e1d62c37711bc5dfca3def78984c384d6cdf7a637bdd347b708 -->
 
 ## What it is for and who it is for
 
@@ -106,8 +106,9 @@ Steps:
 3. Of each flow it shows what the app's help inside the Hub shows: only the flows that are done, each with its title, its steps and what happens if it fails. Without the table of flows or anything the customer cannot follow: a flow is named by its title, never by its code, and issue numbers leave, and so do, between the parentheses of a flow, sizes in pixels and the names of operations, events and errors.
 4. It comes in the language of whoever asks; if the app does not have the manual in that language yet, the Spanish one comes, saying it is the original.
 5. The images come from the app's own files in the Hub; an image from anywhere else is removed.
+6. With the manual come the short videos of each published flow that has any, the same ones the app's help shows next to that task inside the Hub: in the language of whoever asks or, failing that, in Spanish, even when the manual reaches them in Spanish.
 In: the app and the language of whoever asks.
-Out: nothing saved in the app; the painted page is kept for a day and is redone by itself as soon as the Hub registers a new manual.
+Out: nothing saved in the app; the painted page is kept for a day and is redone by itself as soon as the Hub registers a new manual; the videos are not kept with it, and a new one shows as soon as the Hub registers it.
 If it fails: an app that does not exist, or that is out of the store, answers that it is not in the catalog; an app without a manual answers that it has no documentation yet.
 Involved: the Hub (registers the manual), public (the documentation tab and the sitemap)
 

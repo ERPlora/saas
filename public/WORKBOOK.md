@@ -146,7 +146,7 @@ vigor con su copia firmada y el archivo de versiones.
 
 ### Tienda de apps y Ficha de una app
 Las apps por sección con la búsqueda y los filtros; la ficha con «Resumen», su vídeo si lo tiene, «Apps necesarias»
-y, si la tiene, «Documentación».
+y, si la tiene, «Documentación», con el vídeo de cada tarea que lo tenga debajo de su título.
 
 ### Descargas y La app de ERPlora
 «Dos formas gratuitas de probar ERPlora.» con el hub en la nube y la app del mostrador por plataforma, y la página de
@@ -506,10 +506,11 @@ Pantalla: Ficha de una app
 Pasos:
 1. Al pulsar una app se abre su ficha en «Resumen», con su vídeo si lo tiene (PUBLIC-F38), su descripción y, si necesita otras, «Apps necesarias», cada una enlazada a su ficha y con su acceso.
 2. Si la app tiene documentación, la pestaña «Documentación» la enseña con sus diagramas; si solo existe en español, lo avisa con «Esta documentación solo está disponible en español.».
-3. «Empieza gratis» lleva a la entrada; quien ya tiene cuenta va a su panel.
-Entra: la app del catálogo y su documentación.
+3. Cada tarea de la documentación que tiene vídeos cortos los enseña debajo de su título, uno tras otro: los mismos que la ayuda de la app enseña junto a esa tarea dentro del negocio, en el idioma de la página o, si no los hay, en español, con el mismo reproductor que el vídeo de la ficha (PUBLIC-F38): no se pide nada a YouTube hasta pulsar uno.
+4. «Empieza gratis» lleva a la entrada; quien ya tiene cuenta va a su panel.
+Entra: la app del catálogo, su documentación y los vídeos de sus tareas.
 Sale: nada guardado.
-Si falla: una app que no existe o no está publicada da «Página no encontrada»; una app sin documentación no tiene esa pestaña.
+Si falla: una app que no existe o no está publicada da «Página no encontrada»; una app sin documentación no tiene esa pestaña; una tarea sin vídeo se queda con su texto, sin hueco; sin conexión o sin reproductor, cada vídeo se comporta como el de la ficha (PUBLIC-F38).
 Implicados: apps (el catálogo), accounts (la entrada)
 
 ### PUBLIC-F24 Conseguir la aplicación instalada
@@ -756,6 +757,10 @@ Implicados: PUBLIC-F24 (la página de la app enlaza aquí, y los bloques de tel�
   seguridad admite el marco de `youtube-nocookie.com` solo en esa respuesta (`live.csp.with_frames` sobre
   `public_policy()`). Lo guardan `public/tests/test_store_video.py`, `frontend/app-videos.test.ts` y
   `tests/e2e/store-video.spec.ts`; lo que dicen la privacidad y las cookies, `public/tests/test_legal_videos.py`.
+- Los vídeos de cada tarea de la documentación (F23, paso 3): `apps.app.doc` da, con el HTML, el ancla del título de
+  cada tarea con vídeos (`FlowVideosOut`), y el filtro `task_videos` de `templatetags/prose.py` pinta debajo de ese
+  título el mismo `components/youtube_video.html`; la respuesta admite el marco de YouTube solo si hay alguno. Lo
+  guardan `public/tests/test_store_docs_videos.py`, `public/tests/test_prose.py` y `tests/e2e/store-video.spec.ts`.
 - Modo aplicación (F26): la entrada de la SPA (`hubs/frontend/pages/LaunchPage.vue`, `VerifyEmailPage.vue`) enlaza
   los textos con `accounts/frontend/legal.ts` (`?surface=<superficie>` fuera de la web); `context_processors.app_surface`
   lo guarda en la sesión (`public.surface`; `?surface=web` lo quita) y `public_base.html` pinta `partials/app_bar.html`
