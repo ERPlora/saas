@@ -3,7 +3,8 @@
 {% comment %}
   /apps/<id>/docs/, the «Documentation» tab (public/store.py): the user part of the app's WORKBOOK
   from shared.app_doc, rendered and cleaned by apps.app.doc (live.markdown; images on the Hub's
-  static origin, ```mermaid``` as pre.mermaid that frontend/public.ts paints). In English without an
+  static origin, ```mermaid``` as pre.mermaid that frontend/public.ts paints), each task with its short videos
+  under its title (the video component, whose player frontend/app-videos.ts mounts). In English without an
   English document it is the Spanish one: a notice, and lang="es" on its container so a screen
   reader reads it in Spanish.
 {% endcomment %}
@@ -20,7 +21,7 @@
   {% endif %}
   <ion-card class="ep-store-card">
     <ion-card-content>
-      <article class="ep-prose ep-store-docs" lang="{{ doc_lang }}">{{ doc_html|scroll_tables }}</article>
+      <article class="ep-prose ep-store-docs" lang="{{ doc_lang }}">{{ doc_html|task_videos:doc_videos|scroll_tables }}</article>
     </ion-card-content>
   </ion-card>
 </div>

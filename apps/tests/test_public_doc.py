@@ -8,9 +8,10 @@ by its title, which the reader sees, never by its id.
 """
 
 import pytest
+from live.markdown import render_markdown
 from live.shared_catalog import DOC_LANGUAGES
 
-from apps.public_doc import WORDS, flow_fields, public_markdown
+from apps.public_doc import WORDS, FlowHeading, flow_fields, flow_headings, public_markdown
 
 SPANISH = """\
 ## Para qué sirve y para quién
@@ -240,3 +241,50 @@ def test_each_flow_gives_what_its_keys_say_done_or_not():
     english = "## Flows\n\n### TABLE-F03 Merge two zones\nStatus: not done\nInvolved: TABLE-F05\n"
 
     assert flow_fields(english, "en") == {"TABLE-F03": {"Status": ["Status: not done"], "Involved": ["Involved: TABLE-F05"]}}
+
+
+# --- Where each published flow starts in the rendered documentation -------------------------------
+
+
+def headings_of(markdown: str, language: str = "es") -> list[FlowHeading]:
+    return flow_headings(markdown, language, render_markdown(public_markdown(markdown, language)))
+
+
+def test_each_published_flow_gives_the_anchor_and_the_text_of_its_heading():
+    assert headings_of(SPANISH) == [FlowHeading(flow_id="TABLE-F01", anchor="crear-una-zona", title="Crear una zona")]
+
+
+def test_the_heading_is_read_as_published_without_its_references_and_as_plain_text():
+    markdown = "### SALE-F01 Cobrar con **tarjeta** (SALE-F09)\nEstado: hecho\nPasos:\n1. Pulsa «Cobrar».\n"
+
+    assert headings_of(markdown) == [
+        FlowHeading(flow_id="SALE-F01", anchor="cobrar-con-tarjeta", title="Cobrar con tarjeta")
+    ]
+
+
+def test_a_flow_named_as_another_heading_before_it_gets_its_own_anchor():
+    """The renderer numbers a repeated heading; each flow is found after the headings that come before it."""
+    markdown = (
+        "## Pantallas\n\n### Zonas\nLa lista de zonas.\n\n## Flujos\n\n"
+        "### TABLE-F01 Zonas\nEstado: hecho\nPasos:\n1. Abre las zonas.\n\n"
+        "### TABLE-F02 Crear una zona\nEstado: hecho\nPasos:\n1. Pulsa «+».\n"
+    )
+
+    assert headings_of(markdown) == [
+        FlowHeading(flow_id="TABLE-F01", anchor="zonas_1", title="Zonas"),
+        FlowHeading(flow_id="TABLE-F02", anchor="crear-una-zona", title="Crear una zona"),
+    ]
+
+
+def test_a_flow_that_is_not_published_has_no_heading():
+    markdown = "### SALE-F01 Cobrar\nEstado: no hecho\nPasos:\n1. Aún no.\n"
+
+    assert headings_of(markdown) == []
+
+
+def test_the_english_document_finds_its_flows_with_its_own_words():
+    markdown = "## Flows\n\n### SALE-F01 Charge a sale\nStatus: done\nSteps:\n1. Tap «Charge».\n"
+
+    assert headings_of(markdown, "en") == [
+        FlowHeading(flow_id="SALE-F01", anchor="charge-a-sale", title="Charge a sale")
+    ]

@@ -8,13 +8,19 @@ is published; any other flow id and every issue number point at nothing a reader
 parentheses the part of the enumeration that holds one leaves, and elsewhere the reference alone. In a
 published flow, a part between parentheses that names an operation, an event or an error leaves too, and
 so does a clause that holds a size in pixels. Code blocks stay as written.
+
+``flow_headings`` says where each published flow starts in the HTML rendered from that markdown, so the store can put
+next to it what the Hub's help shows there and the markdown cannot carry: the short videos of the task.
 """
 
+import html as html_lib
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import groupby
 from operator import itemgetter
+
+from live.markdown import render_markdown
 
 
 @dataclass(frozen=True)
@@ -66,6 +72,9 @@ _SEPARATORS = " \t\n,"
 _PARENTHESIS = re.compile(r"[ \t]*\(([^()]*)\)")
 _SPACE_BEFORE_MARK = re.compile(r"(?<=\S)[ \t]+(?=[.,;:)](?:\s|$))")
 _DOUBLE_SPACE = re.compile(r"(?<=\S)[ \t]{2,}(?=\S)")
+_THIRD_LEVEL = re.compile(r"^ {0,3}###\s")
+_RENDERED_HEADING = re.compile(r'<h3 id="([^"]*)">(.*?)</h3>', re.S)
+_TAG = re.compile(r"<[^>]+>")
 
 
 @dataclass
@@ -90,6 +99,47 @@ def public_markdown(markdown: str, language: str) -> str:
             if line.strip() or (out and out[-1].strip()):
                 out.append(line)
     return "\n".join(_trimmed(out)) + "\n"
+
+
+@dataclass(frozen=True)
+class FlowHeading:
+    """Where a published flow starts in the rendered documentation: the id of its heading and its text, as read."""
+
+    flow_id: str
+    anchor: str
+    title: str
+
+
+def flow_headings(markdown: str, language: str, html: str) -> list[FlowHeading]:
+    """The heading of each flow the store publishes of a document written in ``language``, in ``html``, the HTML
+    rendered from its public markdown. Each third-level heading is looked for after the one before it, so a flow
+    named as an earlier heading gets its own."""
+    blocks = list(_blocks(markdown.splitlines(), WORDS[language]))
+    titles = _titles(blocks)
+    rendered = list(_RENDERED_HEADING.finditer(html))
+    found: list[FlowHeading] = []
+    position = 0
+    for block in blocks:
+        heading = _published_heading(block, titles)
+        if heading is None:
+            continue
+        inner = _RENDERED_HEADING.search(render_markdown(heading)).group(2)
+        index = next((at for at in range(position, len(rendered)) if rendered[at].group(2) == inner), None)
+        if index is None:
+            continue
+        position = index + 1
+        if block.flow_id:
+            title = html_lib.unescape(_TAG.sub("", inner))
+            found.append(FlowHeading(flow_id=block.flow_id, anchor=rendered[index].group(1), title=title))
+    return found
+
+
+def _published_heading(block: _Block, titles: dict[str, str]) -> str | None:
+    """The third-level heading ``block`` opens, as published; ``None`` when it opens none."""
+    if block.code or not block.lines:
+        return None
+    first = _clean(block.lines, titles, strict=bool(block.flow_id))[0]
+    return first if _THIRD_LEVEL.match(first) else None
 
 
 def _titles(blocks: list[_Block]) -> dict[str, str]:

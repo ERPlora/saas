@@ -421,8 +421,8 @@ def test_the_second_read_comes_from_the_cache(documented):
 
     assert renderer.call_count == 1
     assert second.html == first.html
-    key = f"apps:doc:v3:invoice:es:{source_hash(documented.docs.get(lang='es').markdown)}"
-    assert cache.get(key) == first.html
+    key = f"apps:doc:v4:invoice:es:{source_hash(documented.docs.get(lang='es').markdown)}"
+    assert cache.get(key) == {"html": first.html, "flows": []}
 
 
 def test_html_rendered_by_an_older_renderer_is_never_served(documented):
@@ -441,8 +441,8 @@ def test_the_html_is_cached_for_a_day(documented):
     with mock.patch.object(queries.cache, "set", wraps=queries.cache.set) as cache_set:
         documentation("invoice", "es")
 
-    ((key, html, timeout), _kwargs) = cache_set.call_args
-    assert key.startswith("apps:doc:v3:invoice:es:")
+    ((key, _rendered, timeout), _kwargs) = cache_set.call_args
+    assert key.startswith("apps:doc:v4:invoice:es:")
     assert timeout == 60 * 60 * 24
 
 
@@ -458,6 +458,88 @@ def test_a_new_document_is_a_new_key(documented):
 
     assert renderer.call_count == 2
     assert "Facturas v2" in doc.html
+
+
+#: A manual with a task that has its videos, one that has none and one that is not done.
+TASKS = """\
+## Flujos
+
+### SALE-F01 Cobrar una venta
+Estado: hecho
+Pasos:
+1. Pulsa «Cobrar».
+
+### SALE-F02 Aparcar una cuenta
+Estado: hecho
+Pasos:
+1. Pulsa «Aparcar».
+
+### SALE-F03 Vender por peso
+Estado: no hecho
+Pasos:
+1. Aún no.
+"""
+
+
+@pytest.fixture
+def tasks(catalog):
+    sale = make_app(
+        "sale",
+        flow_videos={
+            "SALE-F01": {"es": ["DOqTuM2fCJE", "aBcDeFgHiJk"], "en": ["uFhhYJm3Mr8"]},
+            "SALE-F03": {"es": ["zZzZzZzZzZz"]},
+        },
+    )
+    make_doc(sale, "es", markdown=TASKS)
+    return sale
+
+
+def test_each_task_of_the_documentation_carries_its_short_videos(tasks):
+    doc = documentation("sale", "es")
+
+    assert [video.model_dump() for video in doc.videos] == [
+        {"heading": "cobrar-una-venta", "title": "Cobrar una venta", "videos": ["DOqTuM2fCJE", "aBcDeFgHiJk"]}
+    ]
+    assert '<h3 id="cobrar-una-venta">Cobrar una venta</h3>' in doc.html
+
+
+def test_the_videos_of_a_task_are_the_readers_language_ones(tasks):
+    """In English with only the Spanish manual, the task still shows its English video, as the Hub's help does."""
+    doc = documentation("sale", "en")
+
+    assert (doc.lang, doc.fallback) == ("es", True)
+    assert [video.videos for video in doc.videos] == [["uFhhYJm3Mr8"]]
+
+
+def test_without_videos_in_the_readers_language_a_task_shows_the_spanish_ones(tasks):
+    tasks.flow_videos = {"SALE-F01": {"es": ["DOqTuM2fCJE"]}}
+    tasks.save(update_fields=["flow_videos"])
+
+    assert [video.videos for video in documentation("sale", "en").videos] == [["DOqTuM2fCJE"]]
+
+
+def test_a_task_with_videos_only_in_another_language_than_spanish_shows_none_in_spanish(tasks):
+    tasks.flow_videos = {"SALE-F01": {"en": ["uFhhYJm3Mr8"]}}
+    tasks.save(update_fields=["flow_videos"])
+
+    assert documentation("sale", "es").videos == []
+
+
+def test_a_documentation_without_videos_has_none(documented):
+    assert documentation("invoice", "es").videos == []
+
+
+def test_new_videos_show_at_once_with_the_cached_documentation(tasks):
+    """The Hub can add a video without changing the manual: the videos are never kept with the rendered HTML."""
+    documentation("sale", "es")
+    tasks.flow_videos = {"SALE-F02": {"es": ["DOqTuM2fCJE"]}}
+    tasks.save(update_fields=["flow_videos"])
+
+    with mock.patch("apps.queries.render_markdown", wraps=render_markdown) as renderer:
+        doc = documentation("sale", "es")
+
+    assert renderer.call_count == 0
+    assert [(video.heading, video.videos) for video in doc.videos] == [("aparcar-una-cuenta", ["DOqTuM2fCJE"])]
 
 
 @pytest.mark.parametrize("app_id", ["nope", "loyalty"])

@@ -27,7 +27,7 @@ from live.operations import AI, INTERNAL, operation
 
 from apps.icons import FALLBACK_ICON, FALLBACK_ICON_SVG, clean_icon_svg
 from apps.models import App, AppDoc
-from apps.public_doc import public_markdown
+from apps.public_doc import FlowHeading, flow_headings, public_markdown
 from apps.schemas import (
     AppByIdIn,
     AppDocListIn,
@@ -49,9 +49,9 @@ HUB_PLATFORM = "base"
 #: How long a rendered documentation is kept; a new document changes its hash, and so its key.
 DOC_CACHE_SECONDS = 60 * 60 * 24
 #: The version of what is rendered, in the key: bumped when the renderer or ``public_markdown`` change
-#: what they let through (3: only the published parts of each flow), so HTML rendered before a deploy
-#: is never served after it.
-DOC_RENDER_VERSION = 3
+#: what they let through (3: only the published parts of each flow) or what is kept changes (4: with the
+#: heading of each published flow), so what was rendered before a deploy is never served after it.
+DOC_RENDER_VERSION = 4
 #: The sections of the store, in the order of live.meta's Category; an unknown one goes last.
 CATEGORY_ORDER = {value: position for position, value in enumerate(Category.values)}
 
@@ -133,6 +133,18 @@ def _served_doc(app: App, language: str) -> AppDoc | None:
 def _video(app: App, language: str) -> str | None:
     """The app's video in ``language``, else the Spanish one: what the Hub's help shows of the same app."""
     return app.videos.get(language) or app.videos.get(SOURCE_LANGUAGE)
+
+
+def _flow_videos(app: App, flows: list[FlowHeading], language: str) -> list[dict[str, Any]]:
+    """The short videos of each published task in ``language``, else the Spanish ones, as the Hub's help shows them
+    next to the same task; a task without any is left out."""
+    found = []
+    for flow in flows:
+        by_language = app.flow_videos.get(flow.flow_id, {})
+        videos = by_language.get(language) or by_language.get(SOURCE_LANGUAGE)
+        if videos:
+            found.append({"heading": flow.anchor, "title": flow.title, "videos": list(videos)})
+    return found
 
 
 @operation(
@@ -257,7 +269,8 @@ def app_get(ctx: OperationContext, data: AppByIdIn) -> dict[str, Any]:
     ),
 )
 def app_doc(ctx: OperationContext, data: AppByIdIn) -> dict[str, Any]:
-    """A listed app's user documentation as safe HTML, in the language or else in Spanish."""
+    """A listed app's user documentation as safe HTML, in the language or else in Spanish, with the short videos of
+    each of its tasks."""
     language = _language(ctx)
     app = _listed_app(data.id)
     doc = _served_doc(app, language)
@@ -267,14 +280,20 @@ def app_doc(ctx: OperationContext, data: AppByIdIn) -> dict[str, Any]:
             code="apps.doc_not_found",
         )
     key = f"apps:doc:v{DOC_RENDER_VERSION}:{app.id}:{doc.lang}:{doc.source_hash}"
-    html = cache.get(key)
-    if html is None:
+    rendered = cache.get(key)
+    if rendered is None:
         html = render_markdown(
             public_markdown(doc.markdown, doc.lang),
             image_base=f"{settings.HUB_STATIC_BASE_URL}catalog/{app.id}/img/",
         )
-        cache.set(key, html, DOC_CACHE_SECONDS)
-    return {"html": html, "lang": doc.lang, "fallback": doc.lang != language}
+        rendered = {"html": html, "flows": flow_headings(doc.markdown, doc.lang, html)}
+        cache.set(key, rendered, DOC_CACHE_SECONDS)
+    return {
+        "html": rendered["html"],
+        "lang": doc.lang,
+        "fallback": doc.lang != language,
+        "videos": _flow_videos(app, rendered["flows"], language),
+    }
 
 
 @operation(

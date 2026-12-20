@@ -26,3 +26,7 @@
   color: var(--ep-muted, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.72));
   font-size: 0.75rem;
 }
+/* Inside a rendered text (a task of an app's documentation), apart from the title above it and the text below it. */
+.ep-prose .ep-youtube-video {
+  margin: 0.75rem 0 1.25rem;
+}
