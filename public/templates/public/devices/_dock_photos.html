@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}
+  The pictures of the ERPlora dock in its card on /devices/: the whole stand, large, and beside it its underside. Until
+  there are photos of the printed dock they are renders of its 3D model, and only their alternative text says so.
+{% endcomment %}
+{% trans "Render of the ERPlora dock with its magnets." as front_alt %}
+{% trans "Render of the underside of the ERPlora dock with its magnets." as below_alt %}
+<div class="ep-devices-dock__photos">
+  {% include "public/devices/_photo.html" with name="dock-front" small="400" large="800" height="1376" sizes="(max-width: 767px) 52vw, 230px" alt=front_alt only %}
+  {% include "public/devices/_photo.html" with name="dock-below" small="240" large="480" height="402" sizes="(max-width: 767px) 34vw, 150px" alt=below_alt only %}
+</div>

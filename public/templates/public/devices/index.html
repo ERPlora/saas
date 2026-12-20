@@ -40,7 +40,7 @@
       {% trans "Available soon" as dock_badge %}
       {% blocktrans with price=dock_price|euros asvar dock_price_label %}{{ price }} + VAT{% endblocktrans %}
       <div class="ep-grid-cards ep-devices-dock">
-        {% include "public/components/product_card.html" with icon="lucide:tablet" name=dock_name badge=dock_badge price=dock_price_label only %}
+        {% include "public/components/product_card.html" with name=dock_name badge=dock_badge price=dock_price_label body_template="public/devices/_dock_photos.html" only %}
       </div>
       {% include "public/partials/_vat_note.html" with class="mt-6 text-center text-xs text-fg/70" %}
     </div>

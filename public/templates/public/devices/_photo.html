@@ -1,0 +1,19 @@
+{% load static %}
+{% comment %}
+  One transparent picture of /devices/ in two widths: `name` is its file in public/img/devices/ without the width
+  (`<name>-<small>.webp` and `<name>-<large>.webp`), `small` and `large` are the two widths as text, `height` is the
+  height of the large one, so the page declares its real size and nothing jumps when it loads; `sizes` and `alt` go to
+  the <img> as they are, and `first` marks a picture at the top of the page, fetched first instead of when it comes
+  near. `class` adds a class to the figure. Styles: public/static/public/devices.css.
+{% endcomment %}
+{% with stem="public/img/devices/"|add:name|add:"-" %}{% with small_url=stem|add:small|add:".webp" large_url=stem|add:large|add:".webp" %}
+<figure class="ep-devices-photo{% if class %} {{ class }}{% endif %}">
+  <img class="ep-devices-photo__image"
+       src="{% static large_url %}"
+       srcset="{% static small_url %} {{ small }}w, {% static large_url %} {{ large }}w"
+       sizes="{{ sizes }}"
+       width="{{ large }}" height="{{ height }}"
+       alt="{{ alt }}"
+       {% if first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+</figure>
+{% endwith %}{% endwith %}
