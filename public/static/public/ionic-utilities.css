@@ -37,6 +37,7 @@
   .font-medium { font-weight: 500; }
   .font-normal { font-weight: 400; }
   .font-semibold { font-weight: 600; }
+  .gap-1 { gap: .25rem; }
   .gap-12 { gap: 3rem; }
   .gap-2 { gap: .5rem; }
   .gap-3 { gap: .75rem; }

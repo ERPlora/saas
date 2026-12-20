@@ -147,7 +147,8 @@ test('PUBLIC-F16 PUBLIC-F17 PUBLIC-F18 a message from Collaborate reaches suppor
   });
   // One address, one chat and one reply time (PUBLIC-F18).
   await expect(page.getByText('Within 4 business hours', { exact: true })).toBeVisible();
-  await expect(page.locator('a[href^="https://wa.me/"]')).toHaveCount(1);
+  await expect(page.locator('main a[href^="https://wa.me/"]')).toHaveCount(1);
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(page.locator('a[href="mailto:info@erplora.com"]')).toHaveCount(0);
 
   // From Collaborate, its button opens the form on its topic (PUBLIC-F17).
