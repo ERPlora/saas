@@ -127,7 +127,8 @@ La misión de ERPlora, el programa de colaboradores con el año gratis valorado 
 Blog, Empleos y Prensa, que solo anuncian lo que viene.
 
 ### Pie de página
-Las columnas Producto, Empresa y Soporte, los enlaces legales y el selector de idioma «English · Español».
+Los iconos de las redes (Facebook, X, LinkedIn, TikTok y YouTube), que abren cada perfil en otra pestaña, las columnas
+Producto, Empresa y Soporte, los enlaces legales y el selector de idioma «English · Español».
 
 ### Centro de ayuda y Soporte
 «Centro de ayuda.» con una guía plegada por tema y su buscador; Soporte, con los tres caminos para pedir ayuda y qué
