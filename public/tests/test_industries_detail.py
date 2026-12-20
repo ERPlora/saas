@@ -6,7 +6,6 @@ import json
 from decimal import Decimal
 
 import pytest
-from django.conf import settings
 from django.urls import reverse
 
 from hubs.models import Plan
@@ -172,8 +171,7 @@ def test_the_price_answer_puts_every_app_on_every_plan(
 ):
     """Every plan includes every app: the answer never keeps the premium apps for the paid plans."""
     tokens_spelling("premium")
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = _page(client)
+    response = _page(client, language=language)
     (price,) = [
         str(item["answer"]) for item in response.context["faq_items"] if item["key"] == "price"
     ]
@@ -285,7 +283,7 @@ def test_each_onward_link_is_a_real_link_and_not_a_slot_that_does_not_exist(
 def test_the_pricing_card_says_what_the_plans_include_and_compares_with_nobody(
     client, salon, entry_plan, language, sentence
 ):
-    main = _main(_page(client, headers={"accept-language": language}).content.decode())
+    main = _main(_page(client, language=language).content.decode())
 
     assert sentence in main
     assert "how we compare" not in main and "cómo nos comparamos" not in main
@@ -314,7 +312,7 @@ def test_the_new_copy_is_translated_to_spanish(client, salon, entry_plan):
     page is asked for in Spanish the way a Spanish reader's browser asks for it."""
     english = _page(client).context["industry"]["headline"]
 
-    spanish_response = _page(client, headers={"accept-language": "es"})
+    spanish_response = _page(client, language="es")
     spanish = spanish_response.context["industry"]["headline"]
     faq_es = [str(item["question"]) for item in spanish_response.context["faq_items"]]
 

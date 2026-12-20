@@ -12,10 +12,10 @@ import pytest
 from django.urls import reverse
 
 from apps.tests.factories import make_app, make_doc
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
-SPANISH = {"HTTP_ACCEPT_LANGUAGE": "es-ES,es;q=0.9"}
 YOUTUBE = "https://www.youtube-nocookie.com"
 PLAYER = re.compile(r'<div class="ep-youtube-video"[^>]*>.*?</div>', re.S)
 #: What makes a browser ask another origin for something without being told to.
@@ -51,8 +51,9 @@ def sale():
     return app
 
 
-def docs(client, app_id="sale", **headers):
-    response = client.get(reverse("public:store_docs", args=[app_id]), **headers)
+def docs(client, app_id="sale", language="en"):
+    """The app's documentation at its address in ``language``."""
+    response = client.get(address(reverse("public:store_docs", args=[app_id]), language))
     assert response.status_code == 200
     return response
 
@@ -71,7 +72,7 @@ def frame_sources(response) -> list[str] | None:
 
 
 def test_each_task_shows_its_videos_right_under_its_title(client, sale):
-    text = article(docs(client, **SPANISH))
+    text = article(docs(client, language="es"))
 
     first, second = text.split('<h3 id="aparcar-una-cuenta">')
     assert re.findall(r'data-youtube-video="([^"]+)"', first) == ["DOqTuM2fCJE", "aBcDeFgHiJk"]
@@ -81,7 +82,7 @@ def test_each_task_shows_its_videos_right_under_its_title(client, sale):
 
 
 def test_a_task_video_is_named_by_its_task_and_plays_in_the_readers_language(client, sale):
-    (player, *_rest) = PLAYER.findall(article(docs(client, **SPANISH)))
+    (player, *_rest) = PLAYER.findall(article(docs(client, language="es")))
 
     assert 'data-title="Cobrar una venta"' in player
     assert 'data-language="es"' in player
@@ -99,7 +100,7 @@ def test_an_english_reader_sees_the_english_video_of_the_task(client, sale):
 
 
 def test_before_the_script_a_task_video_is_a_link_to_youtube(client, sale):
-    (player, *_rest) = PLAYER.findall(article(docs(client, **SPANISH)))
+    (player, *_rest) = PLAYER.findall(article(docs(client, language="es")))
     (link,) = re.findall(r"<a\b.*?</a>", player, re.S)
 
     assert 'href="https://www.youtube.com/watch?v=DOqTuM2fCJE"' in link
@@ -108,7 +109,7 @@ def test_before_the_script_a_task_video_is_a_link_to_youtube(client, sale):
 
 
 def test_the_documentation_asks_google_for_nothing(client, sale):
-    assert LOADED.findall(docs(client, **SPANISH).content.decode()) == []
+    assert LOADED.findall(docs(client, language="es").content.decode()) == []
 
 
 def test_only_a_documentation_with_videos_admits_youtubes_frame(client, sale):

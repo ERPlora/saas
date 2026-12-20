@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from public import help as help_docs
+from public.tests.pages import address
 
 ROOT = Path(settings.BASE_DIR)
 
@@ -285,8 +286,7 @@ def test_help_center_renders_repo_guides(client):
 
 @pytest.mark.django_db
 def test_help_center_in_spanish(client):
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-    html = client.get("/help/").content.decode()
+    html = client.get(address("/help/", "es")).content.decode()
 
     assert "Centro de ayuda." in html
     assert "Preguntas frecuentes" in html

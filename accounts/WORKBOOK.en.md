@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:9068c2d0cc77f6f8957c94a69caf5fec5f57818aa5f9dda1faf31841b581bd00 -->
+<!-- generated from WORKBOOK.md sha256:655e1e22bff936a0a9b26acb27179d60b614ce72aff05809ba3d6ede049267dc -->
 
 ## What it is for and who it is for
 
@@ -283,7 +283,7 @@ Steps:
 4. The screen moves to **Check your email** (ACCOUNTS-F02); with the right code they are signed in and reach "Create your business", in the language they signed up in.
 In: the email (without spaces, in lower case and with full-width letters turned into the usual ones, so that an address that looks like another does not create a second account; the same when inviting it to a business, which invites that account), the password and where they were going (only pages of erplora.com).
 Out: the account, active, with its email not confirmed yet, the language of the page they signed up on (the one chosen on the public website or, failing that, the browser's) and the terms accepted (ACCOUNTS-F10). No business is created. The application that draws this screen is the same door as any other program: the same rules apply to all.
-If it fails: a password that does not pass the rules appears under the password and nothing is created; an invalid email (also with full-width letters before the at sign), under the email. An email that already has an account answers just like a new one and its mailbox receives "an account using that email address already exists" with the link to set a password, without a code: this is also how the invited person, whose account has no password yet, sets theirs, and nobody takes over someone else's account. More than 10 sign-ups in an hour from the same network address: "Too many attempts. Please wait a few minutes and try again.". If the mail with the code cannot leave (the provider rejects it), it answers 503 with the code `mail_unavailable` and the screen says "We could not send the email right now. Try again in a few minutes."; the account stays unconfirmed and one tries again after a few minutes.
+If it fails: a password that does not pass the rules appears under the password and nothing is created; an invalid email (also with full-width letters before the at sign), under the email. An email that already has an account answers just like a new one and its mailbox receives "You already have an ERPlora account" with the link to set a password, without a code: this is also how the invited person, whose account has no password yet, sets theirs, and nobody takes over someone else's account. More than 10 sign-ups in an hour from the same network address: "Too many attempts. Please wait a few minutes and try again.". If the mail with the code cannot leave (the provider rejects it), it answers 503 with the code `mail_unavailable` and the screen says "We could not send the email right now. Try again in a few minutes."; the account stays unconfirmed and one tries again after a few minutes.
 Involved: hubs (the **Entrance** and "Create your business")
 
 ### ACCOUNTS-F02 Confirm the email with the code
@@ -898,9 +898,10 @@ Steps:
 1. Something in erplora.com has to tell a person: a code, a link, an invitation, an invoice, a change in their business, the welcome to a new account.
 2. The email carries ERPlora's brand, the same in all of them: the coloured stripe on top, the logo, the text and the footer "Sent by ERPlora" with the link to erplora.com. A code stands alone, in its box, and the links can be clicked.
 3. Each email comes in two versions that say the same, formatted and as text, so it reads in any mail program, and in the language of whoever gets it; the ERPlora team's (reported problems, the messages to support, the contact form, authorisations to review), in the team's.
-4. Only the logo is downloaded from the email, from erplora.com: nothing else is asked of another website.
-5. The email leaves from ERPlora's address, noreply@erplora.com, through OVH's mail server.
-6. If the service does not answer, erplora.com waits a few seconds, never minutes, and tries once more.
+4. All of them speak in ERPlora's words and use the informal «tú» in Spanish, as the rest of erplora.com, also those the accounts library sends: the code to sign in, the one to confirm the email, the link to reset the password and the notices of an account that does not exist or already exists. The code's email says how many minutes it works.
+5. Only the logo is downloaded from the email, from erplora.com: nothing else is asked of another website.
+6. The email leaves from ERPlora's address, noreply@erplora.com, through OVH's mail server.
+7. If the service does not answer, erplora.com waits a few seconds, never minutes, and tries once more.
 In: the notice, its data, the recipient and their language.
 Out: the email sent, formatted and as text. On the developer's computer and in the tests, the email is written to a folder and never leaves.
 If it fails: an email that does not leave is handled by whoever asks for it (for example, reporting a problem shows the support address to write to directly) and the screen never hangs waiting.

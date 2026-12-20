@@ -7,13 +7,13 @@ another public page, the footer being the same partial on all of them.
 import re
 
 import pytest
-from django.conf import settings
 from django.urls import reverse
 
 from apps.tests.factories import make_app
 from public.tests.conftest import without_tokens
 from public.tests.industry_pages import make_business_type, make_sector
 from public.tests.test_stack_copy import copy_of, names_the_stack
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
@@ -21,8 +21,7 @@ PAGES = ("/features/", "/security/", "/updates/")
 
 
 def page(client, path: str, language: str = "en") -> str:
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    response = client.get(address(path, language))
     assert response.status_code == 200, path
     return response.content.decode()
 
@@ -236,7 +235,7 @@ def test_updates_page_tells_you_that_you_can_walk_away(client):
 
 def test_updates_page_links_the_contract_clause(client):
     """A plain-language page that does not point at the binding text is marketing, not a policy."""
-    assert "/legal/terms/" in page(client, "/updates/", "es")
+    assert "/es/legal/condiciones/" in page(client, "/updates/", "es")
 
 
 def test_updates_page_closing_band_links_the_contract_clause(client):
@@ -654,4 +653,4 @@ def test_the_storage_answer_says_one_thing_of_the_ai_and_leaves_the_rest_to_the_
 
     assert no_direct_access in storage
     assert [words for words in about_the_ai if words in storage] == []
-    assert 'href="/legal/privacy/"' in storage
+    assert f'href="{address("/legal/privacy/", language)}"' in storage

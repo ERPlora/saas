@@ -140,9 +140,7 @@ def test_a_mail_failure_is_told_to_the_visitor_and_logged(client, monkeypatch, c
 
 
 def test_the_messages_are_translated(client):
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-
-    response = submit(client, message="")
+    response = submit(client, "es", message="")
 
     assert messages_of(response) and all(
         "All fields are required" not in message for message in messages_of(response)

@@ -85,7 +85,8 @@ def test_the_detail_sitemap_is_registered_and_works_without_a_request(
 
     assert SITEMAPS["industries"] is IndustryDetailSitemap
     assert [url["location"] for url in IndustryDetailSitemap().get_urls()] == [
-        "https://erplora.com/industries/hair_salon/"
+        "https://erplora.com/industries/hair_salon/",
+        "https://erplora.com/es/sectores/hair_salon/",
     ]
     assert ("public:industries_index", 0.7) in StaticPagesSitemap.pages
 

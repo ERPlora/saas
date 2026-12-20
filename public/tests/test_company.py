@@ -12,6 +12,7 @@ from django.conf import settings
 from django.urls import reverse
 
 from public.tests.test_stack_copy import copy_of, names_the_stack
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
@@ -20,8 +21,7 @@ COMING_SOON = ("/blog/", "/careers/", "/press/")
 
 
 def page(client, path: str, language: str = "en") -> str:
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    response = client.get(address(path, language))
     assert response.status_code == 200, path
     return response.content.decode()
 

@@ -440,7 +440,7 @@ class TestTheJumpToAHub:
 
 
 def test_the_mail_names_the_sign_in_code():
-    """allauth's own mail (``account/email/login_code``), branded ERPlora as every mail of allauth."""
+    """allauth's mail (``account/email/login_code``), with ERPlora's words and brand."""
     user = get_user_model().objects.create_user(
         email="ana@example.com", password=PASSWORD
     )
@@ -453,6 +453,6 @@ def test_the_mail_names_the_sign_in_code():
     _continue(client, user.email)
 
     [message] = mail.outbox
-    assert message.subject == "Sign-In Code"
-    assert "Your sign-in code is listed below." in message.body
+    assert re.fullmatch(r"Your ERPlora sign-in code: \d{6}", message.subject)
+    assert "Type this code in ERPlora to sign in:" in message.body
     assert "example.com" not in message.body.replace(user.email, "")

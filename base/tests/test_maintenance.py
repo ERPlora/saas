@@ -82,7 +82,7 @@ class TestOnForAVisitor:
         assert 'href="/"' in page
 
     def test_the_page_says_so_in_spanish(self, client):
-        page = get(client, "/", HTTP_ACCEPT_LANGUAGE="es").content.decode()
+        page = get(client, "/es/").content.decode()
 
         assert "503 · Mantenimiento" in page
         assert "Volvemos enseguida" in page
@@ -95,7 +95,7 @@ class TestOnForAVisitor:
         cache.clear()
 
         english = get(client, "/", HTTP_ACCEPT_LANGUAGE="en").content.decode()
-        spanish = get(client, "/", HTTP_ACCEPT_LANGUAGE="es").content.decode()
+        spanish = get(client, "/es/").content.decode()
 
         assert "Back at 14:00 CET." in english
         assert "Come back in a few minutes" not in english

@@ -1,13 +1,19 @@
-"""Routes of the public web (namespace ``public``), mounted at the root by ``config/urls.py`` before
-the SPA's catch-all, and the first segments it owns (``PUBLIC_PREFIXES``, which the project keeps
-out of the SPA).
+"""Routes of the public web, mounted at the root by ``config/urls.py`` before the SPA's catch-all, and the
+first segments it owns (``PUBLIC_PREFIXES``, which the project keeps out of the SPA).
+
+Its pages (``urlpatterns``, namespace ``public``) have an address per language: ``config/urls.py`` mounts them
+under ``i18n_patterns``, English without a prefix and Spanish under ``/es/`` with its words translated. The
+switcher, the files for machines and the old addresses (``unprefixed_urlpatterns``, without a namespace) keep one
+address.
 
 django-cookie-consent's routes (``/cookies/``) are mounted by ``config/urls.py`` itself: under
 this namespace its names would become ``public:cookie_consent_*`` and break the ``{% url %}`` of the
 package's own templates.
 """
 
+from django.conf import settings
 from django.urls import path, re_path
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import RedirectView
 
 from public import indexnow, language, seo, sitemaps
@@ -20,11 +26,12 @@ from public import demo, landing, pricing
 
 app_name = "public"
 
-#: First segments of the public web: the ones it serves and the retired ones that must answer 404,
-#: never the SPA's shell (`developers`, `bridge`). `help` is the public help (`/help/`): the panel has
-#: no help page of its own. An unknown path under one of them is a 404 of the public web
+#: First segments of the public web: the languages its pages answer under, the ones it serves and the retired ones
+#: that must answer 404, never the SPA's shell (`developers`, `bridge`). `help` is the public help (`/help/`): the
+#: panel has no help page of its own. An unknown path under one of them is a 404 of the public web
 #: (public/errors.py).
 PUBLIC_PREFIXES = (
+    *(code for code, _name in settings.LANGUAGES),
     "set-language",
     "robots.txt",
     "llms.txt",
@@ -60,7 +67,7 @@ PUBLIC_PREFIXES = (
     "compliance",
 )
 
-urlpatterns = [
+unprefixed_urlpatterns = [
     path("set-language/", language.set_language, name="set_language"),
     path("robots.txt", seo.robots_txt, name="robots_txt"),
     path("llms.txt", seo.llms_txt, name="llms_txt"),
@@ -71,49 +78,60 @@ urlpatterns = [
         indexnow.key_file,
         name="indexnow_key",
     ),
-    # Pages without data: product, company, resources and help.
-    path("features/", product.features, name="features"),
-    path("security/", product.security, name="security"),
-    path("updates/", product.updates, name="updates"),
-    path("about/", company.about, name="about"),
-    # No longer linked, but external and cached links still point there.
+    # Old addresses, no longer linked, that external and cached links still point to: 301 to their page, which then
+    # answers in the visitor's language (the marketplace's keep their query).
     path(
         "company/",
         RedirectView.as_view(pattern_name="public:about", permanent=True),
         name="company",
     ),
-    path("blog/", company.blog, name="blog"),
-    path("careers/", company.careers, name="careers"),
-    path("press/", company.press, name="press"),
-    # It reads Plan and the taxonomy.
-    path("collaborate/", company.collaborate, name="collaborate"),
-    # The countries a business can be created in and the fiscal systems the apps connect to.
-    path("compliance/", compliance.index, name="compliance"),
     path("documentation/", resources.documentation, name="documentation"),
-    path("support/", resources.support, name="support"),
-    path("help/", help_center.help_center, name="help"),
+    path("marketplace/", store.marketplace, name="marketplace"),
+    path("marketplace/<slug:app_id>/", store.marketplace, name="marketplace_detail"),
+    path("solutions/", store.to_store, name="solutions"),
+    path("solutions/<slug:slug>/", store.to_store, name="solutions_detail"),
+    path("modules/", store.to_store, name="modules"),
+]
+
+#: The pages, each route with its Spanish words (public/locale/es, without accents): `/pricing/` and `/es/precios/`.
+#: Identifiers (an app's id, a business type's code, a plan's slug) stay as they are.
+urlpatterns = [
+    # Pages without data: product, company, resources and help.
+    path(_("features/"), product.features, name="features"),
+    path(_("security/"), product.security, name="security"),
+    path(_("updates/"), product.updates, name="updates"),
+    path(_("about/"), company.about, name="about"),
+    path("blog/", company.blog, name="blog"),
+    path(_("careers/"), company.careers, name="careers"),
+    path(_("press/"), company.press, name="press"),
+    # It reads Plan and the taxonomy.
+    path(_("collaborate/"), company.collaborate, name="collaborate"),
+    # The countries a business can be created in and the fiscal systems the apps connect to.
+    path(_("compliance/"), compliance.index, name="compliance"),
+    path(_("support/"), resources.support, name="support"),
+    path(_("help/"), help_center.help_center, name="help"),
     # The installable app: its page, its only download door and the ways to try ERPlora.
     path("app/", appdist.index, name="app"),
-    path("devices/", devices.index, name="devices"),
-    path("app/download/<str:platform>/", appdist.download, name="app_download"),
-    path("download/", appdist.ways_to_try, name="downloads"),
+    path(_("devices/"), devices.index, name="devices"),
+    path(_("app/download/<str:platform>/"), appdist.download, name="app_download"),
+    path(_("download/"), appdist.ways_to_try, name="downloads"),
     # The demo hubs: the door (GET, never creates), the start (POST,
     # limited per address) and the way back from the demo's /auth/login with its state (never indexed).
     path("demo/", demo.index, name="demo"),
-    path("demo/start/", demo.start, name="demo_start"),
-    path("demo/enter/", demo.enter, name="demo_enter"),
+    path(_("demo/start/"), demo.start, name="demo_start"),
+    path(_("demo/enter/"), demo.enter, name="demo_enter"),
     # How the browser's demo is going, which the door's page asks while the Hub prepares it (JSON, never indexed).
-    path("demo/status/", demo.status, name="demo_status"),
+    path(_("demo/status/"), demo.status, name="demo_status"),
     # The same door at the address the old stack handed out: /demo/ was once a permanent redirect
     # that browsers keep. It serves the page itself (never a redirect) and names /demo/ as canonical.
-    path("try/", demo.index, name="demo_try"),
+    path(_("try/"), demo.index, name="demo_try"),
     # Legal pages (the terms read Plan).
-    path("legal/privacy/", legal.privacy, name="privacy"),
-    path("legal/terms/", legal.terms, name="terms"),
+    path(_("legal/privacy/"), legal.privacy, name="privacy"),
+    path(_("legal/terms/"), legal.terms, name="terms"),
     path("legal/cookies/", legal.cookies, name="cookies"),
-    path("legal/legal-notice/", legal.legal_notice, name="legal_notice"),
+    path(_("legal/legal-notice/"), legal.legal_notice, name="legal_notice"),
     # Art. 13.2/13.3 RRSIF: the declaración responsable and the archive of every version. The route
-    # carries the Spanish legal term on purpose: it is what the customer, the reseller or the AEAT
+    # carries the Spanish legal term on purpose, in both languages: it is what the customer, the reseller or the AEAT
     # look up.
     path(
         "legal/declaracion-responsable/",
@@ -134,21 +152,15 @@ urlpatterns = [
     # The app store: each tab is its own URL. An app id is its label in the Hub.
     path("apps/", store.store, name="store"),
     path("apps/<slug:app_id>/", store.store_detail, name="store_detail"),
-    path("apps/<slug:app_id>/docs/", store.store_docs, name="store_docs"),
-    # Its old addresses, already indexed: 301 (the marketplace's keep their query).
-    path("marketplace/", store.marketplace, name="marketplace"),
-    path("marketplace/<slug:app_id>/", store.marketplace, name="marketplace_detail"),
-    path("solutions/", store.to_store, name="solutions"),
-    path("solutions/<slug:slug>/", store.to_store, name="solutions_detail"),
-    path("modules/", store.to_store, name="modules"),
+    path(_("apps/<slug:app_id>/docs/"), store.store_docs, name="store_docs"),
     # The business types: their list and one page each, by code (a retired code answers 301).
-    path("industries/", industries.index, name="industries_index"),
-    path("industries/<slug:slug>/", industries.detail, name="industries_detail"),
+    path(_("industries/"), industries.index, name="industries_index"),
+    path(_("industries/<slug:slug>/"), industries.detail, name="industries_detail"),
     # The pages that read Plan: the home, the contact page and its form, the plans on sale and one
     # page per plan.
     path("", landing.home, name="home"),
-    path("contact/", landing.contact, name="contact"),
-    path("contact/submit/", landing.contact_submit, name="contact_submit"),
-    path("pricing/", pricing.index, name="pricing"),
-    path("pricing/<slug:slug>/", pricing.detail, name="pricing_detail"),
+    path(_("contact/"), landing.contact, name="contact"),
+    path(_("contact/submit/"), landing.contact_submit, name="contact_submit"),
+    path(_("pricing/"), pricing.index, name="pricing"),
+    path(_("pricing/<slug:slug>/"), pricing.detail, name="pricing_detail"),
 ]

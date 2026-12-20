@@ -23,6 +23,7 @@ import pytest
 from django.conf import settings
 
 from hubs.tests.test_plan_catalogue import promises_a_recovery_without_what_it_keeps
+from public.tests.pages import address
 
 PUBLIC_TEMPLATES = Path(settings.BASE_DIR) / "public" / "templates"
 CATALOG = Path(settings.BASE_DIR) / "public" / "locale" / "es" / "LC_MESSAGES" / "django.po"
@@ -120,8 +121,7 @@ def test_the_patterns_catch_the_sentences_that_were_actually_written(sentence):
 @pytest.mark.parametrize("path", PAGES_WITH_THE_PROMISE)
 def test_the_pages_promise_what_aurora_does(client, path, language):
     """aws-next: Aurora backs up continuously, ``backup_retention_period = 14``."""
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    response = client.get(address(path, language))
 
     assert response.status_code == 200
     assert PROMISE[language] in response.content.decode()

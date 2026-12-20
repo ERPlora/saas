@@ -1,5 +1,8 @@
 """``/sitemap.xml``: it lists only pages that exist (``StaticPagesSitemap.pages``, and the store's sitemaps in
 ``SITEMAPS``), and the guard below fails the day an entry points to a page that does not answer 200.
+
+Each page is listed at its address in every language (English without a prefix, Spanish under ``/es/``), each entry
+naming all of them with ``xhtml:link`` alternates and English as ``x-default``.
 """
 
 import re
@@ -19,8 +22,8 @@ HOST = "localhost:8001"
 
 @pytest.fixture
 def a_registered_page(monkeypatch):
-    """A page in the static sitemap: llms.txt stands in for any public page."""
-    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:llms_txt", 0.7),))
+    """A page in the static sitemap: «About» stands in for any public page."""
+    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:about", 0.7),))
 
 
 @pytest.mark.django_db
@@ -37,7 +40,7 @@ def test_the_sitemap_is_xml(client):
 def test_a_page_is_listed_on_the_requests_host_over_https_with_its_priority(client):
     body = client.get("/sitemap.xml", HTTP_HOST=HOST).content.decode()
 
-    assert "<loc>https://localhost:8001/llms.txt</loc>" in body
+    assert "<loc>https://localhost:8001/about/</loc>" in body
     assert "<priority>0.7</priority>" in body
     assert "<changefreq>monthly</changefreq>" in body
 
@@ -48,15 +51,16 @@ def test_without_a_request_the_host_is_the_public_one(settings):
     sitemap = StaticPagesSitemap()
 
     assert [url["location"] for url in sitemap.get_urls()] == [
-        "https://erplora.com/llms.txt"
+        "https://erplora.com/about/",
+        "https://erplora.com/es/sobre-nosotros/",
     ]
 
 
 def _locations():
+    """The path of every entry of every sitemap, in every language."""
     for sitemap_class in SITEMAPS.values():
-        sitemap = sitemap_class(HOST)
-        for item in sitemap.items():
-            yield sitemap.location(item)
+        for url in sitemap_class(HOST).get_urls():
+            yield url["location"].removeprefix(f"https://{HOST}")
 
 
 @pytest.mark.django_db
@@ -75,7 +79,35 @@ def test_no_listed_page_is_private():
 def test_the_sitemap_is_built_from_the_registry():
     # The store's sections are tested in test_store.py.
     assert SITEMAPS["static"] is StaticPagesSitemap
-    assert reverse("public:sitemap") == "/sitemap.xml"
+    assert reverse("sitemap") == "/sitemap.xml"
+
+
+def _alternates(body: str) -> dict[str, dict[str, str]]:
+    """``{loc: {hreflang: href}}`` of every ``<url>`` of the sitemap."""
+    return {
+        re.search(r"<loc>([^<]+)</loc>", url).group(1): dict(
+            re.findall(r'<xhtml:link rel="alternate" hreflang="([\w-]+)" href="([^"]+)"', url)
+        )
+        for url in re.findall(r"<url>(.*?)</url>", body, re.DOTALL)
+    }
+
+
+@pytest.mark.django_db
+def test_each_page_is_listed_in_every_language_naming_the_others(client):
+    make_doc(make_app("invoice"), "es")
+    entries = _alternates(client.get("/sitemap.xml", HTTP_HOST=HOST).content.decode())
+
+    for path, spanish_path in (
+        ("/", "/es/"),
+        ("/pricing/", "/es/precios/"),
+        ("/legal/terms/", "/es/legal/condiciones/"),
+        ("/apps/invoice/", "/es/apps/invoice/"),
+        ("/apps/invoice/docs/", "/es/apps/invoice/documentacion/"),
+    ):
+        english, spanish = f"https://{HOST}{path}", f"https://{HOST}{spanish_path}"
+        names = {"en": english, "es": spanish, "x-default": english}
+        assert entries[english] == names, path
+        assert entries[spanish] == names, path
 
 
 def _lastmods(body: str) -> dict[str, str | None]:
@@ -101,6 +133,7 @@ def test_an_apps_pages_are_dated_by_its_spanish_documentation(client):
 
     assert lastmods[f"https://{HOST}/apps/invoice/"] == "2026-10-01"
     assert lastmods[f"https://{HOST}/apps/invoice/docs/"] == "2026-10-01"
+    assert lastmods[f"https://{HOST}/es/apps/invoice/documentacion/"] == "2026-10-01"
     assert lastmods[f"https://{HOST}/apps/inventory/"] is None
     assert f"https://{HOST}/apps/inventory/docs/" not in lastmods
 
@@ -115,6 +148,6 @@ def test_the_apps_section_reads_the_catalog_at_once():
         make_doc(make_app(f"app_{number}"), "es")
 
     with CaptureQueriesContext(connection) as five_apps:
-        assert len(AppDetailSitemap(HOST).get_urls()) == 10
+        assert len(AppDetailSitemap(HOST).get_urls()) == 20
 
     assert len(five_apps.captured_queries) == len(one_app.captured_queries)

@@ -1,0 +1,8 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+
+{% block content %}{% autoescape off %}{% blocktrans %}Type this code in ERPlora to confirm {{ email }} as the email of your account:{% endblocktrans %}
+
+{{ code }}
+
+{% blocktrans %}It works for {{ minutes }} minutes. If you did not ask for it, ignore this mail: nothing changes.{% endblocktrans %}{% endautoescape %}{% endblock content %}

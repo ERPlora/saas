@@ -4,7 +4,8 @@
 import pytest
 from django.test import Client
 
-from public.tests.demo_pages import DOOR, START, demo_calls, page, spanish, state_of
+from public.tests.demo_pages import DOOR, START, demo_calls, page, state_of
+from public.tests.pages import address
 
 pytestmark = pytest.mark.usefixtures("demo_settings")
 
@@ -78,7 +79,7 @@ def test_the_door_says_the_check_failed(client):
 
 @pytest.mark.django_db
 def test_the_failed_check_speaks_spanish(client):
-    html = page(spanish(client).get(DOOR, {"state": "unverified"}))
+    html = page(client.get(address(DOOR, "es"), {"state": "unverified"}))
 
     assert "No hemos podido comprobar que eres una persona. Vuelve a intentarlo." in html
 

@@ -5,6 +5,8 @@ pricing, industries, the app pages) test the blocks they render in their own fil
 import json
 from decimal import Decimal
 
+from django.utils import translation
+
 from public.structured_data import (
     app_software_application,
     faq_page,
@@ -183,3 +185,40 @@ class TestOperatingSystems:
         assert served == {"windows", "linux"}
         assert all(platform in systems for platform in served)
         assert "macos" not in systems and "ios" not in systems.split(", ")
+
+
+class TestEachLanguage:
+    """A Spanish page carries its blocks in Spanish, naming its Spanish addresses."""
+
+    LOGO = f"{BASE}/static/img/logo.png"
+
+    def test_the_organization(self):
+        english = organization(BASE, self.LOGO)
+        with translation.override("es"):
+            spanish = organization(BASE, self.LOGO)
+
+        assert spanish["url"] == f"{BASE}/es/"
+        assert spanish["contactPoint"]["url"] == f"{BASE}/es/contacto/"
+        assert spanish["description"] != english["description"]
+
+    def test_the_application(self):
+        english = software_application(BASE, Decimal("7.77"), 12)
+        with translation.override("es"):
+            spanish = software_application(BASE, Decimal("7.77"), 12)
+
+        assert spanish["url"] == f"{BASE}/es/"
+        assert spanish["offers"]["url"] == f"{BASE}/es/precios/"
+        assert spanish["description"] != english["description"]
+        assert set(spanish["featureList"]).isdisjoint(english["featureList"])
+
+    def test_the_industry_page_offers_the_spanish_plans(self):
+        with translation.override("es"):
+            block = industry_software_application(
+                BASE,
+                name="ERPlora — Restaurante",
+                url=f"{BASE}/es/sectores/restaurant/",
+                description="d",
+                cheapest_price=Decimal("7.77"),
+            )
+
+        assert block["offers"]["url"] == f"{BASE}/es/precios/"

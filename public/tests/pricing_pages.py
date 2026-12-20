@@ -16,6 +16,7 @@ from decimal import Decimal
 from django.conf import settings
 
 from hubs.models import Plan
+from public.tests.pages import address
 
 INDEX = "/pricing/"
 
@@ -33,9 +34,7 @@ def make_plan(slug: str, *, trial_days: int = 0, features=None, **fields) -> Pla
 
 
 def get(client, path: str = INDEX, language: str | None = None):
-    if language:
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    response = client.get(address(path, language or settings.LANGUAGE_CODE))
     assert response.status_code == 200, path
     return response
 
