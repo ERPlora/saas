@@ -1425,7 +1425,7 @@ msgstr "Cerrar sesión"
 
 #: django/db/models/fields/__init__.py
 msgid "- Select an option -"
-msgstr "- Seleccione una opción -"
+msgstr "- Selecciona una opción -"
 
 #: django/db/models/fields/__init__.py
 #, python-format
@@ -1517,6 +1517,103 @@ msgid "This list has more than %(most)s row, the most a download takes: filter i
 msgid_plural "This list has more than %(most)s rows, the most a download takes: filter it more."
 msgstr[0] "Esta lista tiene más de %(most)s fila, el máximo de una descarga: filtra más."
 msgstr[1] "Esta lista tiene más de %(most)s filas, el máximo de una descarga: filtra más."
+
+#: allauth/account/adapter.py
+msgid "This account is currently inactive."
+msgstr "Esta cuenta está desactivada."
+
+#: allauth/account/adapter.py
+msgid "You cannot remove your primary email address."
+msgstr "No puedes quitar tu correo electrónico principal."
+
+#: allauth/account/adapter.py
+msgid "This email address is already associated with this account."
+msgstr "Este correo electrónico ya está en tu cuenta."
+
+#: allauth/account/adapter.py
+msgid "The email address and/or password you specified are not correct."
+msgstr "El correo electrónico o la contraseña no son correctos."
+
+#: allauth/account/adapter.py
+msgid "The phone number and/or password you specified are not correct."
+msgstr "El teléfono o la contraseña no son correctos."
+
+#: allauth/account/adapter.py
+msgid "A user is already registered with this email address."
+msgstr "Ya hay una cuenta con este correo electrónico."
+
+#: allauth/account/adapter.py
+msgid "Please type your current password."
+msgstr "Escribe tu contraseña actual."
+
+#: allauth/account/adapter.py
+msgid "Incorrect code."
+msgstr "El código no es correcto."
+
+#: allauth/account/adapter.py
+msgid "Incorrect password."
+msgstr "La contraseña no es correcta."
+
+#: allauth/account/adapter.py
+msgid "Invalid or expired key."
+msgstr "El enlace no es válido o ha caducado."
+
+#: allauth/account/adapter.py
+msgid "Invalid login."
+msgstr "No se ha podido iniciar sesión."
+
+#: allauth/account/adapter.py
+msgid "The password reset token was invalid."
+msgstr "El enlace para restablecer la contraseña no es válido."
+
+#: allauth/account/adapter.py
+#, python-format
+msgid "You cannot add more than %d email addresses."
+msgstr "No puedes añadir más de %d correos electrónicos."
+
+#: allauth/account/adapter.py
+msgid "A user is already registered with this phone number."
+msgstr "Ya hay una cuenta con este teléfono."
+
+#: allauth/account/adapter.py
+msgid "Too many failed login attempts. Try again later."
+msgstr "Demasiados intentos fallidos. Vuelve a intentarlo más tarde."
+
+#: allauth/account/adapter.py
+msgid "The email address is not assigned to any user account."
+msgstr "Ninguna cuenta tiene este correo electrónico."
+
+#: allauth/account/adapter.py
+msgid "The phone number is not assigned to any user account."
+msgstr "Ninguna cuenta tiene este teléfono."
+
+#: allauth/account/adapter.py
+msgid "Your primary email address must be verified."
+msgstr "Tienes que confirmar tu correo electrónico principal."
+
+#: allauth/account/adapter.py
+msgid "Username can not be used. Please use other username."
+msgstr "Ese nombre de usuario no se puede usar: elige otro."
+
+#: allauth/account/adapter.py
+msgid "The username and/or password you specified are not correct."
+msgstr "El usuario o la contraseña no son correctos."
+
+#: allauth/account/adapter.py
+msgid "A user with that username already exists."
+msgstr "Ya hay una cuenta con ese nombre de usuario."
+
+#: allauth/account/adapter.py
+msgid "Please select only one."
+msgstr "Elige solo uno."
+
+#: allauth/account/adapter.py
+msgid "The new value must be different from the current one."
+msgstr "El valor nuevo tiene que ser distinto del actual."
+
+#: allauth/account/adapter.py
+msgid "Be patient, you are sending too many requests."
+msgstr "Ten paciencia: estás enviando demasiadas peticiones."
 
 #. Where an account first came from (accounts.SignupOrigin and its column in the admin).
 msgid "campaign source"
