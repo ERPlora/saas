@@ -30,11 +30,11 @@
 
         <p>
           {% blocktrans trimmed %}
-          ERPLORA CLOUD S.L., with Tax ID (CIF) B27593136 and registered address at Avda
-          Lisboa 17, Pta. C, 28822 Coslada (Madrid) (hereinafter, "ERPlora"), provides
+          ERPLORA CLOUD S.L., with Tax ID (CIF) B27593136 (hereinafter, "ERPlora"), provides
           cloud-based business management services (SaaS) through https://erplora.com
           and the <em>*.erplora.com</em> hubs.
           {% endblocktrans %}
+          {% trans "Its registered office is stated in the" %} <a href="{% url 'public:legal_notice' %}" class="text-primary">{% trans "Legal Notice" %}</a>.
         </p>
         {% if custom_domain_plan_count %}
         <p>

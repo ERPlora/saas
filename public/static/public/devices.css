@@ -75,8 +75,8 @@
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--ion-color-primary, #1496d6);
-  background: color-mix(in oklab, var(--ion-color-primary, #1496d6) 14%, transparent);
+  color: var(--ion-color-primary, #0091ce);
+  background: color-mix(in oklab, var(--ion-color-primary, #0091ce) 14%, transparent);
 }
 .ep-devices-steps__icon {
   display: inline-grid;

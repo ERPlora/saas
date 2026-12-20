@@ -44,7 +44,7 @@
 }
 
 .ep-store-filters__chip:focus-visible {
-  outline: 2px solid var(--ep-primary, var(--ion-color-primary, #1496d6));
+  outline: 2px solid var(--ep-primary, var(--ion-color-primary, #0091ce));
   outline-offset: 2px;
 }
 
@@ -114,7 +114,7 @@
 
 .ep-store-hero__back:hover,
 .ep-store-hero__back:focus-visible {
-  color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+  color: var(--ep-primary, var(--ion-color-primary, #0091ce));
 }
 
 .ep-store-hero__access {
@@ -143,8 +143,8 @@
   width: 4.5rem;
   height: 4.5rem;
   border-radius: 1.1rem;
-  color: var(--ion-color-primary, #1496d6);
-  background: color-mix(in oklab, var(--ion-color-primary, #1496d6) 12%, transparent);
+  color: var(--ion-color-primary, #0091ce);
+  background: color-mix(in oklab, var(--ion-color-primary, #0091ce) 12%, transparent);
 }
 
 .ep-store-hero__icon svg {
@@ -196,7 +196,7 @@
 }
 
 .ep-store-tabs__tab[aria-current='page'] {
-  color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+  color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   border-bottom-color: currentColor;
 }
 
@@ -249,8 +249,8 @@
   height: 2rem;
   margin-inline-end: 0.75rem;
   border-radius: 0.6rem;
-  color: var(--ion-color-primary, #1496d6);
-  background: color-mix(in oklab, var(--ion-color-primary, #1496d6) 12%, transparent);
+  color: var(--ion-color-primary, #0091ce);
+  background: color-mix(in oklab, var(--ion-color-primary, #0091ce) 12%, transparent);
 }
 
 .ep-store-required__icon svg {

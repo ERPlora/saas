@@ -1,6 +1,6 @@
 /* ep-inline-feedback (public/components/inline_feedback.html): port of <ok-inline-feedback>. */
 .ep-inline-feedback {
-  --ep-tone: var(--ion-color-primary, #3880ff);
+  --ep-tone: var(--ion-color-primary, #0091ce);
   position: relative;
   display: flex;
   align-items: flex-start;
