@@ -6,17 +6,15 @@
 // downloads, every purchase link is a store's search that opens in a new tab (nothing is clicked here: the stores
 // are other companies' websites), the menus reach the page, and it speaks Spanish. The captures stay in
 // `.artifacts/devices/` for review.
-import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Page } from '@playwright/test';
 
 import { horizontalOverflow } from './horizontal-overflow';
 import { expect, test } from './public-test';
-import { ARTIFACTS, watch } from './public-web';
+import { WIDTHS, captureAtEveryWidth, shotsFolder, watch } from './public-web';
 
-const SHOTS = join(ARTIFACTS, 'devices');
-const WIDTHS = [390, 820, 1440];
+const SHOTS = 'devices';
 const TABLETS = ['TECLAST T70', 'Lenovo Idea Tab Plus'];
 const PRINTERS = [
   'Epson TM-T20IV Ethernet',
@@ -27,19 +25,6 @@ const PRINTERS = [
   'iggual TP9000',
   'iggual TP EASY 80 WiFi',
 ];
-
-/** The page loaded at each width, captured whole as `devices-<language>-<width>.png`. */
-async function captureAtEveryWidth(page: Page, language: string) {
-  mkdirSync(SHOTS, { recursive: true });
-  for (const width of WIDTHS) {
-    await page.setViewportSize({ width, height: 900 });
-    // A fresh load at each width: a full-page capture of a resized page repeats its top.
-    await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expectTheKitPhotoInsideThePage(page);
-    await page.screenshot({ path: join(SHOTS, `devices-${language}-${width}.png`), fullPage: true });
-  }
-}
 
 /** The kit photo has loaded, fits the width of the page and nothing scrolls sideways. */
 async function expectTheKitPhotoInsideThePage(page: Page) {
@@ -113,7 +98,7 @@ test('the page lists the tablets and the printers and links each one to the stor
   await expect(page.locator('#remote-support').getByRole('link', { name: 'Quick Assist' })).toBeVisible();
   await expect(page.locator('#remote-support').getByRole('link', { name: 'Chrome Remote Desktop' })).toBeVisible();
 
-  await captureAtEveryWidth(page, 'en');
+  await captureAtEveryWidth(page, { folder: SHOTS, name: 'devices-en' }, expectTheKitPhotoInsideThePage);
   await clean('/devices/ in English');
 });
 
@@ -122,8 +107,7 @@ test('the menus and the app page lead to it', async ({ page }) => {
   // Reduced motion: the scroll reveal shows the hardware block at once, so the capture has it.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/app/');
-  mkdirSync(SHOTS, { recursive: true });
-  await page.locator('#hardware').screenshot({ path: join(SHOTS, 'app-hardware-en.png') });
+  await page.locator('#hardware').screenshot({ path: join(shotsFolder(SHOTS), 'app-hardware-en.png') });
 
   await page.locator('#hardware').getByRole('link', { name: /which tablets, printers and cash drawers to buy/ }).click();
 
@@ -152,13 +136,13 @@ test.describe('in Spanish', () => {
     await expect(page.locator('#receipt-printers').getByText('Recomendadas: se enchufan y funcionan')).toBeVisible();
     await expect(page.locator('#receipt-printers').getByText('Compatibles: la app de ERPlora las configura')).toBeVisible();
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
-    await captureAtEveryWidth(page, 'es');
+    await captureAtEveryWidth(page, { folder: SHOTS, name: 'devices-es' }, expectTheKitPhotoInsideThePage);
     await clean('/devices/ in Spanish');
   });
 
   test('the dock shows itself whole and its underside inside its card, in light and in dark', async ({ page }) => {
     const clean = await watch(page);
-    mkdirSync(SHOTS, { recursive: true });
+    const shots = shotsFolder(SHOTS);
     for (const colorScheme of ['light', 'dark'] as const) {
       // Reduced motion: the scroll reveal shows the block at once, so the capture has it.
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -167,7 +151,7 @@ test.describe('in Spanish', () => {
         await page.goto('/devices/');
         await expect(page.locator('#dock').getByRole('img', { name: 'Render del dock de ERPlora con sus imanes.' })).toBeAttached();
         await expectTheDockPicturesInsideTheCard(page);
-        await page.locator('#dock').screenshot({ path: join(SHOTS, `dock-${colorScheme}-${width}.png`) });
+        await page.locator('#dock').screenshot({ path: join(shots, `dock-${colorScheme}-${width}.png`) });
       }
     }
     await clean('the pictures of the dock');

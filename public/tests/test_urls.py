@@ -70,6 +70,7 @@ PUBLIC_SEGMENTS = (
     "documentation",
     "support",
     "help",
+    "guides",
     "contact",
     "download",
     "demo",

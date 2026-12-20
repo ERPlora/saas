@@ -20,7 +20,7 @@ from public import indexnow, language, seo, sitemaps
 from public import declaracion, legal
 from public import store
 from public import industries
-from public import appdist, company, compliance, devices, product, resources
+from public import appdist, company, compliance, devices, guides, product, resources
 from public import help as help_center
 from public import demo, landing, pricing
 
@@ -55,6 +55,7 @@ PUBLIC_PREFIXES = (
     "documentation",
     "support",
     "help",
+    "guides",
     "contact",
     "download",
     "demo",
@@ -110,6 +111,12 @@ urlpatterns = [
     path(_("compliance/"), compliance.index, name="compliance"),
     path(_("support/"), resources.support, name="support"),
     path(_("help/"), help_center.help_center, name="help"),
+    # The buyer's guides: their index and one page each, every one with its own words in each language.
+    path(_("guides/"), guides.index, name="guides"),
+    *(
+        path(guide.route, guides.detail, {"guide_id": guide.id}, name=guide.route_name)
+        for guide in guides.GUIDES
+    ),
     # The installable app: its page, its only download door and the ways to try ERPlora.
     path("app/", appdist.index, name="app"),
     path(_("devices/"), devices.index, name="devices"),

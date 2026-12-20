@@ -4190,3 +4190,60 @@ msgstr "precios/"
 #: urls.py
 msgid "pricing/<slug:slug>/"
 msgstr "precios/<slug:slug>/"
+
+#: templates/public/partials/footer_links.html templates/public/guides/index.html
+msgid "Guides"
+msgstr "Guías"
+
+#: templates/public/guides/index.html
+msgid "Guides for choosing your POS and ERP"
+msgstr "Guías para elegir tu TPV y tu ERP"
+
+#: templates/public/guides/index.html
+msgid "Guides for choosing your POS and ERP."
+msgstr "Guías para elegir tu TPV y tu ERP."
+
+#: templates/public/guides/index.html
+msgid "Plain answers for bars, restaurants, salons and small businesses in Spain: VeriFactu, how to choose a POS or salon software, and what a modular ERP and its AI assistant do."
+msgstr "Respuestas claras para bares, restaurantes, peluquerías y pymes de España: VeriFactu, cómo elegir un TPV o un programa de peluquería y qué hacen un ERP modular y su asistente de IA."
+
+#: templates/public/guides/detail.html
+msgid "Guide"
+msgstr "Guía"
+
+#: templates/public/guides/detail.html
+#, python-format
+msgid "Updated on %(updated)s by the team that makes ERPlora."
+msgstr "Actualizada el %(updated)s por el equipo que desarrolla ERPlora."
+
+#: templates/public/guides/detail.html
+msgid "All guides"
+msgstr "Todas las guías"
+
+#: urls.py
+msgid "guides/"
+msgstr "guias/"
+
+#: guides.py
+msgid "guides/what-is-verifactu/"
+msgstr "guias/que-es-verifactu/"
+
+#: guides.py
+msgid "guides/how-to-choose-a-restaurant-pos/"
+msgstr "guias/como-elegir-tpv-bar-restaurante/"
+
+#: guides.py
+msgid "guides/how-to-choose-salon-software/"
+msgstr "guias/como-elegir-programa-peluqueria/"
+
+#: guides.py
+msgid "guides/what-is-a-modular-erp/"
+msgstr "guias/que-es-un-erp-modular/"
+
+#: guides.py
+msgid "guides/ai-assistant-in-an-erp/"
+msgstr "guias/asistente-ia-en-un-erp/"
+
+#: guides.py
+msgid "guides/how-to-compare-hospitality-pos/"
+msgstr "guias/como-comparar-tpv-hosteleria/"
