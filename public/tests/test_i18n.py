@@ -1,10 +1,11 @@
-"""The public web's address per language: English at the addresses it always had, Spanish under ``/es/``.
+"""The public web's address per language: English at the addresses it always had, Spanish under ``/es/`` with its
+words in Spanish (``/pricing/`` and ``/es/precios/``).
 
 Google crawls without ``Accept-Language`` and keeps one language per address, so every page of the public web has
-its own Spanish address (Django's ``i18n_patterns``, English without a prefix) and names the other with ``hreflang``.
-A Spanish browser that never chose a language is sent to the Spanish address; a crawler, with no language, stays
-on the English one. The rest of the site (the panel, the sign-in, the API) keeps reading the language cookie, then
-``Accept-Language``, at its one address.
+its own Spanish address (Django's ``i18n_patterns`` with translated routes, English without a prefix) and names the
+other with ``hreflang``. A Spanish browser that never chose a language is sent to the Spanish address; a crawler,
+with no language, stays on the English one. The rest of the site (the panel, the sign-in, the API) keeps reading the
+language cookie, then ``Accept-Language``, at its one address.
 """
 
 import re
@@ -13,43 +14,62 @@ import pytest
 from django.conf import settings
 from django.http import HttpResponse
 from django.test import RequestFactory
+from django.urls import URLPattern
+from django.utils import translation
 
 from apps.tests.factories import make_app, make_doc
+from public import urls as public_urls
 from public.i18n import PublicLocaleMiddleware
+from public.sitemaps import SITEMAPS
 
 pytestmark = pytest.mark.django_db
 
 SPANISH_BROWSER = {"HTTP_ACCEPT_LANGUAGE": "es-ES,es;q=0.9,en;q=0.8"}
 SHELL = '<div id="app"></div>'
 
-#: Every kind of page of the public web, at its English address.
-PAGES = (
-    "/",
-    "/pricing/",
-    "/features/",
-    "/security/",
-    "/updates/",
-    "/about/",
-    "/collaborate/",
-    "/compliance/",
-    "/industries/",
-    "/industries/hair_salon/",
-    "/app/",
-    "/devices/",
-    "/download/",
-    "/demo/",
-    "/contact/",
-    "/help/",
-    "/support/",
-    "/apps/",
-    "/apps/invoice/",
-    "/apps/invoice/docs/",
-    "/legal/privacy/",
-    "/legal/terms/",
-    "/legal/cookies/",
-    "/legal/legal-notice/",
-    "/legal/declaracion-responsable/",
-)
+#: Every kind of page of the public web: its English address and its Spanish one. Identifiers (an app's id, a
+#: business type's code, a plan's slug) stay as they are; the declaración responsable is named in Spanish in both.
+PAGES = {
+    "/": "/es/",
+    "/pricing/": "/es/precios/",
+    "/features/": "/es/caracteristicas/",
+    "/security/": "/es/seguridad/",
+    "/updates/": "/es/actualizaciones/",
+    "/about/": "/es/sobre-nosotros/",
+    "/collaborate/": "/es/colabora/",
+    "/compliance/": "/es/cumplimiento/",
+    "/industries/": "/es/sectores/",
+    "/industries/hair_salon/": "/es/sectores/hair_salon/",
+    "/app/": "/es/app/",
+    "/devices/": "/es/dispositivos/",
+    "/download/": "/es/descargar/",
+    "/demo/": "/es/demo/",
+    "/contact/": "/es/contacto/",
+    "/help/": "/es/ayuda/",
+    "/support/": "/es/soporte/",
+    "/apps/": "/es/apps/",
+    "/apps/invoice/": "/es/apps/invoice/",
+    "/apps/invoice/docs/": "/es/apps/invoice/documentacion/",
+    "/legal/privacy/": "/es/legal/privacidad/",
+    "/legal/terms/": "/es/legal/condiciones/",
+    "/legal/cookies/": "/es/legal/cookies/",
+    "/legal/legal-notice/": "/es/legal/aviso-legal/",
+    "/legal/declaracion-responsable/": "/es/legal/declaracion-responsable/",
+}
+
+#: Routes whose words read the same in Spanish: no translation to forget.
+SAME_IN_SPANISH = {
+    "",
+    "app/",
+    "apps/",
+    "apps/<slug:app_id>/",
+    "blog/",
+    "demo/",
+    "legal/cookies/",
+    "legal/declaracion-responsable/",
+    "legal/declaracion-responsable/<str:version>/",
+    "legal/declaracion-responsable/<str:version>/pdf/",
+}
 
 
 @pytest.fixture(autouse=True)
@@ -97,10 +117,10 @@ def canonical(html: str) -> str:
 SAME_IN_BOTH = {("/apps/", "title")}
 
 
-@pytest.mark.parametrize("path", PAGES)
-def test_the_spanish_address_answers_in_spanish_without_cookie_nor_header(client, path):
+@pytest.mark.parametrize(("path", "spanish_path"), PAGES.items())
+def test_the_spanish_address_answers_in_spanish_without_cookie_nor_header(client, path, spanish_path):
     english = html_of(client, path)
-    spanish = html_of(client, f"/es{path}")
+    spanish = html_of(client, spanish_path)
 
     assert '<html lang="en"' in english
     assert '<html lang="es"' in spanish
@@ -109,13 +129,13 @@ def test_the_spanish_address_answers_in_spanish_without_cookie_nor_header(client
             assert in_english != in_spanish, f"{path}: the {part} is not translated ({in_english!r})"
 
 
-@pytest.mark.parametrize("path", PAGES)
-def test_each_variant_is_its_own_canonical_and_names_the_other(client, path):
+@pytest.mark.parametrize(("path", "spanish_path"), PAGES.items())
+def test_each_variant_is_its_own_canonical_and_names_the_other(client, path, spanish_path):
     english = html_of(client, path)
-    spanish = html_of(client, f"/es{path}")
+    spanish = html_of(client, spanish_path)
     names = {
         "en": f"https://testserver{path}",
-        "es": f"https://testserver/es{path}",
+        "es": f"https://testserver{spanish_path}",
         "x-default": f"https://testserver{path}",
     }
 
@@ -125,12 +145,51 @@ def test_each_variant_is_its_own_canonical_and_names_the_other(client, path):
     assert canonical(spanish) == names["es"]
 
 
+@pytest.mark.parametrize(
+    "path", [f"/es{path}" for path, spanish_path in PAGES.items() if f"/es{path}" != spanish_path]
+)
+def test_an_english_address_under_es_is_no_page(client, path):
+    """Only the Spanish words answer under ``/es/``: an English address there would be a copy of the page."""
+    assert client.get(path).status_code == 404
+
+
+def test_every_route_of_the_public_web_has_its_spanish_words():
+    """A page added with an English route and no Spanish one fails here, unless its words are Spanish too."""
+    untranslated = []
+    for pattern in public_urls.urlpatterns:
+        assert isinstance(pattern, URLPattern), pattern
+        with translation.override("en"):
+            english = str(pattern.pattern)
+        with translation.override("es"):
+            spanish = str(pattern.pattern)
+        if english == spanish and english not in SAME_IN_SPANISH:
+            untranslated.append(english)
+        if english != spanish:
+            assert re.fullmatch(r"[a-z0-9/<>:_-]*", spanish), f"{spanish!r}: lowercase, hyphens, no accents"
+
+    assert untranslated == []
+
+
+def test_every_page_of_the_sitemap_answers_in_both_languages_naming_the_other(client):
+    """Driven by the sitemap, so a page listed tomorrow is checked too."""
+    entries = [url for sitemap_class in SITEMAPS.values() for url in sitemap_class("testserver").get_urls()]
+    assert entries
+
+    for entry in entries:
+        path = entry["location"].removeprefix("https://testserver")
+        names = {alternate["lang_code"]: alternate["location"] for alternate in entry["alternates"]}
+        language = "es" if path == names["es"].removeprefix("https://testserver") else "en"
+        html = html_of(client, path)
+        assert f'<html lang="{language}"' in html, path
+        assert alternates(html) == names, path
+
+
 def test_the_demo_door_keeps_its_canonical_in_each_language(client):
     assert canonical(html_of(client, "/try/")) == "https://testserver/demo/"
-    assert canonical(html_of(client, "/es/try/")) == "https://testserver/es/demo/"
+    assert canonical(html_of(client, "/es/probar/")) == "https://testserver/es/demo/"
 
 
-@pytest.mark.parametrize("path", ["/es/pricing/nope/", "/es/nope/", "/pricing/nope/"])
+@pytest.mark.parametrize("path", ["/es/precios/nope/", "/es/nope/", "/pricing/nope/"])
 def test_a_page_that_is_not_found_names_no_other_language(client, path):
     response = client.get(path)
 
@@ -140,7 +199,7 @@ def test_a_page_that_is_not_found_names_no_other_language(client, path):
 
 @pytest.mark.parametrize("path", ["/", "/pricing/", "/apps/invoice/", "/help/", "/legal/terms/"])
 def test_the_links_of_a_spanish_page_stay_in_spanish(client, path):
-    html = html_of(client, f"/es{path}")
+    html = html_of(client, PAGES[path])
     elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")
     links = [
         href for href in re.findall(r'href="(/[^"]*)"', html) if not href.startswith(elsewhere)
@@ -167,9 +226,10 @@ def test_a_client_without_a_language_reads_english(client):
     ("path", "spanish"),
     [
         ("/", "/es/"),
-        ("/pricing/?ref=mail", "/es/pricing/?ref=mail"),
+        ("/pricing/?ref=mail", "/es/precios/?ref=mail"),
         ("/apps/invoice/", "/es/apps/invoice/"),
-        ("/industries/hair_salon/", "/es/industries/hair_salon/"),
+        ("/industries/hair_salon/", "/es/sectores/hair_salon/"),
+        ("/try/", "/es/probar/"),
     ],
 )
 def test_a_spanish_browser_that_never_chose_is_sent_to_the_spanish_address(client, path, spanish):
@@ -192,13 +252,13 @@ def test_who_chose_spanish_is_sent_to_the_spanish_address(client):
 
     response = client.get("/pricing/")
 
-    assert (response.status_code, response["Location"]) == (302, "/es/pricing/")
+    assert (response.status_code, response["Location"]) == (302, "/es/precios/")
 
 
 def test_the_spanish_address_answers_in_spanish_whatever_was_chosen(client):
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
 
-    assert '<html lang="es"' in html_of(client, "/es/pricing/")
+    assert '<html lang="es"' in html_of(client, "/es/precios/")
 
 
 def test_a_form_sent_to_an_unprefixed_address_is_never_redirected():

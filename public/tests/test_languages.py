@@ -17,8 +17,8 @@ def rendered(path: str) -> str:
 
 
 def test_a_page_names_its_address_in_every_language_and_english_as_the_default():
-    assert rendered("/es/pricing/") == (
-        "en=https://testserver/pricing/;es=https://testserver/es/pricing/;x-default=https://testserver/pricing/;"
+    assert rendered("/es/precios/") == (
+        "en=https://testserver/pricing/;es=https://testserver/es/precios/;x-default=https://testserver/pricing/;"
     )
 
 

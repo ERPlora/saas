@@ -42,7 +42,7 @@ def test_the_page_is_not_indexed(client, path):
 
 
 def test_the_url_names():
-    assert reverse("public:documentation") == "/documentation/"
+    assert reverse("documentation") == "/documentation/"
     assert reverse("public:support") == "/support/"
 
 

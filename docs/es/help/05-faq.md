@@ -26,7 +26,7 @@ Sí. Todos comparten la base de datos del negocio, sin copiar ni sincronizar nad
 
 ### ¿Puedo instalar ERPlora como una aplicación?
 
-Existe una única **aplicación de ERPlora** instalable, para escritorio y Android: es el mismo Hub, y la que llega a las impresoras de tiques y al cajón portamonedas; consulta [Opciones para probar ERPlora](/es/download/). En el móvil también puedes dejar el Hub en la pantalla de inicio: escanea el código QR del pie del menú lateral y añádelo desde el menú del navegador.
+Existe una única **aplicación de ERPlora** instalable, para escritorio y Android: es el mismo Hub, y la que llega a las impresoras de tiques y al cajón portamonedas; consulta [Opciones para probar ERPlora](/es/descargar/). En el móvil también puedes dejar el Hub en la pantalla de inicio: escanea el código QR del pie del menú lateral y añádelo desde el menú del navegador.
 
 ## Apps
 
@@ -59,4 +59,4 @@ Si algo falla, usa «Reportar un problema», en el menú de usuario, tanto en er
 
 Para una duda, para pedir ayuda o para preguntar antes de contratar un plan, abre «Soporte», en el mismo menú. Es un chat con una persona de nuestro equipo: escribes, adjuntas fotos, vídeos u otros archivos (hasta cinco por mensaje y 20 MB entre todos) y la respuesta te llega ahí mismo y a tu correo, desde el que también puedes contestar. La conversación es la misma en erplora.com y en todos tus negocios. En el Hub sale, igual que «Reportar un problema», si entraste con tu cuenta.
 
-Si no puedes entrar en tu cuenta, escríbenos desde la página de [Soporte](/es/support/). Nunca incluyas contraseñas, PIN, códigos de verificación ni certificados o claves privadas de firma en un mensaje de soporte.
+Si no puedes entrar en tu cuenta, escríbenos desde la página de [Soporte](/es/soporte/). Nunca incluyas contraseñas, PIN, códigos de verificación ni certificados o claves privadas de firma en un mensaje de soporte.

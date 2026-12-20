@@ -114,7 +114,7 @@ def test_the_public_files_stay_indexable(client):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("path", ["/es/", "/es/pricing/", "/es/legal/terms/"])
+@pytest.mark.parametrize("path", ["/es/", "/es/precios/", "/es/legal/condiciones/"])
 def test_the_spanish_pages_stay_indexable(client, path):
     response = client.get(path, HTTP_HOST=HOST)
 

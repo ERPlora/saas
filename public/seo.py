@@ -14,6 +14,7 @@ from django.views.decorators.http import require_safe
 
 from public import store
 from public.crawlers import ANSWER_ENGINE_AGENTS, private_prefixes
+from public.structured_data import VERIFACTU_IN_EVERY_PLAN
 
 #: Sections of llms.txt after the summary: ``(title, ((URL name, link text, note), …))``. Only
 #: pages that exist. An empty section is omitted. The apps
@@ -121,8 +122,8 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         "> ERPlora is a modular cloud ERP and POS for small businesses — restaurants, "
         "hair and beauty salons, and retail. You turn on only the apps you need; they all "
         "share one database, one interface and one login, so there are no integrations to "
-        "maintain. Spanish VeriFactu invoicing is built in, and a free desktop/mobile app "
-        "drives the counter's receipt printer and cash drawer.",
+        f"maintain. Spanish VeriFactu invoicing is built in, {VERIFACTU_IN_EVERY_PLAN} at no extra cost, and a "
+        "free desktop/mobile app drives the counter's receipt printer and cash drawer.",
         "",
         "Hosted in the EU. Free plan with no card; every plan includes all the apps, and paid "
         "plans add unlimited devices, more capacity and higher AI quotas. "

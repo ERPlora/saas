@@ -52,7 +52,7 @@ def test_without_a_request_the_host_is_the_public_one(settings):
 
     assert [url["location"] for url in sitemap.get_urls()] == [
         "https://erplora.com/about/",
-        "https://erplora.com/es/about/",
+        "https://erplora.com/es/sobre-nosotros/",
     ]
 
 
@@ -97,8 +97,14 @@ def test_each_page_is_listed_in_every_language_naming_the_others(client):
     make_doc(make_app("invoice"), "es")
     entries = _alternates(client.get("/sitemap.xml", HTTP_HOST=HOST).content.decode())
 
-    for path in ("/", "/pricing/", "/legal/terms/", "/apps/invoice/", "/apps/invoice/docs/"):
-        english, spanish = f"https://{HOST}{path}", f"https://{HOST}/es{path}"
+    for path, spanish_path in (
+        ("/", "/es/"),
+        ("/pricing/", "/es/precios/"),
+        ("/legal/terms/", "/es/legal/condiciones/"),
+        ("/apps/invoice/", "/es/apps/invoice/"),
+        ("/apps/invoice/docs/", "/es/apps/invoice/documentacion/"),
+    ):
+        english, spanish = f"https://{HOST}{path}", f"https://{HOST}{spanish_path}"
         names = {"en": english, "es": spanish, "x-default": english}
         assert entries[english] == names, path
         assert entries[spanish] == names, path
@@ -127,7 +133,7 @@ def test_an_apps_pages_are_dated_by_its_spanish_documentation(client):
 
     assert lastmods[f"https://{HOST}/apps/invoice/"] == "2026-10-01"
     assert lastmods[f"https://{HOST}/apps/invoice/docs/"] == "2026-10-01"
-    assert lastmods[f"https://{HOST}/es/apps/invoice/docs/"] == "2026-10-01"
+    assert lastmods[f"https://{HOST}/es/apps/invoice/documentacion/"] == "2026-10-01"
     assert lastmods[f"https://{HOST}/apps/inventory/"] is None
     assert f"https://{HOST}/apps/inventory/docs/" not in lastmods
 

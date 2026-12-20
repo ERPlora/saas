@@ -44,11 +44,14 @@ sin SSR y sin prefijo `/es/`; ronda 16 y spec `knowledge/raw/superpowers/specs/2
   `/set-language/` (como Stripe, Shopify o Square), que vuelve a la misma página en la dirección del idioma elegido.
 - **Una dirección por idioma (PUBLIC-F13, F14; 2026-12-20):** los buscadores rastrean sin `Accept-Language` y
   guardan un idioma por dirección, así que las páginas van en `i18n_patterns` de Django con
-  `prefix_default_language=False`: el inglés se queda en sus direcciones y el español pasa a `/es/…`.
+  `prefix_default_language=False`: el inglés se queda en sus direcciones y el español pasa a `/es/…`, con las
+  palabras de cada ruta traducidas (`path(_("pricing/"), …)` y su `es` en `public/locale/es`: `/es/precios/`).
+  `public/tests/test_i18n.py` falla si una ruta nueva no trae sus palabras en español.
   `public/i18n.py` hereda el `LocaleMiddleware` de Django para que la dirección decida el idioma solo en la web
   pública (el panel, el alta, la API y los correos siguen con la cookie y, si no, el navegador) y para mandar a
   `/es/…` a quien prefiere el español. El selector y los ficheros para máquinas (`robots.txt`, `llms.txt`,
-  `sitemap.xml`, la clave de IndexNow) se quedan fuera, en `unprefixed_urlpatterns` y sin espacio de nombres. El
+  `sitemap.xml`, la clave de IndexNow) y las direcciones viejas que solo redirigen se quedan fuera, en
+  `unprefixed_urlpatterns` y sin espacio de nombres. El
   mapa del sitio usa el `i18n` de los sitemaps de Django (`alternates` y `x_default`).
 - **Datos estructurados (PUBLIC-F14):** `OPERATING_SYSTEMS` = los sistemas que se distribuyen (web, Windows, Linux y
   Android).

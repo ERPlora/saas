@@ -17,7 +17,7 @@ from decimal import Decimal
 
 from django.urls import reverse
 from django.utils.safestring import SafeString, mark_safe
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 
 # `<`, `>` and `&` escaped as unicode: valid JSON, inert inside <script> (as Django's json_script).
 _SCRIPT_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"}
@@ -26,6 +26,9 @@ _SCRIPT_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"
 #: What the product runs on: the browser, the app for Windows and Linux (public/appdist.py) and Android
 #: through Google Play. No macOS build nor iOS app is published.
 OPERATING_SYSTEMS = "Web, Windows, Linux, Android"
+
+#: VeriFactu comes with every plan, Free included: the descriptions search engines and assistants read say so.
+VERIFACTU_IN_EVERY_PLAN = gettext_noop("included in every plan (Free too)")
 
 
 def json_ld(payload: dict) -> SafeString:
@@ -55,8 +58,9 @@ def organization(base: str, logo_url: str) -> dict:
         "logo": logo_url,
         "description": gettext(
             "ERPlora builds a modular cloud ERP and POS for small businesses — "
-            "restaurants, salons and retail — with Spanish VeriFactu invoicing built in."
-        ),
+            "restaurants, salons and retail — with Spanish VeriFactu invoicing built in, %(verifactu)s."
+        )
+        % {"verifactu": gettext(VERIFACTU_IN_EVERY_PLAN)},
         "areaServed": "ES",
         "contactPoint": {
             "@type": "ContactPoint",
@@ -87,9 +91,9 @@ def software_application(
             "Modular cloud ERP and POS for small businesses. Turn on only the apps "
             "you need — %(count)s of them, sharing one database, one interface and "
             "one login, with no integrations to maintain. Includes point of sale, "
-            "inventory, invoicing, appointments and Spanish VeriFactu compliance."
+            "inventory, invoicing, appointments and Spanish VeriFactu compliance, %(verifactu)s."
         )
-        % {"count": app_count},
+        % {"count": app_count, "verifactu": gettext(VERIFACTU_IN_EVERY_PLAN)},
         "featureList": [
             gettext("Point of sale (restaurant, salon, retail)"),
             gettext("Inventory and catalog"),

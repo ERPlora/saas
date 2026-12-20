@@ -16,6 +16,8 @@ from django.conf import settings
 from django.test import Client
 from django.urls import reverse
 
+from public.tests.pages import address
+
 URL = "/set-language/"
 HOST = "localhost:8001"
 
@@ -143,7 +145,7 @@ def test_an_external_next_goes_back_to_the_page_it_came_from(client):
         HTTP_REFERER=f"http://{HOST}/pricing/",
     )
 
-    assert (response.status_code, response.url) == (302, f"http://{HOST}/es/pricing/")
+    assert (response.status_code, response.url) == (302, f"http://{HOST}/es/precios/")
 
 
 @pytest.mark.django_db
@@ -164,7 +166,7 @@ FOOTER_SWITCHER = re.compile(r'<div class="ep-footer__language".*?</form>\s*</di
 
 def footer_switcher(client, path="/", language="en") -> str:
     """The switcher of ``path`` read at its address in ``language``."""
-    response = client.get(path if language == settings.LANGUAGE_CODE else f"/{language}{path}")
+    response = client.get(address(path, language))
     assert response.status_code == 200
     (switcher,) = FOOTER_SWITCHER.findall(response.content.decode())
     return switcher
@@ -214,11 +216,11 @@ def test_the_switcher_is_labelled_in_the_reading_language(client):
 @pytest.mark.parametrize(
     ("language", "next_url", "address"),
     [
-        ("en", "/es/pricing/?ref=footer", "/pricing/?ref=footer"),
+        ("en", "/es/precios/?ref=footer", "/pricing/?ref=footer"),
         ("en", "/es/", "/"),
-        ("es", "/pricing/", "/es/pricing/"),
-        ("es", "/apps/invoice/docs/", "/es/apps/invoice/docs/"),
-        ("es", "/es/pricing/", "/es/pricing/"),
+        ("es", "/pricing/", "/es/precios/"),
+        ("es", "/apps/invoice/docs/", "/es/apps/invoice/documentacion/"),
+        ("es", "/es/precios/", "/es/precios/"),
     ],
 )
 def test_the_same_page_comes_back_at_the_address_of_the_chosen_language(client, language, next_url, address):
@@ -230,7 +232,7 @@ def test_the_same_page_comes_back_at_the_address_of_the_chosen_language(client, 
 
 @pytest.mark.django_db
 def test_once_english_is_chosen_a_spanish_browser_reads_the_english_page(client):
-    client.post(URL, {"language": "en", "next": "/es/pricing/"}, HTTP_HOST=HOST)
+    client.post(URL, {"language": "en", "next": "/es/precios/"}, HTTP_HOST=HOST)
 
     response = client.get("/pricing/", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es-ES,es;q=0.9")
 
@@ -242,4 +244,4 @@ def test_once_english_is_chosen_a_spanish_browser_reads_the_english_page(client)
 def test_the_switcher_of_a_spanish_page_sends_its_own_address_back(client):
     switcher = footer_switcher(client, "/pricing/", language="es")
 
-    assert 'name="next" value="/es/pricing/"' in switcher
+    assert 'name="next" value="/es/precios/"' in switcher

@@ -303,7 +303,7 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
         },
         {
             "key": "limits",
-            "question": _("What happens when I reach my user or invoice limits?"),
+            "question": _("What happens when I reach the limits of my plan?"),
             "answer": _(
                 "There are no overage charges or surprise bills. We notify you as you "
                 "approach your plan's limits, and you can track your usage anytime from "
@@ -342,6 +342,15 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
                 "all the apps, so turning an app on or off never changes your bill. We don't "
                 "charge by usage — no per-transaction or metered fees — so your bill stays "
                 "predictable every month."
+            ),
+        },
+        {
+            "key": "verifactu",
+            "question": _("Is VeriFactu charged separately?"),
+            "answer": _(
+                "No. VeriFactu comes with every plan, Free included, at no extra cost. Once it is set up, every "
+                "invoice and receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax "
+                "Agency), except in the Basque Country and Navarre, which have their own systems."
             ),
         },
         {

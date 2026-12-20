@@ -198,7 +198,7 @@ class TestEachLanguage:
             spanish = organization(BASE, self.LOGO)
 
         assert spanish["url"] == f"{BASE}/es/"
-        assert spanish["contactPoint"]["url"] == f"{BASE}/es/contact/"
+        assert spanish["contactPoint"]["url"] == f"{BASE}/es/contacto/"
         assert spanish["description"] != english["description"]
 
     def test_the_application(self):
@@ -207,7 +207,7 @@ class TestEachLanguage:
             spanish = software_application(BASE, Decimal("7.77"), 12)
 
         assert spanish["url"] == f"{BASE}/es/"
-        assert spanish["offers"]["url"] == f"{BASE}/es/pricing/"
+        assert spanish["offers"]["url"] == f"{BASE}/es/precios/"
         assert spanish["description"] != english["description"]
         assert set(spanish["featureList"]).isdisjoint(english["featureList"])
 
@@ -216,9 +216,9 @@ class TestEachLanguage:
             block = industry_software_application(
                 BASE,
                 name="ERPlora — Restaurante",
-                url=f"{BASE}/es/industries/restaurant/",
+                url=f"{BASE}/es/sectores/restaurant/",
                 description="d",
                 cheapest_price=Decimal("7.77"),
             )
 
-        assert block["offers"]["url"] == f"{BASE}/es/pricing/"
+        assert block["offers"]["url"] == f"{BASE}/es/precios/"

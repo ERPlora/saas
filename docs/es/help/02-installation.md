@@ -24,4 +24,4 @@ Varios dispositivos pueden trabajar en el mismo negocio, y todos comparten su ba
 
 ## Empezar
 
-¿Aún no tienes un Hub? En la [página de opciones para probar ERPlora](/es/download/) puedes **crear un Hub gratuito** en la nube o **descargar la aplicación de ERPlora**. Ambos caminos pasan por el alta gratuita.
+¿Aún no tienes un Hub? En la [página de opciones para probar ERPlora](/es/descargar/) puedes **crear un Hub gratuito** en la nube o **descargar la aplicación de ERPlora**. Ambos caminos pasan por el alta gratuita.

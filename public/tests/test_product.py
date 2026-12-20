@@ -235,7 +235,7 @@ def test_updates_page_tells_you_that_you_can_walk_away(client):
 
 def test_updates_page_links_the_contract_clause(client):
     """A plain-language page that does not point at the binding text is marketing, not a policy."""
-    assert "/legal/terms/" in page(client, "/updates/", "es")
+    assert "/es/legal/condiciones/" in page(client, "/updates/", "es")
 
 
 def test_updates_page_closing_band_links_the_contract_clause(client):

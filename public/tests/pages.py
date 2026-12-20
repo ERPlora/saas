@@ -8,12 +8,15 @@ from pathlib import Path
 
 from django.conf import settings
 
+from public.language import in_language
+
 CATALOG = Path(settings.BASE_DIR) / "public" / "locale" / "es" / "LC_MESSAGES" / "django.mo"
 
 
 def address(path: str, language: str) -> str:
-    """``path`` (an English address of the public web) at its address in ``language``: Spanish under ``/es/``."""
-    return path if language == settings.LANGUAGE_CODE else f"/{language}{path}"
+    """``path`` (an address of the public web) at its address in ``language``: Spanish under ``/es/``, in Spanish
+    words (``/pricing/`` is ``/es/precios/``)."""
+    return in_language(path, language)
 
 
 def page(client, path: str = "/", language: str = "en") -> str:
