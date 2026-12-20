@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import translation
 from django.views.decorators.http import require_safe
 
-from public import store
+from public import guides, store
 from public.crawlers import ANSWER_ENGINE_AGENTS, private_prefixes
 from public.structured_data import VERIFACTU_IN_EVERY_PLAN
 
@@ -131,7 +131,7 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         "Each customer gets an isolated Hub with its own database.",
         "",
     ]
-    apps_section = _apps_section(base)
+    apps_section = _apps_section(base) + _guides_section(base)
     for title, pages in LLMS_SECTIONS:
         if title == "Optional":
             lines += apps_section
@@ -161,6 +161,27 @@ def _spanish_section(base: str) -> list[str]:
         "Every page above has a Spanish version under /es/; these answer the same questions in Spanish.",
         "",
         *links,
+        *_guide_links(base, "es"),
+        "",
+    ]
+
+
+def _guide_links(base: str, language: str) -> list[str]:
+    """Each guide at its address in ``language``, titled in that language."""
+    with translation.override(language):
+        return [
+            f"- [{guides.read(guide).title}]({base}{guide.url()})" for guide in guides.GUIDES
+        ]
+
+
+def _guides_section(base: str) -> list[str]:
+    """``## Guides``: the answers to what somebody choosing a POS or an ERP in Spain asks."""
+    return [
+        "## Guides",
+        "",
+        "Plain answers for bars, restaurants, salons and small businesses in Spain, with their sources.",
+        "",
+        *_guide_links(base, "en"),
         "",
     ]
 

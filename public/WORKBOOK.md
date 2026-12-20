@@ -127,8 +127,14 @@ La misión de ERPlora, el programa de colaboradores con el año gratis valorado 
 Blog, Empleos y Prensa, que solo anuncian lo que viene.
 
 ### Pie de página
-Las columnas Producto, Empresa y Soporte, «Hecho en Madrid.» junto al copyright, los enlaces legales y el selector de
-idioma «English · Español».
+Los iconos de las redes (Facebook, X, LinkedIn, TikTok y YouTube), que abren cada perfil en otra pestaña, las columnas
+Producto, Empresa y Soporte, «Hecho en Madrid.» junto al copyright, los enlaces legales y el selector de idioma
+«English · Español».
+
+### Guías
+«Guías para elegir tu TPV y tu ERP.» con una tarjeta por guía y su resumen; cada guía en su página, con la fecha de su
+última actualización, sus apartados en forma de pregunta, sus fuentes cuando las cita, sus preguntas frecuentes y la
+llamada final para empezar gratis.
 
 ### Centro de ayuda y Soporte
 «Centro de ayuda.» con una guía plegada por tema y su buscador; Soporte, con los tres caminos para pedir ayuda y qué
@@ -210,6 +216,7 @@ llena, demasiadas desde la conexión, no disponible, terminada) con lo que se pu
 | PUBLIC-F37 | La demo no cuenta como un negocio | hecho |
 | PUBLIC-F38 | Ver el vídeo de una app en su ficha | hecho |
 | PUBLIC-F39 | Saber qué tableta, teléfono u ordenador, impresora y cajón comprar | hecho |
+| PUBLIC-F40 | Leer las guías para elegir un TPV o un ERP | hecho |
 
 ### PUBLIC-F01 Ver la portada
 Estado: hecho
@@ -229,7 +236,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Planes y precios
 Pasos:
-1. La persona abre «Precios» y ve «Empieza gratis. Escala cuando lo necesites.», que todos los planes incluyen todas las apps, y una tarjeta por plan con el que se puede empezar (Gratis, Starter y Standard), con el precio mensual por hub, sus características, cuántas apps se pueden tener activadas a la vez («Hasta 20 apps activadas a la vez»; sin tope, «Todas las apps activadas a la vez»), los mensajes al mes del asistente y, en los planes que lo incluyen, «Dominio propio para tu web (www.tunegocio.com)». Debajo de las tarjetas, una sola vez en la página y no en cada tarjeta, «VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte.» con «Lee nuestra declaración responsable», que abre la declaración responsable; después, la nota del IVA.
+1. La persona abre «Precios» y ve «Empieza gratis. Escala cuando lo necesites.», que todos los planes incluyen todas las apps, y una tarjeta por plan con el que se puede empezar (Gratis, Starter y Standard), con el precio mensual por hub, sus características, cuántas apps se pueden tener activadas a la vez («Hasta 20 apps activadas a la vez»; sin tope, o con un tope al que no llega el catálogo, «Todas las apps activadas a la vez», y en la tabla, «Ilimitadas»), los mensajes al mes del asistente y, en los planes que lo incluyen, «Dominio propio para tu web (www.tunegocio.com)». Debajo de las tarjetas, una sola vez en la página y no en cada tarjeta, «VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte.» con «Lee nuestra declaración responsable», que abre la declaración responsable; después, la nota del IVA.
 2. Si el plan tiene precio anual, la tarjeta dice el precio del año y los meses que ahorra («≈ 299,90 €/año · 2 meses gratis»), calculados de los dos precios; si todos los planes de pago ahorran lo mismo, la cabecera lo dice una vez («Paga el año y llévate 2 meses gratis.»).
 3. Más abajo, «Más capacidad»: los planes de mejora (hoy Pro, Enterprise y Max), cada uno con su precio mensual y anual, su descripción y sus características, y «Disponible al pasar a Starter» en lugar del botón de alta; un solo botón, «Empieza gratis y mejora cuando quieras», lleva a la pantalla de entrar.
 4. Después, la tabla de lo incluido en cada plan (también los de mejora), con las apps activadas a la vez de cada uno, el mismo tope que aplica el Hub («Ilimitadas» sin tope), y su «Dominio propio» («Para tu web» o «No incluido»), con la frase de que cada plan se cobra por hub y un hub cubre todos los dispositivos y usuarios; y las preguntas frecuentes, donde la de cambiar de plan explica que bajar no apaga ninguna app: con más apps activadas que el tope nuevo, se quedan activadas y no se pueden activar más hasta estar por debajo, y la del IVA («¿Estos precios llevan el IVA incluido?») dice que los precios son sin IVA y que, por ahora, solo se vende a quien se factura en España: el IVA sale de la dirección de facturación; península y Baleares suman el 21 %; Canarias, Ceuta y Melilla van sin IVA y solo a empresas y profesionales, que dan su NIF y declaran ellas el IGIC o el IPSI; y la de VeriFactu («¿VeriFactu se paga aparte?») responde que no: viene con todos los planes, también con el gratuito, y, una vez configurado, cada factura y cada tique se registra, lleva su código QR y se envía a la AEAT, salvo en el País Vasco y Navarra, que tienen sus propios sistemas. Nada se ofrece por contacto.
@@ -298,6 +305,7 @@ Pasos:
 1. La persona lee la portada, Planes y precios, las páginas de producto y Colabora para hacerse una idea de qué hace ERPlora.
 2. Todo lo que se nombra existe hoy en las apps: punto de venta, facturación con VeriFactu, inventario, clientes, citas y reservas, personal y control horario, cocina y mesas.
 3. Ninguna página nombra un producto de la competencia ni da su precio: la web habla solo de ERPlora.
+4. El número de apps es el mismo en todas las páginas, en `llms.txt` y en los datos estructurados: el de las apps que lista el catálogo, leído de él y nunca escrito a mano en un texto; ninguna página dice más apps de las que lista.
 Entra: nada; el texto de las páginas, contrastado con las apps del producto.
 Sale: nada guardado.
 Si falla: no se anuncia tienda online, contabilidad, nóminas, tickets de soporte, TicketBAI, los modelos 303, 390 y 347, almacenes con lotes y caducidades ni conciliación bancaria, porque ninguna app los hace; el dominio propio se anuncia solo en los planes que lo incluyen y solo para la web pública del negocio, nunca para la aplicación, que sigue en su dirección de erplora.com (HUBS-F17): lo dicen la tarjeta de cada uno de esos planes, su columna en la tabla de Planes y precios y los términos de uso, que nombran esos planes; sin ningún plan a la venta que lo incluya, no lo nombra ninguna de esas páginas; la franja de sectores nombra los negocios que se sirven hoy (hostelería, comercio, peluquería y estética, servicios profesionales).
@@ -389,8 +397,8 @@ Pantalla: ninguna
 Pasos:
 1. Las reglas de rastreo dan a cada buscador y asistente conocido su grupo, que deja fuera las partes privadas y deja entrar en la web pública; fuera de producción, no se deja rastrear nada. Ninguna parte privada vive bajo `/es/`.
 2. Cada página dice cuál es su dirección (canónica) y cuál es su pareja en el otro idioma: `hreflang` `en`, `es` y `x-default` (la inglesa), las tres en las dos versiones.
-3. El mapa del sitio lista las páginas públicas (también Cumplimiento y Colabora), cada tipo de negocio activo y la ficha de cada app publicada, cada una en sus dos direcciones y con sus parejas; el resumen para asistentes cuenta qué es ERPlora (una empresa de Madrid que vende en toda España; también que VeriFactu va incluido en todos los planes, también en el gratuito, sin coste aparte), enlaza las páginas que contestan lo que pregunta un comprador, lista las apps del catálogo vivo y enlaza también la dirección española de las páginas para empezar.
-4. La portada, los precios, los sectores y cada app llevan sus datos estructurados, en el idioma de la página y con sus direcciones, con el precio del plan de entrada y los sistemas en los que funciona: web, Windows, Linux y Android; la descripción de ERPlora de la portada dice que VeriFactu va incluido en todos los planes, también en el gratuito, y la organización da como dirección solo la Comunidad de Madrid y España, sin calle ni localidad, y España como zona a la que da servicio.
+3. El mapa del sitio lista las páginas públicas (también Cumplimiento, Colabora y las guías, cada guía con el día de su última actualización), cada tipo de negocio activo y la ficha de cada app publicada, cada una en sus dos direcciones y con sus parejas; el resumen para asistentes cuenta qué es ERPlora (una empresa de Madrid que vende en toda España; también que VeriFactu va incluido en todos los planes, también en el gratuito, sin coste aparte), enlaza las páginas que contestan lo que pregunta un comprador, lista las apps del catálogo vivo y las guías, y enlaza también la dirección española de las páginas para empezar y de cada guía.
+4. La portada, los precios, los sectores, cada app y cada guía llevan sus datos estructurados, en el idioma de la página y con sus direcciones, con el precio del plan de entrada y los sistemas en los que funciona: web, Windows, Linux y Android; la descripción de ERPlora de la portada dice que VeriFactu va incluido en todos los planes, también en el gratuito, y la organización da como dirección solo la Comunidad de Madrid y España, sin calle ni localidad, y España como zona a la que da servicio. Cada guía lleva su artículo, con sus fechas, y sus preguntas frecuentes, las mismas que se leen en la página.
 5. Cada día, en producción, se avisa a los buscadores que aceptan avisos (Bing, en el que se apoya la búsqueda de ChatGPT) de las páginas del mapa del sitio, en sus dos direcciones, para que las lean ese mismo día; fuera de producción no se avisa a ninguno.
 Entra: el catálogo publicado, los planes a la venta, la taxonomía y la dirección de la petición; para el aviso diario, la dirección pública de la web.
 Sale: nada guardado; el aviso diario a los buscadores.
@@ -487,7 +495,7 @@ Pasos:
 Entra: las versiones de la declaración que se publican con la web.
 Sale: nada guardado.
 Si falla: una versión que no existe, o la copia de una versión todavía sin firmar, da «Página no encontrada»: nunca un archivo roto.
-Implicados: ninguno
+Implicados: PUBLIC-F40 (la guía de VeriFactu enlaza la declaración)
 
 ### PUBLIC-F22 Recorrer la tienda de apps
 Estado: hecho
@@ -722,13 +730,30 @@ Sale: nada guardado en erplora.com; los enlaces llevan a la tienda o a la herram
 Si falla: nada de qué fallar en erplora.com; si la foto no carga, queda su texto alternativo. Una tienda que cambia el nombre de un modelo hace que su búsqueda no lo encuentre, y entonces ese enlace se corrige o se quita.
 Implicados: PUBLIC-F24 (la página de la app enlaza aquí, y los bloques de teléfono y de ordenador enlazan a sus descargas de Android y de Windows), PUBLIC-F18 (el WhatsApp de soporte), el Hub (PRINTING-F25, la app deja lista la impresora de red sin ordenador; PRINTING-F22 y PRINTING-F18, un dispositivo sin impresora de tiques propia imprime por la del negocio, que saca el dispositivo con la app abierta; BASE-F132, dejar el hub en la pantalla de inicio del móvil)
 
+### PUBLIC-F40 Leer las guías para elegir un TPV o un ERP
+Estado: hecho
+Actor: visitante
+Pantalla: Guías
+Pasos:
+1. Desde la columna Empresa del pie, «Guías» abre «Guías para elegir tu TPV y tu ERP.» con una tarjeta por guía: su título, que es la pregunta que se haría un comprador, y su resumen. Hoy son seis: qué es VeriFactu y qué tiene que hacer un bar, un restaurante o una peluquería; cómo elegir un TPV para un bar o un restaurante; cómo elegir un programa para una peluquería; qué es un ERP modular y cuándo le conviene a una pyme o a un autónomo; qué hace un asistente de IA dentro de un ERP; y cómo comparar TPV para hostelería.
+2. Al tocar una tarjeta se abre la guía: el título y el resumen arriba, la fecha de su última actualización y que la escribe el equipo que desarrolla ERPlora, sus apartados con la pregunta como título, un apartado final con lo que hace ERPlora y sus preguntas frecuentes; al pie, «Todas las guías» vuelve al índice y la llamada final lleva a empezar gratis.
+3. De ERPlora, una guía solo cuenta lo que el producto hace hoy y no escribe ninguna cifra de apps. De la normativa, solo lo que dicen la Agencia Tributaria o el BOE, enlazados en sus fuentes; la de VeriFactu da el plazo que la Agencia Tributaria publica hoy. La comparativa no nombra ni puntúa productos de otros: da los criterios, lo que hay que preguntar a cada proveedor y las respuestas de ERPlora con la fecha en que se comprobaron, y dice que la escribe quien hace ERPlora.
+4. Cada guía tiene su dirección en inglés y en español, con las palabras de cada idioma, y se lee entera en el idioma de su dirección.
+Entra: las guías que se publican con la web, en inglés y en español.
+Sale: nada guardado.
+Si falla: una dirección de guía que no existe enseña «Página no encontrada» de la web pública, nunca el panel. Las guías sí se indexan (PUBLIC-F14), a diferencia de la ayuda.
+Implicados: PUBLIC-F14 (mapa del sitio, resumen para asistentes y datos estructurados), PUBLIC-F21 (la guía de VeriFactu enlaza la declaración responsable), PUBLIC-F02 (las guías enlazan los planes y precios), PUBLIC-F39 (las guías de TPV enlazan los dispositivos)
+
 ## Para quien lo mantiene
 
 - Rutas y vistas: `public/urls.py` (`PUBLIC_PREFIXES`) y un módulo por área: `landing.py` (F01, F07, F11),
   `pricing.py` (F02–F04), `industries.py` (F05), `product.py` (F06, F08), `compliance.py` (F09), `company.py` (F10),
   `store.py` (redirecciones de F12), `language.py` (F13), `seo.py`, `sitemaps.py` y `structured_data.py` (F14),
   `devices.py` (F39: la lista de dispositivos, que se publica con el producto, sus enlaces de compra y el precio del dock;
-  la foto del kit, en `public/static/public/img/devices/`).
+  la foto del kit, en `public/static/public/img/devices/`), `guides.py` (F40: el registro de guías con su ruta en cada
+  idioma y sus fechas; el texto, un markdown por guía e idioma en `docs/<idioma>/guides/<id>.md`, con el `# Título`, el
+  resumen debajo y, tras `<!-- faq -->`, cada pregunta como `### Pregunta`: de esas mismas líneas salen las preguntas de
+  la página y el bloque `FAQPage`; lo vigila `public/tests/test_guides.py`).
   Plantillas en `public/templates/public/`, catálogo en `public/locale/es/`.
 - Importes (F01, F02, F05, F10): todos con `|euros` (`templatetags/money.py`, sobre `base.money.format_euros`), que
   escribe «€29.99» o «29,99 €» según el idioma y quita los céntimos de un importe entero; ninguna plantilla ni
