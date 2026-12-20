@@ -448,10 +448,11 @@ Steps:
 2. If measuring visits is turned on, every page shows the notice until the person chooses "Accept All", "Decline" or "Customize", and the cookie policy says the notice shows until a choice and names the cookies of that measuring. The phone menu, when opened, lies over the notice, so its buttons show and can be pressed; when it closes, the notice is still there.
 3. "Cookies" in the footer opens "Cookie preferences": the "Essential cookies", "Always active", and each optional category ("Analytical cookies", "Marketing cookies") with its cookies and its switch; the choice lasts a year.
 4. Without accepting the analytical ones no measurement loads, and on the password and code screens it never does.
+5. Accepting them also lets erplora.com keep in the cookie `signup_origin`, for 30 days, where the person first came from, to save it with their account if they create one (ACCOUNTS-F52); the cookie policy names it among the analytical ones.
 In: the person's choice.
 Out: the choice, kept in the browser; the cookies of a declined category are deleted.
 If it fails: the essential cookies are never deleted (they would sign the person out); if the server's fast memory does not answer, the page goes out anyway and the cleaning happens on the next one; the cookie policy never promises a notice the web does not show.
-Involved: accounts (the sign-in screens)
+Involved: accounts (the sign-in screens, ACCOUNTS-F52)
 
 ### PUBLIC-F20 Read the legal texts
 Status: done

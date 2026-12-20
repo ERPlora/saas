@@ -458,10 +458,11 @@ Pasos:
 2. Si se activa la medición de visitas, cada página enseña el aviso hasta que la persona elige «Aceptar todas», «Rechazar» o «Personalizar», y la política de cookies dice que el aviso sale hasta elegir y nombra las cookies de esa medición. El menú del móvil, al abrirlo, queda por encima del aviso, y sus botones se ven y se pueden pulsar; al cerrarlo, el aviso sigue ahí.
 3. «Cookies» del pie abre «Preferencias de cookies»: las «Cookies esenciales», «Siempre activas», y cada categoría opcional («Cookies analíticas», «Cookies de marketing») con sus cookies y su interruptor; la elección dura un año.
 4. Sin aceptar las analíticas no se carga ninguna medición, y en las pantallas de contraseñas y códigos no se carga nunca.
+5. Aceptarlas deja también que erplora.com guarde en la cookie `signup_origin`, de 30 días, de dónde llegó la persona por primera vez, para guardarlo con su cuenta si la crea (ACCOUNTS-F52); la política de cookies la nombra entre las analíticas.
 Entra: la elección de la persona.
 Sale: la elección, guardada en el navegador; las cookies de una categoría rechazada se borran.
 Si falla: las cookies esenciales nunca se borran (cerrarían la sesión); si la memoria rápida del servidor no contesta, la página sale igual y la limpieza se hace en la siguiente; la política de cookies nunca promete un aviso que la web no enseña.
-Implicados: accounts (las pantallas de entrada)
+Implicados: accounts (las pantallas de entrada, ACCOUNTS-F52)
 
 ### PUBLIC-F20 Leer los textos legales
 Estado: hecho

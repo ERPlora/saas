@@ -161,7 +161,9 @@ The list of accounts carries the action "Close all their sessions", which also e
 browsers; **User sessions** shows who signed in where ("Account", "Signed in", "Last used", "IP address" and
 "Browser", in the staff's language), read only, with "Close the selected sessions". Only a superuser sees both
 actions. An account's page carries under "Permissions" the mark "Store review account" (ACCOUNTS-F49): a superuser
-sets and removes it; the rest of the staff only see it.
+sets and removes it; the rest of the staff only see it. The list of accounts shows the column "Origin" and filters by
+the ad's source, medium and campaign and by the referring site; the account's page shows the whole origin, read only
+(ACCOUNTS-F52).
 
 ### Account › Profile
 "Your details" (the photo or the initials with the "Change photo" and "Remove photo" icons, "First name", "Last name", the "Email you sign in
@@ -271,6 +273,7 @@ the "message in Spanish" (empty, Spanish visitors read the English one), and the
 | ACCOUNTS-F49 | Sign in as a store review account without the email code | done |
 | ACCOUNTS-F50 | Wait for the database when it is cut for a moment | done |
 | ACCOUNTS-F51 | Welcome a new account | done |
+| ACCOUNTS-F52 | Know where each new account came from | done |
 
 ### ACCOUNTS-F01 Create the account
 Status: done
@@ -444,8 +447,8 @@ Status: done
 Actor: ERPlora staff
 Screen: admin › Accounts › Users
 Steps:
-1. The staff search for an account by email or name, or filter by active, staff and language.
-2. Its page shows the email, the password (only "Reset password"), the personal details and the language, the permissions and groups, the dates, "Terms and privacy" (read only), the preferences and the photo if it changed them (read only) and its businesses.
+1. The staff search for an account by email or name, or filter by active, staff, language and origin (ACCOUNTS-F52).
+2. Its page shows the email, the password (only "Reset password"), the personal details and the language, the permissions and groups, the dates, "Terms and privacy" (read only), the preferences and the photo if it changed them (read only), its origin if one was kept (read only) and its businesses.
 3. "Add user" creates an account with its email and a password (or without one, which is set with the email's link).
 In: what the staff type.
 Out: the account, identified by its email (in lower case and unique) and with its own identifier.
@@ -977,4 +980,19 @@ In: the new account, its email and its language.
 Out: a single welcome email per account, from the usual address (ACCOUNTS-F46) and with replies going to the support address. Changing the account's email later (ACCOUNTS-F21) or confirming another address does not send it again.
 If it fails: if the email cannot leave, it is logged and the sign-up goes on: the person gets in all the same. Accounts made by an invitation to a business (even if they later prove their email), accounts an invitation reuses from someone who signed up without ever proving their email, demo accounts and ERPlora staff accounts do not get it.
 Involved: support (the panel's support chat)
+
+### ACCOUNTS-F52 Know where each new account came from
+Status: done
+Actor: ERPlora staff
+Screen: admin › Accounts › Users
+Steps:
+1. A person reaches erplora.com's public web from an ad, a social network, a search engine or an AI assistant's answer and accepts the analytical cookies (PUBLIC-F19).
+2. erplora.com keeps in its own cookie, `signup_origin`, the first origin of that visit: the campaign tag of the link it came in with (`utm_source`, `utm_medium` and `utm_campaign`, the one we put on the ads and the one ChatGPT adds on its own), the site it comes from (only its domain, and only if it is not erplora.com), the page it came in by and the date. If it accepts on the first page, that page counts, with its tag and the site it came from.
+3. Even if it keeps browsing or comes back another day, that first origin does not change for 30 days.
+4. When it creates its account, with email and password (ACCOUNTS-F01) or with Google (ACCOUNTS-F06), the origin is saved with the account, only once.
+5. In **admin › Accounts › Users** the staff see the column "Origin" (the campaign's source or, without one, the referring site) and filter by source, medium, campaign and referring site; the account's page shows the whole origin, read only.
+In: the page's address and where it came from, only with the analytical cookies accepted.
+Out: the account's origin: source, medium and campaign, referring site, landing page and date of the first visit. Each value comes from the visitor's browser: it is kept cut to its length and without control characters, and always shown as text.
+If it fails: without the analytical cookies accepted, or with the cookie expired or tampered with, nothing is saved and the account is created all the same, without an origin. A visit with no tag and no referrer keeps only its landing page and its date. Accounts not born from their own sign-up (an invitation, the staff, the demo) have no origin.
+Involved: public (PUBLIC-F19, the cookie choice)
 
