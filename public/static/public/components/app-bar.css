@@ -20,7 +20,7 @@
   inline-size: 44px;
   block-size: 44px;
   border-radius: 14px;
-  color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+  color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   font-size: 1.5rem;
   -webkit-tap-highlight-color: transparent;
   transition: opacity 100ms linear;
@@ -34,6 +34,6 @@
   opacity: 0.4;
 }
 .ep-app-bar__back:focus-visible {
-  outline: 2px solid var(--ep-primary, var(--ion-color-primary, #1496d6));
+  outline: 2px solid var(--ep-primary, var(--ion-color-primary, #0091ce));
   outline-offset: 2px;
 }

@@ -19,13 +19,13 @@
   background:
     radial-gradient(80% 120% at 0% 0%, color-mix(in oklab, #fff 22%, transparent), transparent 60%),
     radial-gradient(80% 120% at 100% 100%, color-mix(in oklab, #000 18%, transparent), transparent 55%),
-    linear-gradient(120deg, var(--ep-primary, var(--ion-color-primary, #1496d6)), color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #1496d6)) 60%, #6d28d9 40%));
+    linear-gradient(120deg, var(--ep-primary, var(--ion-color-primary, #0091ce)), color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #0091ce)) 60%, #6d28d9 40%));
 }
 .ep-cta-band--soft {
   color: var(--ep-text, var(--ion-text-color, #18181b));
-  background: linear-gradient(135deg, color-mix(in oklab, var(--ep-primary, #1496d6) 10%, var(--ep-surface, #fff)),
-    color-mix(in oklab, var(--ep-primary, #1496d6) 3%, var(--ep-surface, #fff)));
-  border: 1px solid color-mix(in oklab, var(--ep-primary, #1496d6) 22%, transparent);
+  background: linear-gradient(135deg, color-mix(in oklab, var(--ep-primary, #0091ce) 10%, var(--ep-surface, #fff)),
+    color-mix(in oklab, var(--ep-primary, #0091ce) 3%, var(--ep-surface, #fff)));
+  border: 1px solid color-mix(in oklab, var(--ep-primary, #0091ce) 22%, transparent);
 }
 .ep-cta-band--glass {
   color: var(--ep-text, var(--ion-text-color, #18181b));

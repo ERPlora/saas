@@ -6,12 +6,12 @@
  * the same custom properties, so a rule that restyles one (the solid band, the cookie notice) only has to name it.
  * What does not navigate (a form's submit, Accept, Decline) stays an ion-button. */
 .ep-button {
-  --background: var(--ion-color-primary, #1496d6);
-  --background-activated: var(--ion-color-primary-shade, #1284bc);
+  --background: var(--ion-color-primary, #0091ce);
+  --background-activated: var(--ion-color-primary-shade, #0080b5);
   --background-activated-opacity: 1;
-  --background-focused: var(--ion-color-primary-shade, #1284bc);
+  --background-focused: var(--ion-color-primary-shade, #0080b5);
   --background-focused-opacity: 1;
-  --background-hover: var(--ion-color-primary-tint, #2ca1da);
+  --background-hover: var(--ion-color-primary-tint, #1a9cd3);
   --background-hover-opacity: 1;
   --border-color: currentColor;
   --border-radius: var(--ep-radius-sm);
@@ -89,7 +89,7 @@
   opacity: var(--background-activated-opacity);
 }
 .ep-button:focus-visible {
-  outline: 2px solid var(--ion-color-primary, #1496d6);
+  outline: 2px solid var(--ion-color-primary, #0091ce);
   outline-offset: 2px;
   color: var(--color-focused);
 }
@@ -100,21 +100,21 @@
 
 .ep-button--outline {
   --background: transparent;
-  --background-activated: var(--ion-color-primary, #1496d6);
-  --background-focused: var(--ion-color-primary, #1496d6);
+  --background-activated: var(--ion-color-primary, #0091ce);
+  --background-focused: var(--ion-color-primary, #0091ce);
   --background-focused-opacity: 0.1;
   --background-hover: transparent;
-  --border-color: var(--ion-color-primary, #1496d6);
+  --border-color: var(--ion-color-primary, #0091ce);
   --border-style: solid;
   --border-width: 1px;
-  --color: var(--ion-color-primary, #1496d6);
+  --color: var(--ion-color-primary, #0091ce);
   --color-activated: var(--ion-color-primary-contrast, #fff);
 }
 .ep-button--clear {
   --background: transparent;
   --background-activated: transparent;
   --background-activated-opacity: 0;
-  --background-focused: var(--ion-color-primary, #1496d6);
+  --background-focused: var(--ion-color-primary, #0091ce);
   --background-focused-opacity: 0.1;
   --background-hover: transparent;
   --color: var(--ion-text-color);
