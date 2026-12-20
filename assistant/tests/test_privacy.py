@@ -2,7 +2,7 @@
 
 No table, log, audit entry nor event of the outbox keeps what a person wrote or what the model answered: only
 numbers (messages, tokens, cost). The provider's words of a failure never reach a log either: they could quote what was
-dictated. Checked by dumping the whole database and reading every log record of every logger.
+written. Checked by dumping the whole database and reading every log record of every logger.
 """
 
 import io
