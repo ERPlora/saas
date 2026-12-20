@@ -12,7 +12,7 @@ own ``i18n``: each ``location`` is reversed with its language active).
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
@@ -23,7 +23,7 @@ from live.context import OperationContext, Scope
 from live.operations import get as get_operation
 
 from base.operations import ANONYMOUS_KEY
-from public import industries, store
+from public import guides, industries, store
 
 
 class PublicSitemap(Sitemap):
@@ -72,6 +72,9 @@ class StaticPagesSitemap(PublicSitemap):
         ("public:collaborate", 0.5),
         # The demo's door: its GET never creates a demo, so a crawler only reads it.
         ("public:demo", 0.6),
+        # The buyer's guides: their index and each guide, dated by its last update.
+        ("public:guides", 0.7),
+        *((f"public:{guide.route_name}", 0.7) for guide in guides.GUIDES),
     )
 
     def items(self):
@@ -82,6 +85,10 @@ class StaticPagesSitemap(PublicSitemap):
 
     def priority(self, item) -> float:
         return item[1]
+
+    def lastmod(self, item) -> date | None:
+        updated = {f"public:{guide.route_name}": guide.updated for guide in guides.GUIDES}
+        return updated.get(item[0])
 
 
 class StoreSitemap(PublicSitemap):
