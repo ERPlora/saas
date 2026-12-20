@@ -304,12 +304,13 @@ test('PUBLIC-F13 a visitor switches the language from the footer and it stays', 
 
   await page.locator('.ep-footer__language ion-button[lang="es"]').click();
 
-  await expect(page).toHaveURL(/\/pricing\/$/);
+  await expect(page).toHaveURL(/\/es\/precios\/$/);
   await expect(heading(page)).toContainText('Empieza gratis.');
   // Ionic moves aria-current into the native button of its shadow, where assistive technology reads it.
   await expect(page.locator('.ep-footer__language ion-button[lang="es"] button')).toHaveAttribute('aria-current', 'true');
   expect((await context.cookies()).find((cookie) => cookie.name === '_lang')?.value).toBe('es');
   await page.goto('/compliance/');
+  await expect(page).toHaveURL(/\/es\/cumplimiento\/$/);
   await expect(heading(page)).toContainText('Cumplimiento en la UE.');
   await expect(page.locator('[data-country="FR"]')).toContainText('Francia');
 
@@ -317,6 +318,7 @@ test('PUBLIC-F13 a visitor switches the language from the footer and it stays', 
     await expect(p.locator('.ep-footer__language')).toBeVisible();
   });
   await page.locator('.ep-footer__language ion-button[lang="en"]').click();
+  await expect(page).toHaveURL(/\/compliance\/$/);
   await expect(heading(page)).toContainText('EU compliance.');
   await clean('language switch');
 });

@@ -139,11 +139,16 @@ body:has(form[data-recaptcha-site-key]) .ep-footer__bottom {
   --padding-start: 0.35rem;
   --padding-end: 0.35rem;
   margin: 0;
-  min-height: 0;
   height: auto;
   font-size: 0.85rem;
   text-transform: none;
   letter-spacing: normal;
+}
+/* As tall as their text only without a touch screen: there, @erplora/ui gives every small button 44×44 px. */
+@media not all and (pointer: coarse) {
+  .ep-footer__language ion-button {
+    min-height: 0;
+  }
 }
 .ep-footer__language ion-button[data-current] {
   --color: var(--ep-text, var(--ion-text-color, #18181b));
