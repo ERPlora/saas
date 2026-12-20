@@ -55,6 +55,13 @@ PAGES = {
     "/legal/cookies/": "/es/legal/cookies/",
     "/legal/legal-notice/": "/es/legal/aviso-legal/",
     "/legal/declaracion-responsable/": "/es/legal/declaracion-responsable/",
+    "/guides/": "/es/guias/",
+    "/guides/what-is-verifactu/": "/es/guias/que-es-verifactu/",
+    "/guides/how-to-choose-a-restaurant-pos/": "/es/guias/como-elegir-tpv-bar-restaurante/",
+    "/guides/how-to-choose-salon-software/": "/es/guias/como-elegir-programa-peluqueria/",
+    "/guides/what-is-a-modular-erp/": "/es/guias/que-es-un-erp-modular/",
+    "/guides/ai-assistant-in-an-erp/": "/es/guias/asistente-ia-en-un-erp/",
+    "/guides/how-to-compare-hospitality-pos/": "/es/guias/como-comparar-tpv-hosteleria/",
 }
 
 #: Routes whose words read the same in Spanish: no translation to forget.

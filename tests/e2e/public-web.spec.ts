@@ -322,7 +322,7 @@ test('PUBLIC-F13 a visitor switches the language from the footer and it stays', 
   await page.locator('.ep-footer__language ion-button[lang="es"]').click();
 
   await expect(page).toHaveURL(/\/es\/precios\/$/);
-  await expect(heading(page)).toContainText('Empieza gratis.');
+  await expect(heading(page)).toContainText('Precios del TPV y ERP.');
   // Ionic moves aria-current into the native button of its shadow, where assistive technology reads it.
   await expect(page.locator('.ep-footer__language ion-button[lang="es"] button')).toHaveAttribute('aria-current', 'true');
   expect((await context.cookies()).find((cookie) => cookie.name === '_lang')?.value).toBe('es');

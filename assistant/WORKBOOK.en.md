@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:18ed8bebdcd0ce2ae7b29ce1b7d1d553c937cc27f441504260a868393334190f -->
+<!-- generated from WORKBOOK.md sha256:df8aa0b293e598700e7564d13e541219d146bdaa2c4d5f9def725084cfc9c434 -->
 
 ## What it is for and who uses it
 
@@ -23,7 +23,7 @@ Who uses it:
   left of the allowance.
 - **ERPlora's staff**, in "Assistant usage records", see what each business spends with each model and what it costs.
 - The **person with an account** at erplora.com, in the panel: opens the assistant with the "Assistant" button of the
-  bar and asks or dictates to it about their businesses, what they pay and their account
+  bar and asks it about their businesses, what they pay and their account
   (ASSISTANT-F25), with 30 messages a month (ASSISTANT-F26).
 
 ## Adopted reference
@@ -40,8 +40,8 @@ Who uses it:
 - **Assistants with an allowance** (ChatGPT, Claude, Gemini, Microsoft 365 Copilot, Shopify Magic): a number of
   messages per period by plan, which comes back when the next one starts; when it is spent the person is told and a
   plan up is offered; a message that fails before answering is not charged. The tools that are not the business's
-  are run by the server, never by the device; the dictation and the reading aloud are done by the browser or the device itself (BASE-F94 and
-  BASE-F93 of the Hub), and erplora.com neither receives nor keeps their audio nor their text.
+  are run by the server, never by the device. To speak, the microphone of the device's keyboard writes in the box as in
+  any field: erplora.com only receives text.
 - **Email notices of an allowance** (ASSISTANT-F29): one email on nearing the limit and another on reaching it, also in the
   products that already show it on screen. GitHub, at 90 % and 100 % of what the plan includes
   (https://docs.github.com/en/billing/concepts/budgets-and-alerts); HubSpot, at 75 % and 100 % of its monthly AI limit
@@ -82,8 +82,6 @@ Who uses it:
 - The prices per million tokens of each model are typed by the staff: the providers' APIs do not give them. Without
   a price, the trial says the consumption and a cost of zero.
 - The documentation search needs no provider: erplora.com's own database does it.
-- The dictation and the reading aloud need no provider to add: the browser or the device itself does them, and
-  erplora.com neither receives nor keeps the audio nor the text read aloud.
 - The message allowance of each plan ("AI assistant messages a month") is typed in the admin of "Plans".
 
 ## Screens
@@ -128,9 +126,8 @@ sparkles), pressed while the panel is open. The panel opens on the right: from 7
 which narrows and keeps working; on a phone it covers it over a veil. On top, "Assistant", "New conversation" (once there is one) and × ("Close"); in the middle, the conversation: without one, "Ask me about your businesses, your
 invoices or your account." and three shortcuts ("Which businesses do I have?", "How much do I pay a month?" and "How do
 I create a business?"); with one, the person's bubbles and the answers, with "Go to …" for the panel's screens they
-name, what was done under each change ("Done: …", "Not done, cancelled: …"), the speaker "Read aloud" (in the device's
-own voice) and "Report a problem". At the bottom, the notice of how many messages are left (from 80 % of the month), the clip to
-attach, the microphone "Dictate by voice" ("Stop recording" while it listens) and the
+name, what was done under each change ("Done: …", "Not done, cancelled: …") and "Report a problem". At the bottom, the
+notice of how many messages are left (from 80 % of the month), the clip to attach and the
 box "Write a message…" with "Send" ("Stop" while it answers). A change the model asks for opens the card
 "Run this action?" on top, with "Cancel" and "Run it"; creating, deleting or changing the address of a business,
 offering it to someone else or cancelling its plan also ask to type "CONFIRM".
@@ -141,7 +138,7 @@ offering it to someone else or cancelling its plan also ask to type "CONFIRM".
 |---|---|
 | Loading | The normal loading of an admin page; when trying a model, "Sending…" and the "Send" button off until it ends ("Done."). In the panel's assistant, the bubble "The assistant is writing" until the first word and "Stop" instead of "Send". |
 | Empty | "0 AI providers" and the empty list; in "Assistant usage records", "0 assistant usage records" until a business's first message; a provider without a key says "No key"; without models that can answer, "No model can answer yet: add a provider with its key and choose its models." In the panel's assistant, "Ask me about your businesses, your invoices or your account." with its three shortcuts. |
-| Error | In "Choose models from the provider", the reason in red: "This provider has no key in the environment: fill the variable its page names.", "The provider did not give its models: …" or "The provider listed no chat models."; on the pages, the error in red next to the field: "Use an https address: the provider's key travels to it." or, without "Key variable", "This field is required."; when trying a model, in red: "The model did not answer: …", "Too many tries in a minute: wait a moment and try again." or "The try could not be sent: check the connection and try again.". In the panel's assistant, under the question: "The assistant is not available right now. Try again in a few minutes." with "Try again"; with the month spent, "You have used all the assistant's messages of this month (30 of 30). They renew on …" and "Each business has its own assistant, with its own messages: open the business to keep asking there.", without "Upgrade plan"; without a connection, in the foot, "No connection: you can write, and send when it is back."; under the box, what stops a dictation: "Microphone access is blocked. Allow it in your browser to dictate.", "Nothing was heard. Try again closer to the microphone.", "The audio could not be transcribed. Try again." |
+| Error | In "Choose models from the provider", the reason in red: "This provider has no key in the environment: fill the variable its page names.", "The provider did not give its models: …" or "The provider listed no chat models."; on the pages, the error in red next to the field: "Use an https address: the provider's key travels to it." or, without "Key variable", "This field is required."; when trying a model, in red: "The model did not answer: …", "Too many tries in a minute: wait a moment and try again." or "The try could not be sent: check the connection and try again.". In the panel's assistant, under the question: "The assistant is not available right now. Try again in a few minutes." with "Try again"; with the month spent, "You have used all the assistant's messages of this month (30 of 30). They renew on …" and "Each business has its own assistant, with its own messages: open the business to keep asking there.", without "Upgrade plan"; without a connection, in the foot, "No connection: you can write, and send when it is back." |
 | No permission | Without the gateway's permissions, the admin answers there is no permission; whoever may only look sees the pages, with their variable and whether they have the key, without being able to change them. "Assistant usage records" cannot be changed nor deleted, not even by a superuser. Without a session, the panel sends to sign in and there is no "Assistant" button; a session that ends mid-conversation says "Your session has ended. Sign in again to keep talking." with "Sign in again". |
 
 ## Flows
@@ -474,7 +471,7 @@ Actor: the person with an account at erplora.com
 Screen: Panel: Assistant
 Steps:
 1. The person, signed in to erplora.com's panel, presses "Assistant" at the end of the bar and the assistant's panel opens: beside the screen from 768 px, on top of it on a phone. Without a conversation, they see "Ask me about your businesses, your invoices or your account." with three shortcuts.
-2. They write to the assistant, dictate to it with the browser's own speech recognition (BASE-F94 of the Hub; the audio passes neither through the Hub nor through erplora.com) or press a shortcut ("Which businesses do I have?", "How much do I pay a month?", "How do I create a business?"); until the first word of the answer they see the bubble "The assistant is writing".
+2. They write to the assistant (to speak, with the microphone of their device's keyboard, which writes in the box) or press a shortcut ("Which businesses do I have?", "How much do I pay a month?", "How do I create a business?"); until the first word of the answer they see the bubble "The assistant is writing".
 3. erplora.com offers the model the panel's tools this account may use (its businesses and their people, the plans, its invoices and subscriptions, its account, the catalogue of apps), first those of what was asked, and always the list of its businesses; last, the search of the rest, the same as the Hub's assistant's. If none of the tools it is offered does what was asked ("everything's way too bright at night, can you darken this screen?" names no theme), the model searches for the task among all the account's and the next round offers it what it found; the instructions ask it not to answer that something cannot be done, that there is none, that it does not know or that it is not its own without having searched for it, nor to take what the account has from the list of businesses or the documentation; it never finds one the account may not use nor, where nothing is sold, the Store's: there, if what it searches for is the Store's (the catalogue of apps, cancelling a plan or undoing the cancellation), the search gives the model the sentence of erplora.com to answer with.
 4. A read the model asks for runs on its own, as the person themselves: it never sees a business that is not theirs. The model also knows the names of the account's businesses, never another's, because a name like «Base Camp» does not say it is a business: «QA Base ahora lo voy a llevar en inglés» or «switch Base Camp to Spanish» show the card of that business's language (HUBS-F15), and «cámbiame a inglés», the one of the account's language (ACCOUNTS-F22).
 5. A change the model asks for stops at the card "Run this action?", which says what it will do, where (the panel's screen: "Businesses", "Billing", "Account" or "Store") and with which data, naming the business by its name and the country by its own in their language ("Country: Spain"), and the rest the model picked from a list as that list said it, never by its id: a person of the business or their invitation by their name or, without one, their email ("Cancel invitation in Businesses: marina@correo.com"; when offering a business, "Offered to: Tom Ruiz"), an API key by its name, an invitation to the account or a business offered to it by that business, and a transfer the account offered by the email of who receives it; what no list told it does not show; a value of a closed list (the language, the theme, the country) carries the name of its datum in front also when it goes first, because alone it does not say what changes: "Change preferences in Account: Language: Español", never a bare "Español"; the same goes for the account's first or last name (ACCOUNTS-F21), which may be changed apart: "Change profile in Account: Last name: García"; it is only done if the person presses "Run it", and "Cancel" changes nothing. Creating, deleting or changing the address of a business, offering it to someone else or cancelling its plan also ask to type "CONFIRM". When cancelling the plan, the card first shows what Billing's "Cancel the plan" dialog says (BILLING-F13): the plan it stays on and until which day it is paid (the business's own day), that it then moves to Free, which modules turn off that day, how many people and devices Free covers against the people it has now and, if there is one, the unpaid invoice, which stays owed. Changing plan is not done from the chat but in the Store (BILLING-F11), which shows first what will be charged: the assistant says it is done there and links it.

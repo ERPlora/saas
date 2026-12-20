@@ -67,12 +67,13 @@ def test_the_lead_answers_before_any_marketing(client, salon, entry_plan):
     assert lead in response.content.decode(), "the lead is computed but never rendered"
 
 
-def test_the_lead_is_also_the_meta_description(client, salon, entry_plan):
+def test_the_leads_first_sentence_is_the_meta_description(client, salon, entry_plan):
     response = _page(client)
     html = response.content.decode()
-    lead = response.context["industry"]["lead"]
+    industry = response.context["industry"]
 
-    assert f'name="description" content="{lead}"' in html, (
+    assert industry["lead"].startswith(industry["summary"])
+    assert f'name="description" content="{industry["summary"]}"' in html, (
         "meta description still comes from the (usually empty) taxonomy field"
     )
 
