@@ -74,6 +74,11 @@ def window(messages: list[dict]) -> list[dict]:
     return [message for request in [*reversed(kept), *whole] for message in request]
 
 
+def call_ids(message: dict) -> set[str]:
+    """The ids of the calls an assistant message asks for; none when it asks for no tool."""
+    return {call.get("id") for call in message.get("tool_calls") or [] if isinstance(call, dict) and call.get("id")}
+
+
 def sanitized(messages: list[dict]) -> list[dict]:
     """``messages`` with an empty content for a missing one, without a tool result whose call is not in the assistant
     message right before it and without a call of the model that no result answers (``_answered``)."""
@@ -83,7 +88,7 @@ def sanitized(messages: list[dict]) -> list[dict]:
         message = {**message, "content": "" if message.get("content") is None else message["content"]}
         role = message["role"]
         if role == "assistant":
-            pending = {call.get("id") for call in message.get("tool_calls") or [] if isinstance(call, dict) and call.get("id")}
+            pending = call_ids(message)
             cleaned.append(message)
         elif role == "tool":
             if message.get("tool_call_id") in pending:
