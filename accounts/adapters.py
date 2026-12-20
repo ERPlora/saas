@@ -13,7 +13,6 @@ Google links to an account only by signing in with a Google that proves the acco
 
 import logging
 import unicodedata
-from types import SimpleNamespace
 from urllib.parse import urlencode
 
 from allauth.account import app_settings as account_settings
@@ -148,14 +147,13 @@ class AccountAdapter(DefaultAccountAdapter):
         return subject
 
     def send_mail(self, template_prefix, email, context):
-        """allauth's mails name ERPlora's public host (``PUBLIC_HOST``), never the ``Site`` row's.
+        """allauth's mails carry ERPlora's brand and, the ones with a code, how long the code works.
 
-        allauth puts the ``Site`` row in every mail as ``current_site`` («… to register an account on
-        example.com»). The brand is written, not looked up (``templates/account/email/base_message.txt``):
-        a misconfigured row must not make the first mail of an account read like phishing.
+        Each mail has ERPlora's words in its own template (``templates/account/email/``), which names ERPlora and
+        never reads allauth's ``Site`` row («example.com»): a misconfigured row must not make the first mail of
+        an account read like phishing.
         """
-        brand = SimpleNamespace(name="ERPlora", domain=settings.PUBLIC_HOST)
-        context = {**context, "current_site": brand, **branded_mail.brand(), **_code_minutes(template_prefix)}
+        context = {**context, **branded_mail.brand(), **_code_minutes(template_prefix)}
         try:
             super().send_mail(template_prefix, email, context)
         except Exception as exc:  # noqa: BLE001 - any failure of the mail backend is reported, not left as a 500
