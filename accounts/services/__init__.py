@@ -29,4 +29,5 @@ from accounts.services import trusted_browsers
 from accounts.services import active_sessions
 from accounts.services import api_keys
 from accounts.services import problem_reports
+from accounts.services import signup_origin as signup_origin
 from accounts.services import welcome as welcome

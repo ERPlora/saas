@@ -172,6 +172,14 @@ def _go_back_to_0013() -> None:
     call_command("migrate", "accounts", "0013", verbosity=0)
 
 
+def _delete_as_the_schema_knows(user) -> None:
+    """Delete ``user`` with the models of the migrations the database is at: today's know tables an older schema does
+    not have yet, and their cascade would ask for them."""
+    loader = MigrationLoader(connection)
+    applied = [node for node in loader.applied_migrations if node in loader.graph.nodes]
+    loader.project_state(applied).apps.get_model("accounts", "User").objects.filter(pk=user.pk).delete()
+
+
 class TestTheCopyOfTheMembersRetires:
     """0011 (saas#199): the model leaves the code and its table stays, without its foreign key, for the tasks of the
     previous release, which go on reading and writing it until they stop. Going back rebuilds it from the members: the
@@ -199,7 +207,7 @@ class TestTheCopyOfTheMembersRetires:
         _go_back_to_0011()
         _copy().objects.create(user_id=ana.pk, hub_slug="a", role="hub_owner")
 
-        ana.delete()
+        _delete_as_the_schema_knows(ana)
         self._check_now()
 
         assert not get_user_model().objects.filter(email="ana@example.com").exists()
@@ -220,7 +228,7 @@ class TestTheCopyOfTheMembersRetires:
         # Written by the previous release: somebody who left the business, and an account deleted since.
         copy.objects.create(user_id=left.pk, hub_slug="a", role="hub_admin")
         copy.objects.create(user_id=gone.pk, hub_slug="b", role="hub_owner")
-        gone.delete()
+        _delete_as_the_schema_knows(gone)
         self._check_now()
 
         call_command("migrate", "accounts", "0010", verbosity=0)

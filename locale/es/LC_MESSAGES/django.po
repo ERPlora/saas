@@ -1614,3 +1614,28 @@ msgstr "El valor nuevo tiene que ser distinto del actual."
 #: allauth/account/adapter.py
 msgid "Be patient, you are sending too many requests."
 msgstr "Ten paciencia: estás enviando demasiadas peticiones."
+
+#. Where an account first came from (accounts.SignupOrigin and its column in the admin).
+msgid "campaign source"
+msgstr "fuente de la campaña"
+
+msgid "campaign medium"
+msgstr "medio de la campaña"
+
+msgid "campaign"
+msgstr "campaña"
+
+msgid "referring site"
+msgstr "sitio de procedencia"
+
+msgid "landing page"
+msgstr "página de entrada"
+
+msgid "first visit"
+msgstr "primera visita"
+
+msgid "origin"
+msgstr "origen"
+
+msgid "origins"
+msgstr "orígenes"

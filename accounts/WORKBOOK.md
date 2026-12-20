@@ -184,7 +184,9 @@ La lista de cuentas lleva la acción «Cerrar todas sus sesiones», que también
 navegadores; **Sesiones de usuario** enseña quién ha entrado dónde («Cuenta», «Inicio de sesión», «Último uso»,
 «Dirección IP» y «Navegador», en el idioma del personal), solo para leer, con «Cerrar las sesiones seleccionadas».
 Las dos acciones solo las ve un superusuario. La ficha de una cuenta lleva en «Permisos» la marca «Cuenta de
-revisión de tienda» (ACCOUNTS-F49): un superusuario la pone y la quita; el resto del personal solo la ve.
+revisión de tienda» (ACCOUNTS-F49): un superusuario la pone y la quita; el resto del personal solo la ve. La lista
+de cuentas enseña la columna «Origen» y filtra por la fuente, el medio y la campaña del anuncio y por el sitio de
+procedencia; la ficha enseña el origen completo, solo para leer (ACCOUNTS-F52).
 
 ### Cuenta › Perfil
 «Tus datos» (la foto o las iniciales con los iconos «Cambiar foto» y «Quitar foto», «Nombre», «Apellidos», el «Correo con el que entras» con
@@ -294,6 +296,7 @@ inglés» y el «mensaje en español» (vacío, quien visita en español lee el 
 | ACCOUNTS-F49 | Entrar como cuenta de revisión de tienda sin el código por correo | hecho |
 | ACCOUNTS-F50 | Esperar a la base de datos cuando se corta un momento | hecho |
 | ACCOUNTS-F51 | Dar la bienvenida a una cuenta nueva | hecho |
+| ACCOUNTS-F52 | Saber de dónde llegó cada cuenta nueva | hecho |
 
 ### ACCOUNTS-F01 Crear la cuenta
 Estado: hecho
@@ -467,8 +470,8 @@ Estado: hecho
 Actor: personal de ERPlora
 Pantalla: admin › Cuentas › Usuarios
 Pasos:
-1. El personal busca una cuenta por correo o nombre, o filtra por activa, personal e idioma.
-2. Su ficha enseña el correo, la contraseña (solo «Restablecer contraseña»), los datos personales y el idioma, los permisos y grupos, las fechas, «Términos y privacidad» (solo lectura), las preferencias y la foto si las cambió (solo lectura) y sus negocios.
+1. El personal busca una cuenta por correo o nombre, o filtra por activa, personal, idioma y origen (ACCOUNTS-F52).
+2. Su ficha enseña el correo, la contraseña (solo «Restablecer contraseña»), los datos personales y el idioma, los permisos y grupos, las fechas, «Términos y privacidad» (solo lectura), las preferencias y la foto si las cambió (solo lectura), su origen si se guardó (solo lectura) y sus negocios.
 3. «Añadir usuario» crea una cuenta con su correo y una contraseña (o sin ella, que se pone con el enlace del correo).
 Entra: lo que escribe el personal.
 Sale: la cuenta, identificada por su correo (en minúsculas y único) y con su identificador propio.
@@ -648,7 +651,7 @@ Pasos:
 2. La persona pulsa el icono «Descargar mis datos»: se apaga mientras se prepara.
 3. El navegador guarda el fichero «erplora-data-» con la fecha del día.
 Entra: la sesión.
-Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
+Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), de dónde llegó antes de crear la cuenta si se guardó (ACCOUNTS-F52), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
 Si falla: si no se puede preparar, un aviso dice por qué y el botón vuelve; sin conexión, «No hemos podido conectar con ERPlora…». No se guarda nada a medias.
 Implicados: hubs (sus negocios), billing (sus facturas de ERPlora), support (SUPPORT-F01, su conversación)
 
@@ -1000,6 +1003,21 @@ Entra: la cuenta nueva, su correo y su idioma.
 Sale: un solo correo de bienvenida por cuenta, desde la dirección de siempre (ACCOUNTS-F46) y con la respuesta dirigida a la dirección de soporte. Cambiar después el correo de la cuenta (ACCOUNTS-F21) o confirmar otra dirección no lo vuelve a mandar.
 Si falla: si el correo no puede salir, queda en el registro y el alta sigue: la persona entra igual. No lo reciben las cuentas que crea una invitación a un negocio (aunque después prueben su correo), ni las que una invitación reutiliza de quien se dio de alta sin llegar a probar su correo, ni las de demostración ni las del personal de ERPlora.
 Implicados: support (el chat de soporte del panel)
+
+### ACCOUNTS-F52 Saber de dónde llegó cada cuenta nueva
+Estado: hecho
+Actor: personal de ERPlora
+Pantalla: admin › Cuentas › Usuarios
+Pasos:
+1. Una persona llega a la web pública de erplora.com desde un anuncio, una red social, un buscador o la respuesta de un asistente de IA y acepta las cookies analíticas (PUBLIC-F19).
+2. erplora.com guarda en su propia cookie, `signup_origin`, el primer origen de esa visita: la etiqueta de campaña del enlace con el que entró (`utm_source`, `utm_medium` y `utm_campaign`, la que ponemos en los anuncios y la que ChatGPT añade sola), el sitio del que viene (solo su dominio, y solo si no es erplora.com), la página por la que entró y la fecha. Si acepta en la primera página, cuenta esa página con su etiqueta y el sitio del que venía; si acepta desde «Preferencias de cookies», la página desde la que llegó a ellas.
+3. Aunque siga navegando o vuelva otro día, ese primer origen no cambia durante 30 días.
+4. Cuando crea su cuenta, con correo y contraseña (ACCOUNTS-F01) o con Google (ACCOUNTS-F06), el origen se guarda con la cuenta, una sola vez.
+5. En **admin › Cuentas › Usuarios** el personal ve la columna «Origen» (la fuente de la campaña o, sin ella, el sitio de procedencia) y filtra por fuente, medio, campaña y sitio de procedencia; la ficha de la cuenta enseña el origen completo, solo para leer.
+Entra: la dirección de la página y su procedencia, solo con las cookies analíticas aceptadas.
+Sale: el origen de la cuenta: fuente, medio y campaña, sitio de procedencia, página de entrada y fecha de la primera visita. Cada valor llega del navegador del visitante: se guarda recortado a su largo y sin caracteres de control, y se enseña siempre como texto.
+Si falla: sin las cookies analíticas aceptadas, o con la cookie caducada o manipulada, no se guarda nada y la cuenta se crea igual, sin origen. Una visita sin etiqueta ni procedencia guarda solo su página de entrada y su fecha; sin página de entrada ni procedencia no se guarda nada, y cuenta la siguiente página que visite. Las cuentas que no nacen de su propia alta (una invitación, el personal, la demo) no tienen origen.
+Implicados: public (PUBLIC-F19, la elección de cookies)
 
 ## Para quien lo mantiene
 

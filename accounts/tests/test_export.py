@@ -13,8 +13,9 @@ from datetime import date
 import pytest
 from allauth.socialaccount.models import SocialAccount
 from django.test import Client
+from django.utils import timezone
 
-from accounts.models import ApiKey, ProfilePhoto, UserPreferences
+from accounts.models import ApiKey, ProfilePhoto, SignupOrigin, UserPreferences
 from accounts.queries import account_export
 from accounts.schemas import DataExportIn
 from accounts.tests.conftest import ctx_for, api_get, sign_in
@@ -139,6 +140,30 @@ class TestWhatTheFileCarries:
     def test_an_account_that_never_wrote_to_support_has_no_message(self, ana):
         assert _export(ana)["support_messages"] == []
 
+    def test_where_it_came_from_before_signing_up(self, ana):
+        first_visit = timezone.now()
+        SignupOrigin.objects.create(
+            user=ana,
+            utm_source="facebook",
+            utm_medium="paid",
+            utm_campaign="tpv",
+            referrer="l.facebook.com",
+            landing_page="/es/",
+            first_visit_at=first_visit,
+        )
+
+        assert _export(ana)["signup_origin"] == {
+            "utm_source": "facebook",
+            "utm_medium": "paid",
+            "utm_campaign": "tpv",
+            "referrer": "l.facebook.com",
+            "landing_page": "/es/",
+            "first_visit_at": first_visit.isoformat().replace("+00:00", "Z"),
+        }
+
+    def test_an_account_with_no_origin_says_so(self, ana):
+        assert _export(ana)["signup_origin"] is None
+
     def test_reading_it_writes_nothing(self, ana):
         before = UserPreferences.objects.count()
 
@@ -156,10 +181,12 @@ class TestNothingOfAnotherAccount:
         sign_in(Client(), bea.email, password)
         SocialAccount.objects.create(user=bea, provider="google", uid="108-bea")
         write_to_support(bea, "Lo de Bea")
+        SignupOrigin.objects.create(user=bea, referrer="bea.example", first_visit_at=timezone.now())
 
         text = json.dumps(_export(ana))
 
-        for foreign in ("bea@example.com", "Bodega Bea", "X9999999Z", "Llave de Bea", prefix, "108-bea", "Lo de Bea", str(bea.pk)):
+        foreigns = ("bea@example.com", "Bodega Bea", "X9999999Z", "Llave de Bea", prefix, "108-bea", "Lo de Bea")
+        for foreign in (*foreigns, "bea.example", str(bea.pk)):
             assert foreign not in text
 
 

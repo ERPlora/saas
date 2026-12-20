@@ -16,6 +16,8 @@ from django.core.management import call_command
 from django.utils import translation
 from live.spa import PALETTE_COOKIE
 
+from accounts import origin_cookie
+
 pytestmark = pytest.mark.django_db
 
 
@@ -89,6 +91,18 @@ def test_google_analytics_and_clarity_cookies_are_declared_under_analytical():
         "MR",
         "SM",
     } <= _names("analytical")
+
+
+def test_the_cookie_that_keeps_where_a_visitor_came_from_is_declared_under_analytical():
+    """It is set only with the analytical consent, so «Decline» deletes it (``CleanCookiesMiddleware``) and the cookie
+    policy lists it with its purpose, in Spanish too."""
+    with translation.override("es"):
+        _seed()
+
+    cookie = Cookie.objects.get(name=origin_cookie.COOKIE_NAME)
+    assert cookie.cookiegroup.varname == "analytical"
+    with translation.override("es"):
+        assert translation.gettext(cookie.description) != cookie.description
 
 
 def test_the_seed_is_idempotent():

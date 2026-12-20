@@ -12,6 +12,7 @@ from django.utils.translation import pgettext
 from django.views.decorators.http import require_safe
 from live.spa import PALETTE_COOKIE
 
+from accounts import origin_cookie
 from hubs.services.suspensions import SUSPENDED_DELETE_DAYS
 from public import pricing
 
@@ -71,6 +72,7 @@ def cookies(request: HttpRequest) -> HttpResponse:
             "consent_cookie_name": settings.COOKIE_CONSENT_NAME,
             "language_cookie_name": settings.LANGUAGE_COOKIE_NAME,
             "palette_cookie_name": PALETTE_COOKIE,
+            "origin_cookie_name": origin_cookie.COOKIE_NAME,
         },
     )
 
