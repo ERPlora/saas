@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Billing (`/dashboard/billing/:tab`): what the account pays ERPlora for its businesses, three sections in the
-// footer tabbar, each at its own address. It is not selling, so it shows on every surface; paying, changing the
+// Billing (`/dashboard/billing/:tab`): what the account pays ERPlora for its businesses and the products it bought,
+// four sections in the footer tabbar, each at its own address. It is not selling, so it shows on every surface; paying, changing the
 // card and changing or cancelling a plan are web only, inside each section. One payment at a time on the page
 // (`providePaying`).
 import { AppPage, HubIcon, type ShellTab } from '@erplora/ui/shell';
@@ -9,11 +9,12 @@ import { useI18n } from 'vue-i18n';
 
 import { BILLING } from '../../../accounts/frontend/paths';
 import InvoicesTab from '../components/InvoicesTab.vue';
+import OrdersTab from '../components/OrdersTab.vue';
 import PaymentTab from '../components/PaymentTab.vue';
 import SubscriptionsTab from '../components/SubscriptionsTab.vue';
 import { providePaying } from '../pay';
 
-type Tab = 'invoices' | 'subscriptions' | 'payment';
+type Tab = 'invoices' | 'subscriptions' | 'payment' | 'orders';
 
 const props = defineProps<{
   /** The section on screen (the route's `:tab`). */
@@ -24,12 +25,13 @@ const SECTIONS: Array<{ id: Tab; icon: string }> = [
   { id: 'invoices', icon: 'ion:receipt-outline' },
   { id: 'subscriptions', icon: 'ion:sync-outline' },
   { id: 'payment', icon: 'ion:card-outline' },
+  { id: 'orders', icon: 'ion:cube-outline' },
 ];
 
 const { t } = useI18n();
 providePaying();
 
-/** Invoices and Subscriptions are lists: they fill the page between the topbar and the tabbar. */
+/** Invoices, Subscriptions and Orders are lists: they fill the page between the topbar and the tabbar. */
 const fills = computed(() => props.tab !== 'payment');
 
 const tabs = computed<ShellTab[]>(() =>
@@ -62,6 +64,7 @@ const tabs = computed<ShellTab[]>(() =>
       </p>
       <InvoicesTab v-if="tab === 'invoices'" />
       <SubscriptionsTab v-else-if="tab === 'subscriptions'" />
+      <OrdersTab v-else-if="tab === 'orders'" />
       <PaymentTab v-else />
     </div>
   </AppPage>

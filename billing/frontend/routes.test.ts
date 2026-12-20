@@ -23,9 +23,9 @@ describe('billing routes.ts', () => {
   it('maps the Store and Billing, one address per section', () => {
     expect(routes.map((r) => [r.path, r.meta])).toEqual([
       ['/dashboard/store', { auth: true }],
-      ['/dashboard/store/:tab(plans|modules)', { auth: true }],
+      ['/dashboard/store/:tab(plans|modules|products)', { auth: true }],
       ['/dashboard/billing', { auth: true }],
-      ['/dashboard/billing/:tab(invoices|subscriptions|payment)', { auth: true }],
+      ['/dashboard/billing/:tab(invoices|subscriptions|payment|orders)', { auth: true }],
       ['/dashboard/billing/invoices/:id', { auth: true }],
     ]);
   });
@@ -48,6 +48,9 @@ describe('billing routes.ts', () => {
     expect(redirect({ query: { business: 'h1' } })).toEqual({ path: '/dashboard/billing/invoices', query: { business: 'h1' } });
     const router = createRouter({ history: createMemoryHistory(), routes });
     expect(router.resolve('/dashboard/billing/payment').params).toEqual({ tab: 'payment' });
+    // Where Stripe comes back to after paying a product, with the business and the session it paid.
+    expect(router.resolve('/dashboard/billing/orders?business=h1&checkout=cs_1').params).toEqual({ tab: 'orders' });
+    expect(router.resolve('/dashboard/store/products?buy=dock').params).toEqual({ tab: 'products' });
     expect(router.resolve('/dashboard/billing/other').matched).toEqual([]);
   });
 

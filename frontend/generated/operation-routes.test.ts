@@ -35,6 +35,9 @@ const STORE_ROUTES = {
   'billing.plan.keep': { method: 'post', path: '/api/billing/plan/keep' },
   'billing.module.cancel': { method: 'post', path: '/api/billing/module/cancel' },
   'billing.module.keep': { method: 'post', path: '/api/billing/module/keep' },
+  'billing.product.list': { method: 'get', path: '/api/billing/products' },
+  'billing.order.start': { method: 'post', path: '/api/billing/orders/start' },
+  'billing.order.list': { method: 'get', path: '/api/billing/orders' },
 };
 
 /**
