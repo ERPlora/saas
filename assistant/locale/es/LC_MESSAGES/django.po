@@ -339,14 +339,6 @@ msgstr "De los tokens de entrada, los escritos en la caché del proveedor."
 msgid "embedding tokens"
 msgstr "tokens de huellas"
 
-#: models.py:290
-msgid "dictations"
-msgstr "dictados"
-
-#: models.py:291
-msgid "characters read aloud"
-msgstr "caracteres leídos en voz alta"
-
 #: models.py:297
 msgid "assistant usage record"
 msgstr "registro de uso del asistente"
@@ -382,10 +374,6 @@ msgstr "Todavía no contesta ningún modelo: elige uno en la página “Modelo q
 #: queries.py:218
 msgid "Only the platform asks this."
 msgstr "Solo la plataforma pide esto."
-
-#: queries.py:328
-msgid "The provider of the dictation is not configured: add OpenAI with its key."
-msgstr "El proveedor del dictado no está configurado: añade OpenAI con su clave."
 
 #: services.py:264
 msgid "This model cannot answer: it is off, its provider is off or it does not exist."
@@ -751,19 +739,3 @@ msgstr "Configurar el asistente: modelo, política y documentos"
 
 msgid "Ask the panel's assistant"
 msgstr "Preguntar al asistente del panel"
-
-#, python-format
-msgid "The dictation does not work: there is no provider «%(slug)s». Add it with OpenAI's API and OPENAI_API_KEY as its key variable."
-msgstr "El dictado no funciona: no hay ningún proveedor «%(slug)s». Añádelo con la API de OpenAI y OPENAI_API_KEY como variable de la clave."
-
-#, python-format
-msgid "The dictation does not work: the provider «%(slug)s» does not speak OpenAI's API. Choose «OpenAI» as its API."
-msgstr "El dictado no funciona: el proveedor «%(slug)s» no habla la API de OpenAI. Elige «OpenAI» como su API."
-
-#, python-format
-msgid "The dictation does not work: the provider «%(slug)s» is off. Turn it on in its page."
-msgstr "El dictado no funciona: el proveedor «%(slug)s» está apagado. Actívalo en su ficha."
-
-#, python-format
-msgid "The dictation does not work: the provider «%(slug)s» has no key in the environment. Put OpenAI's key in %(variable)s, in erplora.com's secret, and deploy."
-msgstr "El dictado no funciona: el proveedor «%(slug)s» no tiene clave en el entorno. Pon la clave de OpenAI en %(variable)s, en el secreto de erplora.com, y despliega."
