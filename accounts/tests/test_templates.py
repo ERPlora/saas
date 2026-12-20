@@ -31,6 +31,28 @@ def test_only_the_jump_form_the_apps_browser_pages_and_the_api_reference_stay_te
     assert get_template("accounts/api_docs.html")
 
 
+#: The mails allauth sends, with ERPlora's wording (``accounts/tests/test_library_mails.py``).
+OUR_MAIL_TEMPLATES = [
+    "account/email/account_already_exists_message.txt",
+    "account/email/account_already_exists_subject.txt",
+    "account/email/base_message.html",
+    "account/email/base_message.txt",
+    "account/email/email_confirmation_message.txt",
+    "account/email/email_confirmation_signup_message.txt",
+    "account/email/email_confirmation_signup_subject.txt",
+    "account/email/email_confirmation_subject.txt",
+    "account/email/login_code_message.txt",
+    "account/email/login_code_subject.txt",
+    "account/email/password_reset_key_message.txt",
+    "account/email/password_reset_key_subject.txt",
+    "account/email/unknown_account_message.txt",
+    "account/email/unknown_account_subject.txt",
+    "socialaccount/email/account_connected_message.html",
+    "socialaccount/email/account_connected_message.txt",
+    "socialaccount/email/account_connected_subject.txt",
+]
+
+
 def test_of_allauths_templates_only_the_mails_are_ours():
     """Headless only: allauth renders no page, so the project overrides none (the sign-in's, its layout
     ``base.html`` and Google's interstitial are gone); the mails it sends keep ERPlora's wording."""
@@ -41,26 +63,11 @@ def test_of_allauths_templates_only_the_mails_are_ours():
         if path.is_file()
     )
 
-    assert ours == [
-        "account/email/base_message.html",
-        "account/email/base_message.txt",
-        "socialaccount/email/account_connected_message.html",
-        "socialaccount/email/account_connected_message.txt",
-        "socialaccount/email/account_connected_subject.txt",
-    ]
+    assert ours == OUR_MAIL_TEMPLATES
     assert not (PROJECT_TEMPLATES / "base.html").exists()
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "account/email/base_message.html",
-        "account/email/base_message.txt",
-        "socialaccount/email/account_connected_message.html",
-        "socialaccount/email/account_connected_message.txt",
-        "socialaccount/email/account_connected_subject.txt",
-    ],
-)
+@pytest.mark.parametrize("name", OUR_MAIL_TEMPLATES)
 def test_the_mails_are_rendered_from_ours(name):
     assert Path(get_template(name).origin.name) == PROJECT_TEMPLATES / name
 

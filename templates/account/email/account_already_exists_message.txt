@@ -1,0 +1,10 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+
+{% block content %}{% autoescape off %}{% blocktrans %}Someone tried to create an ERPlora account with {{ email }}, but this email already has one.{% endblocktrans %}
+
+{% blocktrans %}If it was you, sign in with your password. If you do not remember it, or never set one, choose a new one here:{% endblocktrans %}
+
+{{ password_reset_url }}
+
+{% blocktrans %}If it was not you, ignore this mail: your account does not change.{% endblocktrans %}{% endautoescape %}{% endblock content %}

@@ -349,12 +349,13 @@ def test_the_sign_in_codes_box_is_the_code_alone(language, allauth_context):
     assert re.search(r"<p[^>]*monospace[^>]*>042317</p>", html_of(message))
 
 
-OUR_MAIL_TEXTS = sorted(
-    path.relative_to(OUR_TEMPLATES) for folder in MAIL_FOLDERS for path in (OUR_TEMPLATES / folder).glob("*_message.txt")
+OUR_MAIL_HTML = sorted(
+    path.relative_to(OUR_TEMPLATES) for folder in MAIL_FOLDERS for path in (OUR_TEMPLATES / folder).glob("*_message.html")
 )
 
 
-@pytest.mark.parametrize("path", OUR_MAIL_TEXTS)
-def test_each_mail_template_of_ours_has_its_html(path):
-    """A text template of ours (the wrapper and the notices it wrote) goes with its HTML, saying the same."""
-    assert (OUR_TEMPLATES / str(path).replace("_message.txt", "_message.html")).is_file()
+@pytest.mark.parametrize("path", OUR_MAIL_HTML)
+def test_each_html_mail_template_of_ours_has_its_text(path):
+    """An HTML of ours (the wrapper and a notice with a layout of its own) goes with its text: alone, the text part
+    would still be allauth's. A mail of ours written only as text gets its HTML from the common template."""
+    assert (OUR_TEMPLATES / str(path).replace("_message.html", "_message.txt")).is_file()

@@ -1,0 +1,10 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+
+{% block content %}{% autoescape off %}{% blocktrans %}Someone tried to get into an ERPlora account with {{ email }}, but no account uses this email.{% endblocktrans %}
+
+{% blocktrans %}If it was you, create your account here:{% endblocktrans %}
+
+{{ signup_url }}
+
+{% blocktrans %}If it was not you, ignore this mail.{% endblocktrans %}{% endautoescape %}{% endblock content %}

@@ -6,8 +6,8 @@
 https://erplora.com
 {% endautoescape %}
 {% comment %}
-  Wrapper of the allauth mails that have no template of their own (password reset, «Google was
-  linked»…), ported from ERPlora/saas. allauth's own says «Hello from {{ site_name }}!», and that
+  Wrapper of the text of every allauth mail erplora.com sends, each with ERPlora's words in its own
+  template next to this one. allauth's own says «Hello from {{ site_name }}!», and that
   name comes from the `Site` row («example.com»). The brand is written here and does NOT depend on
   `Site`: a misconfigured deployment may break a link, but must not make the mail look like
   phishing.
