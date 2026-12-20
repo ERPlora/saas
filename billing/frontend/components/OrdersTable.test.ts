@@ -3,7 +3,7 @@
 // when it left — with its download, and every state said (loading, none yet, a list that does not load).
 // clock: data only — no code under test compares these dates with now.
 import { DataTable } from '@erplora/ui/components';
-import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, h, ref } from 'vue';
 
@@ -59,7 +59,7 @@ describe('OrdersTable', () => {
     expect(s.params()).toEqual([{ hub_id: 'cafe', limit: 25, offset: 0 }]);
     await s.push(page([order('o1'), SHIPPED]));
     expect(s.table().props()).toMatchObject({ serverSide: true, fill: true, title: 'Orders', total: 2, testid: 'orders', routeQuery: true });
-    expect(s.prop('listQuery')).toEqual({ operation: 'billing.order.list', params: { hub_id: 'cafe' } });
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'billing.order.list', params: { hub_id: 'cafe' } });
     expect(columnHeaders(s.wrapper)).toEqual(['Product', 'Status', 'Paid on', 'Amount (VAT excl.)', 'Shipping address', 'Tracking', 'Shipped on']);
   });
 
