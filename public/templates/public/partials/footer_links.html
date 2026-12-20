@@ -4,7 +4,7 @@
   <h2 class="ep-footer__heading"> and its <a> links:
 
     Product: Features, Pricing, Security, Updates, Downloads, The ERPlora app, Devices, Apps (the store).
-    Company: About Us, Collaborate, Industries, Compliance.
+    Company: About Us, Collaborate, Industries, Compliance, Guides.
 
   A column exists only with at least one link to a route that exists, linked with
   {% templatetag openblock %} url {% templatetag closeblock %}.
@@ -26,4 +26,5 @@
     <a href="{% url 'public:collaborate' %}">{% trans "Collaborate" %}</a>
     <a href="{% url 'public:industries_index' %}">{% trans "Industries" %}</a>
     <a href="{% url 'public:compliance' %}">{% trans "Compliance" %}</a>
+    <a href="{% url 'public:guides' %}">{% trans "Guides" %}</a>
 </div>

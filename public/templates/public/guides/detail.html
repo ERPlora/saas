@@ -1,0 +1,41 @@
+{% extends "public/public_base.html" %}
+{% load i18n prose %}
+{% comment %}
+  One buyer's guide (public/guides.py). `text.html` is the guide already rendered and cleaned by live.markdown (nh3);
+  its questions block and the FAQPage JSON-LD come from the same lines of the file, and the JSON-LD is serialised in
+  the view, never written here.
+{% endcomment %}
+
+{% block title %}{{ text.title }} · ERPlora{% endblock %}
+{% block meta_description %}{{ text.summary }}{% endblock %}
+{% block og_title %}{{ text.title }}{% endblock %}
+{% block og_description %}{{ text.summary }}{% endblock %}
+{% block twitter_title %}{{ text.title }}{% endblock %}
+{% block twitter_description %}{{ text.summary }}{% endblock %}
+
+{% block extra_seo %}
+<script type="application/ld+json">{{ json_ld_article }}</script>
+<script type="application/ld+json">{{ json_ld_faq }}</script>
+{% endblock %}
+
+{% block page_content %}
+  {% trans "Guide" as hero_eyebrow %}
+  {% include "public/partials/page_hero.html" with hero_title=text.title hero_description=text.summary hero_compact=True %}
+
+  <section class="ep-section--compact ep-section--divider">
+    <div class="ep-container ep-section-content">
+      <article class="ep-prose max-w-4xl mx-auto">
+        <p class="text-sm text-fg/60">{% blocktrans %}Updated on {{ updated }} by the team that makes ERPlora.{% endblocktrans %}</p>
+        {{ text.html|scroll_tables }}
+        <p><a href="{% url 'public:guides' %}">{% trans "All guides" %}</a></p>
+      </article>
+    </div>
+  </section>
+
+  <div class="ep-container ep-section-content ep-section--compact">
+    {% trans "Get started" as eyebrow %}
+    {% trans "Ready to get started?" as heading %}
+    {% trans "Spin up your ERPlora hub for free and start managing your business today." as subheading %}
+    {% include "public/components/cta_band.html" with eyebrow=eyebrow heading=heading subheading=subheading actions_template="public/pricing/_cta_actions.html" only %}
+  </div>
+{% endblock %}

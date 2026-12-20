@@ -1,16 +1,47 @@
-// What the specs of the public web share (public-web.spec.ts, public-web-menu.spec.ts, public-faq.spec.ts): where
-// their captures go, the industries in the database and the watch on CSP violations and page errors.
+// What the specs of the public web share (public-web.spec.ts, public-web-menu.spec.ts, public-faq.spec.ts,
+// public-devices.spec.ts, public-guides.spec.ts): where their captures go and how a page is captured at the width of a
+// phone, a tablet and a desktop, the industries in the database and the watch on CSP violations and page errors.
 import { execFileSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { Page } from '@playwright/test';
 
 import { djangoEnv } from './django-env';
+import { horizontalOverflow } from './horizontal-overflow';
 import { expect } from './public-test';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ARTIFACTS = join(HERE, '.artifacts');
+/** The widths of a phone, a tablet and a desktop. */
+export const WIDTHS = [390, 820, 1440];
+
+/** `.artifacts/<folder>/`, created if it is missing: where a spec leaves its captures for review. */
+export function shotsFolder(folder: string): string {
+  const path = join(ARTIFACTS, folder);
+  mkdirSync(path, { recursive: true });
+  return path;
+}
+
+/** The page reloaded at each width, with its heading and nothing scrolling sideways, then what `check` adds, captured
+ * whole as `.artifacts/<folder>/<name>-<width>.png`. */
+export async function captureAtEveryWidth(
+  page: Page,
+  shot: { folder: string; name: string },
+  check?: (page: Page) => Promise<void>,
+) {
+  const folder = shotsFolder(shot.folder);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    // A fresh load at each width: a full-page capture of a resized page repeats its top.
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await check?.(page);
+    expect(await horizontalOverflow(page), `${shot.name} at ${width}px`).toBe(0);
+    await page.screenshot({ path: join(folder, `${shot.name}-${width}.png`), fullPage: true });
+  }
+}
 
 /** The industries are the taxonomy every deploy seeds (saas-migrate runs seed_taxonomy): the same here. */
 export function seedIndustries() {
