@@ -9,6 +9,7 @@ from django.conf import settings
 from django.urls import reverse
 from live.spa import PALETTE_COOKIE
 
+from accounts import origin_cookie
 from public.tests.legal_pages import spanish
 
 
@@ -123,3 +124,32 @@ def test_the_cookie_policy_says_when_the_banner_shows_in_spanish(
 
     assert sentence in managing
     assert "Al entrar por primera vez" not in managing
+
+
+# --- Where a visitor first came from, kept with the analytical consent ---------------------------
+
+
+@pytest.mark.django_db
+def test_with_a_tracker_the_cookie_policy_names_the_cookie_of_where_a_visitor_came_from(client, settings, no_tracker):
+    """The banner, and with it the consent that sets this cookie, shows only with a tracker: then the policy names it
+    among the analytical ones and says it goes with the account."""
+    settings.GA_MEASUREMENT_ID = TRACKERS["GA_MEASUREMENT_ID"]
+
+    kinds = policy_section(client.get(COOKIE_POLICY).content.decode(), 2)
+    spanish_kinds = policy_section(spanish(client, COOKIE_POLICY), 2)
+
+    analytics = kinds[kinds.index("b) Analytics") : kinds.index("c) Advertising")]
+    assert f"{origin_cookie.COOKIE_NAME} (ERPlora): where you first came from" in analytics
+    assert "kept with your account if you create one" in analytics
+    assert f"{origin_cookie.COOKIE_NAME} (ERPlora): de dónde llegaste por primera vez" in spanish_kinds
+
+
+@pytest.mark.django_db
+def test_without_a_tracker_the_cookie_policy_does_not_name_it(client, no_tracker):
+    assert origin_cookie.COOKIE_NAME not in policy_section(client.get(COOKIE_POLICY).content.decode(), 2)
+
+
+@pytest.mark.django_db
+def test_the_cookie_policy_is_dated_the_day_it_named_that_cookie(client):
+    assert "December 20, 2026" in client.get(COOKIE_POLICY).content.decode()
+    assert "20 de diciembre de 2026" in spanish(client, COOKIE_POLICY)

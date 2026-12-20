@@ -100,6 +100,8 @@ MIDDLEWARE = [
     # Deletes the cookies of a group that was declined or never accepted (django-cookie-consent),
     # skipping the requests that carry no cookie (public/cookies.py).
     "public.cookies.CleanCookiesMiddleware",
+    # Where a visitor first came from, kept in its cookie with the analytical consent (public/visit_origin.py).
+    "public.visit_origin.FirstVisitOriginMiddleware",
     # `X-Robots-Tag: noindex` on everything that is not the public web (public/crawlers.py).
     "public.crawlers.NoIndexPrivatePathsMiddleware",
 ]

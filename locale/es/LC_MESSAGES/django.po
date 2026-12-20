@@ -1549,3 +1549,28 @@ msgid "This list has more than %(most)s row, the most a download takes: filter i
 msgid_plural "This list has more than %(most)s rows, the most a download takes: filter it more."
 msgstr[0] "Esta lista tiene más de %(most)s fila, el máximo de una descarga: filtra más."
 msgstr[1] "Esta lista tiene más de %(most)s filas, el máximo de una descarga: filtra más."
+
+#. Where an account first came from (accounts.SignupOrigin and its column in the admin).
+msgid "campaign source"
+msgstr "fuente de la campaña"
+
+msgid "campaign medium"
+msgstr "medio de la campaña"
+
+msgid "campaign"
+msgstr "campaña"
+
+msgid "referring site"
+msgstr "sitio de procedencia"
+
+msgid "landing page"
+msgstr "página de entrada"
+
+msgid "first visit"
+msgstr "primera visita"
+
+msgid "origin"
+msgstr "origen"
+
+msgid "origins"
+msgstr "orígenes"

@@ -261,6 +261,29 @@ class ProfilePhoto(models.Model):
         return f"data:{self.content_type};base64,{base64.b64encode(bytes(self.data)).decode()}"
 
 
+class SignupOrigin(models.Model):
+    """Where an account first came from before it signed up, as its browser's cookie kept it
+    (``accounts.origin_cookie``). Saved once, at sign-up; every value is text the visitor's browser sent."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="signup_origin", verbose_name=_("user")
+    )
+    utm_source = models.CharField(_("campaign source"), max_length=100, blank=True)
+    utm_medium = models.CharField(_("campaign medium"), max_length=100, blank=True)
+    utm_campaign = models.CharField(_("campaign"), max_length=100, blank=True)
+    referrer = models.CharField(_("referring site"), max_length=253, blank=True)
+    landing_page = models.CharField(_("landing page"), max_length=200, blank=True)
+    first_visit_at = models.DateTimeField(_("first visit"))
+
+    class Meta:
+        verbose_name = _("origin")
+        verbose_name_plural = _("origins")
+
+    def __str__(self):
+        return f"origin<{self.user_id}>"
+
+
 #: Every account key starts so: the environment is written in the key (Stripe's ``sk_live_``), and ``erps``
 #: tells it apart from a hub's ``erpk_live_``.
 API_KEY_PREFIX = "erps_live_"

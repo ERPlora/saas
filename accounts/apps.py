@@ -36,6 +36,7 @@ class AccountsConfig(LiveAppConfig):
         from accounts.services.active_sessions import password_changed_ends_sessions, record_sign_in
         from accounts.services.legal_acceptance import accept_legal_texts
         from accounts.services.mailbox_proof import prove_mailbox_by_reset
+        from accounts.services.signup_origin import record_signup_origin
         from accounts.services.welcome import welcome_confirmed, welcome_signed_up
 
         # A sign-in drops the account's dead sessions in one go and records its own, in place of allauth's receiver,
@@ -55,6 +56,8 @@ class AccountsConfig(LiveAppConfig):
         # A new account is welcomed once it can be used: Google's at sign-up, an email one when it types its code.
         user_signed_up.connect(welcome_signed_up, dispatch_uid="accounts.welcome.signed_up")
         email_confirmed.connect(welcome_confirmed, dispatch_uid="accounts.welcome.confirmed")
+        # Where a new account first came from, kept by the public web's cookie, goes with it.
+        user_signed_up.connect(record_signup_origin, dispatch_uid="accounts.signup_origin")
         # Who changed an account, its access to a business, its keys and its sessions.
         from accounts import auditlog
 

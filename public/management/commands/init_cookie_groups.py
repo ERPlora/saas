@@ -15,6 +15,8 @@ from django.core.management.base import BaseCommand
 from django.utils.translation import gettext_noop
 from live.spa import PALETTE_COOKIE
 
+from accounts import origin_cookie
+
 #: ``(varname, name, description, is_required, ordering)``.
 GROUPS = (
     (
@@ -68,6 +70,11 @@ def _cookies() -> tuple[tuple[str, str, str], ...]:
         ),
         ("essential", "messages", gettext_noop("Notices shown after an action")),
         ("essential", PALETTE_COOKIE, gettext_noop("The colour theme you chose")),
+        (
+            "analytical",
+            origin_cookie.COOKIE_NAME,
+            gettext_noop("Where you first came from, kept with your account if you create one"),
+        ),
         ("analytical", "_ga", gettext_noop("Google Analytics client identifier")),
         ("analytical", "_ga_*", gettext_noop("Google Analytics session data")),
         (

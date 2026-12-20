@@ -108,6 +108,9 @@ msgstr "El tema de color que elegiste"
 msgid "Google Analytics client identifier"
 msgstr "Identificador de cliente de Google Analytics"
 
+msgid "Where you first came from, kept with your account if you create one"
+msgstr "De dónde llegaste por primera vez, guardado con tu cuenta si la creas"
+
 #: management/commands/init_cookie_groups.py:73
 msgid "Google Analytics session data"
 msgstr "Datos de sesión de Google Analytics"
@@ -975,8 +978,8 @@ msgstr ""
 "gestionar tus preferencias."
 
 #: templates/public/legal/cookies.html templates/public/legal/privacy.html
-msgid "December 2, 2026"
-msgstr "2 de diciembre de 2026"
+msgid "December 20, 2026"
+msgstr "20 de diciembre de 2026"
 
 msgid "December 3, 2026"
 msgstr "3 de diciembre de 2026"
@@ -4190,3 +4193,6 @@ msgstr "precios/"
 #: urls.py
 msgid "pricing/<slug:slug>/"
 msgstr "precios/<slug:slug>/"
+
+msgid "(ERPlora): where you first came from (an advertising campaign or another website) and the page you came in by, for 30 days, kept with your account if you create one."
+msgstr "(ERPlora): de dónde llegaste por primera vez (una campaña de publicidad u otra web) y la página por la que entraste, durante 30 días, guardado con tu cuenta si la creas."
