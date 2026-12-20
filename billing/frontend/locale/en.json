@@ -5,7 +5,8 @@
       "tabsLabel": "Store sections",
       "tabs": {
         "plans": "Plans",
-        "modules": "Modules"
+        "modules": "Modules",
+        "products": "Products"
       },
       "loadError": "We could not load the prices",
       "loadErrorBody": "Nothing was charged. Try again in a few seconds.",
@@ -228,7 +229,8 @@
       "tabs": {
         "invoices": "Invoices",
         "subscriptions": "Subscriptions",
-        "payment": "Payment details"
+        "payment": "Payment details",
+        "orders": "Orders"
       },
       "lead": "What you pay ERPlora for all your businesses. The invoices of your sales are inside each business."
     },
@@ -426,6 +428,52 @@
         "once": "{off} on the first payment",
         "repeating": "{off} for 1 month | {off} for {months} months",
         "forever": "{off} forever"
+      }
+    },
+    "products": {
+      "price": "{price} + VAT",
+      "shipping": "Shipping included to mainland Spain and the Balearic Islands",
+      "buy": "Buy",
+      "loadError": "We could not load the products",
+      "retry": "Retry",
+      "empty": "No products on sale right now",
+      "emptyBody": "When ERPlora sells a device for your business, you will find it here.",
+      "checkout": {
+        "title": "Buy {product}",
+        "for": "For {business} · {price} + VAT, shipping included",
+        "terms": "By paying you accept the Terms."
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "business": "Business",
+      "columns": {
+        "product": "Product",
+        "status": "Status",
+        "paidAt": "Paid on",
+        "amount": "Amount (VAT excl.)",
+        "shipping": "Shipping address",
+        "postalCode": "Postal code",
+        "city": "City",
+        "tracking": "Tracking",
+        "shippedAt": "Shipped on"
+      },
+      "status": {
+        "paid": "Paid",
+        "shipped": "Shipped"
+      },
+      "entity": "order | orders",
+      "empty": {
+        "title": "No orders yet",
+        "body": "What you buy in the Store shows here with its status.",
+        "products": "See products"
+      },
+      "loadError": "We could not load the orders",
+      "retry": "Retry",
+      "paid": "Payment complete. Your order shows here as soon as Stripe confirms it.",
+      "noBusiness": {
+        "title": "You have no business of your own",
+        "body": "Only the owner of a business buys its products and sees its orders."
       }
     }
   }

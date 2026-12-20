@@ -14,12 +14,12 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-async function page(path = '/dashboard/store/plans?business=cafe', tab: 'plans' | 'modules' = 'plans', locale: 'en' | 'es' = 'en') {
+async function page(path = '/dashboard/store/plans?business=cafe', tab: 'plans' | 'modules' | 'products' = 'plans', locale: 'en' | 'es' = 'en') {
   return mountBilling(StorePage, { path, locale, props: { tab }, stubs: { StoreShop: true } });
 }
 
 describe('StorePage', () => {
-  it('is the shell page «Store» with Plans · Modules in the footer, each keeping the business', async () => {
+  it('is the shell page «Store» with Plans · Modules · Products in the footer, each keeping the business', async () => {
     const s = await page();
     const frame = s.wrapper.findComponent(AppPage);
     expect(frame.props('title')).toBe('Store');
@@ -27,6 +27,7 @@ describe('StorePage', () => {
     expect(frame.props('tabs')).toEqual([
       { id: 'plans', label: 'Plans', icon: 'ion:layers-outline', to: '/dashboard/store/plans?business=cafe', webOnly: true },
       { id: 'modules', label: 'Modules', icon: 'ion:apps-outline', to: '/dashboard/store/modules?business=cafe', webOnly: true },
+      { id: 'products', label: 'Products', icon: 'ion:cube-outline', to: '/dashboard/store/products?business=cafe', webOnly: true },
     ]);
     expect(frame.props('tab')).toBe('plans');
   });

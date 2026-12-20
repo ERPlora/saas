@@ -20,6 +20,7 @@ from pypdf import PdfReader
 from apps.tests.factories import make_app
 from base import list_export
 from billing import queries as billing_queries
+from billing.models import Product, ProductOrder
 from billing.schemas.invoices import InvoiceFilterIn
 from billing.tests.conftest import inventory, pay, shop
 from billing.tests.test_queries_invoices import issue
@@ -123,6 +124,27 @@ class TestWhatItWrites:
         answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", columns=SUBSCRIPTIONS)
 
         assert sheet_rows(answer) == [["Módulos", "Próxima"], ["Inventory (es)", 48.39]]
+
+    def test_the_orders_of_a_business_say_their_product_status_address_and_amount(self, owner, business):
+        dock = Product.objects.create(slug="dock", name_en="The ERPlora dock", name_es="El dock de ERPlora", price_cents=4500)
+        ProductOrder.objects.create(
+            hub=business, buyer=owner, product=dock, net_cents=4500, status=ProductOrder.Status.PAID,
+            paid_at=timezone.now(), shipping_line1="Calle Mayor 1", shipping_city="Madrid",
+        )
+        columns = [
+            {"key": "product.name", "label": "Producto"},
+            {"key": "status", "label": "Estado", "options": {"paid": "Pagado", "shipped": "Enviado"}},
+            {"key": "shipping.line1", "label": "Dirección"},
+            {"key": "net_cents", "label": "Importe"},
+        ]
+        params = {"hub_id": str(business.id)}
+
+        answer = export(ctx_for(owner, "es"), operation="billing.order.list", columns=columns, params=params)
+
+        assert sheet_rows(answer) == [
+            ["Producto", "Estado", "Dirección", "Importe"],
+            ["El dock de ERPlora", "Pagado", "Calle Mayor 1", 45.0],
+        ]
 
     def test_a_csv_is_the_hubs_split_by_commas_with_a_decimal_point_in_any_language(self, owner, paid_inventory):
         answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", format="csv", columns=SUBSCRIPTIONS)

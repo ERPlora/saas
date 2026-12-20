@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:ffaf99640773ed40ee18640c13e30153577580e94d144482f5ecf6ebf50762c5 -->
+<!-- generated from WORKBOOK.md sha256:1db3b20f1d1a03f1096d4214835b293bcc7bf9061338c546855063af00207019 -->
 
 ## What it is for and who it is for
 
@@ -55,7 +55,7 @@ Who uses it:
 ## Screens
 
 ### Store
-Menu **Store**, with two sections: **Plans** and **Modules**, and at the top the business it buys for (only
+Menu **Store**, with three sections: **Plans**, **Modules** and **Products**, and at the top the business it buys for (only
 the businesses one owns). Plans shows each plan with its price without VAT, the period ("Monthly" or
 "Annual · −n %"), its lines as on /pricing/ (after "All apps included" or "Everything in …", "Up to 40 apps
 turned on at once", or "All the apps turned on at once" when the plan has no cap; then the messages a month, "Your own domain for your website (www.yourbusiness.com)" on the plans that include it and,
@@ -79,10 +79,15 @@ business's period, and the one thing the business can do with it: "Add · …" (
 your plan"), "Cancel module", "Keep · no charge today" on a cancelled one or "Activating… in …" right after
 buying it. One no longer sold is only seen by the business that pays it, with "No longer sold".
 
+**Products** shows each physical product on sale (today, "The ERPlora dock") with its name, its price without VAT
+("€45.00 + VAT"), "Shipping included to mainland Spain and the Balearic Islands" and "Buy"; whatever stops buying it
+shows right under its button. With no products on sale, "No products on sale right now".
+
 ### Secure payment
 Dialog that opens when upgrading a business that does not pay yet: first "Who do we invoice?" (only the first
 time), then Stripe's card form inside the dialog, already with the promo code put in the Store, if one was; the
-dialog does not ask for codes. When done, "Paying…" and the business's page.
+dialog does not ask for codes. When done, "Paying…" and the business's page. When buying a product, the same dialog
+is titled "Buy …", says for which business and for how much, and when done opens Billing › Orders.
 
 ### Change plan
 Dialog of a business that already pays: what is charged today prorated, the VAT, the total and what will be
@@ -91,12 +96,14 @@ which waits for the end of the period). Adding an app to a business that already
 titled "Add …", with "Pay … and add".
 
 ### Billing
-Menu **Billing**, with three tabs: **Invoices** (table with Invoice, Date, Business, Amount and Status;
+Menu **Billing**, with four tabs: **Invoices** (table with Invoice, Date, Business, Amount and Status;
 filters by business, status and year; search by number; the toolbar's "Download" icon (Excel, PDF or CSV); "Download
 PDF", "View invoice" and "Pay" on the uncollected ones), **Subscriptions** (one row per paying business: plan, modules,
 next invoice with VAT and status; the toolbar's "Download" icon; "Change plan", "Keep the plan", "View the invoice",
 "View invoices" and "Cancel plan") and **Payment
-details** (the card with the "Change card" icon and the billing details with the "Edit details" icon; its name shows on hover). Unpaid invoices are not
+details** (the card with the "Change card" icon and the billing details with the "Edit details" icon; its name shows on hover) and **Orders** (the products bought for
+the business chosen in the list's toolbar: Product, Status, Paid on, Amount without VAT, Shipping address, Tracking and
+Shipped on; the toolbar's "Download" icon). Unpaid invoices are not
 announced inside the tabs: they are announced in the bell of the top bar (Bell notices).
 
 ### Bell notices
@@ -126,7 +133,7 @@ to upgrade or change it.
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" or the table's skeleton while the data arrives; "Working out what is charged today…" in a plan change. |
-| Empty | Invoices: "No invoices yet" and "See plans"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in and no card yet, "Payment method" only says "No card saved yet.", without "Pays …" or "Change card". |
+| Empty | Invoices: "No invoices yet" and "See plans"; Orders: "No orders yet" and "See products"; Products: "No products on sale right now"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in and no card yet, "Payment method" only says "No card saved yet.", without "Pays …" or "Change card". |
 | Error | "We could not load …" with "Retry"; a payment that does not open says "Nothing has been charged" with "Retry". If it could not be checked whether there are unpaid invoices, the bell's panel says "Could not load notifications" with "Retry". |
 | Stripe not answering | The card: "We cannot show you the card right now: try again in a few minutes"; a payment: the notice that nothing has been charged. |
 | Unpaid invoice | The bell of the top bar, red with its number; in its panel, the notice of each business with the amount, until when it works and "Pay the invoice · …"; with the card declined, "Change card". |
@@ -178,6 +185,10 @@ to upgrade or change it.
 | BILLING-F39 | Check every day that Stripe sends a notice of everything erplora.com handles | done |
 | BILLING-F40 | Get the billing report of a period for the accountant | done |
 | BILLING-F41 | See which customers pay, on what plan, since when and how much | done |
+| BILLING-F42 | Buy a physical product for a business | done |
+| BILLING-F43 | See the orders of a business and their status | done |
+| BILLING-F44 | See the paid orders and mark them as shipped | done |
+| BILLING-F45 | Keep a product and its Stripe price, and put it on sale | done |
 
 ### BILLING-F01 Say where the business is invoiced and with which tax ID
 Status: done
@@ -514,7 +525,7 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. Stripe sends a notice of a paid charge (sign-up, renewal, plan change or module).
+1. Stripe sends a notice of a paid charge (sign-up, renewal, plan change or module, or the purchase of a physical product). A one-off payment without a subscription, such as a product (BILLING-F42), is invoiced the same way to the business it was bought for.
 2. erplora.com qualifies the sale (BILLING-F03), gives it a number of its series (ERP-year-number, consecutive without gaps) and the day's date, and copies the payer's details of that day.
 3. It sends it to ERPlora's platform business, which records it with VeriFactu and returns its status and its QR; when it issues it, the payer gets an email with the invoice's PDF attached and no links: "The invoice is attached. You can also find it in your panel, under Billing.".
 In: Stripe's charge with its lines and the payer's details.
@@ -741,3 +752,58 @@ In: the filters and the search.
 Out: the list on screen and the spreadsheet; nothing changes.
 If it fails: a business without any collected invoice yet (on a trial with a promo code) shows the amount and "customer since" empty ("-"). A subscription that ended (cancelled, or expired without ever being paid) is no longer a paying customer and does not show. Without paying customers, the list says "0 paying customers". Whoever cannot see the subscriptions in the admin neither sees nor downloads it.
 Involved: hubs (the subscriptions and the payers of the businesses)
+
+### BILLING-F42 Buy a physical product for a business
+Status: done
+Actor: owner
+Screen: Store › Products, Secure payment
+Steps:
+1. In **Store › Products**, with the business chosen at the top, the owner sees the products on sale (today, "The ERPlora dock", the tablet stand) with their price without VAT and shipping included, and presses "Buy". A product's buy link (the public web's button) opens this tab with its purchase already under way, after signing in if needed; if that product is not on sale, the tab shows as it is.
+2. Stripe's secure payment opens inside the dialog: the card, the billing address, the shipping address (mainland Spain and the Balearic Islands only) and a phone number for the delivery.
+3. They pay the product's price plus the VAT erplora.com works out from where the payer is (BILLING-F02).
+4. Once done, **Billing › Orders** opens and says the payment is complete; the order shows as "Paid" as soon as Stripe confirms it (BILLING-F43), the email of its invoice arrives (BILLING-F25) and ERPlora prepares the shipment (BILLING-F44).
+In: the business (only one the person owns and pays for) and the product. Each purchase is one unit; it can be bought more than once.
+Out: the paid order with its shipping address (`billing.order.paid`), the invoice of the charge and the notice to ERPlora's team.
+If it fails: with no products on sale, the tab says so. What stops the purchase is said next to its "Buy" button: a product that is no longer on sale; a payer in the Canary Islands, Ceuta or Melilla, because nothing is shipped there; and, with an unpaid invoice, "Buy" is off and the Store says where to pay it. Without the billing details, they are asked in the dialog before paying. If the secure payment does not open, the dialog says so with "Retry"; a declined card creates no order, and a payment that is not finished expires without charging anything. If the shipping address typed in the payment is in the Canary Islands, Ceuta or Melilla, the notice to the team says so and the team refunds the charge, with its rectifying invoice (BILLING-F26).
+Involved: hubs (the business and its payer)
+
+### BILLING-F43 See the orders of a business and their status
+Status: done
+Actor: owner
+Screen: Billing › Orders
+Steps:
+1. In **Billing › Orders**, with the business chosen in the list's toolbar, the owner sees each paid order: the product, the date of the payment, the amount without VAT, the shipping address and its status, "Paid" or "Shipped".
+2. A shipped order says when it left and its tracking number.
+3. The list downloads in Excel, PDF or CSV as it shows (HUBS-F40).
+In: the business.
+Out: the orders of the business, from the newest to the oldest; nothing changes.
+If it fails: without orders, the list says so and leads to the Store's products; if the list does not load, it says so with "Retry". A payment that was not finished is not an order and does not show. Only the owner sees the orders of their business: someone who owns none reads so in the tab.
+Involved: hubs (the owner's businesses), HUBS-F40 (the list's download)
+
+### BILLING-F44 See the paid orders and mark them as shipped
+Status: done
+Actor: ERPlora staff
+Screen: Admin › Orders
+Steps:
+1. When an order is paid, the support mailbox receives an email with the product, the business, who bought it, the shipping address and the phone; if the address is in the Canary Islands, Ceuta or Melilla, the email says nothing is shipped there and that the charge is to be refunded in Stripe.
+2. In the admin, in **Orders**, they see the orders with their status and filter the "Paid" ones, which are those waiting to be shipped.
+3. They choose the ones they shipped, press "Mark as shipped", type the tracking number of each one (if they have it) and confirm.
+4. Each order is "Shipped" with the date it left and its tracking, and whoever bought it receives an email saying it is on its way, with the tracking and the address.
+In: the paid orders and their tracking.
+Out: the shipped orders (`billing.order.shipped`) and the email to whoever bought them.
+If it fails: an order that is not paid, or that already left, is not marked and the admin says which one; if the email to whoever bought it cannot leave, the order stays shipped all the same and the log says so. Orders are not created, edited or deleted by hand in the admin.
+Involved: hubs (the business of the order)
+
+### BILLING-F45 Keep a product and its Stripe price, and put it on sale
+Status: done
+Actor: ERPlora staff
+Screen: Admin › Products
+Steps:
+1. A person of ERPlora creates in Stripe the product and a one-off price in euros, VAT not included.
+2. In **Admin › Products** they create the product with its identifier, its name in English and in Spanish and its price without VAT, and paste the Stripe product and price.
+3. On saving, erplora.com asks Stripe about the price and only accepts it if it exists with that environment's keys, is active, in euros, one-off, charges the same as the product, is without VAT and is of that product.
+4. A product is born off sale: once "On sale" is ticked, the owners can buy it and the public web shows it.
+In: the product and its Stripe identifiers.
+Out: the product on sale with its price checked.
+If it fails: a price that does not match is not saved and says why under its field ("This price is charged periodically: it must be one-off", "Stripe charges … and the product says …", "This price includes the VAT or does not say…"); if Stripe does not answer, nothing is saved and it asks to try again; without Stripe keys (in development) it is saved and the admin warns that nothing was checked. A product with orders is not deleted: it is taken off sale. A product on sale without its Stripe price is not sold.
+Involved: none

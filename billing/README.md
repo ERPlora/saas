@@ -388,7 +388,7 @@ trata como ninguna (`UNKNOWN`: 503 `billing.payments_unavailable`, nunca un cobr
 
 ## La Tienda (L2-D)
 
-Página `/dashboard/store/:tab` (`plans` | `modules`, `?business=<id>`) de `billing/frontend/` (maqueta `store.html`, ronda
+Página `/dashboard/store/:tab` (`plans` | `modules` | `products`, `?business=<id>`) de `billing/frontend/` (maqueta `store.html`, ronda
 17 §2.10–§2.11). Solo web: dentro de las apps y con `?surface=account` la propia página dice «La tienda no está
 en la app» sin enlace y no carga nada (`<WebOnly>`; el `NotInAppPage` de `meta.webOnly` del shell no puede
 decir ese texto).
@@ -410,6 +410,19 @@ decir ese texto).
   abre el `CancelPlanDialog` de Suscripciones (`billing.plan.cancel`); «Mantener»
   (`billing.plan.keep`, `billing.module.keep`, sin cobro hoy). Con una factura sin pagar, nada que cobre en ese
   negocio. Código promocional: `billing.promo.check`.
+- El pago incrustado es común a los dos diálogos de compra (`CheckoutModal` y `ProductCheckoutModal`): el marco con
+  los datos de facturación (`CheckoutDialog`), el paso de pagar con «Facturar a», el sitio de Stripe, su error con
+  «Reintentar» y «Pagando…» (`CheckoutPayStep`), quien paga (`checkout-payer.ts`) y el Embedded Checkout con un
+  intento a la vez (`embedded-checkout.ts`).
+- **Productos** (`ProductsTab`, `ProductCard`, `product-orders.ts`): los productos a la venta
+  (`billing.product.list`, en el idioma de la persona) para el negocio elegido arriba. «Comprar» pide
+  `billing.order.start` desde la propia tarjeta: con la sesión se abre `ProductCheckoutModal`; con un 409 que
+  responden los datos de facturación, el diálogo se abre en ellos; cualquier otro rechazo
+  (`billing.product_not_on_sale`, `billing.product_not_shipped_there`, `billing.not_on_sale`) se dice bajo su botón
+  con las palabras del servidor. Con una factura sin pagar, «Comprar» está apagado. El enlace de la web pública,
+  `/dashboard/store/products?buy=<identificador>`, empieza esa compra en cuanto conoce el negocio y los productos y
+  quita `buy` de la dirección; al pagar, el diálogo va a `/dashboard/billing/orders?business=…&checkout=…`, como la
+  vuelta de Stripe.
 - «Cancelar el módulo» (`ModuleCard` lo emite, `CancelModuleDialog` lo confirma con un `ConfirmDialog`
   `store-cancel-module`: hasta cuándo funciona, que no se borra nada y que se deshace con «Mantener») →
   `billing.module.cancel`; un rechazo se queda en el diálogo con su motivo. Solo para un módulo comprado
@@ -485,6 +498,24 @@ PDF). Aquí nunca se simula VeriFactu: sin respuesta del Hub la factura sigue «
 | `emails.py` | El aviso al pagador cuando el Hub la emite (texto plano en su idioma, con enlace a Facturación) |
 | `management/commands/reconcile_platform_invoices.py` | La pasada a mano; el `saas-worker` corre la misma cada 15 min (`services.platform_invoices.reconcile_platform_invoices_exclusively`): reintenta lo que el Hub debe y los correos que no salieron |
 
+### Productos físicos (BILLING-F42 a BILLING-F45)
+
+Un producto de pago único con el envío incluido (hoy, el dock de tableta) se compra para un negocio sin construir una
+tienda: cada producto es una fila `billing.Product` y cada compra, un `billing.ProductOrder` con su propio checkout.
+
+| Pieza | Qué hace |
+|---|---|
+| `models/products.py` | `Product` (identificador, nombre en inglés y español, precio neto en céntimos, ids de Stripe, «A la venta», que nace apagado) y `ProductOrder` (`pending` → `paid` → `shipped`, o `cancelled` si el pago caduca; la dirección de envío y el teléfono que recoge Stripe, el seguimiento) |
+| `services/product_orders.py` | `billing.order.start`: el propietario y pagador abre un Checkout incrustado en `mode=payment` con nuestro IVA de `product.hardware` en la línea, `shipping_address_collection` solo a España, el teléfono y `invoice_creation` con `metadata.hub_id`; un pagador de Canarias, Ceuta, Melilla o de otro país, 409 `billing.product_not_shipped_there`. `billing.order.ship` (el admin): enviado con su seguimiento y correo a quien lo compró |
+| `services/product_order_webhooks.py` | El checkout de un pedido (`CheckoutKind.PRODUCT_ORDER`, desde `checkout_webhooks`): pagado una sola vez (`billing.order.mark_paid`, interna) con la dirección de `collected_information.shipping_details` y aviso a `SUPPORT_EMAIL` tras el COMMIT; caducado o fallido, cancelado |
+| `queries/products.py` | `billing.product.list` (también anónima, solo los que están a la venta) y `billing.order.list` (los pagados y enviados de un negocio, solo su propietario) |
+| `admin/products.py`, `order_emails.py` | El admin del producto comprueba su precio en Stripe (`price_checks.product_price_problems`: de pago único, en euros, neto, del importe y del producto); el de pedidos solo lee y «Marcar como enviado» pide el seguimiento de cada uno |
+
+La factura no tiene camino propio: `invoice.paid` no encuentra suscripción y `_invoice_paid_elsewhere` reconoce el
+negocio por `metadata.hub_id` (`tests/test_invoice_one_off.py`, con la factura real capturada). Su línea queda como
+`other` con la categoría de la suscripción y el mismo tipo; la devolución en Stripe hace la rectificativa como
+cualquier cobro.
+
 ### Contrato con el hub de plataforma (lo implementa el carril Hub; firma HMAC v1 + v2 como todo `/internal`)
 
 - `GET /internal/platform/invoices/health` — 200 `{"status": "ok"}` cuando el Hub emite facturas: abre el cobro
@@ -557,7 +588,7 @@ Ve una factura la cuenta que la pagó (su pagador ese día) y el propietario act
 
 ### Las páginas de Facturación (L3-C front)
 
-`/dashboard/billing/:tab` (`invoices` | `subscriptions` | `payment`; `/dashboard/billing` abre Facturas conservando la consulta, que es
+`/dashboard/billing/:tab` (`invoices` | `subscriptions` | `payment` | `orders`; `/dashboard/billing` abre Facturas conservando la consulta, que es
 también la vuelta del Customer Portal) en `billing/frontend/` (maqueta `billing.html`, ronda 17 §2.6, §2.7 y §2.11).
 No vende, así que está en todas las superficies: en las apps y con `?surface=account` se ven facturas y
 suscripciones y se editan los datos fiscales; pagar, cambiar la tarjeta y cambiar, mantener o cancelar el plan
@@ -576,6 +607,11 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   Un pago a la vez en Facturación (`providePaying`): «Pagando…» desde el clic hasta salir, sin doble cobro. La
   factura se recuerda en `sessionStorage` y, cuando sale de las no cobradas (en cualquier pantalla del panel, en otra
   pestaña o al volver de Stripe), se pregunta `billing.invoice.get` y, pagada, «Factura pagada: … vuelve a estar al día».
+- **Pedidos** (`OrdersTab`, `OrdersTable`): los pedidos pagados y enviados (`billing.order.list`, viva) del negocio
+  elegido en la barra de la tabla, entre los que la cuenta es propietaria (`?business=`, o el primero); sin negocio
+  propio, la pestaña lo dice. La vuelta del pago (`?checkout=`) dice con un aviso que el pago se ha completado y el
+  pedido sale en cuanto el webhook lo marca pagado. «Descargar» escribe la dirección por partes y el estado en
+  palabras.
 - **Facturas** (`InvoicesTab`): `DataTable` de servidor, ordenada en el servidor por cualquier columna
   (`useServerTable` y `useLiveList` de `@erplora/ui/components`); filtros negocio (también `?business=`; uno ajeno enseña todas y lo
   dice; uno en Gratis dice que no tiene), estado y año tras el embudo de la tabla (`filterFields`), guardados en la

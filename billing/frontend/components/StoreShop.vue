@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// The Store on the web: the business it sells to, that business's unpaid invoice if any, and then Plans or Modules.
+// The Store on the web: the business it sells to, that business's unpaid invoice if any, and then Plans, Modules or
+// Products (ProductsTab, which needs the business and not the plans' prices).
 // Only the owner buys for a business, so the picker lists the businesses the account owns; `?business=` chooses
 // the one it came from, and an unknown one falls back to the first that can buy (not one an unpaid invoice
 // blocks), saying so.
@@ -34,12 +35,13 @@ import CancelPlanDialog, { type PlanToCancel } from './CancelPlanDialog.vue';
 import CheckoutModal, { type CheckoutPurchase } from './CheckoutModal.vue';
 import ModuleCard from './ModuleCard.vue';
 import PlansGrid from './PlansGrid.vue';
+import ProductsTab from './ProductsTab.vue';
 import PromoCodeField from './PromoCodeField.vue';
 import ProrationDialog, { type ProrationItem } from './ProrationDialog.vue';
 import StoreUnpaidNotice from './StoreUnpaidNotice.vue';
 
 const props = defineProps<{
-  tab: 'plans' | 'modules';
+  tab: 'plans' | 'modules' | 'products';
   /** `?business=`: the business the Store was opened for. */
   businessId?: string;
 }>();
@@ -64,6 +66,8 @@ const ready = computed(
 );
 const noBusiness = computed(() => listState.view.value === 'empty');
 const listFailed = listState.failed;
+/** Products do not need the plans nor the business's catalog: only their failure stops Plans and Modules. */
+const shopFailed = computed(() => listFailed.value || (failed.value && props.tab !== 'products'));
 const modules = computed(() => saleModules(apps.value ?? [], catalog.value?.modules ?? []));
 const interval = computed(() => moduleInterval(subscription.value));
 const saving = computed(() => annualSaving(plans.value ?? []));
@@ -236,7 +240,7 @@ async function keepTheModule(module: SaleModule): Promise<void> {
 <template>
   <div class="store">
     <InlineFeedback
-      v-if="failed || listFailed"
+      v-if="shopFailed"
       tone="danger"
       :heading="listFailed ? $t('billing.store.businessesError') : $t('billing.store.loadError')"
       data-testid="store-error"
@@ -294,8 +298,13 @@ async function keepTheModule(module: SaleModule): Promise<void> {
         :block="block"
       />
 
+      <ProductsTab
+        v-if="tab === 'products'"
+        :business="business"
+        :blocked="!!block"
+      />
       <div
-        v-if="!ready"
+        v-else-if="!ready"
         class="card-grid"
         data-testid="store-loading"
         aria-busy="true"
