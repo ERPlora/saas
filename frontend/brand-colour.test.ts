@@ -1,12 +1,12 @@
-// One brand blue, the logo's, and @erplora/ui is where it lives: the SaaS writes no other by hand, neither as the
-// fallback of a primary token in its sheets nor as the colour the browser paints its bar with (`theme-color`).
-// `offBrandFallbacks` is the reader @erplora/ui runs on itself; here it reads the SaaS's own sheets.
+// One brand blue, the logo's, and @erplora/ui is where it lives: the SaaS writes no other by hand, neither in its sheets
+// (the fallback or the declared value of a primary token, or an older brand blue) nor as the colour the browser paints
+// its bar with (`theme-color`). `offBrandBlues` is the reader @erplora/ui runs on itself; here it reads the SaaS's sheets.
 import { globSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { BRAND_BLUE } from '@erplora/ui/shell';
-import { offBrandFallbacks } from '@erplora/ui/testing';
+import { offBrandBlues } from '@erplora/ui/testing';
 import { describe, expect, it } from 'vitest';
 
 import { FRONTEND_APPS } from '../vite.config';
@@ -22,8 +22,8 @@ const SHEETS = [
 ];
 
 describe('guardrail: the SaaS paints no blue of its own', () => {
-  it('every fallback of a primary token in its sheets is the theme’s value, and every glob reads something', async () => {
-    expect(await offBrandFallbacks({ root: SAAS_DIR, sources: SHEETS })).toEqual({ offBrand: [], emptyGlobs: [] });
+  it('every primary token its sheets write by hand holds a value of the theme, no older blue is left, and every glob reads something', async () => {
+    expect(await offBrandBlues({ root: SAAS_DIR, sources: SHEETS })).toEqual({ offBrand: [], emptyGlobs: [] });
   });
 
   it('every page that names a theme-color names the brand blue', () => {

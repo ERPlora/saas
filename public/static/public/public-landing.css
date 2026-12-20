@@ -97,7 +97,7 @@ main ion-textarea.ios[fill="outline"] {
 main ion-input.ios[fill="outline"]:focus-within,
 main ion-textarea.ios[fill="outline"]:focus-within {
   border-color: var(--ion-color-primary, #0091ce);
-  box-shadow: 0 0 0 3px rgba(20, 150, 214, 0.14);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ion-color-primary, #0091ce) 14%, transparent);
 }
 
 /* An ion-chip used as a filter needs a real touch target and a visible focus. */
