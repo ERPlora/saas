@@ -33,6 +33,12 @@ const LANGUAGES = [
 
 const execFileAsync = promisify(execFile);
 
+/** The address that fails: a page of the public web reads in the language of its address, English without a prefix. */
+function failingPath(side: 'private' | 'public', language: string): string {
+  if (side === 'private') return '/accounts/fails/';
+  return language === 'en' ? '/pricing/fails/' : `/${language}/pricing/fails/`;
+}
+
 /**
  * The 500 page of `side` as Django answers a view that fails, in `language`: the project's `handler500` through the
  * whole middleware (CSP nonce included), on a URLconf of its own that adds one failing route to the project's, under
@@ -43,15 +49,16 @@ async function rendered500(side: 'private' | 'public', language: string): Promis
     'import django,os;os.environ.setdefault("DJANGO_SETTINGS_MODULE","config.settings");django.setup()',
     'from django.test import Client, override_settings',
     'from django.urls import include, path',
+    'from django.conf.urls.i18n import i18n_patterns',
     'import config.urls as project',
     'def fails(request):',
     '    raise RuntimeError("the 500 page of the e2e")',
     side === 'public'
-      ? 'urlpatterns = [path("", include(([path("pricing/fails/", fails)], "public"))), *project.urlpatterns]'
+      ? 'urlpatterns = [*i18n_patterns(path("", include(([path("pricing/fails/", fails)], "public"))), prefix_default_language=False), *project.urlpatterns]'
       : 'urlpatterns = [path("accounts/fails/", fails), *project.urlpatterns]',
     'handler404, handler500 = project.handler404, project.handler500',
     'with override_settings(ROOT_URLCONF="__main__", ALLOWED_HOSTS=["localhost"]):',
-    `    answer = Client(raise_request_exception=False).get("/${side === 'public' ? 'pricing' : 'accounts'}/fails/", HTTP_HOST="localhost", HTTP_ACCEPT_LANGUAGE="${language}")`,
+    `    answer = Client(raise_request_exception=False).get("${failingPath(side, language)}", HTTP_HOST="localhost", HTTP_ACCEPT_LANGUAGE="${language}")`,
     'assert answer.status_code == 500, answer.status_code',
     'print(answer.content.decode())',
   ].join('\n');
@@ -88,6 +95,7 @@ const TEXTS = {
     privateError: 'Something went wrong on our end',
     home: 'Home',
     support: 'Contact Support',
+    homeAddress: '/',
   },
   es: {
     publicNotFound: 'Página no encontrada',
@@ -96,6 +104,7 @@ const TEXTS = {
     privateError: 'Algo ha ido mal por nuestra parte',
     home: 'Inicio',
     support: 'Contactar Soporte',
+    homeAddress: '/es/',
   },
 } as const;
 
@@ -115,7 +124,7 @@ for (const { code, locale } of LANGUAGES) {
       expect(answer?.status()).toBe(404);
       await atEverySize(page, `ACCOUNTS-G81-public-404-${code}`, async () => {
         await expect(page.locator('body')).toContainText(TEXTS[code].publicNotFound);
-        await expect(page.locator('a[href="/"]').first()).toBeAttached();
+        await expect(page.locator(`a[href="${TEXTS[code].homeAddress}"]`).first()).toBeAttached();
         await expect(page.locator('body')).not.toContainText(PRE_LAUNCH);
         expect((await page.locator('nav.ep-navbar').boundingBox())?.y).toBe(0);
       });
