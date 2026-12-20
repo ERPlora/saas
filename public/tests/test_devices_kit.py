@@ -158,3 +158,78 @@ def test_the_dock_cannot_be_bought_from_the_page_yet(client):
     assert "<form" not in block
     assert "<button" not in block
     assert re.findall(r'<a [^>]*href="([^"]*)"', block) == [reverse("public:terms")]
+
+
+# --- The pictures of the dock --------------------------------------------------------------------
+
+DOCK_TEMPLATE = KIT_TEMPLATE.with_name("_dock_photos.html")
+DOCK_ALT = {
+    "en": (
+        "Render of the ERPlora dock with its magnets.",
+        "Render of the underside of the ERPlora dock with its magnets.",
+    ),
+    "es": (
+        "Render del dock de ERPlora con sus imanes.",
+        "Render de la base del dock de ERPlora por debajo, con sus imanes.",
+    ),
+}
+
+
+def dock_images(html: str) -> list[str]:
+    return re.findall(r"<img\b[^>]*>", dock(html), flags=re.S)
+
+
+def straight_cuts(picture: Image.Image) -> list[float]:
+    """For each side of what a picture shows, the share of it that is opaque: a side cut by the frame is nearly 1."""
+    alpha = picture.getchannel("A").point(lambda value: 255 if value > 128 else 0)
+    left, top, right, bottom = alpha.getbbox()
+    rows = [[alpha.getpixel((x, y)) for x in range(left, right)] for y in (top, bottom - 1)]
+    columns = [[alpha.getpixel((x, y)) for y in range(top, bottom)] for x in (left, right - 1)]
+    return [sum(1 for value in side if value) / len(side) for side in rows + columns]
+
+
+def test_the_dock_shows_itself_whole_and_its_underside(client):
+    names = [Path(attribute(img, "src")).stem for img in dock_images(page(client, PATH))]
+
+    assert names == ["dock-front-800", "dock-below-480"]
+
+
+def test_every_picture_of_the_dock_shows_the_stand_whole_and_not_cut_by_its_frame(client):
+    for img in dock_images(page(client, PATH)):
+        for url, _width in (candidate.split() for candidate in attribute(img, "srcset").split(",")):
+            with Image.open(static_file(url)) as picture:
+                assert max(straight_cuts(picture)) < 0.5, url
+
+
+def test_every_picture_of_the_dock_is_a_transparent_webp_as_wide_as_the_page_says(client):
+    for img in dock_images(page(client, PATH)):
+        candidates = [candidate.split() for candidate in attribute(img, "srcset").split(",")]
+
+        assert len(candidates) == 2
+        for url, width in candidates:
+            with Image.open(static_file(url)) as picture:
+                assert picture.format == "WEBP", url
+                assert picture.mode == "RGBA", url
+                assert picture.width == int(width.removesuffix("w")), url
+
+
+def test_every_picture_of_the_dock_declares_its_real_size_and_waits_until_it_is_near(client):
+    for img in dock_images(page(client, PATH)):
+        with Image.open(static_file(attribute(img, "src"))) as picture:
+            assert (int(attribute(img, "width")), int(attribute(img, "height"))) == picture.size
+        assert attribute(img, "sizes")
+        assert attribute(img, "loading") == "lazy"
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_pictures_of_the_dock_say_in_the_language_of_the_page_that_they_are_renders(client, language):
+    images = dock_images(page(client, PATH, language=language))
+
+    assert tuple(attribute(img, "alt") for img in images) == DOCK_ALT[language]
+
+
+def test_every_message_of_the_pictures_of_the_dock_has_its_spanish_entry():
+    messages = template_messages(DOCK_TEMPLATE)
+
+    assert len(messages) == 2
+    assert untranslated(messages) == []
