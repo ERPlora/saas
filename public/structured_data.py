@@ -13,11 +13,12 @@ the tag and turn a data block into markup.
 from __future__ import annotations
 
 import json
+from datetime import date
 from decimal import Decimal
 
 from django.urls import reverse
 from django.utils.safestring import SafeString, mark_safe
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import get_language, gettext, gettext_noop
 
 # `<`, `>` and `&` escaped as unicode: valid JSON, inert inside <script> (as Django's json_script).
 _SCRIPT_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"}
@@ -61,6 +62,8 @@ def organization(base: str, logo_url: str) -> dict:
             "restaurants, salons and retail — with Spanish VeriFactu invoicing built in, %(verifactu)s."
         )
         % {"verifactu": gettext(VERIFACTU_IN_EVERY_PLAN)},
+        # The region and the country only: the registered address belongs to the legal notice.
+        "address": {"@type": "PostalAddress", "addressRegion": "Comunidad de Madrid", "addressCountry": "ES"},
         "areaServed": "ES",
         "contactPoint": {
             "@type": "ContactPoint",
@@ -168,3 +171,25 @@ def app_software_application(*, name: str, description: str, url: str) -> dict:
     }
     block["offers"] = _offer("0", url)
     return block
+
+
+def article(base: str, url: str, *, headline: str, description: str, dates: tuple[date, date]) -> dict:
+    """``Article`` for one guide (``/guides/<slug>/``), in the language of the page, written by ERPlora.
+
+    ``dates`` is ``(published, modified)``.
+    """
+    erplora = {"@type": "Organization", "name": "ERPlora", "url": f"{base}{reverse('public:home')}"}
+    published, modified = dates
+    return {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": headline,
+        "description": description,
+        "url": url,
+        "mainEntityOfPage": url,
+        "inLanguage": get_language(),
+        "datePublished": published.isoformat(),
+        "dateModified": modified.isoformat(),
+        "author": erplora,
+        "publisher": erplora,
+    }

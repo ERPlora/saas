@@ -154,7 +154,7 @@ def home(request: HttpRequest) -> HttpResponse:
         "public/landing/home.html",
         {
             "plans": [
-                pricing.plan_card(plan) for plan in plans.plans if not plan.upgrade_only
+                pricing.plan_card(plan, len(apps)) for plan in plans.plans if not plan.upgrade_only
             ],
             "chip_apps": apps[:CHIP_COUNT],
             "total_apps": len(apps),

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:93fbc4e6de226f58cd5d2741f8b942d2051ac375be609ed06279abc8d86cf781 -->
+<!-- generated from WORKBOOK.md sha256:2c426178f2cbb0f7616825cf843da13be942be8adb623be5a65e50377558fb52 -->
 
 ## What it is for and who it is for
 
@@ -119,7 +119,13 @@ ERPlora's mission, the collaborator programme with the free year valued at the p
 Blog, Careers and Press, which only announce what is coming.
 
 ### Footer
-The Product, Company and Support columns, the legal links and the language switcher "English · Español".
+The social icons (Facebook, X, LinkedIn, TikTok and YouTube), each opening its profile in a new tab, the Product,
+Company and Support columns, the legal links and the language switcher "English · Español".
+
+### Guides
+"Guides for choosing your POS and ERP." with a card per guide and its summary; each guide on its own page, with the date
+of its last update, its sections in the form of a question, its sources when it cites them, its frequently asked
+questions and the closing call to start free.
 
 ### Help center and Support
 "Help center." with one folded guide per topic and its search; Support, with the three routes to ask for help and
@@ -199,13 +205,14 @@ many from the connection, not available, ended) with what can be done. There is 
 | PUBLIC-F37 | The demo does not count as a business | done |
 | PUBLIC-F38 | Watch an app's video on its page | done |
 | PUBLIC-F39 | Know which tablet, phone or computer, printer and cash drawer to buy | done |
+| PUBLIC-F40 | Read the guides for choosing a POS or an ERP | done |
 
 ### PUBLIC-F01 See the home page
 Status: done
 Actor: visitor
 Screen: Home
 Steps:
-1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads".
+1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads". In Spanish, the page title, its search description, the headline and the paragraph above use the words a business in Spain searches with (TPV, VeriFactu invoicing, ERP for small businesses and the self-employed, and bars, restaurants and hair salons in Madrid and the rest of Spain); they are not a literal translation of the English.
 2. Scrolling down they find the platform, the apps, the counter app, the ecosystem (every app on every plan and, in a sentence of its own, the same one as on Pricing: "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration"), the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form. Each section starts with its label, its title and its intro, centred.
 3. The apps are a single grid of twelve, the first of the published catalogue by section and name, each one once; the plan cards are the plans on sale, the free one first, all the same height and with the button at the bottom.
 In: the published app catalogue and the plans on sale.
@@ -218,7 +225,7 @@ Status: done
 Actor: visitor
 Screen: Plans and prices
 Steps:
-1. The person opens "Pricing" and sees "Start free. Scale when you need it.", that every plan includes all the apps, and one card per plan one can start with (Free, Starter and Standard), with the monthly price per hub, its features, how many apps can be turned on at once ("Up to 20 apps turned on at once"; with no cap, "All the apps turned on at once"), the assistant messages a month and, on the plans that include it, "Your own domain for your website (www.yourbusiness.com)". Under the cards, once on the page and not on every card, "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration", which opens the responsible declaration; then the VAT note.
+1. The person opens "Pricing" and sees "Start free. Scale when you need it.", that every plan includes all the apps, and one card per plan one can start with (Free, Starter and Standard), with the monthly price per hub, its features, how many apps can be turned on at once ("Up to 20 apps turned on at once"; with no cap, or a cap the catalogue does not reach, "All the apps turned on at once", and in the table, "Unlimited"), the assistant messages a month and, on the plans that include it, "Your own domain for your website (www.yourbusiness.com)". Under the cards, once on the page and not on every card, "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration", which opens the responsible declaration; then the VAT note.
 2. If the plan has an annual price, the card states the year's price and the months it saves ("≈ €299.90/year · 2 months free"), worked out from the two prices; if every paid plan saves the same, the header says it once ("Pay for the year and get 2 months free.").
 3. Further down, "More capacity": the upgrade plans (today Pro, Enterprise and Max), each with its monthly and annual price, its description and its features, and "Available once you are on Starter" instead of the sign-up button; one button, "Start free and upgrade whenever you want", leads to the sign-in screen.
 4. Then the table of what each plan includes (the upgrade plans too), with the apps each one can have turned on at once, the same cap the Hub applies ("Unlimited" with no cap), and its "Own domain" ("For your website" or "Not included"), with the sentence that every plan is priced per hub and one hub covers all the devices and users; and the frequently asked questions, where the one on switching plans explains that moving down turns no app off: with more apps turned on than the new cap, they stay on and no more can be turned on until under it, and the one on VAT ("Is VAT included in these prices?") says that prices exclude VAT and that, for now, ERPlora only sells to payers billed in Spain: the VAT comes from the billing address; the mainland and the Balearic Islands add 21%; the Canary Islands, Ceuta and Melilla go without VAT and only to businesses and professionals, who give their tax ID and account for the IGIC or the IPSI themselves; and the one on VeriFactu ("Is VeriFactu charged separately?") answers no: it comes with every plan, Free included, and once set up every invoice and receipt is recorded, carries its QR code and is sent to the AEAT, except in the Basque Country and Navarre, which have their own systems. Nothing is offered by contact.
@@ -259,7 +266,7 @@ Actor: visitor
 Screen: Industries
 Steps:
 1. The person opens "Industries" and sees "ERPlora for your business." with the business types, which they can filter by sector.
-2. They open one and see the headline with the question they would type into a search engine ("POS and ERP software for your hair salon"; for a type whose template brings no point of sale, such as an accountancy, "ERP software for your accounting firm"), an opening with the entry price and how many apps there are, the apps made for that business type, with how they are turned on (the template the business's Home suggests, or one at a time), and its frequently asked questions. Its sentences name the business type as it reads after "your" ("Apps made for your law firm", "Start your IT services company with ERPlora"), never by its name in the list. It never says the business comes with them out of the box: every business is born with every app off.
+2. They open one and see the headline with the question they would type into a search engine ("Appointment and POS software for your hair salon" for a type whose template brings the appointment book; "POS and ERP software for your restaurant" for one with a point of sale; for a type whose template brings no point of sale, such as an accountancy, "ERP software for your accounting firm"), an opening whose first sentence says what ERPlora is for that business (the appointment book with online booking, checkout and invoicing; the point of sale with tables, orders sent to the kitchen and reservations; or the point of sale with the catalogue, customers and invoicing) and is the description a search engine shows, followed by the entry price and how many apps there are, the apps made for that business type, with how they are turned on (the template the business's Home suggests, or one at a time), and its frequently asked questions. Its sentences name the business type as it reads after "your" ("Apps made for your law firm", "Start your IT services company with ERPlora"), never by its name in the list. It never says the business comes with them out of the box: every business is born with every app off.
 3. At the bottom they have the links to pricing, the app store, the product and compliance, and "Get started free" and "Browse apps".
 In: the active sectors and business types and the published apps of their sector.
 Out: nothing saved; the structured data of the application and of the frequently asked questions.
@@ -287,6 +294,7 @@ Steps:
 1. The person reads the home, Plans and prices, the product pages and Collaborate to get an idea of what ERPlora does.
 2. Everything named exists today in the apps: point of sale, invoicing with VeriFactu, inventory, customers, appointments and bookings, staff and time tracking, kitchen and tables.
 3. No page names a product of the competition or gives its price: the web speaks only of ERPlora.
+4. The number of apps is the same on every page, in `llms.txt` and in the structured data: that of the apps the catalogue lists, read from it and never typed into a text; no page says more apps than it lists.
 In: nothing; the pages' text, checked against the product's apps.
 Out: nothing saved.
 If it fails: an online shop, accounting, payroll, support tickets, TicketBAI, the 303, 390 and 347 tax returns, warehouses with lots and expiry dates and bank reconciliation are not advertised, because no app does them; an own domain is advertised only on the plans that include it and only for the business's public website, never for the app, which stays at its erplora.com address (HUBS-F17): the card of each of those plans, its column in the Plans and prices table and the terms of use, which name those plans, say so; with no plan on sale that includes one, none of those pages names it; the industries strip names the businesses served today (hospitality, retail, hair and beauty, professional services).
@@ -323,7 +331,7 @@ Status: done
 Actor: visitor
 Screen: About us, Collaborate
 Steps:
-1. "About Us" tells the mission, how each business's data is kept and that every app is ERPlora's.
+1. "About Us" says that ERPlora is a company from Madrid and tells the mission, how each business's data is kept and that every app is ERPlora's. Outside the legal texts, the web says where the company is from in one word, Madrid: on "About Us", in the footer of every page ("Made in Madrid") and in the organization's structured data (the Community of Madrid and Spain, with no town nor street); the registered address appears only in the legal notice, the privacy policy, the terms, the responsible declaration and the billing details.
 2. "Collaborate" explains the programme in three steps and offers a full business free for a year, valued at what a year of the cheapest paid plan costs (its annual price), with the sectors and business types there are today; "Apply Now" leads to the contact with the programme's subject.
 3. The company's old address leads for good to "About Us"; Blog, Careers and Press are "coming soon" pages (PUBLIC-F12).
 In: the plans on sale and the taxonomy (active sectors and business types).
@@ -378,8 +386,8 @@ Screen: none
 Steps:
 1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled. No private part lives under `/es/`.
 2. Each page states its own address (canonical) and its pair in the other language: `hreflang` `en`, `es` and `x-default` (the English one), all three in both versions.
-3. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is (also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks, lists the apps of the live catalogue and also links the Spanish address of the pages to start with.
-4. The home, pricing, the industries and each app carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too.
+3. The sitemap lists the public pages (Compliance, Collaborate and the guides included, each guide with the day of its last update), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is (also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks, lists the apps of the live catalogue and the guides, and also links the Spanish address of the pages to start with and of each guide.
+4. The home, pricing, the industries, each app and each guide carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too. Each guide carries its article, with its dates, and its frequently asked questions, the same ones read on the page.
 5. Every day, in production, the search engines that take notices (Bing, which ChatGPT search leans on) are told about the sitemap's pages, at both their addresses, so they read them that same day; outside production, none is told.
 In: the published catalogue, the plans on sale, the taxonomy and the request's address; for the daily notice, the web's public address.
 Out: nothing saved; the daily notice to the search engines.
@@ -458,11 +466,11 @@ Actor: visitor
 Screen: Legal texts
 Steps:
 1. In the footer, "Legal Notice", "Privacy" and "Terms" open each text on its own page; the cookie policy opens from the privacy policy.
-2. The privacy policy names who the data is entrusted to: Amazon Web Services in the Ireland region for hosting, OVH for email (sending the service's email and the erplora.com mailboxes), the language model the assistant uses by default, Anthropic's, which may process the data outside the European Economic Area and stores it in the United States, under the standard contractual clauses of its data processing addendum, the backup one in Frankfurt, neither of them training on it. Apart from those processors, it names Brave Search, in the United States, which receives the queries of the assistant's web search and keeps them for up to 90 days: its data processing addendum leaves them out and the Standard Contractual Clauses do not cover them. It also names Google, which serves from YouTube the videos that explain the apps, on their page and in the hub's help, and receives the IP address and the browser data of whoever plays one, never before. An answer is read aloud by the device's own voice (the browser's or the system's): its text never leaves it. In the hub and in the account's panel on erplora.com, a voice dictation is recognised by the speech recognition that comes with the browser or the device; in Chrome that recognition is a service of Google, which receives the audio, and neither the hub nor ERPlora receives or keeps it. It also says what is kept of a conversation with support and until when: the messages, the files and where it was written from, until the account is deleted (SUPPORT-F05).
+2. The privacy policy names who the data is entrusted to: Amazon Web Services in the Ireland region for hosting, OVH for email (sending the service's email and the erplora.com mailboxes), the language model the assistant uses by default, Anthropic's, which may process the data outside the European Economic Area and stores it in the United States, under the standard contractual clauses of its data processing addendum, the backup one in Frankfurt, neither of them training on it. Apart from those processors, it names Brave Search, in the United States, which receives the queries of the assistant's web search and keeps them for up to 90 days: its data processing addendum leaves them out and the Standard Contractual Clauses do not cover them. It also names Google, which serves from YouTube the videos that explain the apps, on their page and in the hub's help, and receives the IP address and the browser data of whoever plays one, never before. It also says what is kept of a conversation with support and until when: the messages, the files and where it was written from, until the account is deleted (SUPPORT-F05).
 3. The terms give the numbers the product keeps: the days of the exit package, the days a suspended business waits before it is deleted, the days after which a deleted business's database and files are erased, except its sales, invoices and other fiscal documents, which are kept for the 6 years the law requires in an archive nobody can change or delete (the Hub's BASE-F109), and the trial of the plans on sale (none if none has one); and they name the plans on sale that include an own domain for the business's public website (none if none includes one), with the app and the way into the business on erplora.com. Their section 3.1 says where ERPlora sells its paid plans, the same as the payment does: for now, only to customers whose billing address is in Spain; on the mainland and in the Balearic Islands, with Spanish VAT; in the Canary Islands, Ceuta and Melilla, only to businesses and professionals, with their tax ID and without Spanish VAT (the customer accounts for the IGIC or the IPSI); the free plan is not affected. Their acceptable use forbids keeping, redistributing or training on the web results the assistant brings, as its provider's terms ask.
 In: the plans on sale (the terms).
 Out: nothing saved.
-If it fails: no text names a provider no longer used or another hosting, nor keeps quiet about where the audio of a dictation goes, nor promises EU residency or a retention period for it, nor promises that a web query never carries personal data (that is a rule given to the model, not a guarantee), nor a consent or a switch for the assistant that the hub does not have (the assistant is used when someone writes or dictates to it: in the hub, with the messages the plan gives; in erplora.com's panel, with the account's), and no link between texts leads to a page that does not exist. The terms neither sell to a country the payment does not sell to nor leave out one it sells to: selling outside Spain again changes section 3.1 and the version of the terms.
+If it fails: no text names a provider no longer used or another hosting, nor promises that a web query never carries personal data (that is a rule given to the model, not a guarantee), nor a consent or a switch for the assistant that the hub does not have (the assistant is used when someone writes to it: in the hub, with the messages the plan gives; in erplora.com's panel, with the account's), and no link between texts leads to a page that does not exist. The terms neither sell to a country the payment does not sell to nor leave out one it sells to: selling outside Spain again changes section 3.1 and the version of the terms.
 Involved: hubs (the plans), billing (who is sold to, BILLING-F02), ASSISTANT-F14, SUPPORT-F05
 
 ### PUBLIC-F21 Check the responsible declaration of the invoicing system
@@ -476,7 +484,7 @@ Steps:
 In: the versions of the declaration published with the web.
 Out: nothing saved.
 If it fails: a version that does not exist, or the copy of a version not signed yet, gives "Page not found": never a broken file.
-Involved: none
+Involved: PUBLIC-F40 (the VeriFactu guide links the declaration)
 
 ### PUBLIC-F22 Browse the app store
 Status: done
@@ -710,3 +718,17 @@ In: nothing; the page reads no data.
 Out: nothing saved on erplora.com; the links lead to the shop or to the support tool.
 If it fails: nothing to fail on erplora.com; if the photo does not load, its alternative text stays. A shop that renames a model makes its search miss it, and then that link is corrected or removed.
 Involved: PUBLIC-F24 (the app page links here, and the phone and computer blocks link to its Android and Windows downloads), PUBLIC-F18 (the support WhatsApp), the Hub (PRINTING-F25, the app gets the network printer ready with no computer; PRINTING-F22 and PRINTING-F18, a device with no receipt printer of its own prints on the business's one, which the device with the app open brings out; BASE-F132, keeping the hub on the phone's home screen)
+
+### PUBLIC-F40 Read the guides for choosing a POS or an ERP
+Status: done
+Actor: visitor
+Screen: Guides
+Steps:
+1. From the Company column of the footer, "Guides" opens "Guides for choosing your POS and ERP." with a card per guide: its title, which is the question a buyer would ask, and its summary. Today there are six: what VeriFactu is and what a bar, a restaurant or a salon has to do; how to choose a POS for a bar or restaurant; how to choose software for a hair salon; what a modular ERP is and when it suits a small business; what an AI assistant inside an ERP does; and how to compare POS systems for hospitality.
+2. Tapping a card opens the guide: the title and the summary at the top, the date of its last update and that it is written by the team that makes ERPlora, its sections with the question as their title, a final section with what ERPlora does and its frequently asked questions; at the bottom, "All guides" goes back to the index and the closing call leads to starting free.
+3. About ERPlora, a guide only tells what the product does today and writes no count of apps. About the rules, only what the Tax Agency or the BOE say, linked in its sources; the VeriFactu guide gives the deadline the Tax Agency publishes today. The comparison names and scores no product of others: it gives the criteria, what to ask each provider and ERPlora's answers with the date they were checked, and says that it is written by the maker of ERPlora.
+4. Each guide has its address in English and in Spanish, with the words of each language, and reads entirely in the language of its address.
+In: the guides published with the web, in English and in Spanish.
+Out: nothing saved.
+If it fails: an address of a guide that does not exist shows the public web's "Page not found", never the panel. The guides are indexed (PUBLIC-F14), unlike the help.
+Involved: PUBLIC-F14 (sitemap, summary for assistants and structured data), PUBLIC-F21 (the VeriFactu guide links the responsible declaration), PUBLIC-F02 (the guides link the plans and prices), PUBLIC-F39 (the POS guides link the devices)

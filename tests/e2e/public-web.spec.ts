@@ -41,6 +41,21 @@ async function captureEverywhere(page: Page, path: string, key: string, ready: (
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 
+/** How many apps the catalogue of this run lists, as llms.txt says it (the seeds add theirs to the local database's). */
+async function catalogueSize(page: Page): Promise<number> {
+  const llms = await (await page.request.get('/llms.txt')).text();
+  return Number(/\((\d+) listed apps\)/.exec(llms)?.[1] ?? 0);
+}
+
+/** A plan's cap as the page words it: a cap of 0, or one the catalogue does not reach, is every app. */
+function capsEveryApp(cap: number, catalogue: number): boolean {
+  return cap === 0 || (catalogue > 0 && cap >= catalogue);
+}
+
+const capCell = (cap: number, catalogue: number) => (capsEveryApp(cap, catalogue) ? 'Unlimited' : String(cap));
+const capLine = (cap: number, catalogue: number) =>
+  capsEveryApp(cap, catalogue) ? 'All the apps turned on at once' : `Up to ${cap} apps turned on at once`;
+
 test.beforeAll(() => {
   // The industries are the taxonomy every deploy seeds (saas-migrate runs seed_taxonomy): the same here.
   execFileSync('uv', ['run', 'python', 'manage.py', 'seed_taxonomy'], { cwd: SAAS_DIR, env: djangoEnv(true) });
@@ -137,11 +152,13 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
   await expect(starter).toContainText('€29.99');
   await expect(starter).toContainText('≈ €299.90/year · 2 months free');
   // The apps a business may turn on at once, the cap the Hub applies, read from each plan's row: a column
-  // next to the devices and users, and a line of every card right after what the plan includes.
+  // next to the devices and users, and a line of every card right after what the plan includes. A cap the
+  // catalogue does not reach reads as every app.
+  const catalogue = await catalogueSize(page);
   await expect(table.locator('thead th').nth(3)).toHaveText('Apps turned on at once');
   await expect(table.locator('thead th').nth(2)).toHaveText('Devices and users');
-  await expect(table.locator('tbody td[data-title="Apps turned on at once"]')).toHaveText(['20', '40', '80', 'Unlimited', 'Unlimited', 'Unlimited']);
-  await expect(starter.locator('li')).toContainText(['All apps included', 'Up to 40 apps turned on at once']);
+  await expect(table.locator('tbody td[data-title="Apps turned on at once"]')).toHaveText([20, 40, 80, 0, 0, 0].map((cap) => capCell(cap, catalogue)));
+  await expect(starter.locator('li')).toContainText(['All apps included', capLine(40, catalogue)]);
   const pro = more.locator('.ep-pricing-card', { has: page.locator('.ep-pricing-card__name', { hasText: 'Pro' }) });
   await expect(pro.locator('li')).toContainText(['Everything in Standard', 'All the apps turned on at once']);
   // The custom domain of the business's website (HUBS-F17, saas#301), read from each plan's row: a column of the table
@@ -174,7 +191,7 @@ test('PUBLIC-F03 PUBLIC-F04 a plan page paints the price of its card', async ({ 
   });
 
   expect(painted).toBe('€54.99');
-  await expect(page.getByText('Up to 80 apps turned on at once')).toBeVisible();
+  await expect(page.getByText(capLine(80, await catalogueSize(page)))).toBeVisible();
   await expect(page.getByText('€54.99', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('All prices exclude VAT', { exact: false }).first()).toBeVisible();
   expect((await page.goto('/pricing/pro/'))?.status()).toBe(404);
@@ -305,7 +322,7 @@ test('PUBLIC-F13 a visitor switches the language from the footer and it stays', 
   await page.locator('.ep-footer__language ion-button[lang="es"]').click();
 
   await expect(page).toHaveURL(/\/es\/precios\/$/);
-  await expect(heading(page)).toContainText('Empieza gratis.');
+  await expect(heading(page)).toContainText('Precios del TPV y ERP.');
   // Ionic moves aria-current into the native button of its shadow, where assistive technology reads it.
   await expect(page.locator('.ep-footer__language ion-button[lang="es"] button')).toHaveAttribute('aria-current', 'true');
   expect((await context.cookies()).find((cookie) => cookie.name === '_lang')?.value).toBe('es');

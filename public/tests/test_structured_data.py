@@ -3,12 +3,14 @@ pricing, industries, the app pages) test the blocks they render in their own fil
 """
 
 import json
+from datetime import date
 from decimal import Decimal
 
 from django.utils import translation
 
 from public.structured_data import (
     app_software_application,
+    article,
     faq_page,
     industry_software_application,
     json_ld,
@@ -222,3 +224,25 @@ class TestEachLanguage:
             )
 
         assert block["offers"]["url"] == f"{BASE}/es/precios/"
+
+
+class TestArticle:
+    def test_a_guide_names_its_headline_dates_language_and_author(self):
+        with translation.override("es"):
+            block = article(
+                BASE,
+                f"{BASE}/es/guias/que-es-verifactu/",
+                headline="¿Qué es VeriFactu?",
+                description="Lo que tiene que hacer un bar.",
+                dates=(date(2026, 12, 20), date(2026, 12, 21)),
+            )
+
+        assert block["@context"] == "https://schema.org"
+        assert block["@type"] == "Article"
+        assert block["headline"] == "¿Qué es VeriFactu?"
+        assert block["description"] == "Lo que tiene que hacer un bar."
+        assert block["url"] == block["mainEntityOfPage"] == f"{BASE}/es/guias/que-es-verifactu/"
+        assert block["inLanguage"] == "es"
+        assert (block["datePublished"], block["dateModified"]) == ("2026-12-20", "2026-12-21")
+        assert block["author"] == {"@type": "Organization", "name": "ERPlora", "url": f"{BASE}/es/"}
+        assert block["publisher"] == block["author"]

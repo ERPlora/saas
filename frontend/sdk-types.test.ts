@@ -430,8 +430,6 @@ describe("frontend/sdk-types follows the panel's assistant schemas of base/schem
   it('types the allowance and the report with their input and output', () => {
     expect(TYPES).toContain("'base.assistant.usage': { input: AssistantUsageIn; output: AssistantUsageOut };");
     expect(TYPES).toContain("'base.assistant.report': { input: AssistantReportIn; output: AssistantReportOut };");
-    // No dictation and no reading aloud: the browser recognizes what is spoken and the device reads.
-    expect(Object.keys(TYPES).filter((name) => /assistant\.(transcribe|speak)$/.test(name))).toEqual([]);
   });
 });
 

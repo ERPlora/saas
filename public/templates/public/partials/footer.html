@@ -25,6 +25,7 @@
                 <a href="https://x.com/erplora" target="_blank" rel="noopener" aria-label="X (Twitter)" title="X (Twitter)">{% icon "logo-x" %}</a>
                 <a href="https://www.linkedin.com/company/erplora" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">{% icon "logo-linkedin" %}</a>
                 <a href="https://www.tiktok.com/@erplora" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok">{% icon "logo-tiktok" %}</a>
+                <a href="https://www.youtube.com/@ERPlora" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">{% icon "logo-youtube" %}</a>
             </div>
         </div>
 
@@ -42,7 +43,7 @@
 
     <div class="ep-footer__bottom">
         {% now "Y" as current_year %}
-        <span>{% blocktrans with year=current_year %}© {{ year }} erplora.com. All rights reserved.{% endblocktrans %}</span>
+        <span>{% blocktrans with year=current_year %}© {{ year }} erplora.com · Made in Madrid. All rights reserved.{% endblocktrans %}</span>
         <span class="ep-footer__legal">
             <a href="{% url 'public:legal_notice' %}">{% trans "Legal Notice" %}</a>
             <a href="{% url 'public:privacy' %}">{% trans "Privacy" %}</a>
