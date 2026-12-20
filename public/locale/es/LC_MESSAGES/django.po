@@ -506,6 +506,9 @@ msgstr "1. Responsable del tratamiento"
 msgid "Data protection contact:"
 msgstr "Contacto en materia de protección de datos:"
 
+msgid "Madrid, Spain."
+msgstr "Madrid, España."
+
 #: templates/public/legal/privacy.html
 msgid "2. Data we process"
 msgstr "2. Datos que tratamos"
@@ -1954,6 +1957,9 @@ msgstr "Acerca de ERPlora."
 msgid "ERPlora is a company from Madrid that builds the modular cloud ERP for small and medium businesses."
 msgstr "ERPlora es una empresa de Madrid que hace el ERP modular en la nube para pymes y autónomos."
 
+msgid "ERPlora is a company from Madrid that sells across Spain."
+msgstr "ERPlora es una empresa de Madrid que vende en toda España."
+
 msgid "Our Mission"
 msgstr "Nuestra Misión"
 
@@ -2877,8 +2883,11 @@ msgstr "Términos y Condiciones de uso de la plataforma ERPlora."
 msgid "The rules governing access to and use of ERPlora's modular ERP and POS cloud services."
 msgstr "Las reglas que rigen el acceso y el uso de los servicios en la nube de ERP y TPV modulares de ERPlora."
 
-msgid "ERPLORA CLOUD S.L., with Tax ID (CIF) B27593136 and registered address at Avda Lisboa 17, Pta. C, 28822 Coslada (Madrid) (hereinafter, \"ERPlora\"), provides cloud-based business management services (SaaS) through https://erplora.com and the <em>*.erplora.com</em> hubs."
-msgstr "ERPLORA CLOUD S.L., con CIF B27593136 y domicilio en Avda Lisboa 17, Pta. C, 28822 Coslada (Madrid) (en adelante, \"ERPlora\"), presta servicios de gestión empresarial en la nube (SaaS) a través de https://erplora.com y de los hubs <em>*.erplora.com</em>."
+msgid "ERPLORA CLOUD S.L., with Tax ID (CIF) B27593136 (hereinafter, \"ERPlora\"), provides cloud-based business management services (SaaS) through https://erplora.com and the <em>*.erplora.com</em> hubs."
+msgstr "ERPLORA CLOUD S.L., con CIF B27593136 (en adelante, \"ERPlora\"), presta servicios de gestión empresarial en la nube (SaaS) a través de https://erplora.com y de los hubs <em>*.erplora.com</em>."
+
+msgid "Its registered office is stated in the"
+msgstr "Su domicilio social figura en el"
 
 msgid "Use of the service implies full acceptance of these terms."
 msgstr "El uso del servicio implica la aceptación plena de estas condiciones."

@@ -38,9 +38,10 @@
         <h2>{% trans "1. Data Controller" %}</h2>
         <p>
           ERPLORA CLOUD S.L. — CIF B27593136<br>
-          Avda Lisboa 17, Pta. C, 28822 Coslada (Madrid), España.<br>
+          {% trans "Madrid, Spain." %}<br>
           {% trans "Data protection contact:" %}
-          <a href="mailto:privacy@erplora.com" class="text-primary">privacy@erplora.com</a>
+          <a href="mailto:privacy@erplora.com" class="text-primary">privacy@erplora.com</a><br>
+          {% trans "Its registered office is stated in the" %} <a href="{% url 'public:legal_notice' %}" class="text-primary">{% trans "Legal Notice" %}</a>.
         </p>
 
         <h2>{% trans "2. Data we process" %}</h2>
