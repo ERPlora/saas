@@ -36,6 +36,7 @@
             <a href="{% url 'public:support' %}">{% trans "Support" %}</a>
             <a href="{% url 'public:contact' %}">{% trans "Contact" %}</a>
             <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>
+            <a class="ep-footer__whatsapp" href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener">{% icon "logo-whatsapp" %}<span>{% trans "WhatsApp" %} {{ SUPPORT_WHATSAPP_NUMBER }}</span></a>
         </div>
     </div>
 

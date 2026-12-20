@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:9ff944f10f6df76103ebfaffe5262809c4c8a4ed3e74bea43604773c03e18906 -->
+<!-- generated from WORKBOOK.md sha256:2897b1a177b5d402902749be5ce511280eabafaa312da8a8abea783b6b47a2a8 -->
 
 ## What it is for and who it is for
 
@@ -126,7 +126,7 @@ The Product, Company and Support columns, the legal links and the language switc
 what to tell in the message.
 
 ### Contact
-"Get in Touch" with the form, "Contact Information" (the support address and "Chat with us") and "Response time";
+"Get in Touch" with the form, "Contact Information" (the support address and the WhatsApp number) and "Response time";
 the same form closes the home page.
 
 ### Cookie notice and Cookie preferences
@@ -431,11 +431,11 @@ Status: done
 Actor: visitor
 Screen: Contact
 Steps:
-1. On "Get in Touch", "Contact Information" shows the support address and "Chat with us" (WhatsApp); "Response time" says "Within 4 business hours".
-2. The footer, Support, the home page's contact block, the terms of use, the error pages and the sign-in's error screen give the same support address, and the form, the sent notice and the home page ("4 h") give the same reply time.
+1. On "Get in Touch", "Contact Information" shows the support address and the company's WhatsApp number, written to be read (+34 643 75 90 40) with the WhatsApp icon; the number opens the chat in WhatsApp. It is presented as a WhatsApp number, never as a phone number nor as a link to call. "Response time" says "Within 4 business hours".
+2. The footer, Support, the home page's contact block, the terms of use, the error pages and the sign-in's error screen give the same support address; the Support column of the footer and the home page's contact block also give the same WhatsApp number, with its icon, which opens the chat, and the form, the sent notice and the home page ("4 h") give the same reply time.
 In: nothing.
 Out: nothing saved.
-If it fails: no page promises round-the-clock attention or another reply time; the support address, the chat and the reply time are written in one place, so they cannot contradict each other.
+If it fails: no page promises round-the-clock attention or another reply time; the support address, the WhatsApp number (from which the link to the chat comes) and the reply time are written in one place, so they cannot contradict each other.
 Involved: PUBLIC-F39 (the devices page links to the support WhatsApp)
 
 ### PUBLIC-F19 Decide about cookies

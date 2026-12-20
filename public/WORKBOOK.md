@@ -134,7 +134,7 @@ Las columnas Producto, Empresa y Soporte, los enlaces legales y el selector de i
 contar en el mensaje.
 
 ### Contacto
-«Contáctanos» con el formulario, «Información de Contacto» (el correo de soporte y «Escríbenos») y «Tiempo de
+«Contáctanos» con el formulario, «Información de Contacto» (el correo de soporte y el número de WhatsApp) y «Tiempo de
 respuesta»; el mismo formulario cierra la portada.
 
 ### Aviso de cookies y Preferencias de cookies
@@ -441,11 +441,11 @@ Estado: hecho
 Actor: visitante
 Pantalla: Contacto
 Pasos:
-1. En «Contáctanos», «Información de Contacto» enseña el correo de soporte y «Escríbenos» (WhatsApp); «Tiempo de respuesta» dice «En un plazo de 4 horas laborables».
-2. El pie, Soporte, el bloque de contacto de la portada, los términos de uso, las páginas de error y la pantalla de error de la entrada dan el mismo correo de soporte, y el formulario, el aviso de enviado y la portada («4 h») dan el mismo plazo.
+1. En «Contáctanos», «Información de Contacto» enseña el correo de soporte y el número de WhatsApp de la empresa, escrito para leerlo (+34 643 75 90 40) con el icono de WhatsApp; el número abre el chat en WhatsApp. Se presenta como número de WhatsApp, nunca como teléfono ni como enlace para llamar. «Tiempo de respuesta» dice «En un plazo de 4 horas laborables».
+2. El pie, Soporte, el bloque de contacto de la portada, los términos de uso, las páginas de error y la pantalla de error de la entrada dan el mismo correo de soporte; la columna de Soporte del pie y el bloque de contacto de la portada dan también el mismo número de WhatsApp, con su icono, que abre el chat, y el formulario, el aviso de enviado y la portada («4 h») dan el mismo plazo.
 Entra: nada.
 Sale: nada guardado.
-Si falla: ninguna página promete atención a todas horas ni otro plazo; el correo de soporte, el chat y el plazo se escriben en un solo sitio, así que no pueden contradecirse.
+Si falla: ninguna página promete atención a todas horas ni otro plazo; el correo de soporte, el número de WhatsApp (del que sale el enlace al chat) y el plazo se escriben en un solo sitio, así que no pueden contradecirse.
 Implicados: PUBLIC-F39 (la página de dispositivos enlaza al WhatsApp de soporte)
 
 ### PUBLIC-F19 Decidir sobre las cookies

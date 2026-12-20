@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n icons %}
 {% comment %}
   «Want to see ERPlora with your own data?». The trial is the real one of the plans on sale
   (contact_trial_note, public/landing.py), never a typed number of days; without a trial on sale the line is omitted.
@@ -17,7 +17,7 @@
           </p>
           <div class="mt-6 space-y-2 text-sm">
             <div class="flex gap-3 items-center"><span class="font-mono text-xs uppercase text-fg/70 w-20">{% trans "Email" %}</span><a href="mailto:{{ SUPPORT_EMAIL }}" class="text-primary">{{ SUPPORT_EMAIL }}</a></div>
-            <div class="flex gap-3 items-center"><span class="font-mono text-xs uppercase text-fg/70 w-20">{% trans "WhatsApp" %}</span><a href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener" class="text-primary">{% trans "Chat with us" %}</a></div>
+            <div class="flex gap-3 items-center"><span class="font-mono text-xs uppercase text-fg/70 w-20">{% trans "WhatsApp" %}</span><a href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener" class="text-primary inline-flex items-center gap-1 whitespace-nowrap">{% icon "logo-whatsapp" %}{{ SUPPORT_WHATSAPP_NUMBER }}</a></div>
           </div>
         </div>
 

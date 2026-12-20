@@ -112,8 +112,10 @@ LOGIN_REDIRECT_URL = "/launch"
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = "http" if DEBUG else "https"
 # Where an account holder writes when a mail says something they did not do.
 SUPPORT_EMAIL = config("SUPPORT_EMAIL", default="support@erplora.com")
-# The support chat (WhatsApp): the public web's contact and the welcome mail of a new account link it.
-SUPPORT_WHATSAPP_URL = "https://wa.me/34643759040"
+# The support chat (WhatsApp): the public web shows its number and links the chat, and so does the welcome mail of a
+# new account. The number is written as people read it; the link is wa.me with its digits.
+SUPPORT_WHATSAPP_NUMBER = "+34 643 75 90 40"
+SUPPORT_WHATSAPP_URL = "https://wa.me/" + "".join(character for character in SUPPORT_WHATSAPP_NUMBER if character.isdigit())
 
 # «Continue with Google» (allauth.socialaccount). Credentials
 # come from the environment only (no `SocialApp` row). Local development may go without them: the
