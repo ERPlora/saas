@@ -27,6 +27,23 @@ def privacy(client, language: str) -> str:
     return spanish(client, "/legal/privacy/") if language == "es" else client.get("/legal/privacy/").content.decode()
 
 
+#: What the policy would only say of a dictation or of an answer read aloud, which the assistant does not have.
+OWN_VOICE = {
+    "en": ("dictat", "speech recognition", "aloud", "microphone", "audio"),
+    "es": ("dictado", "dicta al", "reconocimiento de voz", "voz alta", "micrófono", "audio"),
+}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_privacy_says_nothing_of_a_dictation_or_of_reading_aloud(client, language):
+    """The assistant only receives text: to speak, the keyboard of the device writes in the box as in any field, so
+    the policy has no processing of a voice to tell."""
+    html = privacy(client, language).lower()
+
+    assert [words for words in OWN_VOICE[language] if words in html] == []
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_privacy_names_no_provider_of_transcription_or_search_fingerprints(client, language):
@@ -98,7 +115,7 @@ def test_privacy_transfers_only_what_the_two_models_and_the_web_search_receive(c
     paragraphs = transfer_paragraphs(client, language)
 
     assert [text for text in paragraphs if backup in text]
-    assert [text for text in paragraphs for gone in GONE_SERVICES[language] if gone in text] == []
+    assert [text for text in paragraphs for gone in (*GONE_SERVICES[language], "voice", "voz") if gone in text] == []
 
 
 @pytest.mark.django_db

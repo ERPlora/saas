@@ -635,12 +635,12 @@ def test_security_states_the_tls_versions_the_load_balancer_accepts(client, lang
         (
             "en",
             "The AI has no direct access to the database.",
-            ("language model", "Brave Search", "outside the EU"),
+            ("language model", "voice dictation", "Brave Search", "outside the EU"),
         ),
         (
             "es",
             "La IA no tiene acceso directo a la base de datos.",
-            ("modelo de lenguaje", "Brave Search", "fuera de la UE"),
+            ("modelo de lenguaje", "dictado por voz", "Brave Search", "fuera de la UE"),
         ),
     ],
 )
