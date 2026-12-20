@@ -114,12 +114,23 @@ class AppOut(AppSummaryOut):
     video: str | None
 
 
+class FlowVideosOut(Schema):
+    """The short videos of one task of the documentation, by their YouTube ids; ``heading`` is the id of the task's
+    heading in the documentation's ``html`` and ``title`` its text."""
+
+    heading: str
+    title: str
+    videos: list[str]
+
+
 class AppDocOut(Schema):
-    """The documentation as safe HTML; ``fallback`` = served in Spanish for want of English."""
+    """The documentation as safe HTML; ``fallback`` = served in Spanish for want of English. ``videos``: each task's
+    that has any, in the reader's language or else in Spanish, in the document's order."""
 
     html: str
     lang: Literal["es", "en"]
     fallback: bool
+    videos: list[FlowVideosOut]
 
 
 class AppSitemapEntryOut(Schema):
