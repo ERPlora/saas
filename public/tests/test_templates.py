@@ -508,7 +508,7 @@ def test_the_footer_brand_social_support_and_bottom_bar(client, settings):
     assert footer.count("<svg") >= 5
     assert 'href="mailto:help@example.com"' in footer
     assert f'href="{reverse("cookie_consent_cookie_group_list")}"' in footer
-    assert f"© {date.today().year} erplora.com. All rights reserved." in footer
+    assert f"© {date.today().year} erplora.com · Made in Madrid. All rights reserved." in footer
 
 
 # --- The error pages --------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:3fea5d34eff1d2f5b949d129dc4ebb4860e92394fd50451cedd0bb65ee6c06c4 -->
+<!-- generated from WORKBOOK.md sha256:7efd12c10a44afce1a40ee070737aacd8b2a4471510340824a68a020d1f40544 -->
 
 ## What it is for and who it is for
 
@@ -212,7 +212,7 @@ Status: done
 Actor: visitor
 Screen: Home
 Steps:
-1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads".
+1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads". In Spanish, the page title, its search description, the headline and the paragraph above use the words a business in Spain searches with (TPV, VeriFactu invoicing, ERP for small businesses and the self-employed, and bars, restaurants and hair salons in Madrid and the rest of Spain); they are not a literal translation of the English.
 2. Scrolling down they find the platform, the apps, the counter app, the ecosystem (every app on every plan and, in a sentence of its own, the same one as on Pricing: "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration"), the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form. Each section starts with its label, its title and its intro, centred.
 3. The apps are a single grid of twelve, the first of the published catalogue by section and name, each one once; the plan cards are the plans on sale, the free one first, all the same height and with the button at the bottom.
 In: the published app catalogue and the plans on sale.
@@ -266,7 +266,7 @@ Actor: visitor
 Screen: Industries
 Steps:
 1. The person opens "Industries" and sees "ERPlora for your business." with the business types, which they can filter by sector.
-2. They open one and see the headline with the question they would type into a search engine ("POS and ERP software for your hair salon"; for a type whose template brings no point of sale, such as an accountancy, "ERP software for your accounting firm"), an opening with the entry price and how many apps there are, the apps made for that business type, with how they are turned on (the template the business's Home suggests, or one at a time), and its frequently asked questions. Its sentences name the business type as it reads after "your" ("Apps made for your law firm", "Start your IT services company with ERPlora"), never by its name in the list. It never says the business comes with them out of the box: every business is born with every app off.
+2. They open one and see the headline with the question they would type into a search engine ("Appointment and POS software for your hair salon" for a type whose template brings the appointment book; "POS and ERP software for your restaurant" for one with a point of sale; for a type whose template brings no point of sale, such as an accountancy, "ERP software for your accounting firm"), an opening whose first sentence says what ERPlora is for that business (the appointment book with online booking, checkout and invoicing; the point of sale with tables, orders sent to the kitchen and reservations; or the point of sale with the catalogue, customers and invoicing) and is the description a search engine shows, followed by the entry price and how many apps there are, the apps made for that business type, with how they are turned on (the template the business's Home suggests, or one at a time), and its frequently asked questions. Its sentences name the business type as it reads after "your" ("Apps made for your law firm", "Start your IT services company with ERPlora"), never by its name in the list. It never says the business comes with them out of the box: every business is born with every app off.
 3. At the bottom they have the links to pricing, the app store, the product and compliance, and "Get started free" and "Browse apps".
 In: the active sectors and business types and the published apps of their sector.
 Out: nothing saved; the structured data of the application and of the frequently asked questions.
@@ -331,7 +331,7 @@ Status: done
 Actor: visitor
 Screen: About us, Collaborate
 Steps:
-1. "About Us" tells the mission, how each business's data is kept and that every app is ERPlora's.
+1. "About Us" says that ERPlora is a company from Madrid and tells the mission, how each business's data is kept and that every app is ERPlora's. Outside the legal texts, the web says where the company is from in one word, Madrid: on "About Us", in the footer of every page ("Made in Madrid") and in the organization's structured data (the Community of Madrid and Spain, with no town nor street); the registered address appears only in the legal notice, the privacy policy, the terms, the responsible declaration and the billing details.
 2. "Collaborate" explains the programme in three steps and offers a full business free for a year, valued at what a year of the cheapest paid plan costs (its annual price), with the sectors and business types there are today; "Apply Now" leads to the contact with the programme's subject.
 3. The company's old address leads for good to "About Us"; Blog, Careers and Press are "coming soon" pages (PUBLIC-F12).
 In: the plans on sale and the taxonomy (active sectors and business types).

@@ -3,7 +3,8 @@
 {% comment %}
   /industries/<slug>/ (public/industries.py, detail):
   - the H1 is the buyer's literal question and the lead its answer; the view computes both so the
-    title, the meta description and the JSON-LD say exactly the same;
+    title and the JSON-LD say exactly the same, and the meta description is the lead's first
+    sentence (industry.summary), which a search result shows whole;
   - the JSON-LD is serialised in the view (public/structured_data.py), never written here;
   - ONE block of apps, the listed apps of the business type's vertical. They are the apps made for
     that business, not apps it comes with: every business is born with every app off, so the block
@@ -18,9 +19,9 @@
 {% endcomment %}
 
 {% block title %}{{ industry.headline }} · ERPlora{% endblock %}
-{% block meta_description %}{{ industry.lead }}{% endblock %}
+{% block meta_description %}{{ industry.summary }}{% endblock %}
 {% block og_title %}{{ industry.headline }} · ERPlora{% endblock %}
-{% block og_description %}{{ industry.lead }}{% endblock %}
+{% block og_description %}{{ industry.summary }}{% endblock %}
 
 {% block extra_seo %}
 <script type="application/ld+json">{{ json_ld_application }}</script>

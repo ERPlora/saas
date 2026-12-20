@@ -270,8 +270,8 @@ msgstr "Soporte"
 
 #: templates/public/partials/footer.html:38
 #, python-format
-msgid "© %(year)s erplora.com. All rights reserved."
-msgstr "© %(year)s erplora.com. Todos los derechos reservados."
+msgid "© %(year)s erplora.com · Made in Madrid. All rights reserved."
+msgstr "© %(year)s erplora.com · Hecho en Madrid. Todos los derechos reservados."
 
 #: templates/public/partials/footer.html:40
 msgid "Cookies"
@@ -1441,6 +1441,18 @@ msgstr "Esta documentación solo está disponible en español."
 msgid "POS and ERP software for your %(business)s"
 msgstr "Software TPV y ERP para tu %(business)s"
 
+#, python-format
+msgid "Appointment and POS software for your %(business)s"
+msgstr "Programa de citas y TPV para tu %(business)s"
+
+#, python-format
+msgid "ERPlora is the cloud appointment book and point of sale for your %(business)s: online booking, checkout and invoicing, from any device."
+msgstr "ERPlora es la agenda de citas y el TPV en la nube para tu %(business)s: reservas online, cobro y facturación, desde cualquier dispositivo."
+
+#, python-format
+msgid "ERPlora is the cloud point of sale for your %(business)s: tables, orders sent to the kitchen, reservations, stock and invoicing, from any device."
+msgstr "ERPlora es el TPV en la nube para tu %(business)s: mesas, comandas a cocina, reservas, stock y facturación, desde cualquier dispositivo."
+
 #: industries.py
 #, python-format
 msgid "ERP software for your %(business)s"
@@ -1935,8 +1947,8 @@ msgstr "Ver planes"
 msgid "About Us"
 msgstr "Sobre Nosotros"
 
-msgid "About ERPlora: building the future of modular ERP systems for small and medium businesses. Flexible, affordable, and powerful."
-msgstr "Sobre ERPlora: construyendo el futuro de los sistemas ERP modulares para pequeñas y medianas empresas. Flexible, asequible y potente."
+msgid "About ERPlora, a company from Madrid that builds the modular cloud ERP for small and medium businesses. Flexible, affordable, and powerful."
+msgstr "Sobre ERPlora, empresa de Madrid que hace el ERP y TPV modular en la nube para pymes y autónomos: flexible, asequible y potente."
 
 msgid "Building the future of modular ERP systems. Flexible, affordable, and powerful tools for every business."
 msgstr "Construyendo el futuro de los sistemas ERP modulares. Herramientas flexibles, asequibles y potentes para cada negocio."
@@ -1947,8 +1959,8 @@ msgstr "Acerca de"
 msgid "About ERPlora."
 msgstr "Acerca de ERPlora."
 
-msgid "Building the future of modular ERP systems for small and medium businesses."
-msgstr "Construyendo el futuro de los sistemas ERP modulares para pequeñas y medianas empresas."
+msgid "ERPlora is a company from Madrid that builds the modular cloud ERP for small and medium businesses."
+msgstr "ERPlora es una empresa de Madrid que hace el ERP modular en la nube para pymes y autónomos."
 
 msgid "Our Mission"
 msgstr "Nuestra Misión"
@@ -2802,13 +2814,13 @@ msgid "Your whole business, in the cloud"
 msgstr "Todo tu negocio, en la nube"
 
 msgid "One ERP."
-msgstr "Un ERP."
+msgstr "ERP y TPV"
 
 msgid "Yours."
 msgstr "Tuyo."
 
 msgid "ERPlora replaces the stack of tools that holds your SMB together with a single platform: point of sale, invoicing with VeriFactu, inventory, customers, appointments and the apps you need — no technical team, no hidden licenses, no surprises."
-msgstr "ERPlora reemplaza el conjunto de herramientas que sostienen tu pyme con una única plataforma: TPV, facturación con VeriFactu, inventario, clientes, citas y las apps que necesites; sin equipo técnico, sin licencias ocultas, sin sorpresas."
+msgstr "ERPlora junta en una sola plataforma lo que necesita tu bar, tu restaurante, tu peluquería o tu tienda: el TPV, la facturación con VeriFactu, las mesas y las comandas, la agenda de citas, el inventario y los clientes. Es el programa de gestión para pymes y autónomos de Madrid y de toda España, sin equipo técnico, sin licencias ocultas y sin sorpresas."
 
 msgid "High availability"
 msgstr "Alta disponibilidad"
@@ -3184,8 +3196,9 @@ msgstr "%(days)s días de prueba gratis"
 msgid "What's included"
 msgstr "Qué incluye"
 
+msgctxt "pricing page title"
 msgid "Plans"
-msgstr "Planes"
+msgstr "Precios del TPV y ERP con VeriFactu"
 
 #, python-format
 msgid "Cloud Hub plans · monthly or annual billing (%(months)s month free)"
@@ -3199,8 +3212,9 @@ msgid_plural "Prices shown per month. Pay for the year and get %(months)s months
 msgstr[0] "Precios mostrados por mes. Paga el año y llévate %(months)s mes gratis."
 msgstr[1] "Precios mostrados por mes. Paga el año y llévate %(months)s meses gratis."
 
+msgctxt "pricing heading"
 msgid "Scale when you need it."
-msgstr "Escala cuando lo necesites."
+msgstr "Empieza gratis y crece cuando lo necesites."
 
 msgid "Full detail"
 msgstr "Detalle completo"
@@ -3304,7 +3318,7 @@ msgstr[0] "En un plazo de %(hours)s hora laborable"
 msgstr[1] "En un plazo de %(hours)s horas laborables"
 
 msgid "ERPlora · One ERP. Infinite configurations. Yours."
-msgstr "ERPlora · Un ERP. Infinitas configuraciones. Tuyo."
+msgstr "ERP con TPV y VeriFactu para pymes y autónomos · ERPlora"
 
 msgid "One free app on the device at your counter. It opens your ERPlora hub like any other window — and while it is open, it is what prints your receipts and opens your cash drawer."
 msgstr "Una sola app gratis en el dispositivo de tu mostrador. Abre tu hub de ERPlora como cualquier otra ventana — y mientras está abierta, es la que imprime tus tiques y abre tu cajón portamonedas."
@@ -3337,7 +3351,7 @@ msgid "Paid plans"
 msgstr "Planes de pago"
 
 msgid "Infinite configurations."
-msgstr "Infinitas configuraciones."
+msgstr "con VeriFactu."
 
 msgid "The platform"
 msgstr "La plataforma"
@@ -3393,8 +3407,9 @@ msgstr "Comenzar"
 msgid "Other plans"
 msgstr "Otros planes"
 
+msgctxt "pricing heading"
 msgid "Start free."
-msgstr "Empieza gratis."
+msgstr "Precios del TPV y ERP."
 
 msgid "custom integration"
 msgstr "integración a medida"
@@ -3461,7 +3476,7 @@ msgid "Don't see yours? We want to hear from you too."
 msgstr "¿No ves el tuyo? También queremos saber de ti."
 
 msgid "ERPlora — one modular ERP/POS, infinite configurations. Turn on only the apps your business needs. Cloud Hub per tenant, plug-and-play counter hardware from the ERPlora app."
-msgstr "ERPlora: un ERP/TPV modular, infinitas configuraciones. Activa solo las apps que tu negocio necesita. Hub en la nube por cliente y hardware de mostrador listo para usar desde la app de ERPlora."
+msgstr "ERPlora es el ERP en la nube con TPV, facturación VeriFactu, agenda de citas e IA para bares, restaurantes y peluquerías de Madrid y de toda España."
 
 msgid "Turn on only the apps your business needs."
 msgstr "Activa solo las apps que tu negocio necesita."
@@ -3515,7 +3530,7 @@ msgstr[0] "%(users)s usuario"
 msgstr[1] "%(users)s usuarios"
 
 msgid "ERPlora Cloud Hub plans — monthly or annual billing. Every plan includes all the apps. Switch anytime, no migration or data loss."
-msgstr "Planes de Hub en la nube de ERPlora: facturación mensual o anual. Todos los planes incluyen todas las apps. Cambia cuando quieras, sin migraciones ni pérdida de datos."
+msgstr "Precios del TPV y ERP con facturación VeriFactu para pymes y autónomos. Todos los planes incluyen todas las apps. Empieza gratis, sin tarjeta."
 
 msgid "Every plan includes all the apps. Paid plans add unlimited devices, more capacity and higher AI quotas. Switch plans in one click, with no migration or data loss. Cancel anytime."
 msgstr "Todos los planes incluyen todas las apps. Los de pago añaden dispositivos ilimitados, más capacidad y más mensajes de IA. Cambia de plan en un clic, sin migraciones ni pérdida de datos. Cancela cuando quieras."
