@@ -348,6 +348,8 @@ class Turn:
     tool_choice: str | None = None
     #: erplora.com's own tools the turn offers: none to one that obliges a tool of the caller.
     ours: list[ToolSpec] = field(default_factory=list)
+    #: The conversation as the Hub sent it (``data.messages``), to bind a continuation token to it.
+    incoming: list[dict] = field(default_factory=list)
 
 
 async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
@@ -381,7 +383,7 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
     if not candidates:
         raise Refused(503, "assistant.vision_unsupported", "No model that answers can see the document.", retriable=False)
     claim = None
-    if not costs_no_message(caller, data, messages):
+    if not costs_no_message(caller, data):
         asked = ClaimIn(caller=caller, model=candidates[0].model_id)
         claim = await sync_to_async(services.turn_usage.message_claim)(platform_context(), asked)
         if not claim.claimed:
@@ -397,7 +399,7 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
                 demo=claim.demo,
             )
     ours = server_tools.specs(answer_kept=answer_kept) if forced is None else []
-    return Turn(caller, messages, hub_tools(data.tools), candidates, claim, answer_kept, forced, ours)
+    return Turn(caller, messages, hub_tools(data.tools), candidates, claim, answer_kept, forced, ours, data.messages)
 
 
 def settle(started: Turn, outcome: Outcome) -> dict:
@@ -425,7 +427,11 @@ def settle(started: Turn, outcome: Outcome) -> dict:
 
 
 def response_frame(started: Turn, outcome: Outcome) -> dict:
-    token = continuation_token(started.caller, [call["call_id"] for call in outcome.calls]) if outcome.calls else None
+    token = (
+        continuation_token(started.caller, [call["call_id"] for call in outcome.calls], started.incoming)
+        if outcome.calls
+        else None
+    )
     return {
         "type": "response",
         "output": outcome.output(),
