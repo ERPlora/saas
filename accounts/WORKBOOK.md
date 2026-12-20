@@ -651,7 +651,7 @@ Pasos:
 2. La persona pulsa el icono «Descargar mis datos»: se apaga mientras se prepara.
 3. El navegador guarda el fichero «erplora-data-» con la fecha del día.
 Entra: la sesión.
-Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
+Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), de dónde llegó antes de crear la cuenta si se guardó (ACCOUNTS-F52), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
 Si falla: si no se puede preparar, un aviso dice por qué y el botón vuelve; sin conexión, «No hemos podido conectar con ERPlora…». No se guarda nada a medias.
 Implicados: hubs (sus negocios), billing (sus facturas de ERPlora), support (SUPPORT-F01, su conversación)
 
@@ -1010,13 +1010,13 @@ Actor: personal de ERPlora
 Pantalla: admin › Cuentas › Usuarios
 Pasos:
 1. Una persona llega a la web pública de erplora.com desde un anuncio, una red social, un buscador o la respuesta de un asistente de IA y acepta las cookies analíticas (PUBLIC-F19).
-2. erplora.com guarda en su propia cookie, `signup_origin`, el primer origen de esa visita: la etiqueta de campaña del enlace con el que entró (`utm_source`, `utm_medium` y `utm_campaign`, la que ponemos en los anuncios y la que ChatGPT añade sola), el sitio del que viene (solo su dominio, y solo si no es erplora.com), la página por la que entró y la fecha. Si acepta en la primera página, cuenta esa página con su etiqueta y el sitio del que venía.
+2. erplora.com guarda en su propia cookie, `signup_origin`, el primer origen de esa visita: la etiqueta de campaña del enlace con el que entró (`utm_source`, `utm_medium` y `utm_campaign`, la que ponemos en los anuncios y la que ChatGPT añade sola), el sitio del que viene (solo su dominio, y solo si no es erplora.com), la página por la que entró y la fecha. Si acepta en la primera página, cuenta esa página con su etiqueta y el sitio del que venía; si acepta desde «Preferencias de cookies», la página desde la que llegó a ellas.
 3. Aunque siga navegando o vuelva otro día, ese primer origen no cambia durante 30 días.
 4. Cuando crea su cuenta, con correo y contraseña (ACCOUNTS-F01) o con Google (ACCOUNTS-F06), el origen se guarda con la cuenta, una sola vez.
 5. En **admin › Cuentas › Usuarios** el personal ve la columna «Origen» (la fuente de la campaña o, sin ella, el sitio de procedencia) y filtra por fuente, medio, campaña y sitio de procedencia; la ficha de la cuenta enseña el origen completo, solo para leer.
 Entra: la dirección de la página y su procedencia, solo con las cookies analíticas aceptadas.
 Sale: el origen de la cuenta: fuente, medio y campaña, sitio de procedencia, página de entrada y fecha de la primera visita. Cada valor llega del navegador del visitante: se guarda recortado a su largo y sin caracteres de control, y se enseña siempre como texto.
-Si falla: sin las cookies analíticas aceptadas, o con la cookie caducada o manipulada, no se guarda nada y la cuenta se crea igual, sin origen. Una visita sin etiqueta ni procedencia guarda solo su página de entrada y su fecha. Las cuentas que no nacen de su propia alta (una invitación, el personal, la demo) no tienen origen.
+Si falla: sin las cookies analíticas aceptadas, o con la cookie caducada o manipulada, no se guarda nada y la cuenta se crea igual, sin origen. Una visita sin etiqueta ni procedencia guarda solo su página de entrada y su fecha; sin página de entrada ni procedencia no se guarda nada, y cuenta la siguiente página que visite. Las cuentas que no nacen de su propia alta (una invitación, el personal, la demo) no tienen origen.
 Implicados: public (PUBLIC-F19, la elección de cookies)
 
 ## Para quien lo mantiene

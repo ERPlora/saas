@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:ef1b047f78f01f0f9a81a668fe0ad8ca7eb9b23d6337dab8f23c5d4c50c1c003 -->
+<!-- generated from WORKBOOK.md sha256:afe350aa2ccb79fd755bd779706a79584eff5beb40c8bf0af77efa2f1e2b2593 -->
 
 ## What it is for and who it is for
 
@@ -628,7 +628,7 @@ Steps:
 2. The person taps the "Download my data" icon: it is off while it is prepared.
 3. The browser saves the file "erplora-data-" with the day's date.
 In: the session.
-Out: a file with their data: the account (email, name, language, sign-up, last sign-in and the terms accepted), their appearance and notices, their photo, their email addresses, their linked Google account, their open sessions, their API keys (without the key), the businesses they belong to with their role in each one, the ERPlora invoices they see, each with its lines and its recipient as issued, and their conversation with support: the messages of both sides, where each one was written from and the name of its files, which are opened from the conversation. Nothing of another account.
+Out: a file with their data: the account (email, name, language, sign-up, last sign-in and the terms accepted), their appearance and notices, their photo, their email addresses, their linked Google account, their open sessions, their API keys (without the key), where they came from before creating the account if it was kept (ACCOUNTS-F52), the businesses they belong to with their role in each one, the ERPlora invoices they see, each with its lines and its recipient as issued, and their conversation with support: the messages of both sides, where each one was written from and the name of its files, which are opened from the conversation. Nothing of another account.
 If it fails: if it cannot be prepared, a notice says why and the button comes back; without a connection, "We could not reach ERPlora…". Nothing is saved half-done.
 Involved: hubs (their businesses), billing (their ERPlora invoices), support (SUPPORT-F01, their conversation)
 
@@ -987,12 +987,12 @@ Actor: ERPlora staff
 Screen: admin › Accounts › Users
 Steps:
 1. A person reaches erplora.com's public web from an ad, a social network, a search engine or an AI assistant's answer and accepts the analytical cookies (PUBLIC-F19).
-2. erplora.com keeps in its own cookie, `signup_origin`, the first origin of that visit: the campaign tag of the link it came in with (`utm_source`, `utm_medium` and `utm_campaign`, the one we put on the ads and the one ChatGPT adds on its own), the site it comes from (only its domain, and only if it is not erplora.com), the page it came in by and the date. If it accepts on the first page, that page counts, with its tag and the site it came from.
+2. erplora.com keeps in its own cookie, `signup_origin`, the first origin of that visit: the campaign tag of the link it came in with (`utm_source`, `utm_medium` and `utm_campaign`, the one we put on the ads and the one ChatGPT adds on its own), the site it comes from (only its domain, and only if it is not erplora.com), the page it came in by and the date. If it accepts on the first page, that page counts, with its tag and the site it came from; if it accepts from "Cookie preferences", the page it reached them from.
 3. Even if it keeps browsing or comes back another day, that first origin does not change for 30 days.
 4. When it creates its account, with email and password (ACCOUNTS-F01) or with Google (ACCOUNTS-F06), the origin is saved with the account, only once.
 5. In **admin › Accounts › Users** the staff see the column "Origin" (the campaign's source or, without one, the referring site) and filter by source, medium, campaign and referring site; the account's page shows the whole origin, read only.
 In: the page's address and where it came from, only with the analytical cookies accepted.
 Out: the account's origin: source, medium and campaign, referring site, landing page and date of the first visit. Each value comes from the visitor's browser: it is kept cut to its length and without control characters, and always shown as text.
-If it fails: without the analytical cookies accepted, or with the cookie expired or tampered with, nothing is saved and the account is created all the same, without an origin. A visit with no tag and no referrer keeps only its landing page and its date. Accounts not born from their own sign-up (an invitation, the staff, the demo) have no origin.
+If it fails: without the analytical cookies accepted, or with the cookie expired or tampered with, nothing is saved and the account is created all the same, without an origin. A visit with no tag and no referrer keeps only its landing page and its date; with neither a landing page nor a referrer nothing is kept, and the next page it visits counts. Accounts not born from their own sign-up (an invitation, the staff, the demo) have no origin.
 Involved: public (PUBLIC-F19, the cookie choice)
 

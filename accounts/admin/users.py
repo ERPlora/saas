@@ -64,7 +64,7 @@ class SignupOriginInline(ReadOnlyInline):
 
 class FilledValuesFilter(admin.AllValuesFieldListFilter):
     """The values the accounts' origins took, without the empty one: an origin with no tag leaves it blank, and a
-    blank link would read as nothing. «-» stays for the accounts with no origin at all."""
+    blank link would read as nothing."""
 
     def choices(self, changelist):
         return [choice for choice in super().choices(changelist) if choice["display"] != ""]

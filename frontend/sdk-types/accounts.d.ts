@@ -129,6 +129,16 @@ export interface ExportApiKeyOut {
   revoked_at: string | null;
 }
 
+/** `accounts.ExportSignupOriginOut`: where the account came from before it signed up (ACCOUNTS-F52). */
+export interface ExportSignupOriginOut {
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  referrer: string;
+  landing_page: string;
+  first_visit_at: string;
+}
+
 /** `accounts.DataExportOut`: the file of «Download my data» (GDPR art. 20, ACCOUNTS-F26); `businesses`,
  *  `invoices` and `support_messages` are the rows of hubs, billing and support as those apps write them. */
 export interface DataExportOut {
@@ -142,6 +152,7 @@ export interface DataExportOut {
   connected_accounts: ExportConnectedAccountOut[];
   sessions: ExportSessionOut[];
   api_keys: ExportApiKeyOut[];
+  signup_origin: ExportSignupOriginOut | null;
   businesses: Record<string, unknown>[];
   invoices: Record<string, unknown>[];
   support_messages: Record<string, unknown>[];

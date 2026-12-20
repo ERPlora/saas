@@ -135,10 +135,9 @@ class TestAcceptingFromTheBanner:
         assert (kept["utm_source"], kept["utm_campaign"]) == ("facebook", "tpv")
         assert (kept["referrer"], kept["landing_page"]) == ("chatgpt.com", "/es/")
 
-    def test_a_page_of_another_site_is_no_landing_page(self, client):
-        kept = _kept(self._accept(client, f"https://elsewhere.example{AD}"))
-
-        assert (kept["utm_source"], kept["landing_page"]) == ("", "")
+    def test_a_page_of_another_site_and_no_referrer_keep_nothing(self, client):
+        """Nothing useful to keep: a later page of the visit is its first origin, not an empty one."""
+        assert _kept(self._accept(client, f"https://elsewhere.example{AD}")) is None
 
     def test_an_unreadable_referer_is_no_landing_page(self, client):
         kept = _kept(self._accept(client, "http://[::1", referrer="https://chatgpt.com/"))
@@ -172,3 +171,35 @@ class TestAcceptingFromTheBanner:
         assert "document.referrer" in accept[: accept.index("}")]
         assert "document.referrer" not in decline[: decline.index("}")]
         assert reverse("cookie_consent_accept") in accept[: accept.index("}")]
+
+
+class TestAcceptingFromTheCookiePreferences:
+    """«Customize» on the banner opens «Cookie preferences»: its analytical toggle counts the page the visitor came
+    to it from, which the page sends along, never the preferences page itself."""
+
+    PREFERENCES = f"http://{HOST}/es/cookies/"
+
+    def _toggle_on(self, client, came_from: str):
+        return client.post(
+            "/es/cookies/accept/",
+            {"cookie_groups": "analytical", "page": came_from},
+            HTTP_HOST=HOST,
+            HTTP_REFERER=self.PREFERENCES,
+        )
+
+    def test_the_page_it_came_from_counts_with_its_tags(self, client):
+        kept = _kept(self._toggle_on(client, f"http://{HOST}{AD}"))
+
+        assert (kept["utm_source"], kept["utm_campaign"]) == ("facebook", "tpv")
+        assert (kept["landing_page"], kept["referrer"]) == ("/es/", "")
+
+    @pytest.mark.parametrize("came_from", ["", PREFERENCES, "https://elsewhere.example/es/?utm_source=x"])
+    def test_without_a_page_of_this_site_to_count_nothing_is_kept(self, client, came_from):
+        assert _kept(self._toggle_on(client, came_from)) is None
+
+    def test_the_toggle_sends_the_page_it_came_from_only_when_accepting(self, client):
+        html = client.get("/es/cookies/", HTTP_HOST=HOST).content.decode()
+
+        script = next(script for script in html.split("<script")[1:] if "ion-toggle.cookie-toggle" in script)
+        assert "if (event.detail.checked) fields.push(['page', document.referrer]);" in script
+

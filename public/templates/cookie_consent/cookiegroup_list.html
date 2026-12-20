@@ -42,7 +42,9 @@
 
 {% block scripts %}
 {{ block.super }}
-{# A toggle posts its group to accept or decline and the page reloads with the new state. #}
+{# A toggle posts its group to accept or decline and the page reloads with the new state. Accepting also sends the
+   page the visitor came here from: with the analytical consent it counts as where the visit began
+   (public/visit_origin.py). #}
 <script nonce="{{ csp_nonce }}">
 (function () {
   var ACCEPT = "{% url 'cookie_consent_accept' %}";
@@ -61,7 +63,9 @@
       var form = document.createElement('form');
       form.method = 'POST';
       form.action = event.detail.checked ? ACCEPT : DECLINE;
-      [['csrfmiddlewaretoken', CSRF], ['cookie_groups', toggle.dataset.group]].forEach(function (pair) {
+      var fields = [['csrfmiddlewaretoken', CSRF], ['cookie_groups', toggle.dataset.group]];
+      if (event.detail.checked) fields.push(['page', document.referrer]);
+      fields.forEach(function (pair) {
         var input = document.createElement('input');
         input.type = 'hidden';
         input.name = pair[0];
