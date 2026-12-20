@@ -43,7 +43,7 @@
 
     <div class="ep-footer__bottom">
         {% now "Y" as current_year %}
-        <span>{% blocktrans with year=current_year %}© {{ year }} erplora.com. All rights reserved.{% endblocktrans %} {% trans "Made in Madrid." %}</span>
+        <span>{% blocktrans with year=current_year %}© {{ year }} erplora.com · Made in Madrid. All rights reserved.{% endblocktrans %}</span>
         <span class="ep-footer__legal">
             <a href="{% url 'public:legal_notice' %}">{% trans "Legal Notice" %}</a>
             <a href="{% url 'public:privacy' %}">{% trans "Privacy" %}</a>

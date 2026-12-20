@@ -1,7 +1,7 @@
 """One number of apps on the whole public web, read from the catalogue and never typed.
 
 * No visible text of the public web (its templates, its English and Spanish messages, the strings of its Python
-  modules) writes a number of apps by hand: every count is a placeholder filled from ``apps.app.list`` or from the
+  modules, its guides) writes a number of apps by hand: every count is a placeholder filled from ``apps.app.list`` or from the
   plan rows.
 * No page says more apps than the catalogue lists: a plan's cap at or above the catalogue's size is every app, so a
   reader never sees «32 apps» next to «up to 80 apps».
@@ -84,6 +84,12 @@ def string_literals(source: str) -> str:
     )
 
 
+def guide_texts() -> dict[str, str]:
+    """The buyer's guides, one markdown file per language under ``docs/<lang>/guides/``."""
+    root = PUBLIC.parent
+    return {str(path.relative_to(root)): path.read_text() for path in root.glob("docs/*/guides/*.md")}
+
+
 def module_texts() -> dict[str, str]:
     return {
         str(path.relative_to(PUBLIC)): string_literals(path.read_text())
@@ -95,7 +101,9 @@ def module_texts() -> dict[str, str]:
 # --- No number of apps typed by hand -------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("sources", [template_texts, catalog_texts, module_texts], ids=lambda f: f.__name__)
+@pytest.mark.parametrize(
+    "sources", [template_texts, catalog_texts, module_texts, guide_texts], ids=lambda f: f.__name__
+)
 def test_no_visible_text_of_the_public_web_types_a_number_of_apps(sources):
     typed = {name: counts for name, text in sources().items() if (counts := typed_counts(text))}
 

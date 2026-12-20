@@ -62,13 +62,9 @@ def organization(base: str, logo_url: str) -> dict:
             "restaurants, salons and retail — with Spanish VeriFactu invoicing built in, %(verifactu)s."
         )
         % {"verifactu": gettext(VERIFACTU_IN_EVERY_PLAN)},
-        # The region and the country only: the town of the registered office would be quoted as where ERPlora is from.
-        "address": {
-            "@type": "PostalAddress",
-            "addressRegion": "Comunidad de Madrid",
-            "addressCountry": "ES",
-        },
-        "areaServed": {"@type": "Country", "name": gettext("Spain")},
+        # The region and the country only: the registered address belongs to the legal notice.
+        "address": {"@type": "PostalAddress", "addressRegion": "Comunidad de Madrid", "addressCountry": "ES"},
+        "areaServed": "ES",
         "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "sales",

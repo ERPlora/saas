@@ -1,9 +1,11 @@
-"""Where the public web says ERPlora is from: Madrid.
+"""The public web presents ERPlora as a company from Madrid.
 
 The registered office (its town, its postal code and its street) is written only where a rule asks for it in so many
 words: the legal notice and the responsible declaration of the invoicing system. Anywhere else a reader, a search
 engine or an assistant quotes it as the place the company is from. The privacy policy and the terms name the company
-and send to the legal notice for its registered office.
+and send to the legal notice for its registered office. The web says where the company is from in one word, Madrid: on
+the home, on «About us», in the footer of every page, in ``llms.txt`` and in the ``Organization`` JSON-LD, which names
+the region and the country but no town nor street.
 
 The pages come from the routes of ``public/urls.py`` (``test_site_consistency.PATHS``), so a new page is read without
 adding it here.
@@ -29,6 +31,7 @@ LEGAL_NOTICE = reverse("public:legal_notice")
 DECLARATION = reverse("public:declaracion_responsable")
 PRIVACY = reverse("public:privacy")
 TERMS = reverse("public:terms")
+ABOUT = reverse("public:about")
 WITH_THE_REGISTERED_OFFICE = (LEGAL_NOTICE, DECLARATION)
 FILES_FOR_MACHINES = ("/llms.txt", "/robots.txt", "/sitemap.xml")
 LANGUAGES = ("en", "es")
@@ -37,9 +40,12 @@ FROM_MADRID = {
     "en": "ERPlora is a company from Madrid that sells across Spain.",
     "es": "ERPlora es una empresa de Madrid que vende en toda España.",
 }
+ABOUT_US = {
+    "en": "ERPlora is a company from Madrid that builds the modular cloud ERP for small and medium businesses.",
+    "es": "ERPlora es una empresa de Madrid que hace el ERP modular en la nube para pymes y autónomos.",
+}
 MADE_IN_MADRID = {"en": "Made in Madrid.", "es": "Hecho en Madrid."}
 IN_MADRID = {"en": "Madrid, Spain.", "es": "Madrid, España."}
-SPAIN = {"en": "Spain", "es": "España"}
 
 
 @pytest.fixture
@@ -104,31 +110,33 @@ def test_the_home_says_erplora_is_from_madrid(client, language):
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_about_says_erplora_is_from_madrid(client, language):
-    hero = region(html_at(client, reverse("public:about"), language), 'class="ep-hero', "</section>")
+def test_about_us_says_the_company_is_from_madrid(client, language):
+    html = html_at(client, ABOUT, language)
+    description = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
 
-    assert FROM_MADRID[language] in text_of(hero)
+    assert ABOUT_US[language] in text_of(region(html, 'class="ep-hero', "</section>"))
+    assert "Madrid" in description
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-@pytest.mark.parametrize("path", ["/", "/pricing/", LEGAL_NOTICE])
-def test_the_footer_says_made_in_madrid(client, path, language):
+@pytest.mark.parametrize("path", ["/", "/pricing/", ABOUT, LEGAL_NOTICE])
+def test_the_footer_of_every_page_says_it_is_made_in_madrid(client, path, language):
     footer = region(html_at(client, path, language), "<footer", "</footer>")
 
     assert MADE_IN_MADRID[language] in text_of(footer)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_the_organization_is_in_the_community_of_madrid_without_street_nor_town(client, language):
+def test_the_organization_is_in_the_community_of_madrid_and_serves_spain(client, language):
     blocks = json_ld_blocks(html_at(client, "/", language))
-    organization = next(block for block in blocks if block.get("@type") == "Organization")
+    (organization,) = [block for block in blocks if block.get("@type") == "Organization"]
 
     assert organization["address"] == {
         "@type": "PostalAddress",
         "addressRegion": "Comunidad de Madrid",
         "addressCountry": "ES",
     }
-    assert organization["areaServed"] == {"@type": "Country", "name": SPAIN[language]}
+    assert organization["areaServed"] == "ES"
 
 
 def test_llms_txt_says_erplora_is_a_company_from_madrid_selling_across_spain(client):
