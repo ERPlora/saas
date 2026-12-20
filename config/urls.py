@@ -13,6 +13,7 @@ URL of its own (``/favicon.ico``, ``/wp-login.php``: ``base.spa.NOT_A_FILE``), w
 shell and no cookie.
 """
 
+from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.urls import include, path, re_path
 from django.utils.translation import gettext_lazy
@@ -41,7 +42,7 @@ from whatsapp import internal as whatsapp_internal
 from whatsapp import media as whatsapp_media
 from whatsapp import signup_return as whatsapp_signup_return
 from whatsapp import webhooks as whatsapp_webhooks
-from public.urls import PUBLIC_PREFIXES
+from public.urls import PUBLIC_PREFIXES, unprefixed_urlpatterns
 
 # Prefixes of the SaaS on top of the shared ones: allauth.headless's API, the old addresses of the
 # sign-in (`/accounts/`), Google's redirect URI, the jump to a hub and Stripe's webhook
@@ -221,13 +222,19 @@ urlpatterns = [
         name="accounts_hubs",
     ),
     path("admin/", admin.site.urls),
-    # The public web (public/urls.py, namespace `public`) and its cookie consent, whose third-party
-    # URL names have no namespace (its templates reverse them so).
-    path("cookies/", include("cookie_consent.urls")),
-    path("", include("public.urls")),
-    # `home` is the project-wide name of `/` (the public web's navbar, footer and error pages): the landing,
-    # `public:home`, answers `/` from the include above, so this line only names it.
-    path("", landing.home, name="home"),
+    # The public web's switcher and its files for machines, at one address.
+    path("", include(unprefixed_urlpatterns)),
+    # Its pages (public/urls.py, namespace `public`) and its cookie consent, whose third-party URL names have no
+    # namespace (its templates reverse them so), at an address per language: English without a prefix, Spanish
+    # under /es/ (public/i18n.py).
+    *i18n_patterns(
+        path("cookies/", include("cookie_consent.urls")),
+        path("", include("public.urls")),
+        # `home` is the project-wide name of `/` (the public web's navbar, footer and error pages): the landing,
+        # `public:home`, answers `/` from the include above, so this line only names it.
+        path("", landing.home, name="home"),
+        prefix_default_language=False,
+    ),
     # Last: every other path, save one that names a file (/favicon.ico, /wp-login.php), which is a plain 404.
     re_path(spa_route(NON_SPA_PREFIXES), spa, name="spa"),
 ]

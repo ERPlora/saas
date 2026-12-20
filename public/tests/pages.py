@@ -1,5 +1,5 @@
-"""What the tests of the public pages share: a page read in a language, and the Spanish catalog a page's
-messages are checked against (``public/locale/es/LC_MESSAGES/django.mo``)."""
+"""What the tests of the public pages share: a page read at its address in a language, and the Spanish catalog a
+page's messages are checked against (``public/locale/es/LC_MESSAGES/django.mo``)."""
 
 from __future__ import annotations
 
@@ -8,13 +8,20 @@ from pathlib import Path
 
 from django.conf import settings
 
+from public.language import in_language
+
 CATALOG = Path(settings.BASE_DIR) / "public" / "locale" / "es" / "LC_MESSAGES" / "django.mo"
 
 
+def address(path: str, language: str) -> str:
+    """``path`` (an address of the public web) at its address in ``language``: Spanish under ``/es/``, in Spanish
+    words (``/pricing/`` is ``/es/precios/``)."""
+    return in_language(path, language)
+
+
 def page(client, path: str = "/", language: str = "en") -> str:
-    """The HTML of ``path`` (the home, unless said) as a browser set to ``language`` gets it."""
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    response = client.get(path)
+    """The HTML of ``path`` (the home, unless said) at its address in ``language``."""
+    response = client.get(address(path, language))
     assert response.status_code == 200, path
     return response.content.decode()
 

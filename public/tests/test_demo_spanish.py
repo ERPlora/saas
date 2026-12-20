@@ -6,7 +6,10 @@ from pathlib import Path
 import pytest
 from django.conf import settings
 
-from public.tests.demo_pages import DOOR, code_calls, demo_calls, enter, page, spanish, start
+from public.tests.demo_pages import DOOR, code_calls, demo_calls, enter, page, start
+from public.tests.pages import address
+
+SPANISH_DOOR = address(DOOR, "es")
 
 pytestmark = pytest.mark.usefixtures("demo_settings")
 
@@ -36,7 +39,7 @@ SPANISH_CATALOG = Path(settings.BASE_DIR) / "public" / "locale" / "es" / "LC_MES
     ],
 )
 def test_the_door_speaks_spanish(client, query, english, spanish_text):
-    html = page(spanish(client).get(DOOR, query))
+    html = page(client.get(SPANISH_DOOR, query))
 
     assert spanish_text in html
     assert english not in html
@@ -46,17 +49,16 @@ def test_the_door_speaks_spanish(client, query, english, spanish_text):
 def test_the_switched_off_door_speaks_spanish(client, settings):
     settings.DEMO_ENABLED = False
 
-    html = page(spanish(client).get(DOOR))
+    html = page(client.get(SPANISH_DOOR))
 
     assert "La demo está cerrada por ahora." in html
 
 
 @pytest.mark.django_db
 def test_a_demo_being_prepared_is_told_in_spanish(client, hub_double):
-    spanish(client)
-    start(client, hub_double, ready=False)
+    start(client, hub_double, ready=False, language="es")
 
-    html = page(client.get(DOOR))
+    html = page(client.get(SPANISH_DOOR))
 
     assert "Preparando tu demo…" in html
     assert "Tarda unos segundos y se abre sola cuando está lista." in html
@@ -65,20 +67,18 @@ def test_a_demo_being_prepared_is_told_in_spanish(client, hub_double):
 
 @pytest.mark.django_db
 def test_trying_the_same_demo_again_is_told_in_spanish(client, hub_double):
-    spanish(client)
-    start(client, hub_double, ready=False)
+    start(client, hub_double, ready=False, language="es")
 
-    html = page(client.get(DOOR, {"state": "not_ready"}))
+    html = page(client.get(SPANISH_DOOR, {"state": "not_ready"}))
 
     assert "Volver a intentarlo" in html
 
 
 @pytest.mark.django_db
 def test_a_live_demo_is_told_in_spanish(client, hub_double):
-    spanish(client)
-    start(client, hub_double)
+    start(client, hub_double, language="es")
 
-    html = page(client.get(DOOR))
+    html = page(client.get(SPANISH_DOOR))
 
     assert "Volver a mi demo" in html
     assert "Termina en 60 minutos." in html
@@ -86,10 +86,9 @@ def test_a_live_demo_is_told_in_spanish(client, hub_double):
 
 @pytest.mark.django_db
 def test_the_jump_into_a_demo_speaks_spanish(client, hub_double):
-    spanish(client)
-    slug = start(client, hub_double)
+    slug = start(client, hub_double, language="es")
 
-    html = page(enter(client, slug))
+    html = page(enter(client, slug, "es"))
 
     assert "<p>Abriendo tu demo…</p>" in html
     assert "Opening your demo…" not in html
@@ -97,10 +96,9 @@ def test_the_jump_into_a_demo_speaks_spanish(client, hub_double):
 
 @pytest.mark.django_db
 def test_the_visitors_language_goes_to_the_hub(client, hub_double):
-    spanish(client)
-    slug = start(client, hub_double)
+    slug = start(client, hub_double, language="es")
 
-    page(enter(client, slug))
+    page(enter(client, slug, "es"))
 
     (demo_call,) = demo_calls(hub_double)
     (code_call,) = code_calls(hub_double)

@@ -1,4 +1,4 @@
-{% load static i18n icons public_assets %}<!DOCTYPE html>
+{% load static i18n icons languages public_assets %}<!DOCTYPE html>
 {% comment %}
   The public web's base (landing, pricing, legal, the app store…): Django templates for SEO. Its
   sections: the SEO head, {% templatetag openblock %} block content {% templatetag closeblock %} with the navbar,
@@ -45,10 +45,8 @@
     <meta name="theme-color" content="#1496d6">
     <link rel="canonical" href="{% block canonical_url %}https://{{ request.get_host }}{{ request.path }}{% endblock %}">
 
-    {% block hreflang %}
-    <link rel="alternate" hreflang="en" href="https://{{ request.get_host }}{{ request.path }}">
-    <link rel="alternate" hreflang="es" href="https://{{ request.get_host }}{{ request.path }}">
-    <link rel="alternate" hreflang="x-default" href="https://{{ request.get_host }}{{ request.path }}">
+    {% block hreflang %}{% page_alternates as alternates %}{% for code, url in alternates %}
+    <link rel="alternate" hreflang="{{ code }}" href="{{ url }}">{% endfor %}
     {% endblock %}
 
     {% block meta_robots %}{% endblock %}

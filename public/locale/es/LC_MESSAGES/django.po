@@ -4033,3 +4033,164 @@ msgstr "Toca «Añadir»."
 #: templates/public/appdist/index.html
 msgid "See which tablets, printers and cash drawers to buy"
 msgstr "Ver qué tabletas, impresoras y cajones portamonedas comprar"
+
+#: structured_data.py
+#, python-format
+msgid ""
+"ERPlora builds a modular cloud ERP and POS for small businesses — "
+"restaurants, salons and retail — with Spanish VeriFactu invoicing built in, "
+"%(verifactu)s."
+msgstr ""
+"ERPlora crea un ERP y TPV modular en la nube para pequeños negocios "
+"(restaurantes, peluquerías y comercios) con la facturación VeriFactu "
+"española integrada, %(verifactu)s."
+
+#: structured_data.py
+msgid "included in every plan (Free too)"
+msgstr "en todos los planes (también en el gratuito)"
+
+#: structured_data.py
+#, python-format
+msgid ""
+"Modular cloud ERP and POS for small businesses. Turn on only the apps you "
+"need — %(count)s of them, sharing one database, one interface and one login, "
+"with no integrations to maintain. Includes point of sale, inventory, "
+"invoicing, appointments and Spanish VeriFactu compliance, %(verifactu)s."
+msgstr ""
+"ERP y TPV modular en la nube para pequeños negocios. Activa solo las apps que "
+"necesitas: hay %(count)s, con una sola base de datos, una sola interfaz y un "
+"solo acceso, sin integraciones que mantener. Incluye punto de venta, "
+"inventario, facturación, citas y cumplimiento de VeriFactu, %(verifactu)s."
+
+#: structured_data.py
+msgid "Point of sale (restaurant, salon, retail)"
+msgstr "Punto de venta (restaurante, peluquería, comercio)"
+
+#: structured_data.py
+msgid "Inventory and catalog"
+msgstr "Inventario y catálogo"
+
+#: structured_data.py
+msgid "Invoicing with Spanish VeriFactu compliance"
+msgstr "Facturación conforme a VeriFactu"
+
+#: structured_data.py
+msgid "Appointments and table management"
+msgstr "Citas y gestión de mesas"
+
+#: structured_data.py
+msgid "Receipt printing and cash drawer from an installable app"
+msgstr "Impresión de tiques y cajón portamonedas desde una app instalable"
+
+#: structured_data.py
+msgid "App catalogue: turn on only what you need"
+msgstr "Catálogo de apps: activa solo lo que necesitas"
+
+#. The Spanish words of the public web's addresses (public/urls.py): lowercase, hyphens, no accents.
+#: urls.py
+msgid "features/"
+msgstr "caracteristicas/"
+
+#: urls.py
+msgid "security/"
+msgstr "seguridad/"
+
+#: urls.py
+msgid "updates/"
+msgstr "actualizaciones/"
+
+#: urls.py
+msgid "about/"
+msgstr "sobre-nosotros/"
+
+#: urls.py
+msgid "careers/"
+msgstr "empleo/"
+
+#: urls.py
+msgid "press/"
+msgstr "prensa/"
+
+#: urls.py
+msgid "collaborate/"
+msgstr "colabora/"
+
+#: urls.py
+msgid "compliance/"
+msgstr "cumplimiento/"
+
+#: urls.py
+msgid "support/"
+msgstr "soporte/"
+
+#: urls.py
+msgid "help/"
+msgstr "ayuda/"
+
+#: urls.py
+msgid "devices/"
+msgstr "dispositivos/"
+
+#: urls.py
+msgid "app/download/<str:platform>/"
+msgstr "app/descargar/<str:platform>/"
+
+#: urls.py
+msgid "download/"
+msgstr "descargar/"
+
+#: urls.py
+msgid "demo/start/"
+msgstr "demo/empezar/"
+
+#: urls.py
+msgid "demo/enter/"
+msgstr "demo/entrar/"
+
+#: urls.py
+msgid "demo/status/"
+msgstr "demo/estado/"
+
+#: urls.py
+msgid "try/"
+msgstr "probar/"
+
+#: urls.py
+msgid "legal/privacy/"
+msgstr "legal/privacidad/"
+
+#: urls.py
+msgid "legal/terms/"
+msgstr "legal/condiciones/"
+
+#: urls.py
+msgid "legal/legal-notice/"
+msgstr "legal/aviso-legal/"
+
+#: urls.py
+msgid "apps/<slug:app_id>/docs/"
+msgstr "apps/<slug:app_id>/documentacion/"
+
+#: urls.py
+msgid "industries/"
+msgstr "sectores/"
+
+#: urls.py
+msgid "industries/<slug:slug>/"
+msgstr "sectores/<slug:slug>/"
+
+#: urls.py
+msgid "contact/"
+msgstr "contacto/"
+
+#: urls.py
+msgid "contact/submit/"
+msgstr "contacto/enviar/"
+
+#: urls.py
+msgid "pricing/"
+msgstr "precios/"
+
+#: urls.py
+msgid "pricing/<slug:slug>/"
+msgstr "precios/<slug:slug>/"

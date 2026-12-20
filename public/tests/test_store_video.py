@@ -12,10 +12,10 @@ import pytest
 from django.urls import reverse
 
 from apps.tests.factories import make_app, make_doc
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
-SPANISH = {"HTTP_ACCEPT_LANGUAGE": "es-ES,es;q=0.9"}
 YOUTUBE = "https://www.youtube-nocookie.com"
 PLAYER = re.compile(r"<div[^>]*\bdata-youtube-video=.*?</div>", re.S)
 #: What makes a browser ask another origin for something without being told to.
@@ -43,8 +43,8 @@ def frame_sources(response) -> list[str] | None:
     return None
 
 
-def page(client, app_id="sale", **headers):
-    response = client.get(reverse("public:store_detail", args=[app_id]), **headers)
+def page(client, app_id="sale", language="en"):
+    response = client.get(address(reverse("public:store_detail", args=[app_id]), language))
     assert response.status_code == 200
     return response
 
@@ -54,11 +54,11 @@ def players(response) -> list[str]:
 
 
 @pytest.mark.parametrize(
-    ("headers", "video", "title", "language"),
-    [({}, "uFhhYJm3Mr8", "How Sales works", "en"), (SPANISH, "DOqTuM2fCJE", "Cómo funciona Ventas", "es")],
+    ("video", "title", "language"),
+    [("uFhhYJm3Mr8", "How Sales works", "en"), ("DOqTuM2fCJE", "Cómo funciona Ventas", "es")],
 )
-def test_the_page_shows_the_video_in_the_readers_language(client, sale, headers, video, title, language):
-    (player,) = players(page(client, **headers))
+def test_the_page_shows_the_video_in_the_readers_language(client, sale, video, title, language):
+    (player,) = players(page(client, language=language))
 
     assert f'data-youtube-video="{video}"' in player
     assert f'data-title="{title}"' in player

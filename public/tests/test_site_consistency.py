@@ -23,6 +23,7 @@ from public.tests.conftest import without_tokens
 from public.tests.industry_pages import make_business_type
 from public.tests.test_stack_copy import copy_of, names_the_stack
 from public.urls import urlpatterns
+from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
@@ -89,9 +90,8 @@ def test_the_page_does_not_contradict_the_rest_of_the_web(client, settings, path
     settings.SUPPORT_EMAIL = SUPPORT
     make_business_type("hair_salon")
     make_app("sale", category="sales")
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
 
-    response = client.get(path, follow=True)
+    response = client.get(address(path, language), follow=True)
 
     assert response.status_code == (404 if path == NOT_FOUND else 200)
     # The files for programs (robots.txt, llms.txt) are always in English.

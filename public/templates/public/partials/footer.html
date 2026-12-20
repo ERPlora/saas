@@ -36,6 +36,7 @@
             <a href="{% url 'public:support' %}">{% trans "Support" %}</a>
             <a href="{% url 'public:contact' %}">{% trans "Contact" %}</a>
             <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>
+            <a class="ep-footer__whatsapp" href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener">{% icon "logo-whatsapp" %}<span>{% trans "WhatsApp" %} {{ SUPPORT_WHATSAPP_NUMBER }}</span></a>
         </div>
     </div>
 
@@ -55,7 +56,7 @@
         <div class="ep-footer__language" role="group" aria-label="{% trans 'Language' %}">
             {% icon "lucide:globe" %}
             {% for choice in language_choices %}
-            <form method="post" action="{% url 'public:set_language' %}">
+            <form method="post" action="{% url 'set_language' %}">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
                 <input type="hidden" name="language" value="{{ choice.code }}">

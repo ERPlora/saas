@@ -29,12 +29,19 @@ PUBLIC_NAMESPACES = frozenset({"public"})
 #: Public routes with no namespace: django-cookie-consent's (``/cookies/``) is a third-party
 #: URLconf with no ``app_name``, and namespacing it would break the ``{% url
 #: 'cookie_consent_accept' %}`` of the package's own templates. Its URL names are the only handle.
+#: The switcher and the files for machines keep one address outside ``i18n_patterns``, so outside the
+#: ``public`` namespace of the pages (``public.urls.unprefixed_urlpatterns``).
 PUBLIC_URL_NAMES = frozenset(
     {
         "cookie_consent_cookie_group_list",
         "cookie_consent_accept",
         "cookie_consent_decline",
         "cookie_consent_status",
+        "set_language",
+        "robots_txt",
+        "llms_txt",
+        "sitemap",
+        "indexnow_key",
     }
 )
 

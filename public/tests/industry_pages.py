@@ -5,6 +5,7 @@ the taxonomy rows they create, the detail page they read and the page's own cont
 from __future__ import annotations
 
 from hubs.models import BusinessType, Sector
+from public.tests.pages import address
 
 HOST = "localhost:8001"
 INDEX = "/industries/"
@@ -19,8 +20,8 @@ def make_business_type(code: str = "hair_salon", **fields) -> BusinessType:
     defaults = {"name_en": code.replace("_", " ").title(), "is_active": True}
     return BusinessType.objects.create(code=code, **{**defaults, **fields})
 
-def _page(client, slug="hair_salon", **headers):
-    response = client.get(f"/industries/{slug}/", HTTP_HOST=HOST, **headers)
+def _page(client, slug="hair_salon", language="en", **headers):
+    response = client.get(address(f"/industries/{slug}/", language), HTTP_HOST=HOST, **headers)
     assert response.status_code == 200
     return response
 

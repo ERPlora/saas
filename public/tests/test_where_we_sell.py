@@ -13,13 +13,13 @@ import re
 from html import unescape
 
 import pytest
-from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import translation
 
 from billing import vat_countries
 from hubs.countries import PAYER_COUNTRY_NAMES
 from public import pricing
+from public.tests.pages import address
 
 TERMS = "/legal/terms/"
 
@@ -68,8 +68,7 @@ def plain(html: str) -> str:
 
 
 def terms_clause_html(client, language: str) -> str:
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    html = client.get(TERMS).content.decode()
+    html = client.get(address(TERMS, language)).content.decode()
     match = re.search(r'<section[^>]*id="where-we-sell"[^>]*>(.*?)</section>', html, re.S)
     assert match, "the terms have no clause on where ERPlora sells (id=where-we-sell)"
     return match.group(1)

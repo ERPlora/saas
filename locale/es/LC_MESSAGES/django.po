@@ -301,6 +301,71 @@ msgstr "¡Hola de parte de ERPlora!"
 msgid "Thank you for using ERPlora."
 msgstr "Gracias por usar ERPlora."
 
+#: templates/account/email/login_code_subject.txt
+#, python-format
+msgid "Your ERPlora sign-in code: %(code)s"
+msgstr "Tu código para entrar en ERPlora: %(code)s"
+
+#: templates/account/email/login_code_message.txt
+msgid "Type this code in ERPlora to sign in:"
+msgstr "Escribe este código en ERPlora para entrar:"
+
+#: templates/account/email/login_code_message.txt
+#, python-format
+msgid "It works for %(minutes)s minutes. If you did not try to sign in, someone knows your password: change it in Account → Security."
+msgstr "Sirve durante %(minutes)s minutos. Si no has intentado entrar tú, alguien conoce tu contraseña: cámbiala en Cuenta → Seguridad."
+
+#: templates/account/email/email_confirmation_message.txt
+#, python-format
+msgid "Type this code in ERPlora to confirm %(email)s as the email of your account:"
+msgstr "Escribe este código en ERPlora para confirmar %(email)s como correo de tu cuenta:"
+
+#: templates/account/email/password_reset_key_subject.txt
+msgid "Reset your ERPlora password"
+msgstr "Restablece tu contraseña de ERPlora"
+
+#: templates/account/email/password_reset_key_message.txt
+msgid "Open this link to choose a new password for your ERPlora account:"
+msgstr "Abre este enlace para elegir una contraseña nueva para tu cuenta de ERPlora:"
+
+#: templates/account/email/password_reset_key_message.txt
+msgid "The link works only once. If you did not ask for it, ignore this mail: your password does not change."
+msgstr "El enlace solo sirve una vez. Si no lo has pedido tú, ignora este correo: tu contraseña no cambia."
+
+#: templates/account/email/unknown_account_subject.txt
+msgid "No ERPlora account uses this email"
+msgstr "Ninguna cuenta de ERPlora usa este correo"
+
+#: templates/account/email/unknown_account_message.txt
+#, python-format
+msgid "Someone tried to get into an ERPlora account with %(email)s, but no account uses this email."
+msgstr "Alguien ha intentado entrar en una cuenta de ERPlora con %(email)s, pero ninguna cuenta usa este correo."
+
+#: templates/account/email/unknown_account_message.txt
+msgid "If it was you, create your account here:"
+msgstr "Si has sido tú, crea tu cuenta aquí:"
+
+#: templates/account/email/unknown_account_message.txt
+msgid "If it was not you, ignore this mail."
+msgstr "Si no has sido tú, ignora este correo."
+
+#: templates/account/email/account_already_exists_subject.txt
+msgid "You already have an ERPlora account"
+msgstr "Ya tienes una cuenta de ERPlora"
+
+#: templates/account/email/account_already_exists_message.txt
+#, python-format
+msgid "Someone tried to create an ERPlora account with %(email)s, but this email already has one."
+msgstr "Alguien ha intentado crear una cuenta de ERPlora con %(email)s, pero este correo ya tiene una."
+
+#: templates/account/email/account_already_exists_message.txt
+msgid "If it was you, sign in with your password. If you do not remember it, or never set one, choose a new one here:"
+msgstr "Si has sido tú, entra con tu contraseña. Si no la recuerdas o nunca pusiste una, elige una nueva aquí:"
+
+#: templates/account/email/account_already_exists_message.txt
+msgid "If it was not you, ignore this mail: your account does not change."
+msgstr "Si no has sido tú, ignora este correo: tu cuenta no cambia."
+
 #: templates/emails/base.html:24
 msgid "Sent by ERPlora"
 msgstr "Enviado por ERPlora"

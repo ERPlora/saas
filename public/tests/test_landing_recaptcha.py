@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-from django.conf import settings
 from django.core import mail
 from django.test import override_settings
 
@@ -71,9 +70,7 @@ def test_a_throttled_message_never_asks_google(client, recaptcha):
 
 
 def test_the_unverified_message_speaks_spanish(client, recaptcha):
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-
-    response = submit(client)
+    response = submit(client, "es")
 
     assert "No hemos podido comprobar que eres una persona. Vuelve a intentarlo." in messages_of(response)
 

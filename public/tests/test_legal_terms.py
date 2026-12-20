@@ -11,6 +11,7 @@ from accounts.models import TERMS_VERSION
 from hubs.tests.test_plan_catalogue import APP_ON_A_CUSTOM_DOMAIN, CUSTOM_DOMAIN_WORDS
 from public.tests.conftest import without_tokens
 from public.tests.legal_pages import list_items_naming, paragraphs_of, section
+from public.tests.pages import address
 
 
 # --- The Terms of Use ----------------------------------------------------------------------------
@@ -25,9 +26,7 @@ TERMS = "/legal/terms/"
 
 
 def terms_html(client, language: str | None = None) -> str:
-    if language:
-        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    return client.get(TERMS).content.decode()
+    return client.get(address(TERMS, language or settings.LANGUAGE_CODE)).content.decode()
 
 
 def make_plan(slug: str, trial_days: int, **fields):
@@ -254,7 +253,7 @@ def test_terms_tie_updates_to_the_responsible_declaration(client):
 
 @pytest.mark.django_db
 def test_terms_link_the_plain_language_explanation(client):
-    assert f'href="{reverse("public:updates")}"' in terms_html(client, "es")
+    assert f'href="{address(reverse("public:updates"), "es")}"' in terms_html(client, "es")
 
 
 # The exit package

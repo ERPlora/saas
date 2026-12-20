@@ -19,6 +19,7 @@ from accounts.adapters import SPA_LOGIN
 from accounts.handoff import LAUNCHER
 from public.sitemaps import SITEMAPS
 from public.tests.conftest import PUBLIC_CSS, PUBLIC_JS, without_tokens
+from public.tests.pages import address
 from public.tests.template_pages import (
     PUBLIC_STATIC,
     PUBLIC_TEMPLATES,
@@ -97,13 +98,11 @@ def test_the_head_carries_description_open_graph_twitter_favicon_and_canonical(c
 
 
 @pytest.mark.django_db
-def test_hreflang_points_en_es_and_x_default_at_the_same_url(client):
-    """No `/es/` prefix: one URL per page, the language comes from the cookie."""
+def test_a_page_without_an_address_per_language_names_no_other_language(client):
+    """``hreflang`` names real alternates only: the public web's pages have them (public/tests/test_i18n.py)."""
     html = get_page(client).content.decode()
-    url = "https://testserver/test-public-page/"
 
-    for lang in ("en", "es", "x-default"):
-        assert f'<link rel="alternate" hreflang="{lang}" href="{url}">' in html
+    assert 'rel="alternate" hreflang=' not in html
 
 
 @pytest.mark.django_db
@@ -270,8 +269,8 @@ def test_body_order_is_navbar_main_footer_with_nothing_above_the_navbar(client, 
 def test_no_public_page_carries_the_pre_launch_strip(client, language):
     """ERPlora is on sale: no page of the public web says it is a preview in development."""
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-    pages = [(location, 200) for location in sitemap_locations()]
-    pages += [(reverse("test_public_page"), 200), ("/pricing/no-such-plan/", 404)]
+    pages = [(address(location, language), 200) for location in sitemap_locations()]
+    pages += [(reverse("test_public_page"), 200), (address("/pricing/no-such-plan/", language), 404)]
 
     offenders = []
     for location, status in pages:
@@ -282,7 +281,7 @@ def test_no_public_page_carries_the_pre_launch_strip(client, language):
             f"{location}: {marker!r}" for marker in RETIRED_PRE_LAUNCH_STRIP if marker.lower() in html
         ]
 
-    assert reverse("public:home") in dict(pages)
+    assert address("/", language) in dict(pages)
     assert offenders == []
 
 
@@ -466,7 +465,9 @@ def names_a_route(href: str) -> bool:
 
 def test_navbar_and_footer_link_only_to_routes_that_exist():
     """Nothing points at a page that does not exist. An internal link is a `{% url %}` or the name of a route (the
-    ``href`` of a ``{% button %}``), or a page of the SPA: its launcher or its sign-in."""
+    ``href`` of a ``{% button %}``), or a page of the SPA: its launcher or its sign-in. The support chat is an
+    external address that comes from the settings."""
+    assert settings.SUPPORT_WHATSAPP_URL.startswith("https://")
     for name in ("navbar.html", "nav_links.html", "footer.html", "footer_links.html"):
         source = without_comments(
             (PUBLIC_TEMPLATES / "public" / "partials" / name).read_text(
@@ -476,7 +477,7 @@ def test_navbar_and_footer_link_only_to_routes_that_exist():
         for href in re.findall(r'href="([^"]*)"', source):
             assert (
                 href.startswith(("{% url ", "mailto:", "https://", "{% static "))
-                or href in (LAUNCHER, SPA_LOGIN)
+                or href in (LAUNCHER, SPA_LOGIN, "{{ SUPPORT_WHATSAPP_URL }}")
                 or names_a_route(href)
             ), f"{name}: {href}"
 

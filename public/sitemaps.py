@@ -5,7 +5,9 @@ Only pages that exist: ``StaticPagesSitemap.pages`` lists them and the store add
 IndexNow (``public/indexnow.py``) reads the same registry.
 
 The URLs are absolute on the request's host (``PUBLIC_HOST`` outside a request), not on the
-``Site`` row (allauth's, ``example.com``), and always ``https``.
+``Site`` row (allauth's, ``example.com``), and always ``https``. Each page is listed at its address in
+every language, naming the others with ``xhtml:link`` alternates and English as ``x-default`` (Django's
+own ``i18n``: each ``location`` is reversed with its language active).
 """
 
 from __future__ import annotations
@@ -25,9 +27,12 @@ from public import industries, store
 
 
 class PublicSitemap(Sitemap):
-    """A sitemap whose URLs live on ``host`` (the request's), else on ``settings.PUBLIC_HOST``."""
+    """A sitemap whose URLs live on ``host`` (the request's), else on ``settings.PUBLIC_HOST``, in every language."""
 
     protocol = "https"
+    i18n = True
+    alternates = True
+    x_default = True
 
     def __init__(self, host: str | None = None):
         self.host = host

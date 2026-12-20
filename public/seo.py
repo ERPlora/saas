@@ -1,6 +1,7 @@
 """``/robots.txt`` and ``/llms.txt`` of the public web.
 
-Both are machine-facing English files, not interface text: they are not translated.
+Both are machine-facing English files, not interface text: they are not translated. llms.txt also lists the
+Spanish address of the pages to start with, so a model asked in Spanish cites the Spanish page.
 """
 
 from __future__ import annotations
@@ -8,6 +9,7 @@ from __future__ import annotations
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.urls import reverse
+from django.utils import translation
 from django.views.decorators.http import require_safe
 
 from public import store
@@ -141,7 +143,25 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         ]
         lines.append("")
     lines += apps_section
+    lines += _spanish_section(base)
     return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def _spanish_section(base: str) -> list[str]:
+    """``## Pages in Spanish``: the pages to start with at their Spanish address (``/es/…``)."""
+    pages = next((pages for title, pages in LLMS_SECTIONS if title == "Start here"), ())
+    if not pages:
+        return []
+    with translation.override("es"):
+        links = [f"- [{text}]({base}{reverse(name)})" for name, text, _note in pages]
+    return [
+        "## Pages in Spanish",
+        "",
+        "Every page above has a Spanish version under /es/; these answer the same questions in Spanish.",
+        "",
+        *links,
+        "",
+    ]
 
 
 def _apps_section(base: str) -> list[str]:

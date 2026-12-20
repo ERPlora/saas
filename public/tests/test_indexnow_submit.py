@@ -24,7 +24,7 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def sent(monkeypatch):
     """A public page in the sitemap and the calls to IndexNow's API, answered 200."""
-    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:llms_txt", 0.7),))
+    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:about", 0.7),))
     calls = []
 
     def fake_post(url, json, timeout, headers):
@@ -41,7 +41,7 @@ def test_it_submits_and_says_how_many(settings, sent):
 
     call_command("indexnow_submit", "--host", "erplora.com", stdout=out)
 
-    assert "IndexNow: 1 URLs submitted for erplora.com" in out.getvalue()
+    assert "IndexNow: 2 URLs submitted for erplora.com" in out.getvalue()
 
 
 def test_it_submits_for_the_public_host_by_default(settings, sent):
@@ -85,7 +85,7 @@ def test_indexnow_enabled_policy_does_not_depend_on_the_label(settings, sent):
 
 @pytest.fixture
 def a_public_page(monkeypatch):
-    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:llms_txt", 0.7),))
+    monkeypatch.setattr(StaticPagesSitemap, "pages", (("public:about", 0.7),))
 
 
 def _answered(status_code, text=""):

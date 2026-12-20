@@ -99,7 +99,7 @@ def test_a_vertical_with_no_listed_app_says_its_apps_are_on_the_way(client, sect
 def test_the_apps_on_the_way_are_announced_in_spanish(client, sector):
     make_business_type("barber_shop", sector=sector, vertical="hair_salon")
 
-    response = _page(client, "barber_shop", headers={"accept-language": "es"})
+    response = _page(client, "barber_shop", language="es")
     main = _main(response.content.decode())
 
     assert '<span class="ep-eyebrow">En preparación</span>' in main
@@ -119,18 +119,18 @@ def test_with_apps_nothing_is_said_to_be_on_the_way(client):
 
 
 @pytest.mark.parametrize(
-    ("headers", "heading"),
+    ("language", "heading"),
     [
-        ({}, "Start your hair salon with ERPlora"),
-        ({"accept-language": "es"}, "Arranca tu peluquería con ERPlora"),
+        ("en", "Start your hair salon with ERPlora"),
+        ("es", "Arranca tu peluquería con ERPlora"),
     ],
 )
 def test_the_closing_band_names_the_business_type_inside_its_sentence(
-    client, salon, headers, heading
+    client, salon, language, heading
 ):
     """The band reads «Start your hair salon with ERPlora» with the type's phrase, as the H1 does: the label
     («Servicios IT», «Instalador (Fontanero, Electricista, Clima)») is written for a list, not for «tu …»."""
-    band = _main(_page(client, headers=headers).content.decode())
+    band = _main(_page(client, language=language).content.decode())
     band = band[band.index('class="ep-cta-band') :]
 
     assert f'<h2 class="ep-cta-band__title">{heading}</h2>' in band
