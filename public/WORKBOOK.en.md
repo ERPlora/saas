@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:b5c39fa67ecbc8bd7780592a4a954f87d2c29f6e121971633f7d50e62dca1d54 -->
+<!-- generated from WORKBOOK.md sha256:c89579876a7fbfa4df3ab6f4df7ed55756612f38acd5e90ebe609bc26e78dd1e -->
 
 ## What it is for and who it is for
 
@@ -138,7 +138,7 @@ its signed copy and the archive of versions.
 
 ### App store and App page
 The apps by section with the search and the filters; the app's page with "Overview", its video if it has one,
-"Required apps" and, if it has it, "Documentation".
+"Required apps" and, if it has it, "Documentation", with the video of each task that has one under its title.
 
 ### Downloads and The ERPlora app
 "Two free ways to try ERPlora." with the cloud hub and the counter app per platform, and the installed app's page.
@@ -496,10 +496,11 @@ Screen: App page
 Steps:
 1. Pressing an app opens its page on "Overview", with its video if it has one (PUBLIC-F38), its description and, if it needs others, "Required apps", each linked to its page and with its access.
 2. If the app has documentation, the "Documentation" tab shows it with its diagrams; if it only exists in Spanish, it says so with "This documentation is only available in Spanish.".
-3. "Start free" leads to the sign-in; someone who already has an account goes to their dashboard.
-In: the app of the catalogue and its documentation.
+3. Each task of the documentation that has short videos shows them under its title, one after another: the same ones the app's help shows next to that task inside the business, in the page's language or, if there are none, in Spanish, with the same player as the page's video (PUBLIC-F38): nothing is asked of YouTube until one is pressed.
+4. "Start free" leads to the sign-in; someone who already has an account goes to their dashboard.
+In: the app of the catalogue, its documentation and the videos of its tasks.
 Out: nothing saved.
-If it fails: an app that does not exist or is not published gives "Page not found"; an app without documentation has no such tab.
+If it fails: an app that does not exist or is not published gives "Page not found"; an app without documentation has no such tab; a task without a video keeps its text, with no gap; offline or without the player, each video behaves as the page's one (PUBLIC-F38).
 Involved: apps (the catalogue), accounts (the sign-in)
 
 ### PUBLIC-F24 Get the installed app
