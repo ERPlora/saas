@@ -184,7 +184,9 @@ La lista de cuentas lleva la acción «Cerrar todas sus sesiones», que también
 navegadores; **Sesiones de usuario** enseña quién ha entrado dónde («Cuenta», «Inicio de sesión», «Último uso»,
 «Dirección IP» y «Navegador», en el idioma del personal), solo para leer, con «Cerrar las sesiones seleccionadas».
 Las dos acciones solo las ve un superusuario. La ficha de una cuenta lleva en «Permisos» la marca «Cuenta de
-revisión de tienda» (ACCOUNTS-F49): un superusuario la pone y la quita; el resto del personal solo la ve.
+revisión de tienda» (ACCOUNTS-F49): un superusuario la pone y la quita; el resto del personal solo la ve. La lista
+de cuentas enseña la columna «Origen» y filtra por la fuente, el medio y la campaña del anuncio y por el sitio de
+procedencia; la ficha enseña el origen completo, solo para leer (ACCOUNTS-F52).
 
 ### Cuenta › Perfil
 «Tus datos» (la foto o las iniciales con los iconos «Cambiar foto» y «Quitar foto», «Nombre», «Apellidos», el «Correo con el que entras» con
@@ -233,7 +235,7 @@ inglés» y el «mensaje en español» (vacío, quien visita en español lee el 
 | Cargando | El botón de enviar se apaga mientras va la petición, también el icono «Descargar mis datos» mientras prepara el fichero; el perfil y las preferencias, sus tarjetas cargando, y «Efectos de transparencia» no se puede pulsar mientras se guarda; el enlace del correo dice «Comprobando tu enlace…»; los ajustes de la verificación en dos pasos, «Cargando…»; las sesiones, la tabla cargando. |
 | Vacío | Sin sesión, toda página del panel lleva a la **Entrada**, que vuelve a ella tras entrar. Con esta sesión sola, «Cerrar las demás sesiones» está apagado; sin códigos de recuperación, «Sin ellos, perder tu autenticador te bloquea el acceso a tu cuenta.» con «Generar códigos de recuperación». |
 | Error | Cada error sale debajo de su campo, con las palabras de la regla que falla («La contraseña nueva tiene que ser distinta de la actual.»); un fallo de red, «No hemos podido iniciar tu sesión. Vuelve a intentarlo.» o «Algo ha ido mal. Inténtalo de nuevo.». Los ajustes que no cargan, «No hemos podido cargar tu configuración de seguridad. Vuelve a intentarlo.» con «Reintentar»; las sesiones, «No hemos podido cargar tus sesiones» con «Reintentar»; el perfil, «No hemos podido cargar tu cuenta», y las preferencias, «No hemos podido cargar tus preferencias», con «Reintentar». Un cambio de preferencias que no se guarda vuelve a como estaba. |
-| Freno | «Demasiados intentos fallidos. Inténtelo más tarde.» o «Demasiados intentos. Espera unos minutos y vuelve a intentarlo.», igual exista o no la cuenta; si Google no ve una persona, «No hemos podido comprobar que eres una persona. Vuelve a intentarlo.». |
+| Freno | «Demasiados intentos fallidos. Vuelve a intentarlo más tarde.» o «Demasiados intentos. Espera unos minutos y vuelve a intentarlo.», igual exista o no la cuenta; si Google no ve una persona, «No hemos podido comprobar que eres una persona. Vuelve a intentarlo.». |
 | Enlace caducado | «Este enlace de restablecimiento ha expirado o no es válido.» con «Solicitar Nuevo Enlace». |
 | Código caducado | La entrada dice «Tu código ha caducado o se ha escrito mal demasiadas veces. Vuelve a iniciar sesión y te enviaremos uno nuevo.» |
 | Mantenimiento | Quien no es del personal ve la **Página de mantenimiento** en cualquier página de erplora.com; el personal con su sesión abierta sigue usándolo todo. |
@@ -294,6 +296,7 @@ inglés» y el «mensaje en español» (vacío, quien visita en español lee el 
 | ACCOUNTS-F49 | Entrar como cuenta de revisión de tienda sin el código por correo | hecho |
 | ACCOUNTS-F50 | Esperar a la base de datos cuando se corta un momento | hecho |
 | ACCOUNTS-F51 | Dar la bienvenida a una cuenta nueva | hecho |
+| ACCOUNTS-F52 | Saber de dónde llegó cada cuenta nueva | hecho |
 
 ### ACCOUNTS-F01 Crear la cuenta
 Estado: hecho
@@ -347,7 +350,7 @@ Pasos:
 4. Dentro, va adonde iba (una página de erplora.com o el salto a un negocio) o a la **Entrada** con su sesión, que enseña sus negocios.
 Entra: correo, contraseña, el código y adónde iba (solo páginas de erplora.com).
 Sale: la sesión de ese navegador, que dura aunque se cierre el navegador; su nombre y su correo en el menú de usuario. Toda cuenta recibe el código por correo en cada entrada con contraseña, sin activarlo ni poder apagarlo (la única excepción, la cuenta de revisión de tienda que marca el personal, ACCOUNTS-F49); con la app autenticadora, después del código del correo se pide el de la app (ACCOUNTS-F05).
-Si falla: un correo o una contraseña que no casan, «La dirección de correo electrónico y/o la contraseña que ha indicado no son correctas.» debajo de la contraseña, igual exista o no la cuenta, con «¿Es tu primera vez? Crea tu cuenta». Un código equivocado, debajo del código. Si el servidor de correo rechaza el código, no se entra: la **Entrada** dice «No hemos podido enviar el correo ahora mismo. Vuelve a intentarlo en unos minutos.» y volver a pulsar «Entrar» manda uno nuevo. Si el servidor lo acepta pero no llega, **Revisa tu correo** dice «¿No te ha llegado? Vuelve a iniciar sesión y te enviaremos uno nuevo.». Los dos casos quedan en el registro del panel: el rechazo con su motivo y la entrega al servidor con su hora, para seguir ese correo en el servidor de correo. Con una sesión ya abierta, la **Entrada** enseña los negocios.
+Si falla: un correo o una contraseña que no casan, «El correo electrónico o la contraseña no son correctos.» debajo de la contraseña, igual exista o no la cuenta, con «¿Es tu primera vez? Crea tu cuenta». Un código equivocado, debajo del código. Si el servidor de correo rechaza el código, no se entra: la **Entrada** dice «No hemos podido enviar el correo ahora mismo. Vuelve a intentarlo en unos minutos.» y volver a pulsar «Entrar» manda uno nuevo. Si el servidor lo acepta pero no llega, **Revisa tu correo** dice «¿No te ha llegado? Vuelve a iniciar sesión y te enviaremos uno nuevo.». Los dos casos quedan en el registro del panel: el rechazo con su motivo y la entrega al servidor con su hora, para seguir ese correo en el servidor de correo. Con una sesión ya abierta, la **Entrada** enseña los negocios.
 Implicados: hubs (la **Entrada** con los negocios y el salto a un negocio)
 
 ### ACCOUNTS-F05 Entrar con el código de la app autenticadora o uno de recuperación
@@ -445,7 +448,7 @@ Pasos:
 4. Los códigos del correo admiten 3 intentos; el de la entrada dura 3 minutos. Además, cada dirección de red tiene 10 códigos rechazados en 5 minutos, del correo o de la app autenticadora; uno bueno no gasta.
 5. Los enlaces de restablecer, 10 por hora por dirección de red y 5 por hora por cuenta; el formulario del enlace, 20 envíos por minuto por dirección; un código nuevo, uno cada 10 segundos por cuenta y sin otro tope; las altas, 10 por hora por dirección; el cambio de contraseña, 5 por minuto por cuenta.
 Entra: el correo que se prueba, la dirección de red de quien llama y, con la comprobación encendida, el visto bueno de Google.
-Sale: la respuesta de freno, la misma exista o no la cuenta y con el mismo número de intentos: «Demasiados intentos fallidos. Inténtelo más tarde.» en la **Entrada** o «Demasiados intentos. Espera unos minutos y vuelve a intentarlo.»; con la comprobación encendida, si Google no ve una persona, «No hemos podido comprobar que eres una persona. Vuelve a intentarlo.» y no se hace nada.
+Sale: la respuesta de freno, la misma exista o no la cuenta y con el mismo número de intentos: «Demasiados intentos fallidos. Vuelve a intentarlo más tarde.» en la **Entrada** o «Demasiados intentos. Espera unos minutos y vuelve a intentarlo.»; con la comprobación encendida, si Google no ve una persona, «No hemos podido comprobar que eres una persona. Vuelve a intentarlo.» y no se hace nada.
 Si falla: si la memoria compartida de los contadores no responde, el freno se abre (la puerta sigue usable) y queda un aviso en el registro. Con la comprobación encendida, si Google no contesta, entrar, el código de la entrada y el de la app autenticadora siguen (ya los guardan la contraseña, el código y los frenos) y queda un error en el registro; el resto de formularios se rechaza con el mensaje de arriba.
 Implicados: ninguno
 
@@ -467,8 +470,8 @@ Estado: hecho
 Actor: personal de ERPlora
 Pantalla: admin › Cuentas › Usuarios
 Pasos:
-1. El personal busca una cuenta por correo o nombre, o filtra por activa, personal e idioma.
-2. Su ficha enseña el correo, la contraseña (solo «Restablecer contraseña»), los datos personales y el idioma, los permisos y grupos, las fechas, «Términos y privacidad» (solo lectura), las preferencias y la foto si las cambió (solo lectura) y sus negocios.
+1. El personal busca una cuenta por correo o nombre, o filtra por activa, personal, idioma y origen (ACCOUNTS-F52).
+2. Su ficha enseña el correo, la contraseña (solo «Restablecer contraseña»), los datos personales y el idioma, los permisos y grupos, las fechas, «Términos y privacidad» (solo lectura), las preferencias y la foto si las cambió (solo lectura), su origen si se guardó (solo lectura) y sus negocios.
 3. «Añadir usuario» crea una cuenta con su correo y una contraseña (o sin ella, que se pone con el enlace del correo).
 Entra: lo que escribe el personal.
 Sale: la cuenta, identificada por su correo (en minúsculas y único) y con su identificador propio.
@@ -648,7 +651,7 @@ Pasos:
 2. La persona pulsa el icono «Descargar mis datos»: se apaga mientras se prepara.
 3. El navegador guarda el fichero «erplora-data-» con la fecha del día.
 Entra: la sesión.
-Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
+Sale: un fichero con sus datos: la cuenta (correo, nombre, idioma, alta, último acceso y los términos aceptados), su apariencia y sus avisos, su foto, sus direcciones de correo, su cuenta de Google enlazada, sus sesiones abiertas, sus claves de API (sin la clave), de dónde llegó antes de crear la cuenta si se guardó (ACCOUNTS-F52), los negocios a los que pertenece con su papel en cada uno, las facturas de ERPlora que ve, cada una con sus líneas y su destinatario tal como se emitió, y su conversación con soporte: los mensajes de los dos lados, desde dónde escribió cada uno y el nombre de sus archivos, que se abren desde la conversación. Nada de otra cuenta.
 Si falla: si no se puede preparar, un aviso dice por qué y el botón vuelve; sin conexión, «No hemos podido conectar con ERPlora…». No se guarda nada a medias.
 Implicados: hubs (sus negocios), billing (sus facturas de ERPlora), support (SUPPORT-F01, su conversación)
 
@@ -1000,6 +1003,21 @@ Entra: la cuenta nueva, su correo y su idioma.
 Sale: un solo correo de bienvenida por cuenta, desde la dirección de siempre (ACCOUNTS-F46) y con la respuesta dirigida a la dirección de soporte. Cambiar después el correo de la cuenta (ACCOUNTS-F21) o confirmar otra dirección no lo vuelve a mandar.
 Si falla: si el correo no puede salir, queda en el registro y el alta sigue: la persona entra igual. No lo reciben las cuentas que crea una invitación a un negocio (aunque después prueben su correo), ni las que una invitación reutiliza de quien se dio de alta sin llegar a probar su correo, ni las de demostración ni las del personal de ERPlora.
 Implicados: support (el chat de soporte del panel)
+
+### ACCOUNTS-F52 Saber de dónde llegó cada cuenta nueva
+Estado: hecho
+Actor: personal de ERPlora
+Pantalla: admin › Cuentas › Usuarios
+Pasos:
+1. Una persona llega a la web pública de erplora.com desde un anuncio, una red social, un buscador o la respuesta de un asistente de IA y acepta las cookies analíticas (PUBLIC-F19).
+2. erplora.com guarda en su propia cookie, `signup_origin`, el primer origen de esa visita: la etiqueta de campaña del enlace con el que entró (`utm_source`, `utm_medium` y `utm_campaign`, la que ponemos en los anuncios y la que ChatGPT añade sola), el sitio del que viene (solo su dominio, y solo si no es erplora.com), la página por la que entró y la fecha. Si acepta en la primera página, cuenta esa página con su etiqueta y el sitio del que venía; si acepta desde «Preferencias de cookies», la página desde la que llegó a ellas.
+3. Aunque siga navegando o vuelva otro día, ese primer origen no cambia durante 30 días.
+4. Cuando crea su cuenta, con correo y contraseña (ACCOUNTS-F01) o con Google (ACCOUNTS-F06), el origen se guarda con la cuenta, una sola vez.
+5. En **admin › Cuentas › Usuarios** el personal ve la columna «Origen» (la fuente de la campaña o, sin ella, el sitio de procedencia) y filtra por fuente, medio, campaña y sitio de procedencia; la ficha de la cuenta enseña el origen completo, solo para leer.
+Entra: la dirección de la página y su procedencia, solo con las cookies analíticas aceptadas.
+Sale: el origen de la cuenta: fuente, medio y campaña, sitio de procedencia, página de entrada y fecha de la primera visita. Cada valor llega del navegador del visitante: se guarda recortado a su largo y sin caracteres de control, y se enseña siempre como texto.
+Si falla: sin las cookies analíticas aceptadas, o con la cookie caducada o manipulada, no se guarda nada y la cuenta se crea igual, sin origen. Una visita sin etiqueta ni procedencia guarda solo su página de entrada y su fecha; sin página de entrada ni procedencia no se guarda nada, y cuenta la siguiente página que visite. Las cuentas que no nacen de su propia alta (una invitación, el personal, la demo) no tienen origen.
+Implicados: public (PUBLIC-F19, la elección de cookies)
 
 ## Para quien lo mantiene
 

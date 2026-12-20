@@ -78,6 +78,7 @@ const SCHEMAS = [
   'ExportConnectedAccountOut',
   'ExportSessionOut',
   'ExportApiKeyOut',
+  'ExportSignupOriginOut',
   'DataExportOut',
   'EmailChangeIn',
   'EmailVerifyIn',

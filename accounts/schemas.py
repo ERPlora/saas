@@ -184,6 +184,15 @@ class ExportApiKeyOut(Schema):
     revoked_at: datetime | None
 
 
+class ExportSignupOriginOut(Schema):
+    utm_source: str
+    utm_medium: str
+    utm_campaign: str
+    referrer: str
+    landing_page: str
+    first_visit_at: datetime
+
+
 class DataExportOut(Schema):
     """The file of «Download my data»: what the account is and did here, in one machine-readable document.
     ``businesses`` are the rows of ``hubs.business.list``, ``invoices`` those of ``billing.invoice.get`` and
@@ -200,6 +209,7 @@ class DataExportOut(Schema):
     connected_accounts: list[ExportConnectedAccountOut]
     sessions: list[ExportSessionOut]
     api_keys: list[ExportApiKeyOut]
+    signup_origin: ExportSignupOriginOut | None
     businesses: list[dict[str, Any]]
     invoices: list[dict[str, Any]]
     support_messages: list[dict[str, Any]]

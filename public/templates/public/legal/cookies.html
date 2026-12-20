@@ -24,7 +24,7 @@
   {% include "public/partials/page_hero.html" with hero_compact=True %}
 {% endblock %}
 
-{% block updated %}{% trans "December 2, 2026" %}{% endblock %}
+{% block updated %}{% trans "December 20, 2026" %}{% endblock %}
 
 {% block legal_text %}
 
@@ -61,6 +61,9 @@
           {% endif %}
           {% if CLARITY_PROJECT_ID %}
           <li><strong>_clck, _clsk</strong> {% trans "(Microsoft Clarity): how visitors use the public pages (clicks and scrolling), to improve them." %}</li>
+          {% endif %}
+          {% if measures_visits %}
+          <li><strong>{{ origin_cookie_name }}</strong> {% trans "(ERPlora): where you first came from (an advertising campaign or another website) and the page you came in by, for 30 days, kept with your account if you create one." %}</li>
           {% endif %}
           {% if not measures_visits %}
           <li>{% blocktrans trimmed %}We currently do <strong>NOT</strong> use cookies of this type: erplora.com does not measure visits.{% endblocktrans %}</li>
