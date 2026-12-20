@@ -23,7 +23,7 @@
 .skip-link:focus,
 .skip-link:focus-visible {
   transform: none;
-  outline: 3px solid var(--ion-color-primary, #0e78ad);
+  outline: 3px solid var(--ion-color-primary, #006f9e);
   outline-offset: 2px;
 }
 

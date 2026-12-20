@@ -36,7 +36,7 @@
 .cookie-consent-copy .ep-icon {
   flex: 0 0 auto;
   margin-top: 0.05rem;
-  color: var(--ion-color-primary, #1496d6);
+  color: var(--ion-color-primary, #0091ce);
 }
 .cookie-consent-copy p {
   margin: 0;
@@ -44,7 +44,7 @@
   line-height: 1.4;
 }
 .cookie-consent-copy a {
-  color: var(--ion-color-primary, #1496d6);
+  color: var(--ion-color-primary, #0091ce);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }

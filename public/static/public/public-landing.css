@@ -96,7 +96,7 @@ main ion-textarea.ios[fill="outline"] {
 }
 main ion-input.ios[fill="outline"]:focus-within,
 main ion-textarea.ios[fill="outline"]:focus-within {
-  border-color: var(--ion-color-primary, #1496d6);
+  border-color: var(--ion-color-primary, #0091ce);
   box-shadow: 0 0 0 3px rgba(20, 150, 214, 0.14);
 }
 
@@ -107,7 +107,7 @@ main ion-chip[role="button"] {
   padding-inline: 0.625rem;
 }
 main ion-chip[role="button"]:focus-visible {
-  outline: 2px solid var(--ion-color-primary, #1496d6);
+  outline: 2px solid var(--ion-color-primary, #0091ce);
   outline-offset: 2px;
 }
 
@@ -204,12 +204,12 @@ main ion-toggle.cookie-toggle {
   min-height: 2.75rem;
 }
 main ion-toggle:focus-visible {
-  outline: 2px solid var(--ion-color-primary, #1496d6);
+  outline: 2px solid var(--ion-color-primary, #0091ce);
   outline-offset: 3px;
   border-radius: 999px;
 }
 .public-table-code {
-  color: var(--ion-color-primary, #1496d6);
+  color: var(--ion-color-primary, #0091ce);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.88rem;
   overflow-wrap: anywhere;

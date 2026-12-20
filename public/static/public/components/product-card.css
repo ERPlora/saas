@@ -18,8 +18,8 @@
 }
 .ep-product-card:hover {
   transform: translateY(-3px);
-  border-color: color-mix(in oklab, var(--ion-color-primary, #1496d6) 40%, var(--ep-border, #e7e9ee));
-  box-shadow: 0 18px 40px -24px color-mix(in oklab, var(--ion-color-primary, #1496d6) 55%, transparent);
+  border-color: color-mix(in oklab, var(--ion-color-primary, #0091ce) 40%, var(--ep-border, #e7e9ee));
+  box-shadow: 0 18px 40px -24px color-mix(in oklab, var(--ion-color-primary, #0091ce) 55%, transparent);
 }
 .ep-product-card__top {
   display: flex;
@@ -38,8 +38,8 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 11px;
-  color: var(--ion-color-primary, #1496d6);
-  background: color-mix(in oklab, var(--ion-color-primary, #1496d6) 13%, transparent);
+  color: var(--ion-color-primary, #0091ce);
+  background: color-mix(in oklab, var(--ion-color-primary, #0091ce) 13%, transparent);
   font-size: 1.25rem;
   flex: 0 0 auto;
 }
@@ -62,8 +62,8 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--ion-color-primary, #1496d6);
-  background: color-mix(in oklab, var(--ion-color-primary, #1496d6) 14%, transparent);
+  color: var(--ion-color-primary, #0091ce);
+  background: color-mix(in oklab, var(--ion-color-primary, #0091ce) 14%, transparent);
   white-space: nowrap;
 }
 .ep-product-card__name {
@@ -91,7 +91,7 @@
 }
 .ep-product-card__go {
   display: inline-flex;
-  color: var(--ion-color-primary, #1496d6);
+  color: var(--ion-color-primary, #0091ce);
   font-size: 1.1rem;
   opacity: 0;
   transform: translateX(-4px);

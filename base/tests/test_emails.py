@@ -39,7 +39,7 @@ from whatsapp import emails as whatsapp_emails
 pytestmark = pytest.mark.django_db
 
 LOGO = "https://erplora.com/static/public/img/logo.png"
-BRAND_COLOUR = "#1496d6"
+BRAND_COLOUR = "#0091ce"
 ADDRESS = "ana@example.com"
 HUB = SimpleNamespace(id=uuid.UUID("0199a0c4-7f3e-7000-8000-000000000001"), name="Mi Hub")
 

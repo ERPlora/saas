@@ -67,14 +67,14 @@
 }
 /* On the bar the links take the brand colour, as today; in the mobile panel, the text one. */
 .ep-navbar__links a {
-  color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+  color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   text-decoration: none;
   font-size: 0.95rem;
   transition: color var(--ep-transition, 150ms ease);
 }
 @media (hover: hover) {
   .ep-navbar__links a:hover {
-    color: var(--ep-primary, var(--ion-color-primary, #3880ff));
+    color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   }
 }
 .ep-navbar__actions {
@@ -154,7 +154,7 @@
 }
 .ep-navbar__burger:focus-visible,
 .ep-navbar__close:focus-visible {
-  outline: 2px solid var(--ep-primary, var(--ion-color-primary, #3880ff));
+  outline: 2px solid var(--ep-primary, var(--ion-color-primary, #0091ce));
   outline-offset: 2px;
 }
 
