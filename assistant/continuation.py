@@ -10,6 +10,7 @@ from the continuation, which still serves once.
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Sequence
 from typing import Any
 
@@ -38,9 +39,18 @@ def tool_budget(caller: Caller) -> str:
     return "demo" if caller.demo else caller_key(caller)
 
 
-def continuation_token(caller: Caller, call_ids: Sequence[str]) -> str:
-    """The token the Hub sends back with the results of ``call_ids``, for that turn to cost no message."""
-    return signing.dumps({"c": caller_key(caller), "t": sorted(call_ids)}, salt=CONTINUATION_SALT, compress=True)
+def conversation_hash(messages: Sequence[dict]) -> str:
+    """A fingerprint of the conversation a token is bound to. The Hub owns the conversation and resends it unchanged
+    to continue the turn, so the same prefix hashes the same and a different question does not."""
+    canonical = json.dumps(list(messages), sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def continuation_token(caller: Caller, call_ids: Sequence[str], prefix: Sequence[dict]) -> str:
+    """The token the Hub sends back with the results of ``call_ids``, bound to ``prefix`` (the conversation the model
+    asked for those tools in), for that turn to cost no message."""
+    claimed = {"c": caller_key(caller), "t": sorted(call_ids), "p": conversation_hash(prefix)}
+    return signing.dumps(claimed, salt=CONTINUATION_SALT, compress=True)
 
 
 def answered_calls(messages: list[dict]) -> set[str]:
@@ -53,17 +63,34 @@ def answered_calls(messages: list[dict]) -> set[str]:
     return ids
 
 
-def asked_calls(caller: Caller, token: str | None) -> set[str]:
-    """The calls ``token`` was given for, if it is erplora.com's, of this caller and in time; or none."""
+def pending_prefix(messages: list[dict]) -> list[dict]:
+    """The conversation the pending tool-calls were asked in: ``messages`` without the trailing tool results and the
+    assistant message that asked for them, which is what the Hub appends to continue a turn."""
+    end = len(messages)
+    while end and messages[end - 1].get("role") == "tool":
+        end -= 1
+    if end and messages[end - 1].get("role") == "assistant":
+        end -= 1
+    return messages[:end]
+
+
+def _claimed(caller: Caller, token: str | None) -> dict | None:
+    """What ``token`` claims, if it is erplora.com's, of this caller and in time; or ``None``."""
     if not token:
-        return set()
+        return None
     try:
         claimed = signing.loads(token, salt=CONTINUATION_SALT, max_age=CONTINUATION_SECONDS)
     except signing.BadSignature:
-        return set()
+        return None
     if not isinstance(claimed, dict) or claimed.get("c") != caller_key(caller):
-        return set()
-    return set(claimed.get("t") or [])
+        return None
+    return claimed
+
+
+def asked_calls(caller: Caller, token: str | None) -> set[str]:
+    """The calls ``token`` was given for, if it is erplora.com's, of this caller and in time; or none."""
+    claimed = _claimed(caller, token)
+    return set(claimed.get("t") or []) if claimed else set()
 
 
 def first_use(name: str) -> bool:
@@ -72,11 +99,17 @@ def first_use(name: str) -> bool:
 
 
 def is_continuation(caller: Caller, token: str | None, messages: list[dict]) -> bool:
-    """Whether this turn answers the tools ``token`` asked for, of this caller, in time and for the first time."""
-    calls = asked_calls(caller, token)
+    """Whether this turn answers the tools ``token`` asked for, in the very conversation it was asked in, of this
+    caller, in time and for the first time: a token bound to one conversation does not continue another."""
+    claimed = _claimed(caller, token)
+    if not claimed:
+        return False
+    calls = set(claimed.get("t") or [])
     if not calls or calls != answered_calls(messages):
         return False
-    return first_use(f"continuation:{hashlib.sha256(token.encode()).hexdigest()}")
+    if claimed.get("p") != conversation_hash(pending_prefix(messages)):
+        return False
+    return first_use(f"continuation:{hashlib.sha256(str(token).encode()).hexdigest()}")
 
 
 def is_for_call(caller: Caller, asked: ForCallIn | None) -> bool:
@@ -88,7 +121,7 @@ def is_for_call(caller: Caller, asked: ForCallIn | None) -> bool:
     return first_use(f"for-call:{used}")
 
 
-def costs_no_message(caller: Caller, data: Any, messages: list[dict]) -> bool:
+def costs_no_message(caller: Caller, data: Any) -> bool:
     """Whether the turn of ``data`` belongs to a request already counted: it answers the tools its ``continuation`` was
-    given for, or it does the work of one of them (``for_call``)."""
-    return is_continuation(caller, data.continuation, messages) or is_for_call(caller, data.for_call)
+    given for, in the conversation it was given for, or it does the work of one of them (``for_call``)."""
+    return is_continuation(caller, data.continuation, data.messages) or is_for_call(caller, data.for_call)
