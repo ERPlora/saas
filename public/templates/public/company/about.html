@@ -16,7 +16,8 @@
   {% trans "About" as hero_eyebrow %}
   {% trans "About ERPlora." as hero_title %}
   {% trans "Building the future of modular ERP systems for small and medium businesses." as hero_description %}
-  {% include "public/partials/page_hero.html" with hero_eyebrow=hero_eyebrow hero_title=hero_title hero_description=hero_description %}
+  {% trans "ERPlora is a company from Madrid that sells across Spain." as hero_note %}
+  {% include "public/partials/page_hero.html" with hero_eyebrow=hero_eyebrow hero_title=hero_title hero_description=hero_description hero_note=hero_note %}
 
   <section class="ep-section--compact ep-section--soft ep-section--divider">
     <div class="ep-container ep-section-content">

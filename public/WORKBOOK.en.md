@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:93fbc4e6de226f58cd5d2741f8b942d2051ac375be609ed06279abc8d86cf781 -->
+<!-- generated from WORKBOOK.md sha256:aaf4e4af943dc9e04a7bcc770eddb1f5cf6a86c80b23326fa11e62866eb63dbd -->
 
 ## What it is for and who it is for
 
@@ -119,7 +119,8 @@ ERPlora's mission, the collaborator programme with the free year valued at the p
 Blog, Careers and Press, which only announce what is coming.
 
 ### Footer
-The Product, Company and Support columns, the legal links and the language switcher "English · Español".
+The Product, Company and Support columns, "Made in Madrid." beside the copyright, the legal links and the language
+switcher "English · Español".
 
 ### Help center and Support
 "Help center." with one folded guide per topic and its search; Support, with the three routes to ask for help and
@@ -206,7 +207,7 @@ Actor: visitor
 Screen: Home
 Steps:
 1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads".
-2. Scrolling down they find the platform, the apps, the counter app, the ecosystem (every app on every plan and, in a sentence of its own, the same one as on Pricing: "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration"), the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form. Each section starts with its label, its title and its intro, centred.
+2. Scrolling down they find the platform, the apps, the counter app, the ecosystem (every app on every plan and, in a sentence of its own, the same one as on Pricing: "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration"), the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form, beside "ERPlora is a company from Madrid that sells across Spain.". Each section starts with its label, its title and its intro, centred.
 3. The apps are a single grid of twelve, the first of the published catalogue by section and name, each one once; the plan cards are the plans on sale, the free one first, all the same height and with the button at the bottom.
 In: the published app catalogue and the plans on sale.
 Out: nothing saved; the structured data of the organisation and of the application (PUBLIC-F14).
@@ -323,7 +324,7 @@ Status: done
 Actor: visitor
 Screen: About us, Collaborate
 Steps:
-1. "About Us" tells the mission, how each business's data is kept and that every app is ERPlora's.
+1. "About Us" says under its title "ERPlora is a company from Madrid that sells across Spain." and tells the mission, how each business's data is kept and that every app is ERPlora's.
 2. "Collaborate" explains the programme in three steps and offers a full business free for a year, valued at what a year of the cheapest paid plan costs (its annual price), with the sectors and business types there are today; "Apply Now" leads to the contact with the programme's subject.
 3. The company's old address leads for good to "About Us"; Blog, Careers and Press are "coming soon" pages (PUBLIC-F12).
 In: the plans on sale and the taxonomy (active sectors and business types).
@@ -378,12 +379,12 @@ Screen: none
 Steps:
 1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled. No private part lives under `/es/`.
 2. Each page states its own address (canonical) and its pair in the other language: `hreflang` `en`, `es` and `x-default` (the English one), all three in both versions.
-3. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is (also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks, lists the apps of the live catalogue and also links the Spanish address of the pages to start with.
-4. The home, pricing, the industries and each app carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too.
+3. The sitemap lists the public pages (Compliance and Collaborate included), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is (a company from Madrid that sells across Spain; also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks, lists the apps of the live catalogue and also links the Spanish address of the pages to start with.
+4. The home, pricing, the industries and each app carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too, and the organisation gives as its address only the Community of Madrid and Spain, with no street and no town, and Spain as the area it serves.
 5. Every day, in production, the search engines that take notices (Bing, which ChatGPT search leans on) are told about the sitemap's pages, at both their addresses, so they read them that same day; outside production, none is told.
 In: the published catalogue, the plans on sale, the taxonomy and the request's address; for the daily notice, the web's public address.
 Out: nothing saved; the daily notice to the search engines.
-If it fails: the private pages never appear in the sitemap, the summary or the notice, and carry the no-index mark; the "coming soon" pages, the help and the support page are not indexed either. If the search engine rejects the day's notice or does not answer, the submission ends in an error and the ERPlora team's alarm goes off; with no notice key configured (the normal case in development) nobody is told and it is not an error. The web's texts are translated with the language catalogues (English as the source and its Spanish).
+If it fails: the private pages never appear in the sitemap, the summary or the notice, and carry the no-index mark; the "coming soon" pages, the help and the support page are not indexed either. No page and no file for machines names the registered office, except the legal notice and the responsible declaration (PUBLIC-F20). If the search engine rejects the day's notice or does not answer, the submission ends in an error and the ERPlora team's alarm goes off; with no notice key configured (the normal case in development) nobody is told and it is not an error. The web's texts are translated with the language catalogues (English as the source and its Spanish).
 Involved: apps (the catalogue), hubs (the plans and the taxonomy)
 
 ### PUBLIC-F15 Read the help and the support page
@@ -457,7 +458,7 @@ Status: done
 Actor: visitor
 Screen: Legal texts
 Steps:
-1. In the footer, "Legal Notice", "Privacy" and "Terms" open each text on its own page; the cookie policy opens from the privacy policy.
+1. In the footer, "Legal Notice", "Privacy" and "Terms" open each text on its own page; the cookie policy opens from the privacy policy. The full registered office is in the legal notice and the responsible declaration; the privacy policy and the terms name ERPLORA CLOUD S.L. with its tax ID and send to the legal notice with "Its registered office is stated in the", and the privacy policy places the controller in "Madrid, Spain.".
 2. The privacy policy names who the data is entrusted to: Amazon Web Services in the Ireland region for hosting, OVH for email (sending the service's email and the erplora.com mailboxes), the language model the assistant uses by default, Anthropic's, which may process the data outside the European Economic Area and stores it in the United States, under the standard contractual clauses of its data processing addendum, the backup one in Frankfurt, neither of them training on it. Apart from those processors, it names Brave Search, in the United States, which receives the queries of the assistant's web search and keeps them for up to 90 days: its data processing addendum leaves them out and the Standard Contractual Clauses do not cover them. It also names Google, which serves from YouTube the videos that explain the apps, on their page and in the hub's help, and receives the IP address and the browser data of whoever plays one, never before. An answer is read aloud by the device's own voice (the browser's or the system's): its text never leaves it. In the hub and in the account's panel on erplora.com, a voice dictation is recognised by the speech recognition that comes with the browser or the device; in Chrome that recognition is a service of Google, which receives the audio, and neither the hub nor ERPlora receives or keeps it. It also says what is kept of a conversation with support and until when: the messages, the files and where it was written from, until the account is deleted (SUPPORT-F05).
 3. The terms give the numbers the product keeps: the days of the exit package, the days a suspended business waits before it is deleted, the days after which a deleted business's database and files are erased, except its sales, invoices and other fiscal documents, which are kept for the 6 years the law requires in an archive nobody can change or delete (the Hub's BASE-F109), and the trial of the plans on sale (none if none has one); and they name the plans on sale that include an own domain for the business's public website (none if none includes one), with the app and the way into the business on erplora.com. Their section 3.1 says where ERPlora sells its paid plans, the same as the payment does: for now, only to customers whose billing address is in Spain; on the mainland and in the Balearic Islands, with Spanish VAT; in the Canary Islands, Ceuta and Melilla, only to businesses and professionals, with their tax ID and without Spanish VAT (the customer accounts for the IGIC or the IPSI); the free plan is not affected. Their acceptable use forbids keeping, redistributing or training on the web results the assistant brings, as its provider's terms ask.
 In: the plans on sale (the terms).
