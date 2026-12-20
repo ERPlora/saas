@@ -3,13 +3,14 @@
 Every page, mail and notice of the panel says «tú» («Introduce…», «Pulsa…», «tu cuenta»). A text that slips into
 «usted» is nearly always one nobody wrote for erplora.com: a translation copied from a library or a default nobody
 reread. This reads every compiled Spanish catalogue of the project, the one Django reads first and each app's; the
-SPA's catalogues have the same guard in ``frontend/catalogue-informal.test.ts``, and the account library's own error
-messages in ``accounts/tests/test_adapter_messages.py``.
+SPA's catalogues have the same guard in ``frontend/catalogue-informal.test.ts``, with ``formalMessages`` of
+``@erplora/ui/testing``, and the account library's own error messages in ``accounts/tests/test_adapter_messages.py``.
 
-«su» alone is no sign: it is also «its», «her» and «their» («Di qué negocio: su nombre»). What is only ever «usted»
-is «usted» itself, the thanks of a shop counter («gracias por su…»), a command with its pronoun at the end
-(«Asegúrese», «Inténtelo») and a command at the start of a sentence, where its capital tells it from the same verb
-in the third person («Elija un plan», against «elija lo que elija»), or after «por favor».
+What counts, and only it: «usted» itself; the thanks of a shop counter («gracias por su…»); a command with its pronoun
+at the end («Asegúrese», «Inténtelo»); and a command that opens with a capital, as at the start of a sentence or in a
+text in capitals («Introduzca…», «INTRODUZCA EL CÓDIGO»), or that follows «por favor». The capital is what tells the
+command from the same verb in the third person («elija lo que elija»). «su» alone never counts, not even opening a
+sentence: it is also «its», «her» and «their» («Su plan cambia el día 1.»).
 """
 
 import gettext
@@ -33,11 +34,12 @@ ALWAYS_FORMAL = re.compile(
     re.IGNORECASE,
 )
 
-#: A command that opens a sentence: its capital is what tells it from the third person of the same verb.
-COMMAND_AT_START = re.compile(r"\b(?:" + FORMAL_COMMANDS.title() + r")\b")
+#: A command in any case; it counts only when it opens with a capital.
+COMMAND = re.compile(r"\b(?:" + FORMAL_COMMANDS + r")\b", re.IGNORECASE)
+
 
 def addresses_as_usted(text: str) -> bool:
-    return bool(ALWAYS_FORMAL.search(text) or COMMAND_AT_START.search(text))
+    return bool(ALWAYS_FORMAL.search(text)) or any(word[0].isupper() for word in COMMAND.findall(text))
 
 
 def catalogues() -> list[Path]:
@@ -82,6 +84,7 @@ def test_the_check_catches_usted_in_any_message():
         "Too many failed login attempts. Try again later.": "Demasiados intentos fallidos. Inténtelo más tarde.",
         "Make sure the address is right.": "Asegúrese de que la dirección es correcta.",
         "- Select an option -": "- Seleccione una opción -",
+        "ENTER THE CODE": "INTRODUZCA EL CÓDIGO",
         "sign in\x04Please type your current password.": "Por favor, escriba su contraseña actual.",
         ("%(count)s attempt left.", 0): "Te queda %(count)s intento.",
         ("%(count)s attempt left.", 1): "Quedan %(count)s intentos. Vuelva a intentarlo.",
@@ -92,6 +95,7 @@ def test_the_check_catches_usted_in_any_message():
         "Too many failed login attempts. Try again later. → Demasiados intentos fallidos. Inténtelo más tarde.",
         "Make sure the address is right. → Asegúrese de que la dirección es correcta.",
         "- Select an option - → - Seleccione una opción -",
+        "ENTER THE CODE → INTRODUZCA EL CÓDIGO",
         "Please type your current password. → Por favor, escriba su contraseña actual.",
         "%(count)s attempt left. → Quedan %(count)s intentos. Vuelva a intentarlo.",
     }
@@ -99,7 +103,7 @@ def test_the_check_catches_usted_in_any_message():
 
 def test_the_check_leaves_tu_and_the_third_person_alone():
     """«tú», «su» of a thing or of a third person, the same verb in the third person and a word that starts like a
-    command («Pulsera») are no «usted»; nor is the catalogue's header, the empty message."""
+    command («Pulsera») and «Su…» opening a sentence are no «usted»; nor is the catalogue's header, the empty message."""
     entries = {
         "": "Content-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nUsted: header\n",
         "Too many failed login attempts. Try again later.": "Demasiados intentos fallidos. Vuelve a intentarlo más tarde.",
@@ -107,6 +111,8 @@ def test_the_check_leaves_tu_and_the_third_person_alone():
         "Let the customer cancel her booking": "Permitir que la clienta cancele su cita",
         "Whatever plan she picks.": "Cuenta igual, elija lo que elija.",
         "Event wristband": "Pulsera de evento",
+        "Enter the code": "INTRODUCE EL CÓDIGO",
+        "Its plan changes on the 1st.": "Su plan cambia el día 1.",
         "Make sure the address is right, then tap “Retry”.": "Asegúrate de que la dirección es correcta y pulsa «Reintentar».",
     }
     assert formal_messages(entries) == set()
