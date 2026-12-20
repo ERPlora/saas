@@ -4,12 +4,12 @@
 
 :root {
   /* Brand → Ionic's primary */
-  --ion-color-primary: #1496d6;
-  --ion-color-primary-rgb: 20, 150, 214;
+  --ion-color-primary: #0091ce;
+  --ion-color-primary-rgb: 0, 145, 206;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #1284bc;
-  --ion-color-primary-tint: #2ca1da;
+  --ion-color-primary-shade: #0080b5;
+  --ion-color-primary-tint: #1a9cd3;
 
   /* Neutral scale (pure greys, no blue tint) — an almost-white background with white
      surfaces separated by elevation, Linear/Vercel/Notion style. The brand colour only
@@ -161,10 +161,10 @@
   --ion-color-step-700: #aab0bc;
   --ion-color-step-850: #d7dae0;
 
-  --ion-color-primary: #2aa6e4;
-  --ion-color-primary-rgb: 42, 166, 228;
-  --ion-color-primary-shade: #2592c9;
-  --ion-color-primary-tint: #3fafe7;
+  --ion-color-primary: #0093d1;
+  --ion-color-primary-rgb: 0, 147, 209;
+  --ion-color-primary-shade: #0081b8;
+  --ion-color-primary-tint: #1a9ed6;
 
   /* info/accent in dark: a touch lighter to read well on a dark background. */
   --ion-color-info: #38bdf8;

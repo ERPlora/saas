@@ -152,9 +152,9 @@
   line-height: var(--ep-type-eyebrow-leading, 1.2);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ep-primary, var(--ion-color-primary, #1496d6));
-  background: color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #1496d6)) 12%, transparent);
-  border: 1px solid color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #1496d6)) 22%, transparent);
+  color: var(--ep-primary, var(--ion-color-primary, #0091ce));
+  background: color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #0091ce)) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #0091ce)) 22%, transparent);
 }
 
 .ep-section--center .ep-eyebrow {
@@ -184,7 +184,7 @@ ion-searchbar.ep-search {
   --border-radius: 0.875rem;
   --box-shadow: 0 10px 28px -22px color-mix(in oklab, var(--ep-text, var(--ion-text-color, #18181b)) 45%, transparent);
   --color: var(--ep-text, var(--ion-text-color, #18181b));
-  --icon-color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+  --icon-color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   --placeholder-color: var(--ep-text, var(--ion-text-color, #18181b));
   --placeholder-opacity: 0.55;
   padding-inline: 0;
@@ -204,7 +204,7 @@ ion-item.ep-accordion-header {
 }
 
 ion-item.ep-accordion-header .ep-icon {
-  color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+  color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   margin-inline-end: 0.75rem;
 }
 
@@ -349,9 +349,9 @@ ion-card-content .ep-prose > :last-child {
 .ep-prose blockquote {
   margin: 1rem 0;
   padding: 0.5rem 1rem;
-  border-inline-start: 3px solid var(--ep-primary, var(--ion-color-primary, #1496d6));
+  border-inline-start: 3px solid var(--ep-primary, var(--ion-color-primary, #0091ce));
   border-radius: 0 0.5rem 0.5rem 0;
-  background: color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #1496d6)) 5%, transparent);
+  background: color-mix(in oklab, var(--ep-primary, var(--ion-color-primary, #0091ce)) 5%, transparent);
 }
 
 .ep-prose strong {

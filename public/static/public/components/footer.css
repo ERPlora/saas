@@ -119,7 +119,7 @@ body:has(form[data-recaptcha-site-key]) .ep-footer__bottom {
   .ep-footer__column a:hover,
   .ep-footer__social a:hover,
   .ep-footer__legal a:hover {
-    color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+    color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   }
 }
 
@@ -156,6 +156,6 @@ body:has(form[data-recaptcha-site-key]) .ep-footer__bottom {
 }
 @media (hover: hover) {
   .ep-footer__language ion-button:not([data-current]):hover {
-    --color: var(--ep-primary, var(--ion-color-primary, #1496d6));
+    --color: var(--ep-primary, var(--ion-color-primary, #0091ce));
   }
 }

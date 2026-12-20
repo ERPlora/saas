@@ -17,9 +17,9 @@
   transition: transform var(--ep-transition, 160ms ease), box-shadow var(--ep-transition, 160ms ease);
 }
 .ep-pricing-card--featured {
-  border: 1.5px solid color-mix(in oklab, var(--ion-color-primary, #1496d6) 70%, transparent);
-  box-shadow: 0 24px 60px -30px color-mix(in oklab, var(--ion-color-primary, #1496d6) 65%, transparent);
-  background: linear-gradient(180deg, color-mix(in oklab, var(--ion-color-primary, #1496d6) 6%, var(--ep-surface, #fff)), var(--ep-surface, #fff));
+  border: 1.5px solid color-mix(in oklab, var(--ion-color-primary, #0091ce) 70%, transparent);
+  box-shadow: 0 24px 60px -30px color-mix(in oklab, var(--ion-color-primary, #0091ce) 65%, transparent);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--ion-color-primary, #0091ce) 6%, var(--ep-surface, #fff)), var(--ep-surface, #fff));
 }
 .ep-pricing-card:hover { transform: translateY(-4px); }
 .ep-pricing-card__badge {
@@ -34,8 +34,8 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--ion-color-primary-contrast, #fff);
-  background: var(--ion-color-primary, #1496d6);
-  box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--ion-color-primary, #1496d6) 80%, transparent);
+  background: var(--ion-color-primary, #0091ce);
+  box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--ion-color-primary, #0091ce) 80%, transparent);
   white-space: nowrap;
 }
 .ep-pricing-card__name {
@@ -45,7 +45,7 @@
   text-transform: uppercase;
   color: var(--ep-muted, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.62));
 }
-.ep-pricing-card--featured .ep-pricing-card__name { color: var(--ion-color-primary, #1496d6); }
+.ep-pricing-card--featured .ep-pricing-card__name { color: var(--ion-color-primary, #0091ce); }
 .ep-pricing-card__price {
   display: flex;
   align-items: baseline;

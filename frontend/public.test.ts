@@ -123,7 +123,7 @@ describe('the public entry: components and styles', () => {
   it('uses the current brand blue and shared geometry in the public chrome', () => {
     const base = readFileSync(join(PUBLIC_TEMPLATES, 'public', 'public_base.html'), 'utf8');
     const buttons = readFileSync(join(PUBLIC_STATIC, 'components', 'button.css'), 'utf8');
-    expect(base).toContain('<meta name="theme-color" content="#1496d6">');
+    expect(base).toContain('<meta name="theme-color" content="#0091ce">');
     expect(buttons.match(/--border-radius: var\(--ep-radius-sm\);/g)).toHaveLength(3);
     expect(buttons).not.toContain('--border-radius: var(--ep-radius-lg);');
   });

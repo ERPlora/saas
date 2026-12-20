@@ -130,7 +130,7 @@ describe('the panel', () => {
     expect(shellOptions().surface).toBeUndefined();
   });
 
-  it("paints the AA contrast (primary #0e78ad with white, dark text on the dark one) and has no Home of the shell (the SaaS's landing is its own)", async () => {
+  it("paints the AA contrast (primary #006f9e with white, dark text on the dark one) and has no Home of the shell (the SaaS's landing is its own)", async () => {
     fakeShell();
     await main.boot({});
     expect(shellOptions().contrast).toBe('aa');

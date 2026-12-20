@@ -1,6 +1,6 @@
 /* ep-bento-item (public/components/bento_item.html): port of <ok-bento-item>. */
 .ep-bento-item {
-  --ep-bento-accent: var(--ion-color-primary, #1496d6);
+  --ep-bento-accent: var(--ion-color-primary, #0091ce);
   display: block;
   grid-column: span 2;
   grid-row: span 1;
@@ -34,7 +34,7 @@
   transition: transform var(--ep-transition, 160ms ease), box-shadow var(--ep-transition, 160ms ease),
     border-color var(--ep-transition, 160ms ease);
 }
-.ep-bento-item--primary { --ep-bento-accent: var(--ion-color-primary, #1496d6); }
+.ep-bento-item--primary { --ep-bento-accent: var(--ion-color-primary, #0091ce); }
 .ep-bento-item--success { --ep-bento-accent: var(--ion-color-success, #2dd36f); }
 .ep-bento-item--warning { --ep-bento-accent: var(--ion-color-warning, #ffc409); }
 .ep-bento-item--danger { --ep-bento-accent: var(--ion-color-danger, #eb445a); }
