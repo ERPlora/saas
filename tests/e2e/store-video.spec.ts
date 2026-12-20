@@ -79,6 +79,25 @@ test('without JavaScript the video is a link that opens it on YouTube', async ({
   await context.close();
 });
 
+test("without JavaScript, a task's video in the documentation says it opens on YouTube as the app's page does", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL, locale: 'en-GB', javaScriptEnabled: false });
+  const page = await context.newPage();
+  const caption = async (path: string, holder: string) => {
+    await page.goto(path);
+    return page.locator(`${holder} .ep-youtube-video__caption`).evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { size: style.fontSize, margin: style.margin };
+    });
+  };
+
+  const onThePage = await caption(`/apps/${APP}/`, '[data-youtube-video]');
+  expect(await caption(`/apps/${APP}/docs/`, `h3:has-text("${TASK}") + [data-youtube-video]`)).toEqual(onThePage);
+  await context.close();
+});
+
 test('the player takes the place of the link without moving the page', async ({ browser, baseURL }) => {
   const heights: number[] = [];
   for (const javaScriptEnabled of [false, true]) {
