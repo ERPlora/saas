@@ -270,8 +270,8 @@ msgstr "Soporte"
 
 #: templates/public/partials/footer.html:38
 #, python-format
-msgid "© %(year)s erplora.com. All rights reserved."
-msgstr "© %(year)s erplora.com. Todos los derechos reservados."
+msgid "© %(year)s erplora.com · Made in Madrid. All rights reserved."
+msgstr "© %(year)s erplora.com · Hecho en Madrid. Todos los derechos reservados."
 
 #: templates/public/partials/footer.html:40
 msgid "Cookies"
@@ -1947,8 +1947,8 @@ msgstr "Ver planes"
 msgid "About Us"
 msgstr "Sobre Nosotros"
 
-msgid "About ERPlora: building the future of modular ERP systems for small and medium businesses. Flexible, affordable, and powerful."
-msgstr "Sobre ERPlora: construyendo el futuro de los sistemas ERP modulares para pequeñas y medianas empresas. Flexible, asequible y potente."
+msgid "About ERPlora, a company from Madrid that builds the modular cloud ERP for small and medium businesses. Flexible, affordable, and powerful."
+msgstr "Sobre ERPlora, empresa de Madrid que hace el ERP y TPV modular en la nube para pymes y autónomos: flexible, asequible y potente."
 
 msgid "Building the future of modular ERP systems. Flexible, affordable, and powerful tools for every business."
 msgstr "Construyendo el futuro de los sistemas ERP modulares. Herramientas flexibles, asequibles y potentes para cada negocio."
@@ -1959,8 +1959,8 @@ msgstr "Acerca de"
 msgid "About ERPlora."
 msgstr "Acerca de ERPlora."
 
-msgid "Building the future of modular ERP systems for small and medium businesses."
-msgstr "Construyendo el futuro de los sistemas ERP modulares para pequeñas y medianas empresas."
+msgid "ERPlora is a company from Madrid that builds the modular cloud ERP for small and medium businesses."
+msgstr "ERPlora es una empresa de Madrid que hace el ERP modular en la nube para pymes y autónomos."
 
 msgid "Our Mission"
 msgstr "Nuestra Misión"

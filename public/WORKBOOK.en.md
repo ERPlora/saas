@@ -324,7 +324,7 @@ Status: done
 Actor: visitor
 Screen: About us, Collaborate
 Steps:
-1. "About Us" tells the mission, how each business's data is kept and that every app is ERPlora's.
+1. "About Us" says that ERPlora is a company from Madrid and tells the mission, how each business's data is kept and that every app is ERPlora's. Outside the legal texts, the web says where the company is from in one word, Madrid: on "About Us", in the footer of every page ("Made in Madrid") and in the organization's structured data (the Community of Madrid and Spain, with no town nor street); the registered address appears only in the legal notice, the privacy policy, the terms, the responsible declaration and the billing details.
 2. "Collaborate" explains the programme in three steps and offers a full business free for a year, valued at what a year of the cheapest paid plan costs (its annual price), with the sectors and business types there are today; "Apply Now" leads to the contact with the programme's subject.
 3. The company's old address leads for good to "About Us"; Blog, Careers and Press are "coming soon" pages (PUBLIC-F12).
 In: the plans on sale and the taxonomy (active sectors and business types).

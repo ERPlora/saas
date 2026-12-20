@@ -334,7 +334,7 @@ Estado: hecho
 Actor: visitante
 Pantalla: Sobre nosotros, Colabora
 Pasos:
-1. «Sobre Nosotros» cuenta la misión, cómo se guardan los datos de cada negocio y que todas las apps son de ERPlora.
+1. «Sobre Nosotros» dice que ERPlora es una empresa de Madrid y cuenta la misión, cómo se guardan los datos de cada negocio y que todas las apps son de ERPlora. Fuera de los textos legales, la web dice de dónde es la empresa con una sola palabra, Madrid: en «Sobre Nosotros», en el pie de cada página («Hecho en Madrid») y en los datos estructurados de la organización (la Comunidad de Madrid y España, sin localidad ni calle); el domicilio social sale solo en el aviso legal, la privacidad, los términos, la declaración responsable y los datos de facturación.
 2. «Colabora» explica el programa en tres pasos y ofrece un negocio completo gratis durante un año, valorado en lo que cuesta un año del plan de pago más barato (su precio anual), con los sectores y tipos de negocio que hay hoy; «Solicitar Ahora» lleva al contacto con el asunto del programa.
 3. La dirección antigua de la empresa lleva para siempre a «Sobre Nosotros»; Blog, Empleos y Prensa son páginas «Muy pronto» (PUBLIC-F12).
 Entra: los planes a la venta y la taxonomía (sectores y tipos de negocio activos).
