@@ -8,8 +8,8 @@ shops, and two rules keep the page honest:
   models we use;
 * a store link is the store's SEARCH, never a product page (a page changes or disappears, a search does
   not), without affiliation, and it goes in only while that search returns what the card names: a device
-  is searched by its exact model, or by its brand and manufacturer reference when a shop misses the model.
-  A whole range, as the iggual drawers, links its page on the manufacturer's website instead.
+  is searched by its exact model, or by its brand and manufacturer reference when a shop misses the model;
+  a whole range, as the iggual drawers, by its brand and the name of the range.
 
 A phone and a computer are not bought from the page: any one that runs the app works, and the page links to
 the app page's own download for each. The ERPlora dock is ours, the stand in the photo of the kit, and it is
@@ -59,14 +59,12 @@ class Link:
 class Device:
     """A card: ``name`` is what it shows and ``query`` what the stores are asked for, its name if not given.
 
-    ``links`` are pages that are not a store's search, such as the manufacturer's page of a whole range;
     ``detail`` is a line under the name.
     """
 
     name: str | Promise
     stores: tuple[str, ...] = ()
     query: str = ""
-    links: tuple[Link, ...] = ()
     detail: str | Promise = ""
 
     @property
@@ -136,15 +134,13 @@ PRINTER_GROUPS: tuple[DeviceGroup, ...] = (
     ),
 )
 
-IGGUAL_DRAWERS_URL = "https://www.iggual.com/tpv/iggual-pos-cajon-portamonedas"
-
 #: The cash drawers. iggual confirms in writing that any drawer of its IRON range opens from any of its TP
-#: printers, because its solenoid takes 12 V and 24 V; the card names the range and links the manufacturer's page.
+#: printers, because its solenoid takes 12 V and 24 V; the card names the range, which the shops return whole.
 DRAWER_GROUPS: tuple[DeviceGroup, ...] = (
     DeviceGroup(
         "compatible",
         _("Compatible according to the manufacturer"),
-        (Device("iggual IRON", links=(Link(IGGUAL_DRAWERS_URL, "iggual.com"),)),),
+        (Device("iggual IRON", ("amazon", "pccomponentes")),),
         _("They work with both 12 V and 24 V drawer ports, and with every iggual printer on this page."),
     ),
 )
@@ -178,7 +174,7 @@ def device_groups(groups: tuple[DeviceGroup, ...]) -> list[dict]:
             "label": group.label,
             "description": group.description,
             "devices": [
-                {"name": device.name, "detail": device.detail, "links": [*purchase_links(device), *device.links]}
+                {"name": device.name, "detail": device.detail, "links": purchase_links(device)}
                 for device in group.devices
             ],
         }
