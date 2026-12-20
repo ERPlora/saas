@@ -28,6 +28,14 @@ PLAN_KEPT = "billing.plan.kept"
 #: The owner opened Stripe's Customer Portal (payload: ``hub_id``).
 PORTAL_OPENED = "billing.portal.opened"
 
+#: An order of a physical product: its Embedded Checkout opened, paid (once, from the webhook) and shipped by the
+#: staff (payload: ``hub_id``, ``order``, ``product``).
+ORDER_STARTED = "billing.order.started"
+ORDER_PAID = "billing.order.paid"
+ORDER_SHIPPED = "billing.order.shipped"
+#: What re-runs ``billing.order.list``.
+ORDERS = [ORDER_PAID, ORDER_SHIPPED]
+
 #: An invoice of ERPlora was listed (not collected yet), numbered once paid, or voided (payload: ``id``,
 #: ``hub_id``, ``payment_status``).
 INVOICE_RECORDED = "billing.invoice.recorded"
@@ -51,5 +59,7 @@ ALL = [
     PLAN_KEPT,
     PLAN_CHANGE_SCHEDULED,
     PORTAL_OPENED,
+    ORDER_STARTED,
+    *ORDERS,
     *INVOICES,
 ]

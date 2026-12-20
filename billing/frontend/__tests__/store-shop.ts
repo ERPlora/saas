@@ -31,7 +31,7 @@ const CATALOGS: Record<string, ReturnType<typeof catalog>> = {
 /** `list`: the account's businesses arrive (`result`, by default), nothing arrives yet (`none`), or the stream
  *  is refused (`down`: `/api/live` answers 503). */
 export async function setup(
-  options: { tab?: 'plans' | 'modules'; businessId?: string; rows?: unknown[]; answer?: Answer; locale?: 'en' | 'es'; list?: 'result' | 'none' | 'down' } = {},
+  options: { tab?: 'plans' | 'modules' | 'products'; businessId?: string; rows?: unknown[]; answer?: Answer; locale?: 'en' | 'es'; list?: 'result' | 'none' | 'down' } = {},
 ) {
   const answer = options.answer ?? (() => undefined);
   const m = await mountBilling(StoreShop, {

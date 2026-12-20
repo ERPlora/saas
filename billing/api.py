@@ -19,13 +19,22 @@ from billing.schemas.checkout import CheckoutConfirmIn, CheckoutStartIn
 from billing.schemas.common import HubIn
 from billing.schemas.invoices import InvoiceByIdIn, InvoiceFilterIn, InvoiceListIn
 from billing.schemas.payment_methods import PaymentMethodIn
+from billing.schemas.products import OrderListIn, OrderStartIn
 from billing.schemas.promo_codes import PromoCheckIn
 from billing.schemas.store import StoreCatalogIn
 from billing.schemas.stripe_pages import InvoicePayIn, PortalOpenIn
 from billing.schemas.subscription_changes import ModuleIn, PlanChangeIn
 from billing.schemas.subscriptions import SubscriptionListIn
 from billing.schemas.tax import TaxPreviewIn, VatCheckIn
-from billing.services import checkouts, hand_overs, module_cancellations, payer_vat_numbers, plan_changes, stripe_pages
+from billing.services import (
+    checkouts,
+    hand_overs,
+    module_cancellations,
+    payer_vat_numbers,
+    plan_changes,
+    product_orders,
+    stripe_pages,
+)
 
 router = Router(tags=["billing"])
 
@@ -93,6 +102,24 @@ async def portal_open(request, data: PortalOpenIn):
 @bind(router, "billing.store.catalog", "/billing/store")
 async def store_catalog(request, params: Query[StoreCatalogIn]):
     return await run_operation(request, queries.store_catalog, params)
+
+
+# --- The physical products: what is on sale is public (``auth=None``), for the public web ----------------
+
+
+@bind(router, "billing.product.list", "/billing/products", auth=None)
+async def product_list(request):
+    return await run_operation(request, queries.product_list)
+
+
+@bind(router, "billing.order.start", "/billing/orders/start")
+async def order_start(request, data: OrderStartIn):
+    return await run_operation(request, product_orders.order_start, data)
+
+
+@bind(router, "billing.order.list", "/billing/orders")
+async def order_list(request, params: Query[OrderListIn]):
+    return await run_operation(request, queries.order_list, params)
 
 
 # --- The Billing section -------------------------------------------------------------------------------

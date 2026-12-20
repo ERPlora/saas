@@ -69,7 +69,7 @@ Quién la usa:
 ## Pantallas
 
 ### Tienda
-Menú **Tienda**, con dos secciones: **Planes** y **Módulos**, y arriba el negocio para el que se compra
+Menú **Tienda**, con tres secciones: **Planes**, **Módulos** y **Productos**, y arriba el negocio para el que se compra
 (solo los negocios de los que se es propietario). Planes enseña cada plan con su precio sin IVA, el
 periodo («Mensual» o «Anual · −n %»), sus líneas como en /pricing/ (tras «Todas las apps incluidas» o «Todo lo
 del plan …», «Hasta 40 apps activadas a la vez», o «Todas las apps activadas a la vez» si el plan no tiene tope;
@@ -94,11 +94,16 @@ periodo del negocio, y lo único que el negocio puede hacer con ella: «Añadir 
 …» justo después de comprarla. Una que ya no se vende solo la ve el negocio que la paga, con «Ya no se
 vende».
 
+**Productos** enseña cada producto físico a la venta (hoy, «El dock de ERPlora») con su nombre, su precio sin IVA
+(«45,00 € + IVA»), «Envío incluido a la Península y Baleares» y «Comprar»; lo que impide comprarlo sale justo debajo
+de su botón. Sin productos a la venta, «Ahora no hay productos a la venta».
+
 ### Pago seguro
 Diálogo que se abre al mejorar un negocio que aún no paga: primero «¿A nombre de quién facturamos?» (solo
 la primera vez), después el formulario de tarjeta de Stripe dentro del diálogo, ya con el código promocional
 que se puso en la Tienda, si se puso alguno; el diálogo no pide códigos. Al terminar, «Pagando…» y la página del
-negocio.
+negocio. Al comprar un producto, el mismo diálogo se titula «Comprar …», dice para qué negocio y por cuánto, y al
+terminar abre Facturación › Pedidos.
 
 ### Cambiar de plan
 Diálogo de un negocio que ya paga: lo que se cobra hoy prorrateado, el IVA, el total y lo que se cobrará
@@ -107,12 +112,14 @@ espera al final del periodo). Añadir una aplicación a un negocio que ya paga a
 «Añadir …», con «Pagar … y añadir».
 
 ### Facturación
-Menú **Facturación**, con tres pestañas: **Facturas** (tabla con Factura, Fecha, Negocio, Importe y
+Menú **Facturación**, con cuatro pestañas: **Facturas** (tabla con Factura, Fecha, Negocio, Importe y
 Estado; filtros por negocio, estado y año; buscador por número; el icono «Descargar» de la barra (Excel, PDF o CSV);
 «Descargar PDF», «Ver la factura» y «Pagar» en las no cobradas), **Suscripciones** (una fila por negocio que paga: plan,
 módulos, próxima factura con IVA y estado; el icono «Descargar» de la barra; «Cambiar plan», «Mantener el plan», «Ver la
 factura», «Ver facturas» y «Cancelar plan») y **Datos de pago** (la tarjeta con el icono «Cambiar tarjeta» y los datos de facturación con
-el icono «Editar datos»; su nombre sale al pasar el ratón). Las facturas sin pagar no se avisan dentro de las pestañas: se avisan en la campana de la barra
+el icono «Editar datos»; su nombre sale al pasar el ratón) y **Pedidos** (los productos comprados para el negocio que
+se elige en la barra de la lista: Producto, Estado, Pagado el, Importe sin IVA, Dirección de envío, Seguimiento y
+Enviado el; el icono «Descargar» de la barra). Las facturas sin pagar no se avisan dentro de las pestañas: se avisan en la campana de la barra
 superior (Avisos de la campana).
 
 ### Avisos de la campana
@@ -143,7 +150,7 @@ al propietario, el botón para mejorarlo o cambiarlo.
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | «Cargando…» o el esqueleto de la tabla mientras llegan los datos; «Calculando lo que se cobra hoy…» en un cambio de plan. |
-| Vacío | Facturas: «Aún no hay facturas» y «Ver planes»; Suscripciones: «Todos tus negocios están en Gratis»; Datos de pago de una cuenta que nunca ha pagado: «Método de pago» dice «Aún no hay ninguno: se pide en el primer pago de un plan o un módulo.» y «Datos de facturación», «Aún no hay: se piden con el primer pago, para que la factura salga a tu nombre o al de tu empresa.»; con los datos de facturación ya puestos y aún sin tarjeta, «Método de pago» dice solo «Aún no hay ninguna tarjeta guardada.», sin «Paga …» ni «Cambiar tarjeta». |
+| Vacío | Facturas: «Aún no hay facturas» y «Ver planes»; Pedidos: «Aún no hay pedidos» y «Ver productos»; Productos: «Ahora no hay productos a la venta»; Suscripciones: «Todos tus negocios están en Gratis»; Datos de pago de una cuenta que nunca ha pagado: «Método de pago» dice «Aún no hay ninguno: se pide en el primer pago de un plan o un módulo.» y «Datos de facturación», «Aún no hay: se piden con el primer pago, para que la factura salga a tu nombre o al de tu empresa.»; con los datos de facturación ya puestos y aún sin tarjeta, «Método de pago» dice solo «Aún no hay ninguna tarjeta guardada.», sin «Paga …» ni «Cambiar tarjeta». |
 | Error | «No hemos podido cargar …» con «Reintentar»; un pago que no se abre dice «No se ha cobrado nada» con «Reintentar». Si no se pudo comprobar si hay facturas sin pagar, el panel de la campana dice «No se pudieron cargar los avisos» con «Reintentar». |
 | Stripe no responde | La tarjeta: «Ahora no podemos enseñarte la tarjeta: inténtalo en unos minutos»; un pago: el aviso de que no se ha cobrado nada. |
 | Factura sin pagar | La campana de la barra superior, en rojo con su número; en su panel, el aviso de cada negocio con el importe, hasta cuándo funciona y «Pagar la factura · …»; con la tarjeta rechazada, «Cambiar tarjeta». |
@@ -195,6 +202,10 @@ al propietario, el botón para mejorarlo o cambiarlo.
 | BILLING-F39 | Comprobar cada día que Stripe avisa de todo lo que erplora.com trata | hecho |
 | BILLING-F40 | Sacar el informe de facturación de un periodo para la gestoría | hecho |
 | BILLING-F41 | Ver qué clientes pagan, con qué plan, desde cuándo y cuánto | hecho |
+| BILLING-F42 | Comprar un producto físico para un negocio | hecho |
+| BILLING-F43 | Ver los pedidos de un negocio y su estado | hecho |
+| BILLING-F44 | Ver los pedidos pagados y marcarlos como enviados | hecho |
+| BILLING-F45 | Mantener un producto y su precio de Stripe, y ponerlo a la venta | hecho |
 
 ### BILLING-F01 Decir dónde se factura el negocio y con qué identificación fiscal
 Estado: hecho
@@ -531,7 +542,7 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Stripe avisa de un cobro pagado (alta, renovación, cambio de plan o módulo).
+1. Stripe avisa de un cobro pagado (alta, renovación, cambio de plan o módulo, o la compra de un producto físico). Un pago único, sin suscripción, como un producto (BILLING-F42), se factura igual al negocio para el que se compró.
 2. erplora.com califica la venta (BILLING-F03), le pone número de su serie (ERP-año-número, correlativo sin huecos) y la fecha del día, y copia los datos de quien paga ese día.
 3. La manda al negocio de plataforma de ERPlora, que la registra con VeriFactu y devuelve su estado y su QR; cuando la emite, quien paga recibe un correo con el PDF de la factura adjunto, sin enlaces: «La factura va adjunta. También la tienes en tu panel, en Facturación.».
 Entra: el cobro de Stripe con sus líneas y los datos de quien paga.
@@ -759,6 +770,61 @@ Sale: la lista en pantalla y la hoja de cálculo; nada cambia.
 Si falla: un negocio sin ninguna factura cobrada todavía (en prueba con un código promocional) sale con el importe y «cliente desde» vacíos («-»). Una suscripción que terminó (cancelada, o caducada sin llegar a pagarse) ya no es un cliente de pago y no sale. Sin clientes de pago, la lista dice «0 clientes de pago». Quien no puede ver las suscripciones en el admin no la ve ni la descarga.
 Implicados: hubs (las suscripciones y los pagadores de los negocios)
 
+### BILLING-F42 Comprar un producto físico para un negocio
+Estado: hecho
+Actor: propietario
+Pantalla: Tienda › Productos, Pago seguro
+Pasos:
+1. En **Tienda › Productos**, con el negocio elegido arriba, el propietario ve los productos a la venta (hoy, «El dock de ERPlora», el soporte de tableta) con su precio sin IVA y el envío incluido, y pulsa «Comprar». El enlace de compra de un producto (el botón de la web pública) abre esta pestaña con su compra ya en marcha, tras entrar si hace falta; si ese producto no está a la venta, se ve la pestaña sin más.
+2. Se abre el pago seguro de Stripe dentro del diálogo: la tarjeta, la dirección de facturación, la de envío (solo España peninsular y Baleares) y un teléfono para la entrega.
+3. Paga el precio del producto más el IVA que calcula erplora.com según dónde está quien paga (BILLING-F02).
+4. Al terminar se abre **Facturación › Pedidos**, que dice que el pago se ha completado; el pedido sale «Pagado» en cuanto Stripe lo confirma (BILLING-F43), llega el correo de su factura (BILLING-F25) y ERPlora prepara el envío (BILLING-F44).
+Entra: el negocio (solo uno del que se es propietario y pagador) y el producto. Cada compra es una unidad; se puede comprar más de una vez.
+Sale: el pedido pagado con su dirección de envío (`billing.order.paid`), la factura del cobro y el aviso al equipo de ERPlora.
+Si falla: sin productos a la venta, la pestaña lo dice. Lo que impide la compra se dice junto a su botón «Comprar»: un producto que ya no está a la venta; un pagador de Canarias, Ceuta o Melilla, porque allí no se envía; y, con una factura sin pagar, «Comprar» está apagado y la Tienda dice dónde pagarla. Sin los datos de facturación, se piden en el diálogo antes de pagar. Si el pago seguro no se abre, el diálogo lo dice con «Reintentar»; la tarjeta rechazada no crea el pedido, y un pago que no se termina caduca sin cobrar nada. Si la dirección de envío que se escribe en el pago es de Canarias, Ceuta o Melilla, el aviso al equipo lo dice y el equipo devuelve el cobro, con su factura rectificativa (BILLING-F26).
+Implicados: hubs (el negocio y su pagador)
+
+### BILLING-F43 Ver los pedidos de un negocio y su estado
+Estado: hecho
+Actor: propietario
+Pantalla: Facturación › Pedidos
+Pasos:
+1. En **Facturación › Pedidos**, con el negocio elegido en la barra de la lista, el propietario ve cada pedido pagado: el producto, la fecha del pago, el importe sin IVA, la dirección de envío y su estado, «Pagado» o «Enviado».
+2. Un pedido enviado dice cuándo salió y su número de seguimiento.
+3. La lista se descarga en Excel, PDF o CSV tal como se ve (HUBS-F40).
+Entra: el negocio.
+Sale: los pedidos del negocio, del más reciente al más antiguo; nada cambia.
+Si falla: sin pedidos, la lista lo dice y lleva a los productos de la Tienda; si la lista no carga, lo dice con «Reintentar». Un pago que no se terminó no es un pedido y no sale. Solo el propietario ve los pedidos de su negocio: quien no es propietario de ninguno lo lee en la pestaña.
+Implicados: hubs (los negocios del propietario), HUBS-F40 (la descarga de la lista)
+
+### BILLING-F44 Ver los pedidos pagados y marcarlos como enviados
+Estado: hecho
+Actor: personal de ERPlora
+Pantalla: Admin › Pedidos
+Pasos:
+1. Cuando se paga un pedido, el buzón de soporte recibe un correo con el producto, el negocio, quién lo compró, la dirección de envío y el teléfono; si la dirección es de Canarias, Ceuta o Melilla, el correo dice que allí no se envía y que se devuelva el cobro en Stripe.
+2. En el admin, en **Pedidos**, ve los pedidos con su estado y filtra los «Pagados», que son los que esperan el envío.
+3. Elige los que ha enviado, pulsa «Marcar como enviado», escribe el número de seguimiento de cada uno (si lo tiene) y confirma.
+4. Cada pedido queda «Enviado» con la fecha de salida y su seguimiento, y quien lo compró recibe un correo que dice que va en camino, con el seguimiento y la dirección.
+Entra: los pedidos pagados y su seguimiento.
+Sale: los pedidos enviados (`billing.order.shipped`) y el correo a quien los compró.
+Si falla: un pedido que no está pagado, o que ya salió, no se marca y el admin dice cuál; si el correo a quien lo compró no sale, el pedido queda enviado igualmente y el registro lo dice. Los pedidos no se crean, editan ni borran a mano en el admin.
+Implicados: hubs (el negocio del pedido)
+
+### BILLING-F45 Mantener un producto y su precio de Stripe, y ponerlo a la venta
+Estado: hecho
+Actor: personal de ERPlora
+Pantalla: Admin › Productos
+Pasos:
+1. Una persona de ERPlora crea en Stripe el producto y un precio de pago único en euros, sin IVA incluido.
+2. En **Admin › Productos** crea el producto con su identificador, su nombre en inglés y en español y su precio sin IVA, y pega el producto y el precio de Stripe.
+3. Al guardar, erplora.com pregunta a Stripe por el precio y solo lo acepta si existe con las claves de ese entorno, está activo, en euros, es de pago único, cobra lo mismo que el producto, es sin IVA y es de ese producto.
+4. Un producto nace sin estar a la venta: al marcar «A la venta», los propietarios lo pueden comprar y la web pública lo enseña.
+Entra: el producto y sus identificadores de Stripe.
+Sale: el producto a la venta con su precio comprobado.
+Si falla: un precio que no cuadra no se guarda y dice por qué debajo de su campo («Este precio se cobra de forma periódica: debe ser de pago único», «Stripe cobra … y el producto dice …», «Este precio incluye el IVA o no lo dice…»); si Stripe no contesta, no se guarda y se pide repetir; sin claves de Stripe (en desarrollo) se guarda y el admin avisa de que no se comprobó. Un producto con pedidos no se borra: se quita de la venta. Un producto a la venta sin su precio de Stripe no se vende.
+Implicados: ninguno
+
 ## Para quien lo mantiene
 
 - Anatomía y operaciones: `billing/README.md` (IVA, Stripe, facturas, impago y la Tienda).
@@ -788,6 +854,17 @@ Implicados: hubs (las suscripciones y los pagadores de los negocios)
   `we_1UIyXUG5mOoM2dqiftLTSFdL` a `/assistant/stripe/webhook/`); si uno de esos tres volviera a activarse,
   `endpoint_problems` lo contaría y la tarea saldría con error, que `task_failed` avisa. Los avisos que trata el webhook son una
   sola lista, `billing.services.webhook_dispatch.STRIPE_WEBHOOK_EVENTS`, que el comando compara con el destino de Stripe.
+- Los productos físicos (BILLING-F42 a BILLING-F45) son `billing.Product` y `billing.ProductOrder`
+  (`billing/models/products.py`): un Checkout incrustado en `mode=payment` con nuestro IVA de la categoría
+  `product.hardware` en la línea, la dirección de envío y el teléfono que recoge Stripe y la factura que Stripe crea
+  con el pago (`invoice_creation`, con `metadata.hub_id`). El pago llega por el mismo webhook que un plan
+  (`CheckoutKind.PRODUCT_ORDER`, `billing/services/product_order_webhooks.py`) y la factura por `invoice.paid`, que
+  sin suscripción reconoce el negocio por `metadata.hub_id`. Cada producto se crea a mano en el admin con sus
+  identificadores de Stripe y nace fuera de la venta.
+- El enlace de compra de un producto es `/dashboard/store/products?buy=<identificador>` (con `&business=<id>` para
+  elegir el negocio): sin sesión pasa por la entrada y vuelve a él. La Tienda pide `billing.order.start` en cuanto
+  conoce el negocio y los productos a la venta, y quita `buy` de la dirección para que recargar no repita la compra.
+  Al pagar, el diálogo va a la misma dirección a la que vuelve Stripe, `/dashboard/billing/orders?business=…&checkout=…`.
 - Las facturas de ERPlora las emite el Hub, pero en producción no se cobra con clave live mientras
   `PLATFORM_INVOICING_ENABLED` siga en `false` (reglas de trabajo §15: la transmisión real queda bajo la supervisión de
   Ioan). La compra suelta de BILLING-F32 choca con `PLAN.md` (nuestros módulos no se venden sueltos): la contradicción

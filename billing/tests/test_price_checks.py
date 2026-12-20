@@ -187,3 +187,52 @@ class TestNothingChecked:
 
         assert price_checks.plan_price_problems(prices=prices, amounts={}, product="prod_starter") == {}
         assert stripe_double.calls == []
+
+
+def one_off(**fields):
+    return stripe_price("price_dock", **{"unit_amount": 4500, "product": "prod_dock", "recurring": None,
+                                         "type": "one_time", **fields})
+
+
+def check_product(stripe_double, *, product="prod_dock", **fields):
+    stripe_double.answer("prices.retrieve", one_off(**fields))
+    return price_checks.product_price_problems(price_id="price_dock", cents=4500, product=product)
+
+
+class TestTheOneOffPriceOfAProduct:
+    """BILLING-F45: the Stripe price pasted on a physical product charges its net amount once."""
+
+    def test_a_one_off_net_price_in_euros_of_the_product_and_its_amount_is_accepted(self, stripe_double):
+        assert check_product(stripe_double) == {}
+        assert stripe_double.last("prices.retrieve").args == ("price_dock",)
+
+    @pytest.mark.parametrize(
+        ("fields", "problem"),
+        [
+            ({"active": False}, ARCHIVED),
+            ({"currency": "usd"}, NOT_EUROS),
+            ({"recurring": MONTHLY, "type": "recurring"}, "This price is charged periodically: it must be one-off."),
+            ({"unit_amount": 4000}, "Stripe charges 40.00 and the product says 45.00."),
+            ({"tax_behavior": "inclusive"}, NOT_NET),
+            ({"product": "prod_other"}, OTHER_PRODUCT),
+        ],
+    )
+    def test_a_price_that_would_charge_something_else_is_refused_for_it(self, stripe_double, fields, problem):
+        assert check_product(stripe_double, **fields) == {"stripe_price_id": problem}
+
+    def test_a_price_stripe_does_not_have_names_the_pasted_id(self, stripe_double):
+        stripe_double.answer("prices.retrieve", invalid_request("No such price: 'price_dock'"))
+
+        assert price_checks.product_price_problems(price_id="price_dock", cents=4500, product="prod_dock") == {
+            "stripe_price_id": "Stripe has no price price_dock with these keys."
+        }
+
+    def test_nothing_pasted_asks_nothing(self, stripe_double):
+        assert price_checks.product_price_problems(price_id="", cents=4500, product="prod_dock") == {}
+        assert stripe_double.calls == []
+
+    def test_stripe_away_says_to_try_again(self, stripe_double):
+        stripe_double.answer("prices.retrieve", connection_error())
+
+        with pytest.raises(price_checks.PriceCheckFailed, match=f"^{NO_ANSWER}$"):
+            price_checks.product_price_problems(price_id="price_dock", cents=4500, product="prod_dock")

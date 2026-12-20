@@ -41,6 +41,9 @@ def test_the_routes_are_bound_to_their_operations():
         "/billing/invoices/pay": [("POST", "billing.invoice.pay")],
         "/billing/subscriptions": [("GET", "billing.subscription.list")],
         "/billing/payment-method": [("GET", "billing.payment_method.get")],
+        "/billing/products": [("GET", "billing.product.list")],
+        "/billing/orders/start": [("POST", "billing.order.start")],
+        "/billing/orders": [("GET", "billing.order.list")],
     }
 
 

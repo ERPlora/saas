@@ -1,4 +1,4 @@
-"""The Stripe prices pasted on a plan or a module are its own (the staff, in the admin)."""
+"""The Stripe prices pasted on a plan, a module or a physical product are its own (the staff, in the admin)."""
 
 from decimal import Decimal
 
@@ -16,6 +16,8 @@ MODULE_PRICE_FIELDS = (
     ("stripe_price_id_monthly", "price_monthly_cents", "month"),
     ("stripe_price_id_annual", "price_annual_cents", "year"),
 )
+#: The one price of a physical product (``billing.Product``), charged once: no interval.
+PRODUCT_PRICE_FIELDS = (("stripe_price_id", "price_cents", None),)
 
 
 class PriceCheckUnavailable(Exception):
@@ -59,6 +61,19 @@ def module_price_problems(*, prices: dict[str, str], amounts: dict[str, int], pr
     )
 
 
+def product_price_problems(*, price_id: str, cents: int, product: str) -> dict[str, str]:
+    """The same checks for the Stripe price pasted on a physical product, which charges its net ``cents`` ONCE: a
+    price that recurs is refused. Nothing pasted asks nothing."""
+    return _price_problems(
+        PRODUCT_PRICE_FIELDS,
+        {"stripe_price_id": price_id},
+        {"price_cents": int(cents or 0)},
+        product,
+        lambda stripe, expected: _("Stripe charges %(stripe)s and the product says %(product)s.")
+        % {"stripe": stripe, "product": expected},
+    )
+
+
 def _price_problems(fields, prices: dict[str, str], cents: dict[str, int], product: str, other_amount) -> dict[str, str]:
     """The problem of each pasted Stripe price; ``other_amount(stripe, expected)`` words an amount that differs."""
     pasted = [(field, prices[field], amount, interval) for field, amount, interval in fields if prices.get(field)]
@@ -81,19 +96,25 @@ def _price_problems(fields, prices: dict[str, str], cents: dict[str, int], produ
     return problems
 
 
-def _price_problem(price: dict, interval: str, expected: int, product: str, other_amount) -> str:
-    """The first reason a Stripe price does not charge ``expected`` net cents every ``interval`` for ``product``
-    (empty = it does)."""
-    recurring = price.get("recurring") or {}
+def _interval_problem(recurring: dict, interval: str | None) -> str:
+    """Why a price is not charged every ``interval``, or once when ``interval`` is ``None`` (empty = it is)."""
+    if interval is None:
+        return _("This price is charged periodically: it must be one-off.") if recurring else ""
+    if recurring.get("interval") != interval or recurring.get("interval_count", 1) != 1:
+        return _("This price is not charged every month.") if interval == "month" else _("This price is not charged every year.")
+    return ""
+
+
+def _price_problem(price: dict, interval: str | None, expected: int, product: str, other_amount) -> str:
+    """The first reason a Stripe price does not charge ``expected`` net cents every ``interval`` (once without one)
+    for ``product`` (empty = it does)."""
     problem = ""
     if not price.get("active"):
         problem = _("This price is archived in Stripe.")
     elif (price.get("currency") or "").lower() != "eur":
         problem = _("This price is not in euros.")
-    elif recurring.get("interval") != interval or recurring.get("interval_count", 1) != 1:
-        problem = (
-            _("This price is not charged every month.") if interval == "month" else _("This price is not charged every year.")
-        )
+    elif wrong_interval := _interval_problem(price.get("recurring") or {}, interval):
+        problem = wrong_interval
     elif price.get("unit_amount") != expected:
         problem = other_amount(from_cents(price.get("unit_amount") or 0), from_cents(expected))
     elif price.get("tax_behavior") != "exclusive":

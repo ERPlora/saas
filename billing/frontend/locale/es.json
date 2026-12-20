@@ -5,7 +5,8 @@
       "tabsLabel": "Secciones de la tienda",
       "tabs": {
         "plans": "Planes",
-        "modules": "Módulos"
+        "modules": "Módulos",
+        "products": "Productos"
       },
       "loadError": "No hemos podido cargar los precios",
       "loadErrorBody": "No se ha cobrado nada. Inténtalo de nuevo en unos segundos.",
@@ -228,7 +229,8 @@
       "tabs": {
         "invoices": "Facturas",
         "subscriptions": "Suscripciones",
-        "payment": "Datos de pago"
+        "payment": "Datos de pago",
+        "orders": "Pedidos"
       },
       "lead": "Lo que pagas a ERPlora por todos tus negocios. Las facturas de tus ventas están dentro de cada negocio."
     },
@@ -426,6 +428,52 @@
         "once": "{off} en el primer pago",
         "repeating": "{off} durante 1 mes | {off} durante {months} meses",
         "forever": "{off} para siempre"
+      }
+    },
+    "products": {
+      "price": "{price} + IVA",
+      "shipping": "Envío incluido a la Península y Baleares",
+      "buy": "Comprar",
+      "loadError": "No hemos podido cargar los productos",
+      "retry": "Reintentar",
+      "empty": "Ahora no hay productos a la venta",
+      "emptyBody": "Cuando ERPlora venda un aparato para tu negocio, lo encontrarás aquí.",
+      "checkout": {
+        "title": "Comprar {product}",
+        "for": "Para {business} · {price} + IVA, envío incluido",
+        "terms": "Al pagar aceptas los Términos."
+      }
+    },
+    "orders": {
+      "title": "Pedidos",
+      "business": "Negocio",
+      "columns": {
+        "product": "Producto",
+        "status": "Estado",
+        "paidAt": "Pagado el",
+        "amount": "Importe (sin IVA)",
+        "shipping": "Dirección de envío",
+        "postalCode": "Código postal",
+        "city": "Ciudad",
+        "tracking": "Seguimiento",
+        "shippedAt": "Enviado el"
+      },
+      "status": {
+        "paid": "Pagado",
+        "shipped": "Enviado"
+      },
+      "entity": "pedido | pedidos",
+      "empty": {
+        "title": "Aún no hay pedidos",
+        "body": "Lo que compres en la Tienda sale aquí con su estado.",
+        "products": "Ver productos"
+      },
+      "loadError": "No hemos podido cargar los pedidos",
+      "retry": "Reintentar",
+      "paid": "Pago completado. Tu pedido sale aquí en cuanto Stripe lo confirme.",
+      "noBusiness": {
+        "title": "No tienes ningún negocio propio",
+        "body": "Solo el propietario de un negocio compra sus productos y ve sus pedidos."
       }
     }
   }

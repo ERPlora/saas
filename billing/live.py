@@ -30,3 +30,5 @@ live(
         events.INVOICE_VOIDED,
     ],
 )
+# The orders of a business: «Paid» once the webhook says so and «Shipped» once the staff ship it.
+live("billing.order.list", on=[*events.ORDERS])
