@@ -63,8 +63,8 @@ msgstr "Elegir modelos del proveedor"
 
 #: admin.py:421
 #, python-format
-msgid "%(provider)s: %(created)d new, %(kept)d kept, %(deleted)d removed, %(protected)d in use by the policy."
-msgstr "%(provider)s: %(created)d nuevos, %(kept)d se quedan, %(deleted)d quitados, %(protected)d en uso por el modelo que contesta."
+msgid "%(provider)s: %(created)s new, %(kept)s kept, %(deleted)s removed, %(protected)s in use by the policy."
+msgstr "%(provider)s: %(created)s nuevos, %(kept)s se quedan, %(deleted)s quitados, %(protected)s en uso por el modelo que contesta."
 
 #: admin.py:470
 msgid "Choose the models from the list."

@@ -61,7 +61,7 @@
                     <div class="flex flex-col gap-2 text-fg/60">
                         <div class="flex justify-between gap-4">
                             <span>{% trans "Email and contact form" %}</span>
-                            <span class="text-right">{% blocktrans trimmed count hours=SUPPORT_REPLY_HOURS %}Within {{ hours }} business hour{% plural %}Within {{ hours }} business hours{% endblocktrans %}</span>
+                            <span class="text-right">{% blocktrans trimmed count n=SUPPORT_REPLY_HOURS with hours=SUPPORT_REPLY_HOURS|floatformat:"g" %}Within {{ hours }} business hour{% plural %}Within {{ hours }} business hours{% endblocktrans %}</span>
                         </div>
                     </div>
                 </ion-card-content>

@@ -17,7 +17,7 @@
   {% trans "Industries" as hero_eyebrow %}
   {% trans "ERPlora for your business." as hero_title %}
   {% if total_count %}
-    {% blocktrans trimmed count total=total_count asvar hero_description %}
+    {% blocktrans trimmed count n=total_count with total=total_count|floatformat:"g" asvar hero_description %}
       Find your business type and see the apps made for it: ERPlora is ready for {{ total }} type of business.
     {% plural %}
       Find your business type and see the apps made for it: ERPlora is ready for {{ total }} types of business.

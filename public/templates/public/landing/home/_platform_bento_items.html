@@ -2,7 +2,7 @@
 {% comment %} The cells of the landing's platform bento (public/components/bento.html). {% endcomment %}
 {% include "public/components/bento_item.html" with cols=4 rows=2 glass=True body_template="public/landing/home/_bento_dashboard.html" only %}
 
-{% if total_apps %}{% blocktrans count counter=total_apps asvar apps_heading %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}{% else %}{% trans "Apps" as apps_heading %}{% endif %}
+{% if total_apps %}{% blocktrans count n=total_apps with counter=total_apps|floatformat:"g" asvar apps_heading %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}{% else %}{% trans "Apps" as apps_heading %}{% endif %}
 {% trans "Activate only what you need. Switch plans in one click." as body %}
 {% include "public/components/bento_item.html" with cols=2 rows=1 tone="primary" icon="lucide:blocks" heading=apps_heading body=body only %}
 

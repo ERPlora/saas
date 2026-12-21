@@ -18,10 +18,10 @@ msgstr ""
 
 #: admin.py
 #, python-format
-msgid "%(count)d business whose plan includes it gets the change within 15 minutes."
-msgid_plural "%(count)d businesses whose plan includes it get the change within 15 minutes."
-msgstr[0] "%(count)d negocio cuyo plan lo incluye recibe el cambio en los próximos 15 minutos."
-msgstr[1] "%(count)d negocios cuyo plan lo incluye reciben el cambio en los próximos 15 minutos."
+msgid "%(count)s business whose plan includes it gets the change within 15 minutes."
+msgid_plural "%(count)s businesses whose plan includes it get the change within 15 minutes."
+msgstr[0] "%(count)s negocio cuyo plan lo incluye recibe el cambio en los próximos 15 minutos."
+msgstr[1] "%(count)s negocios cuyo plan lo incluye reciben el cambio en los próximos 15 minutos."
 
 #: admin.py:73
 #, python-format
