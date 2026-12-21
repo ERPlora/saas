@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:1a152689ae677d1605e581fa538bfcda756a64b67d4ecc1cfab87ddb2219f92b -->
+<!-- generated from WORKBOOK.md sha256:a151f1dea1322f45363d2a918317364f7278e1e4e0baee0d9b0ee7551ef9d60f -->
 
 ## What it is for and who uses it
 
@@ -428,12 +428,12 @@ Screen: none
 Steps:
 1. The person attaches images or documents to their question; the Hub, or erplora.com's panel, sends them inside the turn.
 2. An image (PNG, JPEG, WebP or GIF) goes to the model as it is if it sees images; if it does not, the model gets a note in its place.
-3. A PDF goes to the model as it is if it sees images, and the provider reads it whole: its text and what each page shows, a scanned delivery note or invoice with no text in it too. If the model does not see images, it gets the PDF's text or, for a scan with no text, a note that it could not be read. In a turn that requires a tool there is no note: a photo or a scan is answered only by a model that sees images (ASSISTANT-F13).
+3. A PDF of up to 20 pages goes to the model as it is if it sees images, and the provider reads it whole: its text and what each page shows, a scanned delivery note or invoice with no text in it too. One of more than 20 pages reaches any model as its text, because a whole one is paid page by page on every message of the conversation; for a scan with no text, it gets a note that asks for only the pages that matter. If the model does not see images, it gets the PDF's text or, for a scan with no text, a note that it could not be read. In a turn that requires a tool there is no note: a photo or a scan is answered only by a model that sees images (ASSISTANT-F13).
 4. The other documents (Word, Excel, text, CSV, Markdown or a .json file) become their text (a Word document, with its tables in their place and a line per row; a spreadsheet, sheet by sheet) and the model reads it with its name.
 5. Everything happens in memory: nothing is downloaded from any address nor written to disk.
 In: the question's images and documents.
 Out: what the model can read of each attachment, or a note if it cannot be read.
-If it fails: an attachment of more than about 9 MB or more than 20 attachments in a conversation refuse the turn as too big, cutting nothing and spending no message; a broken document, a protected one, one of a type that is not read or that would grow too much when opened is a note for the model, never a failed turn; a PDF the provider does not accept (for instance, with more pages than it reads at once) ends the turn with the notice that the provider refused the request, spending no message; an image or a document given by an address is not downloaded; the file's name reaches no log.
+If it fails: an attachment of more than about 9 MB or more than 20 attachments in a conversation refuse the turn as too big, cutting nothing and spending no message; a broken document, a protected one, one of a type that is not read or that would grow too much when opened is a note for the model, never a failed turn; a PDF the provider does not accept ends the turn with the notice that the provider refused the request, spending no message; an image or a document given by an address is not downloaded; the file's name reaches no log.
 Involved: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F17, ASSISTANT-F25
 
 ### ASSISTANT-F23 Receive the report of an answer of the assistant

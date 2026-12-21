@@ -8,9 +8,11 @@ A user message's content may be a list of parts. Besides ``{"type": "text"}``:
 - ``{"type": "input_file", "filename", "mime_type", "data": "<base64>"}``: a PDF (pypdf), a Word document
   (python-docx, its tables in their place, a row per line), a spreadsheet (openpyxl, a section per sheet), each row
   with its cells joined by « | », or plain text, CSV, Markdown or JSON, turned into a ``text`` part
-  ``[Attachment: <name>]`` with at most ``MAX_EXTRACTED_CHARS``. A PDF that opens goes as it is to a model that sees
-  images (Chat Completions' ``file`` part, which each provider reads whole, the pictures of a scanned page too); its
-  text is only for a model that cannot see. A document by address (``file_url``) is not downloaded.
+  ``[Attachment: <name>]`` with at most ``MAX_EXTRACTED_CHARS``. A PDF that opens, of up to ``MAX_PDF_DOCUMENT_PAGES``,
+  goes as it is to a model that sees images (Chat Completions' ``file`` part, which each provider reads whole, the
+  pictures of a scanned page too); its text is only for a model that cannot see. A longer PDF goes to every model as
+  its text, because a whole one is paid page by page on every turn of the conversation. A document by address
+  (``file_url``) is not downloaded.
 
 Everything happens in memory: nothing is written to disk. A Word document or a spreadsheet is a zip, checked before
 it is opened (``MAX_UNZIPPED_BYTES``, ``MAX_ZIP_ENTRIES``), so a small file cannot unfold into gigabytes. What cannot
@@ -38,6 +40,8 @@ MAX_ATTACHMENTS = 20
 MAX_EXTRACTED_CHARS = 100_000
 #: The pages of a PDF that are read.
 MAX_PDF_PAGES = 300
+#: The pages of a PDF a model that sees reads whole; a longer one goes as its text.
+MAX_PDF_DOCUMENT_PAGES = 20
 #: What a Word document or a spreadsheet may unfold into, and its files.
 MAX_UNZIPPED_BYTES = 64 * 1024 * 1024
 MAX_ZIP_ENTRIES = 10_000
@@ -200,18 +204,31 @@ def _document(part: dict) -> dict:
         return note(name, reason)
     try:
         payload = _payload(data)
-        text = extract(_decoded(payload), mime, name)
+        text, pages = _contents(_decoded(payload), mime, name)
     except Unreadable as problem:
         logger.info("assistant.attachments.unreadable type=%s reason=%s", _kind(mime, name), problem)
         return note(name, str(problem))
     except Exception as problem:  # noqa: BLE001 - a broken file of any library is a note, never a failed turn
         logger.info("assistant.attachments.unreadable type=%s reason=%s", _kind(mime, name), type(problem).__name__)
         return note(name, "the file is damaged")
-    read = _read(name, text)
     if _is_pdf(mime, name):
+        return _pdf_part(name, payload, text, pages)
+    return _read(name, text)
+
+
+def _pdf_part(name: str, payload: str, text: str, pages: int) -> dict:
+    """A PDF whole, with its text beside it for a model that cannot see; one of more than ``MAX_PDF_DOCUMENT_PAGES``
+    only as its text, or a note if it has none."""
+    read = _read(name, text)
+    if pages <= MAX_PDF_DOCUMENT_PAGES:
         pdf = {"type": "input_file", "filename": name, "mime_type": "application/pdf", "data": payload, "text": read["text"]}
         return {**pdf, "scanned": not text.strip()}
-    return read
+    if text.strip():
+        return read
+    return note(
+        name,
+        f"it has more than {MAX_PDF_DOCUMENT_PAGES} pages and no text in it, likely a scan: ask for only the pages that matter",
+    )
 
 
 def _read(name: str, text: str) -> dict:
@@ -236,10 +253,15 @@ def _kind(mime: str, name: str) -> str:
     return mime or os.path.splitext(name)[1].lower() or "unknown"
 
 
-def extract(raw: bytes, mime: str, name: str) -> str:
-    lowered = name.lower()
+def _contents(raw: bytes, mime: str, name: str) -> tuple[str, int]:
+    """A document's text and, if it is a PDF, its pages (0 otherwise)."""
     if _is_pdf(mime, name):
         return _pdf(raw)
+    return extract(raw, mime, name), 0
+
+
+def extract(raw: bytes, mime: str, name: str) -> str:
+    lowered = name.lower()
     if mime == WORD or lowered.endswith(".docx"):
         return _docx(raw)
     if mime == SHEET or lowered.endswith(".xlsx"):
@@ -249,7 +271,7 @@ def extract(raw: bytes, mime: str, name: str) -> str:
     raise Unreadable("this kind of file is not read: send a PDF, Word (.docx), Excel (.xlsx) or text file")
 
 
-def _pdf(raw: bytes) -> str:
+def _pdf(raw: bytes) -> tuple[str, int]:
     from pypdf import PdfReader
 
     reader = PdfReader(io.BytesIO(raw))
@@ -261,7 +283,7 @@ def _pdf(raw: bytes) -> str:
         total += len(text)
         if total > MAX_EXTRACTED_CHARS:
             break
-    return "\n".join(pages)
+    return "\n".join(pages), len(reader.pages)
 
 
 def _unzippable(raw: bytes) -> None:

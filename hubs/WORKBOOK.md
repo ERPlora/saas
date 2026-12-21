@@ -652,7 +652,7 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Cada plan incluye un número de mensajes del asistente al mes (Gratis 30, Starter 300, Standard 600; 0 es sin asistente); el personal lo cambia en la ficha del plan (HUBS-F05).
+1. Cada plan incluye un número de mensajes del asistente al mes (Gratis 30, Starter 500, Standard 1.000; desde Starter, cada plan dobla al anterior; 0 es sin asistente); el personal lo cambia en la ficha del plan (HUBS-F05).
 2. erplora.com lo manda al negocio en su foto (HUBS-F31), y otra vez en cuanto cambian el plan o la cifra.
 3. Cada mensaje cuenta para el mes del negocio: erplora.com lo cuenta en cada turno del asistente (ASSISTANT-F18) y le dice al negocio cuántos lleva, de cuántos y cuándo vuelven, para que avise al 80 %; al 100 % no deja preguntar más hasta el día 1 del mes siguiente (00:00 UTC); para tener más, se sube de plan.
 Entra: el plan del negocio.
