@@ -16,7 +16,7 @@ from django.utils import timezone
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 
 from apps.icons import FALLBACK_ICON_SVG
-from apps.tests.factories import CUBE_SVG, make_app
+from apps.tests.factories import CUBE_SVG, make_app, make_catalogue
 from billing import queries
 from billing.models import PlanChangeSchedule
 from billing.schemas.store import StoreCatalogIn
@@ -235,6 +235,16 @@ class TestTheInternalPlans:
         (card,) = answer["internal_plans"]
         assert (card["slug"], card["name"], card["internal_only"]) == ("payment-test", "Payment Test (internal)", True)
         assert (card["price_monthly"], card["price_annual"]) == ("1.00", "0.00")
+
+    def test_their_card_measures_its_cap_against_the_catalogue_as_the_plans_on_sale(self, marked, owner):
+        """``payment-test`` caps at 40 apps: with fewer listed, its card says every app; with more, its number."""
+        make_catalogue(40)
+        (card,) = catalog(owner, marked)["internal_plans"]
+        assert (card["max_apps"], card["all_apps_at_once"]) == (40, True)
+
+        make_app("one_more")
+        (card,) = catalog(owner, marked)["internal_plans"]
+        assert card["all_apps_at_once"] is False
 
     def test_the_mark_is_of_the_business_not_of_its_owner(self, marked, owner):
         pay(marked)

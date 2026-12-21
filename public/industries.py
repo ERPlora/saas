@@ -41,11 +41,11 @@ from live.meta import Category
 from live.ninja import run_operation_sync
 from live.operations import get as get_operation
 
+from apps import queries as app_queries
 from apps.schemas import AppListIn
 from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
 from hubs.retired_codes import current_business_type_code
-from public import store
 from public.structured_data import faq_page, industry_software_application, json_ld
 from public.templatetags import icons
 
@@ -400,7 +400,7 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
     apps = _vertical_apps(request, business_type.vertical)
     offer = _offer(apps)
     answer = _answer(subject, offer)
-    catalogue_size = store.catalogue_size()
+    catalogue_size = app_queries.catalogue_size()
     plan = _entry_plan(request)
     lead = _lead(answer, catalogue_size, plan)
     faq = faq_items(subject, apps, plan)

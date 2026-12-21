@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // A plan of the Store: its name, description, net price, features, the apps it turns on at once (`max_apps`, the
-// cap the Hub applies; 0 = all), the assistant messages a month it includes (0 = none, no line), the
-// custom domain of the business's website when the plan includes one, and its trial, in the order of /pricing/'s
-// cards (public/pricing.py `plan_card`). Then the ONE thing the chosen business can do with it now: the card says
-// which one applies and emits it.
+// cap the Hub applies; every app when it does not bind, `all_apps_at_once`), the assistant messages a month it
+// includes (0 = none, no line), the custom domain of the business's website when the plan includes one, and its
+// trial, in the order of /pricing/'s cards (public/pricing.py `plan_card`). Then the ONE thing the chosen business
+// can do with it now: the card says which one applies and emits it.
 //   - A downgrade that waits for the end of the period: its plan says to what and when, with «Keep the plan» (it
 //     charges nothing, so an unpaid invoice does not stop it).
 //   - An unpaid invoice disables what charges, with the reason under the button. Cancelling is never blocked: it
@@ -173,7 +173,7 @@ const lines = computed<Line[]>(() => {
   const plan = props.plan;
   const own = [...plan.features];
   const trial = !plan.upgrade_only && plan.trial_period_days > 0 && own.length > 0 ? own.splice(-1) : [];
-  const apps = plan.max_apps > 0 ? t('billing.plans.appsAtOnce', { count: plan.max_apps }, plan.max_apps) : t('billing.plans.allAppsAtOnce');
+  const apps = plan.all_apps_at_once ? t('billing.plans.allAppsAtOnce') : t('billing.plans.appsAtOnce', { count: plan.max_apps }, plan.max_apps);
   const at = own.findIndex(saysWhatItIncludes) + 1 || own.length;
   const feature = (text: string): Line => ({ kind: 'feature', text });
   const result: Line[] = [...own.slice(0, at).map(feature), { kind: 'apps', text: apps }, ...own.slice(at).map(feature)];

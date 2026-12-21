@@ -21,9 +21,10 @@ from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, PermissionDenied
 
 from accounts.services.platform_staff import PlatformRoleRefused, create_platform_user
+from apps.tests.factories import make_catalogue
 from hubs.services import billing_profiles, invitation_answers, member_management
 from hubs.queries import invitations, membership
-from hubs.models import BillingProfile, Hub, HubMember, Subscription
+from hubs.models import BillingProfile, Hub, HubMember, Plan, Subscription
 from hubs.schemas.common import ByIdIn
 from hubs.schemas.invitations import InvitationListIn
 from hubs.schemas.membership import MemberInviteIn, MemberListIn, MemberRoleIn
@@ -667,6 +668,15 @@ class TestAccept:
         )
         assert role_on(team["invitee"], business.slug) is not None
         assert version(business) == before + 1
+
+    def test_the_row_it_answers_measures_the_plans_cap_against_the_catalogue(self, business, team):
+        """As the list of businesses does: Starter's 40 against the 32 listed apps is every app."""
+        make_catalogue()
+        Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="starter"))
+
+        row = self.accept(team["invitee"], member_of(business, team["invitee"]).id)
+
+        assert (row.plan.max_apps, row.plan.all_apps_at_once) == (40, True)
 
     def test_the_hub_gets_the_people_with_the_newcomer_once_saved(
         self, business, team, hub_double, django_capture_on_commit_callbacks

@@ -23,9 +23,9 @@ public pages share (the home, the terms, ``/collaborate/``, ``/download/``).
   part of any plan: Meta bills the business for them;
 * the apps a business may choose to turn on at once (``max_apps``, the cap the Hub applies; the ones
   they require do not count) are a line of every card, right after what the plan includes, and a
-  column of the table next to the devices and users (:func:`apps_at_once`), worked out from the row
-  so the admin is the one place to change them; 0, or a cap the catalogue does not reach, is every
-  app. The switch answer says a downgrade over the plan's limits takes nothing away: the apps turned
+  column of the table next to the devices and users (:func:`apps_at_once`), read from the row so the
+  admin is the one place to change them; 0, or a cap the catalogue does not reach, is every app, as
+  the operation says it (``all_apps_at_once``) for the panel and its assistant too. The switch answer says a downgrade over the plan's limits takes nothing away: the apps turned
   on stay on, the users and the files stay, and only adding more waits;
 * the custom domain of the business's public website (the app stays on erplora.com) is a line of the
   cards of the plans whose ``includes_custom_domain`` is true, after the messages a month, and a
@@ -51,7 +51,6 @@ from live.operations import get as get_operation
 from accounts.handoff import LAUNCHER
 from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
-from public import store
 from public.structured_data import faq_page, json_ld
 
 #: ``(shortest, longest)`` trial of the plans a visitor can sign up for; both ``None`` without one.
@@ -165,25 +164,19 @@ INCLUDES_LINES = frozenset({"All apps included", "Todas las apps incluidas"})
 INCLUDES_PREFIXES = ("Everything in ", "Todo lo del plan ")
 
 
-def cap_reaches_every_app(count: int, catalogue_size: int) -> bool:
-    """Whether a cap of ``count`` leaves every app of the catalogue within reach: 0 is no limit, and a cap the
-    catalogue does not reach never stops anyone, so a page never says «up to 80» next to «32 apps»."""
-    return count <= 0 or 0 < catalogue_size <= count
-
-
-def apps_at_once(count: int, catalogue_size: int) -> str:
+def apps_at_once(count: int, every_app: bool) -> str:
     """The card line of the apps a business may choose to turn on at once (``max_apps``): ``Up to 20 apps
-    turned on at once``, or every app when the cap does not bind."""
-    if cap_reaches_every_app(count, catalogue_size):
+    turned on at once``, or every app when the cap does not bind (``all_apps_at_once``)."""
+    if every_app:
         return _("All the apps turned on at once")
     return ngettext(
         "Up to %(count)d app turned on at once", "Up to %(count)d apps turned on at once", count
     ) % {"count": count}
 
 
-def apps_at_once_label(count: int, catalogue_size: int) -> str:
+def apps_at_once_label(count: int, every_app: bool) -> str:
     """The table's cell of the same cap: the number, or ``Unlimited`` when it does not bind."""
-    if cap_reaches_every_app(count, catalogue_size):
+    if every_app:
         return pgettext("apps turned on at once", "Unlimited")
     return str(count)
 
@@ -212,20 +205,20 @@ def custom_domain_plans(plans) -> list[str]:
     return [plan.name for plan in plans.plans if plan.includes_custom_domain]
 
 
-def plan_card(plan, catalogue_size: int) -> dict[str, Any]:
+def plan_card(plan) -> dict[str, Any]:
     """A plan as the selling screens paint it: its own features with the apps it turns on at once, then the messages
     a month it includes and its custom domain if it has one, then its trial (the operation's last line)."""
     features = list(plan.features)
     trial = [features.pop()] if _has_trial_line(plan) else []
     assistant = messages_a_month(plan.assistant_messages_per_month)
     own_features = [
-        *_with_apps_at_once(features, apps_at_once(plan.max_apps, catalogue_size)),
+        *_with_apps_at_once(features, apps_at_once(plan.max_apps, plan.all_apps_at_once)),
         *([_("AI assistant: %(messages)s") % {"messages": assistant}] if assistant else []),
         *([custom_domain_line()] if plan.includes_custom_domain else []),
     ]
     return {
         **plan.model_dump(),
-        "apps_label": apps_at_once_label(plan.max_apps, catalogue_size),
+        "apps_label": apps_at_once_label(plan.max_apps, plan.all_apps_at_once),
         "assistant_label": assistant,
         "display_features": [*own_features, *trial],
         "own_features": own_features,
@@ -383,14 +376,14 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
 # --- The pages ----------------------------------------------------------------------------------
 
 
-def signable_cards(plans, catalogue_size: int) -> list[dict[str, Any]]:
+def signable_cards(plans) -> list[dict[str, Any]]:
     """The plans a visitor can sign up for, as cards with a sign-up button."""
-    return [plan_card(plan, catalogue_size) for plan in plans.plans if not plan.upgrade_only]
+    return [plan_card(plan) for plan in plans.plans if not plan.upgrade_only]
 
 
-def upgrade_cards(plans, catalogue_size: int) -> list[dict[str, Any]]:
+def upgrade_cards(plans) -> list[dict[str, Any]]:
     """The ``upgrade_only`` plans on sale (active, not internal), as cards: shown, never signed up on."""
-    return [plan_card(plan, catalogue_size) for plan in plans.plans if plan.upgrade_only]
+    return [plan_card(plan) for plan in plans.plans if plan.upgrade_only]
 
 
 def section_surfaces(shown: list[str]) -> dict[str, bool]:
@@ -411,9 +404,8 @@ def index(request: HttpRequest) -> HttpResponse:
     plans = plans_on_sale(request)
     days = trial_days(plans)
     faq = faq_items(days)
-    apps = store.catalogue_size()
-    signable = signable_cards(plans, apps)
-    upgrades = upgrade_cards(plans, apps) if signable else []
+    signable = signable_cards(plans)
+    upgrades = upgrade_cards(plans) if signable else []
     custom_domain_column = bool(custom_domain_plans(plans))
     shown = ["plans", *(["upgrades"] if upgrades else []), *(["compare"] if signable else []), "faq"]
     return render(
@@ -436,7 +428,7 @@ def index(request: HttpRequest) -> HttpResponse:
 @require_safe
 def detail(request: HttpRequest, slug: str) -> HttpResponse:
     """One plan a visitor can sign up for; an internal, retired, upgrade-only or unknown plan answers 404."""
-    cards = signable_cards(plans_on_sale(request), store.catalogue_size())
+    cards = signable_cards(plans_on_sale(request))
     plan = next((card for card in cards if card["slug"] == slug), None)
     if plan is None:
         raise Http404

@@ -8,7 +8,7 @@ the catalog only changes with a release of the Hub, which notifies nobody. No ca
 the list (tens of rows in the SaaS's own database); only the rendered documentation is cached.
 
 ``known_verticals()`` is no operation: it is what ``BusinessType.clean()`` (hubs) checks a vertical
-against.
+against; nor is ``catalogue_size()``, the one number of apps every screen of erplora.com reads.
 """
 
 import logging
@@ -351,6 +351,12 @@ def app_sitemap(ctx: OperationContext, data: AppSitemapIn) -> dict[str, Any]:
             for app_id, updated_at in rows
         ]
     }
+
+
+def catalogue_size() -> int:
+    """How many apps the catalog lists (``apps.app.list`` without a filter): the one number of apps the public pages,
+    the panel and its assistant say, and the one a plan's cap is measured against."""
+    return App.objects.filter(listed=True).count()
 
 
 def cards_of(app_ids: list[str], language: str) -> dict[str, dict[str, Any]]:

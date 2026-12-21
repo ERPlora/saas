@@ -74,11 +74,6 @@ def listed_apps() -> list[AppSummaryOut]:
     return get_operation("apps.app.list")(_reader(), AppListIn()).apps
 
 
-def catalogue_size() -> int:
-    """How many apps the catalogue lists: the one number of apps every public page says."""
-    return len(listed_apps())
-
-
 def _reader() -> OperationContext:
     return OperationContext(
         scope=Scope("user", ANONYMOUS_KEY), actor=None, language="en"

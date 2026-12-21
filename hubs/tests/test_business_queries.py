@@ -14,8 +14,10 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from live.errors import NotFound, OperationError, PermissionDenied
+from live.shared_catalog import APP_TABLE
 from pydantic import ValidationError
 
+from apps.tests.factories import make_catalogue
 from hubs.queries import addresses, businesses, signup
 from hubs.models import Hub, HubMember, Plan, Subscription
 from hubs.schemas.businesses import BusinessListIn
@@ -27,7 +29,9 @@ pytestmark = pytest.mark.django_db
 
 
 #: Free as a business carries it: its name and what it covers.
-FREE = {"slug": "free", "name": "Free", "price_monthly": "0.00", "max_devices": 1, "max_apps": 20}
+FREE = {
+    "slug": "free", "name": "Free", "price_monthly": "0.00", "max_devices": 1, "max_apps": 20, "all_apps_at_once": False
+}
 
 
 def business_list(user, language="en", **params):
@@ -308,12 +312,40 @@ class TestWhatThePlanCovers:
             "price_monthly": "1.00",
             "max_devices": 0,
             "max_apps": 40,
+            "all_apps_at_once": False,
         }
 
         (row,) = business_list(owner)["rows"]
 
         assert row["plan"] == internal
         assert self.detail(owner, business)["plan"] == internal
+
+    def test_a_cap_the_catalogue_does_not_reach_is_every_app_in_the_list_and_on_the_page(self, business, owner):
+        """Starter's 40 against the 32 listed apps: the business may turn every app on, as /pricing/ says."""
+        make_catalogue()
+        Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="starter"))
+
+        (row,) = business_list(owner)["rows"]
+
+        assert (row["plan"]["max_apps"], row["plan"]["all_apps_at_once"]) == (40, True)
+        assert self.detail(owner, business)["plan"]["all_apps_at_once"] is True
+
+    def test_free_keeps_its_cap_against_the_catalogue(self, business, owner):
+        make_catalogue()
+
+        assert self.detail(owner, business)["plan"] == {**FREE, "all_apps_at_once": False}
+
+    def test_the_list_counts_the_catalogue_once_whatever_its_rows(self, business, owner, make_user):
+        make_catalogue()
+        for n in range(3):
+            other = create_business(make_user(f"other{n}@example.com"), name=f"Bar {n}")
+            add_member(other, owner, HubMember.Role.ADMIN)
+
+        with CaptureQueriesContext(connection) as seen:
+            rows = business_list(owner)["rows"]
+
+        assert len(rows) == 4
+        assert len([query for query in seen if APP_TABLE in query["sql"]]) == 1
 
     def test_the_plan_on_trial_carries_its_own_limits(self, business, owner):
         Plan.objects.filter(slug="starter").update(max_devices=2, max_apps=7)
@@ -327,6 +359,15 @@ class TestWhatThePlanCovers:
         assert datetime.fromisoformat(detail["trial_end"]) == end
         # While the trial lasts, the business's own plan is still its own, with its own limits.
         assert detail["plan"] == FREE
+
+    def test_the_plan_on_trial_is_measured_against_the_catalogue_too(self, business, owner):
+        make_catalogue()
+        end = timezone.now() + timedelta(days=7)
+        Subscription.objects.filter(hub=business).update(trial_plan=Plan.objects.get(slug="starter"), trial_end=end)
+
+        trial = self.detail(owner, business)["trial_plan"]
+
+        assert (trial["max_apps"], trial["all_apps_at_once"]) == (40, True)
 
     def test_the_name_reads_in_the_language_of_the_account(self, business, owner):
         Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="payment-test"))

@@ -186,11 +186,12 @@ def store_catalog(ctx: OperationContext, params: StoreCatalogIn) -> dict:
     modules = _store_modules(subscription, language)
     current = _store_subscription(subscription)
     offered = list(offered_plans(member.hub, payers.has_paid_plan(subscription)))
+    apps = app_queries.catalogue_size()
     return {
         "hub_id": member.hub_id,
         "subscription": current,
         "modules": modules,
         "offered_plans": [row.slug for row in offered],
         "sold_intervals": {row.slug: sold_intervals(row) for row in offered},
-        "internal_plans": [plan_catalog.plan_card(row, language) for row in _internal_plans(subscription, offered)],
+        "internal_plans": [plan_catalog.plan_card(row, language, apps) for row in _internal_plans(subscription, offered)],
     }

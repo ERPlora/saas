@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from apps.tests.factories import make_app, make_doc
+from apps.tests.factories import make_app, make_catalogue, make_doc
 from assistant import knowledge
 from assistant.knowledge import Chunk, Section, chunk_markdown
 
@@ -470,6 +470,27 @@ class TestThePlans:
 
         assert "Unlimited users." in starter.text and "Unlimited devices." in starter.text
         assert "No limit on the apps turned on." in starter.text
+
+    @pytest.mark.parametrize(
+        ("lang", "free_name", "every_app", "free_cap", "up_to"),
+        [
+            ("en", "Free", "No limit on the apps turned on.", "Up to 20 apps turned on at once, besides the ones they require.", "Up to"),
+            ("es", "Gratis", "Sin límite de apps activas.", "Hasta 20 apps activas a la vez, además de las que necesitan.", "Hasta"),
+        ],
+    )
+    def test_a_cap_the_catalogue_does_not_reach_is_no_limit(self, plans, lang, free_name, every_app, free_cap, up_to):
+        """Starter's 40 and Standard's 80 against the 32 listed apps turn every app on, as /pricing/ says; Free's 20
+        still binds."""
+        make_catalogue()
+
+        sections = {chunk.heading: chunk.text for chunk in knowledge.collect("plans") if chunk.lang == lang}
+        starter, standard, free = (
+            next(text for heading, text in sections.items() if name in heading) for name in ("Starter", "Standard", free_name)
+        )
+
+        assert every_app in starter and every_app in standard
+        assert f"{up_to} 40 apps" not in starter and f"{up_to} 80 apps" not in standard
+        assert free_cap in free
 
 
 def test_collect_knows_the_four_sources():

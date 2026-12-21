@@ -231,7 +231,8 @@ def _plan_markdown(plan) -> str:
         _("%(monthly)s a month or %(annual)s a year, VAT excluded.")
         % {"monthly": format_euros(plan.price_monthly), "annual": format_euros(plan.price_annual)}
     )
-    users, devices, apps = plan.max_users, plan.max_devices, plan.max_apps
+    users, devices = plan.max_users, plan.max_devices
+    apps = 0 if plan.all_apps_at_once else plan.max_apps
     assistant = plan.assistant_messages_per_month
     lines += [
         _counted(users, _("Unlimited users."), ngettext("Up to %(count)s user.", "Up to %(count)s users.", users)),
