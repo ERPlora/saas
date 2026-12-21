@@ -246,7 +246,7 @@ for (const { lang, locale } of LANGUAGES) {
         const actions = page.locator('#changelist-form .actions');
         await expect(actions.locator('button[name="index"]')).toHaveText(lang === 'es' ? 'Ejecutar' : 'Run');
         await expect(actions.locator('select[name="action"] option').first()).toHaveText(
-          lang === 'es' ? '- Seleccione una opción -' : '- Select an option -',
+          lang === 'es' ? '- Selecciona una opción -' : '- Select an option -',
         );
       });
       await page.goto(`/admin/accounts/user/${id}/change/`);

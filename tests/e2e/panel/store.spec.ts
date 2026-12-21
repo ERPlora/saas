@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import type { Page, Request } from '@playwright/test';
 
 import { overflowingBoxes } from '../horizontal-overflow';
+import { capCell, catalogueSize } from '../plan-caps';
 import { panelAccount, qaAccount } from './accounts';
 import { businessIdOf } from './businesses';
 import { djangoPrint, runSeed } from './django';
@@ -216,6 +217,8 @@ test.describe('store', () => {
   test('a business on «Payment Test» reads on its page what that plan covers (saas#436)', async ({ page }) => {
     const errors = watchPageErrors(page);
     const marked = await businessIdOf(page.request, 'Prueba ERPlora');
+    // Its cap of 40 apps is said as every plan's: a cap the catalogue does not reach is unlimited.
+    const apps = capCell(40, await catalogueSize(page.request));
     putOnPlan('Prueba ERPlora', 'payment-test');
     try {
       for (const size of [{ width: 375, height: 667 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
@@ -223,7 +226,7 @@ test.describe('store', () => {
         await page.goto(`/dashboard/businesses/${marked}/summary`);
         await expect(page.getByTestId('summary-plan').locator('.card-title')).toHaveText('Payment Test (internal)');
         await expect(page.getByTestId('summary-plan-devices').locator('dd')).toHaveText('Unlimited');
-        await expect(page.getByTestId('summary-plan-apps').locator('dd')).toHaveText('40');
+        await expect(page.getByTestId('summary-plan-apps').locator('dd')).toHaveText(apps);
         await expect(page.getByTestId('summary-plan-store')).toHaveText('Change plan');
         await settled(page);
         await page.screenshot({ path: shot(`STORE-internal-plan-summary-${size.width}`) });
