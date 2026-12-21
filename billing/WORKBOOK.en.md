@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:1db3b20f1d1a03f1096d4214835b293bcc7bf9061338c546855063af00207019 -->
+<!-- generated from WORKBOOK.md sha256:78a4b3d655982c482f95e78eb82d09c03e706594bf1794e2b12ff8d0bfffea4e -->
 
 ## What it is for and who it is for
 
@@ -57,8 +57,8 @@ Who uses it:
 ### Store
 Menu **Store**, with three sections: **Plans**, **Modules** and **Products**, and at the top the business it buys for (only
 the businesses one owns). Plans shows each plan with its price without VAT, the period ("Monthly" or
-"Annual · −n %"), its lines as on /pricing/ (after "All apps included" or "Everything in …", "Up to 40 apps
-turned on at once", or "All the apps turned on at once" when the plan has no cap; then the messages a month, "Your own domain for your website (www.yourbusiness.com)" on the plans that include it and,
+"Annual · −n %"), its lines as on /pricing/ (after "All apps included" or "Everything in …", "Up to 20 apps
+turned on at once", or "All the apps turned on at once" when the plan has no cap or the catalogue does not reach it; then the messages a month, "Your own domain for your website (www.yourbusiness.com)" on the plans that include it and,
 last, the trial), "Your current plan" on the one it has and each plan's button: "Upgrade to …",
 "Change to …", "Change to annual · …" or "Downgrade to Free"; with the plan cancelled or a downgrade scheduled,
 "Keep the plan". A plan that is not sold with the chosen period, because it lacks its Stripe price, has its button
@@ -125,7 +125,7 @@ corrects. The arrow at the top goes back to Invoices.
 
 ### Business summary
 On each business's page, the **Plan** card says which plan it is on, how many users and devices fit, how many
-apps can be turned on at once ("Apps turned on at once": the number or "Unlimited") and, to the owner, the button
+apps can be turned on at once ("Apps turned on at once": the number, or "Unlimited" when the plan has no cap or the catalogue does not reach it) and, to the owner, the button
 to upgrade or change it.
 
 ## States of each screen

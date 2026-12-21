@@ -60,6 +60,8 @@ export interface PlanRefOut {
   max_devices: number;
   /** 0 = unlimited. */
   max_apps: number;
+  /** As in `PlanOut`. */
+  all_apps_at_once: boolean;
 }
 
 /** `hubs.BusinessListIn`. */

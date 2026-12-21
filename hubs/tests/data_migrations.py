@@ -1,6 +1,6 @@
 """What the tests of the data migrations of hubs share: running a ``RunPython`` function by hand, checking
 that a migration reads nothing of the code, and the plan catalogue each migration leaves (0013) with the
-cards the later ones rewrite (0020, 0021, 0026, 0029 and 0043)."""
+cards the later ones rewrite (0020, 0021, 0026, 0029 and 0043) and the assistant messages of 0044."""
 
 from decimal import Decimal
 from importlib import import_module
@@ -306,3 +306,13 @@ COPY_0043 = {
         ),
     },
 }
+
+# --- 0044: the paid plans include more assistant messages a month ---------------------------------------------
+
+#: What 0044 writes: from Starter up each plan doubles the one below, ``payment-test`` reads as Starter; Free keeps 30.
+MESSAGES_0044 = {
+    slug: {"assistant_messages_per_month": messages}
+    for slug, messages in (
+        ("starter", 500), ("standard", 1000), ("pro", 2000), ("enterprise", 4000), ("max", 8000), ("payment-test", 500),
+    )
+}  # fmt: skip

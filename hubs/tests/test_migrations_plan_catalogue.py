@@ -18,6 +18,7 @@ from hubs.tests.data_migrations import (
     COPY_0026,
     COPY_0029,
     COPY_0043,
+    MESSAGES_0044,
     _expected_0013,
     _imported_modules,
     _row,
@@ -180,10 +181,12 @@ class TestEachPlanGetsItsMonthlyMessages:
         assert not Plan.objects.filter(slug__in=UPGRADE_ONLY_0012).exists()
         assert _messages_of(Plan) == MESSAGES_0012
 
-    def test_the_catalogue_the_migrations_leave_carries_its_figures(self):
+    def test_the_catalogue_the_migrations_leave_keeps_its_whatsapp_figures(self):
+        """The assistant's figures are the ones 0044 gives (``test_migrations_assistant_messages.py``)."""
         Plan = catalogue_apps().get_model("hubs", "Plan")
 
-        assert _messages_of(Plan) == {**MESSAGES_0012, **UPGRADE_ONLY_0012}
+        whatsapp = {slug: figures[1] for slug, figures in _messages_of(Plan).items()}
+        assert whatsapp == {slug: figures[1] for slug, figures in {**MESSAGES_0012, **UPGRADE_ONLY_0012}.items()}
 
     def test_it_is_frozen_and_reads_nothing_of_the_seed(self):
         assert [name for name in _imported_modules(_monthly_messages()) if name.startswith("hubs")] == []
@@ -200,7 +203,8 @@ class TestEachPlanGetsItsMonthlyMessages:
 
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_the_monthly_messages_and_forward_again(plans):
-    """Back to 0011 the two columns go; forward, they come back with the figures of each plan."""
+    """Back to 0011 the two columns go; forward, they come back with the figures of each plan, the assistant's as
+    0044 leaves them."""
     from django.db import connection as db
 
     Plan = catalogue_apps().get_model("hubs", "Plan")
@@ -212,7 +216,10 @@ def test_hubs_migrates_back_before_the_monthly_messages_and_forward_again(plans)
 
     call_command("migrate", "hubs", verbosity=0)
 
-    assert _messages_of(Plan) == {**MESSAGES_0012, **UPGRADE_ONLY_0012}
+    assert _messages_of(Plan) == {
+        slug: (MESSAGES_0044.get(slug, {}).get("assistant_messages_per_month", assistant), whatsapp)
+        for slug, (assistant, whatsapp) in {**MESSAGES_0012, **UPGRADE_ONLY_0012}.items()
+    }
 
 
 # --- 0013: the plans live in the database; no trial -----------------------------------------------
@@ -236,10 +243,10 @@ def _assert_the_catalogue_of_0013(Plan):
 def _assert_the_catalogue_the_migrations_leave(Plan):
     """0013's catalogue as the later data migrations leave it: the cards of Pro, Enterprise and Max of 0020, the
     features of Free, Starter and Standard of 0021, Standard's card without the custom domain of 0026, the database
-    line of Free and Starter that says what a recovery keeps of 0029 and Enterprise's card without WhatsApp messages
-    of 0043."""
+    line of Free and Starter that says what a recovery keeps of 0029, Enterprise's card without WhatsApp messages
+    of 0043 and the assistant messages of 0044."""
     expected = _expected_0013()
-    copies = (COPY_0020, COPY_0021, COPY_0026, COPY_0029, COPY_0043)
+    copies = (COPY_0020, COPY_0021, COPY_0026, COPY_0029, COPY_0043, MESSAGES_0044)
     for slug, fields in (item for copy in copies for item in copy.items()):
         expected[slug] = {**expected[slug], **fields}
     for slug, fields in expected.items():

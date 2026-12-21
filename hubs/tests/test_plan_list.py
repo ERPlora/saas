@@ -15,6 +15,7 @@ from django.utils import translation
 from live.context import OperationContext, Scope
 from live.operations import get
 
+from apps.tests.factories import CATALOGUE_SIZE, make_catalogue
 from hubs.queries import plan_catalog
 from hubs.models import Plan
 from hubs.schemas.plan_catalog import PlanListIn
@@ -79,6 +80,7 @@ def test_the_shape_of_a_plan(seeded):
         "resources_label",
         "assistant_messages_per_month",
         "max_apps",
+        "all_apps_at_once",
         "includes_custom_domain",
         "upgrade_only",
         "internal_only",
@@ -100,7 +102,7 @@ def test_the_shape_of_a_plan(seeded):
         False,
     )
     assert (starter["upgrade_only"], starter["internal_only"]) == (False, False)
-    assert starter["assistant_messages_per_month"] == 300
+    assert starter["assistant_messages_per_month"] == 500
     # The apps the business may choose to turn on, published on /pricing/ as the Hub applies it.
     assert starter["max_apps"] == 40
     # No trial (the Free plan is the way in): the features end with the plan's own.
@@ -127,6 +129,40 @@ def test_the_custom_domain_follows_the_row(seeded):
     gates = {plan["slug"]: plan["includes_custom_domain"] for plan in plan_list()["plans"]}
 
     assert (gates["starter"], gates["standard"]) == (True, False)
+
+
+class TestTheAppsAtOnce:
+    """A cap the catalogue does not reach never stops anyone: the plan says every app (``all_apps_at_once``), so no
+    screen says «up to 80 apps» next to the 32 the catalogue lists."""
+
+    @staticmethod
+    def every_app():
+        return {plan["slug"]: plan["all_apps_at_once"] for plan in plan_list()["plans"]}
+
+    def test_with_the_catalogue_only_free_has_a_cap_that_binds(self, seeded):
+        make_catalogue()
+
+        assert self.every_app() == {
+            "free": False, "starter": True, "standard": True, "pro": True, "enterprise": True, "max": True
+        }
+
+    def test_a_cap_equal_to_the_listed_apps_is_every_app_and_one_below_is_a_cap(self, seeded):
+        """The retired app of the catalogue is not counted: only the listed ones."""
+        make_catalogue()
+        Plan.objects.filter(slug="free").update(max_apps=CATALOGUE_SIZE)
+        Plan.objects.filter(slug="starter").update(max_apps=CATALOGUE_SIZE - 1)
+
+        every_app = self.every_app()
+
+        assert (every_app["free"], every_app["starter"]) == (True, False)
+
+    def test_without_a_catalogue_the_cap_stands(self, seeded):
+        """An empty catalogue says nothing about the cap, so the plan's own number stands; 0 is still every app."""
+        every_app = self.every_app()
+
+        assert (every_app["free"], every_app["starter"], every_app["standard"], every_app["pro"]) == (
+            False, False, False, True
+        )
 
 
 def test_the_copy_is_in_the_callers_language(seeded):

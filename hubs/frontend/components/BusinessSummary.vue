@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // The Summary of a business: four cards.
 //   - Plan: its name, the trial while it lasts, the devices it covers and the apps it turns on at once
-//     (`max_apps`, the cap the Hub applies), read from the plan the business carries: never from the plans on
-//     sale (`hubs.plan.list`), which leave out the internal ones; and the people (`seats`, the server's count
-//     against the plan's cap). Changing or cancelling the plan is the Store's (web only): whoever handles the
-//     billing gets «Upgrade plan» on Free and «Change plan» on a paid one, to the Store with this business
-//     chosen (BILLING-F07); inside the apps it says where, without a link.
+//     (`max_apps`, the cap the Hub applies; «Unlimited» when it does not bind, `all_apps_at_once`), read from the
+//     plan the business carries: never from the plans on sale (`hubs.plan.list`), which leave out the internal
+//     ones; and the people (`seats`, the server's count against the plan's cap). Changing or cancelling the plan
+//     is the Store's (web only): whoever handles the billing gets «Upgrade plan» on Free and «Change plan» on a
+//     paid one, to the Store with this business chosen (BILLING-F07); inside the apps it says where, without a link.
 //   - Usage: what the Hub measured last night (`business.usage`): the storage of
 //     its files as a percentage of the space of the plan (UsageMeter; never the bytes) and the people
 //     active that day and in the 30 days up to it (UsageCounter); «yesterday» or the day measured. Before
@@ -40,11 +40,11 @@ const devices = computed(() => {
   if (!plan) return '—';
   return plan.max_devices ? String(plan.max_devices) : t('hubs.common.unlimited');
 });
-/** How many apps the business may choose to turn on at once: 0 is no cap. */
+/** How many apps the business may choose to turn on at once: unlimited when the cap does not bind. */
 const apps = computed(() => {
   const plan = effective.value;
   if (!plan) return '—';
-  return plan.max_apps ? String(plan.max_apps) : t('hubs.business.plan.appsUnlimited');
+  return plan.all_apps_at_once ? t('hubs.business.plan.appsUnlimited') : String(plan.max_apps);
 });
 /** Free is the plan without a price: from it the Store upgrades; from a paid one it changes. */
 const onFree = computed(() => !props.business.plan || isFree(props.business.plan));

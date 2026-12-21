@@ -53,6 +53,8 @@ export interface PlanOut {
   assistant_messages_per_month: number;
   /** Apps the business may choose to turn on at once, the ones they require aside; 0 = no limit. */
   max_apps: number;
+  /** Whether the cap leaves every app of the catalogue within reach (0, or a cap the catalogue does not reach). */
+  all_apps_at_once: boolean;
   /** Whether the business's public website may go on a domain of its own (HUBS-F17); never the app. */
   includes_custom_domain: boolean;
   upgrade_only: boolean;

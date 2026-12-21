@@ -58,3 +58,15 @@ def make_doc(
         **overrides,
     }
     return AppDoc.objects.create(app=app, lang=lang, **fields)
+
+
+#: As many listed apps as the catalogue lists in production today: Free's cap (20) is below it, Starter's (40) and
+#: Standard's (80) above.
+CATALOGUE_SIZE = 32
+
+
+def make_catalogue(size: int = CATALOGUE_SIZE) -> None:
+    """A catalogue of ``size`` listed apps and a retired one, which never counts."""
+    for n in range(size):
+        make_app(f"tool_{n:02d}")
+    make_app("retired", listed=False)

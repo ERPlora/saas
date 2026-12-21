@@ -1,6 +1,7 @@
 """ASSISTANT-F19 · Read what a question attaches: an image goes to the model as it is (a model that
-cannot see gets a note instead), and so does a PDF, which the provider reads whole, a scanned one too (a model that
-cannot see gets its text instead); any other document (Word, Excel, text, CSV, Markdown, JSON) is turned into its text.
+cannot see gets a note instead), and so does a PDF of up to 20 pages, which the provider reads whole, a scanned one too
+(a model that cannot see gets its text instead); a longer PDF and any other document (Word, Excel, text, CSV, Markdown,
+JSON) are turned into their text.
 
 The Hub sends each file inside the message, in base64: erplora.com downloads nothing (no address of a document or an
 image is fetched, so there is no door to the internal network) and writes nothing to disk. Each attachment has a
@@ -14,6 +15,7 @@ import base64
 import io
 import logging
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 from django.test import Client
@@ -275,6 +277,77 @@ class TestAPdfGoesWholeToAModelThatSees:
 
         assert part["type"] == "text"
         assert "Menú del día" in part["text"]
+
+
+def pdf_of_pages(count: int) -> bytes:
+    from reportlab.pdfgen import canvas
+
+    out = io.BytesIO()
+    page = canvas.Canvas(out)
+    for number in range(1, count + 1):
+        page.drawString(72, 720, f"Catálogo, página {number}")
+        page.showPage()
+    page.save()
+    return out.getvalue()
+
+
+def scanned_pdf_of_pages(count: int) -> bytes:
+    from PIL import Image
+
+    pages = [Image.new("RGB", (200, 100), "white") for _ in range(count)]
+    out = io.BytesIO()
+    pages[0].save(out, "PDF", save_all=True, append_images=pages[1:])
+    return out.getvalue()
+
+
+class TestALongPdfGoesAsItsText:
+    """A PDF a model reads whole is paid page by page, and again on every later turn of the conversation: up to
+    ``MAX_PDF_DOCUMENT_PAGES`` it goes whole to a model that sees, and a longer one as its text."""
+
+    def test_a_pdf_of_20_pages_still_goes_whole(self):
+        data = pdf_of_pages(20)
+
+        part = seen_parts(document(data, "application/pdf", "catalogo.pdf"), vision=True)[1]
+
+        assert part == {"type": "file", "file": {"filename": "catalogo.pdf", "file_data": f"data:application/pdf;base64,{b64(data)}"}}
+
+    def test_a_pdf_of_21_pages_goes_as_its_text_even_to_a_model_that_sees(self):
+        part = seen_parts(document(pdf_of_pages(21), "application/pdf", "catalogo.pdf"), vision=True)[1]
+
+        assert part["type"] == "text"
+        assert part["text"].startswith("[Attachment: catalogo.pdf]\nCatálogo, página 1\n")
+        assert part["text"].endswith("Catálogo, página 21")
+
+    def test_a_long_pdf_counts_every_page_even_when_its_text_is_cut_early(self, monkeypatch):
+        monkeypatch.setattr(attachments, "MAX_EXTRACTED_CHARS", 30)
+
+        part = seen_parts(document(pdf_of_pages(21), "application/pdf", "catalogo.pdf"), vision=True)[1]
+
+        assert part["type"] == "text"
+        assert part["text"].startswith("[Attachment: catalogo.pdf]\nCatálogo, página 1\n")
+
+    def test_a_long_pdf_needs_no_model_that_sees(self):
+        sees, blind = SimpleNamespace(supports_vision=True), SimpleNamespace(supports_vision=False)
+
+        messages = prepare(asking(document(pdf_of_pages(21), "application/pdf", "catalogo.pdf")), "")
+
+        assert attachments.seeing([sees, blind], messages) == [sees, blind]
+
+    def test_a_long_scan_is_a_note_that_asks_for_the_pages_that_matter(self):
+        part = seen_parts(document(scanned_pdf_of_pages(21), "application/pdf", "albaranes.pdf"), vision=True)[1]
+
+        assert part == {
+            "type": "text",
+            "text": "[Attachment albaranes.pdf: could not be read (it has more than 20 pages and no text in it, likely a "
+            "scan: ask for only the pages that matter).]",
+        }
+
+    def test_a_short_scan_still_goes_whole(self):
+        data = scanned_pdf_of_pages(20)
+
+        part = seen_parts(document(data, "application/pdf", "albaranes.pdf"), vision=True)[1]
+
+        assert part["file"]["file_data"] == f"data:application/pdf;base64,{b64(data)}"
 
 
 class TestWhatCannotBeReadIsANote:

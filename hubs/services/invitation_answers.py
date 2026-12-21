@@ -10,6 +10,7 @@ from live.operations import AI, operation
 from live.outbox import record_event
 
 from accounts.queries import ways_in
+from apps import queries as app_queries
 from hubs import events
 from hubs.models import Hub, HubMember
 from hubs.queries import access_control, businesses, membership, signup
@@ -101,7 +102,7 @@ def invitation_accept(ctx: OperationContext, data: ByIdIn) -> dict:
     record_event(ctx, events.INVITATION_ACCEPTED, {"id": str(member.id), "hub_id": str(member.hub_id)})
     notify_people(ctx, events.MEMBER_CHANGED, member.hub_id)
     push_after_commit(member.hub_id)
-    return businesses.business_row(member, now)
+    return businesses.business_row(member, now, app_queries.catalogue_size())
 
 
 @operation(

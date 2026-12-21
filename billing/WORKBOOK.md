@@ -72,7 +72,7 @@ Quién la usa:
 Menú **Tienda**, con tres secciones: **Planes**, **Módulos** y **Productos**, y arriba el negocio para el que se compra
 (solo los negocios de los que se es propietario). Planes enseña cada plan con su precio sin IVA, el
 periodo («Mensual» o «Anual · −n %»), sus líneas como en /pricing/ (tras «Todas las apps incluidas» o «Todo lo
-del plan …», «Hasta 40 apps activadas a la vez», o «Todas las apps activadas a la vez» si el plan no tiene tope;
+del plan …», «Hasta 20 apps activadas a la vez», o «Todas las apps activadas a la vez» si el plan no tiene tope o el catálogo no llega a él;
 después los mensajes al mes, «Dominio propio para tu web (www.tunegocio.com)» en los planes que lo incluyen y, al final, la prueba), «Tu plan actual» en el que se tiene y el botón de cada uno:
 «Mejorar a …», «Cambiar a …», «Cambiar a anual · …» o «Bajar a Gratis»; con el plan cancelado o una bajada
 programada, «Mantener el plan». Un plan que no se vende con el periodo elegido, porque le falta su precio de Stripe,
@@ -142,7 +142,8 @@ factura que rectifica. La flecha de arriba vuelve a Facturas.
 
 ### Resumen del negocio
 En la página de cada negocio, la tarjeta **Plan** dice en qué plan está, cuántos usuarios y dispositivos
-caben, cuántas apps se pueden tener activadas a la vez («Apps activadas a la vez»: el número o «Ilimitadas») y,
+caben, cuántas apps se pueden tener activadas a la vez («Apps activadas a la vez»: el número, o «Ilimitadas» si el plan
+no tiene tope o el catálogo no llega a él) y,
 al propietario, el botón para mejorarlo o cambiarlo.
 
 ## Estados de cada pantalla

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:e187316b1f5edefa4dffe7e333a6c6ab29bd8ef97d9def4a08da30c7ba3c287a -->
+<!-- generated from WORKBOOK.md sha256:a736722cebff86c90af03e2379d5fee6e3266f486d8994fd2e10c35de7ea229e -->
 
 ## What it is for and who it is for
 
@@ -634,7 +634,7 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. Each plan includes a number of assistant messages a month (Free 30, Starter 300, Standard 600; 0 is no assistant); the staff change it in the plan's form (HUBS-F05).
+1. Each plan includes a number of assistant messages a month (Free 30, Starter 500, Standard 1,000; from Starter up, each plan doubles the one below; 0 is no assistant); the staff change it in the plan's form (HUBS-F05).
 2. erplora.com sends it to the business in its snapshot (HUBS-F31), and again as soon as the plan or the figure changes.
 3. Each message counts for the business's month: erplora.com counts it in each turn of the assistant (ASSISTANT-F18) and tells the business how many it has used, out of how many and when they come back, so that it warns at 80 %; at 100 % it lets no more questions be asked until the 1st of the next month (00:00 UTC); to get more, the plan is moved up.
 In: the business's plan.

@@ -9,6 +9,7 @@ from live.context import OperationContext
 from live.operations import AI, operation
 
 from apps.models import Module
+from apps import queries as app_queries
 from hubs.models import Hub, Plan, Subscription
 from hubs.schemas.plan_catalog import PlanListIn, PlanListOut
 
@@ -37,7 +38,8 @@ def plan_list(ctx: OperationContext, data: PlanListIn) -> dict[str, Any]:
     """The plans on sale (``Plan.objects.public()``), by display order then price.
 
     Each plan's features end with its real trial, except an upgrade's: an upgrade grants none. Rows
-    that are only a visual separator («───») are dropped.
+    that are only a visual separator («───») are dropped. Each says whether its cap leaves every app of the catalogue
+    within reach (``all_apps_at_once``).
     """
     plans = list(Plan.objects.public().order_by("display_order", "price_monthly"))
     signable = [plan for plan in plans if not plan.upgrade_only]
@@ -47,8 +49,9 @@ def plan_list(ctx: OperationContext, data: PlanListIn) -> dict[str, Any]:
         default=None,
     )
     trial_days = Plan.objects.signup_trial_days()["trial_days_max"] or 0
+    apps = app_queries.catalogue_size()
     with translation.override(ctx.language):
-        rows = [plan_card(plan, ctx.language) for plan in plans]
+        rows = [plan_card(plan, ctx.language, apps) for plan in plans]
     return {
         "signup_trial_days": trial_days,
         "cheapest_slug": cheapest.slug if cheapest else None,
@@ -56,8 +59,16 @@ def plan_list(ctx: OperationContext, data: PlanListIn) -> dict[str, Any]:
     }
 
 
-def plan_card(plan: Plan, language: str) -> dict[str, Any]:
-    """A plan as ``hubs.plan.list`` gives it (``PlanOut``), in ``language``."""
+def cap_reaches_every_app(count: int, catalogue_size: int) -> bool:
+    """Whether a cap of ``count`` apps turned on at once leaves every app of the catalogue within reach: 0 is no limit,
+    and a cap the catalogue does not reach never stops anyone, so no screen says «up to 80» next to «32 apps». An empty
+    catalogue says nothing about the cap: the plan's own number stands."""
+    return count <= 0 or 0 < catalogue_size <= count
+
+
+def plan_card(plan: Plan, language: str, catalogue_size: int) -> dict[str, Any]:
+    """A plan as ``hubs.plan.list`` gives it (``PlanOut``), in ``language``; ``catalogue_size`` is how many apps the
+    catalogue lists."""
     features = [
         feature
         for feature in plan.translated("features", language)
@@ -82,20 +93,23 @@ def plan_card(plan: Plan, language: str) -> dict[str, Any]:
         "resources_label": plan.resources_label,
         "assistant_messages_per_month": plan.assistant_messages_per_month,
         "max_apps": plan.max_apps,
+        "all_apps_at_once": cap_reaches_every_app(plan.max_apps, catalogue_size),
         "includes_custom_domain": plan.includes_custom_domain,
         "upgrade_only": plan.upgrade_only,
         "internal_only": plan.internal_only,
     }
 
 
-def plan_ref(plan: Plan) -> dict[str, Any]:
-    """``plan`` as a business carries it (``PlanRefOut``), in the active language."""
+def plan_ref(plan: Plan, catalogue_size: int) -> dict[str, Any]:
+    """``plan`` as a business carries it (``PlanRefOut``), in the active language; ``catalogue_size`` as in
+    :func:`plan_card`."""
     return {
         "slug": plan.slug,
         "name": plan.translated("name"),
         "price_monthly": plan.price_monthly,
         "max_devices": plan.max_devices,
         "max_apps": plan.max_apps,
+        "all_apps_at_once": cap_reaches_every_app(plan.max_apps, catalogue_size),
     }
 
 

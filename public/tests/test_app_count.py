@@ -16,9 +16,8 @@ from pathlib import Path
 import pytest
 from django.conf import settings
 
-from apps.tests.factories import make_app
+from apps.tests.factories import CATALOGUE_SIZE, make_catalogue
 from hubs.models import Plan
-from public import pricing
 from public.tests.pages import page
 from public.tests.pricing_pages import card_items, column_cells, plan_table, visible_text
 
@@ -128,15 +127,9 @@ def test_a_placeholder_is_not_a_typed_count():
 
 # --- No page says more apps than the catalogue lists ---------------------------------------------------------------
 
-#: As many listed apps as production lists today: Free's cap (20) is below it, Starter's (40) and Standard's (80) above.
-CATALOGUE_SIZE = 32
-
-
 @pytest.fixture
 def catalogue(db):
-    for n in range(CATALOGUE_SIZE):
-        make_app(f"tool_{n:02d}")
-    make_app("hidden", listed=False)
+    make_catalogue()
 
 
 def counts_on(text: str) -> set[int]:
@@ -187,7 +180,9 @@ def test_a_cap_equal_to_the_catalogue_is_every_app_and_one_below_is_a_cap(client
     assert f"Up to {CATALOGUE_SIZE - 1} apps turned on at once" in card_items(html, "Starter")
 
 
-def test_without_a_catalogue_the_cap_is_still_shown():
+def test_without_a_catalogue_the_cap_is_still_shown(client, seeded):
     """An empty catalogue says nothing about the cap, so the plan's own number stands."""
-    assert pricing.apps_at_once(20, catalogue_size=0) == "Up to 20 apps turned on at once"
-    assert pricing.apps_at_once_label(20, catalogue_size=0) == "20"
+    html = page(client, "/pricing/")
+
+    assert "Up to 40 apps turned on at once" in card_items(html, "Starter")
+    assert column_cells(plan_table(html), "Apps turned on at once")[:3] == ["20", "40", "80"]
