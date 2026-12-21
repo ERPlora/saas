@@ -318,6 +318,14 @@ class TestALongPdfGoesAsItsText:
         assert part["text"].startswith("[Attachment: catalogo.pdf]\nCatálogo, página 1\n")
         assert part["text"].endswith("Catálogo, página 21")
 
+    def test_a_long_pdf_counts_every_page_even_when_its_text_is_cut_early(self, monkeypatch):
+        monkeypatch.setattr(attachments, "MAX_EXTRACTED_CHARS", 30)
+
+        part = seen_parts(document(pdf_of_pages(21), "application/pdf", "catalogo.pdf"), vision=True)[1]
+
+        assert part["type"] == "text"
+        assert part["text"].startswith("[Attachment: catalogo.pdf]\nCatálogo, página 1\n")
+
     def test_a_long_pdf_needs_no_model_that_sees(self):
         sees, blind = SimpleNamespace(supports_vision=True), SimpleNamespace(supports_vision=False)
 
