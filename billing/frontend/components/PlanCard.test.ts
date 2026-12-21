@@ -311,8 +311,8 @@ describe('PlanCard', () => {
       plan('standard', 'Standard', '54.99', '549.90', { assistant_messages_per_month: assistant });
 
     it('says the assistant messages, after the features, and never WhatsApp messages', async () => {
-      const s = await card({ plan: withMessages(600), subscription: FREE_SUBSCRIPTION });
-      expect(quotas(s)).toEqual(['AI assistant: 600 messages a month']);
+      const s = await card({ plan: withMessages(1000), subscription: FREE_SUBSCRIPTION });
+      expect(quotas(s)).toEqual(['AI assistant: 1000 messages a month']);
       const items = s.wrapper.findAll('ion-item').map((item) => item.attributes('data-testid'));
       expect(items).toEqual(['plan-feature', 'plan-apps', 'plan-quota']);
       expect(s.wrapper.text()).not.toContain('WhatsApp');
@@ -327,8 +327,8 @@ describe('PlanCard', () => {
     });
 
     it('in Spanish', async () => {
-      const s = await card({ plan: withMessages(300), locale: 'es' });
-      expect(quotas(s)).toEqual(['Asistente de IA: 300 mensajes al mes']);
+      const s = await card({ plan: withMessages(1000), locale: 'es' });
+      expect(quotas(s)).toEqual(['Asistente de IA: 1000 mensajes al mes']);
     });
   });
 
@@ -344,7 +344,7 @@ describe('PlanCard', () => {
           features: ['Everything in Starter', '15-day free trial'],
           max_apps: 80,
           all_apps_at_once: true,
-          assistant_messages_per_month: 600,
+          assistant_messages_per_month: 1000,
           trial_period_days: 15,
           has_trial: true,
         }),
@@ -352,7 +352,7 @@ describe('PlanCard', () => {
       expect(lines(s)).toEqual([
         ['plan-feature', 'Everything in Starter'],
         ['plan-apps', 'All the apps turned on at once'],
-        ['plan-quota', 'AI assistant: 600 messages a month'],
+        ['plan-quota', 'AI assistant: 1000 messages a month'],
         ['plan-domain', 'Your own domain for your website (www.yourbusiness.com)'],
         ['plan-feature', '15-day free trial'],
       ]);

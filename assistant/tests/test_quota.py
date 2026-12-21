@@ -79,14 +79,14 @@ class TestTheAllowanceIsThePlans:
         claimed = claim(caller_of(business))
 
         assert claimed.claimed is True
-        assert (claimed.used, claimed.limit) == (31, 600)
+        assert (claimed.used, claimed.limit) == (31, 1000)
 
     def test_a_trial_gives_the_trial_plans_allowance_while_it_lasts(self, business):
         Subscription.objects.filter(hub=business).update(
             trial_plan=Plan.objects.get(slug="starter"), trial_end=timezone.now() + timedelta(days=3)
         )
 
-        assert claim(caller_of(business)).limit == 300
+        assert claim(caller_of(business)).limit == 500
 
     def test_a_trial_that_ended_gives_the_plans_own(self, business):
         Subscription.objects.filter(hub=business).update(

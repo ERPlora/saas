@@ -22,9 +22,9 @@ def test_each_card_says_the_assistant_messages_a_month(client, seeded):
 
     assert card_items(html, "Free")[-1] == "AI assistant: 30 messages a month"
     starter = card_items(html, "Starter")
-    assert starter[-1] == "AI assistant: 300 messages a month"
+    assert starter[-1] == "AI assistant: 500 messages a month"
     assert not any("trial" in item for item in starter), starter
-    assert "AI assistant: 600 messages a month" in card_items(html, "Standard")
+    assert "AI assistant: 1000 messages a month" in card_items(html, "Standard")
     assert "token" not in visible_markup(html).lower()
 
 
@@ -53,7 +53,7 @@ def test_one_message_reads_in_the_singular(no_plans, client):
 def test_the_cards_read_the_messages_in_spanish(client, seeded):
     items = card_items(html_of(client, language="es"), "Starter")
 
-    assert "Asistente de IA: 300 mensajes al mes" in items
+    assert "Asistente de IA: 500 mensajes al mes" in items
     assert not any("WhatsApp" in item for item in items), items
 
 
@@ -61,7 +61,7 @@ def test_the_table_compares_the_messages_of_each_plan(client, seeded):
     table = plan_table(html_of(client))
 
     assert "<th>AI assistant</th>" in table and "WhatsApp" not in table
-    for messages in ("30 messages a month", "300 messages a month", "600 messages a month"):
+    for messages in ("30 messages a month", "500 messages a month", "1000 messages a month"):
         assert messages in table, messages
     # No row agrees its quota by contact.
     assert "Agreed with you" not in table
@@ -77,7 +77,7 @@ def test_the_table_reads_the_messages_in_spanish(client, seeded):
     table = plan_table(html_of(client, language="es"))
 
     assert "<th>Asistente de IA</th>" in table
-    assert "300 mensajes al mes" in table
+    assert "500 mensajes al mes" in table
     assert "Acordado contigo" not in table
 
 
