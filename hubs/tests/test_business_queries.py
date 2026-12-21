@@ -360,6 +360,15 @@ class TestWhatThePlanCovers:
         # While the trial lasts, the business's own plan is still its own, with its own limits.
         assert detail["plan"] == FREE
 
+    def test_the_plan_on_trial_is_measured_against_the_catalogue_too(self, business, owner):
+        make_catalogue()
+        end = timezone.now() + timedelta(days=7)
+        Subscription.objects.filter(hub=business).update(trial_plan=Plan.objects.get(slug="starter"), trial_end=end)
+
+        trial = self.detail(owner, business)["trial_plan"]
+
+        assert (trial["max_apps"], trial["all_apps_at_once"]) == (40, True)
+
     def test_the_name_reads_in_the_language_of_the_account(self, business, owner):
         Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="payment-test"))
 

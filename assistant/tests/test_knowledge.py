@@ -471,7 +471,6 @@ class TestThePlans:
         assert "Unlimited users." in starter.text and "Unlimited devices." in starter.text
         assert "No limit on the apps turned on." in starter.text
 
-
     @pytest.mark.parametrize(
         ("lang", "free_name", "every_app", "free_cap", "up_to"),
         [
@@ -492,6 +491,7 @@ class TestThePlans:
         assert every_app in starter and every_app in standard
         assert f"{up_to} 40 apps" not in starter and f"{up_to} 80 apps" not in standard
         assert free_cap in free
+
 
 def test_collect_knows_the_four_sources():
     assert knowledge.SOURCES == ("help", "app_doc", "workbook", "plans")
