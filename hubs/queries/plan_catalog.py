@@ -91,6 +91,8 @@ def plan_card(plan: Plan, language: str, catalogue_size: int) -> dict[str, Any]:
     ]
     if not plan.upgrade_only and plan.trial_label:
         features.append(plan.trial_label)
+    with translation.override(language or translation.get_language()):
+        apps = apps_at_once(plan, catalogue_size)
     return {
         "slug": plan.slug,
         "name": plan.translated("name", language),
@@ -107,7 +109,7 @@ def plan_card(plan: Plan, language: str, catalogue_size: int) -> dict[str, Any]:
         "included_level_label": plan.included_level_label,
         "resources_label": plan.resources_label,
         "assistant_messages_per_month": plan.assistant_messages_per_month,
-        **apps_at_once(plan, catalogue_size),
+        **apps,
         "includes_custom_domain": plan.includes_custom_domain,
         "upgrade_only": plan.upgrade_only,
         "internal_only": plan.internal_only,
