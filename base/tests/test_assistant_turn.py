@@ -522,6 +522,18 @@ class TestAWrite:
         hub = Hub.objects.get(name="Sol Hair")
         assert HubMember.objects.filter(hub=hub, user=account, role=HubMember.Role.OWNER).exists()
 
+    def test_the_model_reads_its_result_on_the_clock_of_the_browser(self, signed_in, account, answering, fake_provider):
+        """As it reads a read's (``TestTheHoursOfARead``): the hour a business was created at is the one of its screens."""
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Done: Sol Hair is ready."))
+        decision = {"call_id": "c1", "accepted": True, "typed": "confirm"}
+        body = {"messages": self.asked(), "pending": [self.CREATE], "decision": decision}
+
+        frames(signed_in.post(f"{TURN}?time_zone=Asia%2FKolkata", json.dumps(body), content_type="application/json", HTTP_HOST=HOST))
+
+        messages = model_requests(fake_provider)[-1].body["messages"]
+        told = json.loads(next(message for message in messages if message["role"] == "tool")["content"])
+        assert told["created_at"].endswith("+05:30")
+
     @pytest.mark.parametrize(
         "decision", [{"accepted": True, "typed": "yes"}, {"accepted": False}, {"accepted": True, "stop": True}]
     )
