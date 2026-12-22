@@ -21,7 +21,7 @@ from live.operations import get as get_operation
 from assistant import services as gateway_services
 from assistant import turn as gateway
 from assistant.schemas import Caller, ReportSendIn
-from base import assistant, assistant_instructions
+from base import assistant, assistant_codes, assistant_instructions
 from base.schemas import (
     AssistantReportIn,
     AssistantReportOut,
@@ -252,7 +252,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
         "confirm": card,
         "pending": [p.model_dump() for p in pending],
         "tools": [
-            assistant.tool_spec(op)
+            assistant_codes.tool_spec(op, ctx.language)
             for op in assistant.relevant(tools, _asked(recent), ctx.language, searched=assistant.searched(recent))
         ],
         "instructions": text,

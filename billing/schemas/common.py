@@ -7,6 +7,8 @@ from uuid import UUID
 from ninja import Field, Schema
 
 Interval = Literal["month", "year"]
+#: The assistant reads each by the name ``Subscription.billing_interval`` gives it.
+OF_INTERVAL = {"choices_of": "billing_interval"}
 #: The label of an app of the Hub (``apps.Module.slug``).
 ModuleSlug = Annotated[str, Field(max_length=63, pattern=r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")]
 

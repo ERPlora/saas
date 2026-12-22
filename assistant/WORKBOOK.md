@@ -724,6 +724,12 @@ propio texto por `code`.
   es `INTERNAL` a propósito: cobra en el acto, así que se hace en la Tienda (BILLING-F11), cuyo diálogo pide
   al servidor el `proration_date` reciente y enseña antes lo que se cobra. El modelo dice en qué pantalla se hace y la
   enlaza (`instructions`); guarda: `test_the_account_gets_the_saas_tools_and_none_of_what_is_internal`.
+- **Los códigos, con las palabras de la pantalla**: el modelo recibe cada valor de una lista cerrada junto al nombre que
+  le da la pantalla. En lo que devuelve una herramienta lo pone `live` (`screen_names`), y la marca `choices_of` del
+  esquema dice de qué campo son los nombres cuando el dato se llama de otra forma (`invitable_roles` → `role`). En lo que
+  una herramienta pide lo pone `base/assistant_codes.py`, en la descripción del dato y en el idioma de la persona. Una
+  lista nueva sin nombres hace fallar `base/tests/test_assistant_codes.py` hasta que se marca o se apunta ahí por qué
+  ninguna pantalla la nombra.
 - **La pasarela en proceso**: `turn_frames` → `assistant.turn.spend` (cubo `turn` por `user:<id>`) → `turn.start`
   (cupo) → `turn.frames` → `settle`; un `turn.Refused` es el primer marco `error` (`assistant.quota_exceeded` con
   `used/limit/resets_at/demo`, `assistant.rate_limited` + `retry_after`, `assistant.too_large`,

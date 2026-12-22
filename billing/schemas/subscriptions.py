@@ -8,7 +8,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from base.ordering import sorts
-from billing.schemas.common import Interval, InvoiceBusinessOut
+from billing.schemas.common import OF_INTERVAL, Interval, InvoiceBusinessOut
 from billing.schemas.discounts import SubscriptionDiscountOut
 from billing.schemas.subscription_changes import NextInvoiceOut, ScheduledChangeOut
 
@@ -33,7 +33,7 @@ class SubscriptionListIn(Schema):
 class SubscriptionPlanOut(Schema):
     slug: str
     name: str
-    interval: Interval
+    interval: Interval = Field(json_schema_extra=OF_INTERVAL)
     #: Net, as the plan is sold («29,99 €/mes + IVA»).
     price_cents: int
 
@@ -42,7 +42,7 @@ class SubscriptionModuleRowOut(Schema):
     slug: str
     #: Its app's name in the account's language.
     name: str
-    interval: Interval
+    interval: Interval = Field(json_schema_extra=OF_INTERVAL)
     #: Net; ``None`` for a module no longer on sale.
     price_cents: int | None
     source: Literal["plan", "purchase"]

@@ -145,7 +145,7 @@ async function connect(): Promise<void> {
   if (!name || request.pending.value) return;
   try {
     const answer = await request.run({ id: props.id, domain: name });
-    answered.value = { available: true, in_plan: true, ...status.value, domain: answer };
+    answered.value = { available: true, available_label: '', in_plan: true, ...status.value, domain: answer };
     typed.value = '';
     toastSuccess(t('hubs.domain.connected', { domain: answer.domain }));
   } catch {

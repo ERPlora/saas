@@ -33,7 +33,7 @@ export const ACTIVE = {
   checked_at: '2026-11-05T09:00:00Z',
   activated_at: '2026-11-04T18:00:00Z',
 };
-export const NONE = { available: true, in_plan: true, domain: null };
+export const NONE = { available: true, available_label: '', in_plan: true, domain: null };
 export const status = (domain: unknown, extra: Record<string, unknown> = {}) => ({ ...NONE, domain, ...extra });
 
 export function setUpCustomDomainCard(): void {

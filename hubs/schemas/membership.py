@@ -11,6 +11,10 @@ from base.ordering import sorts
 from hubs.schemas.common import Email, InvitableRole, Page, PageIn, Role
 
 
+#: Roles to hand out: the assistant reads each by the name the Members tab gives it (``HubMember.role``).
+OF_ROLE = {"choices_of": "role"}
+
+
 class SeatsOut(Schema):
     """People on the business (members and live invitations) and what its plan covers."""
 
@@ -69,15 +73,15 @@ class MemberRowOut(Schema):
     #: offer waits). Empty on one's own row, a peer, a superior and a deleted business.
     actions: list[MemberAction]
     #: The roles the account may give this member (empty without ``change_role``).
-    assignable_roles: list[InvitableRole]
+    assignable_roles: list[InvitableRole] = Field(json_schema_extra=OF_ROLE)
 
 
 class MemberListOut(Page[MemberRowOut]):
     seats: SeatsOut
     #: The roles that take no seat of the plan: an invitation with one goes through with every seat taken.
-    free_roles: list[InvitableRole]
+    free_roles: list[InvitableRole] = Field(json_schema_extra=OF_ROLE)
     #: The roles the account may invite with.
-    invitable_roles: list[InvitableRole]
+    invitable_roles: list[InvitableRole] = Field(json_schema_extra=OF_ROLE)
 
 
 class MemberListMineIn(Schema):
