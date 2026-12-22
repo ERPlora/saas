@@ -6,6 +6,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.utils import timezone, translation
+from django.utils.translation import gettext
 from live.context import OperationContext
 from live.operations import AI, operation
 
@@ -44,9 +45,15 @@ def custom_domain_status(hub: Hub, language: str) -> dict[str, Any]:
     plan = effective_plan(hub.id, timezone.now())
     return {
         "available": settings.CUSTOM_DOMAINS_ENABLED,
+        "available_label": "" if settings.CUSTOM_DOMAINS_ENABLED else _not_available(language),
         "in_plan": plan is not None and plan.includes_custom_domain,
         "domain": custom_domain_of(row, language, validation=_validation_of(row)) if row is not None else None,
     }
+
+
+def _not_available(language: str) -> str:
+    with translation.override(language):
+        return gettext("Own domains are not available yet.")
 
 
 def _validation_of(row: CustomDomain) -> tuple[str, str] | None:
@@ -73,7 +80,9 @@ def _validation_of(row: CustomDomain) -> tuple[str, str] | None:
     ai=AI(
         description=(
             "Whether a business can connect its own domain to its public website, the one it has, what state it is in "
-            "and the two DNS records its owner has to create. Its owner and administrators."
+            "and the two DNS records its owner has to create. Its owner and administrators. While `available` is false no "
+            "plan connects one, whatever `in_plan` says: answer what `available_label` says and never suggest changing "
+            "plan for it."
         ),
         asks={
             "en": (

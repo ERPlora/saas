@@ -61,6 +61,7 @@ def test_withdrawing_an_ownership_offer_comes_with_the_business_where_the_offer_
         ("hubs.ownership.decline", "hubs.business.list"),
         ("hubs.custom_domain.remove", "hubs.business.list"),
         ("hubs.custom_domain.request", "hubs.business.list"),
+        ("hubs.business.create", "hubs.business_type.list"),
     ],
 )
 def test_the_source_of_an_id_is_the_read_that_gives_it(write, source):

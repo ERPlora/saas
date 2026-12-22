@@ -7,11 +7,13 @@ from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
 from accounts.adapters import folded_email
 from accounts.queries.hub_links import local_path
+from base.card_marks import TIME_ZONE, said_as
 from billing.vat_countries import SOLD_TO_COUNTRIES
 
 
@@ -82,7 +84,9 @@ BillingCountry = Annotated[
 ]
 Email = Annotated[str, AfterValidator(_email)]
 LocalPath = Annotated[str, Field(max_length=500), AfterValidator(_local_path)]
-TimeZone = Annotated[str, Field(max_length=64), AfterValidator(_timezone)]
+TimeZone = Annotated[str, Field(max_length=64, json_schema_extra=said_as(TIME_ZONE)), AfterValidator(_timezone)]
+#: The id of the business a write is about; its title is what the assistant's card calls it.
+BusinessId = Annotated[UUID, Field(title=gettext_noop("Business"))]
 
 
 class PageIn(Schema):

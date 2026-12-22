@@ -1840,3 +1840,19 @@ msgstr "Ninguna cuenta activa con la dirección confirmada tiene este correo."
 #: schemas/ownership.py
 msgid "Offered to"
 msgstr "Ofrecido a"
+
+#: schemas/common.py
+msgid "Business"
+msgstr "Negocio"
+
+#: schemas/businesses.py schemas/signup.py
+msgid "Web address"
+msgstr "Dirección web"
+
+#: schemas/custom_domains.py
+msgid "Own domain"
+msgstr "Dominio propio"
+
+#: queries/signup.py
+msgid "Choose one of the business types of the list, by its code."
+msgstr "Elige uno de los tipos de negocio de la lista, por su código."

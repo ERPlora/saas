@@ -3,11 +3,12 @@
 from datetime import datetime
 from typing import Literal
 
-from ninja import Schema
+from ninja import Field, Schema
+
+from billing.schemas.common import OF_INTERVAL, Interval
 
 DiscountDuration = Literal["once", "repeating", "forever"]
 DiscountAppliesTo = Literal["plans"]
-Interval = Literal["month", "year"]
 
 
 class DiscountAppliesToOut(Schema):
@@ -15,7 +16,7 @@ class DiscountAppliesToOut(Schema):
 
     kind: DiscountAppliesTo
     plans: list[str]
-    intervals: list[Interval]
+    intervals: list[Interval] = Field(json_schema_extra=OF_INTERVAL)
 
 
 class DiscountOut(Schema):

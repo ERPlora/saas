@@ -8,7 +8,7 @@ on or off.
 """
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import LiveAppConfig
+from live.meta import Category, LiveAppConfig
 
 
 class AppsConfig(LiveAppConfig):
@@ -17,6 +17,8 @@ class AppsConfig(LiveAppConfig):
     kind = "platform"
     verbose_name = _("Apps")
     default_auto_field = "django.db.models.BigAutoField"
+    #: The sections of the store, as its pages title them: ``App.category`` keeps the Hub's key and declares no list.
+    choices = {"category": tuple(Category.choices)}
 
     def ready(self):
         from apps import auditlog
