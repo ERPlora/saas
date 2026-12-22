@@ -66,6 +66,7 @@
       "keepFirst": "Keep the plan first to change it.",
       "scheduled": "Downgrade scheduled: {plan} until {date}, then {next}.",
       "scheduledBilling": "Downgrade scheduled: {plan} billed {from} until {date}, then {to}.",
+      "scheduledPlanAndBilling": "Downgrade scheduled: {plan} billed {from} until {date}, then {next} billed {to}.",
       "scheduledFrom": "The business moves to {plan} on {date}.",
       "annualOnly": "Only with annual billing",
       "notOnSale": "Not on sale right now",
@@ -333,7 +334,6 @@
       "next": "{date} · {amount}",
       "withVat": "with VAT",
       "freeFrom": "Free from {date}",
-      "scheduled": "Changes to {plan} on {date}",
       "statusUntil": "Until {date}",
       "paidByAnother": "Paid with another account’s card",
       "actions": {

@@ -167,7 +167,7 @@ test.describe('a downgrade waits for the end of the paid period', () => {
     expect(errors).toEqual([]);
   });
 
-  test('BILLING-F11: from annual back to monthly, the dialog and the notice say it waits for the end of the paid year', async ({ page }) => {
+  test('BILLING-F11: from annual back to monthly, the dialog, the notice and Subscriptions say it waits for the end of the paid year', async ({ page }) => {
     const errors = watchPageErrors(page);
     await djangoPrintWarm(`from hubs.models import Subscription as S;print(S.objects.filter(hub_id='${bakery}').update(billing_interval='year'))`);
     const until = await periodEnd(page.request, bakery, 'en');
@@ -185,6 +185,21 @@ test.describe('a downgrade waits for the end of the paid period', () => {
     await expect(toast(page, `${BAKERY} moves to Standard, billed monthly, on ${until}`)).toBeVisible();
     await expect(dialog).toBeHidden();
     expect(await held(page.request, bakery)).toEqual({ plan: 'standard', waiting: 'standard' });
+
+    const says = `Downgrade scheduled: Standard billed annually until ${until}, then monthly.`;
+    await expect(page.getByTestId('plan-standard').getByTestId('plan-note')).toHaveText(says);
+    await page.goto('/dashboard/billing/subscriptions');
+    await atEverySize(page, 'subscriptions-monthly-waiting', async () => {
+      await expect((await rowFields(rowOf(page, bakery))).getByTestId('subscription-scheduled')).toHaveText(says);
+    });
+    expect((await apiPost(page.request, '/api/accounts/preferences', { language: 'es' })).status()).toBe(200);
+    const untilEs = await periodEnd(page.request, bakery, 'es');
+    await page.reload();
+    await atEverySize(page, 'es-subscriptions-monthly-waiting', async () => {
+      await expect((await rowFields(rowOf(page, bakery))).getByTestId('subscription-scheduled')).toHaveText(
+        `Bajada programada: Standard con pago anual hasta el ${untilEs} y después mensual.`,
+      );
+    });
     expect(errors).toEqual([]);
   });
 
@@ -212,7 +227,7 @@ test.describe('a downgrade waits for the end of the paid period', () => {
     await page.goto('/dashboard/billing/subscriptions');
     const row = rowOf(page, bakery);
     await atEverySize(page, 'subscriptions-waiting', async () => {
-      await expect((await rowFields(row)).getByTestId('subscription-scheduled')).toHaveText(`Changes to Starter on ${until}`);
+      await expect((await rowFields(row)).getByTestId('subscription-scheduled')).toHaveText(`Downgrade scheduled: Standard until ${until}, then Starter.`);
       expect(await rowActionText(page, 'subscriptions', bakery, 'keep_plan')).toBe('Keep the plan');
     });
 
@@ -284,7 +299,7 @@ test.describe('a downgrade waits for the end of the paid period', () => {
     await page.goto('/dashboard/billing/subscriptions');
     const row = rowOf(page, bakery);
     await atEverySize(page, 'es-subscriptions-waiting', async () => {
-      await expect((await rowFields(row)).getByTestId('subscription-scheduled')).toHaveText(`Cambia a Starter el ${until}`);
+      await expect((await rowFields(row)).getByTestId('subscription-scheduled')).toHaveText(`Bajada programada: Standard hasta el ${until} y después Starter.`);
       expect(await rowActionText(page, 'subscriptions', bakery, 'keep_plan')).toBe('Mantener el plan');
     });
     expect(errors).toEqual([]);
