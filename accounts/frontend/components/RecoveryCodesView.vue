@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // The recovery codes of the two-factor settings (allauth's `mfa/recovery_codes/index.html`): the unused ones the page
 // read, and «Download», a text file built here, so there is no server route for it. The page makes the calls.
+import { formatQuantity } from '@erplora/ui/components';
 import type { RecoveryCodes } from '@erplora/ui/sdk';
 import { ionIconSrc } from '@erplora/ui/shell';
 import { IonButton, IonIcon } from '@ionic/vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
   recovery: RecoveryCodes | null;
@@ -11,6 +13,7 @@ const props = defineProps<{
 }>();
 defineEmits<{ regenerate: []; back: [] }>();
 
+const { locale } = useI18n();
 const DOWNLOAD_NAME = 'erplora-recovery-codes.txt';
 /** How long the downloaded file's object URL lives (the browser reads it after the click). */
 const DOWNLOAD_URL_TTL_MS = 40_000;
@@ -58,7 +61,7 @@ function download(): void {
         class="auth-lead"
         data-testid="codes-count"
       >
-        {{ $t('accounts.twoFactor.codes.count', { unused: recovery.unusedCodeCount, total: recovery.totalCodeCount }) }}
+        {{ $t('accounts.twoFactor.codes.count', { unused: formatQuantity(recovery.unusedCodeCount, locale), total: formatQuantity(recovery.totalCodeCount, locale) }) }}
       </p>
     </template>
     <div

@@ -8,7 +8,7 @@
 //     charges nothing, so an unpaid invoice does not stop it).
 //   - An unpaid invoice disables what charges, with the reason under the button. Cancelling is never blocked: it
 //     only stops the next charges.
-import { CollapsibleChecklist, StatusPill } from '@erplora/ui/components';
+import { CollapsibleChecklist, formatQuantity, StatusPill } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, useId } from 'vue';
@@ -173,12 +173,12 @@ const lines = computed<Line[]>(() => {
   const plan = props.plan;
   const own = [...plan.features];
   const trial = !plan.upgrade_only && plan.trial_period_days > 0 && own.length > 0 ? own.splice(-1) : [];
-  const apps = plan.all_apps_at_once ? t('billing.plans.allAppsAtOnce') : t('billing.plans.appsAtOnce', { count: plan.max_apps }, plan.max_apps);
+  const apps = plan.all_apps_at_once ? t('billing.plans.allAppsAtOnce') : t('billing.plans.appsAtOnce', { count: formatQuantity(plan.max_apps, locale.value) }, plan.max_apps);
   const at = own.findIndex(saysWhatItIncludes) + 1 || own.length;
   const feature = (text: string): Line => ({ kind: 'feature', text });
   const result: Line[] = [...own.slice(0, at).map(feature), { kind: 'apps', text: apps }, ...own.slice(at).map(feature)];
   const assistant = plan.assistant_messages_per_month;
-  if (assistant > 0) result.push({ kind: 'quota', text: t('billing.plans.assistantMessages', { count: assistant }, assistant) });
+  if (assistant > 0) result.push({ kind: 'quota', text: t('billing.plans.assistantMessages', { count: formatQuantity(assistant, locale.value) }, assistant) });
   if (plan.includes_custom_domain) result.push({ kind: 'domain', text: t('billing.plans.customDomain') });
   return [...result, ...trial.map(feature)];
 });

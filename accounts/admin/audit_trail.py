@@ -52,8 +52,8 @@ class LogEntryAdmin(AuditlogLogEntryAdmin):
         fields = ", ".join(str(get_field_verbose_name(obj, name)) for name in changes)
         if len(fields) > SUMMARY_MAX:
             fields = fields[: fields.rfind(" ", 0, SUMMARY_MAX)] + " .."
-        return ngettext("%(count)d change: %(fields)s", "%(count)d changes: %(fields)s", len(changes)) % {
-            "count": len(changes),
+        return ngettext("%(count)s change: %(fields)s", "%(count)s changes: %(fields)s", len(changes)) % {
+            "count": formats.number_format(len(changes), force_grouping=True),
             "fields": fields,
         }
 

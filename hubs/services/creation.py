@@ -6,6 +6,7 @@ from uuid import UUID
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from live.context import OperationContext
@@ -171,8 +172,8 @@ SLUG_PROBLEMS = {
     INVALID_FORMAT: gettext_lazy(
         "Use only lowercase letters, digits and hyphens, without a hyphen at the start or the end."
     ),
-    TOO_SHORT: gettext_lazy("Use at least %(min)d characters."),
-    TOO_LONG: gettext_lazy("Use at most %(max)d characters."),
+    TOO_SHORT: gettext_lazy("Use at least %(min)s characters."),
+    TOO_LONG: gettext_lazy("Use at most %(max)s characters."),
     PUNYCODE: gettext_lazy("The address cannot start with “xn--”."),
 }
 
@@ -185,8 +186,8 @@ def _chosen_slug(slug: str, excluding: UUID | None = None) -> str:
         if code == RESERVED:
             raise Conflict(_("This address is reserved. Choose another one."), code="hubs.slug_reserved") from None
         message = str(SLUG_PROBLEMS.get(code, SLUG_PROBLEMS[INVALID_FORMAT])) % {
-            "min": hub_slug_min_length(),
-            "max": HUB_SLUG_MAX_LENGTH,
+            "min": number_format(hub_slug_min_length(), force_grouping=True),
+            "max": number_format(HUB_SLUG_MAX_LENGTH, force_grouping=True),
         }
         raise fields_refused({"slug": message}) from None
     if slug == hub_jump.PLATFORM_HOST_SLUG:

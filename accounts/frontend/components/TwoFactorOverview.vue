@@ -2,7 +2,7 @@
 // The index of the two-factor settings (allauth's `mfa/index.html`): the authenticator app, its recovery codes and
 // «Trusted browsers» (ACCOUNTS-F17), as the page reads them. Each button asks the page, which holds the state and the
 // calls; only «Continue» leaves on its own.
-import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
+import { formatDateTime, formatQuantity, InlineFeedback } from '@erplora/ui/components';
 import type { Authenticator } from '@erplora/ui/sdk';
 import { ionIconSrc } from '@erplora/ui/shell';
 import { IonButton, IonIcon } from '@ionic/vue';
@@ -119,7 +119,7 @@ function goOn(path: string): void {
         {{
           $t(
             'accounts.twoFactor.recoveryUnused',
-            { unused: recoveryAuthenticator.unused_code_count },
+            { unused: formatQuantity(recoveryAuthenticator.unused_code_count, locale) },
             recoveryAuthenticator.unused_code_count,
           )
         }}

@@ -27,6 +27,7 @@ from django.db.models import F
 from django.http import HttpRequest, HttpResponse
 from django.template.defaultfilters import filesizeformat
 from django.template.response import TemplateResponse
+from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
@@ -157,11 +158,11 @@ class PlanAdmin(admin.ModelAdmin):
                 self.message_user(
                     request,
                     ngettext(
-                        "%(count)d business on this plan gets the change within 15 minutes.",
-                        "%(count)d businesses on this plan get the change within 15 minutes.",
+                        "%(count)s business on this plan gets the change within 15 minutes.",
+                        "%(count)s businesses on this plan get the change within 15 minutes.",
                         owed,
                     )
-                    % {"count": owed},
+                    % {"count": number_format(owed, force_grouping=True)},
                 )
 
 
@@ -293,9 +294,8 @@ class HubAdmin(PlatformActions):
     @traced
     def allow_internal_plans(self, request, queryset):
         changed = platform_actions.mark_for_internal_plans(self._with_a_plan(request, queryset), allowed=True)
-        self.message_user(
-            request, _("%(count)d business(es): its owner now sees the internal plans in the Store.") % {"count": changed}
-        )
+        message = _("%(count)s business(es): its owner now sees the internal plans in the Store.")
+        self.message_user(request, message % {"count": number_format(changed, force_grouping=True)})
 
     @admin.action(description=_("Stop selling it the internal plans"), permissions=["sync"])
     @traced
@@ -303,8 +303,8 @@ class HubAdmin(PlatformActions):
         changed = platform_actions.mark_for_internal_plans(self._with_a_plan(request, queryset), allowed=False)
         self.message_user(
             request,
-            _("%(count)d business(es): the Store no longer offers it the internal plans; a plan already bought stays.")
-            % {"count": changed},
+            _("%(count)s business(es): the Store no longer offers it the internal plans; a plan already bought stays.")
+            % {"count": number_format(changed, force_grouping=True)},
         )
 
     @admin.action(description=_("Send the latest state to the Hub"), permissions=["sync"])
@@ -319,17 +319,16 @@ class HubAdmin(PlatformActions):
 
     def _tell(self, request, counts):
         if counts["delivered"]:
-            self.message_user(
-                request, _("%(count)d business(es) up to date in the Hub.") % {"count": counts["delivered"]}
-            )
+            shown = number_format(counts["delivered"], force_grouping=True)
+            self.message_user(request, _("%(count)s business(es) up to date in the Hub.") % {"count": shown})
         if counts["owed"]:
             self.message_user(
                 request,
                 _(
-                    "%(count)d business(es) still owed: the Hub is away or refused it (see its last refusal); "
+                    "%(count)s business(es) still owed: the Hub is away or refused it (see its last refusal); "
                     "reconcile_hub_states retries it."
                 )
-                % {"count": counts["owed"]},
+                % {"count": number_format(counts["owed"], force_grouping=True)},
                 messages.WARNING,
             )
 
@@ -434,12 +433,13 @@ class SessionRevocationAdmin(PlatformActions):
     def deliver_now(self, request, queryset):
         counts = platform_actions.deliver_revocations(list(queryset.values_list("id", flat=True)))
         if counts["delivered"]:
-            self.message_user(request, _("%(count)d session end(s) delivered.") % {"count": counts["delivered"]})
+            shown = number_format(counts["delivered"], force_grouping=True)
+            self.message_user(request, _("%(count)s session end(s) delivered.") % {"count": shown})
         if counts["pending"]:
             self.message_user(
                 request,
-                _("%(count)d session end(s) still pending: the Hub is away or refused it; reconcile_hub_states retries it.")
-                % {"count": counts["pending"]},
+                _("%(count)s session end(s) still pending: the Hub is away or refused it; reconcile_hub_states retries it.")
+                % {"count": number_format(counts["pending"], force_grouping=True)},
                 messages.WARNING,
             )
 

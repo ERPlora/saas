@@ -3,6 +3,7 @@
 import uuid
 
 from django.db import models
+from django.utils.formats import number_format
 from django.utils.translation import ngettext
 from django.utils.translation import gettext_lazy as _
 
@@ -209,7 +210,9 @@ class Plan(TranslatedFields):
         days = self.trial_period_days
         if days <= 0:
             return ""
-        return ngettext("%(days)d-day free trial", "%(days)d-day free trial", days) % {"days": days}
+        return ngettext("%(days)s-day free trial", "%(days)s-day free trial", days) % {
+            "days": number_format(days, force_grouping=True)
+        }
 
     @property
     def included_level_label(self) -> str:
@@ -234,4 +237,4 @@ class Plan(TranslatedFields):
         label = self.RESOURCES_LABELS.get(times)
         if label is not None:
             return str(label)
-        return _("%(times)d times the full tier") % {"times": times}
+        return _("%(times)s times the full tier") % {"times": number_format(times, force_grouping=True)}

@@ -46,7 +46,7 @@
         <span slot="start">{% icon "lucide:send" %}</span>
         {% trans "Get in touch" %}
     </ion-button>
-    <p class="text-xs text-fg/70 mt-2">{% blocktrans trimmed count hours=SUPPORT_REPLY_HOURS %}We typically respond within {{ hours }} business hour.{% plural %}We typically respond within {{ hours }} business hours.{% endblocktrans %}</p>
+    <p class="text-xs text-fg/70 mt-2">{% blocktrans trimmed count n=SUPPORT_REPLY_HOURS with hours=SUPPORT_REPLY_HOURS|floatformat:"g" %}We typically respond within {{ hours }} business hour.{% plural %}We typically respond within {{ hours }} business hours.{% endblocktrans %}</p>
 </form>
 
 {% trans 'This field is required' as required_error %}{% trans 'Enter a valid email address' as email_error %}
