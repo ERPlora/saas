@@ -8,7 +8,7 @@
 // the dialog goes back to the address, which a new code needs. «Send a new code» sends it again.
 // `mode`: `change` starts at the address; `verify` proves the account's own address (the code goes there at once);
 // `resume` types the code of a change this session already asked for (`pending_email`).
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, formatQuantity } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput } from '@ionic/vue';
@@ -35,7 +35,7 @@ const props = withDefaults(
 
 const open = defineModel<boolean>('open', { default: false });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { forDialog } = useErrorText();
 const change = useCommand('accounts.email.change');
 const verify = useCommand('accounts.email.verify');
@@ -120,7 +120,7 @@ async function confirm(): Promise<void> {
     toastSuccess(changed ? t('accounts.account.email.changed', { email: answer.profile.email }) : t('accounts.account.email.verified'));
     open.value = false;
   } else if (answer.attempts_left > 0) {
-    codeError.value = t('accounts.account.email.wrongCode', { left: answer.attempts_left });
+    codeError.value = t('accounts.account.email.wrongCode', { left: formatQuantity(answer.attempts_left, locale.value) });
   } else {
     notice.value = t('accounts.account.email.codeSpent');
     address.value = sentTo.value;

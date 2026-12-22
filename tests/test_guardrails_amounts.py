@@ -59,12 +59,17 @@ def typed_amounts(path: str, source: str) -> list[str]:
     ]
 
 
-def files() -> list[str]:
+def repository_files(*suffixes: str) -> list[str]:
+    """The files of these suffixes that git tracks or would track, tests aside: a new one is read before its commit."""
     listed = subprocess.run(
-        ["git", "ls-files", "-co", "--exclude-standard", "--", *(f"*{suffix}" for suffix in READERS)],
+        ["git", "ls-files", "-co", "--exclude-standard", "--", *(f"*{suffix}" for suffix in suffixes)],
         cwd=ROOT, check=True, capture_output=True, text=True,
     ).stdout.splitlines()
-    return [path for path in listed if "tests" not in Path(path).parts and path != READS_STRIPE and (ROOT / path).is_file()]
+    return [path for path in listed if "tests" not in Path(path).parts and (ROOT / path).is_file()]
+
+
+def files() -> list[str]:
+    return [path for path in repository_files(*READERS) if path != READS_STRIPE]
 
 
 @pytest.mark.parametrize(

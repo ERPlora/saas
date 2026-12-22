@@ -18,7 +18,7 @@ import { djangoPrint, runSeed } from './django';
 import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
 import { repeatedTop, settled, shot, stripedAfterResize, toast, VIEWPORTS } from './screen';
-import { signIn } from './session';
+import { apiPost, signIn } from './session';
 import { answerCheckoutStart, gotoWithCharge, gotoWithCheckout, payInStripe, playStripe, stripeState } from './stripe';
 
 const SHOTS_DIR = process.env.SHOTS_DIR ?? '/tmp/l2d-shots';
@@ -356,6 +356,22 @@ test.describe('store', () => {
     await page.goto(`/dashboard/store/plans?business=${bakery}`);
     await expect(page.getByTestId('store-plans')).toBeVisible();
     expect(await stripedAfterResize(page, VIEWPORTS, 'FIX-SAAS-E2E-STORE-SHOT-STRIPE')).toEqual([]);
+  });
+
+  test('a plan card writes its assistant messages as the language does, in English and in Spanish', async ({ page }) => {
+    const standard = page.getByTestId('plan-standard');
+    const quota = standard.getByTestId('plan-quota');
+    await page.goto('/dashboard/store/plans');
+    await standard.getByTestId('plan-features-toggle').click();
+    await expect(quota).toHaveText('AI assistant: 1,000 messages a month');
+    expect((await apiPost(page.request, '/api/accounts/preferences', { language: 'es' })).status()).toBe(200);
+    try {
+      await page.reload();
+      await standard.getByTestId('plan-features-toggle').click();
+      await expect(quota).toHaveText('Asistente de IA: 1.000 mensajes al mes');
+    } finally {
+      expect((await apiPost(page.request, '/api/accounts/preferences', { language: 'en' })).status()).toBe(200);
+    }
   });
 
   test('plan price and action rows align at desktop, and features expand together from the keyboard', async ({ page }) => {

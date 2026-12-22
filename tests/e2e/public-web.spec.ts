@@ -164,6 +164,16 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
   await clean('/pricing/');
 });
 
+test('PUBLIC-F02 a plan card writes its assistant messages as the language does', async ({ page }) => {
+  const clean = await watch(page);
+  const standard = page.locator('.ep-pricing-card', { has: page.locator('.ep-pricing-card__name', { hasText: 'Standard' }) });
+  await page.goto('/pricing/');
+  await expect(standard).toContainText('AI assistant: 1,000 messages a month');
+  await page.goto('/es/precios/');
+  await expect(standard).toContainText('Asistente de IA: 1.000 mensajes al mes');
+  await clean('/es/precios/');
+});
+
 test('PUBLIC-F03 PUBLIC-F04 a plan page paints the price of its card', async ({ page }) => {
   const clean = await watch(page);
   await page.goto('/pricing/');

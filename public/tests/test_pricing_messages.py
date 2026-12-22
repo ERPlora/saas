@@ -24,7 +24,7 @@ def test_each_card_says_the_assistant_messages_a_month(client, seeded):
     starter = card_items(html, "Starter")
     assert starter[-1] == "AI assistant: 500 messages a month"
     assert not any("trial" in item for item in starter), starter
-    assert "AI assistant: 1000 messages a month" in card_items(html, "Standard")
+    assert "AI assistant: 1,000 messages a month" in card_items(html, "Standard")
     assert "token" not in visible_markup(html).lower()
 
 
@@ -55,13 +55,14 @@ def test_the_cards_read_the_messages_in_spanish(client, seeded):
 
     assert "Asistente de IA: 500 mensajes al mes" in items
     assert not any("WhatsApp" in item for item in items), items
+    assert "Asistente de IA: 1.000 mensajes al mes" in card_items(html_of(client, language="es"), "Standard")
 
 
 def test_the_table_compares_the_messages_of_each_plan(client, seeded):
     table = plan_table(html_of(client))
 
     assert "<th>AI assistant</th>" in table and "WhatsApp" not in table
-    for messages in ("30 messages a month", "500 messages a month", "1000 messages a month"):
+    for messages in ("30 messages a month", "500 messages a month", "1,000 messages a month"):
         assert messages in table, messages
     # No row agrees its quota by contact.
     assert "Agreed with you" not in table
@@ -78,6 +79,7 @@ def test_the_table_reads_the_messages_in_spanish(client, seeded):
 
     assert "<th>Asistente de IA</th>" in table
     assert "500 mensajes al mes" in table
+    assert "1.000 mensajes al mes" in table
     assert "Acordado contigo" not in table
 
 

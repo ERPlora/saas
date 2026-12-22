@@ -7,7 +7,7 @@
 // role that takes no place (the list's `free_roles`, the accountancy firm); it waits
 // for an email that looks like one, and once the person leaves the field says a mistyped one there and on top; a
 // 422 puts its message on its field; anything else stays in the dialog, said in the person's language.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FormModal, formatQuantity, InlineFeedback } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
@@ -31,7 +31,7 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { forDialog } = useErrorText();
 const invite = useCommand('hubs.member.invite');
 
@@ -146,7 +146,7 @@ const value = (event: CustomEvent<{ value?: unknown }>) => String(event.detail.v
           <span
             v-if="seats.limit !== null"
             data-testid="invite-seats"
-          >{{ $t('hubs.members.seats', { used: seats.used, limit: seats.limit }) }}</span>
+          >{{ $t('hubs.members.seats', { used: formatQuantity(seats.used, locale), limit: formatQuantity(seats.limit, locale) }) }}</span>
           <span
             v-if="freeRoleHint"
             data-testid="invite-free-role"

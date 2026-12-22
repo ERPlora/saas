@@ -9,7 +9,7 @@
   <section id="modulos" class="ep-section ep-section--center ep-section--divider">
     {% trans 'Build to fit' as eyebrow %}
     {% trans 'Turn on only the apps your business needs.' as title %}
-    {% blocktrans trimmed count counter=total_apps asvar sub %}{{ counter }} app. Turn it on and off without breaking anything. Switch between plans in one click.{% plural %}{{ counter }} apps. Turn them on and off without breaking anything. Switch between plans in one click.{% endblocktrans %}
+    {% blocktrans trimmed count n=total_apps with counter=total_apps|floatformat:"g" asvar sub %}{{ counter }} app. Turn it on and off without breaking anything. Switch between plans in one click.{% plural %}{{ counter }} apps. Turn them on and off without breaking anything. Switch between plans in one click.{% endblocktrans %}
     {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title sub=sub only %}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {% for app in chip_apps %}
@@ -20,7 +20,7 @@
     </div>
     <div class="mt-10 flex justify-center">
       <a href="{% url 'public:store' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-primary group">
-        <span>{% blocktrans trimmed count counter=total_apps %}Explore the {{ counter }} app{% plural %}Explore the {{ counter }} apps{% endblocktrans %}</span>
+        <span>{% blocktrans trimmed count n=total_apps with counter=total_apps|floatformat:"g" %}Explore the {{ counter }} app{% plural %}Explore the {{ counter }} apps{% endblocktrans %}</span>
         {% icon "lucide:arrow-right" css_class="transition-transform group-hover:translate-x-1" %}
       </a>
     </div>

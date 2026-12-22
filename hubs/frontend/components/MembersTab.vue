@@ -15,6 +15,7 @@ import {
   type DataTableActionEvent,
   type DataTableColumn,
   formatDateTime,
+  formatQuantity,
   InlineFeedback,
   StatusPill,
   type StatusPillSpec,
@@ -248,7 +249,7 @@ async function withdrawOffer(id: string): Promise<void> {
       class="members-seats"
       data-testid="members-seats"
     >
-      {{ $t('hubs.members.seats', { used: seats.used, limit: seats.limit }) }}
+      {{ $t('hubs.members.seats', { used: formatQuantity(seats.used, locale), limit: formatQuantity(seats.limit, locale) }) }}
     </p>
 
     <InlineFeedback

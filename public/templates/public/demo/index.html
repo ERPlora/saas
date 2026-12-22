@@ -61,7 +61,7 @@
                 <div>
                   <ion-card-title class="mb-2">{% trans "Your demo is running" %}</ion-card-title>
                   <p class="text-fg/65 m-0">
-                    <time datetime="{{ demo.expires_at|date:'c' }}">{% blocktrans trimmed count minutes=demo.minutes_left %}It ends in {{ minutes }} minute.{% plural %}It ends in {{ minutes }} minutes.{% endblocktrans %}</time>
+                    <time datetime="{{ demo.expires_at|date:'c' }}">{% blocktrans trimmed count n=demo.minutes_left with minutes=demo.minutes_left|floatformat:"g" %}It ends in {{ minutes }} minute.{% plural %}It ends in {{ minutes }} minutes.{% endblocktrans %}</time>
                   </p>
                 </div>
               </div>

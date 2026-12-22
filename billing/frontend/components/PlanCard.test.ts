@@ -312,7 +312,7 @@ describe('PlanCard', () => {
 
     it('says the assistant messages, after the features, and never WhatsApp messages', async () => {
       const s = await card({ plan: withMessages(1000), subscription: FREE_SUBSCRIPTION });
-      expect(quotas(s)).toEqual(['AI assistant: 1000 messages a month']);
+      expect(quotas(s)).toEqual(['AI assistant: 1,000 messages a month']);
       const items = s.wrapper.findAll('ion-item').map((item) => item.attributes('data-testid'));
       expect(items).toEqual(['plan-feature', 'plan-apps', 'plan-quota']);
       expect(s.wrapper.text()).not.toContain('WhatsApp');
@@ -328,7 +328,7 @@ describe('PlanCard', () => {
 
     it('in Spanish', async () => {
       const s = await card({ plan: withMessages(1000), locale: 'es' });
-      expect(quotas(s)).toEqual(['Asistente de IA: 1000 mensajes al mes']);
+      expect(quotas(s)).toEqual(['Asistente de IA: 1.000 mensajes al mes']);
     });
   });
 
@@ -352,7 +352,7 @@ describe('PlanCard', () => {
       expect(lines(s)).toEqual([
         ['plan-feature', 'Everything in Starter'],
         ['plan-apps', 'All the apps turned on at once'],
-        ['plan-quota', 'AI assistant: 1000 messages a month'],
+        ['plan-quota', 'AI assistant: 1,000 messages a month'],
         ['plan-domain', 'Your own domain for your website (www.yourbusiness.com)'],
         ['plan-feature', '15-day free trial'],
       ]);
