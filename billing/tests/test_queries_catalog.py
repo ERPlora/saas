@@ -240,11 +240,11 @@ class TestTheInternalPlans:
         """``payment-test`` caps at 40 apps: with fewer listed, its card says every app; with more, its number."""
         make_catalogue(40)
         (card,) = catalog(owner, marked)["internal_plans"]
-        assert (card["max_apps"], card["all_apps_at_once"]) == (40, True)
+        assert (card["max_apps"], card["all_apps_at_once"]) == (0, True)
 
         make_app("one_more")
         (card,) = catalog(owner, marked)["internal_plans"]
-        assert card["all_apps_at_once"] is False
+        assert (card["max_apps"], card["all_apps_at_once"]) == (40, False)
 
     def test_the_mark_is_of_the_business_not_of_its_owner(self, marked, owner):
         pay(marked)

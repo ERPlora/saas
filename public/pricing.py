@@ -24,8 +24,8 @@ public pages share (the home, the terms, ``/collaborate/``, ``/download/``).
 * the apps a business may choose to turn on at once (``max_apps``, the cap the Hub applies; the ones
   they require do not count) are a line of every card, right after what the plan includes, and a
   column of the table next to the devices and users (:func:`apps_at_once`), read from the row so the
-  admin is the one place to change them; 0, or a cap the catalogue does not reach, is every app, as
-  the operation says it (``all_apps_at_once``) for the panel and its assistant too. The switch answer says a downgrade over the plan's limits takes nothing away: the apps turned
+  admin is the one place to change them; 0 is every app, which is also how the operation gives a cap
+  the catalogue does not reach (``hubs.queries.plan_catalog.apps_at_once``). The switch answer says a downgrade over the plan's limits takes nothing away: the apps turned
   on stay on, the users and the files stay, and only adding more waits;
 * the custom domain of the business's public website (the app stays on erplora.com) is a line of the
   cards of the plans whose ``includes_custom_domain`` is true, after the messages a month, and a
@@ -42,7 +42,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.formats import number_format
-from django.utils.translation import get_language, ngettext, pgettext
+from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_safe
 from live.context import OperationContext, Scope
@@ -186,13 +186,6 @@ def apps_at_once(count: int, every_app: bool) -> str:
     ) % {"count": number_format(count, force_grouping=True)}
 
 
-def apps_at_once_label(count: int, every_app: bool) -> str:
-    """The table's cell of the same cap: the number, or ``Unlimited`` when it does not bind."""
-    if every_app:
-        return pgettext("apps turned on at once", "Unlimited")
-    return number_format(count, force_grouping=True)
-
-
 def _with_apps_at_once(features: list[str], line: str) -> list[str]:
     """``features`` with ``line`` right after the first one that says what the plan includes; staff word the rows as
     they like, so without one the line ends them."""
@@ -230,7 +223,7 @@ def plan_card(plan) -> dict[str, Any]:
     ]
     return {
         **plan.model_dump(),
-        "apps_label": apps_at_once_label(plan.max_apps, plan.all_apps_at_once),
+        "apps_label": plan.max_apps_label,
         "assistant_label": assistant,
         "display_features": [*own_features, *trial],
         "own_features": own_features,

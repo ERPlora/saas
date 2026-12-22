@@ -32,10 +32,11 @@ class PlanOut(Schema):
     #: Requests to the AI assistant the plan includes each month (one request = one message); 0 = none.
     assistant_messages_per_month: int
     #: Apps the business may choose to turn on at once, the ones they require aside (the cap the Hub applies);
-    #: 0 = no limit.
+    #: 0 = no limit, also for a cap the catalogue does not reach, which never stops anyone.
     max_apps: int
-    #: Whether the cap leaves every app of the catalogue within reach (0, or a cap the catalogue does not reach): the
-    #: screens then say every app, never the number.
+    #: The same cap in words: its number, or «Unlimited».
+    max_apps_label: str
+    #: Whether every app of the catalogue is within reach, so there is no limit to tell.
     all_apps_at_once: bool
     #: Whether the business's public website may go on a domain of its own (HUBS-F17); never the app.
     includes_custom_domain: bool

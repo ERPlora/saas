@@ -5,6 +5,8 @@ from typing import Any
 from uuid import UUID
 
 from django.utils import translation
+from django.utils.formats import number_format
+from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.operations import AI, operation
 
@@ -66,6 +68,19 @@ def cap_reaches_every_app(count: int, catalogue_size: int) -> bool:
     return count <= 0 or 0 < catalogue_size <= count
 
 
+def apps_at_once(plan: Plan, catalogue_size: int) -> dict[str, Any]:
+    """``plan``'s cap of apps turned on at once as every answer that carries a plan gives it, its words in the active
+    language. A cap that leaves every app within reach is given as no limit, never as its own number: the panel's
+    assistant repeats the number it reads («all of them, up to 40»)."""
+    every_app = cap_reaches_every_app(plan.max_apps, catalogue_size)
+    number = number_format(plan.max_apps, force_grouping=True)
+    return {
+        "max_apps": 0 if every_app else plan.max_apps,
+        "max_apps_label": pgettext("apps turned on at once", "Unlimited") if every_app else number,
+        "all_apps_at_once": every_app,
+    }
+
+
 def plan_card(plan: Plan, language: str, catalogue_size: int) -> dict[str, Any]:
     """A plan as ``hubs.plan.list`` gives it (``PlanOut``), in ``language``; ``catalogue_size`` is how many apps the
     catalogue lists."""
@@ -92,8 +107,7 @@ def plan_card(plan: Plan, language: str, catalogue_size: int) -> dict[str, Any]:
         "included_level_label": plan.included_level_label,
         "resources_label": plan.resources_label,
         "assistant_messages_per_month": plan.assistant_messages_per_month,
-        "max_apps": plan.max_apps,
-        "all_apps_at_once": cap_reaches_every_app(plan.max_apps, catalogue_size),
+        **apps_at_once(plan, catalogue_size),
         "includes_custom_domain": plan.includes_custom_domain,
         "upgrade_only": plan.upgrade_only,
         "internal_only": plan.internal_only,
@@ -108,8 +122,7 @@ def plan_ref(plan: Plan, catalogue_size: int) -> dict[str, Any]:
         "name": plan.translated("name"),
         "price_monthly": plan.price_monthly,
         "max_devices": plan.max_devices,
-        "max_apps": plan.max_apps,
-        "all_apps_at_once": cap_reaches_every_app(plan.max_apps, catalogue_size),
+        **apps_at_once(plan, catalogue_size),
     }
 
 

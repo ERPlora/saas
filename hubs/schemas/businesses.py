@@ -29,6 +29,7 @@ class PlanRefOut(Schema):
     #: As in ``PlanOut``: 0 = unlimited.
     max_devices: int
     max_apps: int
+    max_apps_label: str
     all_apps_at_once: bool
 
 

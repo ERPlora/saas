@@ -592,6 +592,11 @@ msgstr ""
 "Peticiones al asistente de IA que un negocio puede hacer cada mes (0 = "
 "ninguna)."
 
+#: queries/plan_catalog.py
+msgctxt "apps turned on at once"
+msgid "Unlimited"
+msgstr "Ilimitadas"
+
 #: models.py
 msgid "modules turned on"
 msgstr "módulos encendidos"
