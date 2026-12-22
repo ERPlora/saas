@@ -120,6 +120,8 @@ describe('eslint config', () => {
       expect(await boxlessFields(`<${tag} fill="outline" />`), tag).toEqual([expect.stringContaining('mode="md"')]);
       expect(await boxlessFields(`<${tag} fill="outline" mode="md" />`), tag).toEqual([]);
     }
+    expect(await boxlessFields('<ion-input :fill="wide ? \'outline\' : undefined" />')).toHaveLength(1);
+    expect(await boxlessFields('<ion-input fill="outline" mode="ios" />')).toHaveLength(1);
     expect(await boxlessFields('<ion-button fill="outline" />')).toEqual([]);
   });
 
