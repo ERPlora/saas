@@ -12,6 +12,10 @@
 //   person said no;
 // - one billing detail of a business (`correo de facturación de`, `billing email of`, `quita el NIF de facturación de`, `remove
 //   the billing tax ID of`): reads the businesses for its id, then asks for `hubs__billing_profile__update` with it alone;
+// - the time zone of a business (`pon <business> en hora de Canarias`, `put <business> on Canary time`), its web address
+//   (`cambia la dirección web de <business> a`, `change the web address of <business> to`) or deleting it (`elimina
+//   <business>`, `delete <business>`): reads the businesses for its id, then asks for that write
+//   (assistant-card-business.spec.ts);
 // - check a business and leave it running if it already is (`comprueba <business> y`, `check <business> and`): reads
 //   the businesses with a working note in English beside the read (`WORKING_NOTE`, as the real model writes it whatever
 //   the person's language), then says it is already created and running, changing nothing (assistant-read-only.spec.ts);
@@ -101,6 +105,18 @@ function payerChangeOf(question: string): { business: string; change: Record<str
   if (email) return { business: email[1], change: { billing_email: email[2] } };
   const cleared = /\b(?:quita el NIF de facturación de|remove the billing tax ID of)\s+(.+)$/i.exec(question);
   return cleared && { business: cleared[1], change: { tax_id: '' } };
+}
+
+/** The write on one business the question asks for, with what goes beside its id, or null. */
+function businessWriteOf(question: string): { business: string; tool: string; data: Record<string, string>; idKey?: string } | null {
+  const payer = payerChangeOf(question);
+  if (payer) return { business: payer.business, tool: 'hubs__billing_profile__update', data: payer.change, idKey: 'hub_id' };
+  const zone = /\b(?:pon|put)\s+(.+?)\s+(?:en hora de Canarias|on Canary time)$/i.exec(question);
+  if (zone) return { business: zone[1], tool: 'hubs__business__update', data: { timezone: 'Atlantic/Canary' } };
+  const address = /\b(?:cambia la dirección web de|change the web address of)\s+(.+?)\s+(?:a|to)\s+(\S+)$/i.exec(question);
+  if (address) return { business: address[1], tool: 'hubs__business__change_address', data: { slug: address[2] } };
+  const deleted = /^(?:elimina|delete)\s+(.+)$/i.exec(question);
+  return deleted && { business: deleted[1], tool: 'hubs__business__delete', data: { confirm_name: deleted[1] } };
 }
 
 /** The business the question asks to check («Comprueba X y déjalo funcionando», «Check X and leave it running»), or null. */
@@ -221,11 +237,10 @@ function afterBusinesses({ result, question, es }: ToolTurn): Answer {
     if (id) return call('billing__plan__cancel', { hub_id: id });
     return noBusinessCalled(cancelled, es);
   }
-  const payer = payerChangeOf(question);
-  if (payer) {
-    const id = businessId(result, payer.business);
-    if (id) return call('hubs__billing_profile__update', { hub_id: id, ...payer.change });
-    return noBusinessCalled(payer.business, es);
+  const write = businessWriteOf(question);
+  if (write) {
+    const id = businessId(result, write.business);
+    return id ? call(write.tool, { [write.idKey ?? 'id']: id, ...write.data }) : noBusinessCalled(write.business, es);
   }
   const checked = checkOf(question);
   if (checked) return businessId(result, checked) ? stillRunning(checked, es) : noBusinessCalled(checked, es);
@@ -276,7 +291,7 @@ function answerToQuestion(question: string, es: boolean): Answer {
   const create = /\b(?:crea|create)\b.*?(?:llamado|called)\s+«?([^»?.]+)»?/i.exec(question);
   if (create) return call('hubs__business__create', { name: create[1].trim(), country: 'ES' });
   if (checkOf(question)) return noted(WORKING_NOTE, call('hubs__business__list', {}));
-  if (cancelOf(question) || payerChangeOf(question) || invitationOf(question)) return call('hubs__business__list', {});
+  if ([cancelOf, businessWriteOf, invitationOf].some((asks) => asks(question))) return call('hubs__business__list', {});
   if (OTHER_LANGUAGE.test(question)) return call('accounts__preferences__update', { language: es ? 'en' : 'es' });
   const surname = SURNAME.exec(question);
   if (surname) return call('accounts__profile__update', { last_name: surname[1].trim() });

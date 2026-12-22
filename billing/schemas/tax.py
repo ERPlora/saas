@@ -8,6 +8,8 @@ from typing import Annotated, Literal
 from ninja import Field, Schema
 from pydantic import AfterValidator
 
+from base.card_marks import COUNTRY, said_as
+
 #: The verdict a VAT number gets (``billing.services.vat_clearance.clear_tax_id_for_stripe``):
 #: ``verified`` (VIES confirmed it, with proof: reverse charge), ``invalid`` (not in VIES),
 #: ``unavailable`` (VIES could not answer, or answered without proof), ``national`` (ERPlora's own
@@ -37,6 +39,7 @@ class VatCheckIn(Schema):
     country: CountryCode | Literal[""] = Field(
         "",
         description="ISO 3166-1 alpha-2 of the payer, for a number typed without its prefix.",
+        json_schema_extra=said_as(COUNTRY),
     )
 
 

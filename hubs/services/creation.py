@@ -80,7 +80,8 @@ SLUG_ATTEMPTS = 20
         description=(
             "Creates a business on the Free plan with its address. An account has one free business, and whether one "
             "more fits is for this tool to say: call it, never refuse on your own. With no room it answers "
-            "hubs.free_hub_limit: Change the plan of that business to create another one."
+            "hubs.free_hub_limit: Change the plan of that business to create another one. business_type is the code "
+            "`hubs__business_type__list` gives, never its name; leave it out when none fits."
         ),
         risk="high",
         # Its card only comes if the write would run: it has nothing more to show.

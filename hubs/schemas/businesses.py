@@ -6,10 +6,12 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
+from base.card_marks import OFF_CARD, WEB_ADDRESS, said_as
 from base.ordering import sorts
-from hubs.schemas.common import Country, HubRefOut, LocalPath, Name, Page, PageIn, Role, TimeZone
+from hubs.schemas.common import BusinessId, Country, HubRefOut, LocalPath, Name, Page, PageIn, Role, TimeZone
 from hubs.schemas.hub_callbacks import HubMaintenanceOut
 from hubs.schemas.hub_usage import UsageOut
 from hubs.schemas.invitations import InvitationOut
@@ -173,7 +175,7 @@ class BusinessDetailOut(Schema):
 class BusinessUpdateIn(Schema):
     """Only the fields sent change; ``null`` leaves a field as it is."""
 
-    id: UUID
+    id: BusinessId
     name: Name | None = None
     #: Read-only once the business is ready (``country_locked``): a change is the 409 ``hubs.country_locked``.
     country: Country | None = Field(
@@ -186,14 +188,19 @@ class BusinessUpdateIn(Schema):
 class BusinessAddressIn(Schema):
     """The new web address of the business, ``<slug>.erplora.com`` (only its owner changes it)."""
 
-    id: UUID
-    slug: str = Field(max_length=63, description="Lowercase letters, digits and hyphens; checked as the Hub checks it.")
+    id: BusinessId
+    slug: str = Field(
+        max_length=63,
+        title=gettext_noop("Web address"),
+        description="Lowercase letters, digits and hyphens; checked as the Hub checks it.",
+        json_schema_extra=said_as(WEB_ADDRESS),
+    )
 
 
 class BusinessDeleteIn(Schema):
-    id: UUID
-    #: The business's name, typed again: deleting is not one click away.
-    confirm_name: str = Field(max_length=120)
+    id: BusinessId
+    #: The business's name, typed again: deleting is not one click away. The assistant's card already says the business.
+    confirm_name: str = Field(max_length=120, json_schema_extra={OFF_CARD: True})
 
 
 class BusinessOpenIn(Schema):

@@ -8,9 +8,11 @@ from live.context import OperationContext
 from live.errors import Conflict, OperationError
 from live.operations import INTERNAL, operation
 
+from base.refusals import fields_refused
 from hubs.models import Hub, Plan
 from hubs.queries.access_control import Role, account_of
 from hubs.queries.plan_catalog import free_plan
+from hubs.queries.taxonomy import business_type_for
 from hubs.schemas.signup import BusinessCreateCheckIn, BusinessCreateCheckOut
 
 
@@ -82,10 +84,13 @@ def refuse_full_free_quota(user, excluding: UUID | None = None) -> None:
 )
 def business_create_check(ctx: OperationContext, params: BusinessCreateCheckIn) -> dict:
     """Refuses as ``hubs.business.create`` refuses, before its card asks anybody to confirm it (ASSISTANT-F25):
-    the assistant hears why and nobody confirms a business that was never going to be created. It locks nothing and
+    the assistant hears why and nobody confirms a business that was never going to be created, nor a
+    type that is not of the list, which the write drops (a form may be cached with an old one). It locks nothing and
     the write checks again under its lock."""
     user = account_of(ctx)
     plan_of_a_new_business()
     refuse_staff(user)
     refuse_full_free_quota(user)
+    if params.business_type and business_type_for(params.business_type) is None:
+        raise fields_refused({"business_type": _("Choose one of the business types of the list, by its code.")})
     return {}

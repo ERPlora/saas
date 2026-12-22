@@ -1639,3 +1639,28 @@ msgstr "origen"
 
 msgid "origins"
 msgstr "orígenes"
+
+#: accounts/schemas.py
+msgid "Session"
+msgstr "Sesión"
+
+#: accounts/devices.py
+msgid "Windows PC"
+msgstr "PC con Windows"
+
+#: accounts/devices.py
+msgid "Linux PC"
+msgstr "PC con Linux"
+
+#: accounts/devices.py
+msgid "Unknown device"
+msgstr "Dispositivo desconocido"
+
+#: accounts/devices.py
+msgid "Unknown browser"
+msgstr "Navegador desconocido"
+
+#: accounts/devices.py
+#, python-format
+msgid "ERPlora app %(version)s"
+msgstr "App ERPlora %(version)s"
