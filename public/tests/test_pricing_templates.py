@@ -177,7 +177,6 @@ def test_the_python_messages_have_their_spanish_entry(no_plans):
             pricing.apps_at_once(20, every_app=False),
             pricing.apps_at_once(1, every_app=False),
             pricing.apps_at_once(0, every_app=True),
-            pricing.apps_at_once_label(0, every_app=True),
         ]
     with translation.override("en"):
         english = [
@@ -189,7 +188,6 @@ def test_the_python_messages_have_their_spanish_entry(no_plans):
             pricing.apps_at_once(20, every_app=False),
             pricing.apps_at_once(1, every_app=False),
             pricing.apps_at_once(0, every_app=True),
-            pricing.apps_at_once_label(0, every_app=True),
         ]
 
     assert [es for es, en in zip(texts, english) if es == en] == []

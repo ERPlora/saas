@@ -3603,10 +3603,6 @@ msgid_plural "Up to %(count)s apps turned on at once"
 msgstr[0] "Hasta %(count)s app activada a la vez"
 msgstr[1] "Hasta %(count)s apps activadas a la vez"
 
-msgctxt "apps turned on at once"
-msgid "Unlimited"
-msgstr "Ilimitadas"
-
 msgid "AI assistant"
 msgstr "Asistente de IA"
 

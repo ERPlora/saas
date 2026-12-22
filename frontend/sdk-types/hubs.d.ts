@@ -58,9 +58,9 @@ export interface PlanRefOut {
   price_monthly: string;
   /** 0 = unlimited. */
   max_devices: number;
-  /** 0 = unlimited. */
+  /** As in `PlanOut`, the three. */
   max_apps: number;
-  /** As in `PlanOut`. */
+  max_apps_label: string;
   all_apps_at_once: boolean;
 }
 
