@@ -230,6 +230,16 @@ describe('PlanCard', () => {
       expect(s.text('plan-keep').exists()).toBe(true);
     });
 
+    it('annual to another plan paid monthly says the plan and the billing it moves to', async () => {
+      const yearly = subscription({
+        plan: 'standard',
+        billing_interval: 'year',
+        scheduled_change: { plan: 'starter', interval: 'month', starts_at: '2026-10-31T12:00:00Z' },
+      });
+      const s = await card({ plan: STANDARD, period: 'year', subscription: yearly, scheduledPlanName: 'Starter' });
+      expect(s.text('plan-note').text()).toBe('Downgrade scheduled: Standard billed annually until Oct 31, 2026, then Starter billed monthly.');
+    });
+
     it('keeping it charges nothing: an unpaid invoice does not stop it', async () => {
       const s = await card({ plan: STANDARD, subscription: waiting, block: 'unpaid', scheduledPlanName: 'Starter' });
       expect((s.text('plan-keep').element as unknown as { disabled: boolean }).disabled).toBe(false);

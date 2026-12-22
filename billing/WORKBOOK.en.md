@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:78a4b3d655982c482f95e78eb82d09c03e706594bf1794e2b12ff8d0bfffea4e -->
+<!-- generated from WORKBOOK.md sha256:9f0bdc2f3ff5d73e9c20ec40ed82896cf57a3b402dc5269f7658b499354ef5ae -->
 
 ## What it is for and who it is for
 
@@ -335,7 +335,7 @@ Screen: Store, Change plan
 Steps:
 1. In **Store › Plans** of a business that already pays, the owner taps "Change to …", "Change to annual · …" or "Change to monthly · …".
 2. The dialog works out what is charged today ("Working out what is charged today…") and shows "Today (prorated)", the VAT, the "Total today" and what will be charged "Afterwards", with the note that the modules stay the same.
-3. An upgrade is confirmed with "Pay … and change": it is charged at once with the saved card and the business moves to the new plan at once. A downgrade (a cheaper plan, or annual to monthly) charges nothing today: it moves to the new plan at the end of the paid period, and **Billing › Subscriptions** says "Changes to … on …" and its next invoice is already that plan's. Until that date it is undone with "Keep the plan", on that row and on the card of the current plan in the Store (BILLING-F14).
+3. An upgrade is confirmed with "Pay … and change": it is charged at once with the saved card and the business moves to the new plan at once. A downgrade (a cheaper plan, or annual to monthly) charges nothing today: it moves to the new plan at the end of the paid period, and **Billing › Subscriptions** says, as the card of the current plan in the Store, "Downgrade scheduled: … until …, then …", with the billing if it changes too ("… billed annually until …, then monthly", or "… then … billed monthly" if the plan changes as well), and its next invoice is already that plan's. Until that date it is undone with "Keep the plan", on that row and on the card of the current plan in the Store (BILLING-F14).
 4. Notice: "… is now on …" (or "…, paid annually"); a downgrade, which waits, says "… moves to … on …" (or "… moves to …, billed monthly, on …").
 In: the new plan and period and the business's subscription with its card; when the period changes, each module's price changes too.
 Out: the plan changed (`billing.plan.changed`) or the downgrade scheduled (`billing.plan.change_scheduled`), with the table's VAT on each line, and the new plan sent to the business.
@@ -375,10 +375,10 @@ Status: done
 Actor: paying owner
 Screen: Billing › Subscriptions, Store
 Steps:
-1. On the row of a business with its plan cancelled or with a downgrade scheduled ("Changes to … on …"), the owner taps "Keep the plan". In the Store, the card of the current plan says "Cancelled: … until … and then Free" or "Downgrade scheduled: … until … and then …", with "Keep the plan"; the card of the plan it moves to says "The business moves to … on …", with no button.
+1. On the row of a business with its plan cancelled or with a downgrade scheduled ("Downgrade scheduled: … until …, then …"), the owner taps "Keep the plan". In the Store, the card of the current plan says "Cancelled: … until … and then Free" or the same as the row of the downgrade, with "Keep the plan"; the card of the plan it moves to says "The business moves to … on …", with no button.
 2. Notice: "… stays on …" or "… is kept: it renews on …". The row has a next invoice again.
 In: the subscription with its end marked or with its downgrade scheduled.
-Out: the subscription renews again in Stripe, with the status Stripe says (`billing.plan.kept`); a scheduled downgrade is undone and the row stops saying "Changes to … on …". The answer carries the next invoice of the plan it stays on, with its date and its amount with VAT, as the row does: it is the one the panel's assistant gives after keeping the plan (ASSISTANT-F25), never the undone downgrade's.
+Out: the subscription renews again in Stripe, with the status Stripe says (`billing.plan.kept`); a scheduled downgrade is undone and the row stops saying "Downgrade scheduled: …". The answer carries the next invoice of the plan it stays on, with its date and its amount with VAT, as the row does: it is the one the panel's assistant gives after keeping the plan (ASSISTANT-F25), never the undone downgrade's.
 If it fails: with an unpaid invoice, a cancelled plan is not kept: it is paid first (a plan is not recovered without paying it). A scheduled downgrade is undone even with an unpaid invoice: it charges nothing and hands back no plan that was lost. Keeping a plan that was neither cancelled nor had a downgrade changes nothing.
 Involved: none
 

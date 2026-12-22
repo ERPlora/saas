@@ -353,7 +353,7 @@ Pantalla: Tienda, Cambiar de plan
 Pasos:
 1. En **Tienda › Planes** de un negocio que ya paga, el propietario pulsa «Cambiar a …», «Cambiar a anual · …» o «Cambiar a mensual · …».
 2. El diálogo calcula lo que se cobra hoy («Calculando lo que se cobra hoy…») y enseña «Hoy (prorrateado)», el IVA, el «Total hoy» y lo que se cobrará «Después», con la nota de que los módulos siguen igual.
-3. Una subida se confirma con «Pagar … y cambiar»: se cobra ya con la tarjeta guardada y el negocio pasa al plan nuevo en el acto. Una bajada (un plan más barato, o de anual a mensual) no cobra nada hoy: pasa al plan nuevo al final del periodo pagado, y **Facturación › Suscripciones** dice «Cambia a … el …» y su próxima factura ya es la de ese plan. Hasta esa fecha se deshace con «Mantener el plan», en esa fila y en la tarjeta del plan actual de la Tienda (BILLING-F14).
+3. Una subida se confirma con «Pagar … y cambiar»: se cobra ya con la tarjeta guardada y el negocio pasa al plan nuevo en el acto. Una bajada (un plan más barato, o de anual a mensual) no cobra nada hoy: pasa al plan nuevo al final del periodo pagado, y **Facturación › Suscripciones** dice, como la tarjeta del plan actual de la Tienda, «Bajada programada: … hasta el … y después …», con el periodo si también cambia («… con pago anual hasta el … y después mensual», o «… y después … con pago mensual» si además cambia el plan), y su próxima factura ya es la de ese plan. Hasta esa fecha se deshace con «Mantener el plan», en esa fila y en la tarjeta del plan actual de la Tienda (BILLING-F14).
 4. Aviso: «… ya está en …» (o «…, con pago anual»); una bajada, que espera, avisa «… pasa a … el …» (o «… pasa a …, con pago mensual, el …»).
 Entra: el plan y el periodo nuevos y la suscripción del negocio con su tarjeta; al cambiar de periodo, también cambia el precio de cada módulo.
 Sale: el plan cambiado (`billing.plan.changed`) o la bajada programada (`billing.plan.change_scheduled`), con el IVA de la tabla en cada línea, y el plan nuevo enviado al negocio.
@@ -393,10 +393,10 @@ Estado: hecho
 Actor: propietario que paga
 Pantalla: Facturación › Suscripciones, Tienda
 Pasos:
-1. En la fila de un negocio con el plan cancelado o con una bajada programada («Cambia a … el …»), el propietario pulsa «Mantener el plan». En la Tienda, la tarjeta del plan actual dice «Cancelado: … hasta el … y después Gratis» o «Bajada programada: … hasta el … y después …», con «Mantener el plan»; la tarjeta del plan al que se baja dice «El negocio pasa a … el …», sin botón.
+1. En la fila de un negocio con el plan cancelado o con una bajada programada («Bajada programada: … hasta el … y después …»), el propietario pulsa «Mantener el plan». En la Tienda, la tarjeta del plan actual dice «Cancelado: … hasta el … y después Gratis» o lo mismo que la fila de la bajada, con «Mantener el plan»; la tarjeta del plan al que se baja dice «El negocio pasa a … el …», sin botón.
 2. Aviso: «… sigue en …» o «… se mantiene: se renovará el …». La fila vuelve a tener próxima factura.
 Entra: la suscripción con su final marcado o con su bajada programada.
-Sale: la suscripción vuelve a renovarse en Stripe, con el estado que diga Stripe (`billing.plan.kept`); una bajada programada se deshace y la fila deja de decir «Cambia a … el …». La respuesta trae la próxima factura del plan que queda, con su fecha y su importe con IVA, como la fila: es la que da el asistente del panel tras mantener el plan (ASSISTANT-F25), nunca la de la bajada deshecha.
+Sale: la suscripción vuelve a renovarse en Stripe, con el estado que diga Stripe (`billing.plan.kept`); una bajada programada se deshace y la fila deja de decir «Bajada programada: …». La respuesta trae la próxima factura del plan que queda, con su fecha y su importe con IVA, como la fila: es la que da el asistente del panel tras mantener el plan (ASSISTANT-F25), nunca la de la bajada deshecha.
 Si falla: con una factura sin pagar, un plan cancelado no se mantiene: primero se paga (no se recupera un plan sin pagarlo). Una bajada programada sí se deshace con una factura sin pagar: no cobra nada ni devuelve un plan que se haya perdido. Mantener un plan que no estaba cancelado ni tenía una bajada no cambia nada.
 Implicados: ninguno
 

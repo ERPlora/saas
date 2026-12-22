@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n';
 import type { PlanOut } from '../../../frontend/sdk-types/hubs-catalog';
 import type { BillingInterval, StoreSubscriptionOut } from '../../../frontend/sdk-types/store';
 import { formatDate, formatEuros } from '../format';
+import { scheduledChangeText } from '../scheduled-change';
 import { type Block, isFree } from '../store';
 
 const props = defineProps<{
@@ -188,16 +189,9 @@ const checklistItems = computed(() => lines.value.map((line) => ({ text: line.te
 function ownPlanNote(): string | null {
   if (cancelling.value) return t('billing.plans.cancelled', { plan: props.plan.name, date: periodEnd.value });
   const waiting = scheduled.value;
-  if (!waiting) return null;
-  if (waiting.plan === props.plan.slug) {
-    return t('billing.plans.scheduledBilling', {
-      plan: props.plan.name,
-      from: t(`billing.plans.periodName.${props.subscription?.billing_interval ?? 'year'}`),
-      date: scheduledFrom.value,
-      to: t(`billing.plans.periodName.${waiting.interval}`),
-    });
-  }
-  return t('billing.plans.scheduled', { plan: props.plan.name, date: scheduledFrom.value, next: props.scheduledPlanName || waiting.plan });
+  if (!waiting || !props.subscription) return null;
+  const paid = { slug: props.plan.slug, name: props.plan.name, interval: props.subscription.billing_interval };
+  return scheduledChangeText({ t, locale: locale.value }, paid, { ...waiting, name: props.scheduledPlanName || waiting.plan });
 }
 
 /** The card of a plan the business moves or may move to: the downgrade's date, Free's date, a trial's days. */
