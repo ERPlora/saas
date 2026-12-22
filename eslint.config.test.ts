@@ -41,6 +41,12 @@ async function deprecatedSlots(code: string, filePath: string): Promise<string[]
     .map((m) => code.split('\n')[m.line - 1].trim().split(/[\s>]/)[0]);
 }
 
+/** What the lint says of the fields of the page `template` that would draw no box. */
+async function boxlessFields(template: string): Promise<string[]> {
+  const [result] = await eslint.lintText(`<template>${template}</template>\n`, { filePath: 'accounts/frontend/pages/Page.vue' });
+  return result.messages.filter((m) => m.ruleId === 'vue/no-restricted-syntax').map((m) => m.message);
+}
+
 describe('eslint config', () => {
   // The first lint loads the config and, through it, typescript-eslint, TypeScript, eslint-plugin-vue and its
   // parser: about a thousand modules, once per run (the config is evaluated once; every later lint takes
@@ -107,6 +113,14 @@ describe('eslint config', () => {
       '',
     ].join('\n');
     expect(await deprecatedSlots(code, 'accounts/frontend/pages/Page.vue')).toEqual(['<ok-button']);
+  });
+
+  it("fails a field that asks for a box outside Ionic's md mode, the only one that draws it", async () => {
+    for (const tag of ['ion-input', 'ion-select', 'ion-textarea', 'IonInput']) {
+      expect(await boxlessFields(`<${tag} fill="outline" />`), tag).toEqual([expect.stringContaining('mode="md"')]);
+      expect(await boxlessFields(`<${tag} fill="outline" mode="md" />`), tag).toEqual([]);
+    }
+    expect(await boxlessFields('<ion-button fill="outline" />')).toEqual([]);
   });
 
   it.each(['@erplora/ui/testing/mail', '@erplora/ui/testing'])(
