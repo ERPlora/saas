@@ -73,7 +73,7 @@ class TaxPreviewIn(Schema):
         decimal_places=2,
         description="Net price in euros.",
     )
-    category: Literal["plan", "module"] = "plan"
+    category: Literal["plan", "module"] = Field("plan", json_schema_extra={"choices_of": "item_kind"})
 
 
 class TaxPreviewOut(Schema):

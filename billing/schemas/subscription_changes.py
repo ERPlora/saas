@@ -7,7 +7,7 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
-from billing.schemas.common import Interval, ModuleSlug
+from billing.schemas.common import OF_INTERVAL, Interval, ModuleSlug
 
 
 class PlanChangeIn(Schema):
@@ -38,7 +38,7 @@ class ScheduledChangeOut(Schema):
     """A plan change that starts with the next period (a downgrade)."""
 
     plan: str
-    interval: Interval
+    interval: Interval = Field(json_schema_extra=OF_INTERVAL)
     starts_at: datetime
 
 
