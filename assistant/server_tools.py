@@ -1,7 +1,7 @@
 """The tools erplora.com runs itself in a turn: their result goes back to the model and the Hub never
 sees the call; every other tool of the turn is the Hub's, which runs it.
 
-- ``current_datetime``: today's date, time and weekday in UTC. Always offered.
+- ``current_datetime``: today's date, time and weekday on the clock of a time zone, UTC's without one. Always offered.
 - ``currency_rate``: what a currency is worth in another, at the European Central Bank's reference rate of its date
   (Frankfurter, free and without a key). Always offered. Only codes leave for it, never anything of the person's.
 - ``web_search``: the public web (Brave Search; its key, ``BRAVE_SEARCH_API_KEY``, comes from the environment). Without
@@ -46,6 +46,7 @@ from django_ratelimit.core import get_usage
 
 from assistant.providers.base import ToolSpec
 from base import tls
+from base.assistant_clock import zone_of
 
 logger = logging.getLogger(__name__)
 
@@ -119,7 +120,15 @@ def arguments_of(raw: str) -> dict:
 
 async def current_datetime(arguments: dict) -> dict:
     now = datetime.now(UTC).replace(microsecond=0)
-    return {"utc": now.isoformat(), "date": now.date().isoformat(), "weekday": now.strftime("%A")}
+    zone = zone_of(arguments.get("time_zone"))
+    there = now.astimezone(zone)
+    return {
+        "utc": now.isoformat(),
+        "time_zone": zone.key,
+        "local": there.isoformat(),
+        "date": there.date().isoformat(),
+        "weekday": there.strftime("%A"),
+    }
 
 
 # --- A provider's call ---------------------------------------------------------------------------------------------
@@ -313,8 +322,14 @@ TOOLS = {
     "current_datetime": ServerTool(
         ToolSpec(
             "current_datetime",
-            "Today's date, time and weekday in UTC. Use it for anything that depends on today.",
-            {"type": "object", "properties": {}},
+            "Today's date, time and weekday on the clock of `time_zone`, UTC without it. Use it for anything that depends "
+            "on today.",
+            {
+                "type": "object",
+                "properties": {
+                    "time_zone": {"type": "string", "description": "The person's time zone, by its IANA name: Europe/Madrid."}
+                },
+            },
         ),
         current_datetime,
     ),
