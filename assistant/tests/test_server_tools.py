@@ -15,6 +15,7 @@ import logging
 import socket
 from datetime import UTC, datetime
 from urllib.parse import parse_qs, urlsplit
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
@@ -149,6 +150,20 @@ class TestTheDate:
 
     def test_it_ignores_whatever_it_is_given(self):
         assert "utc" in run("current_datetime", "not json")
+
+    def test_in_a_time_zone_it_says_that_clocks_date_time_and_weekday_too(self):
+        result = run("current_datetime", {"time_zone": "Pacific/Auckland"})
+
+        there = datetime.fromisoformat(result["local"])
+        assert there == datetime.fromisoformat(result["utc"])
+        assert there.utcoffset() == there.astimezone(ZoneInfo("Pacific/Auckland")).utcoffset()
+        assert result["time_zone"] == "Pacific/Auckland"
+        assert (result["date"], result["weekday"]) == (there.date().isoformat(), there.strftime("%A"))
+
+    def test_a_time_zone_nobody_knows_is_utc_and_says_so(self):
+        result = run("current_datetime", {"time_zone": "Mars/Olympus"})
+
+        assert (result["time_zone"], result["local"]) == ("UTC", result["utc"])
 
 
 class TestTheRate:

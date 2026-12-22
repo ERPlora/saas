@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from types import SimpleNamespace
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
@@ -45,6 +46,7 @@ from live.operations import get as get_operation
 from assistant import turn as gateway
 from assistant.schemas import Caller
 from base import navigation
+from base.assistant_clock import UTC
 from base.assistant_frames import ALLOWANCE, GatewayAnswer
 from base.assistant_offer import with_id_sources
 from base.assistant_rows import listed_names
@@ -230,11 +232,13 @@ def card(op: Operation, arguments: dict, ctx: OperationContext, conversation: It
 
 @dataclass(frozen=True)
 class Account:
-    """The account a turn serves, as its instructions name it: its name and email (or its email), and its businesses'
-    names, which a person writes without saying they are businesses («switch Base Camp to Spanish»)."""
+    """The account a turn serves, as its instructions name it: its name and email (or its email), its businesses'
+    names, which a person writes without saying they are businesses («switch Base Camp to Spanish»), and the clock its
+    hours are told on (``base.assistant_clock``)."""
 
     label: str
     businesses: tuple[str, ...] = ()
+    zone: ZoneInfo = UTC
 
 
 def account_of(ctx: OperationContext) -> Account:

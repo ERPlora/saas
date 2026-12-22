@@ -19,6 +19,8 @@
 //   then the people of the first (`hubs__member__list`), and asks for `hubs__member__cancel` with that person's row;
 // - the panel in the other language (`panel en inglés`, `panel to Spanish`): asks for `accounts__preferences__update`;
 // - the surname of the account (`mi apellido es`, `my surname is`): asks for `accounts__profile__update` with it alone;
+// - since when this session is open (`desde qué hora`, `since what time`): reads the sessions (`accounts__session__list`), then
+//   says the hour of this one as the tool gives it (assistant-local-time.spec.ts);
 // - what a currency is worth (`dólar`, `dollar`): asks for erplora.com's `currency_rate`, then gives it naming no source;
 // - a law (`ley`, `law`): asks for erplora.com's `web_search`, then answers naming no source; a law and the businesses,
 //   searches the web and then reads the businesses, so the turn goes on after the web (assistant-report.spec.ts);
@@ -185,6 +187,9 @@ const OTHER_LANGUAGE = /\bpanel (?:en inglés|to Spanish)/i;
 /** The account's surname: «Mi apellido es Batería Llorente», «My surname is Battery-Lowe». */
 const SURNAME = /\b(?:mi apellido es|my surname is)\s+(.+)/i;
 
+/** Since when this session is open: «¿Desde qué hora tengo abierta esta sesión?», «Since what time is this session open?». */
+const SINCE = /desde qué hora|since what time/i;
+
 interface ToolTurn {
   /** What the tool answered. */
   result: string;
@@ -254,6 +259,13 @@ function afterMembers({ result, question, es }: ToolTurn): Answer {
   return text(es ? `${person} no tiene ninguna invitación.` : `${person} has no invitation.`);
 }
 
+/** The hour of this session as the tool wrote it: what a model repeats. */
+function afterSessions({ result, es }: ToolTurn): Answer {
+  const { rows } = JSON.parse(result) as { rows: { created_at: string; is_current: boolean }[] };
+  const hour = rows.find((row) => row.is_current)?.created_at.slice(11, 16);
+  return text(es ? `Desde las ${hour}.` : `Since ${hour}.`);
+}
+
 function afterAnyTool({ result, es }: ToolTurn): Answer {
   return text(refused(result) ? (es ? 'No lo he hecho.' : 'I did not do it.') : es ? 'Hecho.' : 'Done.');
 }
@@ -264,6 +276,7 @@ function afterPlanCancel(turn: ToolTurn): Answer {
 }
 
 const AFTER_TOOL = new Map<string, (turn: ToolTurn) => Answer>([
+  ['accounts__session__list', afterSessions],
   ['currency_rate', afterRate],
   ['web_search', afterSearch],
   ['hubs__business__list', afterBusinesses],
@@ -278,6 +291,7 @@ function answerToQuestion(question: string, es: boolean): Answer {
   if (checkOf(question)) return noted(WORKING_NOTE, call('hubs__business__list', {}));
   if (cancelOf(question) || payerChangeOf(question) || invitationOf(question)) return call('hubs__business__list', {});
   if (OTHER_LANGUAGE.test(question)) return call('accounts__preferences__update', { language: es ? 'en' : 'es' });
+  if (SINCE.test(question)) return call('accounts__session__list', {});
   const surname = SURNAME.exec(question);
   if (surname) return call('accounts__profile__update', { last_name: surname[1].trim() });
   // A law first: asked with the businesses too, the businesses come after the search (`afterSearch`).

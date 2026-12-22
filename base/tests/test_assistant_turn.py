@@ -13,9 +13,10 @@ without a session). The provider is the local fake (``fake_provider``), never a 
 """
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
+from allauth.usersessions.models import UserSession
 from django.utils import timezone
 from live import assistant as assistant_shared
 from live.assistant import risk
@@ -316,6 +317,43 @@ class TestARead:
             and "erplora.com" in system["content"]
             and "lena@example.com" in system["content"]
         )
+
+
+class TestTheHoursOfARead:
+    """The model repeats an hour as it reads it: it reads it on the clock the browser says, the one of the screens."""
+
+    def sessions_read(self, client, account, fake_provider, query: str) -> tuple[dict, str]:
+        """This session, opened at 12:41 UTC, as the model reads it in a turn sent to ``TURN`` with ``query``, and its
+        instructions."""
+        UserSession.objects.create(
+            user=account,
+            session_key=client.session.session_key,
+            ip="81.33.10.4",
+            user_agent="Mozilla/5.0",
+            created_at=datetime(2026, 12, 22, 12, 41, tzinfo=UTC),
+        )
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Desde esa hora."))
+        call = {"call_id": "c1", "name": "accounts__session__list", "arguments": "{}"}
+        body = {"messages": [ask("¿Desde qué hora tengo abierta la sesión?")], "pending": [call]}
+
+        frames(client.post(f"{TURN}{query}", json.dumps(body), content_type="application/json", HTTP_HOST=HOST))
+
+        messages = model_requests(fake_provider)[-1].body["messages"]
+        read = json.loads(next(message for message in messages if message["role"] == "tool")["content"])
+        return read["rows"][0], messages[0]["content"]
+
+    def test_they_are_on_the_clock_of_the_browser(self, signed_in, account, answering, fake_provider):
+        row, instructions = self.sessions_read(signed_in, account, fake_provider, "?time_zone=Europe%2FMadrid")
+
+        assert row["created_at"] == "2026-12-22T13:41:00+01:00"
+        assert "on the clock of Europe/Madrid" in instructions
+
+    @pytest.mark.parametrize("query", ["", "?time_zone=Mars%2FOlympus"])
+    def test_without_a_known_zone_they_are_utcs_and_the_model_knows_it(self, signed_in, account, answering, fake_provider, query):
+        row, instructions = self.sessions_read(signed_in, account, fake_provider, query)
+
+        assert row["created_at"] == "2026-12-22T12:41:00Z"
+        assert "on the clock of UTC" in instructions
 
 
 class TestTheToolsOfErplora:

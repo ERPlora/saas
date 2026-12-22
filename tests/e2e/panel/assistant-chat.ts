@@ -12,7 +12,7 @@ import { djangoEnv } from '../django-env';
 import { STACK } from '../stack';
 import { runSeedWarm, warmDjango } from './django';
 import { expect, test } from './fixtures';
-import { VIEWPORTS } from './screen';
+import { expectNoSidewaysScroll, settled, shot, VIEWPORTS } from './screen';
 import { signIn } from './session';
 
 const SAAS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -96,4 +96,16 @@ export async function ask(page: Page, text: string): Promise<void> {
   await expect(page.getByTestId('assistant-stop')).toHaveCount(0);
   await page.getByTestId('assistant-input').locator('textarea').fill(text);
   await page.getByTestId('assistant-send').click();
+}
+
+/** `answer` in sight at each size, from the desktop down, with nothing scrolling sideways; a screenshot of each, called
+ *  as `name` says for its width. */
+export async function seenAtEverySize(page: Page, answer: Locator, name: (width: number) => string): Promise<void> {
+  for (const size of DESKTOP_FIRST) {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await expect(answer).toBeVisible();
+    await expectNoSidewaysScroll(page, `${size.width}: nothing scrolls sideways`);
+    await settled(page);
+    await page.screenshot({ path: shot(name(size.width)) });
+  }
 }

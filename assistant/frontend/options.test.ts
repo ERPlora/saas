@@ -51,7 +51,18 @@ function namedOperations(): string[] {
 describe('SAAS_ASSISTANT', () => {
   it("posts a turn to base.assistant.turn's route; where nothing is sold the session says so, never the URL", () => {
     // `?surface=account` would stick to the session (base/surface.py) and hide the Store from the web too.
-    expect(SAAS_ASSISTANT.turnUrl).toBe('/api/assistant/turn');
+    expect(new URL(SAAS_ASSISTANT.turnUrl, 'https://erplora.com').pathname).toBe('/api/assistant/turn');
+    expect(SAAS_ASSISTANT.turnUrl).not.toContain('surface');
+  });
+
+  it("each turn says the browser's time zone as it is when it goes out", () => {
+    const zone = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions');
+    const options = { locale: 'es', calendar: 'gregory', numberingSystem: 'latn' };
+    zone.mockReturnValue({ ...options, timeZone: 'Europe/Madrid' });
+    expect(SAAS_ASSISTANT.turnUrl).toBe('/api/assistant/turn?time_zone=Europe%2FMadrid');
+    zone.mockReturnValue({ ...options, timeZone: 'Atlantic/Canary' });
+    expect(SAAS_ASSISTANT.turnUrl).toBe('/api/assistant/turn?time_zone=Atlantic%2FCanary');
+    zone.mockRestore();
   });
 
   it("reads the account's allowance with base.assistant.usage", async () => {
