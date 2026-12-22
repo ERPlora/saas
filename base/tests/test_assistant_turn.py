@@ -334,7 +334,9 @@ class TestTheHoursOfARead:
         )
         fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Desde esa hora."))
         call = {"call_id": "c1", "name": "accounts__session__list", "arguments": "{}"}
-        body = {"messages": [ask("¿Desde qué hora tengo abierta la sesión?")], "pending": [call]}
+        function = {"name": call["name"], "arguments": call["arguments"]}
+        asked = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": function}]}
+        body = {"messages": [ask("¿Desde qué hora tengo abierta la sesión?"), asked], "pending": [call]}
 
         frames(client.post(f"{TURN}{query}", json.dumps(body), content_type="application/json", HTTP_HOST=HOST))
 
