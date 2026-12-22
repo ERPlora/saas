@@ -13,13 +13,11 @@ The fiscal apps are left out: their code only changes under the review of the pe
 
 import ast
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
-from django.conf import settings
+from test_guardrails_amounts import ROOT, repository_files
 
-ROOT = Path(settings.BASE_DIR)
 #: A printf conversion that writes a number: ``%d``, ``%(count)d``, ``%.2f``…
 NUMERIC = re.compile(r"%(?:\([^)]*\))?[-#0+]*(?:\d+|\*)?(?:\.\d+)?[diouxXeEfFgG]")
 TRANSLATORS = frozenset({
@@ -69,16 +67,10 @@ def raw_numbers(path: str, source: str) -> list[str]:
 
 
 def files() -> list[str]:
-    listed = subprocess.run(
-        ["git", "ls-files", "-co", "--exclude-standard", "--", *(f"*{suffix}" for suffix in READERS)],
-        cwd=ROOT, check=True, capture_output=True, text=True,
-    ).stdout.splitlines()
     return [
         path
-        for path in listed
-        if not {"tests", "migrations"} & set(Path(path).parts)
-        and Path(path).parts[0] not in LEFT_OUT
-        and (ROOT / path).is_file()
+        for path in repository_files(*READERS)
+        if "migrations" not in Path(path).parts and Path(path).parts[0] not in LEFT_OUT
     ]
 
 
