@@ -102,3 +102,9 @@ def business_type_for(code: str | None) -> BusinessType | None:
     return BusinessType.objects.filter(
         code=current_business_type_code(code), is_active=True
     ).first()
+
+
+def business_type_name(code: str, language: str) -> str:
+    """The name in ``language`` of the active business type of ``code``; one that is not of the list, as it came."""
+    business_type = business_type_for(code)
+    return code if business_type is None else business_type.name(language)

@@ -3,14 +3,17 @@
 from datetime import datetime
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+
+from hubs.schemas.common import BusinessId
 
 
 class CustomDomainRequestIn(Schema):
     """A business and the domain its owner wants for its public website, as it was typed (``hubs.domain_names``)."""
 
-    id: UUID
-    domain: str = Field(max_length=300)
+    id: BusinessId
+    domain: str = Field(max_length=300, title=gettext_noop("Own domain"))
 
 
 class DnsRecordOut(Schema):

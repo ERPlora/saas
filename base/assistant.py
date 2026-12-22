@@ -38,6 +38,7 @@ from django.utils import translation
 from django.utils.translation import gettext
 from live import assistant as shared
 from live.assistant import LEFT_OUT, MAX_ROUNDS, MAX_TOOLS, PlainWords, ToolOutcome, tool_spec  # noqa: F401
+from live.assistant.tools import input_schema
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import Operation
@@ -48,6 +49,7 @@ from assistant.schemas import Caller
 from base import navigation
 from base.assistant_clock import UTC
 from base.assistant_frames import ALLOWANCE, GatewayAnswer
+from base.assistant_names import name_of, on_card
 from base.assistant_offer import with_id_sources
 from base.assistant_rows import listed_names
 from base.operations import ACCOUNT_ROLE
@@ -90,6 +92,8 @@ SCREEN_OF_APP = {"hubs": "businesses", "accounts": "account", "billing": "billin
 #: on sale with their prices.
 STORE_APPS = frozenset({"billing", "hubs"})
 STORE_ENTITIES = frozenset({"store", "promo", "plan"})
+#: What is seen and edited on another screen than its app's: who pays for a business is in Billing › Payment details.
+SCREEN_OF_ENTITY = {("hubs", "billing_profile"): "billing"}
 #: The panel's roles, as the assistant's QA names them: every signed-in account has the one role ``account``. Who may
 #: act on a business is decided inside each operation, so an owner's tools and an employee's are the same.
 ROLES = (ACCOUNT_ROLE,)
@@ -108,7 +112,7 @@ def screen(op: Operation) -> str:
         return ""
     if app in STORE_APPS and entity in STORE_ENTITIES:
         return "store"
-    return SCREEN_OF_APP.get(app, "account")
+    return SCREEN_OF_ENTITY.get((app, entity)) or SCREEN_OF_APP.get(app, "account")
 
 
 def screen_name(key: str) -> str:
@@ -200,13 +204,14 @@ def searched(messages: Iterable[dict]) -> list[str]:
 
 @dataclass(frozen=True)
 class PanelWords(PlainWords):
-    """``live.assistant.PlainWords`` (amounts in euros, moments at UTC) with a row named by ``names`` (id → its words),
-    and where it happens by the panel's screen."""
+    """``live.assistant.PlainWords`` (amounts in euros, moments at UTC) with a code said by its name on the screens
+    (``base.assistant_names``), a row named by ``names`` (id → its words) and where it happens by the panel's screen."""
 
     names: dict[str, str] = field(default_factory=dict)
 
     def reference(self, value: Any, prop: dict) -> Any:
-        return self.names.get(str(value), LEFT_OUT)
+        said = name_of(value, prop, self.language) if isinstance(value, str) else None
+        return self.names.get(str(value), LEFT_OUT) if said is None else said
 
     def app_name(self) -> str:
         return screen_name(screen(self.op))
@@ -223,8 +228,10 @@ def business_names(ctx: OperationContext) -> dict[str, str]:
 def card(op: Operation, arguments: dict, ctx: OperationContext, conversation: Iterable[dict] = ()) -> dict:
     """What the account sees before the write ``op`` runs with ``arguments`` (``live.assistant.card``): a business by
     its name, and another row by how the read that listed it in ``conversation`` said it (``listed_names``)."""
-    names = {**listed_names(conversation), **business_names(ctx)}
-    return shared.card(op, arguments, ctx.language, PanelWords(op, ctx.language, names=names))
+    with translation.override(ctx.language):
+        names = {**listed_names(conversation), **business_names(ctx)}
+    shown = on_card(arguments, input_schema(op).get("properties", {}))
+    return shared.card(op, shown, ctx.language, PanelWords(op, ctx.language, names=names))
 
 
 # ── The instructions of a turn ───────────────────────────────────────────────────────────────────────────────────

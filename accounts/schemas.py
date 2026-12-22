@@ -9,10 +9,11 @@ from typing import Any, Literal
 from uuid import UUID
 
 from django.conf import settings
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 from ninja import Schema
 from pydantic import ConfigDict, Field, field_validator
 
+from base.card_marks import LISTED, said_as
 from base.ordering import sorts
 
 #: The languages an account may choose (``settings.LANGUAGES``: English, the source, and Spanish).
@@ -300,7 +301,12 @@ class SessionListOut(Schema):
 
 
 class SessionCloseIn(StrictIn):
-    id: int | None = Field(None, description="Another session's, from accounts.session.list; without it, this session.")
+    id: int | None = Field(
+        None,
+        title=gettext_noop("Session"),
+        description="Another session's, from accounts.session.list; without it, this session.",
+        json_schema_extra=said_as(LISTED),
+    )
 
 
 class SessionCloseOthersIn(StrictIn):
