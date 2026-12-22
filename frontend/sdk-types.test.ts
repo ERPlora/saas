@@ -82,6 +82,7 @@ const SCALARS: Record<string, string> = {
   Email: 'string',
   LocalPath: 'string',
   TimeZone: 'string',
+  BusinessId: 'string',
   // Same values, the TypeScript name.
   Role: 'HubRole',
   // billing/schemas/ and apps/schemas.py (the Store).
