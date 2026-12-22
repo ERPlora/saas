@@ -8,11 +8,12 @@ are the gateway's (``assistant.services``), called as the platform for the sessi
 
 import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext
+from live.assistant import ResultWords
 from live.context import OperationContext
 from live.errors import OperationError, Unauthorized
 from live.operations import INTERNAL, operation
@@ -22,6 +23,7 @@ from assistant import services as gateway_services
 from assistant import turn as gateway
 from assistant.schemas import Caller, ReportSendIn
 from base import assistant, assistant_instructions
+from base.assistant_clock import zone_of_browser
 from base.schemas import (
     AssistantReportIn,
     AssistantReportOut,
@@ -140,11 +142,13 @@ def _waiting(ctx: OperationContext, op, arguments: dict, card: dict):
 
 @dataclass(frozen=True)
 class _Turn:
-    """What each call of a turn is answered with: the tools it may run and the conversation so far, whose reads name
-    the rows a write picks on its card (``base.assistant.card``)."""
+    """What each call of a turn is answered with: the tools it may run, the conversation so far, whose reads name the
+    rows a write picks on its card (``base.assistant.card``), and how a result is told to the model: its hours on the
+    clock of whoever asks."""
 
     tools: dict
     conversation: list[dict]
+    words: ResultWords
 
 
 def _arguments(op, call) -> dict | None:
@@ -156,7 +160,7 @@ def _arguments(op, call) -> dict | None:
     return arguments if isinstance(arguments, dict) else None
 
 
-def _answer_write(ctx: OperationContext, op, call, decision, conversation: list[dict]):
+def _answer_write(ctx: OperationContext, op, call, decision, turn: _Turn):
     """``(outcome, card)`` of the write ``call``, which runs only with the person's yes to its card. No card for data
     the write would refuse: the model hears which (``invalid_payload``) and asks again with them corrected, in the same
     turn."""
@@ -164,13 +168,13 @@ def _answer_write(ctx: OperationContext, op, call, decision, conversation: list[
     refused = assistant.shared.invalid_arguments(op, arguments)
     if refused is not None:
         return refused, None
-    card = assistant.card(op, arguments, ctx, conversation)
+    card = assistant.card(op, arguments, ctx, turn.conversation)
     if decision is None or decision.call_id != call.call_id:
         return _waiting(ctx, op, arguments, card)
     declined = _declined(card, decision)
     if declined is not None:
         return declined, None
-    return assistant.shared.run_tool(ctx, op, call.arguments), None
+    return assistant.shared.run_tool(ctx, op, call.arguments, words=turn.words), None
 
 
 def _answer(ctx: OperationContext, turn: _Turn, call, decision, *, stopped: bool):
@@ -182,8 +186,8 @@ def _answer(ctx: OperationContext, turn: _Turn, call, decision, *, stopped: bool
     if stopped:
         return assistant.shared.stopped(), None
     if _arguments(op, call) is None:
-        return assistant.shared.run_tool(ctx, op, call.arguments), None
-    return _answer_write(ctx, op, call, decision, turn.conversation)
+        return assistant.shared.run_tool(ctx, op, call.arguments, words=turn.words), None
+    return _answer_write(ctx, op, call, decision, turn)
 
 
 @operation(
@@ -208,6 +212,8 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     tools = assistant.catalog(ctx)
     # The assistant's own search of the account's tools runs as one of them, but never ranks among them.
     runs = {**tools, assistant.FIND_TOOLS: get_operation(assistant.FIND_TOOLS)}
+    zone = zone_of_browser(getattr(ctx, "request", None))
+    turn = _Turn(runs, data.messages, ResultWords(zone=zone))
     pending = list(data.pending)
     decision = data.decision
     stopped = False
@@ -222,7 +228,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
             append.append({"role": "tool", "tool_call_id": call.call_id, "content": content})
             pending.pop(0)
             continue
-        outcome, card = _answer(ctx, _Turn(runs, data.messages), call, decision, stopped=stopped)
+        outcome, card = _answer(ctx, turn, call, decision, stopped=stopped)
         if outcome is None:
             break
         if decision is not None and decision.call_id == call.call_id:
@@ -237,7 +243,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
         card["money"] = {"currency": "EUR", "decimals": 2}
     text = assistant_instructions.instructions(
         language=ctx.language,
-        account=assistant.account_of(ctx),
+        account=replace(assistant.account_of(ctx), zone=zone),
         screens=assistant.screens(ctx),
         docs="assistant.docs.search" in tools,
         sells=not assistant.sells_nothing(getattr(ctx, "request", None)),
