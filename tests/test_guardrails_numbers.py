@@ -5,7 +5,7 @@ Each language groups the thousands and marks the decimals its own way, so a numb
 by ``django.utils.formats.number_format(value, force_grouping=True)``, as ``base.money`` writes an amount, and the
 message takes it as text: ``%(count)s messages a month``, its plural still chosen with the number. A template's
 ``{% blocktranslate count %}`` chooses the plural with its counter and prints a ``with`` variable written by
-``intcomma`` (``django.contrib.humanize``), which groups the same way. The panel's screens are checked while their
+``floatformat:"g"``, which groups with ``number_format`` too. The panel's screens are checked while their
 Vitest tests paint them (``frontend/i18n-numbers-guard.ts``).
 
 The fiscal apps are left out: their code only changes under the review of the person who validated it.
@@ -98,7 +98,7 @@ def test_a_number_written_by_the_text_is_caught(path, source):
         ("a.py", 'text = _("21 % of the price")'),
         ("a.py", 'label = "%d items" % count  # not translated'),
         ("a.py", 'text = _("Hello %(name)s")'),
-        ("a.html", "{% blocktrans count n=total with counter=total|intcomma %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}"),
+        ("a.html", '{% blocktrans count n=total with counter=total|floatformat:"g" %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}'),
         ("a.html", "{% blocktrans with s=sectors %}{{ s }} sectors{% endblocktrans %}"),
     ],
 )
@@ -114,5 +114,5 @@ def test_no_translated_text_of_the_repository_writes_a_number_itself():
     found = [problem for path in listed for problem in raw_numbers(path, (ROOT / path).read_text(encoding="utf-8"))]
     assert found == [], (
         "write the number with number_format(value, force_grouping=True) and take it as %(name)s "
-        "(|intcomma in a template, printed instead of the counter):\n" + "\n".join(found)
+        "(|floatformat:\"g\" in a template, printed instead of the counter):\n" + "\n".join(found)
     )
