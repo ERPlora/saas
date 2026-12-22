@@ -246,3 +246,17 @@ def test_deleting_still_sends_the_name_the_card_leaves_out(signed_in, account, w
     )
 
     assert Hub.objects.get(pk=world["bar"]).status == Hub.Status.DELETING
+
+
+def test_what_was_done_names_billing_too(signed_in, account, world, answering, fake_provider):
+    """«Done: Change billing details in Billing», under the answer, as its card said."""
+    arguments = {"hub_id": str(world["bar"]), "billing_name": "Atocha SL"}
+    got = turned(
+        signed_in,
+        "hubs__billing_profile__update",
+        arguments,
+        decision={"call_id": "c1", "accepted": True, "typed": ""},
+    )
+
+    [done] = [frame for frame in got if frame["type"] == "executed"]
+    assert (done["name"], done["app_name"], done["outcome"]) == ("hubs.billing_profile.update", "Billing", "ok")
