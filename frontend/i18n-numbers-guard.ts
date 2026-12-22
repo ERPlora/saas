@@ -18,9 +18,10 @@ interface Call {
   rest: unknown[];
 }
 
-/** `t(key, 2000)` prints 2000 where its text says `{count}` or `{n}`. */
-function implicitPlural({ t, key, rest }: Call, plural: number): string[] {
-  const shown = t(key, { count: MARK, n: MARK }, { ...(isNamed(rest[0]) ? rest[0] : {}), plural });
+/** `t(key, 2000)` and `t(key, { … }, 2000)` print 2000 where the text says `{count}` or `{n}` and no named value fills it. */
+function implicitPlural({ t, key, rest }: Call, plural: number, named: Named = {}): string[] {
+  const probe = { ...named, count: named.count || MARK, n: named.n || MARK };
+  const shown = t(key, probe, { ...rest.find(isNamed), plural });
   return shown.includes(MARK) ? [`${key}: n = ${plural}`] : [];
 }
 
@@ -37,6 +38,7 @@ export function guardNumbers<I18n extends { global: object }>(i18n: I18n): I18n 
     const [first, ...rest] = args;
     if (typeof first === 'number') noted.push(...implicitPlural({ t, key, rest }, first));
     else if (isNamed(first)) noted.push(...namedNumbers({ t, key, rest }, first));
+    if (isNamed(first) && typeof rest[0] === 'number') noted.push(...implicitPlural({ t, key, rest }, rest[0], first));
     return t(key, ...args);
   };
   return i18n;

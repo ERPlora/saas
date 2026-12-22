@@ -32,6 +32,14 @@ describe('a number that reaches a translated text raw', () => {
     expect(t('implicit', 2000)).toBe('2000 sessions');
     expect(takeRawNumbers()).toEqual(['implicit: n = 2000']);
   });
+
+  it('is noted when the plural comes after named values that leave the text’s {count} or {n} to it', async () => {
+    const { t } = (await guarded()).global;
+
+    expect(t('quota', {}, 1000)).toBe('AI assistant: 1000 messages a month');
+    expect(t('implicit', { count: '1,000' }, 1000)).toBe('1000 sessions');
+    expect(takeRawNumbers()).toEqual(['quota: n = 1000', 'implicit: n = 1000']);
+  });
 });
 
 describe('a number written by the formatter', () => {
