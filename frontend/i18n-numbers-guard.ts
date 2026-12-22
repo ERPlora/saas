@@ -11,13 +11,20 @@ const noted: string[] = [];
 
 const isNamed = (value: unknown): value is Named => typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** One call to `t`: its key and what follows the number or the named values. */
+interface Call {
+  t: Translate;
+  key: string;
+  rest: unknown[];
+}
+
 /** `t(key, 2000)` prints 2000 where its text says `{count}` or `{n}`. */
-function implicitPlural(t: Translate, key: string, plural: number, options: unknown): string[] {
-  const shown = t(key, { count: MARK, n: MARK }, { ...(isNamed(options) ? options : {}), plural });
+function implicitPlural({ t, key, rest }: Call, plural: number): string[] {
+  const shown = t(key, { count: MARK, n: MARK }, { ...(isNamed(rest[0]) ? rest[0] : {}), plural });
   return shown.includes(MARK) ? [`${key}: n = ${plural}`] : [];
 }
 
-function namedNumbers(t: Translate, key: string, named: Named, rest: unknown[]): string[] {
+function namedNumbers({ t, key, rest }: Call, named: Named): string[] {
   return Object.entries(named)
     .filter(([name, value]) => typeof value === 'number' && t(key, { ...named, [name]: MARK }, ...rest).includes(MARK))
     .map(([name, value]) => `${key}: ${name} = ${String(value)}`);
@@ -28,8 +35,8 @@ export function guardNumbers<I18n extends { global: object }>(i18n: I18n): I18n 
   const t = composer.t;
   composer.t = (key, ...args) => {
     const [first, ...rest] = args;
-    if (typeof first === 'number') noted.push(...implicitPlural(t, key, first, rest[0]));
-    else if (isNamed(first)) noted.push(...namedNumbers(t, key, first, rest));
+    if (typeof first === 'number') noted.push(...implicitPlural({ t, key, rest }, first));
+    else if (isNamed(first)) noted.push(...namedNumbers({ t, key, rest }, first));
     return t(key, ...args);
   };
   return i18n;

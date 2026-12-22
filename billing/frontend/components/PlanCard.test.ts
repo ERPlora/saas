@@ -352,7 +352,7 @@ describe('PlanCard', () => {
       expect(lines(s)).toEqual([
         ['plan-feature', 'Everything in Starter'],
         ['plan-apps', 'All the apps turned on at once'],
-        ['plan-quota', 'AI assistant: 1000 messages a month'],
+        ['plan-quota', 'AI assistant: 1,000 messages a month'],
         ['plan-domain', 'Your own domain for your website (www.yourbusiness.com)'],
         ['plan-feature', '15-day free trial'],
       ]);

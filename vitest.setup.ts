@@ -8,13 +8,14 @@
 import { fillHappyDomGaps, registerShellIcons } from '@erplora/ui/testing';
 import { enableAutoUnmount } from '@vue/test-utils';
 import { afterEach, expect, vi } from 'vitest';
+import type { I18nOptions } from 'vue-i18n';
 
 import { takeRawNumbers } from './frontend/i18n-numbers-guard';
 
 vi.mock('vue-i18n', async (importOriginal) => {
   const vueI18n = await importOriginal<typeof import('vue-i18n')>();
   const { guardNumbers } = await import('./frontend/i18n-numbers-guard');
-  const createI18n: typeof vueI18n.createI18n = (options) => guardNumbers(vueI18n.createI18n(options));
+  const createI18n = (options: I18nOptions) => guardNumbers(vueI18n.createI18n(options));
   return { ...vueI18n, createI18n };
 });
 

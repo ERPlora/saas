@@ -12,7 +12,7 @@ import es from './locale/es.json';
 
 function speak(locale: 'en' | 'es'): Speak {
   const i18n = createI18n({ legacy: false, locale, messages: { en, es } });
-  return { t: i18n.global.t, money: (cents) => formatCents(cents, locale) };
+  return { t: i18n.global.t, money: (cents) => formatCents(cents, locale), locale };
 }
 
 const PLANS = { kind: 'plans' as const, plans: [], intervals: ['month' as const] };

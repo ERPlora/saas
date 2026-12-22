@@ -302,7 +302,7 @@ async function keepPlan(row: Row, id: string): Promise<void> {
           v-if="row.discount"
           class="cell-sub"
           data-testid="subscription-discount"
-        >{{ carriedText({ t, money }, row.discount, day) }}</span>
+        >{{ carriedText({ t, money, locale }, row.discount, day) }}</span>
       </div>
     </template>
     <template #modules="{ row }">

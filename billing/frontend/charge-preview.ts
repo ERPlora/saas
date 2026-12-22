@@ -10,7 +10,7 @@ import type { Speak } from './discount-text';
 export type ChargePreviewState = 'idle' | 'loading' | 'ready' | 'checkout' | 'error';
 
 /** The button that confirms a change of plan or of its billing: what it charges now, or just the change when that is nothing. */
-export function planChangeLabel({ t, money }: Speak, preview: ChargePreviewOut | null): string {
+export function planChangeLabel({ t, money }: Pick<Speak, 't' | 'money'>, preview: ChargePreviewOut | null): string {
   const due = preview?.amount_due_cents ?? 0;
   return due ? t('billing.proration.payAndChange', { amount: money(due) }) : t('billing.proration.change');
 }

@@ -25,12 +25,12 @@ NEW_MESSAGES = [
     # admin.py: the platform's actions
     "Send the latest state to the Hub",
     "Retry what the Hub still owes",
-    "%(count)d business(es) up to date in the Hub.",
-    "%(count)d business(es) still owed: the Hub is away or refused it (see its last refusal); "
+    "%(count)s business(es) up to date in the Hub.",
+    "%(count)s business(es) still owed: the Hub is away or refused it (see its last refusal); "
     "reconcile_hub_states retries it.",
     "End the sessions in the Hub now",
-    "%(count)d session end(s) delivered.",
-    "%(count)d session end(s) still pending: the Hub is away or refused it; reconcile_hub_states retries it.",
+    "%(count)s session end(s) delivered.",
+    "%(count)s session end(s) still pending: the Hub is away or refused it; reconcile_hub_states retries it.",
     # What Stripe says of the plan (hubs.subscription.apply) and the payer's postal code.
     "Only the platform applies what Stripe says.",
     "There is no plan with this identifier.",
@@ -143,20 +143,20 @@ def test_each_new_message_has_its_spanish(message):
         spanish = gettext(message)
 
     assert spanish != message
-    assert spanish.count("%(count)d") == message.count("%(count)d")
+    assert spanish.count("%(count)s") == message.count("%(count)s")
 
 
 #: HUBS-F31: the admin's notice when what a plan gives changes (``PlanAdmin.save_model``), singular and plural.
 PLAN_RIGHTS_NOTICE = (
-    "%(count)d business on this plan gets the change within 15 minutes.",
-    "%(count)d businesses on this plan get the change within 15 minutes.",
+    "%(count)s business on this plan gets the change within 15 minutes.",
+    "%(count)s businesses on this plan get the change within 15 minutes.",
 )
 
 
 #: HUBS-F34: the same notice in the modules' admin (``apps.admin.ModuleAdmin.save_model``, the catalog of ``apps``).
 MODULE_RIGHTS_NOTICE = (
-    "%(count)d business whose plan includes it gets the change within 15 minutes.",
-    "%(count)d businesses whose plan includes it get the change within 15 minutes.",
+    "%(count)s business whose plan includes it gets the change within 15 minutes.",
+    "%(count)s businesses whose plan includes it get the change within 15 minutes.",
 )
 
 
@@ -167,7 +167,7 @@ def test_the_notice_of_a_plan_change_has_its_spanish(count, notice):
         spanish = ngettext(*notice, count)
 
     assert spanish not in notice
-    assert spanish.count("%(count)d") == 1
+    assert spanish.count("%(count)s") == 1
 
 
 @pytest.mark.django_db

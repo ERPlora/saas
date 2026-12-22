@@ -2,6 +2,7 @@
 // payment pending or suspended (`unpaid.ts`). Only its payer gets the buttons, and only on the web: inside the apps
 // nothing is paid. After a declined card the server refuses «Pay» until the card changes, so «Change card» is the
 // only way out.
+import { formatQuantity } from '@erplora/ui/components';
 import { type ActionNotice, type ActionNoticeSource, type NoticeAction, type Surface, useSurface } from '@erplora/ui/shell';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, onScopeDispose, type Ref, shallowRef } from 'vue';
@@ -46,7 +47,7 @@ function chip(c: Case, ctx: Context): string | undefined {
   if (c.business.status === 'suspended') return ctx.t('billing.notice.suspended');
   if (!c.deadline) return undefined;
   const days = Math.ceil((Date.parse(c.deadline) - ctx.now) / DAY_MS);
-  return days > 1 ? ctx.t('billing.notice.daysLeft', { count: days }) : ctx.t('billing.notice.lastDay');
+  return days > 1 ? ctx.t('billing.notice.daysLeft', { count: formatQuantity(days, ctx.locale) }) : ctx.t('billing.notice.lastDay');
 }
 
 function lead(c: Case, ctx: Context): string | undefined {

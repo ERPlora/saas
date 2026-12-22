@@ -1,6 +1,7 @@
 // The invoices' PDFs in Billing → Invoices: one row's or the selected ones', saved only when the answer is the file
 // (`browser.ts`). One still being issued (404) says so and waits, as «Issuing» does, until the list sends its row
 // changed; the invoice service down (503) says it. The selection counts the issued ones and names the others.
+import { formatQuantity } from '@erplora/ui/components';
 import { toastError, toastInfo } from '@erplora/ui/shell';
 import type { ApiError } from '@erplora/ui/sdk';
 import { computed, type Ref, shallowRef, watch } from 'vue';
@@ -45,7 +46,7 @@ function useNotIssued(rows: Rows) {
 }
 
 export function useInvoicePdfs(rows: Rows) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { text } = useErrorText();
   const notIssued = useNotIssued(rows);
   /** The PDFs being asked for now. */
@@ -89,7 +90,7 @@ export function useInvoicePdfs(rows: Rows) {
       ? ''
       : alone
         ? t('billing.invoices.pdfIssuing')
-        : t('billing.invoices.pdfNotReady', { count: waiting }, waiting);
+        : t('billing.invoices.pdfNotReady', { count: formatQuantity(waiting, locale.value) }, waiting);
     // One press, one notice: what failed, then what is still being issued, never two notices for one download.
     if (failure) toastError(sentences([failure, issuing]));
     else if (issuing) toastInfo(issuing);
@@ -102,7 +103,7 @@ export function useInvoicePdfs(rows: Rows) {
  *  until it is paid) or paid and still being issued. The selection is kept across pages: each selected row as it
  *  was last seen. */
 export function useSelectedPdfs(rows: Rows, selected: Readonly<Ref<string[]>>, notIssued: NotIssued) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const seen = new Map<string, InvoiceRowOut>();
   watch(rows, (now) => {
     for (const row of now) seen.set(row.id, row);
@@ -121,8 +122,8 @@ export function useSelectedPdfs(rows: Rows, selected: Readonly<Ref<string[]>>, n
   const selectionNote = computed(() => {
     const { unpaid, issuing } = selection.value;
     return [
-      unpaid ? t('billing.invoices.selectedUnpaid', { count: unpaid }, unpaid) : '',
-      issuing ? t('billing.invoices.selectedIssuing', { count: issuing }, issuing) : '',
+      unpaid ? t('billing.invoices.selectedUnpaid', { count: formatQuantity(unpaid, locale.value) }, unpaid) : '',
+      issuing ? t('billing.invoices.selectedIssuing', { count: formatQuantity(issuing, locale.value) }, issuing) : '',
     ]
       .filter(Boolean)
       .join(' ');
