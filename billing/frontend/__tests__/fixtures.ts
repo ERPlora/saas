@@ -20,7 +20,7 @@ export function businessRow(id: string, name: string, extra: Partial<BusinessRow
     status: 'active',
     status_label: 'Active',
     is_platform: false,
-    plan: { slug: 'starter', name: 'Starter', price_monthly: '29.99', max_devices: 0, max_apps: 0, all_apps_at_once: true },
+    plan: { slug: 'starter', name: 'Starter', price_monthly: '29.99', max_devices: 0, max_apps: 0, max_apps_label: 'Unlimited', all_apps_at_once: true },
     role: 'hub_owner',
     role_label: 'Owner',
     last_opened_at: null,
@@ -44,7 +44,7 @@ export function businessRow(id: string, name: string, extra: Partial<BusinessRow
 
 export const BAKERY = businessRow('bakery', 'Panadería López');
 export const CAFE = businessRow('cafe', 'Café Central', {
-  plan: { slug: 'free', name: 'Free', price_monthly: '0.00', max_devices: 1, max_apps: 0, all_apps_at_once: true },
+  plan: { slug: 'free', name: 'Free', price_monthly: '0.00', max_devices: 1, max_apps: 0, max_apps_label: 'Unlimited', all_apps_at_once: true },
 });
 export const PLAZA = businessRow('plaza', 'Bar La Plaza', {
   status: 'past_due',
@@ -77,6 +77,7 @@ export function plan(slug: string, name: string, monthly: string, annual: string
     resources_label: 'Full, for several devices',
     assistant_messages_per_month: 0,
     max_apps: 0,
+    max_apps_label: 'Unlimited',
     all_apps_at_once: true,
     includes_custom_domain: false,
     upgrade_only: false,

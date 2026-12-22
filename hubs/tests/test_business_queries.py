@@ -30,7 +30,7 @@ pytestmark = pytest.mark.django_db
 
 #: Free as a business carries it: its name and what it covers.
 FREE = {
-    "slug": "free", "name": "Free", "price_monthly": "0.00", "max_devices": 1, "max_apps": 20, "all_apps_at_once": False
+    "slug": "free", "name": "Free", "price_monthly": "0.00", "max_devices": 1, "max_apps": 20, "max_apps_label": "20", "all_apps_at_once": False
 }
 
 
@@ -312,6 +312,7 @@ class TestWhatThePlanCovers:
             "price_monthly": "1.00",
             "max_devices": 0,
             "max_apps": 40,
+            "max_apps_label": "40",
             "all_apps_at_once": False,
         }
 
@@ -327,7 +328,7 @@ class TestWhatThePlanCovers:
 
         (row,) = business_list(owner)["rows"]
 
-        assert (row["plan"]["max_apps"], row["plan"]["all_apps_at_once"]) == (40, True)
+        assert (row["plan"]["max_apps"], row["plan"]["all_apps_at_once"]) == (0, True)
         assert self.detail(owner, business)["plan"]["all_apps_at_once"] is True
 
     def test_free_keeps_its_cap_against_the_catalogue(self, business, owner):
@@ -367,7 +368,7 @@ class TestWhatThePlanCovers:
 
         trial = self.detail(owner, business)["trial_plan"]
 
-        assert (trial["max_apps"], trial["all_apps_at_once"]) == (40, True)
+        assert (trial["max_apps"], trial["all_apps_at_once"]) == (0, True)
 
     def test_the_name_reads_in_the_language_of_the_account(self, business, owner):
         Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="payment-test"))

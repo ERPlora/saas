@@ -16,6 +16,7 @@
 import {
   ConfirmDialog,
   formatDateTime,
+  formatQuantity,
   InlineFeedback,
   type InlineFeedbackTone,
   StatusPill,
@@ -145,7 +146,7 @@ async function connect(): Promise<void> {
   if (!name || request.pending.value) return;
   try {
     const answer = await request.run({ id: props.id, domain: name });
-    answered.value = { available: true, in_plan: true, ...status.value, domain: answer };
+    answered.value = { available: true, available_label: '', in_plan: true, ...status.value, domain: answer };
     typed.value = '';
     toastSuccess(t('hubs.domain.connected', { domain: answer.domain }));
   } catch {
@@ -239,7 +240,7 @@ async function confirmRemove(): Promise<void> {
             class="ion-margin-top"
             data-testid="domain-failures"
           >
-            {{ $t('hubs.domain.failures', { count: failing }, failing) }}
+            {{ $t('hubs.domain.failures', { count: formatQuantity(failing, locale) }, failing) }}
           </InlineFeedback>
 
           <CustomDomainRecords

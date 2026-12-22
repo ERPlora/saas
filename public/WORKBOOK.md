@@ -871,7 +871,8 @@ Implicados: PUBLIC-F14 (mapa del sitio, resumen para asistentes y datos estructu
 
 ## Lo que NO hace, a propósito
 
-- No tiene direcciones por idioma (`/es/`): una sola dirección por página y el idioma por la elección o el navegador.
+- No tiene direcciones con `/en/` delante: el inglés se lee en la dirección de siempre (`/pricing/`) y solo el español
+  lleva prefijo (`/es/precios/`, PUBLIC-F13).
 - No lleva el plan ni el sector elegidos al alta: todo negocio nace en Gratis y el plan se cambia después.
 - No tiene página de desarrolladores, marketplace de terceros ni puente local: todas las apps son de ERPlora.
 - No cobra ni vende nada en la web pública: el pago está en el panel.

@@ -240,7 +240,7 @@ for (const { language, locale, domain } of RUNS) {
       await expect(own.getByTestId('domain-form')).toBeVisible();
       await expect(own.getByTestId('domain-input').locator('input')).toHaveValue('');
       expect(aws.map((call) => call.target)).toContain('CertificateManager.DeleteCertificate');
-      expect(await kept(page, id)).toEqual({ available: true, in_plan: true, domain: null });
+      expect(await kept(page, id)).toEqual({ available: true, available_label: '', in_plan: true, domain: null });
       expect(errors).toEqual([]);
     });
 

@@ -8,7 +8,7 @@
 // too. Closing a session in the SaaS also ends it in the businesses (the server asks the Hub). Every close ends in a
 // toast naming where. A failed load (an error, or no answer in time) is said with «Retry», never as «no results · 0
 // sessions». The list fills what the «Sign-in» card leaves of the page (`fill`).
-import { ConfirmDialog, DataTable, type DataTableAction, type DataTableActionEvent, type DataTableColumn, formatDateTime, StatusPill, tablePaging, useLiveList, useServerTable } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableActionEvent, type DataTableColumn, formatDateTime, formatQuantity, StatusPill, tablePaging, useLiveList, useServerTable } from '@erplora/ui/components';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
@@ -98,7 +98,7 @@ async function closeTheOthers(): Promise<void> {
   try {
     const done = await closeOthers.run({});
     confirmingOthers.value = false;
-    toastSuccess(t('accounts.account.sessions.othersClosed', { n: done.closed }));
+    toastSuccess(t('accounts.account.sessions.othersClosed', { n: formatQuantity(done.closed, locale.value) }));
   } catch {
     // `closeOthers.error`: the dialog shows it.
   }
@@ -196,8 +196,8 @@ async function closeTheOthers(): Promise<void> {
     testid="sessions-close-others-dialog"
     confirm-icon="ion:log-out-outline"
     :title="$t('accounts.account.sessions.othersTitle')"
-    :message="$t('accounts.account.sessions.othersMessage', others)"
-    :confirm-label="$t('accounts.account.sessions.othersConfirm', others)"
+    :message="$t('accounts.account.sessions.othersMessage', { n: formatQuantity(others, locale) }, others)"
+    :confirm-label="$t('accounts.account.sessions.othersConfirm', { n: formatQuantity(others, locale) }, others)"
     :pending="closeOthers.pending.value"
     :error="forDialog(closeOthers.error.value)"
     @confirm="closeTheOthers"

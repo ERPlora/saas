@@ -1152,10 +1152,10 @@ msgstr "ID de correlación"
 
 #: accounts/admin.py
 #, python-format
-msgid "%(count)d change: %(fields)s"
-msgid_plural "%(count)d changes: %(fields)s"
-msgstr[0] "%(count)d cambio: %(fields)s"
-msgstr[1] "%(count)d cambios: %(fields)s"
+msgid "%(count)s change: %(fields)s"
+msgid_plural "%(count)s changes: %(fields)s"
+msgstr[0] "%(count)s cambio: %(fields)s"
+msgstr[1] "%(count)s cambios: %(fields)s"
 
 #. django-auditlog ships no Spanish: its admin (accounts/auditlog.py, ACCOUNTS-F36)
 msgid "Click to filter by records with this correlation id"
@@ -1639,3 +1639,28 @@ msgstr "origen"
 
 msgid "origins"
 msgstr "orígenes"
+
+#: accounts/schemas.py
+msgid "Session"
+msgstr "Sesión"
+
+#: accounts/devices.py
+msgid "Windows PC"
+msgstr "PC con Windows"
+
+#: accounts/devices.py
+msgid "Linux PC"
+msgstr "PC con Linux"
+
+#: accounts/devices.py
+msgid "Unknown device"
+msgstr "Dispositivo desconocido"
+
+#: accounts/devices.py
+msgid "Unknown browser"
+msgstr "Navegador desconocido"
+
+#: accounts/devices.py
+#, python-format
+msgid "ERPlora app %(version)s"
+msgstr "App ERPlora %(version)s"

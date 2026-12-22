@@ -119,10 +119,10 @@ msgstr "vertical"
 
 #: admin.py
 #, python-format
-msgid "%(count)d business on this plan gets the change within 15 minutes."
-msgid_plural "%(count)d businesses on this plan get the change within 15 minutes."
-msgstr[0] "%(count)d negocio con este plan recibe el cambio en los próximos 15 minutos."
-msgstr[1] "%(count)d negocios con este plan reciben el cambio en los próximos 15 minutos."
+msgid "%(count)s business on this plan gets the change within 15 minutes."
+msgid_plural "%(count)s businesses on this plan get the change within 15 minutes."
+msgstr[0] "%(count)s negocio con este plan recibe el cambio en los próximos 15 minutos."
+msgstr[1] "%(count)s negocios con este plan reciben el cambio en los próximos 15 minutos."
 
 #: admin.py:52 admin.py:66
 msgid "Display"
@@ -198,8 +198,8 @@ msgstr "Dejar a su propietario comprar los planes internos"
 
 #: admin.py
 #, python-format
-msgid "%(count)d business(es): its owner now sees the internal plans in the Store."
-msgstr "%(count)d negocio(s): su propietario ya ve los planes internos en la Tienda."
+msgid "%(count)s business(es): its owner now sees the internal plans in the Store."
+msgstr "%(count)s negocio(s): su propietario ya ve los planes internos en la Tienda."
 
 #: admin.py
 msgid "Stop selling it the internal plans"
@@ -208,10 +208,10 @@ msgstr "Dejar de venderle los planes internos"
 #: admin.py
 #, python-format
 msgid ""
-"%(count)d business(es): the Store no longer offers it the internal plans; a "
+"%(count)s business(es): the Store no longer offers it the internal plans; a "
 "plan already bought stays."
 msgstr ""
-"%(count)d negocio(s): la Tienda ya no le ofrece los planes internos; un plan "
+"%(count)s negocio(s): la Tienda ya no le ofrece los planes internos; un plan "
 "ya comprado se mantiene."
 
 #: admin.py:245
@@ -220,16 +220,16 @@ msgstr "Reintentar lo que el Hub tiene pendiente"
 
 #: admin.py:253
 #, python-format
-msgid "%(count)d business(es) up to date in the Hub."
-msgstr "%(count)d negocio(s) al día en el Hub."
+msgid "%(count)s business(es) up to date in the Hub."
+msgstr "%(count)s negocio(s) al día en el Hub."
 
 #: admin.py:259
 #, python-format
 msgid ""
-"%(count)d business(es) still owed: the Hub is away or refused it (see its "
+"%(count)s business(es) still owed: the Hub is away or refused it (see its "
 "last refusal); reconcile_hub_states retries it."
 msgstr ""
-"%(count)d negocio(s) siguen pendientes: el Hub no responde o lo rechazó (mira"
+"%(count)s negocio(s) siguen pendientes: el Hub no responde o lo rechazó (mira"
 " su último rechazo); reconcile_hub_states lo reintenta."
 
 #: admin.py:316
@@ -238,16 +238,16 @@ msgstr "Cerrar ya las sesiones en el Hub"
 
 #: admin.py:321
 #, python-format
-msgid "%(count)d session end(s) delivered."
-msgstr "%(count)d cierre(s) de sesiones entregado(s)."
+msgid "%(count)s session end(s) delivered."
+msgstr "%(count)s cierre(s) de sesiones entregado(s)."
 
 #: admin.py:325
 #, python-format
 msgid ""
-"%(count)d session end(s) still pending: the Hub is away or refused it; "
+"%(count)s session end(s) still pending: the Hub is away or refused it; "
 "reconcile_hub_states retries it."
 msgstr ""
-"%(count)d cierre(s) de sesiones siguen pendientes: el Hub no responde o lo "
+"%(count)s cierre(s) de sesiones siguen pendientes: el Hub no responde o lo "
 "rechazó; reconcile_hub_states lo reintenta."
 
 #: admin.py:338
@@ -361,8 +361,8 @@ msgstr "%(business)s se ha eliminado y ya no se abre."
 #: emails.py:148
 #, python-format
 msgid ""
-"It had been suspended for %(days)d days because an invoice was not paid."
-msgstr "Llevaba %(days)d días suspendido porque una factura no se pagó."
+"It had been suspended for %(days)s days because an invoice was not paid."
+msgstr "Llevaba %(days)s días suspendido porque una factura no se pagó."
 
 #: emails.py:159
 #, python-format
@@ -592,6 +592,11 @@ msgstr ""
 "Peticiones al asistente de IA que un negocio puede hacer cada mes (0 = "
 "ninguna)."
 
+#: queries/plan_catalog.py
+msgctxt "apps turned on at once"
+msgid "Unlimited"
+msgstr "Ilimitadas"
+
 #: models.py
 msgid "modules turned on"
 msgstr "módulos encendidos"
@@ -614,15 +619,15 @@ msgstr "planes"
 
 #: models.py:216
 #, python-format
-msgid "%(days)d-day free trial"
-msgid_plural "%(days)d-day free trial"
-msgstr[0] "%(days)d día de prueba gratis"
-msgstr[1] "%(days)d días de prueba gratis"
+msgid "%(days)s-day free trial"
+msgid_plural "%(days)s-day free trial"
+msgstr[0] "%(days)s día de prueba gratis"
+msgstr[1] "%(days)s días de prueba gratis"
 
 #: models.py:242
 #, python-format
-msgid "%(times)d times the full tier"
-msgstr "%(times)d veces el nivel completo"
+msgid "%(times)s times the full tier"
+msgstr "%(times)s veces el nivel completo"
 
 #: models.py:268
 msgid "Hex colour, e.g. #ff6b35."
@@ -1240,13 +1245,13 @@ msgstr ""
 
 #: services.py:254
 #, python-format
-msgid "Use at least %(min)d characters."
-msgstr "Usa al menos %(min)d caracteres."
+msgid "Use at least %(min)s characters."
+msgstr "Usa al menos %(min)s caracteres."
 
 #: services.py:255
 #, python-format
-msgid "Use at most %(max)d characters."
-msgstr "Usa como mucho %(max)d caracteres."
+msgid "Use at most %(max)s characters."
+msgstr "Usa como mucho %(max)s caracteres."
 
 #: services.py:256
 msgid "The address cannot start with “xn--”."
@@ -1835,3 +1840,19 @@ msgstr "Ninguna cuenta activa con la dirección confirmada tiene este correo."
 #: schemas/ownership.py
 msgid "Offered to"
 msgstr "Ofrecido a"
+
+#: schemas/common.py
+msgid "Business"
+msgstr "Negocio"
+
+#: schemas/businesses.py schemas/signup.py
+msgid "Web address"
+msgstr "Dirección web"
+
+#: schemas/custom_domains.py
+msgid "Own domain"
+msgstr "Dominio propio"
+
+#: queries/signup.py
+msgid "Choose one of the business types of the list, by its code."
+msgstr "Elige uno de los tipos de negocio de la lista, por su código."

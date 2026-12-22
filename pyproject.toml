@@ -48,6 +48,8 @@ dependencies = [
     "imapclient>=4.3",
     "quotequail>=0.5.4",
     "inscriptis>=2.7",
+    # CLDR: the city and the time of a zone in words (hubs/time_zones.py), as the browser's Intl names them.
+    "babel>=2.19",
 ]
 
 [tool.uv]

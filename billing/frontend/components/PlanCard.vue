@@ -8,7 +8,7 @@
 //     charges nothing, so an unpaid invoice does not stop it).
 //   - An unpaid invoice disables what charges, with the reason under the button. Cancelling is never blocked: it
 //     only stops the next charges.
-import { CollapsibleChecklist, StatusPill } from '@erplora/ui/components';
+import { CollapsibleChecklist, formatQuantity, StatusPill } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, useId } from 'vue';
@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n';
 import type { PlanOut } from '../../../frontend/sdk-types/hubs-catalog';
 import type { BillingInterval, StoreSubscriptionOut } from '../../../frontend/sdk-types/store';
 import { formatDate, formatEuros } from '../format';
+import { scheduledChangeText } from '../scheduled-change';
 import { type Block, isFree } from '../store';
 
 const props = defineProps<{
@@ -173,12 +174,12 @@ const lines = computed<Line[]>(() => {
   const plan = props.plan;
   const own = [...plan.features];
   const trial = !plan.upgrade_only && plan.trial_period_days > 0 && own.length > 0 ? own.splice(-1) : [];
-  const apps = plan.all_apps_at_once ? t('billing.plans.allAppsAtOnce') : t('billing.plans.appsAtOnce', { count: plan.max_apps }, plan.max_apps);
+  const apps = plan.all_apps_at_once ? t('billing.plans.allAppsAtOnce') : t('billing.plans.appsAtOnce', { count: formatQuantity(plan.max_apps, locale.value) }, plan.max_apps);
   const at = own.findIndex(saysWhatItIncludes) + 1 || own.length;
   const feature = (text: string): Line => ({ kind: 'feature', text });
   const result: Line[] = [...own.slice(0, at).map(feature), { kind: 'apps', text: apps }, ...own.slice(at).map(feature)];
   const assistant = plan.assistant_messages_per_month;
-  if (assistant > 0) result.push({ kind: 'quota', text: t('billing.plans.assistantMessages', { count: assistant }, assistant) });
+  if (assistant > 0) result.push({ kind: 'quota', text: t('billing.plans.assistantMessages', { count: formatQuantity(assistant, locale.value) }, assistant) });
   if (plan.includes_custom_domain) result.push({ kind: 'domain', text: t('billing.plans.customDomain') });
   return [...result, ...trial.map(feature)];
 });
@@ -188,16 +189,9 @@ const checklistItems = computed(() => lines.value.map((line) => ({ text: line.te
 function ownPlanNote(): string | null {
   if (cancelling.value) return t('billing.plans.cancelled', { plan: props.plan.name, date: periodEnd.value });
   const waiting = scheduled.value;
-  if (!waiting) return null;
-  if (waiting.plan === props.plan.slug) {
-    return t('billing.plans.scheduledBilling', {
-      plan: props.plan.name,
-      from: t(`billing.plans.periodName.${props.subscription?.billing_interval ?? 'year'}`),
-      date: scheduledFrom.value,
-      to: t(`billing.plans.periodName.${waiting.interval}`),
-    });
-  }
-  return t('billing.plans.scheduled', { plan: props.plan.name, date: scheduledFrom.value, next: props.scheduledPlanName || waiting.plan });
+  if (!waiting || !props.subscription) return null;
+  const paid = { slug: props.plan.slug, name: props.plan.name, interval: props.subscription.billing_interval };
+  return scheduledChangeText({ t, locale: locale.value }, paid, { ...waiting, name: props.scheduledPlanName || waiting.plan });
 }
 
 /** The card of a plan the business moves or may move to: the downgrade's date, Free's date, a trial's days. */

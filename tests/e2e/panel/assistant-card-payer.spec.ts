@@ -26,21 +26,21 @@ const WORDS = {
   es: {
     email: {
       ask: `El correo de facturación de ${BUSINESS} es administracion@example.com`,
-      line: `Cambiar los datos de facturación en Negocios: ${BUSINESS} · Correo de facturación: administracion@example.com`,
+      line: `Cambiar los datos de facturación en Facturación: ${BUSINESS} · Correo de facturación: administracion@example.com`,
     },
     taxId: {
       ask: `Quita el NIF de facturación de ${BUSINESS}`,
-      line: `Cambiar los datos de facturación en Negocios: ${BUSINESS} · NIF: —`,
+      line: `Cambiar los datos de facturación en Facturación: ${BUSINESS} · NIF: —`,
     },
   },
   en: {
     email: {
       ask: `The billing email of ${BUSINESS} is administracion@example.com`,
-      line: `Change billing details in Businesses: ${BUSINESS} · Billing email: administracion@example.com`,
+      line: `Change billing details in Billing: ${BUSINESS} · Billing email: administracion@example.com`,
     },
     taxId: {
       ask: `Remove the billing tax ID of ${BUSINESS}`,
-      line: `Change billing details in Businesses: ${BUSINESS} · Tax ID: —`,
+      line: `Change billing details in Billing: ${BUSINESS} · Tax ID: —`,
     },
   },
 } as const;

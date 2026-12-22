@@ -7,6 +7,8 @@ import json
 from collections.abc import Iterable
 from typing import Any
 
+from accounts.devices import session_name
+
 #: What a row is said by, the first it carries that says something: its name (a person's, their email when they have
 #: none), the business it is of (an invitation, an ownership offer) and the person a business is offered to.
 SAID_BY = ("name", "hub", "to_email")
@@ -20,6 +22,11 @@ def words_of(row: dict) -> str | None:
         if isinstance(said, str) and said:
             return said
     return None
+
+
+def _is_session(row: dict) -> bool:
+    """Whether ``row`` is a session of the account (``accounts.session.list``), the one row whose id is a number."""
+    return isinstance(row.get("id"), int) and {"device", "browser", "ip"} <= set(row)
 
 
 def _rows(value: Any) -> Iterable[dict]:
@@ -49,6 +56,9 @@ def listed_names(conversation: Iterable[dict]) -> dict[str, str]:
     names: dict[str, str] = {}
     for message in conversation:
         for row in _rows(_answer(message)):
+            if _is_session(row):
+                names[str(row["id"])] = session_name(row)
+                continue
             said = words_of(row)
             if isinstance(row.get("id"), str) and said is not None:
                 names[row["id"]] = said

@@ -17,6 +17,7 @@
 //   says the app is needed to go on and, once it is on, «Continue» goes back there with a full load (a page of Django).
 //   «Back to settings» goes to Account › Security, where the «Two-step verification» row is.
 // - «Trusted browsers» (ACCOUNTS-F17), with the app on, read apart from the authenticators (`browser-trust.ts`).
+import { formatQuantity } from '@erplora/ui/components';
 import {
   ApiError,
   type Authenticator,
@@ -69,7 +70,7 @@ const TITLES: Record<View, string> = {
   regenerate: 'accounts.twoFactor.regenerate.title',
 };
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 /** Where to go on once the app is on (`?next=`, a path of this site only). */
@@ -427,7 +428,7 @@ onMounted(() => {
         >
           {{
             unusedToReplace
-              ? $t('accounts.twoFactor.regenerate.replaces', { count: unusedToReplace }, unusedToReplace)
+              ? $t('accounts.twoFactor.regenerate.replaces', { count: formatQuantity(unusedToReplace, locale) }, unusedToReplace)
               : $t('accounts.twoFactor.regenerate.nothingLeft')
           }}
         </p>

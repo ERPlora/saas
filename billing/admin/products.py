@@ -10,6 +10,7 @@ from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
 from django.template.response import TemplateResponse
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from live.context import OperationContext, Scope
@@ -128,5 +129,6 @@ class ProductOrderAdmin(ReadOnlyAdmin):
                 continue
             shipped += 1
         if shipped:
-            messages.success(request, _("%(count)d order(s) marked as shipped.") % {"count": shipped})
+            shown = number_format(shipped, force_grouping=True)
+            messages.success(request, _("%(count)s order(s) marked as shipped.") % {"count": shown})
         return None

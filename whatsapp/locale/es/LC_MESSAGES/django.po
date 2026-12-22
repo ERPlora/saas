@@ -38,10 +38,10 @@ msgstr "Desconectar el número"
 
 #: admin.py:97
 #, python-format
-msgid "%(count)d number disconnected."
-msgid_plural "%(count)d numbers disconnected."
-msgstr[0] "%(count)d número desconectado."
-msgstr[1] "%(count)d números desconectados."
+msgid "%(count)s number disconnected."
+msgid_plural "%(count)s numbers disconnected."
+msgstr[0] "%(count)s número desconectado."
+msgstr[1] "%(count)s números desconectados."
 
 #: admin.py:100
 msgid "Read Meta's templates again"
@@ -65,8 +65,8 @@ msgstr "Nada de lo elegido espera al Hub."
 
 #: admin.py:162
 #, python-format
-msgid "%(delivered)d taken by the Hub, %(retried)d still waiting, %(refused)d refused by the Hub."
-msgstr "%(delivered)d recogidos por el Hub, %(retried)d aún esperan y %(refused)d rechazados por el Hub."
+msgid "%(delivered)s taken by the Hub, %(retried)s still waiting, %(refused)s refused by the Hub."
+msgstr "%(delivered)s recogidos por el Hub, %(retried)s aún esperan y %(refused)s rechazados por el Hub."
 
 #: apps.py:18
 msgid "WhatsApp"

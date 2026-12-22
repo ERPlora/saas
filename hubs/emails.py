@@ -16,7 +16,7 @@ import logging
 
 from django.conf import settings
 from django.utils import timezone, translation
-from django.utils.formats import date_format
+from django.utils.formats import date_format, number_format
 from django.utils.translation import gettext as _
 
 from accounts.queries.account_preferences import receives_business_notices
@@ -152,7 +152,10 @@ def send_deletion(hub, owner, *, base_url: str, unpaid: bool = False, data_copy:
         lines = [
             _("%(business)s was deleted and no longer opens.") % {"business": hub.name},
             *(
-                [_("It had been suspended for %(days)d days because an invoice was not paid.") % {"days": 180}]
+                [
+                    _("It had been suspended for %(days)s days because an invoice was not paid.")
+                    % {"days": number_format(180, force_grouping=True)}
+                ]
                 if unpaid
                 else []
             ),

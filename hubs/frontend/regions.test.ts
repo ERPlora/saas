@@ -122,6 +122,17 @@ describe('time zones', () => {
     expect(timeZoneLabel('Europe/Helsinki', 'es', winter)).toBe('Helsinki (hora de Europa oriental)');
   });
 
+  // flow: ASSISTANT-F25: the assistant's card says a zone as this screen does.
+  it('are named as the server names them (hubs/time_zones.py, tests/time_zone_names.json)', () => {
+    const server = JSON.parse(readFileSync(join(HUBS, 'tests', 'time_zone_names.json'), 'utf8')) as Record<string, Record<string, string>>;
+    for (const locale of ['en', 'es']) {
+      const offered = timeZoneOptions(locale).map(({ value, label }) => [value, label]);
+      // The one name the two copies of CLDR write differently: «Ireland Time» in Intl, «Irish Time» in Babel.
+      const said = locale === 'en' ? { 'Europe/Dublin': 'Dublin (Ireland Time)' } : {};
+      expect(Object.fromEntries(offered)).toEqual({ ...server[locale], ...said });
+    }
+  });
+
   it("keep the business's own zone when it is not in the list, so a select never loses its value", () => {
     const options = timeZoneOptions('en', 'America/New_York');
     expect(options.map((option) => option.value)).toContain('America/New_York');

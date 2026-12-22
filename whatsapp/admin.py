@@ -12,6 +12,7 @@ disconnect a number, push to the Hub now what waits for it, read Meta's template
 
 from django.contrib import admin, messages
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
@@ -92,9 +93,8 @@ class PhoneNumberAdmin(PlatformActions):
         for slug in sorted(set(queryset.filter(is_active=True).values_list("hub__slug", flat=True))):
             status, body = number_connection.disconnect(DisconnectIn(hub=slug))
             done += int(status == 200 and body.get("disconnected") is True)
-        self.message_user(
-            request, ngettext("%(count)d number disconnected.", "%(count)d numbers disconnected.", done) % {"count": done}
-        )
+        message = ngettext("%(count)s number disconnected.", "%(count)s numbers disconnected.", done)
+        self.message_user(request, message % {"count": number_format(done, force_grouping=True)})
 
     @admin.action(description=gettext_lazy("Read Meta's templates again"), permissions=["platform"])
     def read_templates_again(self, request, queryset):
@@ -162,10 +162,11 @@ class DeliveryAdmin(PlatformActions):
         # or left to the worker because another claim of its business was under way (saas#305).
         still = queryset.filter(delivered_at__isnull=True, next_attempt_at__isnull=False).count()
         waiting = {**counts, "retried": still}
+        shown = {name: number_format(count, force_grouping=True) for name, count in waiting.items()}
         self.message_user(
             request,
-            _("%(delivered)d taken by the Hub, %(retried)d still waiting, %(refused)d refused by the Hub.")
-            % waiting,
+            _("%(delivered)s taken by the Hub, %(retried)s still waiting, %(refused)s refused by the Hub.")
+            % shown,
         )
 
 

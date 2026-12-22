@@ -17,6 +17,14 @@ const wholeMailFolder = ['@erplora/ui/testing/mail', '@erplora/ui/testing'].map(
   message: 'It stops the e2e reading the whole mail folder: read the mails written from the action on with readMailsSince.',
 }));
 
+// Ionic draws the box of `fill` only in its `md` mode, and the shell runs in `ios`: without the mode, the field shows as
+// loose text.
+const boxlessField = {
+  selector:
+    'VElement[name=/^ion-?(input|select|textarea)$/] > VStartTag:has(VAttribute[key.name="fill"], VAttribute[key.argument.name="fill"]):not(:has(VAttribute[key.name="mode"][value.value="md"]))',
+  message: 'A field with `fill` carries mode="md": in the ios mode of the shell Ionic draws no box.',
+};
+
 export default [
   // `static/` holds the template pages' vendored scripts (Ionic), not our code; `packages/`
   // the live and ui submodules, linted in their repos; `.venv/` the scripts Django and ninja ship.
@@ -53,6 +61,10 @@ export default [
     // Components slot, not Vue 2 syntax.
     files: ['**/*.vue'],
     rules: { 'vue/no-deprecated-slot-attribute': ['error', { ignore: ['/^ion-/', 'HubIcon'] }] },
+  },
+  {
+    files: ['**/*.vue'],
+    rules: { 'vue/no-restricted-syntax': ['error', boxlessField] },
   },
   {
     // The entry and the apps, at the project root next to `base/` (there is no `apps/` folder).

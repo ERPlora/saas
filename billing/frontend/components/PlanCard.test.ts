@@ -230,6 +230,16 @@ describe('PlanCard', () => {
       expect(s.text('plan-keep').exists()).toBe(true);
     });
 
+    it('annual to another plan paid monthly says the plan and the billing it moves to', async () => {
+      const yearly = subscription({
+        plan: 'standard',
+        billing_interval: 'year',
+        scheduled_change: { plan: 'starter', interval: 'month', starts_at: '2026-10-31T12:00:00Z' },
+      });
+      const s = await card({ plan: STANDARD, period: 'year', subscription: yearly, scheduledPlanName: 'Starter' });
+      expect(s.text('plan-note').text()).toBe('Downgrade scheduled: Standard billed annually until Oct 31, 2026, then Starter billed monthly.');
+    });
+
     it('keeping it charges nothing: an unpaid invoice does not stop it', async () => {
       const s = await card({ plan: STANDARD, subscription: waiting, block: 'unpaid', scheduledPlanName: 'Starter' });
       expect((s.text('plan-keep').element as unknown as { disabled: boolean }).disabled).toBe(false);
@@ -312,7 +322,7 @@ describe('PlanCard', () => {
 
     it('says the assistant messages, after the features, and never WhatsApp messages', async () => {
       const s = await card({ plan: withMessages(1000), subscription: FREE_SUBSCRIPTION });
-      expect(quotas(s)).toEqual(['AI assistant: 1000 messages a month']);
+      expect(quotas(s)).toEqual(['AI assistant: 1,000 messages a month']);
       const items = s.wrapper.findAll('ion-item').map((item) => item.attributes('data-testid'));
       expect(items).toEqual(['plan-feature', 'plan-apps', 'plan-quota']);
       expect(s.wrapper.text()).not.toContain('WhatsApp');
@@ -328,7 +338,7 @@ describe('PlanCard', () => {
 
     it('in Spanish', async () => {
       const s = await card({ plan: withMessages(1000), locale: 'es' });
-      expect(quotas(s)).toEqual(['Asistente de IA: 1000 mensajes al mes']);
+      expect(quotas(s)).toEqual(['Asistente de IA: 1.000 mensajes al mes']);
     });
   });
 
@@ -352,7 +362,7 @@ describe('PlanCard', () => {
       expect(lines(s)).toEqual([
         ['plan-feature', 'Everything in Starter'],
         ['plan-apps', 'All the apps turned on at once'],
-        ['plan-quota', 'AI assistant: 1000 messages a month'],
+        ['plan-quota', 'AI assistant: 1,000 messages a month'],
         ['plan-domain', 'Your own domain for your website (www.yourbusiness.com)'],
         ['plan-feature', '15-day free trial'],
       ]);

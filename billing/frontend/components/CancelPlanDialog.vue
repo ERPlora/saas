@@ -2,7 +2,7 @@
 // «Cancel plan», from Subscriptions and from the Store: a ConfirmDialog that speaks of THAT business and its own
 // dates. Open, it asks the people of the business and, if it owes one, its invoice: an unpaid invoice stays pending
 // (cancelling does not cancel it), and that is said even when its details did not load. Web only.
-import { type ConfirmConsequence, ConfirmDialog } from '@erplora/ui/components';
+import { type ConfirmConsequence, ConfirmDialog, formatQuantity } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { computed, shallowRef, watch } from 'vue';
@@ -108,11 +108,11 @@ const consequences = computed<ConfirmConsequence[]>(() => {
   const free = props.freePlan;
   if (free && free.max_users && free.max_devices) {
     let text = t('billing.cancelPlan.limits', {
-      users: t('billing.cancelPlan.users', { count: free.max_users }, free.max_users),
-      devices: t('billing.cancelPlan.devices', { count: free.max_devices }, free.max_devices),
+      users: t('billing.cancelPlan.users', { count: formatQuantity(free.max_users, locale.value) }, free.max_users),
+      devices: t('billing.cancelPlan.devices', { count: formatQuantity(free.max_devices, locale.value) }, free.max_devices),
     });
     if (people.value !== null) {
-      const values = { name: name.value, people: t('billing.subscriptions.cancel.people', { count: people.value }, people.value), date: date.value };
+      const values = { name: name.value, people: t('billing.subscriptions.cancel.people', { count: formatQuantity(people.value, locale.value) }, people.value), date: date.value };
       let seats: string;
       if (people.value <= free.max_users) seats = t('billing.subscriptions.cancel.seatsFit', values);
       else seats = date.value ? t('billing.subscriptions.cancel.seatsOver', values) : t('billing.subscriptions.cancel.seatsOverNoDate', values);

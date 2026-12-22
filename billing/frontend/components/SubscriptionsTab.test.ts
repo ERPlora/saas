@@ -199,10 +199,10 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.cells(0)[4]).toBe('En eliminación');
   });
 
-  it('a downgrade waiting for the end of the period says what it changes to and when', async () => {
+  it('annual to monthly on the same plan says, as the Store, that the billing is what changes', async () => {
     const s = await setup();
-    await s.show([subscriptionRow('bakery', 'Panadería López', { scheduled_change: { plan: 'basic', interval: 'month', starts_at: '2026-11-01T10:00:00Z' } })]);
-    expect(s.testid('subscription-scheduled').text()).toBe('Changes to Basic on Nov 1, 2026');
+    await s.show([subscriptionRow('bakery', 'Panadería López', { plan: { slug: 'starter', name: 'Starter', interval: 'year', price_cents: 29990 }, scheduled_change: { plan: 'starter', interval: 'month', starts_at: '2026-11-01T10:00:00Z' } })]);
+    expect(s.testid('subscription-scheduled').text()).toBe('Downgrade scheduled: Starter billed annually until Nov 1, 2026, then monthly.');
   });
 
   it('a discount for months says until when it lasts, and the next invoice takes it off', async () => {
@@ -363,7 +363,7 @@ describe('SubscriptionsTab: the list', () => {
     });
     const s = await setup('en', (call) => (call.path === '/api/billing/plan/keep' ? Response.json({}) : api(call)));
     await s.show([waiting]);
-    expect(s.testid('subscription-scheduled').text()).toBe('Changes to Starter on Nov 1, 2026');
+    expect(s.testid('subscription-scheduled').text()).toBe('Downgrade scheduled: Standard until Nov 1, 2026, then Starter.');
     expect(s.actionsOf('bakery')).toEqual(['keep_plan', 'menu']);
     expect(s.testid('subscriptions-row-bakery-keep_plan').text()).toBe('Keep the plan');
     await s.testid('subscriptions-row-bakery-keep_plan').trigger('click');

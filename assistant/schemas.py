@@ -348,10 +348,8 @@ class DocsSearchDoorIn(DocsSearchIn, CallerIn):
 
 
 class DocsSearchResult(Schema):
-    """An excerpt that answers, with where it comes from to cite it."""
+    """An excerpt that answers, with the headings to cite it by. Never the file it is kept from: the model cites it."""
 
-    source: DocSource
-    path: str
     heading: str
     text: str
     #: How close it is to the question: 1 is the same meaning, 0 nothing in common.
@@ -361,3 +359,14 @@ class DocsSearchResult(Schema):
 
 class DocsSearchOut(Schema):
     results: list[DocsSearchResult]
+
+
+class DocsSearchDoorResult(DocsSearchResult):
+    """An excerpt as the Hub reads it, which names its source in the person's words."""
+
+    source: DocSource
+    path: str
+
+
+class DocsSearchDoorOut(Schema):
+    results: list[DocsSearchDoorResult]

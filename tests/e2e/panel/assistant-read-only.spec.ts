@@ -7,9 +7,8 @@
 // `.artifacts/panel/`). The model is assistant-provider.ts, set to answer by assistant_seed.py «panel».
 // flow: ASSISTANT-F25 — the account asks the panel's assistant: an answer that only tells how things are carries no notice.
 import { WORKING_NOTE } from '../assistant-provider';
-import { ask, DESKTOP_FIRST, localAssistant, openPanel } from './assistant-chat';
+import { ask, localAssistant, openPanel, seenAtEverySize } from './assistant-chat';
 import { expect, test } from './fixtures';
-import { expectNoSidewaysScroll, settled, shot } from './screen';
 
 const BUSINESS = 'E2E Asistente Panel';
 
@@ -33,12 +32,6 @@ for (const language of ['es', 'en'] as const) {
     await expect(page.getByTestId('assistant-stop')).toHaveCount(0);
     await expect(answer).not.toContainText(WORKING_NOTE);
     await expect(page.locator('[data-testid^="assistant-notice-"]')).toHaveCount(0);
-    for (const size of DESKTOP_FIRST) {
-      await page.setViewportSize({ width: size.width, height: size.height });
-      await expect(answer).toBeVisible();
-      await expectNoSidewaysScroll(page, `${size.width}: nothing scrolls sideways`);
-      await settled(page);
-      await page.screenshot({ path: shot(`assistant-read-only-${size.width}-${language}`) });
-    }
+    await seenAtEverySize(page, answer, (width) => `assistant-read-only-${width}-${language}`);
   });
 }

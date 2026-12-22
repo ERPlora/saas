@@ -21,7 +21,7 @@ class InvoiceFilterIn(Schema):
 
     hub_id: UUID | None = None
     #: ``paid`` or ``open`` (not collected); empty, every one.
-    status: InvoicePaymentStatus | None = None
+    status: InvoicePaymentStatus | None = Field(None, json_schema_extra={"choices_of": "payment_status"})
     year: int | None = Field(None, ge=2000, le=2999)
     search: str | None = Field(None, max_length=64, description="Part of the number.")
 

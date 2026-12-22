@@ -66,6 +66,7 @@
       "keepFirst": "Mantén antes el plan para cambiarlo.",
       "scheduled": "Bajada programada: {plan} hasta el {date} y después {next}.",
       "scheduledBilling": "Bajada programada: {plan} con pago {from} hasta el {date} y después {to}.",
+      "scheduledPlanAndBilling": "Bajada programada: {plan} con pago {from} hasta el {date} y después {next} con pago {to}.",
       "scheduledFrom": "El negocio pasa a {plan} el {date}.",
       "annualOnly": "Solo con pago anual",
       "notOnSale": "No está a la venta ahora mismo",
@@ -333,7 +334,6 @@
       "next": "{date} · {amount}",
       "withVat": "con IVA",
       "freeFrom": "Gratis desde el {date}",
-      "scheduled": "Cambia a {plan} el {date}",
       "statusUntil": "Hasta el {date}",
       "paidByAnother": "Se paga con la tarjeta de otra cuenta",
       "actions": {

@@ -14,7 +14,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'public/store.css' %}">{% endblock %}
 
 {% block page_content %}
-  {% blocktrans count counter=total asvar hero_eyebrow %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}
+  {% blocktrans count n=total with counter=total|floatformat:"g" asvar hero_eyebrow %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}
   {% trans "Turn on only the" as hero_title %}
   {% trans "apps you need." as hero_title_accent %}
   {% trans "Every app fits with the others inside your Hub. Browse them by category and turn on only what you need." as hero_description %}

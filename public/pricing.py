@@ -24,8 +24,8 @@ public pages share (the home, the terms, ``/collaborate/``, ``/download/``).
 * the apps a business may choose to turn on at once (``max_apps``, the cap the Hub applies; the ones
   they require do not count) are a line of every card, right after what the plan includes, and a
   column of the table next to the devices and users (:func:`apps_at_once`), read from the row so the
-  admin is the one place to change them; 0, or a cap the catalogue does not reach, is every app, as
-  the operation says it (``all_apps_at_once``) for the panel and its assistant too. The switch answer says a downgrade over the plan's limits takes nothing away: the apps turned
+  admin is the one place to change them; 0 is every app, which is also how the operation gives a cap
+  the catalogue does not reach (``hubs.queries.plan_catalog.apps_at_once``). The switch answer says a downgrade over the plan's limits takes nothing away: the apps turned
   on stay on, the users and the files stay, and only adding more waits;
 * the custom domain of the business's public website (the app stays on erplora.com) is a line of the
   cards of the plans whose ``includes_custom_domain`` is true, after the messages a month, and a
@@ -41,7 +41,8 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
-from django.utils.translation import get_language, ngettext, pgettext
+from django.utils.formats import number_format
+from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_safe
 from live.context import OperationContext, Scope
@@ -74,6 +75,15 @@ def plans_on_sale(request: HttpRequest | None = None):
     )
     operation = get_operation("hubs.plan.list")
     return operation(visitor, operation.input())
+
+
+def trial_range(days: TrialDays) -> dict[str, str]:
+    """``%(min_days)s`` and ``%(max_days)s`` of a sentence that states the shortest and the longest trial."""
+    shortest, longest = days
+    return {
+        "min_days": number_format(shortest, force_grouping=True),
+        "max_days": number_format(longest, force_grouping=True),
+    }
 
 
 def trial_days(plans) -> TrialDays:
@@ -151,10 +161,12 @@ def _has_trial_line(plan) -> bool:
 
 
 def messages_a_month(count: int) -> str:
-    """``300 messages a month``; ``""`` for 0, which is «none», never «unlimited»."""
+    """``1,000 messages a month``; ``""`` for 0, which is «none», never «unlimited»."""
     if count <= 0:
         return ""
-    return ngettext("%(count)d message a month", "%(count)d messages a month", count) % {"count": count}
+    return ngettext("%(count)s message a month", "%(count)s messages a month", count) % {
+        "count": number_format(count, force_grouping=True)
+    }
 
 
 #: The card lines that say what a plan includes, in the languages its rows are written in: «All apps included» (Free,
@@ -170,15 +182,8 @@ def apps_at_once(count: int, every_app: bool) -> str:
     if every_app:
         return _("All the apps turned on at once")
     return ngettext(
-        "Up to %(count)d app turned on at once", "Up to %(count)d apps turned on at once", count
-    ) % {"count": count}
-
-
-def apps_at_once_label(count: int, every_app: bool) -> str:
-    """The table's cell of the same cap: the number, or ``Unlimited`` when it does not bind."""
-    if every_app:
-        return pgettext("apps turned on at once", "Unlimited")
-    return str(count)
+        "Up to %(count)s app turned on at once", "Up to %(count)s apps turned on at once", count
+    ) % {"count": number_format(count, force_grouping=True)}
 
 
 def _with_apps_at_once(features: list[str], line: str) -> list[str]:
@@ -218,7 +223,7 @@ def plan_card(plan) -> dict[str, Any]:
     ]
     return {
         **plan.model_dump(),
-        "apps_label": apps_at_once_label(plan.max_apps, plan.all_apps_at_once),
+        "apps_label": plan.max_apps_label,
         "assistant_label": assistant,
         "display_features": [*own_features, *trial],
         "own_features": own_features,
@@ -241,16 +246,16 @@ def trial_note(days: TrialDays) -> str:
         return _("Free plan with no card required. Cancel anytime.")
     if shortest == longest:
         return ngettext(
-            "Free plan with no card required; paid plans come with a %(days)d-day free trial when "
+            "Free plan with no card required; paid plans come with a %(days)s-day free trial when "
             "you create a Hub. Cancel anytime.",
-            "Free plan with no card required; paid plans come with a %(days)d-day free trial when "
+            "Free plan with no card required; paid plans come with a %(days)s-day free trial when "
             "you create a Hub. Cancel anytime.",
             longest,
-        ) % {"days": longest}
+        ) % {"days": number_format(longest, force_grouping=True)}
     return _(
-        "Free plan with no card required; paid plans come with a free trial of %(min_days)d to "
-        "%(max_days)d days, depending on the plan, when you create a Hub. Cancel anytime."
-    ) % {"min_days": shortest, "max_days": longest}
+        "Free plan with no card required; paid plans come with a free trial of %(min_days)s to "
+        "%(max_days)s days, depending on the plan, when you create a Hub. Cancel anytime."
+    ) % trial_range(days)
 
 
 def _trial_answer(days: TrialDays) -> str:
@@ -264,21 +269,21 @@ def _trial_answer(days: TrialDays) -> str:
     if shortest == longest:
         return ngettext(
             "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when "
-            "creating a Hub comes with a %(days)d-day free trial using your own data, so you can "
+            "creating a Hub comes with a %(days)s-day free trial using your own data, so you can "
             "be sure it fits before you commit. Moving a Hub that is already in service to a paid "
             "plan does not start a new trial.",
             "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when "
-            "creating a Hub comes with a %(days)d-day free trial using your own data, so you can "
+            "creating a Hub comes with a %(days)s-day free trial using your own data, so you can "
             "be sure it fits before you commit. Moving a Hub that is already in service to a paid "
             "plan does not start a new trial.",
             longest,
-        ) % {"days": longest}
+        ) % {"days": number_format(longest, force_grouping=True)}
     return _(
         "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when "
-        "creating a Hub comes with a free trial of %(min_days)d to %(max_days)d days, depending on "
+        "creating a Hub comes with a free trial of %(min_days)s to %(max_days)s days, depending on "
         "the plan, using your own data, so you can be sure it fits before you commit. Moving a Hub "
         "that is already in service to a paid plan does not start a new trial."
-    ) % {"min_days": shortest, "max_days": longest}
+    ) % trial_range(days)
 
 
 def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:

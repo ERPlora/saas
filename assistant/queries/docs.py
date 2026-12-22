@@ -80,6 +80,28 @@ def matching(query: str, language: str, limit: int, *, sells: bool = True) -> li
     )
 
 
+def answering(ctx: OperationContext, data: DocsSearchIn) -> list[dict]:
+    """The excerpts of ERPlora's documentation that share words with ``query``, in the person's language, with the
+    English ones after them when fewer than ``ENOUGH`` of those answer; at most ``limit``, each with where it is kept.
+    It calls no provider."""
+    language = docs_language(ctx.language)
+    sells = not sells_nothing(getattr(ctx, "request", None))
+    found = matching(data.query, language, data.limit, sells=sells)
+    if language != "en" and len(found) < ENOUGH:
+        found = [*found, *matching(data.query, "en", data.limit, sells=sells)][: data.limit]
+    return [
+        {
+            "source": row.source,
+            "path": row.path,
+            "heading": row.heading,
+            "text": row.text,
+            "score": round(row.rank, 4),
+            "lang": row.lang,
+        }
+        for row in found
+    ]
+
+
 @operation(
     "assistant.docs.search",
     kind="query",
@@ -111,23 +133,6 @@ def matching(query: str, language: str, limit: int, *, sells: bool = True) -> li
     ),
 )
 def docs_search(ctx: OperationContext, data: DocsSearchIn) -> dict:
-    """The excerpts of ERPlora's documentation that share words with ``query``, in the person's language, with the
-    English ones after them when fewer than ``ENOUGH`` of those answer; at most ``limit``. It calls no provider."""
-    language = docs_language(ctx.language)
-    sells = not sells_nothing(getattr(ctx, "request", None))
-    found = matching(data.query, language, data.limit, sells=sells)
-    if language != "en" and len(found) < ENOUGH:
-        found = [*found, *matching(data.query, "en", data.limit, sells=sells)][: data.limit]
-    return {
-        "results": [
-            {
-                "source": row.source,
-                "path": row.path,
-                "heading": row.heading,
-                "text": row.text,
-                "score": round(row.rank, 4),
-                "lang": row.lang,
-            }
-            for row in found
-        ]
-    }
+    """The excerpts of ERPlora's documentation that answer ``query`` (``answering``), without the file each is kept
+    from."""
+    return {"results": answering(ctx, data)}

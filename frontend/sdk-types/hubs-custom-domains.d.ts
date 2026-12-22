@@ -52,6 +52,8 @@ export interface CustomDomainOut {
 /** `hubs.CustomDomainStatusOut`: whether this deployment connects domains, whether the plan includes one, and the one there is. */
 export interface CustomDomainStatusOut {
   available: boolean;
+  /** What the page says while this deployment connects none; empty when it does. */
+  available_label: string;
   in_plan: boolean;
   domain: CustomDomainOut | null;
 }

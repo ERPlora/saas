@@ -3,14 +3,17 @@
 from datetime import datetime
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+
+from hubs.schemas.common import BusinessId
 
 
 class CustomDomainRequestIn(Schema):
     """A business and the domain its owner wants for its public website, as it was typed (``hubs.domain_names``)."""
 
-    id: UUID
-    domain: str = Field(max_length=300)
+    id: BusinessId
+    domain: str = Field(max_length=300, title=gettext_noop("Own domain"))
 
 
 class DnsRecordOut(Schema):
@@ -41,6 +44,8 @@ class CustomDomainOut(Schema):
 class CustomDomainStatusOut(Schema):
     #: Whether this deployment connects domains at all (``CUSTOM_DOMAINS_ENABLED``).
     available: bool
+    #: What the page says in place of the form while it connects none, in the person's words; empty when it does.
+    available_label: str
     #: Whether the plan the business has now includes one.
     in_plan: bool
     domain: CustomDomainOut | None

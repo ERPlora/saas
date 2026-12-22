@@ -6,6 +6,7 @@ from uuid import UUID
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from live.context import OperationContext
@@ -80,7 +81,8 @@ SLUG_ATTEMPTS = 20
         description=(
             "Creates a business on the Free plan with its address. An account has one free business, and whether one "
             "more fits is for this tool to say: call it, never refuse on your own. With no room it answers "
-            "hubs.free_hub_limit: Change the plan of that business to create another one."
+            "hubs.free_hub_limit: Change the plan of that business to create another one. business_type is the code "
+            "`hubs__business_type__list` gives, never its name; leave it out when none fits."
         ),
         risk="high",
         # Its card only comes if the write would run: it has nothing more to show.
@@ -170,8 +172,8 @@ SLUG_PROBLEMS = {
     INVALID_FORMAT: gettext_lazy(
         "Use only lowercase letters, digits and hyphens, without a hyphen at the start or the end."
     ),
-    TOO_SHORT: gettext_lazy("Use at least %(min)d characters."),
-    TOO_LONG: gettext_lazy("Use at most %(max)d characters."),
+    TOO_SHORT: gettext_lazy("Use at least %(min)s characters."),
+    TOO_LONG: gettext_lazy("Use at most %(max)s characters."),
     PUNYCODE: gettext_lazy("The address cannot start with “xn--”."),
 }
 
@@ -184,8 +186,8 @@ def _chosen_slug(slug: str, excluding: UUID | None = None) -> str:
         if code == RESERVED:
             raise Conflict(_("This address is reserved. Choose another one."), code="hubs.slug_reserved") from None
         message = str(SLUG_PROBLEMS.get(code, SLUG_PROBLEMS[INVALID_FORMAT])) % {
-            "min": hub_slug_min_length(),
-            "max": HUB_SLUG_MAX_LENGTH,
+            "min": number_format(hub_slug_min_length(), force_grouping=True),
+            "max": number_format(HUB_SLUG_MAX_LENGTH, force_grouping=True),
         }
         raise fields_refused({"slug": message}) from None
     if slug == hub_jump.PLATFORM_HOST_SLUG:

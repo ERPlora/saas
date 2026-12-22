@@ -2473,10 +2473,10 @@ msgstr "Todos los campos son obligatorios excepto el teléfono."
 msgid "Enter a valid email address."
 msgstr "Introduce una dirección de correo electrónico válida."
 
-msgid "Thanks! We received your message and will reply within %(hours)d business hour."
-msgid_plural "Thanks! We received your message and will reply within %(hours)d business hours."
-msgstr[0] "¡Gracias! Recibimos tu mensaje y responderemos en un plazo de %(hours)d hora laborable."
-msgstr[1] "¡Gracias! Recibimos tu mensaje y responderemos en un plazo de %(hours)d horas laborables."
+msgid "Thanks! We received your message and will reply within %(hours)s business hour."
+msgid_plural "Thanks! We received your message and will reply within %(hours)s business hours."
+msgstr[0] "¡Gracias! Recibimos tu mensaje y responderemos en un plazo de %(hours)s hora laborable."
+msgstr[1] "¡Gracias! Recibimos tu mensaje y responderemos en un plazo de %(hours)s horas laborables."
 
 msgid "/ year per hub"
 msgstr "/ año por hub"
@@ -2494,15 +2494,15 @@ msgid "Free plan with no card required. Cancel anytime."
 msgstr "Plan Gratis sin tarjeta. Cancela cuando quieras."
 
 #, python-format
-msgid "Free plan with no card required; paid plans come with a free trial of %(min_days)d to %(max_days)d days, depending on the plan, when you create a Hub. Cancel anytime."
-msgstr "Plan Gratis sin tarjeta; los planes de pago incluyen de %(min_days)d a %(max_days)d días de prueba gratis, según el plan, al crear un Hub. Cancela cuando quieras."
+msgid "Free plan with no card required; paid plans come with a free trial of %(min_days)s to %(max_days)s days, depending on the plan, when you create a Hub. Cancel anytime."
+msgstr "Plan Gratis sin tarjeta; los planes de pago incluyen de %(min_days)s a %(max_days)s días de prueba gratis, según el plan, al crear un Hub. Cancela cuando quieras."
 
 msgid "Not on paid plans right now, but you can start free with no card — the Free plan is free forever, so you can try it with your own data before you commit."
 msgstr "Ahora mismo no en los planes de pago, pero puedes empezar gratis sin tarjeta —el plan Gratis es gratis para siempre—, así que lo pruebas con tus propios datos antes de comprometerte."
 
 #, python-format
-msgid "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a free trial of %(min_days)d to %(max_days)d days, depending on the plan, using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
-msgstr "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(min_days)d a %(max_days)d días, según el plan, con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
+msgid "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a free trial of %(min_days)s to %(max_days)s days, depending on the plan, using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
+msgstr "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(min_days)s a %(max_days)s días, según el plan, con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
 
 msgid "Can I switch plans at any time?"
 msgstr "¿Puedo cambiar de plan en cualquier momento?"
@@ -3418,26 +3418,26 @@ msgid "Whenever you want"
 msgstr "Cuando quieras"
 
 #, python-format
-msgid "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)d-day free trial using your own data."
-msgid_plural "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)d-day free trial using your own data."
-msgstr[0] "¿Quieres más? Un plan de pago elegido al crear un Hub incluye %(days)d día de prueba gratis con tus propios datos."
-msgstr[1] "¿Quieres más? Un plan de pago elegido al crear un Hub incluye %(days)d días de prueba gratis con tus propios datos."
+msgid "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)s-day free trial using your own data."
+msgid_plural "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)s-day free trial using your own data."
+msgstr[0] "¿Quieres más? Un plan de pago elegido al crear un Hub incluye %(days)s día de prueba gratis con tus propios datos."
+msgstr[1] "¿Quieres más? Un plan de pago elegido al crear un Hub incluye %(days)s días de prueba gratis con tus propios datos."
 
 #, python-format
-msgid "Ready for more? A paid plan chosen when creating a Hub comes with a free trial of %(min_days)d to %(max_days)d days, depending on the plan, using your own data."
-msgstr "¿Quieres más? Un plan de pago elegido al crear un Hub incluye una prueba gratis de %(min_days)d a %(max_days)d días, según el plan, con tus propios datos."
+msgid "Ready for more? A paid plan chosen when creating a Hub comes with a free trial of %(min_days)s to %(max_days)s days, depending on the plan, using your own data."
+msgstr "¿Quieres más? Un plan de pago elegido al crear un Hub incluye una prueba gratis de %(min_days)s a %(max_days)s días, según el plan, con tus propios datos."
 
 #, python-format
-msgid "Free plan with no card required; paid plans come with a %(days)d-day free trial when you create a Hub. Cancel anytime."
-msgid_plural "Free plan with no card required; paid plans come with a %(days)d-day free trial when you create a Hub. Cancel anytime."
-msgstr[0] "Plan Gratis sin tarjeta; los planes de pago incluyen %(days)d día de prueba gratis al crear un Hub. Cancela cuando quieras."
-msgstr[1] "Plan Gratis sin tarjeta; los planes de pago incluyen %(days)d días de prueba gratis al crear un Hub. Cancela cuando quieras."
+msgid "Free plan with no card required; paid plans come with a %(days)s-day free trial when you create a Hub. Cancel anytime."
+msgid_plural "Free plan with no card required; paid plans come with a %(days)s-day free trial when you create a Hub. Cancel anytime."
+msgstr[0] "Plan Gratis sin tarjeta; los planes de pago incluyen %(days)s día de prueba gratis al crear un Hub. Cancela cuando quieras."
+msgstr[1] "Plan Gratis sin tarjeta; los planes de pago incluyen %(days)s días de prueba gratis al crear un Hub. Cancela cuando quieras."
 
 #, python-format
-msgid "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a %(days)d-day free trial using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
-msgid_plural "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a %(days)d-day free trial using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
-msgstr[0] "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)d día con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
-msgstr[1] "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)d días con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
+msgid "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a %(days)s-day free trial using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
+msgid_plural "Yes. Start free with no card — the Free plan is free forever. A paid plan chosen when creating a Hub comes with a %(days)s-day free trial using your own data, so you can be sure it fits before you commit. Moving a Hub that is already in service to a paid plan does not start a new trial."
+msgstr[0] "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)s día con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
+msgstr[1] "Sí. Empieza gratis sin tarjeta —el plan Gratis es gratis para siempre. Un plan de pago elegido al crear un Hub incluye una prueba gratuita de %(days)s días con tus propios datos, para que compruebes que encaja antes de comprometerte. Pasar a un plan de pago un Hub que ya está en servicio no inicia un nuevo periodo de prueba."
 
 msgid "Yes. Moving up is immediate and the difference is prorated; moving down takes effect at the end of the period you have already paid for. There's no penalty or commitment period, and moving down deletes nothing and turns nothing off: your apps and their data stay as they are. If you are over the new plan's limits, you keep what you have: apps turned on stay on, and your users and files stay; you just can't add more until you are under the limit."
 msgstr "Sí. Subir de plan es inmediato y la diferencia se prorratea; bajar se aplica al final del periodo que ya has pagado. No hay penalización ni periodo de compromiso, y bajar de plan no borra ni desactiva nada: tus apps y sus datos se quedan como están. Si superas los límites del plan nuevo, conservas lo que tienes: las apps activadas siguen activadas, y tus usuarios y tus archivos se quedan; solo no podrás añadir más hasta estar por debajo del límite."
@@ -3583,10 +3583,10 @@ msgstr "Todos los planes funcionan sobre infraestructura totalmente gestionada e
 msgid "Database throughput"
 msgstr "Capacidad de la base de datos"
 
-msgid "%(count)d message a month"
-msgid_plural "%(count)d messages a month"
-msgstr[0] "%(count)d mensaje al mes"
-msgstr[1] "%(count)d mensajes al mes"
+msgid "%(count)s message a month"
+msgid_plural "%(count)s messages a month"
+msgstr[0] "%(count)s mensaje al mes"
+msgstr[1] "%(count)s mensajes al mes"
 
 msgid "AI assistant: %(messages)s"
 msgstr "Asistente de IA: %(messages)s"
@@ -3598,14 +3598,10 @@ msgid "All the apps turned on at once"
 msgstr "Todas las apps activadas a la vez"
 
 #, python-format
-msgid "Up to %(count)d app turned on at once"
-msgid_plural "Up to %(count)d apps turned on at once"
-msgstr[0] "Hasta %(count)d app activada a la vez"
-msgstr[1] "Hasta %(count)d apps activadas a la vez"
-
-msgctxt "apps turned on at once"
-msgid "Unlimited"
-msgstr "Ilimitadas"
+msgid "Up to %(count)s app turned on at once"
+msgid_plural "Up to %(count)s apps turned on at once"
+msgstr[0] "Hasta %(count)s app activada a la vez"
+msgstr[1] "Hasta %(count)s apps activadas a la vez"
 
 msgid "AI assistant"
 msgstr "Asistente de IA"

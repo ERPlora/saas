@@ -80,6 +80,7 @@ def test_the_shape_of_a_plan(seeded):
         "resources_label",
         "assistant_messages_per_month",
         "max_apps",
+        "max_apps_label",
         "all_apps_at_once",
         "includes_custom_domain",
         "upgrade_only",
@@ -163,6 +164,15 @@ class TestTheAppsAtOnce:
         assert (every_app["free"], every_app["starter"], every_app["standard"], every_app["pro"]) == (
             False, False, False, True
         )
+
+    @pytest.mark.parametrize(("language", "number"), [("en", "1,200"), ("es", "1.200")])
+    def test_the_cap_in_words_groups_its_thousands(self, seeded, language, number):
+        """The cell of /pricing/'s table, which writes the assistant's messages so too."""
+        Plan.objects.filter(slug="starter").update(max_apps=1200)
+
+        starter = next(plan for plan in plan_list(language)["plans"] if plan["slug"] == "starter")
+
+        assert (starter["max_apps"], starter["max_apps_label"]) == (1200, number)
 
 
 def test_the_copy_is_in_the_callers_language(seeded):

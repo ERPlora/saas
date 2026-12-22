@@ -17,6 +17,7 @@ import {
   type DataTableColumn,
   type DataTableFilterField,
   type DataTableFilters,
+  formatQuantity,
   InlineFeedback,
   StatusPill,
   tablePaging,
@@ -261,7 +262,7 @@ function showRectified(number: string): void {
 const selected = shallowRef<string[]>([]);
 const { notIssued, fetching, downloadPdfs } = useInvoicePdfs(rows);
 const { selection, selectionNote } = useSelectedPdfs(rows, selected, notIssued);
-const pdfSelectedName = computed(() => t('billing.invoices.pdfSelected', { count: selection.value.issued.length }));
+const pdfSelectedName = computed(() => t('billing.invoices.pdfSelected', { count: formatQuantity(selection.value.issued.length, locale.value) }));
 
 function downloadSelected(): void {
   if (selection.value.issued.length) void downloadPdfs(selection.value.issued);

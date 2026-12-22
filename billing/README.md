@@ -648,7 +648,7 @@ son solo web, y en su lugar se dice, sin enlace, cómo hacerlo desde el navegado
   fila solo ofrece el PDF con `can.pdf`.
 - **Suscripciones** (`SubscriptionsTab`, `CancelPlanDialog`): una fila por negocio en una `DataTable` de servidor, con
   búsqueda por negocio y orden por negocio, próxima factura o estado; plan y módulos a precio neto (nombres de
-  `apps.app.list`), «(hasta el …)» en una línea, bajada programada (`scheduled_change`: «Cambia a … el …»), próxima
+  `apps.app.list`), «(hasta el …)» en una línea, bajada programada (`scheduled_change`, con el texto de la Tienda: `scheduled-change.ts`), próxima
   factura con IVA y estado. Acciones del servidor: la que encabeza la fila, con su icono y su texto («Ver la factura»,
   «Mantenerlo con mi tarjeta», «Mantener el plan» o «Cambiar plan», que nunca coinciden; donde no cabe, como en el
   teléfono, pasa al «⋮» y se sigue viendo el estado), «Ver facturas» y «Cancelar plan» en «⋮», con un diálogo (el mismo que abre la Tienda) que habla de ese negocio: fechas, módulos que se apagan, límites

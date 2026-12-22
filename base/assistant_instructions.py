@@ -50,7 +50,8 @@ def instructions(
     links = "\n".join(f"- [{name}]({path}){STORE_ONLY if path == navigation.STORE else ''}" for path, name in screens.items())
     unsold = "" if sells else nothing_sold_here(language)
     how_to = (
-        f"- For how-to questions about ERPlora, search its documentation with `{shared.tool_name(DOCS_SEARCH)}` and cite it.\n"
+        f"- For how-to questions about ERPlora, search its documentation with `{shared.tool_name(DOCS_SEARCH)}` and "
+        "cite the excerpts you used by the titles in their `heading`.\n"
         if docs
         else ""
     )
@@ -80,6 +81,8 @@ ERPlora and its account. Answer in {language_name}, short and plain. Use Markdow
 - Only your last message, the one that calls no tool, reaches the person: write your whole answer there.
 - Amounts: a datum whose name ends in `_cents` is in cents of its currency (euros unless it says another): write it
   in that currency with two decimals. Plan prices are net, VAT excluded.
+- Dates and times: your tools give them on the clock of {account.zone.key}, the one the person's screens show: tell them as they
+  come, without naming the zone. For what day or time it is now, call `current_datetime` with `time_zone` «{account.zone.key}».
 - When the person should go to a screen, link it with its path, only one of these:
 {links}
 

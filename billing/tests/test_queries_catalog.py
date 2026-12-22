@@ -12,7 +12,7 @@ the owner reads it. A read: nothing here asks Stripe.
 from datetime import timedelta
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 
 from apps.icons import FALLBACK_ICON_SVG
@@ -240,11 +240,19 @@ class TestTheInternalPlans:
         """``payment-test`` caps at 40 apps: with fewer listed, its card says every app; with more, its number."""
         make_catalogue(40)
         (card,) = catalog(owner, marked)["internal_plans"]
-        assert (card["max_apps"], card["all_apps_at_once"]) == (40, True)
+        assert (card["max_apps"], card["all_apps_at_once"]) == (0, True)
 
         make_app("one_more")
         (card,) = catalog(owner, marked)["internal_plans"]
-        assert card["all_apps_at_once"] is False
+        assert (card["max_apps"], card["all_apps_at_once"]) == (40, False)
+
+    def test_their_card_words_its_cap_in_the_language_asked_as_its_name(self, marked, owner):
+        """A card is in the language of who asks, never in the one the thread happens to speak."""
+        make_catalogue()
+        with translation.override("en"):
+            answer = queries.store_catalog(ctx_for(owner, "es"), StoreCatalogIn(hub_id=marked.id))
+
+        assert [card.max_apps_label for card in answer.internal_plans] == ["Ilimitadas"]
 
     def test_the_mark_is_of_the_business_not_of_its_owner(self, marked, owner):
         pay(marked)

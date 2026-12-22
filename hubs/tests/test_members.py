@@ -676,7 +676,7 @@ class TestAccept:
 
         row = self.accept(team["invitee"], member_of(business, team["invitee"]).id)
 
-        assert (row.plan.max_apps, row.plan.all_apps_at_once) == (40, True)
+        assert (row.plan.max_apps, row.plan.max_apps_label, row.plan.all_apps_at_once) == (0, "Unlimited", True)
 
     def test_the_hub_gets_the_people_with_the_newcomer_once_saved(
         self, business, team, hub_double, django_capture_on_commit_callbacks

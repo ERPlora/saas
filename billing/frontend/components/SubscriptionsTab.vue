@@ -33,6 +33,7 @@ import type { PlanOut } from '../../../frontend/sdk-types/hubs-catalog';
 import { carriedText } from '../discount-text';
 import { formatDate } from '../format';
 import { formatAmount } from '../invoices';
+import { scheduledChangeText } from '../scheduled-change';
 import { isFree } from '../store';
 import CancelPlanDialog, { type PlanToCancel } from './CancelPlanDialog.vue';
 import CheckoutModal, { type CheckoutPurchase } from './CheckoutModal.vue';
@@ -297,12 +298,12 @@ async function keepPlan(row: Row, id: string): Promise<void> {
           v-if="row.scheduled_change"
           class="cell-sub"
           data-testid="subscription-scheduled"
-        >{{ $t('billing.subscriptions.scheduled', { plan: planName(row.scheduled_change.plan), date: day(row.scheduled_change.starts_at) }) }}</span>
+        >{{ scheduledChangeText({ t, locale }, row.plan, { ...row.scheduled_change, name: planName(row.scheduled_change.plan) }) }}</span>
         <span
           v-if="row.discount"
           class="cell-sub"
           data-testid="subscription-discount"
-        >{{ carriedText({ t, money }, row.discount, day) }}</span>
+        >{{ carriedText({ t, money, locale }, row.discount, day) }}</span>
       </div>
     </template>
     <template #modules="{ row }">

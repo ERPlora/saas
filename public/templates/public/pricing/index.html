@@ -28,8 +28,8 @@
 {% block page_content %}
 
   {% if months_free %}
-    {% blocktrans count months=months_free asvar hero_eyebrow %}Cloud Hub plans · monthly or annual billing ({{ months }} month free){% plural %}Cloud Hub plans · monthly or annual billing ({{ months }} months free){% endblocktrans %}
-    {% blocktrans count months=months_free asvar hero_note %}Prices shown per month. Pay for the year and get {{ months }} month free.{% plural %}Prices shown per month. Pay for the year and get {{ months }} months free.{% endblocktrans %}
+    {% blocktrans count n=months_free with months=months_free|floatformat:"g" asvar hero_eyebrow %}Cloud Hub plans · monthly or annual billing ({{ months }} month free){% plural %}Cloud Hub plans · monthly or annual billing ({{ months }} months free){% endblocktrans %}
+    {% blocktrans count n=months_free with months=months_free|floatformat:"g" asvar hero_note %}Prices shown per month. Pay for the year and get {{ months }} month free.{% plural %}Prices shown per month. Pay for the year and get {{ months }} months free.{% endblocktrans %}
   {% else %}
     {% trans "Cloud Hub plans" as hero_eyebrow %}
   {% endif %}

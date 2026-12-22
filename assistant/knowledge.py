@@ -5,6 +5,8 @@ cut into the excerpts ``assistant.docs.search`` returns and ``index_docs`` keeps
   excerpt by its path of headings («FAQ > Access > Why…?») and windows a long section into excerpts of ``MAX_WORDS``
   words that overlap by ``OVERLAP_WORDS``: a sentence cut at the edge of one is whole in the next. HTML comments go;
   a heading inside a code block is text. The excerpts live in ``assistant.DocChunk``.
+- The documentation of the apps and the WORKBOOKs are read as the store publishes them (``apps.public_doc``): each task
+  by its title, never by its code, with its steps and what happens if it fails.
 - The four sources (``SOURCES``), each in English and Spanish: the public help (``docs/<lang>/help/*.md``; a guide
   still waiting for its translation is only its ``<!-- pending translation from en -->``, with no excerpt); the user documentation of the Hub's apps
   and of its platform (``apps.doc.list``, what the Hub registers with each release); the customer's part of the WORKBOOKs of the panel's
@@ -27,6 +29,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
 from apps import queries as apps_queries
+from apps.public_doc import public_markdown
 from apps.schemas import AppDocListIn
 from assistant.models import content_hash
 from assistant.services.platform_actor import platform_context
@@ -165,7 +168,7 @@ def app_doc_chunks() -> list[Chunk]:
     docs = apps_queries.doc_list(platform_context(), AppDocListIn()).docs
     chunks = []
     for doc in docs:
-        chunks += _chunks("app_doc", f"app_doc:{doc.app}", doc.lang, doc.markdown, title=doc.name)
+        chunks += _chunks("app_doc", f"app_doc:{doc.app}", doc.lang, public_markdown(doc.markdown, doc.lang), title=doc.name)
     return chunks
 
 
@@ -213,7 +216,8 @@ def workbook_chunks(root: Path) -> list[Chunk]:
             where = f"{app}/{filename}"
             with translation.override(lang):
                 title = str(name)
-            chunks += _chunks("workbook", where, lang, user_part(path.read_text(encoding="utf-8"), where), title)
+            manual = public_markdown(user_part(path.read_text(encoding="utf-8"), where), lang)
+            chunks += _chunks("workbook", where, lang, manual, title)
     return chunks
 
 
@@ -231,8 +235,7 @@ def _plan_markdown(plan) -> str:
         _("%(monthly)s a month or %(annual)s a year, VAT excluded.")
         % {"monthly": format_euros(plan.price_monthly), "annual": format_euros(plan.price_annual)}
     )
-    users, devices = plan.max_users, plan.max_devices
-    apps = 0 if plan.all_apps_at_once else plan.max_apps
+    users, devices, apps = plan.max_users, plan.max_devices, plan.max_apps
     assistant = plan.assistant_messages_per_month
     lines += [
         _counted(users, _("Unlimited users."), ngettext("Up to %(count)s user.", "Up to %(count)s users.", users)),

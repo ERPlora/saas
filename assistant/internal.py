@@ -39,6 +39,7 @@ from assistant.schemas import (
     Caller,
     CallerIn,
     DocsSearchDoorIn,
+    DocsSearchDoorOut,
     DocsSearchIn,
     ReportIn,
     ReportSendIn,
@@ -192,12 +193,12 @@ async def chat(call: Call) -> HttpResponse:
 async def docs_search(call: Call) -> HttpResponse:
     """The excerpts of ERPlora's documentation that answer the person's ``query``, in ``language``:
     ``{results: [{source, path, heading, text, score, lang}]}``, at most ``limit`` (12). The very search of the panel's
-    ``assistant.docs.search`` over the same index, run as the platform in the caller's language; an empty index
+    ``assistant.docs.search`` (``queries.docs.answering``) over the same index, run as the platform in the caller's language; an empty index
     answers no excerpt. No provider is called and no message of the allowance is spent."""
     data = call.data
     ctx = replace(platform_context(), language=data.language)
-    found = await sync_to_async(queries.docs.docs_search)(ctx, DocsSearchIn(query=data.query, limit=data.limit))
-    return JsonResponse(found.model_dump(mode="json"))
+    found = await sync_to_async(queries.docs.answering)(ctx, DocsSearchIn(query=data.query, limit=data.limit))
+    return JsonResponse(DocsSearchDoorOut(results=found).model_dump(mode="json"))
 
 
 # --- The report of an answer ----------------------------------------------------------------------
