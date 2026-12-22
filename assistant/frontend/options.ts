@@ -65,7 +65,10 @@ export function panelScreenKey(path: string): string | null {
 }
 
 export const SAAS_ASSISTANT: AssistantConfig = {
-  turnUrl: '/api/assistant/turn',
+  // Read as each turn goes out: the zone the screens paint their hours in, which changes when the person travels.
+  get turnUrl() {
+    return `/api/assistant/turn?time_zone=${encodeURIComponent(new Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
+  },
   usage: (client) => client.api.call('base.assistant.usage', {}),
   report: (client, report) => client.api.call('base.assistant.report', report),
   canUse: (session) => session.can(ASK),

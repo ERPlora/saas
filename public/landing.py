@@ -30,6 +30,7 @@ from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.formats import number_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
@@ -86,10 +87,10 @@ def sent_message() -> str:
     """The answer to a sent message, with the reply time the web states everywhere."""
     hours = context_processors.SUPPORT_REPLY_HOURS
     return ngettext(
-        "Thanks! We received your message and will reply within %(hours)d business hour.",
-        "Thanks! We received your message and will reply within %(hours)d business hours.",
+        "Thanks! We received your message and will reply within %(hours)s business hour.",
+        "Thanks! We received your message and will reply within %(hours)s business hours.",
         hours,
-    ) % {"hours": hours}
+    ) % {"hours": number_format(hours, force_grouping=True)}
 
 
 def contact_form_context(request: HttpRequest) -> dict[str, Any]:
@@ -130,16 +131,16 @@ def contact_trial_note(days: pricing.TrialDays) -> str:
         return ""
     if shortest == longest:
         return ngettext(
-            "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)d-day "
+            "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)s-day "
             "free trial using your own data.",
-            "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)d-day "
+            "Ready for more? A paid plan chosen when creating a Hub comes with a %(days)s-day "
             "free trial using your own data.",
             longest,
-        ) % {"days": longest}
+        ) % {"days": number_format(longest, force_grouping=True)}
     return _(
         "Ready for more? A paid plan chosen when creating a Hub comes with a free trial of "
-        "%(min_days)d to %(max_days)d days, depending on the plan, using your own data."
-    ) % {"min_days": shortest, "max_days": longest}
+        "%(min_days)s to %(max_days)s days, depending on the plan, using your own data."
+    ) % pricing.trial_range(days)
 
 
 @require_safe

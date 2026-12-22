@@ -1152,10 +1152,10 @@ msgstr "ID de correlación"
 
 #: accounts/admin.py
 #, python-format
-msgid "%(count)d change: %(fields)s"
-msgid_plural "%(count)d changes: %(fields)s"
-msgstr[0] "%(count)d cambio: %(fields)s"
-msgstr[1] "%(count)d cambios: %(fields)s"
+msgid "%(count)s change: %(fields)s"
+msgid_plural "%(count)s changes: %(fields)s"
+msgstr[0] "%(count)s cambio: %(fields)s"
+msgstr[1] "%(count)s cambios: %(fields)s"
 
 #. django-auditlog ships no Spanish: its admin (accounts/auditlog.py, ACCOUNTS-F36)
 msgid "Click to filter by records with this correlation id"

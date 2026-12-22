@@ -13,7 +13,7 @@
 //   - «On your devices» (DeviceAccessCard) and the business's details.
 // Deleted, only the plan (cancelled with the deletion) and the details are left. ERPlora's own business has neither plan
 // nor usage.
-import { formatDateTime, StatusPill, UsageCounter, UsageMeter } from '@erplora/ui/components';
+import { formatDateTime, formatQuantity, StatusPill, UsageCounter, UsageMeter } from '@erplora/ui/components';
 import { WebOnly } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent } from '@ionic/vue';
 import { computed } from 'vue';
@@ -51,7 +51,7 @@ const onFree = computed(() => !props.business.plan || isFree(props.business.plan
 const toStore = computed(() => `${STORE}/plans?business=${encodeURIComponent(props.business.id)}`);
 const seats = computed(() => props.business.seats);
 const users = computed(() =>
-  seats.value.limit === null ? t('hubs.common.unlimited') : t('hubs.business.plan.usersOf', { used: seats.value.used, limit: seats.value.limit }),
+  seats.value.limit === null ? t('hubs.common.unlimited') : t('hubs.business.plan.usersOf', { used: formatQuantity(seats.value.used, locale.value), limit: formatQuantity(seats.value.limit, locale.value) }),
 );
 
 /** From this full the hint warns that the space runs out (the old quota's warning, 80 %). */

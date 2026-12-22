@@ -8,6 +8,7 @@
 // for the same rule (`accounts.services.businesses_holding`); the server decides in the end
 // (DeleteAccountDialog shows its 409 too). Until that list is known — loading, failed, or no answer in time —
 // nothing says the account is free to go: «Delete account» stays off, and a failure is said with «Retry».
+import { formatQuantity } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton, IonCard, IonCardContent } from '@ionic/vue';
@@ -72,7 +73,7 @@ const deleting = shallowRef(false);
               v-if="deletable.length"
               class="card-text"
             >
-              {{ $t('accounts.account.delete.owns', deletable.length) }}
+              {{ $t('accounts.account.delete.owns', { n: formatQuantity(deletable.length, locale) }, deletable.length) }}
             </p>
             <p
               v-if="ownsPlatform"
@@ -85,7 +86,7 @@ const deleting = shallowRef(false);
             v-else-if="paid.length"
             class="card-text"
           >
-            {{ $t('accounts.account.delete.pays', paid.length) }}
+            {{ $t('accounts.account.delete.pays', { n: formatQuantity(paid.length, locale) }, paid.length) }}
           </p>
           <p
             v-else

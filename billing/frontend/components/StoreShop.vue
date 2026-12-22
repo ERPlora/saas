@@ -10,7 +10,7 @@
 //     with its proration, one dialog per module (ProrationDialog).
 //   - An unpaid invoice blocks what charges for THAT business, says why and where to pay.
 // Web only: StorePage renders it in `<WebOnly>`, so inside the apps nothing here loads.
-import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { EmptyState, formatQuantity, InlineFeedback } from '@erplora/ui/components';
 import { HubIcon, toastInfo, toastSuccess } from '@erplora/ui/shell';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton, IonCard, IonCardContent, IonLabel, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
@@ -142,7 +142,7 @@ const discountNotice = computed(() => {
   const { plans, intervals } = discount.applies_to;
   if (!intervals.includes(sale.interval) || (plans.length > 0 && !plans.includes(sale.slug))) return '';
   const money = (amount: number) => formatCents(amount, locale.value);
-  return checkoutNotice({ t, money }, discount, { cents: planCents.value, interval: sale.interval });
+  return checkoutNotice({ t, money, locale: locale.value }, discount, { cents: planCents.value, interval: sale.interval });
 });
 
 function change(plan: PlanOut, chosen: BillingInterval): void {
@@ -360,7 +360,7 @@ async function keepTheModule(module: SaleModule): Promise<void> {
             value="year"
             data-testid="store-period-year"
           >
-            <ion-label>{{ saving ? $t('billing.plans.annualSaving', { percent: saving }) : $t('billing.plans.annual') }}</ion-label>
+            <ion-label>{{ saving ? $t('billing.plans.annualSaving', { percent: formatQuantity(saving, locale) }) : $t('billing.plans.annual') }}</ion-label>
           </ion-segment-button>
         </ion-segment>
         <PlansGrid

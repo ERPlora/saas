@@ -10,6 +10,7 @@ businesses whose plan includes it a newer snapshot (``hubs.services.subscription
 
 from django import forms
 from django.contrib import admin, messages
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
@@ -121,11 +122,11 @@ class ModuleAdmin(admin.ModelAdmin):
                 self.message_user(
                     request,
                     ngettext(
-                        "%(count)d business whose plan includes it gets the change within 15 minutes.",
-                        "%(count)d businesses whose plan includes it get the change within 15 minutes.",
+                        "%(count)s business whose plan includes it gets the change within 15 minutes.",
+                        "%(count)s businesses whose plan includes it get the change within 15 minutes.",
                         owed,
                     )
-                    % {"count": owed},
+                    % {"count": number_format(owed, force_grouping=True)},
                 )
 
     def get_deleted_objects(self, objs, request):

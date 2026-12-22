@@ -1,12 +1,15 @@
 // What the panel says of a discount, derived from its terms (billing.promo.check, a subscription's discount): what
 // it takes off, for how long, when the plan's price starts and until when a subscription carries it.
+import { formatQuantity } from '@erplora/ui/components';
+
 import type { BillingInterval } from '../../frontend/sdk-types/store';
 import type { DiscountOut, SubscriptionDiscountOut } from './discount-types';
 
-/** The translator of the panel and how it says an amount in cents. */
+/** The translator of the panel, how it says an amount in cents, and its language for the other numbers. */
 export interface Speak {
   t: (key: string, named?: Record<string, unknown>, plural?: number) => string;
   money: (cents: number) => string;
+  locale: string;
 }
 
 /** What a plan costs before the discount, per period. */
@@ -15,9 +18,9 @@ export interface PlanPrice {
   interval: BillingInterval;
 }
 
-function offText({ t, money }: Speak, discount: DiscountOut): string {
+function offText({ t, money, locale }: Speak, discount: DiscountOut): string {
   if (discount.percent_off === 100) return t('billing.discount.off.free');
-  if (discount.percent_off !== null) return t('billing.discount.off.percent', { percent: discount.percent_off });
+  if (discount.percent_off !== null) return t('billing.discount.off.percent', { percent: formatQuantity(discount.percent_off, locale) });
   return t('billing.discount.off.amount', { amount: money(discount.amount_off_cents ?? 0) });
 }
 
@@ -26,7 +29,7 @@ export function discountText(speak: Speak, discount: DiscountOut): string {
   const off = offText(speak, discount);
   if (discount.duration === 'repeating') {
     const months = discount.duration_in_months ?? 1;
-    return speak.t('billing.discount.duration.repeating', { off, months }, months);
+    return speak.t('billing.discount.duration.repeating', { off, months: formatQuantity(months, speak.locale) }, months);
   }
   return speak.t(`billing.discount.duration.${discount.duration}`, { off });
 }

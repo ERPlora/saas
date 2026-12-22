@@ -5,7 +5,7 @@ The search is Postgres's full-text search over the excerpts ``index_docs`` keeps
 dictionary of its language (Spanish or English, so «invito» finds «Invitar»), and an excerpt that shares any word of
 the question is found, the ones sharing more words, or sharing them in their headings, first. Only the question's
 words are read, never a search syntax. In the person's language; when fewer than three excerpts of it answer, the
-English ones join after them. At most 12, whatever is asked; each with where it comes from, to cite it. No provider is
+English ones join after them. At most 12, whatever is asked; each with its headings, to cite it by. No provider is
 called: the search works with none configured.
 """
 
@@ -51,13 +51,13 @@ def texts(results) -> list[str]:
 
 
 class TestTheSearch:
-    def test_the_excerpts_that_answer_come_with_where_they_come_from(self, account):
-        excerpt("es", "Pulsa «Invitar» y escribe su correo.", source="workbook", path="hubs/WORKBOOK.md", heading="Negocios > HUBS-F05")
+    def test_the_excerpts_that_answer_come_with_the_headings_to_cite_them_by(self, account):
+        excerpt("es", "Pulsa «Invitar» y escribe su correo.", source="workbook", path="hubs/WORKBOOK.md", heading="Negocios > Invitar")
         excerpt("es", "Cambia la contraseña en Cuenta.", heading="Cuenta > Contraseña")
 
         [found] = search(account)
 
-        assert (found.source, found.path, found.heading, found.lang) == ("workbook", "hubs/WORKBOOK.md", "Negocios > HUBS-F05", "es")
+        assert (found.heading, found.lang) == ("Negocios > Invitar", "es")
         assert found.text == "Pulsa «Invitar» y escribe su correo."
         assert 0 < found.score < 1
 
@@ -246,7 +246,7 @@ class TestWhereNothingIsSold:
         results = search(account, query=self.QUESTION, limit=12)
 
         assert len(results) == 8
-        assert {"plans", "billing/WORKBOOK.md", "apps/WORKBOOK.md", "public/WORKBOOK.md"} <= {r.path for r in results}
+        assert {"Planes", "billing", "apps", "public"} <= {result.heading for result in results}
 
     def test_the_hubs_search_has_no_surface(self, account, rf, everything):
         """A context without a session (the signed door of the Hub) is not the app's account."""
@@ -255,7 +255,7 @@ class TestWhereNothingIsSold:
 
         results = queries.docs.docs_search(ctx, DocsSearchIn(query=self.QUESTION, limit=12)).results
 
-        assert "plans" in {result.path for result in results}
+        assert "Planes" in {result.heading for result in results}
 
 
 class TestWhatItRefuses:
@@ -299,6 +299,21 @@ class TestTheTool:
 
         assert "assistant.docs.search" in tools
         assert offered[:2] == ["hubs.business.list", "assistant.docs.search"]
+
+    def test_the_model_never_reads_the_file_an_excerpt_is_kept_from(self, account):
+        """It cited the panel's manual by it: «Fuente: Workbook del panel»."""
+        excerpt("es", "Pulsa «Invitar».", source="workbook", path="hubs/WORKBOOK.md", heading="Negocios > Invitar")
+
+        told = assistant.shared.run_tool(ctx_for(account, "es"), get("assistant.docs.search"), '{"query": "invitar"}')
+
+        [result] = json.loads(told.content)["results"]
+        assert sorted(result) == ["heading", "lang", "score", "text"]
+        assert "workbook" not in told.content.lower()
+
+    def test_the_instructions_ask_to_cite_an_excerpt_by_its_headings(self, account):
+        text = assistant_instructions.instructions(language="en", account=assistant.Account("Lena"), screens={}, docs=True)
+
+        assert "cite the excerpts you used by the titles in their `heading`." in text
 
     def test_the_instructions_name_it_as_the_gateway_calls_it(self, account):
         text = assistant_instructions.instructions(language="en", account=assistant.Account("Lena"), screens={}, docs=True)

@@ -11,6 +11,7 @@ assistant never quotes a price from memory.
 """
 
 import os
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -181,9 +182,19 @@ class TestTheAppsDocumentation:
         chunks = knowledge.collect("app_doc")
 
         assert [(chunk.path, chunk.heading) for chunk in chunks] == [
-            ("app_doc:base", "Hub > Flujos > BASE-F07 Personalizar el tablero de paneles")
+            ("app_doc:base", "Hub > Flujos > Personalizar el tablero de paneles")
         ]
+        assert chunks[0].text.startswith("Pasos: 1. Pulsa ⋮")
         assert "arrastra para reordenar" in chunks[0].text
+
+    def test_a_task_is_named_as_the_public_documentation_names_it_never_by_its_code(self):
+        """The assistant cites an excerpt by what it says: with the code in it, it cited «flujo TABLE-F03»."""
+        make_doc(make_app("table", name_en="Tables", name_es="Mesas"), "es", markdown=TABLES_DOC)
+
+        assert [(chunk.heading, chunk.text) for chunk in knowledge.collect("app_doc")] == [
+            ("Mesas > Para qué sirve", "El plano de la sala («Dibujar el plano»)."),
+            ("Mesas > Flujos > Dibujar el plano", "Pasos: 1. Pulsa «Editar plano». Si falla: la mesa vuelve a su sitio."),
+        ]
 
 
 HOME_DASHBOARD_FLOW = """## Flujos
@@ -193,6 +204,31 @@ Estado: hecho
 Pasos:
 1. Pulsa ⋮ («Personalizar panel») sobre el tablero.
 2. En «Activos · arrastra para reordenar» ordena o quita; en «Disponibles» añade.
+"""
+
+
+TABLES_DOC = """## Para qué sirve
+
+El plano de la sala (TABLE-F03).
+
+## Flujos
+
+| Flujo | Nombre | Estado |
+|---|---|---|
+| TABLE-F03 | Dibujar el plano | hecho |
+
+### TABLE-F03 Dibujar el plano
+Estado: hecho
+Actor: la encargada
+Pasos:
+1. Pulsa «Editar plano».
+Si falla: la mesa vuelve a su sitio.
+Implicados: SALE-F01
+
+### TABLE-F09 Unir mesas
+Estado: no hecho — falta la pantalla
+Pasos:
+1. Arrastra una mesa sobre otra.
 """
 
 
@@ -210,6 +246,7 @@ Crear y abrir negocios.
 ## Flujos
 
 ### HUBS-F01 Crear un negocio
+Estado: hecho
 Pasos:
 1. Pulsa «Crear negocio».
 
@@ -227,6 +264,7 @@ Create and open businesses.
 ## Flows
 
 ### HUBS-F01 Create a business
+Status: done
 Steps:
 1. Press «Create business».
 """
@@ -243,11 +281,11 @@ class TestTheWorkbooks:
 
         assert [(chunk.heading, chunk.text) for chunk in spanish] == [
             ("Negocios > Para qué sirve", "Crear y abrir negocios."),
-            ("Negocios > Flujos > HUBS-F01 Crear un negocio", "Pasos: 1. Pulsa «Crear negocio»."),
+            ("Negocios > Flujos > Crear un negocio", "Pasos: 1. Pulsa «Crear negocio»."),
         ]
         assert [(chunk.heading, chunk.text) for chunk in english] == [
             ("Businesses > What it is for", "Create and open businesses."),
-            ("Businesses > Flows > HUBS-F01 Create a business", "Steps: 1. Press «Create business»."),
+            ("Businesses > Flows > Create a business", "Steps: 1. Press «Create business»."),
         ]
         assert {chunk.path for chunk in spanish} == {"hubs/WORKBOOK.md"}
         assert {chunk.path for chunk in english} == {"hubs/WORKBOOK.en.md"}
@@ -279,21 +317,29 @@ class TestTheWorkbooks:
         }
         assert not [chunk for chunk in chunks if "Para quien lo mantiene" in chunk.heading]
 
+    def test_no_documentation_this_project_ships_says_the_code_of_a_task(self, settings):
+        root = Path(settings.BASE_DIR)
+        code = re.compile(r"\b[A-Z][A-Z0-9_]*-F\d+\b")
+
+        chunks = [*knowledge.help_chunks(root), *knowledge.workbook_chunks(root)]
+
+        assert [found for chunk in chunks for found in code.findall(f"{chunk.heading} {chunk.text}")] == []
+
     @pytest.mark.parametrize(
-        ("lang", "questions"),
+        ("lang", "ways"),
         [
-            ("en", ("How do I report a problem?", "How do I talk to support?")),
-            ("es", ("¿Cómo informo de un problema?", "¿Cómo hablo con soporte?")),
+            ("en", ("How do I report a problem?", "How do I talk to support?", "Report a problem to support", "Write to support from erplora.com")),
+            ("es", ("¿Cómo informo de un problema?", "¿Cómo hablo con soporte?", "Reportar un problema a soporte", "Escribir a soporte desde erplora.com")),
         ],
     )
-    def test_the_two_ways_to_write_to_support_are_both_indexed(self, settings, lang, questions):
+    def test_the_two_ways_to_write_to_support_are_both_indexed(self, settings, lang, ways):
         """A failure is reported and answered by email; a conversation is the chat. The assistant answers with either."""
         root = Path(settings.BASE_DIR)
         headings = [
             chunk.heading for chunk in (*knowledge.help_chunks(root), *knowledge.workbook_chunks(root)) if chunk.lang == lang
         ]
 
-        for way in (*questions, "ACCOUNTS-F38", "SUPPORT-F01"):
+        for way in ways:
             assert [heading for heading in headings if way in heading], way
 
 

@@ -2,6 +2,7 @@
 // «Do you have a promo code?» of the Store: the code is checked with `billing.promo.check` before paying and the
 // answer is the model (`v-model`), which the Store hands to the checkout when it is valid. A code grants trial days
 // or a discount; an invalid one is said and never blocks the sale. Its styles are the Store's (`.store-promo`).
+import { formatQuantity } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput } from '@ionic/vue';
@@ -28,8 +29,8 @@ const result = computed(() => {
   if (promoError.value) return promoError.value;
   const answer = promo.value;
   if (!answer?.valid) return t('billing.promo.invalid');
-  if (answer.discount === null) return t('billing.promo.valid', { code: answer.code, days: answer.trial_days });
-  const said = discountText({ t, money: (cents) => formatCents(cents, locale.value) }, answer.discount);
+  if (answer.discount === null) return t('billing.promo.valid', { code: answer.code, days: formatQuantity(answer.trial_days, locale.value) });
+  const said = discountText({ t, money: (cents) => formatCents(cents, locale.value), locale: locale.value }, answer.discount);
   return t('billing.promo.validDiscount', { code: answer.code, discount: said });
 });
 

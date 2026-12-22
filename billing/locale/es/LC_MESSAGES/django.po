@@ -2372,8 +2372,8 @@ msgid "Mark as shipped"
 msgstr "Marcar como enviado"
 
 #, python-format
-msgid "%(count)d order(s) marked as shipped."
-msgstr "%(count)d pedido(s) marcado(s) como enviado(s)."
+msgid "%(count)s order(s) marked as shipped."
+msgstr "%(count)s pedido(s) marcado(s) como enviado(s)."
 
 #, python-format
 msgid "%(order)s: %(reason)s"

@@ -13,6 +13,7 @@ from django.contrib import admin, messages
 from django.http import Http404, HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from live.errors import NotFound, OperationError
@@ -159,9 +160,10 @@ class AIProviderAdmin(admin.ModelAdmin):
                 messages.error(request, message)
             return HttpResponseRedirect(change_url)
         name = AIProvider.objects.filter(pk=object_id).values_list("name", flat=True).first() or ""
+        counts = {key: number_format(count, force_grouping=True) for key, count in out.model_dump().items()}
         messages.success(
             request,
-            _("%(provider)s: %(created)d new, %(kept)d kept, %(deleted)d removed, %(protected)d in use by the policy.")
-            % {"provider": name, **out.model_dump()},
+            _("%(provider)s: %(created)s new, %(kept)s kept, %(deleted)s removed, %(protected)s in use by the policy.")
+            % {"provider": name, **counts},
         )
         return HttpResponseRedirect(change_url)

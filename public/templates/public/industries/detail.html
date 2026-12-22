@@ -35,7 +35,7 @@
   <section class="ep-section--compact ep-section--soft ep-section--divider">
     <div class="ep-container ep-section-content">
       <header class="ep-section-head">
-        <span class="ep-eyebrow">{% blocktrans trimmed count counter=apps|length %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}</span>
+        <span class="ep-eyebrow">{% blocktrans trimmed count n=apps|length with counter=apps|length|floatformat:"g" %}{{ counter }} app{% plural %}{{ counter }} apps{% endblocktrans %}</span>
         <h2 class="ep-section-title">{% blocktrans trimmed with business=industry.subject %}Apps made for your {{ business }}{% endblocktrans %}</h2>
         <p class="ep-section-sub">{{ how_apps_turn_on }}</p>
       </header>

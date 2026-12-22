@@ -16,6 +16,7 @@
 import {
   ConfirmDialog,
   formatDateTime,
+  formatQuantity,
   InlineFeedback,
   type InlineFeedbackTone,
   StatusPill,
@@ -239,7 +240,7 @@ async function confirmRemove(): Promise<void> {
             class="ion-margin-top"
             data-testid="domain-failures"
           >
-            {{ $t('hubs.domain.failures', { count: failing }, failing) }}
+            {{ $t('hubs.domain.failures', { count: formatQuantity(failing, locale) }, failing) }}
           </InlineFeedback>
 
           <CustomDomainRecords
