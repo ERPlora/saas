@@ -65,14 +65,14 @@ describe('LaunchPage: one business', () => {
   });
 
   it('a preparation the Hub refused: a danger pill, why, and no way to open it', async () => {
-    const s = await showing(page([row('bakery', 'Bakery', { ...PREPARING, open_blocked_reason: 'error', hub_error: 'boom' })]));
+    const s = await showing(page([row('bakery', 'Bakery', { ...PREPARING, status_label: 'Not prepared', open_blocked_reason: 'error', hub_error: 'boom' })]));
     expect(s.testid('launch-business').get('.status-pill').text()).toBe('Not prepared');
     expect(s.testid('launch-reason').text()).toBe('We could not prepare it. We keep retrying; if it keeps failing, contact us.');
     expect(ionProps(s.testid('launch-open'), 'disabled')).toEqual({ disabled: true });
   });
 
   it('with a payment pending it still opens, and says to pay (without its date, no number of days)', async () => {
-    const s = await showing(page([row('bakery', 'Bakery', { status: 'past_due', status_label: 'Payment pending' })]));
+    const s = await showing(page([row('bakery', 'Bakery', { status: 'past_due', status_label: 'Payment due' })]));
     expect(s.testid('launch-business').get('.status-pill').text()).toBe('Payment due');
     expect(s.testid('launch-reason').text()).toBe('There is an unpaid invoice: pay it so the business is not suspended.');
     expect(ionProps(s.testid('launch-open'), 'disabled')).toEqual({ disabled: false });
@@ -199,7 +199,7 @@ describe('LaunchPage: several businesses', () => {
 
 describe('LaunchPage: Spanish', () => {
   it('speaks Spanish', async () => {
-    const s = await showing(page([row('bakery', 'Panadería López')]), { locale: 'es' });
+    const s = await showing(page([row('bakery', 'Panadería López', { status_label: 'Activo' })]), { locale: 'es' });
     expect(s.title()).toBe('Hola, Laura');
     expect(iconAction(s.testid('launch-open').element)).toEqual(iconOnly('Abrir Panadería López'));
     expect(s.testid('launch-panel').text()).toBe('Ir al panel');

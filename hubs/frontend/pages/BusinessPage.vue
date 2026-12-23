@@ -248,7 +248,7 @@ async function recover(): Promise<void> {
                 <HostName :host="business.host" />
               </p>
               <div class="biz-header__pills">
-                <StatusPill v-bind="statusPill(business, t, locale)" />
+                <StatusPill v-bind="statusPill(business)" />
                 <span class="biz-header__meta">{{ meta }}</span>
               </div>
             </div>
@@ -285,7 +285,7 @@ async function recover(): Promise<void> {
         <p
           v-if="state"
           class="business-state"
-          :class="{ 'is-danger': statusPill(business, t, locale).tone === 'danger' }"
+          :class="{ 'is-danger': statusPill(business).tone === 'danger' }"
           data-testid="business-state"
         >
           {{ state }}

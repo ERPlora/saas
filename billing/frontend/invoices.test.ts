@@ -8,24 +8,24 @@ import { businessRow } from './__tests__/fixtures';
 import { cardBrand, formatAmount, graceEnd, invoiceBusinesses, invoiceName, invoicePill, yearOptions } from './invoices';
 
 describe('invoicePill', () => {
-  it('reads «Not collected» for an invoice Stripe could not charge', () => {
-    expect(invoicePill(invoiceRow('a', { payment_status: 'open', fiscal_status: '' }), 'en')).toEqual({ tone: 'danger', label: 'Not collected', busy: false });
+  it('a danger «Not collected» for an invoice Stripe could not charge, in the server’s words', () => {
+    expect(invoicePill(invoiceRow('a', { payment_status: 'open', payment_status_label: 'No cobrada', fiscal_status: '' }))).toEqual({ tone: 'danger', label: 'No cobrada', busy: false });
   });
 
-  it('reads «Paid» once the platform hub issued it, accepted or not by the AEAT yet', () => {
+  it('a success «Paid» once the platform hub issued it, accepted or not by the AEAT yet', () => {
     for (const fiscal of ['issued', 'accepted', 'accepted_with_errors'] as const) {
-      expect(invoicePill(invoiceRow('a', { fiscal_status: fiscal }), 'es')).toEqual({ tone: 'success', label: 'Pagada', busy: false });
+      expect(invoicePill(invoiceRow('a', { fiscal_status: fiscal, payment_status_label: 'Pagada' }))).toEqual({ tone: 'success', label: 'Pagada', busy: false });
     }
   });
 
-  it('reads «Issuing» while a paid invoice waits for the platform hub (its PDF is not there yet)', () => {
+  it('a busy «Issuing» while a paid invoice waits for the platform hub (its PDF is not there yet)', () => {
     for (const fiscal of ['', 'issuing', 'rejected'] as const) {
-      expect(invoicePill(invoiceRow('a', { fiscal_status: fiscal }), 'es')).toEqual({ tone: 'info', label: 'Emitiéndose', busy: true });
+      expect(invoicePill(invoiceRow('a', { fiscal_status: fiscal, payment_status_label: 'Emitiéndose' }))).toEqual({ tone: 'info', label: 'Emitiéndose', busy: true });
     }
   });
 
-  it('reads a cancelled one with the server’s own word, neutral', () => {
-    expect(invoicePill(invoiceRow('a', { payment_status: 'void', payment_status_label: 'Anulada' }), 'es')).toEqual({ tone: 'neutral', label: 'Anulada', busy: false });
+  it('a cancelled one, neutral', () => {
+    expect(invoicePill(invoiceRow('a', { payment_status: 'void', payment_status_label: 'Anulada' }))).toEqual({ tone: 'neutral', label: 'Anulada', busy: false });
   });
 });
 

@@ -5,7 +5,7 @@
 // account may invite; the places of the plan, a pending ownership offer with «Withdraw», and what
 // each role may do.
 // clock: data only — no code under test compares these dates with now.
-import { DataTable } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -23,7 +23,7 @@ import { member } from '../__tests__/members';
 import InviteModal from './InviteModal.vue';
 import MembersTab from './MembersTab.vue';
 import TransferDialog from './TransferDialog.vue';
-import { downloadedFields } from '../../../frontend/__tests__/list-download';
+import { downloadedCells, downloadedFields, shownStatuses } from '../../../frontend/__tests__/list-download';
 
 // The DataTable's test helpers: its columns, a row's cells and a row's actions wherever they are.
 import { clearLayout, columnHeaders, layOutBox, listQueryOf, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
@@ -268,6 +268,14 @@ describe('MembersTab: a clean page', () => {
     await s.show(page());
     expect(listQueryOf(s.wrapper)).toEqual({ operation: 'hubs.member.list', params: { hub_id: 'h1' } });
     expect(downloadedFields(s.prop('columns'))).toEqual(['name', 'email', 'role_label', 'status_label', 'last_opened_at']);
+  });
+
+  it('each status says the words its download writes, whatever the server says', async () => {
+    const s = await setup();
+    const rows = ROWS.map((row) => ({ ...row, status_label: `${row.status_label} (server)` }));
+    await s.show(page(rows));
+    const status = s.prop<DataTableColumn[]>('columns').find((column) => column.key === 'status')!;
+    expect(shownStatuses(s.wrapper)).toEqual(downloadedCells(status, rows));
   });
 });
 

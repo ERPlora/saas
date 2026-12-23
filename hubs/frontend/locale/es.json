@@ -28,10 +28,6 @@
       "hub_employee": "Empleado",
       "hub_accountant": "Gestoría"
     },
-    "status": {
-      "error": "Sin preparar",
-      "maintenance": "En pausa por mantenimiento"
-    },
     "reason": {
       "preparing": "Lo estamos preparando. Se abre solo cuando esté listo.",
       "maintenance": "Alta en pausa por mantenimiento. Se reanuda solo; puedes comprobarlo ahora.",

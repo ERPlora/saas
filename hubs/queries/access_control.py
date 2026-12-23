@@ -135,3 +135,13 @@ def host_of(slug: str) -> str:
 
 def status_label(status: str) -> str:
     return str(Hub.Status(status).label)
+
+
+def business_status_label(hub: Hub) -> str:
+    """The business's status in the words its pill shows and its list downloads: «Not prepared» once the Hub refused
+    to prepare it, «Paused for maintenance» during the platform's pause, else its status."""
+    if open_blocked_reason(hub) == "error":
+        return _("Not prepared")
+    if (maintenance_of(hub) or {}).get("frozen"):
+        return _("Paused for maintenance")
+    return status_label(hub.status)

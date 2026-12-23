@@ -13,14 +13,12 @@ const YEARS = 5;
 /** What the platform hub answers once it issued the invoice (QR and PDF). */
 const ISSUED = new Set(['issued', 'accepted', 'accepted_with_errors']);
 
-/** Tone and label of an invoice's status. */
-export function invoicePill(
-  row: Pick<InvoiceRowOut, 'payment_status' | 'payment_status_label' | 'fiscal_status'>,
-  locale: string,
-): StatusPillSpec {
-  if (row.payment_status === 'open') return invoiceStatusPill('failed', locale);
-  if (row.payment_status === 'void') return { tone: 'neutral', label: row.payment_status_label, busy: false };
-  return invoiceStatusPill(ISSUED.has(row.fiscal_status) ? 'paid' : 'issuing', locale);
+/** Tone and label of an invoice's status: its tone here, its words the server's, the ones its list downloads. */
+export function invoicePill(row: Pick<InvoiceRowOut, 'payment_status' | 'payment_status_label' | 'fiscal_status'>): StatusPillSpec {
+  const label = row.payment_status_label;
+  if (row.payment_status === 'open') return { ...invoiceStatusPill('failed'), label };
+  if (row.payment_status === 'void') return { tone: 'neutral', label, busy: false };
+  return { ...invoiceStatusPill(ISSUED.has(row.fiscal_status) ? 'paid' : 'issuing'), label };
 }
 
 /** What names the invoice: our number once paid, Stripe's reference before. */

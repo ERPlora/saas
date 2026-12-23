@@ -1,7 +1,7 @@
 // Billing → Subscriptions: one row per business Stripe bills, with ONLY the actions the server computed, in its
 // order. Changing, keeping and cancelling are web only; inside the apps a sentence says where to do it.
 // clock: data only — no code under test compares these dates with now.
-import { DataTable } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn } from '@erplora/ui/components';
 import { applySurface } from '@erplora/ui/shell';
 import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ import { accessibleName, apiError, closeRowMenu, describeCall, flush, mountBilli
 import CancelPlanDialog from './CancelPlanDialog.vue';
 import CheckoutModal from './CheckoutModal.vue';
 import SubscriptionsTab from './SubscriptionsTab.vue';
-import { downloadedFields } from '../../../frontend/__tests__/list-download';
+import { downloadedCells, downloadedFields, shownStatuses } from '../../../frontend/__tests__/list-download';
 
 const viewport = (size: { width: number; height: number }) =>
   (window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }).happyDOM.setViewport(size);
@@ -62,7 +62,7 @@ const CANCELLING = subscriptionRow('bakery', 'Panadería López', {
 const DELETED = subscriptionRow('bakery', 'Panadería López', {
   plan: { slug: 'free', name: 'Free', interval: 'month', price_cents: 0 },
   status: 'deleting',
-  status_label: 'Deleted',
+  status_label: 'Being deleted',
   cancel_requested: true,
   next_invoice: null,
   actions: ['view_invoices'],
@@ -179,12 +179,6 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.wrapper.find('[data-testid="subscription-until"]').classes()).toContain('nowrap');
   });
 
-  it('a cancelled plan: Free from the end of the period, and until when it is active in the words its download writes, the server’s', async () => {
-    const s = await setup();
-    await s.show([{ ...CANCELLING, status_label: 'Until 1 November 2026' }]);
-    expect(s.cells(0).slice(3, 5)).toEqual(['Free from Nov 1, 2026', 'Until 1 November 2026']);
-  });
-
   it('a deleted business is being deleted, with the pill of its own page, no next invoice and nothing to change', async () => {
     const s = await setup();
     await s.show([DELETED]);
@@ -193,10 +187,12 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.actionsOf('bakery')).toEqual(['view_invoices']);
   });
 
-  it('a deleted business is «En eliminación» in Spanish', async () => {
-    const s = await setup('es');
-    await s.show([{ ...DELETED, status_label: 'Eliminado' }]);
-    expect(s.cells(0)[4]).toBe('En eliminación');
+  it('each status says the words its download writes, whatever the server says; a cancelled plan is Free from the end of the period', async () => {
+    const s = await setup();
+    const rows = [PLAZA_SUB, DELETED, { ...CANCELLING, business: { id: 'plan', name: 'Bar Plan' } }].map((row) => ({ ...row, status_label: `${row.status_label} (server)` }));
+    await s.show(rows);
+    expect(shownStatuses(s.wrapper)).toEqual(downloadedCells(s.prop<DataTableColumn[]>('columns')[4], rows));
+    expect(s.cells(2)[3]).toBe('Free from Nov 1, 2026');
   });
 
   it('annual to monthly on the same plan says, as the Store, that the billing is what changes', async () => {

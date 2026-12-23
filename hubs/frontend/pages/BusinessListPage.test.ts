@@ -4,6 +4,7 @@
 // the pending invitations and ownership offers (an unpaid invoice is the bell's); empty,
 // the sign-up form itself.
 // clock: data only — no code under test compares these dates with now.
+import type { DataTableColumn } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,10 +19,10 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
 import { accessibleName, BYE, errorFrame, flush, subId } from '../__tests__/mount-hubs';
-import { page, ROWS, row, setup, setUpBusinessListPage } from '../__tests__/business-list-page';
+import { page, PREPARING, ROWS, row, setup, setUpBusinessListPage } from '../__tests__/business-list-page';
 import { INVITATION, OFFER } from '../__tests__/businesses';
 import BusinessCreateForm from '../components/BusinessCreateForm.vue';
-import { downloadedFields } from '../../../frontend/__tests__/list-download';
+import { downloadedCells, downloadedFields, shownStatuses } from '../../../frontend/__tests__/list-download';
 import { WINDOWS_TO_150 } from '../../../frontend/__tests__/list-windows';
 
 setUpBusinessListPage();
@@ -55,6 +56,19 @@ describe('BusinessListPage: the list', () => {
 
     expect(listQueryOf(s.wrapper)).toEqual({ operation: 'hubs.business.list', params: { search: 'plaza', sort: 'name' } });
     expect(downloadedFields(s.prop('columns'))).toEqual(['name', 'host', 'status_label', 'plan.name', 'role_label', 'last_opened_at']);
+  });
+
+  it('each status says the words its download writes, whatever the server says: a refused, a paused, a deleted business', async () => {
+    const s = await setup();
+    const rows = [
+      ...ROWS,
+      row('fail', 'Bar Fallo', { ...PREPARING, open_blocked_reason: 'error', hub_error: 'hub_refused' }),
+      row('wait', 'Bar Espera', { ...PREPARING, maintenance: { frozen: true, reason: '', since: null } }),
+      row('gone', 'Bar Viejo', { status: 'deleting', can_open: false, open_blocked_reason: 'deleting' }),
+    ].map((business) => ({ ...business, status_label: `${business.status_label} (server)` }));
+    await s.show(page(rows));
+    const status = s.prop<DataTableColumn[]>('columns').find((column) => column.key === 'status')!;
+    expect(shownStatuses(s.wrapper)).toEqual(downloadedCells(status, rows));
   });
 
   it('gives the table its row actions: «Open» pinned, «Manage» and «Recover» inline', async () => {
@@ -99,7 +113,7 @@ describe('BusinessListPage: the list', () => {
     const s = await setup();
     await s.show(
       page([
-        row('plaza', 'Bar La Plaza', { status: 'past_due', status_label: 'Payment pending', unpaid_since: '2026-10-10T14:23:00Z' }),
+        row('plaza', 'Bar La Plaza', { status: 'past_due', status_label: 'Payment due', unpaid_since: '2026-10-10T14:23:00Z' }),
         row('norte', 'Bar Norte', { status: 'suspended', status_label: 'Suspended', can_open: false, unpaid_since: '2026-10-09T08:00:00Z' }),
       ]),
     );
@@ -230,7 +244,7 @@ describe('BusinessListPage: what waits above the list', () => {
   it('an unpaid invoice is no box above the list: its row says it, and paying is the bell’s', async () => {
     const s = await setup();
     await s.show(
-      page([row('plaza', 'Bar La Plaza', { status: 'past_due', unpaid_reason: 'payment_failed', unpaid_since: '2026-10-10T10:00:00Z', pay_url: 'https://invoice.stripe.com/i/abc' })]),
+      page([row('plaza', 'Bar La Plaza', { status: 'past_due', status_label: 'Payment due', unpaid_reason: 'payment_failed', unpaid_since: '2026-10-10T10:00:00Z', pay_url: 'https://invoice.stripe.com/i/abc' })]),
     );
     expect(s.wrapper.find('[data-testid^="businesses-unpaid"]').exists()).toBe(false);
     expect(s.wrapper.find('[href^="https://invoice.stripe.com"]').exists()).toBe(false);

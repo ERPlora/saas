@@ -28,10 +28,6 @@
       "hub_employee": "Employee",
       "hub_accountant": "Accountant"
     },
-    "status": {
-      "error": "Not prepared",
-      "maintenance": "Paused for maintenance"
-    },
     "reason": {
       "preparing": "We are preparing it. It opens by itself when it is ready.",
       "maintenance": "Provisioning is paused for maintenance. It resumes automatically; you can check now.",

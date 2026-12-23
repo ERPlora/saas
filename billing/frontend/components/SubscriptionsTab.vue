@@ -125,10 +125,10 @@ function moduleLines(row: Row) {
 }
 
 function statusPill(row: Row): { tone: StatusPillTone; label: string } {
-  // A deleted business: the same pill as its own page.
-  if (row.status === 'deleting') return businessStatusPill('deleting', locale.value);
-  // The server's words, the ones the download writes: «Until …» while the plan ends with its period.
-  return { tone: row.cancelling ? 'warning' : TONES[row.status] ?? 'neutral', label: row.status_label };
+  // The server's words, the ones the download writes («Until …» while the plan ends with its period); a deleted
+  // business has the tone of its own page.
+  const tone = row.status === 'deleting' ? businessStatusPill('deleting').tone : row.cancelling ? 'warning' : TONES[row.status];
+  return { tone: tone ?? 'neutral', label: row.status_label };
 }
 
 const columns = computed(() => [

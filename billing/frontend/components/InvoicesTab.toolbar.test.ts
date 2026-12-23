@@ -1,12 +1,14 @@
 // Billing → Invoices, its toolbar: the filters by business, status and year, the search by number and «Download» of
 // the whole list.
+import type { DataTableColumn } from '@erplora/ui/components';
 import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@erplora/ui/shell', async (original) => (await import('../../../hubs/frontend/__tests__/module-mocks')).shellWithToastSpies(original));
 
-import { OPEN, PAID, setup, setUpInvoicesTab } from '../__tests__/invoices-tab';
-import { downloadedFields } from '../../../frontend/__tests__/list-download';
+import { invoiceRow } from '../__tests__/billing-fixtures';
+import { OPEN, PAID, ROWS, setup, setUpInvoicesTab } from '../__tests__/invoices-tab';
+import { downloadedCells, downloadedFields, shownStatuses } from '../../../frontend/__tests__/list-download';
 import { flush } from '../__tests__/mount-billing';
 
 setUpInvoicesTab();
@@ -120,5 +122,16 @@ describe('InvoicesTab: filters and search', () => {
       'total_cents',
       'payment_status_label',
     ]);
+  });
+
+  it('each status says the words its download writes, whatever the server says: one still being issued too', async () => {
+    const s = await setup();
+    const rows = [...ROWS, invoiceRow('00125', { payment_status: 'void', payment_status_label: 'Void' })].map((invoice) => ({
+      ...invoice,
+      payment_status_label: `${invoice.payment_status_label} (server)`,
+    }));
+    await s.show(rows);
+    const status = s.prop<DataTableColumn[]>('columns').find((column) => column.key === 'status')!;
+    expect(shownStatuses(s.wrapper)).toEqual(downloadedCells(status, rows));
   });
 });

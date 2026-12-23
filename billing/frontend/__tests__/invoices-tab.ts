@@ -28,6 +28,7 @@ export const ISSUING = invoiceRow('00124', {
   business: { id: 'bakery', name: 'Panadería López' },
   fiscal_status: 'issuing',
   fiscal_status_label: 'Issuing',
+  payment_status_label: 'Issuing',
   actions: [],
   can: { pay: false, pdf: false },
 });

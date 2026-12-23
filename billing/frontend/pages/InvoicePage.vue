@@ -50,7 +50,7 @@ const title = computed(() => {
     ? t('billing.invoicePage.creditNote', { number: now.number })
     : t('billing.invoicePage.invoice', { number: now.number });
 });
-const pill = computed(() => (invoice.value ? invoicePill(invoice.value, locale.value) : null));
+const pill = computed(() => (invoice.value ? invoicePill(invoice.value) : null));
 
 const money = (cents: number) => formatAmount(cents, invoice.value?.currency ?? 'eur', locale.value);
 const percent = (rate: string) => `${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(Number(rate))}%`;

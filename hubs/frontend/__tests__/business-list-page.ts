@@ -32,7 +32,7 @@ export const ROWS = [
   row('bakery', 'Panadería López', { last_opened_at: '2026-10-13T09:12:00Z' }),
   row('cafe', 'Café Central', { ...PREPARING, plan: { slug: 'free', name: 'Free' } }),
   row('salon', 'Peluquería Ana', { role: 'hub_manager', role_label: 'Manager', plan: { slug: 'free', name: 'Free' } }),
-  row('plaza', 'Bar La Plaza', { status: 'past_due', status_label: 'Payment pending' }),
+  row('plaza', 'Bar La Plaza', { status: 'past_due', status_label: 'Payment due' }),
 ];
 export const page = (rows: unknown[], extra: Record<string, unknown> = {}) => ({
   rows,

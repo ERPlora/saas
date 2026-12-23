@@ -31,9 +31,9 @@ class Hub(models.Model):
     class Status(models.TextChoices):
         PREPARING = "preparing", _("Preparing")
         ACTIVE = "active", _("Active")
-        PAST_DUE = "past_due", _("Payment pending")
+        PAST_DUE = "past_due", _("Payment due")
         SUSPENDED = "suspended", _("Suspended")
-        DELETING = "deleting", _("Deleted")
+        DELETING = "deleting", _("Being deleted")
         DELETED = "deleted", _("Purged")
 
     class HubCall(models.TextChoices):
