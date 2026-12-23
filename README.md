@@ -43,8 +43,9 @@ Solo lo que necesita el salto al Hub (PLAN-SAAS §2.1 y §3.1, pasos 4–6; PLAN
   las dos, `base/signing.signed_headers`), con `INTERNAL_SHARED_SECRET` o, durante una rotación, `INTERNAL_SHARED_SECRET_PREVIOUS`, ±300 s
   (`accounts/signing.py`, L1-A2). Sin `audience` es `hub-session` (un miembro entra en su hub);
   con `"hub-admin"` canjea el salto del personal al admin del Hub (ronda 13, PLAN §18). 200 →
-  `{user_id, email, name, locale, role}` (`hub_*` del miembro, o `platform_admin`/`platform_support`
-  con `hub-admin`); 401 `unauthorized`; 400 `invalid_code` (también si `hub` no es un slug válido,
+  `{user_id, email, name, first_name, last_name, locale, role}` (`name` es el nombre completo de la cuenta o, sin
+  él, su correo; `first_name` y `last_name`, los suyos por separado, vacíos si no los tiene; `hub_*` del miembro, o
+  `platform_admin`/`platform_support` con `hub-admin`); 401 `unauthorized`; 400 `invalid_code` (también si `hub` no es un slug válido,
   es reservado (salvo `erp`) o es `hubs`, o si el código es de la otra audiencia) o `invalid_request`.
 - **«Abrir en el admin del Hub»** (admin del SaaS, ronda 13, PLAN §18.1.6): en cada fila de
   `/admin/hubs/hubmember/` y en la página «Hubs» (`/admin/accounts/hubs/`, un hub por fila). El botón abre

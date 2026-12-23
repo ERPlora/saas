@@ -63,6 +63,9 @@ class HubIdentity:
     user_id: str
     email: str
     name: str
+    #: The account's own, apart, so the hub fills «First name» and «Last name» with them; empty if it has none.
+    first_name: str
+    last_name: str
     locale: str
     role: str
 
@@ -193,6 +196,8 @@ def redeem_code(code: str, hub_slug: str, *, audience: str = AuthExchangeCode.HU
         user_id=str(user.pk),
         email=user.email,
         name=user.get_full_name() or user.email,
+        first_name=user.first_name,
+        last_name=user.last_name,
         locale=user.language,
         role=role,
     )
