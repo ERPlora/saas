@@ -1,0 +1,11 @@
+{% extends "errors/base.html" %}
+{% load i18n %}
+{% comment %}
+  A customer's attachment that cannot be opened, for a person who opened its link in the browser
+  (whatsapp/media.py); whoever asks for JSON gets the error envelope instead.
+{% endcomment %}
+
+{% block title %}{% trans "This attachment cannot be opened" %} · ERPlora Cloud{% endblock %}
+{% block code %}WhatsApp{% endblock %}
+{% block heading %}{% trans "This attachment cannot be opened" %}{% endblock %}
+{% block message %}{{ reason }}{% endblock %}

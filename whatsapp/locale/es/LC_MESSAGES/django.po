@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: saas-next\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 08:47+0200\n"
+"POT-Creation-Date: 2026-12-23 15:26+0100\n"
 "PO-Revision-Date: 2026-10-21 23:36+0200\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -36,41 +36,45 @@ msgstr "Guardado: este número puede enviar y recibir."
 msgid "Disconnect the number"
 msgstr "Desconectar el número"
 
-#: admin.py:97
+#: admin.py:96
 #, python-format
 msgid "%(count)s number disconnected."
 msgid_plural "%(count)s numbers disconnected."
 msgstr[0] "%(count)s número desconectado."
 msgstr[1] "%(count)s números desconectados."
 
-#: admin.py:100
+#: admin.py:99
 msgid "Read Meta's templates again"
 msgstr "Volver a leer las plantillas de Meta"
 
-#: admin.py:104
+#: admin.py:103
 msgid "Templates read again from Meta."
 msgstr "Plantillas leídas de nuevo de Meta."
 
-#: admin.py:107
+#: admin.py:106
 msgid "Meta could not be read now: the templates stay as they were."
 msgstr "Ahora no se ha podido leer Meta: las plantillas siguen como estaban."
 
-#: admin.py:153
+#: admin.py:152
 msgid "Push to the Hub now"
 msgstr "Entregar al Hub ahora"
 
-#: admin.py:157
+#: admin.py:158
 msgid "Nothing selected waits for the Hub."
 msgstr "Nada de lo elegido espera al Hub."
 
-#: admin.py:162
+#: admin.py:168
 #, python-format
 msgid "%(delivered)s taken by the Hub, %(retried)s still waiting, %(refused)s refused by the Hub."
 msgstr "%(delivered)s recogidos por el Hub, %(retried)s aún esperan y %(refused)s rechazados por el Hub."
 
-#: apps.py:18
+#: apps.py:17
 msgid "WhatsApp"
 msgstr "WhatsApp"
+
+#: apps.py:22
+msgid "Connect WhatsApp numbers and relay their messages"
+msgstr "Conectar números de WhatsApp y pasar sus mensajes"
 
 #: emails.py:22
 #, python-format
@@ -91,8 +95,15 @@ msgstr "Hasta que lo vuelvas a conectar, los mensajes de WhatsApp de tus cliente
 msgid "It takes a minute: open your Hub, go to WhatsApp and connect your number again: %(url)s"
 msgstr "Es un minuto: entra en tu Hub, ve a WhatsApp y vuelve a conectar tu número: %(url)s"
 
-#: models.py:28 models.py:91 models.py:132 models.py:166 models.py:193
-#: models.py:223
+#: media.py:72
+msgid "Meta could not hand over this attachment now. Try again later."
+msgstr "Meta no ha podido entregar este adjunto ahora. Inténtalo más tarde."
+
+#: media.py:81
+msgid "WhatsApp needs connecting again to open attachments."
+msgstr "Hay que volver a conectar WhatsApp para abrir los adjuntos."
+
+#: models.py:28 models.py:90 models.py:131 models.py:165 models.py:197
 msgid "business"
 msgstr "negocio"
 
@@ -112,269 +123,279 @@ msgstr "nombre en WhatsApp"
 msgid "WhatsApp Business account"
 msgstr "cuenta de WhatsApp Business"
 
-#: models.py:35
+#: models.py:34
 msgid "business token"
 msgstr "permiso del negocio"
 
-#: models.py:36
+#: models.py:35
 msgid "registration PIN"
 msgstr "PIN de registro"
 
-#: models.py:38
+#: models.py:37
 msgid "from the WhatsApp Business app"
 msgstr "desde la app WhatsApp Business"
 
-#: models.py:40
+#: models.py:39
 msgid "Connected from the WhatsApp Business app (coexistence): never registered again."
 msgstr "Conectado desde la app WhatsApp Business (coexistencia): nunca se vuelve a registrar."
 
-#: models.py:43
+#: models.py:42
 msgid "token expires"
 msgstr "caducidad del permiso"
 
-#: models.py:43
+#: models.py:42
 msgid "Empty: the token never expires."
 msgstr "Vacío: el permiso no caduca nunca."
 
-#: models.py:45
+#: models.py:44
 msgid "active"
 msgstr "activo"
 
-#: models.py:47
+#: models.py:46
 msgid "needs reconnecting"
 msgstr "hay que reconectar"
 
-#: models.py:49
+#: models.py:48
 msgid "Meta's permission could not be renewed: only the business can fix it, by connecting again."
 msgstr "No se ha podido renovar el permiso de Meta: solo el negocio puede arreglarlo, volviendo a conectar."
 
-#: models.py:51
+#: models.py:50
 msgid "owner warned"
 msgstr "dueño avisado"
 
-#: models.py:58
+#: models.py:57
 msgid "connected by"
 msgstr "conectado por"
 
-#: models.py:60
+#: models.py:59
 msgid "connected"
 msgstr "conectado"
 
-#: models.py:61
+#: models.py:60
 msgid "disconnected"
 msgstr "desconectado"
 
-#: models.py:62 models.py:107 models.py:139 models.py:173 models.py:200
+#: models.py:61 models.py:106 models.py:138 models.py:171
 msgid "updated"
 msgstr "actualizado"
 
-#: models.py:65
+#: models.py:64
 msgid "WhatsApp number"
 msgstr "Número de WhatsApp"
 
-#: models.py:66
+#: models.py:65
 msgid "WhatsApp numbers"
 msgstr "Números de WhatsApp"
 
-#: models.py:83
+#: models.py:82
 msgid "Under review"
 msgstr "En revisión"
 
-#: models.py:84
+#: models.py:83
 msgid "Approved"
 msgstr "Aprobada"
 
-#: models.py:85
+#: models.py:84
 msgid "Rejected"
 msgstr "Rechazada"
 
-#: models.py:86
+#: models.py:85
 msgid "Paused by Meta"
 msgstr "Pausada por Meta"
 
-#: models.py:87
+#: models.py:86
 msgid "Disabled by Meta"
 msgstr "Desactivada por Meta"
 
-#: models.py:93
+#: models.py:92
 msgid "name"
 msgstr "nombre"
 
-#: models.py:94
+#: models.py:93
 msgid "language"
 msgstr "idioma"
 
-#: models.py:95
+#: models.py:94
 msgid "category"
 msgstr "categoría"
 
-#: models.py:96 models.py:137
+#: models.py:95 models.py:136
 msgid "Meta's verdict"
 msgstr "veredicto de Meta"
 
-#: models.py:97
+#: models.py:96
 msgid "Meta's reason"
 msgstr "motivo de Meta"
 
-#: models.py:98 models.py:136
+#: models.py:97 models.py:135
 msgid "Meta template id"
 msgstr "id de la plantilla en Meta"
 
-#: models.py:99
+#: models.py:98
 msgid "header"
 msgstr "cabecera"
 
-#: models.py:100
+#: models.py:99
 msgid "header text"
 msgstr "texto de la cabecera"
 
-#: models.py:101
+#: models.py:100
 msgid "text"
 msgstr "texto"
 
-#: models.py:102
+#: models.py:101
 msgid "examples"
 msgstr "ejemplos"
 
-#: models.py:103
+#: models.py:102
 msgid "footer"
 msgstr "pie"
 
-#: models.py:104
+#: models.py:103
 msgid "buttons"
 msgstr "botones"
 
-#: models.py:105
+#: models.py:104
 msgid "variables"
 msgstr "variables"
 
-#: models.py:106
+#: models.py:105
 msgid "created"
 msgstr "creada"
 
-#: models.py:110
+#: models.py:109
 msgid "WhatsApp template"
 msgstr "Plantilla de WhatsApp"
 
-#: models.py:111
+#: models.py:110
 msgid "WhatsApp templates"
 msgstr "Plantillas de WhatsApp"
 
-#: models.py:127
+#: models.py:126
 msgid "Registering"
 msgstr "Registrando"
 
-#: models.py:128
+#: models.py:127
 msgid "Registered"
 msgstr "Registrada"
 
-#: models.py:134 models.py:168
+#: models.py:133 models.py:167
 msgid "key"
 msgstr "clave"
 
-#: models.py:135 models.py:169
+#: models.py:134 models.py:168
 msgid "state"
 msgstr "estado"
 
-#: models.py:138 models.py:172
+#: models.py:137 models.py:170
 msgid "asked"
 msgstr "pedido"
 
-#: models.py:142
+#: models.py:141
 msgid "WhatsApp template registration"
 msgstr "Registro de plantilla de WhatsApp"
 
-#: models.py:143
+#: models.py:142
 msgid "WhatsApp template registrations"
 msgstr "Registros de plantillas de WhatsApp"
 
-#: models.py:160
+#: models.py:159
 msgid "Sending"
 msgstr "Enviando"
 
-#: models.py:161
+#: models.py:160
 msgid "Sent"
 msgstr "Enviado"
 
-#: models.py:162
+#: models.py:161
 msgid "Unknown outcome"
 msgstr "Resultado desconocido"
 
-#: models.py:170 models.py:226
+#: models.py:169 models.py:200
 msgid "WhatsApp message id"
 msgstr "id del mensaje de WhatsApp"
 
-#: models.py:176
+#: models.py:174
 msgid "WhatsApp send"
 msgstr "Envío de WhatsApp"
 
-#: models.py:177
+#: models.py:175
 msgid "WhatsApp sends"
 msgstr "Envíos de WhatsApp"
 
-#: models.py:218
+#: models.py:192
 msgid "Message"
 msgstr "Mensaje"
 
-#: models.py:219
+#: models.py:193
 msgid "Delivery status"
 msgstr "Estado de entrega"
 
-#: models.py:225
+#: models.py:199
 msgid "kind"
 msgstr "tipo"
 
-#: models.py:227
+#: models.py:201
 msgid "customer's number"
 msgstr "número del cliente"
 
-#: models.py:228
+#: models.py:202
 msgid "content"
 msgstr "contenido"
 
-#: models.py:229
+#: models.py:203
 msgid "Meta attachment id"
 msgstr "id del adjunto en Meta"
 
-#: models.py:232
+#: models.py:206
 msgid "revision"
 msgstr "revisión"
 
-#: models.py:233
+#: models.py:207
 msgid "received"
 msgstr "recibido"
 
-#: models.py:234
+#: models.py:208
 msgid "taken by the Hub"
 msgstr "recogido por el Hub"
 
-#: models.py:235
+#: models.py:209
 msgid "attempts"
 msgstr "intentos"
 
-#: models.py:237
+#: models.py:211
 msgid "next attempt"
 msgstr "próximo intento"
 
-#: models.py:238
+#: models.py:212
 msgid "Empty: the Hub refused it as it is (422), it is not retried."
 msgstr "Vacío: el Hub lo rechazó tal cual (422) y no se reintenta."
 
-#: models.py:240
+#: models.py:214
 msgid "last error"
 msgstr "último error"
 
-#: models.py:243
+#: models.py:217
 msgid "WhatsApp delivery to the Hub"
 msgstr "Entrega de WhatsApp al Hub"
 
-#: models.py:244
+#: models.py:218
 msgid "WhatsApp deliveries to the Hub"
 msgstr "Entregas de WhatsApp al Hub"
+
+#: queries.py:159
+msgid "The business has no WhatsApp number connected."
+msgstr "El negocio no tiene ningún número de WhatsApp conectado."
+
+#: queries.py:242
+msgid "This attachment is not available."
+msgstr "Este adjunto no está disponible."
+
+#: templates/whatsapp/media_refused.html:8
+#: templates/whatsapp/media_refused.html:10
+msgid "This attachment cannot be opened"
+msgstr "No se puede abrir este adjunto"
 
 #: templates/whatsapp/signup_return.html:34
 msgid "This window can be closed now."
 msgstr "Esta ventana ya se puede cerrar."
-
-msgid "Connect WhatsApp numbers and relay their messages"
-msgstr "Conectar números de WhatsApp y pasar sus mensajes"

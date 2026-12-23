@@ -19,6 +19,7 @@ from uuid import UUID
 
 from django.db.models import Exists, Min, OuterRef, Q
 from django.utils import timezone
+from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import INTERNAL, operation
@@ -155,7 +156,7 @@ def unknown_hub() -> NotFound:
 
 
 def not_connected() -> Conflict:
-    return Conflict("The business has no WhatsApp number connected.", code="whatsapp.not_connected")
+    return Conflict(gettext("The business has no WhatsApp number connected."), code="whatsapp.not_connected")
 
 
 @operation(
@@ -238,7 +239,7 @@ def number_connecting(ctx: OperationContext, data: ConnectingIn) -> ConnectingOu
 
 
 def media_not_found() -> NotFound:
-    return NotFound("This attachment is not available.", code="whatsapp.media_not_found")
+    return NotFound(gettext("This attachment is not available."), code="whatsapp.media_not_found")
 
 
 @operation(

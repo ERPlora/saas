@@ -14,17 +14,24 @@ person's business, not an attachment, or Meta no longer has it); 405; 409 ``what
 number); 409 ``whatsapp.reconnect_needed`` (Meta refused its permission, its 190, asking for the attachment or
 downloading it: the number is marked «needs reconnecting»); 502 ``whatsapp.media_unavailable`` (Meta not reached,
 failing, refusing the download for another reason, or pointing somewhere that is not Meta).
+
+A person opens the link in a browser, which prefers HTML: a refusal is the site's error page with the reason in the
+person's language, and without a session the browser goes to sign in and comes back. Whoever asks for JSON, or for
+anything (``*/*``), gets the error envelope.
 """
 
 import logging
 from contextlib import ExitStack
 from uuid import UUID
 
+from django.contrib.auth.views import redirect_to_login
 from django.http import HttpRequest, HttpResponse, JsonResponse, StreamingHttpResponse
+from django.shortcuts import render
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from live.context import OperationContext
-from live.errors import OperationError
+from live.errors import Conflict, OperationError, Unauthorized
 
 from whatsapp import meta, queries
 from whatsapp.gateway.answers import EXPIRED_PERMISSION
@@ -39,24 +46,39 @@ NEVER_INLINE = frozenset({"image/svg+xml"})
 #: Kept as Meta names them; anything else travels as bytes with no meaning.
 DOWNLOADED = frozenset({"application/pdf"})
 CHUNK = 64 * 1024
+#: In the order a client that names neither, or asks for anything, gets them.
+ANSWERS = ("application/json", "text/html")
 
 
-def _error(status: int, code: str, message: str) -> JsonResponse:
-    return JsonResponse({"error": {"code": code, "message": message}}, status=status)
+def _wants_page(request: HttpRequest) -> bool:
+    return request.get_preferred_type(ANSWERS) == "text/html"
 
 
-def _refusal(refused: OperationError) -> JsonResponse:
+def _refused(request: HttpRequest, refused: OperationError) -> HttpResponse:
+    if _wants_page(request):
+        return render(request, "whatsapp/media_refused.html", {"reason": refused.message}, status=refused.status)
     return JsonResponse(refused.envelope(), status=refused.status)
 
 
-def _unavailable() -> JsonResponse:
-    return _error(502, "whatsapp.media_unavailable", "Meta could not hand over this attachment now. Try again later.")
+def _signed_out(request: HttpRequest) -> HttpResponse:
+    if _wants_page(request):
+        return redirect_to_login(request.get_full_path())
+    refused = Unauthorized("Sign in to erplora.com to open this attachment.")
+    return JsonResponse(refused.envelope(), status=refused.status)
 
 
-def _reconnect(ctx, hub_id) -> JsonResponse:
+def _unavailable() -> OperationError:
+    return OperationError(
+        gettext("Meta could not hand over this attachment now. Try again later."),
+        code="whatsapp.media_unavailable",
+        status=502,
+    )
+
+
+def _reconnect(ctx, hub_id) -> OperationError:
     """Meta's 190, asking for the attachment or downloading it: the number is marked «needs reconnecting»."""
     phone_numbers.number_reconnect_needed(ctx, ReconnectIn(hub_id=hub_id))
-    return _error(409, "whatsapp.reconnect_needed", "WhatsApp needs connecting again to open attachments.")
+    return Conflict(gettext("WhatsApp needs connecting again to open attachments."), code="whatsapp.reconnect_needed")
 
 
 class _Stream:
@@ -91,22 +113,22 @@ def _filename(name: str) -> str:
 @require_GET
 def media(request: HttpRequest, delivery_id: str) -> HttpResponse:
     if not request.user.is_authenticated:
-        return _error(401, "unauthorized", "Sign in to erplora.com to open this attachment.")
+        return _signed_out(request)
     ctx = platform_actor.platform_context()
     try:
         found = _locate(ctx, delivery_id, request.user.pk)
     except OperationError as refused:
-        return _refusal(refused)
+        return _refused(request, refused)
     token = found.token.get_secret_value()
     try:
         info = meta.get(found.media_id, token=token)
     except (meta.MetaRefused, meta.MetaUnreachable) as failure:
-        return _not_given(ctx, found.hub_id, failure)
+        return _refused(request, _not_given(ctx, found.hub_id, failure))
     stack = ExitStack()
     try:
         upstream = stack.enter_context(meta.download(str(info.get("url") or ""), token=token))
     except (meta.MetaRefused, meta.MetaUnreachable) as failure:
-        return _not_downloaded(ctx, found.hub_id, failure)
+        return _refused(request, _not_downloaded(ctx, found.hub_id, failure))
     return _streamed(_Stream(stack, upstream), info, found)
 
 
@@ -119,17 +141,17 @@ def _locate(ctx: OperationContext, delivery_id: str, user_id: int) -> MediaOut:
     return queries.media_locate(ctx, MediaIn(delivery_id=key, user_id=user_id))
 
 
-def _not_given(ctx: OperationContext, hub_id: UUID, failure: Exception) -> JsonResponse:
+def _not_given(ctx: OperationContext, hub_id: UUID, failure: Exception) -> OperationError:
     """Meta did not say where the attachment is."""
     if isinstance(failure, meta.MetaUnreachable):
         return _unavailable()
     if failure.code == EXPIRED_PERMISSION:
         return _reconnect(ctx, hub_id)
     logger.info("whatsapp.media.refused meta_status=%s meta_code=%s", failure.status, failure.code)
-    return _refusal(queries.media_not_found())
+    return queries.media_not_found()
 
 
-def _not_downloaded(ctx: OperationContext, hub_id: UUID, failure: Exception) -> JsonResponse:
+def _not_downloaded(ctx: OperationContext, hub_id: UUID, failure: Exception) -> OperationError:
     """Meta said where the attachment is but its download did not open."""
     if isinstance(failure, meta.MetaUnreachable):
         logger.warning("whatsapp.media.unavailable error=%s", failure)
