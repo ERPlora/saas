@@ -1,12 +1,16 @@
 """The system message of every turn of erplora.com's panel assistant: who it serves and its businesses, in which
 language, the rules of its tools and money, and the screens it may link."""
 
+from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext
 from live import assistant as shared
 
 from base import navigation
 from base.assistant import DOCS_SEARCH, FIND_TOOLS, Account, store_sentence
+
+#: The account's own messages with the panel's assistant this month (ASSISTANT-F26).
+USAGE = "base.assistant.usage"
 
 
 def nothing_sold_here(language: str) -> str:
@@ -56,6 +60,12 @@ def instructions(
         else ""
     )
     there = f"; how it is done there, search first with `{shared.tool_name(DOCS_SEARCH)}`" if docs else ""
+    own_messages = (
+        f"- Your messages: this account has {settings.ASSISTANT_ACCOUNT_MESSAGES} messages a month with you, whatever its "
+        "businesses and their plans; they come back on the 1st of each month, and no plan, upgrade or purchase gives "
+        f"more. How many are left, read it with `{shared.tool_name(USAGE)}`. The assistant messages a plan includes are "
+        "those of the assistant inside each business, in its app: never say a plan gives more messages with you.\n"
+    )
     return f"""You are the assistant of erplora.com's panel for the account «{account.label}»: its businesses, what it pays
 ERPlora and its account. Answer in {language_name}, short and plain. Use Markdown: bold, lists and tables.
 {named}{unsold}
@@ -71,7 +81,7 @@ ERPlora and its account. Answer in {language_name}, short and plain. Use Markdow
 - Name a record to the person by its name, as the screens do: never write an id (a code such as 0190a3b4-… or
   cash_register) in the answer, not in a table either, and never the name its tool gives a datum (such as in_plan):
   say what it means. Say a value by the name its result gives it in `{shared.SCREEN_NAMES}`, never by its code.
-{how_to}- To change something, even when asked as a question, call its tool as soon as you have the data it needs: the person sees a card and confirms it
+{how_to}{own_messages}- To change something, even when asked as a question, call its tool as soon as you have the data it needs: the person sees a card and confirms it
   there, once, before it runs. That card is the only question: never ask in your text whether to go ahead and never
   write a summary of the change for them to approve. In your text, ask only for a datum its tool requires, that no tool
   gives and the person has not said, and never invent it. Whether a change is allowed is for its tool to say: never refuse a change

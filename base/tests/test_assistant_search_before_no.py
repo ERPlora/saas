@@ -45,6 +45,8 @@ ANSWERED_UNREAD = [
     ("en", "Tom's backed out of the job, scrap the access I offered him", MEMBERS, "pending invitations of a business"),
     ("es", "a Marina mejor dale permisos de administradora", MEMBERS, "miembros del negocio"),
     ("en", "what are you charging me for QA Base every month?", "billing.subscription.list", "what my businesses pay"),
+    ("en", "If I upgrade the restaurant to a paid plan, do I get more messages with you here?", "base.assistant.usage", "my messages with the assistant"),
+    ("en", "How many more questions can I ask you this month before you cut me off?", "base.assistant.usage", "messages left with the assistant"),
 ]
 
 #: Of those, what names the tool by no word of its own: only the search reaches it.
@@ -64,6 +66,7 @@ THINGS = {
     "accounts.profile": ("my profile", "mi perfil"),
     "accounts.session": ("open sessions", "sesiones abiertas"),
     "apps.app": ("apps in the catalogue", "apps del catálogo"),
+    "base.assistant": ("my messages with the assistant", "mis mensajes con el asistente"),
     "billing.invoice": ("invoices", "facturas"),
     "billing.order": ("my orders", "mis pedidos"),
     "billing.payment_method": ("payment method", "método de pago"),
