@@ -5,7 +5,8 @@ The mechanics are ``live.assistant``'s, shared with the Hub (its catalogue by ``
 write and its word, the tool run as the person); this module gives them the panel's own:
 
 - **Its tools** (``catalog``) are the operations of the SaaS's apps (all of them platform apps, always on) whose
-  ``ai=`` is an ``AI(...)`` that this account may run; never the assistant's own. Where nothing is sold (the app's
+  ``ai=`` is an ``AI(...)`` that this account may run, its own messages of the month among them; never the search of
+  the tools (``FIND_TOOLS``), offered apart. Where nothing is sold (the app's
   account surface, ``base.surface``) neither are the store's (``WEB_ONLY``). A turn offers only the few of what was
   asked (``relevant``, in the panel's words: ``SYNONYMS``, ``HOWTO``), the account's businesses and the documentation
   search first (``ALWAYS``) and, last, the Hub's same search of the rest (``FIND_TOOLS``), whose finds the next round
@@ -123,8 +124,9 @@ def screen_name(key: str) -> str:
 
 
 def is_tool(op: Operation) -> bool:
-    """Whether ``op`` is a tool of the panel's assistant: its ``ai=`` says so and it is not the assistant's own."""
-    return shared.is_tool(op) and not op.name.startswith("base.assistant.")
+    """Whether ``op`` is a tool of the panel's assistant: its ``ai=`` says so and it is not the search of the tools,
+    which every turn offers on its own (``FIND_TOOLS``)."""
+    return shared.is_tool(op) and op.name != FIND_TOOLS
 
 
 def granted(ctx: OperationContext, *, sells: bool) -> dict[str, Operation]:

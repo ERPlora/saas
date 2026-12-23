@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:9f0bdc2f3ff5d73e9c20ec40ed82896cf57a3b402dc5269f7658b499354ef5ae -->
+<!-- generated from WORKBOOK.md sha256:90aad9cf8980340aea161d50e316518c51305a4d8725dab73cfce03919190129 -->
 
 ## What it is for and who it is for
 
@@ -133,7 +133,7 @@ to upgrade or change it.
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" or the table's skeleton while the data arrives; "Working out what is charged today…" in a plan change. |
-| Empty | Invoices: "No invoices yet" and "See plans"; Orders: "No orders yet" and "See products"; Products: "No products on sale right now"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in and no card yet, "Payment method" only says "No card saved yet.", without "Pays …" or "Change card". |
+| Empty | Invoices: "No invoices yet" and "See plans"; Orders: "No orders yet" and "See products"; Products: "No products on sale right now"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid nor given its billing details: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in (from the screen or with the panel's assistant) and no card yet, "Payment method" only says "No card saved yet.", without "Pays …" or "Change card". |
 | Error | "We could not load …" with "Retry"; a payment that does not open says "Nothing has been charged" with "Retry". If it could not be checked whether there are unpaid invoices, the bell's panel says "Could not load notifications" with "Retry". |
 | Stripe not answering | The card: "We cannot show you the card right now: try again in a few minutes"; a payment: the notice that nothing has been charged. |
 | Unpaid invoice | The bell of the top bar, red with its number; in its panel, the notice of each business with the amount, until when it works and "Pay the invoice · …"; with the card declined, "Change card". |

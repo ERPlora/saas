@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:1d7a1759782f107c3b0dd9416d36b8892e56fb5a2e9c80783cb4d2c1ecfaa952 -->
+<!-- generated from WORKBOOK.md sha256:2e4097fc803344916cd0e77bc75ca2c6774ce8182d580270d75f52c1fe46e277 -->
 
 ## What it is for and who uses it
 
@@ -491,6 +491,7 @@ Steps:
 2. Each message the person writes spends one when the turn starts, before calling the model; the return with the results of the tools the model asked for spends no other.
 3. If the turn does not answer anything (the provider fails, the person cuts), the message goes back to the month it was taken from.
 4. The panel asks how much is left (how many were used, out of how many and when they come back); the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC.
+5. If the person asks the panel's assistant how many messages they have left with it or whether a plan gives more, it reads them with its tool and answers with those figures: they are the account's and no plan raises them; the messages each plan includes are those of the assistant inside each business.
 In: the session's account.
 Out: the message taken or given back and what was spent in the account's month (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`, with the account).
 If it fails: with no free messages, the turn is refused with the allowance spent and the date they come back; there is no plan to go up nor loose packs. An account never spends its businesses' messages, nor a business its account's; deleting the account deletes its rows.

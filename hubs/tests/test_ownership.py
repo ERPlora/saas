@@ -440,3 +440,24 @@ class TestTheNewOwnersPayer:
 
         assert refused.value.code == "hubs.free_hub_limit"
         assert roles(business)["owner@example.com"] == "hub_owner"
+
+
+class TestWhatTheAssistantIsToldOfTheHandOver:
+    """The tool's description is what the panel's assistant repeats when it offers a business: it says who pays the plan
+    after a hand-over as the Members screen does, not that nothing changes."""
+
+    def told(self) -> str:
+        from live.operations import registry
+
+        return registry["hubs.ownership.transfer"].ai_spec().description
+
+    def test_it_never_says_the_payer_stays(self):
+        assert "payer does not change" not in self.told()
+
+    def test_the_plan_lasts_the_paid_period_and_then_the_new_owner_pays_it_or_it_goes_to_free(self):
+        told = self.told()
+
+        assert "end of the period already paid" in told
+        assert "not charged again" in told
+        assert "new owner" in told and "their card" in told
+        assert "Free" in told

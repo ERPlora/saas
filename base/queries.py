@@ -149,7 +149,23 @@ def export_list(ctx: OperationContext, data: ListExportIn) -> dict[str, Any]:
     permission="assistant.ask",
     input=AssistantUsageIn,
     output=AssistantUsageOut,
-    ai=INTERNAL,  # panel
+    ai=AI(
+        description="How many messages with you, the panel's assistant, this account has used this month, of how many, "
+                    "and when they come back. They are the account's own, whatever the plans of its businesses: no plan "
+                    "gives more. The assistant messages a plan includes are those of the assistant inside each business.",
+        asks={
+            "en": (
+                "how many messages do I have left with you?",
+                "how many more questions can I ask you this month?",
+                "when do my messages with the assistant come back?",
+            ),
+            "es": (
+                "¿cuántos mensajes me quedan contigo?",
+                "¿cuántas preguntas más te puedo hacer este mes?",
+                "¿cuándo vuelvo a tener mensajes con el asistente?",
+            ),
+        },
+    ),
 )
 def assistant_usage(ctx: OperationContext, data: AssistantUsageIn) -> dict[str, Any]:
     """This month's messages of the panel's assistant of the session's account (``ASSISTANT_ACCOUNT_MESSAGES``): used,
@@ -174,6 +190,10 @@ def assistant_usage(ctx: OperationContext, data: AssistantUsageIn) -> dict[str, 
             "not the answer yet. Search before you say that something cannot be done here, that there is none or that it "
             "is not yours; if none fits, search again in other words."
         ),
+        asks={
+            "en": ("what else can you do with my invoices?", "can you also change who gets into the bar?"),
+            "es": ("¿qué más puedes hacer con mis facturas?", "¿también puedes cambiar quién entra en el bar?"),
+        },
     ),
 )
 def find_tools(ctx: OperationContext, data: FindToolsIn) -> dict[str, Any]:
