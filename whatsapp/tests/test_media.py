@@ -505,7 +505,7 @@ def test_a_person_reads_why_an_attachment_cannot_be_opened_on_a_page_in_their_la
 
     assert response.status_code == status
     text = page_text(response)
-    assert HEADING[language] in text
+    assert f"<h1>{HEADING[language]}</h1>" in text
     assert (spanish if language == SPANISH else english) in text
     assert code not in text
     assert "no-store" in response["Cache-Control"]
