@@ -295,6 +295,37 @@ test('HUBS-F28, in Spanish: «Mantenerlo con mi tarjeta» and the secure payment
   expect(errors).toEqual([]);
 });
 
+test('HUBS-F28 and BILLING-F24, in Spanish: a Free business handed over leaves the previous owner’s Payment details', async ({ browser, page }) => {
+  const errors = watchPageErrors(page);
+  const olga = await account('free-pay-olga', 'Olga', 'Ruiz');
+  const carlos = await account('free-pay-carlos', 'Carlos', 'Mora');
+  const id = await businessOf(page, olga, 'Bar Manolo');
+  await joins(page, browser, id, carlos, 'hub_admin');
+  // «Upgrade to Starter»: her billing details, then the secure payment opened (her payer becomes a Stripe customer) and
+  // closed without paying.
+  const details = { hub_id: id, billing_name: 'Olga Ruiz SL', billing_country: 'ES', billing_postal_code: '28001' };
+  const saved = await apiPost(page.request, '/api/hubs/billing-profile', details);
+  expect(saved.status(), await saved.text()).toBe(200);
+  const customer = `cus_e2e_free_${Date.now()}`;
+  await becomesCustomer(id, customer);
+  await speaksSpanish(olga);
+  const { context, page: hers, errors: herErrors } = await browserOf(browser, olga, 'es-ES');
+  await hers.goto('/dashboard/billing/payment');
+  await expect(shown(hers).getByTestId('profile-name')).toHaveText('Olga Ruiz SL');
+
+  await accepts(carlos.email, await offers(page, id, carlos.email), customer, `sub_e2e_free_${Date.now()}`);
+  await hers.reload();
+  await atEverySize(hers, 'BILLING-F24-handed-over-free-es', async () => {
+    await expect(shown(hers).getByTestId('payment-profile-empty')).toContainText('Aún no hay: se piden con el primer pago');
+    await expect(shown(hers).getByTestId('payment-method-empty')).toContainText('Método de pago');
+    await expect(shown(hers).getByTestId('profile-error')).toHaveCount(0);
+  });
+
+  await context.close();
+  expect(herErrors).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test('HUBS-F28, in Spanish: a business handed over and given back is kept with the card that paid it, in Billing and in the Store', async ({
   browser,
   page,
