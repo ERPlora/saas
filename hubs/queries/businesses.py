@@ -20,12 +20,12 @@ from hubs.queries.access_control import (
     Role,
     access,
     account_of,
+    business_status_label,
     can,
     host_of,
     maintenance_of,
     open_blocked_reason,
     scheduled_move_of,
-    status_label,
 )
 from hubs.queries.hub_usage import usage_of
 from hubs.queries.invitations import invitations_of, ownership_offers_of
@@ -118,7 +118,7 @@ def business_row(member: HubMember, now: datetime, catalogue_size: int) -> dict[
         "name": hub.name,
         "host": host_of(hub.slug),
         "status": hub.status,
-        "status_label": status_label(hub.status),
+        "status_label": business_status_label(hub),
         "is_platform": hub.is_platform,
         "plan": plan,
         "role": member.role,
@@ -221,7 +221,7 @@ def business_detail(member: HubMember) -> dict[str, Any]:
             else None
         ),
         "status": hub.status,
-        "status_label": status_label(hub.status),
+        "status_label": business_status_label(hub),
         "hub_error": hub.last_hub_error or None,
         "maintenance": maintenance_of(hub),
         "move_scheduled_for": scheduled_move_of(hub, now),

@@ -2,7 +2,7 @@
 // the panel's one table — product, status, date of the payment, amount without VAT, shipping address, tracking and
 // when it left — with its download, and every state said (loading, none yet, a list that does not load).
 // clock: data only — no code under test compares these dates with now.
-import { DataTable } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn } from '@erplora/ui/components';
 import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, h, ref } from 'vue';
@@ -14,6 +14,7 @@ import type { OrderOut } from '../../../frontend/sdk-types/billing-products';
 import { BAKERY, CAFE } from '../__tests__/fixtures';
 import { flush, mountBilling } from '../__tests__/mount-billing';
 import OrdersTable from './OrdersTable.vue';
+import { downloadedCells, shownStatuses } from '../../../frontend/__tests__/list-download';
 
 const SHIPPING = { name: 'Ana', line1: 'Calle Mayor 1', line2: '', postal_code: '28001', city: 'Madrid', state: '', country: 'ES', phone: '+34600000000' };
 const PRODUCT = { slug: 'dock', name: 'The ERPlora dock', price_cents: 4500 };
@@ -81,6 +82,14 @@ describe('OrdersTable', () => {
       { value: 'paid', label: 'Paid' },
       { value: 'shipped', label: 'Shipped' },
     ]);
+  });
+
+  it('each status says the words its download writes', async () => {
+    const s = await setup('es');
+    const rows = [order('o1'), SHIPPED];
+    await s.push(page(rows));
+    const status = s.prop<DataTableColumn[]>('columns').find((column) => column.key === 'status')!;
+    expect(shownStatuses(s.wrapper)).toEqual(downloadedCells(status, rows));
   });
 
   it('on a phone each order keeps its status and its amount; the rest waits under its row', async () => {

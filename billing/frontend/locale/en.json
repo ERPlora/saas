@@ -334,7 +334,6 @@
       "next": "{date} · {amount}",
       "withVat": "with VAT",
       "freeFrom": "Free from {date}",
-      "statusUntil": "Until {date}",
       "paidByAnother": "Paid with another account’s card",
       "actions": {
         "take_over": "Keep it with my card",

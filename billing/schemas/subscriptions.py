@@ -69,6 +69,7 @@ class SubscriptionRowOut(Schema):
     next_invoice: NextInvoiceOut | None
     #: Stripe's status of the subscription; ``deleting`` once the business was deleted, as its own page says.
     status: str
+    #: The status in the words the table shows and its download writes: «Until …» its last day while ``cancelling``.
     status_label: str
     cancelling: bool
     ends_at: datetime | None

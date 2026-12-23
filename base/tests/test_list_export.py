@@ -24,6 +24,9 @@ from billing.models import Product, ProductOrder
 from billing.schemas.invoices import InvoiceFilterIn
 from billing.tests.conftest import inventory, pay, shop
 from billing.tests.test_queries_invoices import issue
+from hubs.models import Hub, Subscription
+from hubs.schemas.businesses import BusinessDeleteIn
+from hubs.services import deletion
 from hubs.tests.conftest import business, ctx_for, make_user, owner, plans, team
 
 __all__ = ["business", "inventory", "make_user", "owner", "plans", "shop", "team"]
@@ -34,9 +37,10 @@ INVOICES = [
     {"key": "date", "label": "Fecha"},
     {"key": "business.name", "label": "Negocio"},
     {"key": "total_cents", "label": "Importe"},
-    {"key": "payment_status_label", "label": "Estado"},
+    {"key": "status_label", "label": "Estado"},
 ]
 SUBSCRIPTIONS = [{"key": "modules.name", "label": "Módulos"}, {"key": "next_invoice.total_cents", "label": "Próxima"}]
+STATUS = [{"key": "status_label", "label": "Estado"}]
 BUSINESSES = [
     {"key": "name", "label": "Negocio"},
     {"key": "status_label", "label": "Estado"},
@@ -124,6 +128,47 @@ class TestWhatItWrites:
         answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", columns=SUBSCRIPTIONS)
 
         assert sheet_rows(answer) == [["Módulos", "Próxima"], ["Inventory (es)", 48.39]]
+
+    def test_a_cancelled_plan_says_until_when_as_its_screen_and_has_no_next_invoice(self, owner, shop):
+        pay(shop, cancel_at_period_end=True)
+        Subscription.objects.filter(hub=shop).update(current_period_end=dt.datetime(2027, 12, 23, 10, tzinfo=dt.UTC))
+        columns = [*SUBSCRIPTIONS, {"key": "status_label", "label": "Estado"}]
+
+        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", format="csv", columns=columns)
+
+        assert csv_rows(answer) == [["Módulos", "Próxima", "Estado"], ["", "", "Hasta el 23 dic 2027"]]
+
+    @pytest.mark.parametrize(
+        ("language", "state", "said"),
+        [
+            ("es", {"status": "deleting"}, "En eliminación"),
+            ("en", {"status": "deleting"}, "Being deleted"),
+            ("en", {"status": "past_due"}, "Payment due"),
+            ("es", {"last_hub_error": "hub_refused"}, "Sin preparar"),
+            ("es", {"maintenance": {"frozen": True, "reason": "", "since": None}}, "En pausa por mantenimiento"),
+        ],
+    )
+    def test_a_businesss_status_is_the_words_of_its_pill(self, owner, business, language, state, said):
+        Hub.objects.filter(pk=business.pk).update(**state)
+
+        answer = export(ctx_for(owner, language), operation="hubs.business.list", format="csv", columns=STATUS)
+
+        assert csv_rows(answer)[1:] == [[said]]
+
+    def test_the_plan_of_a_deleted_business_is_being_deleted_as_its_pill_says(self, owner, shop):
+        pay(shop)
+        deletion.business_delete(ctx_for(owner), BusinessDeleteIn(id=shop.id, confirm_name=shop.name))
+
+        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", format="csv", columns=STATUS)
+
+        assert csv_rows(answer)[1:] == [["En eliminación"]]
+
+    def test_a_paid_invoice_not_issued_yet_is_issuing_as_its_pill_says(self, owner, business):
+        issue(business, 1, fiscal_status="issuing")
+
+        answer = export(ctx_for(owner, "es"), columns=STATUS)
+
+        assert sheet_rows(answer)[1:] == [["Emitiéndose"]]
 
     def test_the_orders_of_a_business_say_their_product_status_address_and_amount(self, owner, business):
         dock = Product.objects.create(slug="dock", name_en="The ERPlora dock", name_es="El dock de ERPlora", price_cents=4500)

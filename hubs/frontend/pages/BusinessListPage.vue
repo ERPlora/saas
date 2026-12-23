@@ -113,7 +113,7 @@ const entityLabel = computed(() => ({ one: t('hubs.list.recordSingular'), many: 
 // The buttons are the server's `can` (open, manage, restore); the page only says, for whoever does not
 // manage a business, that its owner does.
 const managedByOwner = (row: BusinessRowOut) => !row.can.manage && row.role !== 'hub_owner';
-const pill = (row: BusinessRowOut) => statusPill(row, t, locale.value);
+const pill = (row: BusinessRowOut) => statusPill(row);
 
 function why(row: BusinessRowOut): string {
   const key = reasonKey(row, inApp.value);

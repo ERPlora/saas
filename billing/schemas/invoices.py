@@ -74,6 +74,9 @@ class InvoiceRowOut(Schema):
     payment_status_label: str
     fiscal_status: InvoiceFiscalStatus
     fiscal_status_label: str
+    #: The status in the words its pill shows and its list downloads: the payment's, «Issuing» while a paid one is
+    #: not issued yet.
+    status_label: str
     #: Why «Pay» is disabled: the bank declined the card (change it first) or another account pays it.
     pay_blocked_reason: Literal["card_change_required", "payer_required"] | None
     #: The row's actions in order, the fixed one first.

@@ -1856,3 +1856,15 @@ msgstr "Dominio propio"
 #: queries/signup.py
 msgid "Choose one of the business types of the list, by its code."
 msgstr "Elige uno de los tipos de negocio de la lista, por su código."
+
+msgid "Payment due"
+msgstr "Pago pendiente"
+
+msgid "Being deleted"
+msgstr "En eliminación"
+
+msgid "Not prepared"
+msgstr "Sin preparar"
+
+msgid "Paused for maintenance"
+msgstr "En pausa por mantenimiento"

@@ -171,7 +171,7 @@ const columns = computed(() => [
     key: 'status',
     label: t('billing.invoices.columns.status'),
     cell: 'status',
-    exportKey: 'payment_status_label',
+    exportKey: 'status_label',
     priority: 1,
     sortable: true,
   },
@@ -370,7 +370,7 @@ const freeBusiness = computed(() => {
       </template>
       <template #status="{ row }">
         <StatusPill
-          v-bind="invoicePill(row, locale)"
+          v-bind="invoicePill(row)"
           size="sm"
         />
       </template>

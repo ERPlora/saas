@@ -344,7 +344,7 @@ describe('InvoicesTab: empty', () => {
 describe('InvoicesTab: Spanish', () => {
   it('speaks Spanish', async () => {
     const s = await setup('/dashboard/billing/invoices', undefined, 'es');
-    await s.show([OPEN]);
+    await s.show([{ ...OPEN, status_label: 'No cobrada' }]);
     expect(s.prop('title')).toBe('Facturas de ERPlora');
     // The row's texts as `rowCells` reads them, with its spaces collapsed (the amount's no-break space too).
     expect(rowCells(s.wrapper, 'i9')).toEqual([
