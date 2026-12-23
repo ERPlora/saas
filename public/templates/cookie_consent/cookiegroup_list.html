@@ -42,9 +42,11 @@
 
 {% block scripts %}
 {{ block.super }}
-{# A toggle posts its group to accept or decline and the page reloads with the new state. Accepting also sends the
-   page the visitor came here from: with the analytical consent it counts as where the visit began
-   (public/visit_origin.py). #}
+{% comment %}
+  A toggle posts its group to accept or decline and the page reloads with the new state. Accepting also sends the
+  page the visitor came here from: with the analytical consent it counts as where the visit began
+  (public/visit_origin.py).
+{% endcomment %}
 <script nonce="{{ csp_nonce }}">
 (function () {
   var ACCEPT = "{% url 'cookie_consent_accept' %}";

@@ -81,6 +81,7 @@ def test_the_cookie_settings_page_lists_every_group_with_its_cookies(
     assert 'data-title="Cookie name"' in html
     # the page is the decision centre: never the banner on top of it
     assert 'id="cookie-consent-banner"' not in html
+    assert "{#" not in html
 
 
 @pytest.mark.django_db
