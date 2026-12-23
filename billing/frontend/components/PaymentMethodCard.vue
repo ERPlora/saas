@@ -20,7 +20,7 @@ const props = defineProps<{
 const { t, locale } = useI18n();
 const portal = useCardPortal();
 
-/** No card and no plan charged to this payer (the payment was closed unpaid): nothing pays nor can be changed. */
+/** No card and no plan charged to this payer (no payment yet, or it was closed unpaid): nothing pays nor can be changed. */
 const nothingYet = computed(() => !props.method.card && !props.method.unavailable && !props.method.billed);
 const hubId = computed(() => props.method.businesses.find((business) => business.id)?.id ?? null);
 const businesses = computed(() =>

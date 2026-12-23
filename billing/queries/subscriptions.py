@@ -391,10 +391,13 @@ def payment_method_get(ctx: OperationContext, data: PaymentMethodIn) -> dict:
     pays and its last failed charge. Read from Stripe (the subscription's card, else the customer's default),
     kept a few minutes; changing it is Stripe's Customer Portal (``billing.portal.open``)."""
     user = _billing_account(ctx)
+    # Details saved before any payment are there too, of a business the account owns: a payer becomes a Stripe
+    # customer only when it pays, and its details are read only by the business's owner.
+    given = ~Q(billing_profile__billing_name="") | ~Q(billing_profile__tax_id="") | ~Q(billing_profile__billing_address="")
+    given &= Q(pk__in=_owned_hub_ids(user))
     hubs = (
         Hub.objects.select_related("billing_profile", "subscription")
-        .filter(billing_profile__owner=user)
-        .exclude(billing_profile__stripe_customer_id="")
+        .filter(Q(billing_profile__owner=user), ~Q(billing_profile__stripe_customer_id="") | given)
         .exclude(status=Hub.Status.DELETED)
         .order_by("name", "id")
     )
@@ -402,16 +405,17 @@ def payment_method_get(ctx: OperationContext, data: PaymentMethodIn) -> dict:
         hubs = hubs.filter(pk=data.hub_id)
     customers: dict[str, list[Hub]] = {}
     for hub in hubs:
-        customers.setdefault(hub.billing_profile.stripe_customer_id, []).append(hub)
+        customers.setdefault(hub.billing_profile.stripe_customer_id or str(hub.billing_profile_id), []).append(hub)
     methods = []
-    for customer, businesses in customers.items():
+    for businesses in customers.values():
+        customer = businesses[0].billing_profile.stripe_customer_id
         # A plan still charged to another customer (the previous payer's card, after a hand-over) is not paid
         # with this one, and its card is not this account's to show.
         billed = [
             hub for hub in businesses if payers.charged_to(getattr(hub, "subscription", None), hub.billing_profile)
         ]
         paying = billed[0].subscription.stripe_subscription_id if billed else ""
-        card, unavailable = _card_of(customer, paying)
+        card, unavailable = _card_of(customer, paying) if customer else (None, False)
         failure = (
             PaymentFailure.objects.select_related("hub")
             .filter(hub__in=businesses, resolved_at__isnull=True)

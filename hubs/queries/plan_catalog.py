@@ -24,7 +24,8 @@ from hubs.schemas.plan_catalog import PlanListIn, PlanListOut
     output=PlanListOut,
     expose_api=True,
     ai=AI(
-        description="The plans ERPlora sells, with their prices and what each one includes.",
+        description="The plans ERPlora sells, with their prices and what each one includes. A plan's assistant "
+                    "messages are those of the assistant inside each business on it, not the ones of erplora.com's panel.",
         asks={
             "en": ("what plans do you have?", "how much is Standard?", "what does the Starter plan include?"),
             "es": (

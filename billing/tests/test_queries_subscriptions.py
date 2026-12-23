@@ -730,11 +730,34 @@ class TestThePaymentMethod:
         assert (method["card"], method["billed"]) == (None, False)
         assert method["businesses"] == [{"id": str(shop.id), "name": "Panadería López"}]
 
-    def test_a_business_without_a_stripe_customer_has_no_card_yet(
-        self, owner, shop, stripe_double
-    ):
-        assert self.methods(owner) == []
+    def test_billing_details_saved_before_any_payment_are_there_with_no_card(self, owner, shop, stripe_double):
+        """Saved by the screen or by the panel's assistant for a business that pays nothing yet: its payer is no Stripe
+        customer until a payment is opened, and Payment details shows the details all the same, with no card."""
+        [method] = self.methods(owner)
+
+        assert (method["card"], method["billed"], method["unavailable"]) == (None, False, False)
+        assert method["businesses"] == [{"id": str(shop.id), "name": "Panadería López"}]
         assert stripe_double.calls == []
+
+    def test_a_free_business_handed_over_is_no_longer_the_old_owners_nor_shows_the_new_one_their_details(
+        self, owner, shop, make_user, stripe_double
+    ):
+        """It keeps the old owner's payer, who stays as admin: its billing details are read only by its owner."""
+        from hubs.schemas.common import ByIdIn
+        from hubs.schemas.ownership import OwnershipTransferIn
+        from hubs.services import ownership
+
+        adela = make_user("adela@example.com")
+        member = add_member(shop, adela, HubMember.Role.ADMIN)
+        offer = ownership.ownership_transfer(ctx_for(owner), OwnershipTransferIn(hub_id=shop.id, member_id=member.id))
+        ownership.ownership_accept(ctx_for(adela), ByIdIn(id=offer.id))
+
+        assert (self.methods(owner), self.methods(adela)) == ([], [])
+
+    def test_a_payer_with_only_what_the_sign_up_gave_is_not_there(self, owner, plans, stripe_double):
+        create_business(owner, name="Bar Norte")
+
+        assert self.methods(owner) == []
 
     def test_only_the_accounts_payers(self, shop, make_user, stripe_double):
         pay(shop)

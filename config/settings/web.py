@@ -134,4 +134,4 @@ LIVE = {
 }
 # The apps whose assistant tools all say what a person would type to ask for them (``AI(asks=...)``, live.E020): every
 # app with tools (base/tests/test_assistant_asks.py keeps the list whole).
-LIVE_ASSISTANT_ASKS_REQUIRED = ("accounts", "apps", "assistant", "billing", "hubs")
+LIVE_ASSISTANT_ASKS_REQUIRED = ("accounts", "apps", "assistant", "base", "billing", "hubs")

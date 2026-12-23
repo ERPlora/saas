@@ -55,8 +55,11 @@ def _expire_stale(hub: Hub, now) -> None:
     output=OwnershipTransferOut,
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut).
     ai=AI(
-        description="Offers a business to one of its members, who has 7 days to accept; the payer does not change and the "
-                    "owner stays as administrator.",
+        description="Offers a business to one of its members, who has 7 days to accept; the owner stays as "
+                    "administrator. Once accepted, a paid plan goes on until the end of the period already paid and the "
+                    "current card is not charged again; after that the new owner pays it with their card («Keep it "
+                    "with my card» in Billing › Subscriptions), or the business goes back to Free. They can give or "
+                    "change their billing details and card whenever they like.",
         risk="high",
         asks={
             "en": (
@@ -75,7 +78,8 @@ def _expire_stale(hub: Hub, now) -> None:
 def ownership_transfer(ctx: OperationContext, data: OwnershipTransferIn) -> dict:
     """The owner offers the business to somebody already on it, who answers within 7 days.
 
-    The payer does not move with it; the outgoing owner stays as admin.
+    The outgoing owner stays as admin. On acceptance the plan stops renewing on the outgoing owner's card: it lasts the
+    period already paid, and then the new owner keeps it with their card or the business goes back to Free.
     """
     actor = access_control.access(access_control.account_of(ctx), data.hub_id, Role.OWNER, lock=True)
     hub = actor.hub

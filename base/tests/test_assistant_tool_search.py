@@ -92,7 +92,7 @@ def test_every_turn_offers_the_search_last_within_the_share_of_a_turn(account, l
 
 
 def test_the_search_is_the_assistants_own_and_takes_no_place_from_the_accounts_tools(account):
-    """It is no tool of the account's (``base.assistant.*``): it never ranks, so every tool a turn offers keeps the
+    """It is no tool of the account's (``base.assistant.is_tool``): it never ranks, so every tool a turn offers keeps the
     place its words give it, and the search takes the last one."""
     tools = assistant.catalog(ctx_for(account, "en"))
     assert SEARCH not in tools
