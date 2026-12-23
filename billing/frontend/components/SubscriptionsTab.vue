@@ -127,8 +127,8 @@ function moduleLines(row: Row) {
 function statusPill(row: Row): { tone: StatusPillTone; label: string } {
   // A deleted business: the same pill as its own page.
   if (row.status === 'deleting') return businessStatusPill('deleting', locale.value);
-  if (row.cancelling) return { tone: 'warning', label: t('billing.subscriptions.statusUntil', { date: day(row.ends_at) }) };
-  return { tone: TONES[row.status] ?? 'neutral', label: row.status_label };
+  // The server's words, the ones the download writes: «Until …» while the plan ends with its period.
+  return { tone: row.cancelling ? 'warning' : TONES[row.status] ?? 'neutral', label: row.status_label };
 }
 
 const columns = computed(() => [

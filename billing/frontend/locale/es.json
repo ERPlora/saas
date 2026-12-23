@@ -334,7 +334,6 @@
       "next": "{date} · {amount}",
       "withVat": "con IVA",
       "freeFrom": "Gratis desde el {date}",
-      "statusUntil": "Hasta el {date}",
       "paidByAnother": "Se paga con la tarjeta de otra cuenta",
       "actions": {
         "take_over": "Mantenerlo con mi tarjeta",

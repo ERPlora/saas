@@ -85,4 +85,5 @@ from billing.queries.paying_customers import (
 # The ``as`` keeps them as names of this package on purpose.
 from billing.queries.products import order_list as order_list, product_list as product_list
 from billing.queries.products import product_named as product_named
+from billing.queries import subscription_status as subscription_status
 from billing.queries import who_pays

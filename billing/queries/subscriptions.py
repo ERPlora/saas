@@ -25,6 +25,7 @@ from billing.payer import Payer
 from billing.queries import who_pays
 from billing.queries.invoices import CARD_CACHE_SECONDS, _billing_account, _owned_hub_ids
 from billing.queries.promo_codes import discount_out
+from billing.queries.subscription_status import status_of
 from billing.queries.tax import _vat_status_on_file, payer_of
 from billing.schemas.common import HubIn
 from billing.schemas.payment_methods import PaymentMethodIn, PaymentMethodOut
@@ -118,14 +119,6 @@ def _next_invoice(
     }
 
 
-def _status_of(subscription: Subscription) -> tuple[str, str]:
-    """The row's status and its label: Stripe's, or the business's once it was deleted, as its own page says it."""
-    hub = subscription.hub
-    if hub.status == Hub.Status.DELETING:
-        return hub.status, access_control.status_label(hub.status)
-    return subscription.status, str(Subscription.Status(subscription.status).label)
-
-
 def _what_it_pays(subscription: Subscription, modules: dict, scheduled_change: dict | None, next_plans: dict) -> dict:
     """What the row says to everybody who sees it: the plan and modules of the business, what it pays next and
     whether that goes on."""
@@ -139,7 +132,7 @@ def _what_it_pays(subscription: Subscription, modules: dict, scheduled_change: d
         modules.get(item.module_slug) for item in items if item.source == "purchase" and item.valid_until is None
     ]
     next_invoice = _next_invoice(subscription, scheduled_change, next_plans, renewing)
-    status, status_label = _status_of(subscription)
+    status, status_label = status_of(subscription)
     cancelling = subscription.cancel_at_period_end
     return {
         "business": {"id": hub.id, "name": hub.name},

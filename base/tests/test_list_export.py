@@ -24,6 +24,7 @@ from billing.models import Product, ProductOrder
 from billing.schemas.invoices import InvoiceFilterIn
 from billing.tests.conftest import inventory, pay, shop
 from billing.tests.test_queries_invoices import issue
+from hubs.models import Subscription
 from hubs.tests.conftest import business, ctx_for, make_user, owner, plans, team
 
 __all__ = ["business", "inventory", "make_user", "owner", "plans", "shop", "team"]
@@ -124,6 +125,15 @@ class TestWhatItWrites:
         answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", columns=SUBSCRIPTIONS)
 
         assert sheet_rows(answer) == [["Módulos", "Próxima"], ["Inventory (es)", 48.39]]
+
+    def test_a_cancelled_plan_says_until_when_as_its_screen_and_has_no_next_invoice(self, owner, shop):
+        pay(shop, cancel_at_period_end=True)
+        Subscription.objects.filter(hub=shop).update(current_period_end=dt.datetime(2027, 12, 23, 10, tzinfo=dt.UTC))
+        columns = [*SUBSCRIPTIONS, {"key": "status_label", "label": "Estado"}]
+
+        answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", format="csv", columns=columns)
+
+        assert csv_rows(answer) == [["Módulos", "Próxima", "Estado"], ["", "", "Hasta el 23 dic 2027"]]
 
     def test_the_orders_of_a_business_say_their_product_status_address_and_amount(self, owner, business):
         dock = Product.objects.create(slug="dock", name_en="The ERPlora dock", name_es="El dock de ERPlora", price_cents=4500)

@@ -179,10 +179,10 @@ describe('SubscriptionsTab: the list', () => {
     expect(s.wrapper.find('[data-testid="subscription-until"]').classes()).toContain('nowrap');
   });
 
-  it('a cancelled plan: Free from the end of the period, and until when it is active', async () => {
+  it('a cancelled plan: Free from the end of the period, and until when it is active in the words its download writes, the server’s', async () => {
     const s = await setup();
-    await s.show([CANCELLING]);
-    expect(s.cells(0).slice(3, 5)).toEqual(['Free from Nov 1, 2026', 'Until Nov 1, 2026']);
+    await s.show([{ ...CANCELLING, status_label: 'Until 1 November 2026' }]);
+    expect(s.cells(0).slice(3, 5)).toEqual(['Free from Nov 1, 2026', 'Until 1 November 2026']);
   });
 
   it('a deleted business is being deleted, with the pill of its own page, no next invoice and nothing to change', async () => {
