@@ -197,9 +197,12 @@ def _logged(caplog) -> list[str]:
 
 
 def _new_sessions_read_only() -> None:
+    """The pool opens its one read-only session before the request. Opened by the request, it would also open a second
+    one while the request waits for the first: one more refused try, and one more wait inside the request's limit."""
     connections["default"].close()
     connections["default"].close_pool()
     _read_only(True)
+    connections["default"].pool.open(wait=True)
 
 
 @pytest.fixture(autouse=True)
@@ -373,7 +376,6 @@ def test_a_save_refused_as_read_only_is_applied_once(person, ana):
 
     assert response.status_code == 200, response.content
     assert response.json()["theme_mode"] == "dark"
-    # At least the one of the first try; the pool may hold more sessions from before, each one a try of its own.
     assert refused.statements
     assert OutboxEvent.objects.filter(name=PREFERENCES_UPDATED).count() == 1
 
@@ -459,7 +461,7 @@ def test_a_new_business_refused_as_read_only_is_created_once(person, ana, plans,
         )
 
     assert response.status_code == 201, response.content
-    assert refused.statements
+    assert len(refused.statements) == 1
     assert Hub.objects.filter(name="Bar Manolo").count() == 1
     assert OutboxEvent.objects.filter(name=BUSINESS_CREATED).count() == 1
 
