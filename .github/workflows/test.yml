@@ -19,7 +19,8 @@ permissions:
 jobs:
   python:
     runs-on: [self-hosted, linux, x64]
-    timeout-minutes: 30
+    # 9 minutes on GitHub's machines; on a self-hosted runner shared with other work, a cap of 30 cut it at 97 %.
+    timeout-minutes: 45
     permissions:
       contents: read
     services:

@@ -3,7 +3,7 @@
 The SaaS is private: a job on GitHub's machines spends the organization's Actions budget, and once the budget is spent
 GitHub refuses the job without starting it. The test jobs (test.yml and the e2e.yml it calls) ask for the labels of
 ERPlora's self-hosted runners, which spend nothing: a job that asks for a label GitHub's machines carry too
-(ubuntu-latest) goes to GitHub's whenever no self-hosted runner is idle the moment it is queued, and is refused there.
+(ubuntu-latest) and waits in the queue with no self-hosted runner idle goes to GitHub's machines, and is refused there.
 The jobs that deploy, roll back or report the nightly ask for ubuntu-24.04 (or BUILD_RUNNER's label), which no
 self-hosted runner carries, so those only run on GitHub's machines."""
 
