@@ -147,7 +147,7 @@ describe('BusinessListPage: «Create business»', () => {
     const maintenance = { frozen: true, reason: 'Aurora upgrade', since: '2026-11-09T20:00:00Z' };
     const s = await openCreate();
     await submitDulce(s);
-    await s.show(page([row('dulce', 'Pastelería Dulce', { ...PREPARING, maintenance }), ...ROWS]), 2);
+    await s.show(page([row('dulce', 'Pastelería Dulce', { ...PREPARING, status_label: 'Paused for maintenance', maintenance }), ...ROWS]), 2);
     await s.clock.advance(150);
     await s.result(s.net.lastStream(), 'hubs.business.get', { id: 'dulce', name: 'Pastelería Dulce', host: 'dulce.localhost:8000', status: 'preparing', maintenance, hub_error: null, can: { open: false } });
 
@@ -164,7 +164,7 @@ describe('BusinessListPage: «Create business»', () => {
     await submitDulce(s);
     const lead = () => s.q('create-modal')?.querySelector('.create-lead')?.textContent?.trim();
     expect(lead()).toBe('It usually takes a few seconds.');
-    await s.show(page([row('dulce', 'Pastelería Dulce', { ...PREPARING, maintenance }), ...ROWS]), 2);
+    await s.show(page([row('dulce', 'Pastelería Dulce', { ...PREPARING, status_label: 'Paused for maintenance', maintenance }), ...ROWS]), 2);
     await s.clock.advance(150);
     await s.result(s.net.lastStream(), 'hubs.business.get', { ...business, maintenance }, 2);
     expect(s.q('create-modal')?.querySelector('[data-testid="preparing-maintenance"]')).not.toBeNull();

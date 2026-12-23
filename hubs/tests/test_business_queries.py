@@ -564,3 +564,23 @@ class TestWhetherABusinessCanBeCreated:
 
         assert registry["hubs.business.create_check"].permission == registry["hubs.business.create"].permission
         assert registry["hubs.business.create_check"].permission == "hubs.manage"
+
+
+@pytest.mark.django_db
+class TestTheWordsOfItsStatus:
+    """A business's page says its status in the words of its pill, the ones its row in the list downloads."""
+
+    @pytest.mark.parametrize(
+        ("state", "said"),
+        [
+            ({"status": "deleting"}, "Being deleted"),
+            ({"status": "past_due"}, "Payment due"),
+            ({"last_hub_error": "hub_refused"}, "Not prepared"),
+            ({"maintenance": {"frozen": True, "reason": "", "since": None}}, "Paused for maintenance"),
+            ({"maintenance": {"frozen": False, "reason": "", "since": None}}, "Preparing"),
+        ],
+    )
+    def test_its_page_says_the_words_of_its_pill(self, business, owner, state, said):
+        Hub.objects.filter(pk=business.pk).update(**state)
+
+        assert businesses.business_get(ctx_for(owner), ByIdIn(id=business.id)).status_label == said

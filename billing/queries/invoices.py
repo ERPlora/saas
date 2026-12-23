@@ -130,6 +130,14 @@ def _date_of(invoice: Invoice) -> date:
     return timezone.localdate(invoice.billed_at or invoice.created_at)
 
 
+def _status_label(invoice: Invoice) -> str:
+    """The status in the words the invoice's pill shows and its list downloads: its payment's, but a paid invoice is
+    «Issuing» until the platform hub issued it."""
+    if invoice.payment_status == Invoice.PaymentStatus.PAID and invoice.fiscal_status not in ISSUED_STATUSES:
+        return str(Invoice.FiscalStatus.ISSUING.label)
+    return str(Invoice.PaymentStatus(invoice.payment_status).label)
+
+
 def _invoice_row(invoice: Invoice, user, declined: set[str]) -> dict:
     paid = invoice.payment_status == Invoice.PaymentStatus.PAID
     pdf = paid and invoice.fiscal_status in ISSUED_STATUSES
@@ -161,6 +169,7 @@ def _invoice_row(invoice: Invoice, user, declined: set[str]) -> dict:
         "payment_status_label": str(Invoice.PaymentStatus(invoice.payment_status).label),
         "fiscal_status": invoice.fiscal_status,
         "fiscal_status_label": str(Invoice.FiscalStatus(invoice.fiscal_status).label),
+        "status_label": _status_label(invoice),
         "pay_blocked_reason": blocked,
         "actions": actions,
         "can": {"pay": can_pay, "pdf": pdf},

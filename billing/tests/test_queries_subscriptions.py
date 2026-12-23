@@ -930,7 +930,7 @@ class TestADeletedBusiness:
 
         [row] = subscriptions(owner)
 
-        assert (row["status"], row["status_label"]) == ("deleting", "Deleted")
+        assert (row["status"], row["status_label"]) == ("deleting", "Being deleted")
         assert row["next_invoice"] is None
         assert row["actions"] == ["view_invoices"]
         assert row["cancel_requested"] is True
@@ -949,7 +949,7 @@ class TestADeletedBusiness:
 
         [row] = subscriptions(owner, "es")
 
-        assert row["status_label"] == "Eliminado"
+        assert row["status_label"] == "En eliminación"
 
     def test_it_is_no_row_of_a_stripe_status(self, owner, shop):
         self.deleted(owner, shop)

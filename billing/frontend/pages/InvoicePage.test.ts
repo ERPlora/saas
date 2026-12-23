@@ -114,6 +114,12 @@ describe('InvoicePage', () => {
     expect(summary).toContain('Accepted');
   });
 
+  it('paid and still being issued: its pill says «Issuing» and «Payment» still says «Paid»', async () => {
+    const s = await setup(detail({ fiscal_status: 'issuing', fiscal_status_label: 'Issuing', status_label: 'Issuing' }));
+    expect(s.el('invoice-summary').get('.status-pill').text()).toBe('Issuing');
+    expect(s.el('invoice-summary').findAll('.invoice-facts dd').map((dd) => dd.text())).toEqual(['Oct 1, 2026', 'Panadería López', 'Paid', 'Issuing']);
+  });
+
   it('lists what it charges, with the period, and adds it up', async () => {
     const s = await setup(detail());
     const lines = s.all('invoice-line');

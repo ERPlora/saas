@@ -1,37 +1,36 @@
-// How a business's status is painted everywhere (launcher, Businesses, its page): the ui's pill for the
-// status, a danger pill when the Hub refused to prepare it, and the sentence that says why «Open» does
+// How a business's status is painted everywhere (launcher, Businesses, its page): the server's words with the tone of
+// the ui's pill, danger when the Hub refused to prepare it, and the sentence that says why «Open» does
 // not work (or what to do), which inside the apps never points at a payment page.
 // clock: data only — no code under test compares these dates with now.
 import { describe, expect, it } from 'vitest';
 
 import { preparationFailed, preparingLeadKey, reasonDate, reasonKey, statusPill, unpaidDeadline } from './business-status';
 
-const t = (key: string) => `t:${key}`;
-
 describe('statusPill', () => {
-  it("is the ui's pill of the status, in the language asked for", () => {
-    expect(statusPill({ status: 'active', open_blocked_reason: null }, t, 'es')).toEqual({ tone: 'success', label: 'Activo', busy: false });
-    expect(statusPill({ status: 'preparing', open_blocked_reason: 'preparing' }, t, 'en')).toEqual({ tone: 'info', label: 'Preparing', busy: true });
-    expect(statusPill({ status: 'past_due', open_blocked_reason: null }, t, 'en').tone).toBe('warning');
-    expect(statusPill({ status: 'suspended', open_blocked_reason: 'suspended' }, t, 'en').tone).toBe('danger');
-    expect(statusPill({ status: 'deleting', open_blocked_reason: 'deleting' }, t, 'en').tone).toBe('danger');
+  it("says the server's words, the ones the list downloads, with the tone of the ui's pill of the status", () => {
+    expect(statusPill({ status: 'active', status_label: 'Activo', open_blocked_reason: null })).toEqual({ tone: 'success', label: 'Activo', busy: false });
+    expect(statusPill({ status: 'preparing', status_label: 'Preparing', open_blocked_reason: 'preparing' })).toEqual({ tone: 'info', label: 'Preparing', busy: true });
+    expect(statusPill({ status: 'past_due', status_label: 'Payment due', open_blocked_reason: null }).tone).toBe('warning');
+    expect(statusPill({ status: 'suspended', status_label: 'Suspended', open_blocked_reason: 'suspended' }).tone).toBe('danger');
+    expect(statusPill({ status: 'deleting', status_label: 'Being deleted', open_blocked_reason: 'deleting' }).tone).toBe('danger');
   });
 
   it('maintenance is a paused preparation, never a failure', () => {
     const business = {
       status: 'preparing',
+      status_label: 'Paused for maintenance',
       open_blocked_reason: 'preparing',
       maintenance: { frozen: true, reason: 'Aurora upgrade', since: null },
     } as const;
-    expect(statusPill(business, t, 'en')).toEqual({ tone: 'warning', label: 't:hubs.status.maintenance', busy: true });
+    expect(statusPill(business)).toEqual({ tone: 'warning', label: 'Paused for maintenance', busy: true });
     expect(reasonKey(business, false)).toBe('hubs.reason.maintenance');
     expect(preparationFailed(business)).toBe(false);
   });
 
   it('is a danger pill of its own when the Hub refused to prepare the business', () => {
-    expect(statusPill({ status: 'preparing', open_blocked_reason: 'error' }, t, 'en')).toEqual({
+    expect(statusPill({ status: 'preparing', status_label: 'Not prepared', open_blocked_reason: 'error' })).toEqual({
       tone: 'danger',
-      label: 't:hubs.status.error',
+      label: 'Not prepared',
       busy: false,
     });
   });

@@ -1,5 +1,5 @@
-// How a business's status reads everywhere (the launcher, Businesses, a business's page): the ui's pill
-// (`businessStatusPill`), a danger pill of our own when the Hub refused to prepare the business, and
+// How a business's status reads everywhere (the launcher, Businesses, a business's page): the server's words with the
+// tone of the ui's pill (`businessStatusPill`), danger when the Hub refused to prepare the business, and
 // the catalogue key of the sentence that says why «Open» does not work or what to do. Inside the apps
 // the sentence never invites to pay: it says to go to erplora.com, without a link. An unpaid invoice
 // says its real deadline: the server suspends the business 7 days after the invoice went unpaid
@@ -44,11 +44,13 @@ export function preparationFailed(business: BusinessState): boolean {
   return business.open_blocked_reason === 'error' || (business.status === 'preparing' && !!business.hub_error);
 }
 
-/** The pill of the business's status; `t` translates the panel's own «Not prepared». */
-export function statusPill(business: BusinessState, t: (key: string) => string, locale: string): StatusPillSpec {
-  if (preparationFailed(business)) return { tone: 'danger', label: t('hubs.status.error'), busy: false };
-  if (business.maintenance?.frozen) return { tone: 'warning', label: t('hubs.status.maintenance'), busy: true };
-  return businessStatusPill(business.status as BusinessStatus, locale);
+/** The pill of the business's status: its tone here, its words the server's (`status_label`), the ones its list
+ *  downloads. */
+export function statusPill(business: BusinessState & { status_label: string }): StatusPillSpec {
+  const label = business.status_label;
+  if (preparationFailed(business)) return { tone: 'danger', label, busy: false };
+  if (business.maintenance?.frozen) return { tone: 'warning', label, busy: true };
+  return { ...businessStatusPill(business.status as BusinessStatus), label };
 }
 
 /** The catalogue key of the sentence over the preparation of a business just created (the launcher's lead

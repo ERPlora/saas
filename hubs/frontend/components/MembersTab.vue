@@ -114,9 +114,10 @@ const actions = computed<DataTableAction<MemberRowOut>[]>(() =>
   })),
 );
 
+/** The member's status: its tone here, its words the server's, the ones the list downloads. */
 function pill(row: MemberRowOut): StatusPillSpec {
-  if (row.status === 'active') return businessStatusPill('active', locale.value);
-  if (row.status === 'pending') return businessStatusPill('pending_invitation', locale.value);
+  if (row.status === 'active') return { ...businessStatusPill('active'), label: row.status_label };
+  if (row.status === 'pending') return { ...businessStatusPill('pending_invitation'), label: row.status_label };
   return { tone: 'neutral', label: row.status_label, busy: false };
 }
 

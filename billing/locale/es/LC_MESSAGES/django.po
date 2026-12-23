@@ -2525,3 +2525,7 @@ msgstr "Producto"
 
 msgid "Tracking number"
 msgstr "Número de seguimiento"
+
+#, python-format
+msgid "Until %(date)s"
+msgstr "Hasta el %(date)s"

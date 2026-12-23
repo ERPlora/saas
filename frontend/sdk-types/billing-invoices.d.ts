@@ -70,6 +70,8 @@ export interface InvoiceRowOut {
   payment_status_label: string;
   fiscal_status: InvoiceFiscalStatus;
   fiscal_status_label: string;
+  /** The status in the words its pill shows and its list downloads: «Issuing» while a paid one is not issued yet. */
+  status_label: string;
   /** Why «Pay» waits: a declined card to change first, or another account pays it. */
   pay_blocked_reason: 'card_change_required' | 'payer_required' | null;
   /** The row's actions in order, the fixed one first. */

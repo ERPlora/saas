@@ -23,7 +23,7 @@ const { t, locale } = useI18n();
 const { inApp, isWeb } = useSurface();
 
 // ── What each business says ───────────────────────────────────────────────────────────────────
-const pill = (business: BusinessRowOut) => statusPill(business, t, locale.value);
+const pill = (business: BusinessRowOut) => statusPill(business);
 
 function reason(business: BusinessRowOut, short = false): string {
   const key = reasonKey(business, inApp.value);
