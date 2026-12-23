@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from base.money import format_euros
+from public.pricing import verifactu_question
 
 #: How many app names an FAQ answer quotes.
 EXAMPLES_LIMIT = 3
@@ -170,6 +171,7 @@ def faq_items(subject: str, apps: list[dict[str, Any]], plan) -> list[dict[str, 
                 "answer": price_answer,
             }
         )
+    items.append(verifactu_question())
 
     if apps:
         first_steps = _(

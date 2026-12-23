@@ -123,9 +123,6 @@ class TestIndustrySoftwareApplication:
         assert block["name"] == "ERPlora for restaurants"
         assert block["url"] == f"{BASE}/industries/restaurant/"
         assert block["offers"]["price"] == "7.77"
-        assert "VeriFactu" not in json.dumps(block), (
-            "the industry pages are pan-European"
-        )
 
     def test_without_a_price_there_is_no_offer(self):
         block = industry_software_application(

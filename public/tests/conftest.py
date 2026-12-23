@@ -143,7 +143,7 @@ def sector():
 
 @pytest.fixture
 def salon(sector):
-    """No description on purpose: the taxonomy usually has none, and the page still owes the reader
+    """No description on purpose: a type added in the admin may have none, and the page still owes the reader
     an answer in its first two sentences."""
     return make_business_type(
         "hair_salon",

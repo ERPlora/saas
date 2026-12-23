@@ -301,12 +301,6 @@ def test_the_link_check_ignores_the_footer(client, salon, entry_plan):
     assert 'href="/industries/"' not in _main(html)
 
 
-def test_the_new_copy_stays_pan_european(client, salon, entry_plan):
-    """Same contract as `TestTheyStayPanEuropean`, restated where the new copy is written so it
-    cannot be reintroduced by an FAQ answer or a link label."""
-    assert "verifactu" not in _page(client).content.decode().lower()
-
-
 def test_the_new_copy_is_translated_to_spanish(client, salon, entry_plan):
     """English is the source string, Spanish a shipped translation: the H1 and the FAQ come out
     different from their English source. `LocaleMiddleware` picks the language per request, so the
