@@ -37,7 +37,7 @@ INVOICES = [
     {"key": "date", "label": "Fecha"},
     {"key": "business.name", "label": "Negocio"},
     {"key": "total_cents", "label": "Importe"},
-    {"key": "payment_status_label", "label": "Estado"},
+    {"key": "status_label", "label": "Estado"},
 ]
 SUBSCRIPTIONS = [{"key": "modules.name", "label": "Módulos"}, {"key": "next_invoice.total_cents", "label": "Próxima"}]
 STATUS = [{"key": "status_label", "label": "Estado"}]
@@ -166,7 +166,7 @@ class TestWhatItWrites:
     def test_a_paid_invoice_not_issued_yet_is_issuing_as_its_pill_says(self, owner, business):
         issue(business, 1, fiscal_status="issuing")
 
-        answer = export(ctx_for(owner, "es"), columns=[{"key": "payment_status_label", "label": "Estado"}])
+        answer = export(ctx_for(owner, "es"), columns=STATUS)
 
         assert sheet_rows(answer)[1:] == [["Emitiéndose"]]
 

@@ -395,6 +395,15 @@ class TestTheDetail:
             sent = platform_payload(invoice)
         assert sent["lines"][0]["description"] == stripes
 
+    @pytest.mark.parametrize(("fiscal_status", "status"), [("", "Issuing"), ("issuing", "Issuing"), ("rejected", "Issuing"), ("accepted", "Paid")])
+    def test_its_payment_says_paid_and_its_status_issuing_until_the_hub_issued_it(self, owner, business, fiscal_status, status):
+        invoice = issue(business, 1, fiscal_status=fiscal_status)
+
+        detail = queries.invoice_get(ctx_for(owner), InvoiceByIdIn(id=invoice.id)).model_dump(mode="json")
+
+        assert detail["payment_status_label"] == "Paid"
+        assert detail.get("status_label") == status
+
     def test_a_credit_note_names_what_it_rectifies(self, owner, business):
         original = issue(business, 1)
         credit = Invoice.objects.create(
