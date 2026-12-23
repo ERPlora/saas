@@ -1,16 +1,19 @@
 """The machines the SaaS's workflows run on.
 
-The test jobs (test.yml and the e2e.yml it calls) ask for ubuntu-latest, a label that GitHub's machines and ERPlora's
-self-hosted runners both carry, so whichever is free first takes the job: with the self-hosted runners stopped,
-everything runs on GitHub's. The jobs that deploy, roll back or report the nightly ask for ubuntu-24.04 (or
-BUILD_RUNNER's label), which no self-hosted runner carries, so those only run on GitHub's machines."""
+The SaaS is private: a job on GitHub's machines spends the organization's Actions budget, and once the budget is spent
+GitHub refuses the job without starting it. The test jobs (test.yml and the e2e.yml it calls) ask for the labels of
+ERPlora's self-hosted runners, which spend nothing: a job that asks for a label GitHub's machines carry too
+(ubuntu-latest) goes to GitHub's whenever no self-hosted runner is idle the moment it is queued, and is refused there.
+The jobs that deploy, roll back or report the nightly ask for ubuntu-24.04 (or BUILD_RUNNER's label), which no
+self-hosted runner carries, so those only run on GitHub's machines."""
 
 from pathlib import Path
 
 import yaml
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-SHARED_LABEL = "ubuntu-latest"
+SELF_HOSTED = ["self-hosted", "linux", "x64"]
+RUNNER_LABELS = {"self-hosted", "linux", "x64", "erplora", "ubuntu-latest"}
 TEST_WORKFLOWS = ("test.yml", "e2e.yml")
 
 
@@ -18,21 +21,27 @@ def jobs(name):
     return (yaml.safe_load((WORKFLOWS / name).read_text()).get("jobs") or {}).items()
 
 
-def test_every_test_job_asks_for_the_label_both_kinds_of_runner_share():
-    labels = {
-        f"{name} › {job}": spec.get("runs-on") for name in TEST_WORKFLOWS for job, spec in jobs(name) if "runs-on" in spec
-    }
-    assert {"test.yml › python", "test.yml › test", "e2e.yml › e2e"} <= set(labels)
-    assert labels == dict.fromkeys(labels, SHARED_LABEL)
-
-
-def test_no_other_job_can_land_on_a_self_hosted_runner():
-    others = {
-        f"{path.name} › {job}": spec.get("runs-on")
+def runs_on(outside=False):
+    return {
+        f"{path.name} › {job}": spec["runs-on"]
         for path in sorted(WORKFLOWS.glob("*.yml"))
-        if path.name not in TEST_WORKFLOWS
+        if (path.name in TEST_WORKFLOWS) != outside
         for job, spec in jobs(path.name)
         if "runs-on" in spec
     }
+
+
+def lands_on_a_self_hosted_runner(labels):
+    return set([labels] if isinstance(labels, str) else labels) <= RUNNER_LABELS
+
+
+def test_every_test_job_asks_for_the_self_hosted_runners():
+    labels = runs_on()
+    assert {"test.yml › python", "test.yml › test", "e2e.yml › e2e"} <= set(labels)
+    assert labels == dict.fromkeys(labels, SELF_HOSTED)
+
+
+def test_no_other_job_can_land_on_a_self_hosted_runner():
+    others = runs_on(outside=True)
     assert "deploy.yml › deploy" in others and "rollback.yml › rollback" in others
-    assert {where: label for where, label in others.items() if SHARED_LABEL in str(label)} == {}
+    assert {where: labels for where, labels in others.items() if lands_on_a_self_hosted_runner(labels)} == {}
