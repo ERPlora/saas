@@ -5,7 +5,8 @@ name: e2e
 # Called with `specs: changed` by test.yml, inside the required check: the spec of the assistant's doors, which no
 # screen covers and stayed red unseen (saas#285), and every spec the branch adds, changes or renames since main
 # (e2e-specs.sh). Called with `specs: all` by nightly.yml: every spec, every night on main (saas#296), where a change
-# that breaks a spec it never touched shows.
+# that breaks a spec it never touched shows. Its jobs ask for ubuntu-latest, as test.yml's do: GitHub's machine or
+# ERPlora's self-hosted runner, whichever is free first (tests/test_ci_runners.py).
 
 on:
   workflow_call:
@@ -22,7 +23,7 @@ jobs:
   # A job's timeout is fixed before it starts: this one tells e2e whether the branch picks more specs than the short
   # timeout holds.
   pick:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -40,7 +41,7 @@ jobs:
 
   e2e:
     needs: pick
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     # Every spec, one at a time (`workers: 1`), takes most of an hour, and so do the many a branch changes at once (a
     # helper every spec imports). A few specs keep half an hour, so a hung run stops early.
     timeout-minutes: ${{ (inputs.specs == 'all' || needs.pick.outputs.many == 'true') && 120 || 30 }}
