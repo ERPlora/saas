@@ -22,7 +22,7 @@ from live.live_view import live_stream
 from live.spa import BASE_NON_SPA_PREFIXES
 
 from accounts import app_sign_in, doors, google, handoff, hub_pass, internal
-from accounts.adapters import SPA_LOGIN
+from accounts.adapters import SPA_LOGIN, SPA_SIGN_UP
 from accounts.admin.sign_in import admin_has_permission, admin_login
 from assistant import internal as assistant_internal
 from base.csp_report import csp_report
@@ -59,9 +59,6 @@ NON_SPA_PREFIXES = (
     # The public web's own first segments (public/urls.py).
     *PUBLIC_PREFIXES,
 )
-
-#: The launcher's «Create account» tab (`SignInForm.vue`; «Sign in», the default, is `SPA_LOGIN` alone).
-SPA_SIGN_UP = f"{SPA_LOGIN}?tab=signup"
 
 #: The panel's pages at the root before it moved under `PANEL`, each with the
 #: pages under it. Not `accounts`: allauth's old prefix, matched whole above.

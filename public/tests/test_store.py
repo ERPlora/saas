@@ -431,9 +431,9 @@ def test_the_app_page_has_no_reviews_changelog_tiers_nor_payment(client, catalog
 def test_a_visitor_is_offered_to_start_free(client, catalog):
     hero = hero_of(get_html(client, "/apps/invoice/"))
 
-    # The sign-in is the launcher's (``/launch``), which also signs up.
     assert "Start free" in hero
-    assert f'href="{LAUNCHER}"' in hero
+    assert 'href="/launch?tab=signup"' in hero
+    assert f'href="{LAUNCHER}"' not in hero
     assert "Go to dashboard" not in hero
     assert "Create your free account" in hero
 

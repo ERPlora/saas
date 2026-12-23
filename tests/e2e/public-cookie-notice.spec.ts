@@ -18,7 +18,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SAAS_DIR = join(HERE, '..', '..');
 const SHOTS = join(HERE, '.artifacts', 'public-cookie-notice');
 // Direct children: Playwright also looks inside the shadow root of an ion-button, whose inner link has the same href.
-const START_FREE = '.ep-navbar__actions > [href="/launch"]';
+const START_FREE = '.ep-navbar__actions > [href="/launch?tab=signup"]';
 const TRY_THE_DEMO = '.ep-navbar__actions > [href="/demo/"]';
 
 test.beforeAll(() => {
@@ -71,7 +71,7 @@ test('PUBLIC-F19 on a small phone, with the cookie notice up, the menu shows «S
 test('PUBLIC-F19 on a small phone, with the cookie notice up, pressing «Start free» and «Try the demo» leads on', async ({ page }) => {
   await openMenu(page);
   await page.locator(START_FREE).click();
-  await expect(page).toHaveURL(/\/launch$/);
+  await expect(page).toHaveURL(/\/launch\?tab=signup$/);
   await expect(page.getByTestId('login-form')).toBeVisible();
 
   await openMenu(page);

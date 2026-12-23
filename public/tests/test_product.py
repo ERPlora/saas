@@ -71,7 +71,7 @@ def test_features_keeps_its_sections(client):
     assert "Powerful features for modern businesses." in html
     assert html.count('class="ep-bento-item ') == 9
     assert "Ready to get started?" in html
-    assert 'href="/launch"' in html
+    assert 'href="/launch?tab=signup"' in html
     assert "/accounts/login/" not in html
 
 

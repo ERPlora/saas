@@ -3,7 +3,8 @@
 A button that leads to another page, in one line of its page::
 
     {% load buttons %}
-    {% button href="/launch" label=_("Start free") end_icon="lucide:arrow-right" %}
+    {% sign_up_url as sign_up %}
+    {% button href=sign_up label=_("Start free") end_icon="lucide:arrow-right" %}
     {% button href="public:contact" query="subject=security" label=_("Contact us") fill="outline" size="large" %}
     {% button href="public:app_download" arg="linux" label=_("Download") block=True extra_class="mt-auto" %}
 
@@ -27,6 +28,8 @@ from typing import Any
 from django import template
 from django.shortcuts import resolve_url
 from django.template.library import InclusionNode, parse_bits
+
+from accounts.adapters import SPA_SIGN_UP
 
 register = template.Library()
 
@@ -76,6 +79,13 @@ class _Button:
 
 def _context(**options: Any) -> dict[str, Any]:
     return _Button(**options).context()
+
+
+@register.simple_tag
+def sign_up_url() -> str:
+    """Where every «Start free» leads: the entrance, open on «Create account». Who has an account goes to ``/launch``,
+    which opens on «Sign in»."""
+    return SPA_SIGN_UP
 
 
 @register.tag
