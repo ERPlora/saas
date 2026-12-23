@@ -196,6 +196,11 @@ test('HUBS-F28: a business handed over on a paid plan: the new owner keeps it wi
   await accepts(carlos.email, await offers(page, id, carlos.email), oldCustomer, oldSub, [
     'assert [call.params for call in double.calls_to("subscriptions.update")] == [{"cancel_at_period_end": True}], double.paths()',
   ]);
+  // Olga, now an admin, no longer has it in Payment details, though the plan is on her card until its period ends:
+  // its billing details and its card are managed by its owner.
+  await page.goto('/dashboard/billing/payment');
+  await expect(shown(page).getByTestId('payment-method-empty')).toBeVisible();
+  await expect(shown(page).getByTestId('profile-error')).toHaveCount(0);
 
   // Carlos, now its owner, sees in Billing that the plan is on another account's card until its period ends.
   const { context, page: theirs, errors: theirErrors } = await browserOf(browser, carlos);
