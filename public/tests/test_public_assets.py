@@ -16,7 +16,7 @@ from public.templatetags.public_assets import PUBLIC_ENTRY
 
 
 def render(**context) -> str:
-    context.setdefault("request", RequestFactory().get("/"))
+    context.setdefault("request", RequestFactory().get("/en/"))
     context.setdefault("csp_nonce", "n0nce")
     return Template("{% load public_assets %}{% public_assets %}").render(
         Context(context)

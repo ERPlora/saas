@@ -1,4 +1,4 @@
-"""reCAPTCHA on the contact form of the home ``/`` and the contact page ``/contact/`` (public/landing.py)."""
+"""reCAPTCHA on the contact form of the home ``/`` and the contact page ``/en/contact/`` (public/landing.py)."""
 
 from __future__ import annotations
 
@@ -96,6 +96,6 @@ def test_the_form_without_recaptcha_loads_nothing_of_google(client):
 
 
 def test_the_context_gives_the_templates_the_site_key(rf, recaptcha, settings):
-    assert context_processors.public_site(rf.get("/"))["RECAPTCHA_SITE_KEY"] == "test-site-key"
+    assert context_processors.public_site(rf.get("/en/"))["RECAPTCHA_SITE_KEY"] == "test-site-key"
     settings.LIVE = {**settings.LIVE, "recaptcha": {"enabled": False, "site_key": "test-site-key"}}
-    assert context_processors.public_site(rf.get("/"))["RECAPTCHA_SITE_KEY"] == ""
+    assert context_processors.public_site(rf.get("/en/"))["RECAPTCHA_SITE_KEY"] == ""

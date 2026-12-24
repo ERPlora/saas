@@ -1,4 +1,4 @@
-"""The trial on ``/pricing/``: the line of each card, the note under the plans and the FAQ's answer.
+"""The trial on ``/en/pricing/``: the line of each card, the note under the plans and the FAQ's answer.
 
 * The trial range comes from the trial of each plan on sale (``trial_period_days`` of the operation's rows), the same
   reading as ``Plan.objects.signup_trial_days()``.
@@ -50,7 +50,7 @@ def test_the_card_trial_is_translated(no_plans, client):
 
 
 def test_an_upgrade_only_plan_is_shown_but_has_no_sign_up_nor_detail_page(no_plans, client):
-    """/pricing/ shows an ``upgrade_only`` row under «More capacity», so a visitor knows it exists, but it is no plan
+    """/en/pricing/ shows an ``upgrade_only`` row under «More capacity», so a visitor knows it exists, but it is no plan
     to sign up on: not among the cards a visitor signs up on, no detail page and not in «Other plans». The Store
     offers it to a business that already pays and the checkout from Free refuses it (``billing.plan_upgrade_only``)."""
     make_plan("starter", trial_days=15)
@@ -63,8 +63,8 @@ def test_an_upgrade_only_plan_is_shown_but_has_no_sign_up_nor_detail_page(no_pla
     assert [plan["slug"] for plan in response.context["plans_upgrade"]] == ["pro"]
     assert '<div class="ep-pricing-card__name">Pro</div>' in upgrade_section(html)
     assert '<div class="ep-pricing-card__name">Pro</div>' not in html.split(UPGRADE_SECTION, 1)[0]
-    assert client.get("/pricing/pro/").status_code == 404
-    others = get(client, "/pricing/starter/").context["other_plans"]
+    assert client.get("/en/pricing/pro/").status_code == 404
+    others = get(client, "/en/pricing/starter/").context["other_plans"]
     assert [plan["slug"] for plan in others] == []
 
 

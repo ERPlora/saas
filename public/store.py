@@ -45,6 +45,7 @@ from base.operations import ANONYMOUS_KEY
 from hubs.schemas.taxonomy import BusinessTypeListIn
 from public import structured_data
 from public.csp import public_policy
+from public.language import reverse_without_language
 
 #: The operations' «not here» codes: an unknown or unlisted app, an app without documentation.
 NOT_FOUND_CODES = frozenset({"apps.app_not_found", "apps.doc_not_found"})
@@ -305,9 +306,9 @@ def marketplace(request: HttpRequest, app_id: str | None = None) -> HttpResponse
     """``/marketplace/`` and ``/marketplace/<id>/``, already indexed: 301 to the store, keeping the
     query (its filters still mean the same). An old slug that is no app's id ends in the 404."""
     path = (
-        reverse("public:store")
+        reverse_without_language("public:store")
         if app_id is None
-        else reverse("public:store_detail", args=[app_id])
+        else reverse_without_language("public:store_detail", args=[app_id])
     )
     return HttpResponsePermanentRedirect(_with_query(request, path))
 
@@ -316,4 +317,4 @@ def marketplace(request: HttpRequest, app_id: str | None = None) -> HttpResponse
 def to_store(request: HttpRequest, slug: str | None = None) -> HttpResponse:
     """``/solutions/``, ``/solutions/<slug>/`` and ``/modules/`` are retired: 301 to the
     store, without their query (``?unit=`` filtered functional units, which no longer exist)."""
-    return HttpResponsePermanentRedirect(reverse("public:store"))
+    return HttpResponsePermanentRedirect(reverse_without_language("public:store"))

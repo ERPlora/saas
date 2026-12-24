@@ -1,4 +1,4 @@
-"""The short video of each task in an app's public documentation, ``/apps/<id>/docs/`` (PUBLIC-F23, APPS-F02).
+"""The short video of each task in an app's public documentation, ``/en/apps/<id>/docs/`` (PUBLIC-F23, APPS-F02).
 
 The Hub registers each task's short videos with its manual (``apps.app.doc`` gives the reader's, by the heading of the
 task). Each one goes right under its task's title, with the same link the app's own video has: the page asks Google for

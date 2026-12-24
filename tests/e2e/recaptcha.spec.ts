@@ -88,7 +88,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
     const clean = await watch(page);
     const asked = await assessmentsSince();
     const mails = mailCount();
-    await page.goto('/contact/');
+    await page.goto('/en/contact/');
 
     await expect(page.locator('.grecaptcha-badge')).toBeVisible();
     await expect(page.getByText(/protected by reCAPTCHA/)).toHaveCount(0);
@@ -97,7 +97,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
     await expect(page.locator('ion-toast')).toContainText('business hour');
     expect(await asked()).toEqual([{ token: 'e2e-human:contact', expectedAction: 'contact' }]);
     await expect.poll(mailCount).toBe(mails + 1);
-    await clean('/contact/');
+    await clean('/en/contact/');
   });
 
   for (const [kind, why] of [
@@ -107,7 +107,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
     test(`the contact form is not sent when ${why}, and the visitor is told`, async ({ page, context }) => {
       await fakeGoogleRecaptcha(context, kind);
       const mails = mailCount();
-      await page.goto('/contact/');
+      await page.goto('/en/contact/');
 
       await sendContactMessage(page);
 
@@ -120,7 +120,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
   test('the demo asks Google before the Hub: a bot is told, a person goes on to the Hub', async ({ page, context }) => {
     const clean = await watch(page);
     await fakeGoogleRecaptcha(context, 'bot');
-    await page.goto('/demo/');
+    await page.goto('/en/demo/');
     await expect(page.locator('.grecaptcha-badge')).toBeVisible();
 
     await page.getByTestId('demo-start').click();
@@ -133,7 +133,7 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
     // This server has no Hub (demo-door.spec.ts): past reCAPTCHA, the Hub is away.
     await expect(page.getByTestId('demo-state-unavailable')).toBeVisible();
     expect(await asked()).toEqual([{ token: 'e2e-human:demo_request', expectedAction: 'demo_request' }]);
-    await clean('/demo/');
+    await clean('/en/demo/');
   });
 
   test.describe('the sign-in, under the SPA’s CSP and Trusted Types', () => {
@@ -209,13 +209,13 @@ test.describe('switched on (E2E_RECAPTCHA=1)', () => {
       expect([verdict.valid, verdict.action], 'Google’s verdict on the `login` token').toEqual([true, 'login']);
       test.info().annotations.push({ type: 'google-score', description: `login: ${verdict.score}` });
 
-      const contact = await heldPost(page, '/contact/submit/');
-      await page.goto(`${origin}/contact/`);
+      const contact = await heldPost(page, '/en/contact/submit/');
+      await page.goto(`${origin}/en/contact/`);
       await sendContactMessage(page);
       const { recaptcha_token: contactToken } = await contact.body;
       expect(contactToken.length, 'Google’s token of `contact`').toBeGreaterThan(100);
       await expect(page.locator('.grecaptcha-badge')).toBeVisible();
-      await clean('/contact/ with Google');
+      await clean('/en/contact/ with Google');
     });
   });
 });
@@ -236,7 +236,7 @@ test.describe('switched off (the default)', () => {
     const clean = await watch(page);
     const google = googleRequests(page);
     const mails = mailCount();
-    const response = await page.goto('/contact/');
+    const response = await page.goto('/en/contact/');
 
     expect(response?.headers()['content-security-policy']).not.toMatch(/recaptcha|gstatic/);
     await expect(page.locator('#contact-form')).not.toHaveAttribute('data-recaptcha-action', /.*/);
@@ -246,7 +246,7 @@ test.describe('switched off (the default)', () => {
     await expect.poll(mailCount).toBe(mails + 1);
     expect(google).toEqual([]);
     await expect(page.locator('style[data-recaptcha-badge]')).toHaveCount(0);
-    await clean('/contact/ without reCAPTCHA');
+    await clean('/en/contact/ without reCAPTCHA');
   });
 
   test.describe('the sign-in, under the SPA’s CSP and Trusted Types', () => {

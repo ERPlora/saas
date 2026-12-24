@@ -88,8 +88,8 @@ def test_the_public_web_itself_is_crawlable(robots):
 @pytest.mark.parametrize("agent", [*ANSWER_ENGINE_AGENTS, "*", "Googlebot"])
 def test_a_real_parser_lets_every_agent_onto_the_public_web(parser, agent):
     assert parser.can_fetch(agent, f"{ORIGIN}/")
-    assert parser.can_fetch(agent, f"{ORIGIN}/pricing/")
-    assert parser.can_fetch(agent, f"{ORIGIN}/apps/inventory/")
+    assert parser.can_fetch(agent, f"{ORIGIN}/en/pricing/")
+    assert parser.can_fetch(agent, f"{ORIGIN}/en/apps/inventory/")
 
 
 @pytest.mark.parametrize("agent", [*ANSWER_ENGINE_AGENTS, "*", "Googlebot"])
@@ -178,7 +178,7 @@ def test_a_registered_page_is_listed_with_an_absolute_url(client, monkeypatch):
     body = client.get("/llms.txt", HTTP_HOST=HOST).content.decode()
 
     assert "## Start here" in body
-    assert f"- [About]({ORIGIN}/about/): who builds it." in body
+    assert f"- [About]({ORIGIN}/en/about/): who builds it." in body
 
 
 @pytest.mark.django_db
@@ -235,4 +235,4 @@ def test_outside_prod_robots_txt_disallows_everything(client, settings):
     robot_parser.parse(body.splitlines())
     for agent in [*ANSWER_ENGINE_AGENTS, "*", "Googlebot"]:
         assert not robot_parser.can_fetch(agent, f"{ORIGIN}/")
-        assert not robot_parser.can_fetch(agent, f"{ORIGIN}/features/")
+        assert not robot_parser.can_fetch(agent, f"{ORIGIN}/en/features/")

@@ -1,4 +1,4 @@
-"""The AI assistant's messages a month of each plan on ``/pricing/``, on the cards and in the comparison table.
+"""The AI assistant's messages a month of each plan on ``/en/pricing/``, on the cards and in the comparison table.
 WhatsApp's messages are not part of any plan: Meta bills the business for them."""
 
 from __future__ import annotations

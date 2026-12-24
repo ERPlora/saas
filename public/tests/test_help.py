@@ -1,4 +1,4 @@
-"""``/help/`` and the help guides it renders (public/help.py, ``docs/<lang>/help/*.md``).
+"""``/en/help/`` and the help guides it renders (public/help.py, ``docs/<lang>/help/*.md``).
 
 Only ``en`` and ``es`` ship. The markdown is rendered by ``live.markdown.render_markdown`` (headings get their
 ``id``), and the page is the public web's, with ``ep-*`` classes and ``{% icon %}``. No guide speaks of the retired
@@ -248,7 +248,7 @@ def test_help_center_uses_ionic_accordions(client):
     ]
 
     with patch("public.help.all_sections", return_value=sections):
-        response = client.get("/help/")
+        response = client.get("/en/help/")
 
     assert response.status_code == 200
     html = response.content.decode()
@@ -270,7 +270,7 @@ def test_every_guide_starts_folded(client):
     ]
 
     with patch("public.help.all_sections", return_value=sections):
-        html = client.get("/help/").content.decode()
+        html = client.get("/en/help/").content.decode()
 
     [group] = re.findall(r"<ion-accordion-group\b[^>]*>", html)
     assert "value=" not in group
@@ -279,14 +279,14 @@ def test_every_guide_starts_folded(client):
 @pytest.mark.django_db
 def test_help_center_renders_repo_guides(client):
     """The FAQ guide title proves the page reads the in-repo docs."""
-    body = client.get("/help/").content.decode().lower()
+    body = client.get("/en/help/").content.decode().lower()
 
     assert "frequently asked questions" in body
 
 
 @pytest.mark.django_db
 def test_help_center_in_spanish(client):
-    html = client.get(address("/help/", "es")).content.decode()
+    html = client.get(address("/en/help/", "es")).content.decode()
 
     assert "Centro de ayuda." in html
     assert "Preguntas frecuentes" in html
@@ -296,7 +296,7 @@ def test_help_center_in_spanish(client):
 @pytest.mark.django_db
 def test_help_center_says_so_when_there_is_no_guide(client):
     with patch("public.help.all_sections", return_value=[]):
-        html = client.get("/help/").content.decode()
+        html = client.get("/en/help/").content.decode()
 
     assert "No help documentation found." in html
     assert "ep-inline-feedback" in html
@@ -305,7 +305,7 @@ def test_help_center_says_so_when_there_is_no_guide(client):
 
 @pytest.mark.django_db
 def test_help_center_search_has_its_no_results_state(client):
-    html = client.get("/help/").content.decode()
+    html = client.get("/en/help/").content.decode()
 
     assert '<ion-searchbar id="help-search"' in html
     assert 'id="help-no-results" hidden' in html
@@ -315,14 +315,14 @@ def test_help_center_search_has_its_no_results_state(client):
 
 @pytest.mark.django_db
 def test_help_center_page_basics(client):
-    response = client.get("/help/")
+    response = client.get("/en/help/")
     html = response.content.decode()
 
-    assert reverse("public:help") == "/help/"
+    assert reverse("public:help") == "/en/help/"
     assert "<title>Help · ERPlora</title>" in html
     assert '<meta name="robots" content="noindex, follow">' in html
     assert '<footer class="ep-footer"' in html
-    assert client.post("/help/").status_code == 405
+    assert client.post("/en/help/").status_code == 405
 
 
 def test_help_docs_do_not_name_the_old_hosting():

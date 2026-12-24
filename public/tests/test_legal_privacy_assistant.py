@@ -24,7 +24,7 @@ GONE_SERVICES = {
 
 
 def privacy(client, language: str) -> str:
-    return spanish(client, "/legal/privacy/") if language == "es" else client.get("/legal/privacy/").content.decode()
+    return spanish(client, "/en/legal/privacy/") if language == "es" else client.get("/en/legal/privacy/").content.decode()
 
 
 #: What the policy would only say of a dictation or of an answer read aloud, which the assistant does not have.

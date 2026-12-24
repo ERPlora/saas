@@ -16,9 +16,9 @@ def rendered(path: str) -> str:
     return TEMPLATE.render(Context({"request": RequestFactory().get(path)}))
 
 
-def test_a_page_names_its_address_in_every_language_and_english_as_the_default():
+def test_a_page_names_its_address_in_every_language_and_the_one_without_a_language_as_the_default():
     assert rendered("/es/precios/") == (
-        "en=https://testserver/pricing/;es=https://testserver/es/precios/;x-default=https://testserver/pricing/;"
+        "en=https://testserver/en/pricing/;es=https://testserver/es/precios/;x-default=https://testserver/pricing/;"
     )
 
 

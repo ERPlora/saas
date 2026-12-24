@@ -22,8 +22,8 @@ pytestmark = pytest.mark.django_db
 
 HOST = "localhost:8001"
 AD = "/es/?utm_source=facebook&utm_medium=paid&utm_campaign=tpv"
-ACCEPT = "/cookies/accept/"
-DECLINE = "/cookies/decline/"
+ACCEPT = "/en/cookies/accept/"
+DECLINE = "/en/cookies/decline/"
 
 
 @pytest.fixture(autouse=True)
@@ -44,7 +44,7 @@ def _kept(response) -> dict | None:
     """The origin the response's cookie keeps, read as the sign-up reads it."""
     if origin_cookie.COOKIE_NAME not in response.cookies:
         return None
-    request = RequestFactory().get("/")
+    request = RequestFactory().get("/en/")
     request.COOKIES[origin_cookie.COOKIE_NAME] = response.cookies[origin_cookie.COOKIE_NAME].value
     return origin_cookie.read(request)
 

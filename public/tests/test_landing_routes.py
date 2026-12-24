@@ -1,7 +1,7 @@
-"""How the home ``/`` and the contact page ``/contact/`` (public/landing.py) are reached: their routes, the brand, the
+"""How the home ``/`` and the contact page ``/en/contact/`` (public/landing.py) are reached: their routes, the brand, the
 navbar and the footer they carry, the pages that answer and the ones that do not, the sitemap and ``llms.txt``.
 
-* ``/`` is the landing; the project-wide URL name ``home`` reverses to ``/`` (allauth's templates and the error pages
+* ``/en/`` and ``/es/`` are the landing; the project-wide URL name ``home`` reverses to them (allauth's templates and the error pages
   use it).
 """
 
@@ -23,9 +23,9 @@ pytestmark = [pytest.mark.django_db]
 @pytest.mark.parametrize(
     ("name", "path"),
     [
-        ("public:home", "/"),
-        ("public:contact", "/contact/"),
-        ("public:contact_submit", "/contact/submit/"),
+        ("public:home", "/en/"),
+        ("public:contact", "/en/contact/"),
+        ("public:contact_submit", "/en/contact/submit/"),
     ],
 )
 def test_the_routes(name, path):
@@ -34,9 +34,9 @@ def test_the_routes(name, path):
 
 
 def test_the_project_wide_home_name_is_the_landing():
-    """allauth's templates and the error pages reverse ``home``: it is ``/``, served by the landing."""
-    assert reverse("home") == "/"
-    assert resolve("/").view_name == "public:home"
+    """allauth's templates and the error pages reverse ``home``: it is the landing."""
+    assert reverse("home") == "/en/"
+    assert resolve("/en/").view_name == "public:home"
 
 
 def test_the_root_is_the_landing_not_the_launcher(client):
@@ -92,8 +92,8 @@ def test_the_footer_has_its_social_links_and_the_legal_ones(client):
 @pytest.mark.parametrize(
     "path",
     [
-        "/contact/does-not-exist/",
-        "/pricing/does-not-exist/deeper/",
+        "/en/contact/does-not-exist/",
+        "/en/pricing/does-not-exist/deeper/",
         "/api/nonexistent/",
     ],
 )
@@ -106,22 +106,22 @@ def test_a_page_that_does_not_exist_is_a_404(client, path):
 @pytest.mark.parametrize(
     "path",
     [
-        "/features/",
-        "/security/",
-        "/updates/",
-        "/about/",
-        "/careers/",
-        "/blog/",
-        "/press/",
-        "/help/",
-        "/support/",
-        "/devices/",
-        "/legal/privacy/",
-        "/legal/terms/",
-        "/pricing/",
-        "/collaborate/",
-        "/contact/",
-        "/",
+        "/en/features/",
+        "/en/security/",
+        "/en/updates/",
+        "/en/about/",
+        "/en/careers/",
+        "/en/blog/",
+        "/en/press/",
+        "/en/help/",
+        "/en/support/",
+        "/en/devices/",
+        "/en/legal/privacy/",
+        "/en/legal/terms/",
+        "/en/pricing/",
+        "/en/collaborate/",
+        "/en/contact/",
+        "/en/",
     ],
 )
 def test_every_public_page_answers(client, path):
@@ -147,11 +147,11 @@ def test_llms_txt_starts_with_the_home_and_the_pricing(client):
 
     lines = [line for line in start.splitlines() if line.startswith("- [")]
     assert lines[0] == (
-        "- [What ERPlora is](https://testserver/): the product in one page — apps, pricing and "
+        "- [What ERPlora is](https://testserver/en/): the product in one page — apps, pricing and "
         "the counter app."
     )
     assert lines[1] == (
-        "- [Pricing](https://testserver/pricing/): plans, what each includes, and the answers to "
+        "- [Pricing](https://testserver/en/pricing/): plans, what each includes, and the answers to "
         "the usual billing questions."
     )
 
@@ -160,8 +160,8 @@ def test_llms_txt_offers_the_terms_and_the_contact_page_as_optional_reading(clie
     body = client.get("/llms.txt").content.decode()
     optional = body[body.index("## Optional") :]
 
-    assert "- [Terms](https://testserver/legal/terms/)" in optional
-    assert "- [Contact](https://testserver/contact/)" in optional
+    assert "- [Terms](https://testserver/en/legal/terms/)" in optional
+    assert "- [Contact](https://testserver/en/contact/)" in optional
 
 
 def test_the_home_points_to_the_app_page(client):

@@ -1,8 +1,8 @@
 """``POST /set-language/``: the public web's language switcher.
 
-The switcher goes to the same page at the address of the chosen language (English without a prefix, Spanish under
-``/es/``) and keeps the choice only in the ``_lang`` cookie, so an unprefixed page no longer sends a Spanish browser
-to its Spanish address once English was chosen. It never writes ``User.language``, which the panel manages (its
+The switcher goes to the same page at the address of the chosen language (English under ``/en/``, Spanish under
+``/es/``) and keeps the choice only in the ``_lang`` cookie, so an address without a language sends a Spanish browser
+to the English page once English was chosen. It never writes ``User.language``, which the panel manages (its
 preferences page), so a public view does not write into ``accounts``.
 
 Outside the public web (the panel, the sign-in) Django reads the ``_lang`` cookie, then ``Accept-Language``, then
@@ -184,7 +184,7 @@ def test_every_public_page_offers_the_languages_in_its_footer(client, path):
         assert 'method="post"' in form
         assert f'action="{reverse("set_language")}"' in form
         assert 'name="csrfmiddlewaretoken"' in form
-        assert f'name="next" value="{path}"' in form
+        assert f'name="next" value="/en{path}"' in form
         assert '<ion-button type="submit"' in form
 
 
@@ -201,7 +201,7 @@ def test_each_language_reads_in_its_own_name_and_the_current_one_is_marked(clien
 def test_the_next_page_keeps_its_query(client):
     switcher = footer_switcher(client, "/pricing/?ref=footer")
 
-    assert 'name="next" value="/pricing/?ref=footer"' in switcher
+    assert 'name="next" value="/en/pricing/?ref=footer"' in switcher
 
 
 @pytest.mark.django_db
@@ -216,8 +216,10 @@ def test_the_switcher_is_labelled_in_the_reading_language(client):
 @pytest.mark.parametrize(
     ("language", "next_url", "address"),
     [
-        ("en", "/es/precios/?ref=footer", "/pricing/?ref=footer"),
-        ("en", "/es/", "/"),
+        ("en", "/es/precios/?ref=footer", "/en/pricing/?ref=footer"),
+        ("en", "/es/", "/en/"),
+        ("en", "/en/pricing/", "/en/pricing/"),
+        ("es", "/en/pricing/", "/es/precios/"),
         ("es", "/pricing/", "/es/precios/"),
         ("es", "/apps/invoice/docs/", "/es/apps/invoice/documentacion/"),
         ("es", "/es/precios/", "/es/precios/"),
@@ -231,13 +233,12 @@ def test_the_same_page_comes_back_at_the_address_of_the_chosen_language(client, 
 
 
 @pytest.mark.django_db
-def test_once_english_is_chosen_a_spanish_browser_reads_the_english_page(client):
+def test_once_english_is_chosen_a_spanish_browser_is_sent_to_the_english_page(client):
     client.post(URL, {"language": "en", "next": "/es/precios/"}, HTTP_HOST=HOST)
 
     response = client.get("/pricing/", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es-ES,es;q=0.9")
 
-    assert response.status_code == 200
-    assert '<html lang="en"' in response.content.decode()
+    assert (response.status_code, response.url) == (302, "/en/pricing/")
 
 
 @pytest.mark.django_db

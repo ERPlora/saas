@@ -1,4 +1,4 @@
-"""The prices of ``/pricing/`` and ``/pricing/<slug>/``: net, with the ex-VAT note; the annual saving worked out
+"""The prices of ``/en/pricing/`` and ``/en/pricing/<slug>/``: net, with the ex-VAT note; the annual saving worked out
 from the two prices; and the price painted being the price the checkout charges.
 
 * The ex-VAT note is ``public/partials/_vat_note.html`` and links ``public:terms``.
@@ -45,7 +45,7 @@ def net_plan():
     )
 
 
-SELLING_SURFACES = ["/pricing/", "/pricing/net-display/"]
+SELLING_SURFACES = ["/en/pricing/", "/en/pricing/net-display/"]
 
 
 @pytest.mark.parametrize("path", SELLING_SURFACES)
@@ -156,7 +156,7 @@ def test_the_year_painted_is_the_year_charged(client, plans):
 def test_the_detail_page_paints_the_price_the_checkout_charges(client, plans):
     starter = Plan.objects.get(slug="starter")
 
-    html = html_of(client, f"/pricing/{starter.slug}/")
+    html = html_of(client, f"/en/pricing/{starter.slug}/")
 
     assert f">€{stripe_sales.plan_sale(None, 'starter', 'month').net:.2f}<" in html
 

@@ -2,7 +2,7 @@
 navbar, the footer and the error pages.
 
 * No CDN and no runtime icon fetch: one Vite entry (``frontend/public.ts``) and ``{% icon %}``.
-* The navbar offers «Try the demo» (``/demo/``, public/demo.py) to a visitor, not to a customer with a session.
+* The navbar offers «Try the demo» (``/en/demo/``, public/demo.py) to a visitor, not to a customer with a session.
 * No PWA manifest nor app-shell head.
 * The CTA for a customer with a session goes to the SPA's launcher (``/launch``); its language comes from the
   ``_lang`` cookie.
@@ -270,7 +270,7 @@ def test_no_public_page_carries_the_pre_launch_strip(client, language):
     """ERPlora is on sale: no page of the public web says it is a preview in development."""
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
     pages = [(address(location, language), 200) for location in sitemap_locations()]
-    pages += [(reverse("test_public_page"), 200), (address("/pricing/no-such-plan/", language), 404)]
+    pages += [(reverse("test_public_page"), 200), (address("/en/pricing/no-such-plan/", language), 404)]
 
     offenders = []
     for location, status in pages:
@@ -437,21 +437,21 @@ def test_no_template_writes_the_path_of_a_public_route():
 def test_the_literal_path_sweep_catches_what_was_written():
     """Positive control: the shapes the templates actually had, and what it must let through."""
     source = (
-        '<ion-button href="/contact/">'
-        "{% include 'card.html' with href=\"/contact/\" %}"
-        "href=pricing_url|default:'/pricing/'"
-        "{{ contact_url|default:'/contact/' }}"
-        '<a href="/">'
+        '<ion-button href="/en/contact/">'
+        "{% include 'card.html' with href=\"/en/contact/\" %}"
+        "href=pricing_url|default:'/en/pricing/'"
+        "{{ contact_url|default:'/en/contact/' }}"
+        '<a href="/en/">'
         '<img src="/static/public/img/logo.png"><a href="/static/public/x.pdf">'
         '<a href="/launch"><a href="{% url \'public:contact\' %}"><a href="https://erplora.com/">'
     )
 
     assert literal_paths_to_public_routes(source) == [
-        "/contact/",
-        "/contact/",
-        "/pricing/",
-        "/contact/",
-        "/",
+        "/en/contact/",
+        "/en/contact/",
+        "/en/pricing/",
+        "/en/contact/",
+        "/en/",
     ]
 
 

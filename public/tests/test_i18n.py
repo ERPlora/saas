@@ -1,25 +1,22 @@
-"""The public web's address per language: English at the addresses it always had, Spanish under ``/es/`` with its
-words in Spanish (``/pricing/`` and ``/es/precios/``).
+"""The public web's address per language: English under ``/en/`` and Spanish under ``/es/``, each with its own words
+(``/en/pricing/`` and ``/es/precios/``).
 
-Google crawls without ``Accept-Language`` and keeps one language per address, so every page of the public web has
-its own Spanish address (Django's ``i18n_patterns`` with translated routes, English without a prefix) and names the
-other with ``hreflang``. A Spanish browser that never chose a language is sent to the Spanish address; a crawler,
-with no language, stays on the English one. The rest of the site (the panel, the sign-in, the API) keeps reading the
-language cookie, then ``Accept-Language``, at its one address.
+Google crawls without ``Accept-Language`` and keeps one language per address, so every page of the public web has an
+address in each language (Django's ``i18n_patterns`` with translated routes) and names the other with ``hreflang``.
+An address without a language only sends its visitor to theirs, and to the Spanish one when they ask for none. The
+rest of the site (the panel, the sign-in, the API) keeps reading the language cookie, then ``Accept-Language``, then
+English, at its one address.
 """
 
 import re
 
 import pytest
 from django.conf import settings
-from django.http import HttpResponse
-from django.test import RequestFactory
 from django.urls import URLPattern
 from django.utils import translation
 
 from apps.tests.factories import make_app, make_doc
 from public import urls as public_urls
-from public.i18n import PublicLocaleMiddleware
 from public.sitemaps import SITEMAPS
 
 pytestmark = pytest.mark.django_db
@@ -27,7 +24,8 @@ pytestmark = pytest.mark.django_db
 SPANISH_BROWSER = {"HTTP_ACCEPT_LANGUAGE": "es-ES,es;q=0.9,en;q=0.8"}
 SHELL = '<div id="app"></div>'
 
-#: Every kind of page of the public web: its English address and its Spanish one. Identifiers (an app's id, a
+#: Every kind of page of the public web: its address without a language (the English one is the same under ``/en``)
+#: and its Spanish one. Identifiers (an app's id, a
 #: business type's code, a plan's slug) stay as they are; the declaración responsable is named in Spanish in both.
 PAGES = {
     "/": "/es/",
@@ -126,7 +124,7 @@ SAME_IN_BOTH = {("/apps/", "title")}
 
 @pytest.mark.parametrize(("path", "spanish_path"), PAGES.items())
 def test_the_spanish_address_answers_in_spanish_without_cookie_nor_header(client, path, spanish_path):
-    english = html_of(client, path)
+    english = html_of(client, f"/en{path}")
     spanish = html_of(client, spanish_path)
 
     assert '<html lang="en"' in english
@@ -138,10 +136,10 @@ def test_the_spanish_address_answers_in_spanish_without_cookie_nor_header(client
 
 @pytest.mark.parametrize(("path", "spanish_path"), PAGES.items())
 def test_each_variant_is_its_own_canonical_and_names_the_other(client, path, spanish_path):
-    english = html_of(client, path)
+    english = html_of(client, f"/en{path}")
     spanish = html_of(client, spanish_path)
     names = {
-        "en": f"https://testserver{path}",
+        "en": f"https://testserver/en{path}",
         "es": f"https://testserver{spanish_path}",
         "x-default": f"https://testserver{path}",
     }
@@ -158,6 +156,13 @@ def test_each_variant_is_its_own_canonical_and_names_the_other(client, path, spa
 def test_an_english_address_under_es_is_no_page(client, path):
     """Only the Spanish words answer under ``/es/``: an English address there would be a copy of the page."""
     assert client.get(path).status_code == 404
+
+
+def test_a_spanish_address_under_en_is_no_page(client):
+    response = client.get("/en/precios/")
+
+    assert response.status_code == 404
+    assert '<html lang="en"' in response.content.decode()
 
 
 def test_every_route_of_the_public_web_has_its_spanish_words():
@@ -192,11 +197,11 @@ def test_every_page_of_the_sitemap_answers_in_both_languages_naming_the_other(cl
 
 
 def test_the_demo_door_keeps_its_canonical_in_each_language(client):
-    assert canonical(html_of(client, "/try/")) == "https://testserver/demo/"
+    assert canonical(html_of(client, "/en/try/")) == "https://testserver/en/demo/"
     assert canonical(html_of(client, "/es/probar/")) == "https://testserver/es/demo/"
 
 
-@pytest.mark.parametrize("path", ["/es/precios/nope/", "/es/nope/", "/pricing/nope/"])
+@pytest.mark.parametrize("path", ["/es/precios/nope/", "/es/nope/", "/en/pricing/nope/"])
 def test_a_page_that_is_not_found_names_no_other_language(client, path):
     response = client.get(path)
 
@@ -217,70 +222,152 @@ def test_the_links_of_a_spanish_page_stay_in_spanish(client, path):
 
 
 def test_the_links_of_an_english_page_stay_in_english(client):
-    html = html_of(client, "/pricing/")
+    html = html_of(client, "/en/pricing/")
+    elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")
+    links = [
+        href for href in re.findall(r'href="(/[^"]*)"', html) if not href.startswith(elsewhere)
+    ]
 
-    assert 'href="/es/' not in html
+    assert links
+    assert [href for href in links if not href.startswith("/en/")] == []
 
 
-# --- The unprefixed address: English, or the Spanish one for whoever prefers it ------------------------------------
+@pytest.mark.parametrize("path", ["/help/", *(path for path in PAGES if path.startswith("/guides/"))])
+def test_the_links_of_an_english_text_name_its_language(client, path):
+    """The guides and the help are written by hand, their links too."""
+    html = html_of(client, f"/en{path}")
+
+    assert re.findall(r'href="(/(?!en/|static/|launch|shell/)[^"]*)"', html) == []
 
 
-def test_a_client_without_a_language_reads_english(client):
-    assert '<html lang="en"' in html_of(client, "/pricing/")
+# --- The address without a language: to the visitor's, else to the Spanish one -------------------------------------
+
+
+def varies_on(response) -> set[str]:
+    return {part.strip().lower() for part in response["Vary"].split(",")}
+
+
+@pytest.mark.parametrize(("path", "spanish"), PAGES.items())
+def test_a_client_without_a_language_is_sent_to_the_spanish_address(client, path, spanish):
+    response = client.get(path)
+
+    assert (response.status_code, response["Location"]) == (302, spanish)
+    assert {"accept-language", "cookie"} <= varies_on(response)
+
+
+@pytest.mark.parametrize(
+    ("asked", "address"),
+    [
+        ("en", "/en/pricing/"),
+        ("en-GB,en;q=0.9", "/en/pricing/"),
+        ("es-ES,es;q=0.9,en;q=0.8", "/es/precios/"),
+        # The first one the web speaks, not the first one asked for.
+        ("fr-FR,fr;q=0.9,en;q=0.8,es;q=0.7", "/en/pricing/"),
+        ("fr,de;q=0.8", "/es/precios/"),
+        ("*", "/es/precios/"),
+    ],
+)
+def test_who_never_chose_goes_to_the_first_language_of_the_browser_that_the_web_speaks(client, asked, address):
+    response = client.get("/pricing/", HTTP_ACCEPT_LANGUAGE=asked)
+
+    assert (response.status_code, response["Location"]) == (302, address)
+
+
+@pytest.mark.parametrize(
+    ("chosen", "browser", "address"),
+    [
+        ("en", "es-ES,es;q=0.9", "/en/pricing/"),
+        ("es", "en", "/es/precios/"),
+        # A cookie of a language the web does not speak chooses nothing.
+        ("fr", "en", "/en/pricing/"),
+        ("fr", "", "/es/precios/"),
+    ],
+)
+def test_the_chosen_language_wins_over_the_browsers(client, chosen, browser, address):
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = chosen
+
+    response = client.get("/pricing/", HTTP_ACCEPT_LANGUAGE=browser)
+
+    assert (response.status_code, response["Location"]) == (302, address)
 
 
 @pytest.mark.parametrize(
     ("path", "spanish"),
     [
-        ("/", "/es/"),
+        ("/?utm_source=x&utm_medium=y", "/es/?utm_source=x&utm_medium=y"),
         ("/pricing/?ref=mail", "/es/precios/?ref=mail"),
-        ("/apps/invoice/", "/es/apps/invoice/"),
-        ("/industries/hair_salon/", "/es/sectores/hair_salon/"),
-        ("/try/", "/es/probar/"),
+        # Without its last slash, in one hop.
+        ("/pricing?ref=mail", "/es/precios/?ref=mail"),
+        ("/app/download/windows/", "/es/app/descargar/windows/"),
+        ("/cookies/", "/es/cookies/"),
     ],
 )
-def test_a_spanish_browser_that_never_chose_is_sent_to_the_spanish_address(client, path, spanish):
-    response = client.get(path, **SPANISH_BROWSER)
+def test_the_query_and_the_rest_of_the_address_are_kept(client, path, spanish):
+    response = client.get(path)
 
     assert (response.status_code, response["Location"]) == (302, spanish)
-    assert {"accept-language", "cookie"} <= {
-        part.strip().lower() for part in response["Vary"].split(",")
-    }
 
 
-def test_who_chose_english_stays_on_the_english_address(client):
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+def test_the_old_door_of_the_demo_does_not_loop(client):
+    """Browsers keep the old stack's permanent redirect of ``/demo/`` to ``/try/``: this one leads to the page."""
+    response = client.get("/try/", follow=True)
 
-    assert '<html lang="en"' in html_of(client, "/pricing/", **SPANISH_BROWSER)
-
-
-def test_who_chose_spanish_is_sent_to_the_spanish_address(client):
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
-
-    response = client.get("/pricing/")
-
-    assert (response.status_code, response["Location"]) == (302, "/es/precios/")
+    assert response.redirect_chain == [("/es/probar/", 302)]
+    assert response.status_code == 200
 
 
-def test_the_spanish_address_answers_in_spanish_whatever_was_chosen(client):
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+@pytest.mark.parametrize(("path", "language"), [("/en/pricing/", "en"), ("/es/precios/", "es")])
+@pytest.mark.parametrize("other", ["en", "es"])
+def test_an_address_with_its_language_never_redirects(client, path, language, other):
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = other
 
-    assert '<html lang="es"' in html_of(client, "/es/precios/")
+    assert f'<html lang="{language}"' in html_of(client, path, HTTP_ACCEPT_LANGUAGE=other)
 
 
-def test_a_form_sent_to_an_unprefixed_address_is_never_redirected():
+@pytest.mark.parametrize("path", ["/contact/submit/", "/demo/start/", "/pricing/"])
+def test_a_form_sent_to_an_address_without_a_language_is_not_found(client, path):
     """A redirect would turn the POST into a GET and lose what was sent."""
-    middleware = PublicLocaleMiddleware(lambda request: HttpResponse("sent"))
+    assert client.post(path, **SPANISH_BROWSER).status_code == 404
 
-    response = middleware(RequestFactory().post("/contact/submit/", **SPANISH_BROWSER))
 
-    assert (response.status_code, response.content) == (200, b"sent")
+@pytest.mark.parametrize(
+    ("path", "address"),
+    [
+        ("/company/", "/about/"),
+        ("/documentation/", "/help/"),
+        ("/marketplace/?category=sales", "/apps/?category=sales"),
+        ("/marketplace/invoice/", "/apps/invoice/"),
+        ("/solutions/", "/apps/"),
+        ("/modules/", "/apps/"),
+    ],
+)
+def test_an_old_address_moves_for_good_to_one_without_a_language(client, path, address):
+    """A browser keeps a 301 for ever: it names no language, so it still works for who changes theirs."""
+    response = client.get(path, **SPANISH_BROWSER)
+
+    assert (response.status_code, response["Location"]) == (301, address)
+
+
+def test_no_address_of_the_sitemap_is_without_a_language():
+    locations = [url["location"] for sitemap_class in SITEMAPS.values() for url in sitemap_class("host").get_urls()]
+
+    assert locations
+    assert [each for each in locations if not re.match(r"https://host/(en|es)/", each)] == []
 
 
 @pytest.mark.parametrize("path", ["/robots.txt", "/llms.txt", "/sitemap.xml"])
 def test_the_files_for_machines_have_one_address(client, path):
     assert client.get(path, **SPANISH_BROWSER).status_code == 200
     assert client.get(f"/es{path}").status_code == 404
+    assert client.get(f"/en{path}").status_code == 404
+
+
+def test_the_summary_for_assistants_is_in_english_whoever_reads_it(client):
+    response = client.get("/llms.txt", **SPANISH_BROWSER)
+
+    assert response["Content-Language"] == "en"
+    assert response.content == client.get("/llms.txt").content
+    assert "[Pricing](https://testserver/en/pricing/)" in response.content.decode()
 
 
 # --- The rest of the site keeps one address ------------------------------------------------------------------------
@@ -295,6 +382,18 @@ def test_the_panel_keeps_the_browsers_language_at_its_one_address(client):
 
 
 @pytest.mark.usefixtures("spa_manifest")
+def test_the_panel_without_a_language_stays_in_english(client):
+    assert client.get("/launch")["Content-Language"] == "en"
+
+
+def test_the_api_without_a_language_stays_in_english(client):
+    response = client.get("/api/nope")
+
+    assert response["Content-Language"] == "en"
+    assert response.json()["error"]["message"] == "Not found"
+
+
+@pytest.mark.usefixtures("spa_manifest")
 def test_the_panel_keeps_the_chosen_language(client):
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
 
@@ -303,7 +402,7 @@ def test_the_panel_keeps_the_chosen_language(client):
 
 @pytest.mark.usefixtures("spa_manifest")
 @pytest.mark.parametrize(
-    "path", ["/en/", "/en/pricing/", "/es/nope/", "/es/launch", "/es/dashboard/", "/es/api/v1/"]
+    "path", ["/en/nope/", "/en/launch", "/es/nope/", "/es/launch", "/es/dashboard/", "/es/api/v1/"]
 )
 def test_an_address_under_a_language_that_is_no_page_is_a_404_of_the_public_web(client, path):
     response = client.get(path)

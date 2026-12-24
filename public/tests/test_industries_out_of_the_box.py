@@ -1,4 +1,4 @@
-"""``/industries/`` and ``/industries/<slug>/``: an app available for a business type is not turned on."""
+"""``/en/industries/`` and ``/en/industries/<slug>/``: an app available for a business type is not turned on."""
 
 from __future__ import annotations
 

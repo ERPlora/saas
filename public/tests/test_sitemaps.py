@@ -1,8 +1,8 @@
 """``/sitemap.xml``: it lists only pages that exist (``StaticPagesSitemap.pages``, and the store's sitemaps in
 ``SITEMAPS``), and the guard below fails the day an entry points to a page that does not answer 200.
 
-Each page is listed at its address in every language (English without a prefix, Spanish under ``/es/``), each entry
-naming all of them with ``xhtml:link`` alternates and English as ``x-default``.
+Each page is listed at its address in every language (English under ``/en/``, Spanish under ``/es/``), each entry naming
+all of them with ``xhtml:link`` alternates and the one without a language as ``x-default``.
 """
 
 import re
@@ -40,7 +40,7 @@ def test_the_sitemap_is_xml(client):
 def test_a_page_is_listed_on_the_requests_host_over_https_with_its_priority(client):
     body = client.get("/sitemap.xml", HTTP_HOST=HOST).content.decode()
 
-    assert "<loc>https://localhost:8001/about/</loc>" in body
+    assert "<loc>https://localhost:8001/en/about/</loc>" in body
     assert "<priority>0.7</priority>" in body
     assert "<changefreq>monthly</changefreq>" in body
 
@@ -51,7 +51,7 @@ def test_without_a_request_the_host_is_the_public_one(settings):
     sitemap = StaticPagesSitemap()
 
     assert [url["location"] for url in sitemap.get_urls()] == [
-        "https://erplora.com/about/",
+        "https://erplora.com/en/about/",
         "https://erplora.com/es/sobre-nosotros/",
     ]
 
@@ -98,14 +98,14 @@ def test_each_page_is_listed_in_every_language_naming_the_others(client):
     entries = _alternates(client.get("/sitemap.xml", HTTP_HOST=HOST).content.decode())
 
     for path, spanish_path in (
-        ("/", "/es/"),
-        ("/pricing/", "/es/precios/"),
-        ("/legal/terms/", "/es/legal/condiciones/"),
-        ("/apps/invoice/", "/es/apps/invoice/"),
-        ("/apps/invoice/docs/", "/es/apps/invoice/documentacion/"),
+        ("/en/", "/es/"),
+        ("/en/pricing/", "/es/precios/"),
+        ("/en/legal/terms/", "/es/legal/condiciones/"),
+        ("/en/apps/invoice/", "/es/apps/invoice/"),
+        ("/en/apps/invoice/docs/", "/es/apps/invoice/documentacion/"),
     ):
         english, spanish = f"https://{HOST}{path}", f"https://{HOST}{spanish_path}"
-        names = {"en": english, "es": spanish, "x-default": english}
+        names = {"en": english, "es": spanish, "x-default": english.replace("/en/", "/")}
         assert entries[english] == names, path
         assert entries[spanish] == names, path
 
@@ -123,7 +123,7 @@ def _lastmods(body: str) -> dict[str, str | None]:
 
 @pytest.mark.django_db
 def test_an_apps_pages_are_dated_by_its_spanish_documentation(client):
-    """``lastmod`` of ``/apps/<id>/`` and its ``docs/`` = ``updated_at`` of the app's
+    """``lastmod`` of ``/en/apps/<id>/`` and its ``docs/`` = ``updated_at`` of the app's
     Spanish ``app_doc``; an app without documentation goes in undated."""
     invoice = make_app("invoice")
     make_doc(invoice, "es", updated_at=datetime(2026, 10, 1, 9, 30, tzinfo=UTC))
@@ -131,11 +131,11 @@ def test_an_apps_pages_are_dated_by_its_spanish_documentation(client):
 
     lastmods = _lastmods(client.get("/sitemap.xml", HTTP_HOST=HOST).content.decode())
 
-    assert lastmods[f"https://{HOST}/apps/invoice/"] == "2026-10-01"
-    assert lastmods[f"https://{HOST}/apps/invoice/docs/"] == "2026-10-01"
+    assert lastmods[f"https://{HOST}/en/apps/invoice/"] == "2026-10-01"
+    assert lastmods[f"https://{HOST}/en/apps/invoice/docs/"] == "2026-10-01"
     assert lastmods[f"https://{HOST}/es/apps/invoice/documentacion/"] == "2026-10-01"
-    assert lastmods[f"https://{HOST}/apps/inventory/"] is None
-    assert f"https://{HOST}/apps/inventory/docs/" not in lastmods
+    assert lastmods[f"https://{HOST}/en/apps/inventory/"] is None
+    assert f"https://{HOST}/en/apps/inventory/docs/" not in lastmods
 
 
 @pytest.mark.django_db

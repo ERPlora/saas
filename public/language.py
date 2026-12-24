@@ -1,6 +1,6 @@
-"""``POST /set-language/``: the public web's language switcher.
+"""The addresses of the public web per language, and ``POST /set-language/``, its language switcher.
 
-It goes back to the same page at the address of the chosen language and keeps the choice only in the language
+The switcher goes back to the same page at the address of the chosen language and keeps the choice only in the language
 cookie (``settings.LANGUAGE_COOKIE_NAME``, ``_lang``), which ``public.i18n.PublicLocaleMiddleware`` reads before
 ``Accept-Language``. It never writes the session (Django 4+ no longer reads it for the language) nor
 ``User.language``, which the panel manages.
@@ -8,14 +8,18 @@ cookie (``settings.LANGUAGE_COOKIE_NAME``, ``_lang``), which ``public.i18n.Publi
 
 from __future__ import annotations
 
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponseRedirect
-from django.urls import translate_url
+from django.urls import is_valid_path, reverse, translate_url
 from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+
+
+#: The language of an address without one: its words are the English ones, the source of the translated routes.
+_UNPREFIXED_WORDS = settings.LANGUAGE_CODE
 
 
 def _safe_next(request: HttpRequest) -> str:
@@ -33,10 +37,33 @@ def _safe_next(request: HttpRequest) -> str:
 def in_language(url: str, language: str) -> str:
     """``url`` at its address in ``language``; a URL that is no page of the public web stays as it is.
 
-    Django's ``translate_url`` reads ``url`` in the active language: it is read in the language of its own address.
+    Django's ``translate_url`` reads ``url`` in the active language: it is read in the language of its own address,
+    and one without a language (``/pricing/``) in English words.
     """
-    with translation.override(translation.get_language_from_path(urlsplit(url).path) or settings.LANGUAGE_CODE):
+    parts = urlsplit(url)
+    written_in = translation.get_language_from_path(parts.path)
+    if written_in is None:
+        written_in = _UNPREFIXED_WORDS
+        path = f"/{written_in}{parts.path}"
+        with translation.override(written_in):
+            if not is_valid_path(unquote(path)):
+                return url
+        url = urlunsplit(parts._replace(path=path))
+    with translation.override(written_in):
         return translate_url(url, language)
+
+
+def without_language(address: str) -> str:
+    """The English ``address`` of a page without its language, which sends each visitor to theirs
+    (``public/i18n.py``)."""
+    return address.replace(f"/{_UNPREFIXED_WORDS}/", "/", 1)
+
+
+def reverse_without_language(name: str, args: list | None = None) -> str:
+    """The address of a page for what outlives a visit: a permanent redirect, which browsers keep whatever language
+    they speak later."""
+    with translation.override(_UNPREFIXED_WORDS):
+        return without_language(reverse(name, args=args))
 
 
 @require_POST

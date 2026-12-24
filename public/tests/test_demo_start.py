@@ -1,4 +1,4 @@
-"""``/demo/start/``: asking the Hub for a demo of this browser (public/demo.py)."""
+"""``/en/demo/start/``: asking the Hub for a demo of this browser (public/demo.py)."""
 
 import json
 import re

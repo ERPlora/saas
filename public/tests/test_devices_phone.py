@@ -1,4 +1,4 @@
-"""``/devices/``: the phone block (public/devices.py, PUBLIC-F39).
+"""``/en/devices/``: the phone block (public/devices.py, PUBLIC-F39).
 
 Any phone with an up-to-date browser works: the team uses its own phone and adds ERPlora to the home screen, step by
 step as Google Chrome's and Apple's own help name each option. The ERPlora app from Google Play is only for the
@@ -22,7 +22,7 @@ from public.tests.template_messages import template_messages
 
 pytestmark = pytest.mark.django_db
 
-PATH = "/devices/"
+PATH = "/en/devices/"
 TEMPLATES = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "devices"
 STEP_TEMPLATES = ("_install_android.html", "_install_iphone.html", "_install_step.html")
 

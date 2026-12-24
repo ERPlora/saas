@@ -276,7 +276,7 @@ def test_the_review_desks_mail_is_branded():
 def test_the_contact_form_mail_is_branded(client):
     cache.clear()
     client.post(
-        "/contact/submit/",
+        "/en/contact/submit/",
         {"first_name": "John", "last_name": "Doe", "email": "john@example.com", "message": "More about ERPlora."},
     )
 

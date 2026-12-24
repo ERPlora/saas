@@ -114,7 +114,7 @@ def test_the_public_files_stay_indexable(client):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("path", ["/es/", "/es/precios/", "/es/legal/condiciones/"])
+@pytest.mark.parametrize("path", ["/es/", "/es/precios/", "/es/legal/condiciones/", "/en/", "/en/pricing/"])
 def test_the_spanish_pages_stay_indexable(client, path):
     response = client.get(path, HTTP_HOST=HOST)
 
@@ -126,8 +126,9 @@ def test_the_spanish_pages_stay_indexable(client, path):
 @pytest.mark.usefixtures("spa_manifest")
 @pytest.mark.parametrize("prefix", private_prefixes())
 def test_nothing_private_answers_under_a_language(client, prefix):
-    """robots.txt keeps out the private half at its one address: none of it lives under ``/es/``."""
+    """robots.txt keeps out the private half at its one address: none of it lives under a language."""
     assert client.get(f"/es{prefix}", HTTP_HOST=HOST).status_code == 404
+    assert client.get(f"/en{prefix}", HTTP_HOST=HOST).status_code == 404
 
 
 def test_is_private_needs_the_path_or_the_spa_route(rf):
@@ -142,7 +143,7 @@ def test_is_private_needs_the_path_or_the_spa_route(rf):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("spa_manifest")
 @pytest.mark.parametrize(
-    "path", ["/", "/features/", "/robots.txt", "/llms.txt", "/sitemap.xml", "/login", "/accounts/login/"]
+    "path", ["/en/", "/en/features/", "/robots.txt", "/llms.txt", "/sitemap.xml", "/login", "/accounts/login/"]
 )
 def test_disabled_indexing_marks_every_response_noindex(client, settings, path):
     """Disabling indexing protects even public pages, regardless of the metric label."""

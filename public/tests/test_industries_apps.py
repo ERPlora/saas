@@ -1,4 +1,4 @@
-"""``/industries/<slug>/``: the apps a business of its vertical comes with and the page's look."""
+"""``/en/industries/<slug>/``: the apps a business of its vertical comes with and the page's look."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def test_each_app_card_links_to_the_store_and_paints_the_cleaned_icon(client):
 
     main = _main(_page(client, "pizzeria").content.decode())
 
-    assert '<a class="ep-product-card" href="/apps/kitchen/">' in main
+    assert '<a class="ep-product-card" href="/en/apps/kitchen/">' in main
     assert "Orders on a kitchen screen." in main
     assert CUBE_SVG.split(">", 1)[0] in main, (
         "the app's icon is painted inline, not escaped"
@@ -171,7 +171,7 @@ def test_the_detail_offers_its_sector_siblings(client, sector, salon):
     response = _page(client)
 
     assert [entry["slug"] for entry in response.context["related"]] == ["barber_shop"]
-    assert 'href="/industries/barber_shop/"' in _main(response.content.decode())
+    assert 'href="/en/industries/barber_shop/"' in _main(response.content.decode())
 
 
 def test_the_detail_closes_with_sign_up_and_the_store(client, salon):

@@ -43,16 +43,16 @@ ni SSR; ronda 16 y spec `knowledge/raw/superpowers/specs/2026-10-13-saas-public-
 - **Idioma (PUBLIC-F13):** selector en el pie de todas las páginas, un formulario POST por idioma a
   `/set-language/` (como Stripe, Shopify o Square), que vuelve a la misma página en la dirección del idioma elegido.
 - **Una dirección por idioma (PUBLIC-F13, F14; 2026-12-20):** los buscadores rastrean sin `Accept-Language` y
-  guardan un idioma por dirección, así que las páginas van en `i18n_patterns` de Django con
-  `prefix_default_language=False`: el inglés se queda en sus direcciones y el español pasa a `/es/…`, con las
-  palabras de cada ruta traducidas (`path(_("pricing/"), …)` y su `es` en `public/locale/es`: `/es/precios/`).
+  guardan un idioma por dirección, así que las páginas van en `i18n_patterns` de Django: el inglés en `/en/…` y el
+  español en `/es/…`, con las palabras de cada ruta traducidas (`path(_("pricing/"), …)` y su `es` en
+  `public/locale/es`: `/es/precios/`).
   `public/tests/test_i18n.py` falla si una ruta nueva no trae sus palabras en español.
   `public/i18n.py` hereda el `LocaleMiddleware` de Django para que la dirección decida el idioma solo en la web
-  pública (el panel, el alta, la API y los correos siguen con la cookie y, si no, el navegador) y para mandar a
-  `/es/…` a quien prefiere el español. El selector y los ficheros para máquinas (`robots.txt`, `llms.txt`,
-  `sitemap.xml`, la clave de IndexNow) y las direcciones viejas que solo redirigen se quedan fuera, en
-  `unprefixed_urlpatterns` y sin espacio de nombres. El
-  mapa del sitio usa el `i18n` de los sitemaps de Django (`alternates` y `x_default`).
+  pública (el panel, el alta, la API y los correos siguen con la cookie y, si no, el navegador) y para llevar
+  una dirección sin idioma a la del visitante, la española si no pide ninguno (`DEFAULT_LANGUAGE`; `LANGUAGE_CODE`
+  sigue en `en`, que es el idioma del panel, la API y los correos). El selector, los ficheros para máquinas
+  (`robots.txt`, `llms.txt`, `sitemap.xml`, la clave de IndexNow) y las direcciones viejas que solo redirigen se
+  quedan fuera, en `unprefixed_urlpatterns` y sin espacio de nombres. El mapa del sitio usa el `i18n` de los sitemaps de Django (`alternates` y `x_default`).
 - **Datos estructurados (PUBLIC-F14):** `OPERATING_SYSTEMS` = los sistemas que se distribuyen (web, Windows, Linux y
   Android).
 - **IndexNow (PUBLIC-F14, 2026-10-23):** `manage.py indexnow_submit` corre cada día en la tarea `saas-cron` de

@@ -1,5 +1,5 @@
 """The declaración responsable of the Hub (art. 13 RRSIF, RD 1007/2023), its archive and its signed PDF:
-``/legal/declaracion-responsable/``, ``<version>/`` and ``<version>/pdf/``.
+``/en/legal/declaracion-responsable/``, ``<version>/`` and ``<version>/pdf/``.
 
 The route is Spanish on purpose: it is the legal term the customer, the reseller and the AEAT inspector look up.
 
@@ -34,7 +34,7 @@ from public.declaracion import (
 
 pytestmark = [pytest.mark.django_db]
 
-URL = "/legal/declaracion-responsable/"
+URL = "/en/legal/declaracion-responsable/"
 
 #: Status markers of the template. Asserted on THESE and not on the sentence: the text goes through
 #: i18n and changes language, the guarantee does not.

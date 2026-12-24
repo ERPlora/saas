@@ -1,6 +1,6 @@
 """VeriFactu comes with every plan, Free included, at no extra cost, and the public web says so in a sentence of its
-own: under the plan cards of ``/pricing/`` and in its FAQ, in the ecosystem block of the home, on Spain's card of
-``/compliance/`` and in the descriptions search engines and assistants read.
+own: under the plan cards of ``/en/pricing/`` and in its FAQ, in the ecosystem block of the home, on Spain's card of
+``/en/compliance/`` and in the descriptions search engines and assistants read.
 
 The proof it links is our responsible declaration: the Tax Agency approves no software, so no sentence says
 «approved», «certified» or «homologated».

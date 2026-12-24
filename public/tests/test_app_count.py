@@ -137,13 +137,13 @@ def counts_on(text: str) -> set[int]:
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
-@pytest.mark.parametrize("path", ["/", "/apps/"])
+@pytest.mark.parametrize("path", ["/", "/en/apps/"])
 def test_the_home_and_the_store_say_the_catalogues_size(client, seeded, catalogue, path, language):
     assert CATALOGUE_SIZE in counts_on(visible_text(page(client, path, language)))
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
-@pytest.mark.parametrize("path", ["/", "/pricing/", "/pricing/standard/", "/apps/"])
+@pytest.mark.parametrize("path", ["/", "/en/pricing/", "/en/pricing/standard/", "/en/apps/"])
 def test_no_page_says_more_apps_than_the_catalogue_lists(client, seeded, catalogue, path, language):
     counts = counts_on(visible_text(page(client, path, language)))
 
@@ -162,7 +162,7 @@ CARD_LINES = {
 
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_a_cap_at_or_above_the_catalogue_reads_as_every_app(client, seeded, catalogue, language):
-    html = page(client, "/pricing/", language)
+    html = page(client, "/en/pricing/", language)
 
     for name, line in CARD_LINES[language].items():
         assert line in card_items(html, name), name
@@ -174,7 +174,7 @@ def test_a_cap_at_or_above_the_catalogue_reads_as_every_app(client, seeded, cata
 def test_a_cap_equal_to_the_catalogue_is_every_app_and_one_below_is_a_cap(client, seeded, catalogue):
     Plan.objects.filter(slug="free").update(max_apps=CATALOGUE_SIZE)
     Plan.objects.filter(slug="starter").update(max_apps=CATALOGUE_SIZE - 1)
-    html = page(client, "/pricing/")
+    html = page(client, "/en/pricing/")
 
     assert "All the apps turned on at once" in card_items(html, "Free")
     assert f"Up to {CATALOGUE_SIZE - 1} apps turned on at once" in card_items(html, "Starter")
@@ -182,7 +182,7 @@ def test_a_cap_equal_to_the_catalogue_is_every_app_and_one_below_is_a_cap(client
 
 def test_without_a_catalogue_the_cap_is_still_shown(client, seeded):
     """An empty catalogue says nothing about the cap, so the plan's own number stands."""
-    html = page(client, "/pricing/")
+    html = page(client, "/en/pricing/")
 
     assert "Up to 40 apps turned on at once" in card_items(html, "Starter")
     assert column_cells(plan_table(html), "Apps turned on at once")[:3] == ["20", "40", "80"]

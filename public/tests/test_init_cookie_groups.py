@@ -1,4 +1,4 @@
-"""``manage.py init_cookie_groups``: the cookie groups of the consent banner and of ``/cookies/``.
+"""``manage.py init_cookie_groups``: the cookie groups of the consent banner and of ``/en/cookies/``.
 
 The cookie policy is rendered
 from these rows (nothing is auto-discovered), so every tracker gated by a group must declare its

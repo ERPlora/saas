@@ -1,4 +1,4 @@
-"""``/demo/status/``: how the browser's demo is going, for the door's page (public/demo.py)."""
+"""``/en/demo/status/``: how the browser's demo is going, for the door's page (public/demo.py)."""
 
 from datetime import UTC, datetime, timedelta
 

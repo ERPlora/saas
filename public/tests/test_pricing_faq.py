@@ -1,4 +1,4 @@
-"""The questions of ``/pricing/``: an Ionic accordion and its ``FAQPage`` structured data, in English and
+"""The questions of ``/en/pricing/``: an Ionic accordion and its ``FAQPage`` structured data, in English and
 Spanish."""
 
 from __future__ import annotations

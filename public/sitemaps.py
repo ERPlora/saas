@@ -6,8 +6,8 @@ IndexNow (``public/indexnow.py``) reads the same registry.
 
 The URLs are absolute on the request's host (``PUBLIC_HOST`` outside a request), not on the
 ``Site`` row (allauth's, ``example.com``), and always ``https``. Each page is listed at its address in
-every language, naming the others with ``xhtml:link`` alternates and English as ``x-default`` (Django's
-own ``i18n``: each ``location`` is reversed with its language active).
+every language, naming the others with ``xhtml:link`` alternates and the one without a language as ``x-default``
+(Django's own ``i18n``: each ``location`` is reversed with its language active).
 """
 
 from __future__ import annotations

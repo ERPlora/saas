@@ -33,10 +33,10 @@ const LANGUAGES = [
 
 const execFileAsync = promisify(execFile);
 
-/** The address that fails: a page of the public web reads in the language of its address, English without a prefix. */
+/** The address that fails: a page of the public web reads in the language of its address. */
 function failingPath(side: 'private' | 'public', language: string): string {
   if (side === 'private') return '/accounts/fails/';
-  return language === 'en' ? '/pricing/fails/' : `/${language}/pricing/fails/`;
+  return `/${language}/pricing/fails/`;
 }
 
 /**
@@ -95,7 +95,7 @@ const TEXTS = {
     privateError: 'Something went wrong on our end',
     home: 'Home',
     support: 'Contact Support',
-    homeAddress: '/',
+    homeAddress: '/en/',
   },
   es: {
     publicNotFound: 'Página no encontrada',
@@ -120,7 +120,7 @@ for (const { code, locale } of LANGUAGES) {
     });
 
     test(`ACCOUNTS-F42 · an unknown page of the public web is its 404, with a way home (${code})`, async ({ page }) => {
-      const answer = await page.goto('/pricing/no-such-plan/');
+      const answer = await page.goto('/en/pricing/no-such-plan/');
       expect(answer?.status()).toBe(404);
       await atEverySize(page, `ACCOUNTS-G81-public-404-${code}`, async () => {
         await expect(page.locator('body')).toContainText(TEXTS[code].publicNotFound);

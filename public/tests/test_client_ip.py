@@ -22,7 +22,7 @@ PEER = "10.0.1.23"
 def remote_addr(rf, hops: int, forwarded: str | None = None) -> str:
     """``REMOTE_ADDR`` as the view sees it, after the middleware, with ``hops`` proxies trusted."""
     headers = {} if forwarded is None else {"HTTP_X_FORWARDED_FOR": forwarded}
-    request = rf.get("/", REMOTE_ADDR=PEER, **headers)
+    request = rf.get("/en/", REMOTE_ADDR=PEER, **headers)
     seen = {}
 
     def view(request):

@@ -1,5 +1,5 @@
-"""The routes of the legal pages of the public web, ``/legal/privacy/``, ``/legal/cookies/``, ``/legal/legal-notice/``
-and ``/legal/terms/``, and the links to them: no internal link of a legal page is dead, and the footer, the sitemap and
+"""The routes of the legal pages of the public web, ``/en/legal/privacy/``, ``/en/legal/cookies/``, ``/en/legal/legal-notice/``
+and ``/en/legal/terms/``, and the links to them: no internal link of a legal page is dead, and the footer, the sitemap and
 ``llms.txt`` link the pages. The declaración responsable has its own file, ``test_declaracion.py``.
 """
 
@@ -66,7 +66,7 @@ def footer_legal_links(html: str) -> list[str]:
 def test_the_footer_links_the_legal_pages_in_the_old_order(client):
     """Legal Notice, Privacy, Terms, Cookies, as in the footer's bottom bar. The declaración responsable joins it:
     art. 13.2 RRSIF wants it at hand when buying, before any account."""
-    links = footer_legal_links(client.get("/legal/privacy/").content.decode())
+    links = footer_legal_links(client.get("/en/legal/privacy/").content.decode())
 
     assert links == [
         reverse("public:legal_notice"),
@@ -79,7 +79,7 @@ def test_the_footer_links_the_legal_pages_in_the_old_order(client):
 
 @pytest.mark.django_db
 def test_the_footer_legal_links_are_translated(client):
-    html = spanish(client, "/legal/privacy/")
+    html = spanish(client, "/en/legal/privacy/")
     begin = html.index('<span class="ep-footer__legal">')
     legal = html[begin : html.index("</span>", begin)]
 
@@ -109,4 +109,4 @@ def test_llms_txt_links_the_privacy_policy_as_optional_reading(client):
     body = client.get("/llms.txt", HTTP_HOST=HOST).content.decode()
     optional = body[body.index("## Optional") :]
 
-    assert f"- [Privacy](https://{HOST}/legal/privacy/)" in optional
+    assert f"- [Privacy](https://{HOST}/en/legal/privacy/)" in optional

@@ -1,4 +1,4 @@
-"""What the tests of ``/pricing/`` and ``/pricing/<slug>/`` (public/pricing.py) share: the plans they create, the
+"""What the tests of ``/en/pricing/`` and ``/en/pricing/<slug>/`` (public/pricing.py) share: the plans they create, the
 page they read and the pieces of it they look at.
 
 * ``public`` imports no model: the pages read ``hubs.plan.list``. The tests create the rows with the ORM of ``hubs``
@@ -18,7 +18,7 @@ from django.conf import settings
 from hubs.models import Plan
 from public.tests.pages import address
 
-INDEX = "/pricing/"
+INDEX = "/en/pricing/"
 
 
 def make_plan(slug: str, *, trial_days: int = 0, features=None, **fields) -> Plan:

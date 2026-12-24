@@ -9,11 +9,11 @@ from django.test import Client
 from accounts.queries.hub_links import hub_start_url
 from public.tests.pages import address
 
-DOOR = "/demo/"
-START = "/demo/start/"
-ENTER = "/demo/enter/"
-STATUS = "/demo/status/"
-TRY = "/try/"
+DOOR = "/en/demo/"
+START = "/en/demo/start/"
+ENTER = "/en/demo/enter/"
+STATUS = "/en/demo/status/"
+TRY = "/en/try/"
 DEMO_SLUG = re.compile(r"demo-[0-9a-f]{8}")
 
 
@@ -41,7 +41,7 @@ def start(client: Client, double, *, ready: bool = True, language: str = "en") -
 
 
 def status(client: Client, language: str = "en") -> dict:
-    """What the door's page hears when it asks how the browser's demo is going (``/demo/status/``)."""
+    """What the door's page hears when it asks how the browser's demo is going (``/en/demo/status/``)."""
     response = client.get(address(STATUS, language), HTTP_ACCEPT="application/json")
     assert response.status_code == 200, response.content
     assert response["Content-Type"] == "application/json"

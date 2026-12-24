@@ -2,8 +2,8 @@
 first segments it owns (``PUBLIC_PREFIXES``, which the project keeps out of the SPA).
 
 Its pages (``urlpatterns``, namespace ``public``) have an address per language: ``config/urls.py`` mounts them
-under ``i18n_patterns``, English without a prefix and Spanish under ``/es/`` with its words translated. The
-switcher, the files for machines and the old addresses (``unprefixed_urlpatterns``, without a namespace) keep one
+under ``i18n_patterns``, English under ``/en/`` and Spanish under ``/es/`` with its words translated; without a
+language, ``public/i18n.py`` sends each visitor to theirs. The switcher, the files for machines and the old addresses (``unprefixed_urlpatterns``, without a namespace) keep one
 address.
 
 django-cookie-consent's routes (``/cookies/``) are mounted by ``config/urls.py`` itself: under
@@ -79,11 +79,11 @@ unprefixed_urlpatterns = [
         indexnow.key_file,
         name="indexnow_key",
     ),
-    # Old addresses, no longer linked, that external and cached links still point to: 301 to their page, which then
-    # answers in the visitor's language (the marketplace's keep their query).
+    # Old addresses, no longer linked, that external and cached links still point to: 301 to their page without a
+    # language, which then leads to the visitor's (the marketplace's keep their query).
     path(
         "company/",
-        RedirectView.as_view(pattern_name="public:about", permanent=True),
+        RedirectView.as_view(url="/about/", permanent=True),
         name="company",
     ),
     path("documentation/", resources.documentation, name="documentation"),
@@ -94,7 +94,7 @@ unprefixed_urlpatterns = [
     path("modules/", store.to_store, name="modules"),
 ]
 
-#: The pages, each route with its Spanish words (public/locale/es, without accents): `/pricing/` and `/es/precios/`.
+#: The pages, each route with its Spanish words (public/locale/es, without accents): `/en/pricing/` and `/es/precios/`.
 #: Identifiers (an app's id, a business type's code, a plan's slug) stay as they are.
 urlpatterns = [
     # Pages without data: product, company, resources and help.

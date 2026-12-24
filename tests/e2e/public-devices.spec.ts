@@ -55,7 +55,7 @@ async function expectTheDockPicturesInsideTheCard(page: Page) {
 
 test('the page lists the tablets and the printers and links each one to the stores\' search', async ({ page }) => {
   const clean = await watch(page);
-  await page.goto('/devices/');
+  await page.goto('/en/devices/');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What to buy to use ERPlora.');
   for (const name of [...TABLETS, ...PRINTERS]) {
@@ -74,12 +74,12 @@ test('the page lists the tablets and the printers and links each one to the stor
   await expect(page.locator('#receipt-printers a[href*="amazon.es/s?k="]')).toHaveCount(PRINTERS.length);
   await expect(page.locator('#cash-drawer a[href="https://www.amazon.es/s?k=iggual+IRON"]')).toBeVisible();
   await expect(page.locator('main a[href*="iggual.com"]')).toHaveCount(0);
-  await expect(page.locator('#phone a[href="/app/download/android/"]')).toBeVisible();
+  await expect(page.locator('#phone a[href="/en/app/download/android/"]')).toBeVisible();
   for (const guide of ['On Android (Chrome)', 'On iPhone (Safari)']) {
     await expect(page.locator('#phone').getByRole('heading', { name: guide, exact: true })).toBeVisible();
   }
   await expect(page.locator('#phone ol li')).toHaveCount(9);
-  await expect(page.locator('#computer a[href="/app/download/windows/"]')).toBeVisible();
+  await expect(page.locator('#computer a[href="/en/app/download/windows/"]')).toBeVisible();
 
   const storeLinks = page.locator('main a[href*="amazon.es"], main a[href*="pccomponentes.com"], main a[href*="aliexpress.com"]');
   const urls = await storeLinks.evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
@@ -99,24 +99,24 @@ test('the page lists the tablets and the printers and links each one to the stor
   await expect(page.locator('#remote-support').getByRole('link', { name: 'Chrome Remote Desktop' })).toBeVisible();
 
   await captureAtEveryWidth(page, { folder: SHOTS, name: 'devices-en' }, expectTheKitPhotoInsideThePage);
-  await clean('/devices/ in English');
+  await clean('/en/devices/ in English');
 });
 
 test('the menus and the app page lead to it', async ({ page }) => {
   const clean = await watch(page);
   // Reduced motion: the scroll reveal shows the hardware block at once, so the capture has it.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/app/');
+  await page.goto('/en/app/');
   await page.locator('#hardware').screenshot({ path: join(shotsFolder(SHOTS), 'app-hardware-en.png') });
 
   await page.locator('#hardware').getByRole('link', { name: /which tablets, printers and cash drawers to buy/ }).click();
 
   await expect(page).toHaveURL(/\/devices\/$/);
-  await expect(page.locator('nav.ep-navbar a[href="/devices/"]')).toBeVisible();
-  await expect(page.locator('footer.ep-footer a[href="/devices/"]')).toBeVisible();
+  await expect(page.locator('nav.ep-navbar a[href="/en/devices/"]')).toBeVisible();
+  await expect(page.locator('footer.ep-footer a[href="/en/devices/"]')).toBeVisible();
   const menu = await page.locator('nav.ep-navbar a').evaluateAll((anchors) => anchors.map((a) => (a as HTMLAnchorElement).pathname));
-  expect(menu.indexOf('/apps/')).toBeLessThan(menu.indexOf('/devices/'));
-  expect(menu.indexOf('/devices/')).toBeLessThan(menu.indexOf('/pricing/'));
+  expect(menu.indexOf('/en/apps/')).toBeLessThan(menu.indexOf('/en/devices/'));
+  expect(menu.indexOf('/en/devices/')).toBeLessThan(menu.indexOf('/en/pricing/'));
   await clean('the app page to /devices/');
 });
 
@@ -125,7 +125,7 @@ test.describe('in Spanish', () => {
 
   test('the page speaks Spanish', async ({ page }) => {
     const clean = await watch(page);
-    await page.goto('/devices/');
+    await page.goto('/en/devices/');
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qué comprar para usar ERPlora.');
     await expect(page.locator('#tablets').getByText('12,1 pulgadas · 8 GB de RAM o más', { exact: true })).toBeVisible();
@@ -137,7 +137,7 @@ test.describe('in Spanish', () => {
     await expect(page.locator('#receipt-printers').getByText('Compatibles: la app de ERPlora las configura')).toBeVisible();
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
     await captureAtEveryWidth(page, { folder: SHOTS, name: 'devices-es' }, expectTheKitPhotoInsideThePage);
-    await clean('/devices/ in Spanish');
+    await clean('/en/devices/ in Spanish');
   });
 
   test('the dock shows itself whole and its underside inside its card, in light and in dark', async ({ page }) => {
@@ -148,7 +148,7 @@ test.describe('in Spanish', () => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto('/devices/');
+        await page.goto('/en/devices/');
         await expect(page.locator('#dock').getByRole('img', { name: 'Render del dock de ERPlora con sus imanes.' })).toBeAttached();
         await expectTheDockPicturesInsideTheCard(page);
         await page.locator('#dock').screenshot({ path: join(shots, `dock-${colorScheme}-${width}.png`) });

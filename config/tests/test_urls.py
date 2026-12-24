@@ -25,14 +25,16 @@ def test_healthz_answers_without_the_database(client):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("spa_manifest")
 def test_the_root_is_the_public_landing_not_the_launcher(client):
-    """The landing takes `/`, not the launcher. The name
-    `home` stays the project's way to reverse `/` (the public web's navbar, footer and error pages)."""
-    response = client.get("/", HTTP_HOST=HOST)
+    """`/` leads to the landing in the visitor's language, not to the launcher. The name `home` is the project's way
+    to reverse it (the public web's navbar, footer and error pages)."""
+    response = client.get("/", HTTP_HOST=HOST, follow=True)
+
+    assert response.redirect_chain == [("/es/", 302)]
 
     assert response.status_code == 200
     assert not is_shell(response)
-    assert resolve("/").view_name == "public:home"
-    assert reverse("home") == "/"
+    assert resolve("/en/").view_name == "public:home"
+    assert reverse("home") == "/en/"
 
 
 def test_the_django_launcher_address_leads_to_the_vue_launcher(client):
@@ -59,7 +61,7 @@ def test_the_django_launcher_address_leads_to_the_vue_launcher(client):
         # The public web (public/urls.py) and its cookie consent, before the SPA's catch-all.
         ("/robots.txt", "robots_txt"),
         ("/set-language/", "set_language"),
-        ("/cookies/", "cookie_consent_cookie_group_list"),
+        ("/en/cookies/", "cookie_consent_cookie_group_list"),
     ],
 )
 def test_routes(path, name):
@@ -120,7 +122,7 @@ def test_spa_paths_get_the_shell(client, path):
 def test_django_prefixes_never_get_the_shell(client, path):
     response = client.get(path, HTTP_HOST=HOST)
 
-    # 301: `/marketplace/` moved for good to the store, `/apps/`.
+    # 301: `/marketplace/` moved for good to the store, `/apps/`. 302: an address without a language, to the visitor's.
     assert response.status_code in (301, 302, 404)
     assert not is_shell(response)
 

@@ -102,7 +102,7 @@ test.use({ locale: 'en-GB', reducedMotion: 'reduce' });
 test('PUBLIC-F15 the help center lists the guides, opens one and finds by search', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/help/', 'PUBLIC-G01', async (p) => {
+  await captureEverywhere(page, '/en/help/', 'PUBLIC-G01', async (p) => {
     await expect(heading(p)).toContainText('Help center.');
     await expect(p.locator('[data-help-section]')).not.toHaveCount(0);
   });
@@ -120,13 +120,13 @@ test('PUBLIC-F15 the help center lists the guides, opens one and finds by search
   await expect(page.locator('#help-no-results')).toBeVisible();
   await page.locator('#help-search input').fill('');
   await expect(page.locator('#help-no-results')).toBeHidden();
-  await clean('/help/');
+  await clean('/en/help/');
 });
 
 test('PUBLIC-F15 the support page offers the guides, the form and the address', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/support/', 'PUBLIC-G19', async (p) => {
+  await captureEverywhere(page, '/en/support/', 'PUBLIC-G19', async (p) => {
     await expect(heading(p)).toContainText('We are here to help.');
   });
 
@@ -134,14 +134,14 @@ test('PUBLIC-F15 the support page offers the guides, the form and the address', 
   await expect(routes).toHaveCount(3);
   await routes.nth(1).click();
   await expect(page).toHaveURL(/\/contact\/$/);
-  await clean('/support/');
+  await clean('/en/support/');
 });
 
 test('PUBLIC-F16 PUBLIC-F17 PUBLIC-F18 a message from Collaborate reaches support on its topic, answerable by «Reply»', async ({ page }) => {
   const clean = await watch(page);
   rmSync(PUBLIC_MAIL_DIR, { recursive: true, force: true });
 
-  await captureEverywhere(page, '/contact/?subject=collaborate', 'PUBLIC-G39', async (p) => {
+  await captureEverywhere(page, '/en/contact/?subject=collaborate', 'PUBLIC-G39', async (p) => {
     await expect(heading(p)).toContainText('Get in Touch');
     await expect(p.locator('#contact-form input[name="subject"]')).toHaveValue('collaborate');
   });
@@ -152,8 +152,8 @@ test('PUBLIC-F16 PUBLIC-F17 PUBLIC-F18 a message from Collaborate reaches suppor
   await expect(page.locator('a[href="mailto:info@erplora.com"]')).toHaveCount(0);
 
   // From Collaborate, its button opens the form on its topic (PUBLIC-F17).
-  await page.goto('/collaborate/');
-  await page.locator('a.ep-button[href="/contact/?subject=collaborate"]').first().click();
+  await page.goto('/en/collaborate/');
+  await page.locator('a.ep-button[href="/en/contact/?subject=collaborate"]').first().click();
   await expect(page).toHaveURL(/\/contact\/\?subject=collaborate$/);
 
   await fill(page, 'first_name', 'Anne');
@@ -168,13 +168,13 @@ test('PUBLIC-F16 PUBLIC-F17 PUBLIC-F18 a message from Collaborate reaches suppor
   expect(mail).toContain('Subject: Contact Form [Collaborator program]: Anne Garcia');
   expect(mail).toContain('Reply-To: anne@example.com');
   expect(mail).toContain('We would like to join the programme.');
-  await clean('/contact/');
+  await clean('/en/contact/');
 });
 
 test('PUBLIC-F16 a refused message comes back with what was typed', async ({ page }) => {
   const clean = await watch(page);
   rmSync(PUBLIC_MAIL_DIR, { recursive: true, force: true });
-  await page.goto('/contact/');
+  await page.goto('/en/contact/');
 
   await fill(page, 'first_name', 'Anne');
   await fill(page, 'last_name', 'Garcia');
@@ -188,12 +188,12 @@ test('PUBLIC-F16 a refused message comes back with what was typed', async ({ pag
   await expect(page.locator('#contact-form [name="email"] input')).toHaveValue('anne@example..com');
   await expect(page.locator('#contact-form [name="message"] textarea')).toHaveValue('Please call me back.');
   expect(mails()).toEqual([]);
-  await clean('/contact/ refused');
+  await clean('/en/contact/ refused');
 });
 
 /** Opens the contact form and fills what it asks. */
 async function fillContactForm(page: Page) {
-  await page.goto('/contact/');
+  await page.goto('/en/contact/');
   await fill(page, 'first_name', 'Anne');
   await fill(page, 'last_name', 'Garcia');
   await fill(page, 'email', 'anne@example.com');
@@ -206,7 +206,7 @@ test('PUBLIC-F16 a double tap on «Get in touch» sends the message once', async
   await fillContactForm(page);
   const posts: string[] = [];
   page.on('request', (request) => {
-    if (request.method() === 'POST' && new URL(request.url()).pathname === '/contact/submit/') posts.push(request.url());
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/en/contact/submit/') posts.push(request.url());
   });
   // The message is held on its way, as on a slow network, so that the second tap lands while it travels.
   let release = () => {};
@@ -235,7 +235,7 @@ test('PUBLIC-F16 a double tap on «Get in touch» sends the message once', async
   await expect(page.locator('ion-toast')).toContainText('within 4 business hours');
   expect(posts).toHaveLength(1);
   expect(mails()).toHaveLength(1);
-  await clean('/contact/ double tap');
+  await clean('/en/contact/ double tap');
 });
 
 test('PUBLIC-F16 a contact page the browser brings back from its cache sends again', async ({ page }) => {
@@ -276,7 +276,7 @@ test('PUBLIC-F16 a message stopped by the form’s own checks leaves «Get in to
   await button.click();
   await expect(page.locator('ion-toast')).toContainText('within 4 business hours');
   expect(mails()).toHaveLength(1);
-  await clean('/contact/ after its checks');
+  await clean('/en/contact/ after its checks');
 });
 
 test('PUBLIC-F19 no tracker configured: no notice, only technical cookies, and the choice per group', async ({
@@ -285,34 +285,34 @@ test('PUBLIC-F19 no tracker configured: no notice, only technical cookies, and t
 }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/legal/cookies/', 'PUBLIC-G43', async (p) => {
+  await captureEverywhere(page, '/en/legal/cookies/', 'PUBLIC-G43', async (p) => {
     await expect(heading(p)).toBeVisible();
     await expect(p.locator('.cookie-banner, #cookie-banner, [data-cookie-banner]')).toHaveCount(0);
   });
-  await page.goto('/');
+  await page.goto('/en/');
   const names = (await context.cookies()).map((cookie) => cookie.name).sort();
   expect(names.every((name) => ['csrftoken', 'sessionid', 'django_language', '_lang', 'messages'].includes(name))).toBe(true);
 
-  await captureEverywhere(page, '/cookies/', 'PUBLIC-G44', async (p) => {
+  await captureEverywhere(page, '/en/cookies/', 'PUBLIC-G44', async (p) => {
     await expect(p.getByText('Manage optional cookies')).toBeVisible();
   });
   await expect(page.getByText('Essential cookies', { exact: true })).toBeVisible();
   await expect(page.getByText('Analytical cookies', { exact: true })).toBeVisible();
-  await clean('/cookies/');
+  await clean('/en/cookies/');
 });
 
 test('PUBLIC-F20 the legal texts read, each with its own page', async ({ page }) => {
   const clean = await watch(page);
   for (const [path, key] of [
-    ['/legal/privacy/', 'PUBLIC-G45-privacy'],
-    ['/legal/terms/', 'PUBLIC-G45-terms'],
-    ['/legal/legal-notice/', 'PUBLIC-G45-legal-notice'],
+    ['/en/legal/privacy/', 'PUBLIC-G45-privacy'],
+    ['/en/legal/terms/', 'PUBLIC-G45-terms'],
+    ['/en/legal/legal-notice/', 'PUBLIC-G45-legal-notice'],
   ] as const) {
     await captureEverywhere(page, path, key, async (p) => {
       await expect(heading(p)).toBeVisible();
     });
   }
-  await page.goto('/legal/privacy/');
+  await page.goto('/en/legal/privacy/');
   await expect(page.getByText('Ireland region, eu-west-1', { exact: false }).first()).toBeVisible();
   await clean('legal');
 });
@@ -326,7 +326,7 @@ test.describe('in Spanish', () => {
     mkdirSync(ARTIFACTS, { recursive: true });
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
-      await page.goto('/legal/privacy/');
+      await page.goto('/en/legal/privacy/');
       const recipients = page.getByRole('heading', { level: 2, name: '5. Destinatarios — Encargados del tratamiento' });
       const transfers = page.getByRole('heading', { level: 2, name: '6. Transferencias internacionales' });
       await expect(page.locator('li', { hasText: 'El asistente es OPCIONAL:' })).toContainText(
@@ -336,7 +336,7 @@ test.describe('in Spanish', () => {
       await expect(transfers).toBeVisible();
       await expect(page.getByText('Estas transferencias', { exact: false })).toHaveCount(0);
       const overflow = await horizontalOverflow(page);
-      expect(overflow, `/legal/privacy/ overflows sideways at ${viewport.width}px`).toBeLessThanOrEqual(0);
+      expect(overflow, `/en/legal/privacy/ overflows sideways at ${viewport.width}px`).toBeLessThanOrEqual(0);
       // The whole of section 5, from its heading to the next one.
       await recipients.scrollIntoViewIfNeeded();
       const top = await recipients.evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
@@ -354,11 +354,11 @@ test.describe('in Spanish', () => {
 test('PUBLIC-F21 the responsible declaration in force, with its archive', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/legal/declaracion-responsable/', 'PUBLIC-G46', async (p) => {
+  await captureEverywhere(page, '/en/legal/declaracion-responsable/', 'PUBLIC-G46', async (p) => {
     await expect(heading(p)).toBeVisible();
   });
-  await expect(page.locator('a[href*="/legal/declaracion-responsable/v"]').first()).toBeVisible();
-  await clean('/legal/declaracion-responsable/');
+  await expect(page.locator('a[href*="/en/legal/declaracion-responsable/v"]').first()).toBeVisible();
+  await clean('/en/legal/declaracion-responsable/');
 });
 
 test('PUBLIC-F15 the documentation address leads to the help center', async ({ page }) => {
@@ -371,37 +371,37 @@ test('PUBLIC-F15 the documentation address leads to the help center', async ({ p
 test('PUBLIC-F22 the store lists the apps by section, filters them and takes the old addresses', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/apps/', 'PUBLIC-G26', async (p) => {
-    await expect(p.locator(`a[href="/apps/${APP}/"]`).first()).toBeVisible();
+  await captureEverywhere(page, '/en/apps/', 'PUBLIC-G26', async (p) => {
+    await expect(p.locator(`a[href="/en/apps/${APP}/"]`).first()).toBeVisible();
   });
   // Every plan includes all the apps: no «Free» / «Premium» filter, every card says so.
   await expect(page.locator('nav[aria-label="Filter by access"]')).toHaveCount(0);
-  await expect(page.locator(`a[href="/apps/${APP}/"] .ep-product-card__price`).first()).toHaveText('Included in every plan');
+  await expect(page.locator(`a[href="/en/apps/${APP}/"] .ep-product-card__price`).first()).toHaveText('Included in every plan');
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/premium/i);
   await page.locator('nav[aria-label="Filter by category"] .ep-store-filters__chip').nth(1).click();
   await expect(page).toHaveURL(/category=/);
-  await page.goto('/apps/?q=zzzz-nothing');
+  await page.goto('/en/apps/?q=zzzz-nothing');
   await expect(page.getByText('No app matches your search.')).toBeVisible();
 
   for (const old of ['/modules/', '/solutions/', '/marketplace/']) {
     const response = await page.goto(old);
-    expect(new URL(response!.url()).pathname, old).toBe('/apps/');
+    expect(new URL(response!.url()).pathname, old).toBe('/en/apps/');
   }
-  await clean('/apps/');
+  await clean('/en/apps/');
 });
 
 test('PUBLIC-F23 an app page: overview, required apps and its documentation', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, `/apps/${APP}/`, 'PUBLIC-G27', async (p) => {
+  await captureEverywhere(page, `/en/apps/${APP}/`, 'PUBLIC-G27', async (p) => {
     await expect(heading(p)).toBeVisible();
     await expect(p.getByText('Required apps')).toBeVisible();
   });
-  await captureEverywhere(page, `/apps/${APP}/docs/`, 'PUBLIC-G08', async (p) => {
+  await captureEverywhere(page, `/en/apps/${APP}/docs/`, 'PUBLIC-G08', async (p) => {
     await expect(p.locator('.mermaid svg, pre.mermaid').first()).toBeVisible();
   });
-  expect((await page.goto('/apps/no-such-app/'))?.status()).toBe(404);
-  await clean(`/apps/${APP}/`);
+  expect((await page.goto('/en/apps/no-such-app/'))?.status()).toBe(404);
+  await clean(`/en/apps/${APP}/`);
 });
 
 test('PUBLIC-F24 PUBLIC-F25 the ways to get the app, the Free plan on /download/ and the version published', async ({
@@ -410,14 +410,14 @@ test('PUBLIC-F24 PUBLIC-F25 the ways to get the app, the Free plan on /download/
 }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/download/', 'PUBLIC-G28', async (p) => {
+  await captureEverywhere(page, '/en/download/', 'PUBLIC-G28', async (p) => {
     await expect(heading(p)).toBeVisible();
     // The Free plan seeded by the migrations: 1 device, 3 users.
     await expect(p.getByText('1 device · 3 users')).toBeVisible();
   });
   await expect(page.getByText('3 local users')).toHaveCount(0);
 
-  await captureEverywhere(page, '/app/', 'PUBLIC-G28-app', async (p) => {
+  await captureEverywhere(page, '/en/app/', 'PUBLIC-G28-app', async (p) => {
     await expect(p.getByText('You need a hub before you need the app.')).toBeVisible();
   });
 
@@ -425,7 +425,7 @@ test('PUBLIC-F24 PUBLIC-F25 the ways to get the app, the Free plan on /download/
   const release = await request.get('/api/v1/app/release/');
   expect(release.status()).toBe(200);
   expect(Object.keys(await release.json())).toEqual(['version']);
-  await clean('/download/ and /app/');
+  await clean('/en/download/ and /app/');
 });
 
 test('PUBLIC-F26 from the installed app, the terms open in app mode and «Back» returns to the sign-in', async ({ page }) => {
@@ -451,11 +451,11 @@ test('PUBLIC-F26 from the installed app, the terms open in app mode and «Back»
   await page.goForward();
   await expect(page).toHaveURL(/\/legal\/terms\/\?surface=desktop$/);
 
-  await captureEverywhere(page, '/legal/privacy/', 'PUBLIC-G47', async (p) => {
+  await captureEverywhere(page, '/en/legal/privacy/', 'PUBLIC-G47', async (p) => {
     await expect(p.locator('[data-app-back]')).toBeVisible();
     await expect(p.locator('nav.ep-navbar')).toHaveCount(0);
   });
-  await page.goto('/legal/privacy/?surface=web');
+  await page.goto('/en/legal/privacy/?surface=web');
   await expect(page.locator('nav.ep-navbar')).toBeVisible();
   await clean('in-app legal texts');
 });

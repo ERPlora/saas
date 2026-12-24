@@ -1,4 +1,4 @@
-"""The buyer's guides (public/guides.py, ``docs/<lang>/guides/<id>.md``): ``/guides/`` and ``/es/guias/``.
+"""The buyer's guides (public/guides.py, ``docs/<lang>/guides/<id>.md``): ``/en/guides/`` and ``/es/guias/``.
 
 Each guide answers a question somebody choosing a POS or an ERP in Spain asks, with an address per language, its own
 canonical and ``hreflang`` (tested with every page in test_i18n.py), its ``Article`` and ``FAQPage`` data, and a place
@@ -27,7 +27,7 @@ pytestmark = pytest.mark.django_db
 
 LANGUAGES = pytest.mark.parametrize("language", ["en", "es"])
 EACH_GUIDE = pytest.mark.parametrize("guide", guides.GUIDES, ids=lambda guide: guide.id)
-INDEX = "/guides/"
+INDEX = "/en/guides/"
 SPANISH_INDEX = "/es/guias/"
 
 #: A count of apps written by hand goes out of date the day an app is added (the home reads it from the catalog).
@@ -197,7 +197,7 @@ def test_a_guide_links_back_to_the_index(client, language):
     assert f'href="{address(INDEX, language)}"' in html.split("<footer", 1)[0]
 
 
-@pytest.mark.parametrize("path", ["/guides/no-such-guide/", "/es/guias/no-such-guide/"])
+@pytest.mark.parametrize("path", ["/en/guides/no-such-guide/", "/es/guias/no-such-guide/"])
 def test_an_unknown_guide_is_a_404_of_the_public_web_and_not_the_panel(client, path):
     response = client.get(path)
 
@@ -207,7 +207,7 @@ def test_an_unknown_guide_is_a_404_of_the_public_web_and_not_the_panel(client, p
 
 def test_the_view_answers_404_for_an_id_that_is_no_guide(rf):
     with pytest.raises(Http404):
-        guides.detail(rf.get("/guides/no-such-guide/"), "no-such-guide")
+        guides.detail(rf.get("/en/guides/no-such-guide/"), "no-such-guide")
 
 
 @LANGUAGES
@@ -224,7 +224,7 @@ def test_the_footer_links_the_guides(client, language):
 def test_the_index_and_every_guide_are_in_the_sitemap_at_both_addresses(client):
     sitemap = client.get("/sitemap.xml").content.decode()
 
-    assert "<loc>https://testserver/guides/</loc>" in sitemap
+    assert "<loc>https://testserver/en/guides/</loc>" in sitemap
     assert "<loc>https://testserver/es/guias/</loc>" in sitemap
     for guide in guides.GUIDES:
         for language in ("en", "es"):

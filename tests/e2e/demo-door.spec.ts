@@ -64,23 +64,23 @@ test.describe('in English', () => {
     mkdirSync(ARTIFACTS, { recursive: true });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
-      await expect(page.locator('section.hero-bg a.ep-button[href="/demo/"]')).toBeVisible();
+      await page.goto('/en/');
+      await expect(page.locator('section.hero-bg a.ep-button[href="/en/demo/"]')).toBeVisible();
       await page.screenshot({ path: join(ARTIFACTS, `home-hero-en-${width}.png`) });
     }
-    await page.locator('section.hero-bg a.ep-button[href="/demo/"]').click();
+    await page.locator('section.hero-bg a.ep-button[href="/en/demo/"]').click();
 
     await expect(page).toHaveURL(/\/demo\/$/);
     await expect(page.getByTestId('demo-state-idle')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Try ERPlora without signing up.');
     await expect(page.getByTestId('demo-start')).toContainText('Try the demo');
     await captureAtEveryWidth(page, 'en');
-    await expectNoCspProblems(problems, '/demo/ in English');
+    await expectNoCspProblems(problems, '/en/demo/ in English');
   });
 
   test('the button really posts, and an absent Hub is said, not hidden', async ({ page }) => {
     const problems = await watchCsp(page);
-    await page.goto('/demo/');
+    await page.goto('/en/demo/');
 
     await page.getByTestId('demo-start').click();
 
@@ -88,7 +88,7 @@ test.describe('in English', () => {
     await expect(page.getByTestId('demo-state-unavailable')).toBeVisible();
     await expect(page.getByText('The demo is not available right now.')).toBeVisible();
     await expect(page.getByTestId('demo-start')).toContainText('Try again');
-    await expectNoCspProblems(problems, '/demo/?state=unavailable');
+    await expectNoCspProblems(problems, '/en/demo/?state=unavailable');
   });
 });
 
@@ -98,12 +98,12 @@ test.describe('in Spanish', () => {
   test('the door speaks Spanish', async ({ page }) => {
     const problems = await watchCsp(page);
 
-    await page.goto('/demo/');
+    await page.goto('/en/demo/');
 
     await expect(page.getByTestId('demo-state-idle')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Prueba ERPlora sin registrarte.');
     await expect(page.getByTestId('demo-start')).toContainText('Prueba la demo');
     await captureAtEveryWidth(page, 'es');
-    await expectNoCspProblems(problems, '/demo/ in Spanish');
+    await expectNoCspProblems(problems, '/en/demo/ in Spanish');
   });
 });

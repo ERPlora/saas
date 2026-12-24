@@ -1,4 +1,4 @@
-"""The custom domain of the business's public website on ``/pricing/`` and ``/pricing/<slug>/``."""
+"""The custom domain of the business's public website on ``/en/pricing/`` and ``/en/pricing/<slug>/``."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def test_the_custom_domain_line_comes_before_the_trial(no_plans, client):
 
 @pytest.mark.parametrize(("slug", "included"), [("standard", True), ("starter", False)])
 def test_the_detail_names_the_custom_domain_only_if_the_plan_includes_it(client, seeded, slug, included):
-    response = get(client, f"/pricing/{slug}/", "es")
+    response = get(client, f"/en/pricing/{slug}/", "es")
     included_block = response.content.decode().split('<h2 class="text-2xl font-semibold mb-6">', 1)[1].split("</ion-card>", 1)[0]
 
     assert (CUSTOM_DOMAIN_LINE["es"] in included_block) is included
@@ -92,7 +92,7 @@ def test_the_table_reads_the_custom_domain_from_the_rows(client, seeded):
     assert (cells[0], cells[-1]) == ("For your website", "Not included")
 
 
-@pytest.mark.parametrize("path", [INDEX, "/pricing/standard/"])
+@pytest.mark.parametrize("path", [INDEX, "/en/pricing/standard/"])
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_without_a_plan_that_includes_it_the_page_names_no_custom_domain(client, seeded, path, language):
     """With no plan on sale that includes one, neither the cards, nor the descriptions, nor the table (no column
@@ -104,7 +104,7 @@ def test_without_a_plan_that_includes_it_the_page_names_no_custom_domain(client,
     assert match is None, f"{path} ({language}) sells a custom domain: {html[max(0, match.start() - 90) : match.end() + 90]!r}"
 
 
-@pytest.mark.parametrize("path", [INDEX, "/pricing/standard/"])
+@pytest.mark.parametrize("path", [INDEX, "/en/pricing/standard/"])
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_the_pricing_page_never_puts_the_app_on_a_custom_domain(client, seeded, path, language):
     """Only the public website goes on the business's domain; the app stays on erplora.com."""

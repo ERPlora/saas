@@ -1,4 +1,4 @@
-"""The app store of the public web: ``/apps/``, ``/apps/<id>/`` and ``/apps/<id>/docs/``.
+"""The app store of the public web: ``/en/apps/``, ``/en/apps/<id>/`` and ``/en/apps/<id>/docs/``.
 
 The store reads the catalog the Hub registers in ``shared.app`` through the operations of apps (``apps.app.list``,
 ``apps.app.get``, ``apps.app.doc``): the rows below are set up with ``apps/tests/factories.py``, as the Hub's
@@ -69,12 +69,12 @@ def cards(html: str) -> list[str]:
 
 
 def card_of(html: str, app_id: str) -> str:
-    (card,) = [card for card in cards(html) if re.search(rf'href="(?:/es)?/apps/{app_id}/"', card)]
+    (card,) = [card for card in cards(html) if re.search(rf'href="/(?:en|es)/apps/{app_id}/"', card)]
     return card
 
 
 def card_ids(html: str) -> list[str]:
-    return re.findall(r'<a class="ep-product-card" href="/apps/([^/"]+)/">', html)
+    return re.findall(r'<a class="ep-product-card" href="/en/apps/([^/"]+)/">', html)
 
 
 def hero_of(html: str) -> str:
@@ -137,7 +137,7 @@ def catalog():
 
 
 def test_the_store_lists_each_listed_app_as_a_card(client, catalog):
-    html = get_html(client, "/apps/")
+    html = get_html(client, "/en/apps/")
 
     card = card_of(html, "invoice")
     assert "<svg" in card and "<path" in card  # the icon, inline
@@ -151,7 +151,7 @@ def test_the_store_lists_each_listed_app_as_a_card(client, catalog):
 def test_an_app_flagged_premium_is_shown_like_any_other(client, catalog):
     """Every plan includes all the apps: no «Premium» badge, no «Included in the paid
     plans»; the flag is reserved, unused today."""
-    card = card_of(get_html(client, "/apps/"), "whatsapp_inbox")
+    card = card_of(get_html(client, "/en/apps/"), "whatsapp_inbox")
 
     assert '<span class="ep-product-card__price">Included in every plan</span>' in card
     assert 'class="ep-product-card__badge"' not in card
@@ -160,16 +160,16 @@ def test_an_app_flagged_premium_is_shown_like_any_other(client, catalog):
 
 
 def test_an_unlisted_app_is_never_in_the_store(client, catalog):
-    html = get_html(client, "/apps/")
+    html = get_html(client, "/en/apps/")
 
     assert "loyalty" not in card_ids(html)
     assert "Loyalty" not in text_of(html)
-    get_html(client, "/apps/loyalty/", status=404)
-    get_html(client, "/apps/loyalty/docs/", status=404)
+    get_html(client, "/en/apps/loyalty/", status=404)
+    get_html(client, "/en/apps/loyalty/docs/", status=404)
 
 
 def test_the_apps_are_grouped_by_category_in_the_order_of_live_meta(client, catalog):
-    html = get_html(client, "/apps/")
+    html = get_html(client, "/en/apps/")
 
     assert section_titles(html) == [
         "Sales, payments and tax 1",
@@ -181,7 +181,7 @@ def test_the_apps_are_grouped_by_category_in_the_order_of_live_meta(client, cata
 
 
 def test_a_spanish_visitor_reads_the_store_in_spanish(client, catalog):
-    html = get_html(client, "/apps/", language="es")
+    html = get_html(client, "/en/apps/", language="es")
 
     assert section_titles(html)[0] == "Venta, cobro y fiscalidad 1"
     card = card_of(html, "invoice")
@@ -194,12 +194,12 @@ def test_a_spanish_visitor_reads_the_store_in_spanish(client, catalog):
 
 
 def test_the_search_finds_apps_by_name_and_summary(client, catalog):
-    assert card_ids(get_html(client, "/apps/?q=stock")) == ["inventory"]
-    assert card_ids(get_html(client, "/apps/?q=chats")) == ["whatsapp_inbox"]
+    assert card_ids(get_html(client, "/en/apps/?q=stock")) == ["inventory"]
+    assert card_ids(get_html(client, "/en/apps/?q=chats")) == ["whatsapp_inbox"]
 
 
 def test_the_category_filter(client, catalog):
-    html = get_html(client, "/apps/?category=restaurant")
+    html = get_html(client, "/en/apps/?category=restaurant")
 
     assert card_ids(html) == ["tables"]
     assert section_titles(html) == ["Restaurant 1"]
@@ -208,14 +208,14 @@ def test_the_category_filter(client, catalog):
 def test_there_is_no_access_filter(client, catalog, tokens_spelling):
     """No «Free» nor «Premium» chips, which would sell a tier of apps: only the sections filter."""
     tokens_spelling("premium")
-    html = without_tokens(get_html(client, "/apps/"))
+    html = without_tokens(get_html(client, "/en/apps/"))
 
     assert 'aria-label="Filter by access"' not in html
     assert "premium" not in html.lower()
 
 
 def test_the_filters_combine(client, catalog):
-    assert card_ids(get_html(client, "/apps/?q=s&category=catalog")) == ["inventory"]
+    assert card_ids(get_html(client, "/en/apps/?q=s&category=catalog")) == ["inventory"]
 
 
 @pytest.mark.parametrize(
@@ -233,7 +233,7 @@ def test_the_filters_combine(client, catalog):
 )
 def test_a_filter_it_does_not_understand_is_ignored(client, catalog, query):
     """An old or mistyped link still lists the apps, never a 422 or an empty page."""
-    assert card_ids(get_html(client, f"/apps/{query}")) == [
+    assert card_ids(get_html(client, f"/en/apps/{query}")) == [
         "invoice",
         "inventory",
         "tables",
@@ -243,24 +243,24 @@ def test_a_filter_it_does_not_understand_is_ignored(client, catalog, query):
 
 def test_a_nul_inside_the_search_is_dropped_not_a_500(client, catalog):
     """psycopg refuses a NUL in a query parameter (``DataError``): a 500 on a public door."""
-    assert card_ids(get_html(client, "/apps/?q=st%00ock")) == ["inventory"]
+    assert card_ids(get_html(client, "/en/apps/?q=st%00ock")) == ["inventory"]
 
 
 def test_the_filter_links_keep_the_search(client, catalog):
-    html = get_html(client, "/apps/?q=s&premium=0")
+    html = get_html(client, "/en/apps/?q=s&premium=0")
 
     category_bar = html[html.index('aria-label="Filter by category"') :]
-    assert 'href="/apps/?q=s&amp;category=catalog"' in category_bar
-    assert 'href="/apps/?q=s"' in category_bar  # «All»
+    assert 'href="/en/apps/?q=s&amp;category=catalog"' in category_bar
+    assert 'href="/en/apps/?q=s"' in category_bar  # «All»
     filters = html[html.index('class="ep-store-search"') : html.index("</section>", html.index('class="ep-store-search"'))]
     assert "premium" not in filters, "an old ?premium= is dropped, never carried on by the filters"
 
 
 def test_the_active_filters_are_marked_and_the_search_keeps_its_text(client, catalog):
-    html = get_html(client, "/apps/?q=stock&category=catalog")
+    html = get_html(client, "/en/apps/?q=stock&category=catalog")
 
     assert re.search(
-        r'<a class="ep-store-filters__chip" href="/apps/\?q=stock&amp;category=catalog" aria-current="true">',
+        r'<a class="ep-store-filters__chip" href="/en/apps/\?q=stock&amp;category=catalog" aria-current="true">',
         html,
     )
     assert re.search(r'<ion-searchbar[^>]*name="q"[^>]*value="stock"', html)
@@ -277,14 +277,14 @@ def test_an_app_of_a_category_this_saas_does_not_know_is_listed_without_a_sectio
     make_app("kitchen_display", name_en="Kitchen Display", category="kitchen")
 
     with caplog.at_level(logging.WARNING, logger="apps.queries"):
-        html = get_html(client, "/apps/")
+        html = get_html(client, "/en/apps/")
 
     card = card_of(html, "kitchen_display")
     assert "ep-product-card__category" not in card
     assert card_ids(html)[-1] == "kitchen_display"
     assert len(section_titles(html)) == 4  # no section of its own
     assert "kitchen_display (kitchen)" in caplog.text
-    assert card_ids(get_html(client, "/apps/?category=kitchen")) != ["kitchen_display"]
+    assert card_ids(get_html(client, "/en/apps/?category=kitchen")) != ["kitchen_display"]
 
 
 def test_the_icon_is_painted_clean_or_falls_back(client):
@@ -297,7 +297,7 @@ def test_the_icon_is_painted_clean_or_falls_back(client):
     )
     make_app("blank", icon_svg="")
 
-    html = get_html(client, "/apps/")
+    html = get_html(client, "/en/apps/")
 
     risky = card_of(html, "risky")
     assert '<path d="M1 1h10"' in risky
@@ -307,7 +307,7 @@ def test_the_icon_is_painted_clean_or_falls_back(client):
 
 
 def test_the_page_title_and_hero_count_the_apps(client, catalog):
-    html = get_html(client, "/apps/")
+    html = get_html(client, "/en/apps/")
 
     assert "<title>Apps · ERPlora</title>" in html
     assert "4 apps" in hero_of(html)
@@ -318,7 +318,7 @@ def test_without_any_listed_app_the_store_says_so_and_is_not_indexed(client):
     """A new database, before any release of the Hub is registered."""
     make_app("retired", listed=False)
 
-    response = client.get("/apps/?q=anything")
+    response = client.get("/en/apps/?q=anything")
     html = response.content.decode()
 
     assert response.status_code == 200
@@ -329,24 +329,24 @@ def test_without_any_listed_app_the_store_says_so_and_is_not_indexed(client):
 
 
 def test_the_empty_store_in_spanish(client):
-    html = get_html(client, "/apps/", language="es")
+    html = get_html(client, "/en/apps/", language="es")
 
     assert "Todavía no hay apps publicadas." in html
 
 
 def test_filters_without_results_offer_to_clear_them(client, catalog):
-    html = get_html(client, "/apps/?q=zzz-nothing")
+    html = get_html(client, "/en/apps/?q=zzz-nothing")
 
     assert cards(html) == []
     assert "No app matches your search." in html
     assert "Clear filters" in html
-    assert 'href="/apps/"' in html[html.index("ep-empty-state") :]
+    assert 'href="/en/apps/"' in html[html.index("ep-empty-state") :]
     # The store has apps: it stays indexable.
     assert '<meta name="robots"' not in html
 
 
 def test_filters_without_results_in_spanish(client, catalog):
-    html = get_html(client, "/apps/?q=zzz-nothing", language="es")
+    html = get_html(client, "/en/apps/?q=zzz-nothing", language="es")
 
     assert "Ninguna app coincide con tu búsqueda." in html
     assert "Quitar filtros" in html
@@ -356,7 +356,7 @@ def test_filters_without_results_in_spanish(client, catalog):
 
 
 def test_the_app_page_shows_its_overview(client, catalog):
-    html = get_html(client, "/apps/invoice/")
+    html = get_html(client, "/en/apps/invoice/")
     hero = hero_of(html)
 
     assert "<title>Invoices · ERPlora apps</title>" in html
@@ -374,7 +374,7 @@ def test_the_app_page_shows_its_overview(client, catalog):
 def test_an_app_flagged_premium_has_the_page_of_any_other(client, catalog, tokens_spelling):
     """Every plan includes all the apps: no «Premium» pill, no «Included in the paid plans»."""
     tokens_spelling("premium")
-    html = without_tokens(get_html(client, "/apps/whatsapp_inbox/"))
+    html = without_tokens(get_html(client, "/en/apps/whatsapp_inbox/"))
 
     assert "Access Included in every plan" in text_of(html[html.index("Details") :])
     assert "Included in every plan" in text_of(hero_of(html))
@@ -400,25 +400,25 @@ def test_the_app_page_names_the_business_types_it_is_built_for(client, catalog):
         code="bar", name_en="Bar", name_es="Bar", vertical="restaurant"
     )
 
-    english = text_of(get_html(client, "/apps/invoice/"))
-    spanish = text_of(get_html(client, "/apps/invoice/", language="es"))
+    english = text_of(get_html(client, "/en/apps/invoice/"))
+    spanish = text_of(get_html(client, "/en/apps/invoice/", language="es"))
 
     assert "Built for Barbershop, Hair salon" in english
     assert "Pensada para Barbería, Peluquería" in spanish
     assert "Bar," not in english
     # An app with no vertical has no such row.
-    assert "Built for" not in text_of(get_html(client, "/apps/inventory/"))
+    assert "Built for" not in text_of(get_html(client, "/en/apps/inventory/"))
 
 
 def test_an_unknown_app_is_a_404_of_the_public_web(client, catalog):
-    html = get_html(client, "/apps/nope/", status=404)
+    html = get_html(client, "/en/apps/nope/", status=404)
 
     assert 'class="ep-navbar"' in html
 
 
 def test_the_app_page_has_no_reviews_changelog_tiers_nor_payment(client, catalog):
     """What a marketplace has and the store does not."""
-    html = get_html(client, "/apps/whatsapp_inbox/")
+    html = get_html(client, "/en/apps/whatsapp_inbox/")
     visible = text_of(re.sub(r"<script\b.*?</script>", "", html, flags=re.S)).lower()
 
     for gone in ("review", "changelog", "rating", "buy for", "cart", "/month", "tier"):
@@ -429,7 +429,7 @@ def test_the_app_page_has_no_reviews_changelog_tiers_nor_payment(client, catalog
 
 
 def test_a_visitor_is_offered_to_start_free(client, catalog):
-    hero = hero_of(get_html(client, "/apps/invoice/"))
+    hero = hero_of(get_html(client, "/en/apps/invoice/"))
 
     # The sign-in is the launcher's (``/launch``), which also signs up.
     assert "Start free" in hero
@@ -441,7 +441,7 @@ def test_a_visitor_is_offered_to_start_free(client, catalog):
 def test_a_customer_with_a_session_goes_to_the_dashboard(client, catalog, ana):
     client.force_login(ana)
 
-    response = client.get("/apps/invoice/")
+    response = client.get("/en/apps/invoice/")
     hero = hero_of(response.content.decode())
 
     assert "Go to dashboard" in hero
@@ -454,16 +454,16 @@ def test_the_button_on_a_free_app_too(client, catalog, ana):
     """A signed-in visitor of a free app is offered an action too."""
     client.force_login(ana)
 
-    assert '<a class="ep-button' in hero_of(get_html(client, "/apps/inventory/"))
+    assert '<a class="ep-button' in hero_of(get_html(client, "/en/apps/inventory/"))
 
 
 def test_the_button_is_translated(client, catalog, ana):
-    hero = hero_of(get_html(client, "/apps/invoice/", language="es"))
+    hero = hero_of(get_html(client, "/en/apps/invoice/", language="es"))
     assert "Empieza gratis" in hero
     assert "Actívala desde tu Hub" in hero
 
     client.force_login(ana)
-    assert "Ir al panel" in hero_of(get_html(client, "/apps/invoice/", language="es"))
+    assert "Ir al panel" in hero_of(get_html(client, "/en/apps/invoice/", language="es"))
 
 
 # The «Required apps» card
@@ -481,12 +481,12 @@ def rows(card: str) -> list[str]:
 def test_each_listed_required_app_is_a_linked_row_with_icon_name_and_access(
     client, catalog
 ):
-    card = required_card(get_html(client, "/apps/tables/"))
+    card = required_card(get_html(client, "/en/apps/tables/"))
 
     assert re.search(r"<ion-list\b", card)
     inventory, loyalty = rows(card)
     opening = re.match(r"<ion-item\b[^>]*>", inventory).group(0)
-    assert 'href="/apps/inventory/"' in opening
+    assert 'href="/en/apps/inventory/"' in opening
     assert re.search(r"\bbutton\b", opening)
     assert re.search(r'<span slot="start"[^>]*>\s*<svg', inventory)
     # The access goes under the name: beside it, on a phone, it left no room to read the name.
@@ -506,14 +506,14 @@ def test_each_listed_required_app_is_a_linked_row_with_icon_name_and_access(
     ],
 )
 def test_the_required_apps_card_is_translated(client, catalog, language, title, free):
-    card = required_card(get_html(client, "/apps/tables/", language=language))
+    card = required_card(get_html(client, "/en/apps/tables/", language=language))
 
     assert re.search(rf"<ion-card-title>\s*{title}\s*</ion-card-title>", card)
     assert free in text_of(rows(card)[0])
 
 
 def test_an_app_without_requirements_has_no_required_card(client, catalog):
-    assert "ep-store-required" not in get_html(client, "/apps/invoice/")
+    assert "ep-store-required" not in get_html(client, "/en/apps/invoice/")
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
@@ -528,7 +528,7 @@ def test_the_required_apps_title_is_its_own(language):
 
 
 def application(client, app_id: str) -> dict:
-    html = get_html(client, f"/apps/{app_id}/")
+    html = get_html(client, f"/en/apps/{app_id}/")
     blocks = []
     cursor = 0
     while (start := html.find(JSON_LD, cursor)) != -1:
@@ -545,12 +545,12 @@ def test_a_free_app_is_offered_at_zero_on_its_page(client, catalog):
 
     assert block["name"] == "Invoices"
     assert block["description"] == "Invoices with VeriFactu."
-    assert block["url"] == "https://testserver/apps/invoice/"
+    assert block["url"] == "https://testserver/en/apps/invoice/"
     assert block["offers"] == {
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "EUR",
-        "url": "https://testserver/apps/invoice/",
+        "url": "https://testserver/en/apps/invoice/",
         "availability": "https://schema.org/InStock",
     }
 
@@ -569,7 +569,7 @@ def test_an_app_flagged_premium_is_offered_at_zero_too(no_plans, client, catalog
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "EUR",
-        "url": "https://testserver/apps/whatsapp_inbox/",
+        "url": "https://testserver/en/apps/whatsapp_inbox/",
         "availability": "https://schema.org/InStock",
     }
 
@@ -603,8 +603,8 @@ def test_the_documentation_comes_from_shared_app_doc(client, catalog):
     )
     make_doc(catalog["invoice"], "es", "# Facturas\n\nFactura a tus **clientes**.\n")
 
-    english = get_html(client, "/apps/invoice/docs/")
-    spanish = get_html(client, "/apps/invoice/docs/", language="es")
+    english = get_html(client, "/en/apps/invoice/docs/")
+    spanish = get_html(client, "/en/apps/invoice/docs/", language="es")
 
     assert "<strong>customers</strong>" in english
     assert "<strong>clientes</strong>" in spanish
@@ -620,7 +620,7 @@ def test_without_english_the_documentation_is_the_spanish_one_with_a_notice(
 ):
     make_doc(catalog["invoice"], "es", "# Facturas\n\nFactura a tus **clientes**.\n")
 
-    html = get_html(client, "/apps/invoice/docs/")
+    html = get_html(client, "/en/apps/invoice/docs/")
 
     assert "This documentation is only available in Spanish." in html
     assert re.search(r'<article class="ep-prose ep-store-docs" lang="es">', html)
@@ -630,7 +630,7 @@ def test_without_english_the_documentation_is_the_spanish_one_with_a_notice(
 def test_the_notice_is_never_shown_to_a_spanish_reader(client, catalog):
     make_doc(catalog["invoice"], "es", "# Facturas\n\nTexto.\n")
 
-    html = get_html(client, "/apps/invoice/docs/", language="es")
+    html = get_html(client, "/en/apps/invoice/docs/", language="es")
 
     assert "Esta documentación solo está disponible en español." not in html
     assert "This documentation is only available in Spanish." not in html
@@ -645,22 +645,22 @@ def test_the_notice_in_spanish():
 
 
 def test_an_app_without_documentation_has_no_docs_tab_and_no_docs_page(client, catalog):
-    assert "/apps/invoice/docs/" not in get_html(client, "/apps/invoice/")
-    get_html(client, "/apps/invoice/docs/", status=404)
-    get_html(client, "/apps/nope/docs/", status=404)
+    assert "/en/apps/invoice/docs/" not in get_html(client, "/en/apps/invoice/")
+    get_html(client, "/en/apps/invoice/docs/", status=404)
+    get_html(client, "/en/apps/nope/docs/", status=404)
 
 
 def test_an_app_with_documentation_links_its_docs_tab(client, catalog):
     make_doc(catalog["invoice"], "es")
 
-    assert 'href="/apps/invoice/docs/"' in get_html(client, "/apps/invoice/")
+    assert 'href="/en/apps/invoice/docs/"' in get_html(client, "/en/apps/invoice/")
 
 
 def test_a_diagram_reaches_the_page_as_a_mermaid_block(client, catalog):
     """frontend/public.ts paints `pre.mermaid` in the browser (tests/e2e/store-docs.spec.ts)."""
     make_doc(catalog["invoice"], "es", "```mermaid\ngraph TD; A-->B;\n```\n")
 
-    html = get_html(client, "/apps/invoice/docs/")
+    html = get_html(client, "/en/apps/invoice/docs/")
 
     assert '<pre class="mermaid">' in html
 
@@ -670,7 +670,7 @@ def test_a_table_of_the_documentation_scrolls_inside_its_own_box(client, catalog
     (tests/e2e/store-docs.spec.ts measures it in a browser)."""
     make_doc(catalog["invoice"], "es", "| Permiso | Propietario |\n|---|---|\n| Ver | Sí |\n")
 
-    html = get_html(client, "/apps/invoice/docs/")
+    html = get_html(client, "/en/apps/invoice/docs/")
 
     assert re.search(r'<div class="ep-table-scroll"><table>.*?</table></div>', html, re.DOTALL)
 
@@ -682,7 +682,7 @@ def test_the_documentation_may_show_images_of_the_hubs_static_origin(
     settings.HUB_STATIC_BASE_URL = "https://hubs.erplora.com/static/"
     make_doc(catalog["invoice"], "es", "![Cash](docs/img/cash.png)\n")
 
-    response = client.get("/apps/invoice/docs/")
+    response = client.get("/en/apps/invoice/docs/")
 
     assert 'src="https://hubs.erplora.com/static/catalog/invoice/img/cash.png"' in (
         response.content.decode()
@@ -702,7 +702,7 @@ def test_a_flow_shows_only_what_its_reader_can_use(client, catalog):
         "Si falla: un nombre repetido no se guarda (hub#888).\nImplicados: TABLE-F06\n",
     )
 
-    html = get_html(client, "/apps/tables/docs/", language="es")
+    html = get_html(client, "/en/apps/tables/docs/", language="es")
     page = text_of(html)
 
     assert "<li>Pulsa «Añadir zona».</li>" in html
@@ -749,16 +749,16 @@ def test_the_sitemap_lists_the_store_its_apps_and_their_documentation(client, ca
     locations = sitemap_locations(client)
 
     for path in (
-        "/apps/",
-        "/apps/invoice/",
-        "/apps/invoice/docs/",
-        "/apps/inventory/",
-        "/apps/tables/",
-        "/apps/whatsapp_inbox/",
+        "/en/apps/",
+        "/en/apps/invoice/",
+        "/en/apps/invoice/docs/",
+        "/en/apps/inventory/",
+        "/en/apps/tables/",
+        "/en/apps/whatsapp_inbox/",
     ):
         assert f"https://testserver{path}" in locations, path
     assert (
-        "https://testserver/apps/inventory/docs/" not in locations
+        "https://testserver/en/apps/inventory/docs/" not in locations
     )  # no documentation
     assert not [location for location in locations if "loyalty" in location]
 
@@ -775,7 +775,7 @@ def test_without_listed_apps_the_sitemap_has_no_store_entries(client):
     make_app("retired", listed=False)
 
     assert not [
-        location for location in sitemap_locations(client) if "/apps/" in location
+        location for location in sitemap_locations(client) if "/en/apps/" in location
     ]
 
 
@@ -797,13 +797,13 @@ def test_llms_txt_lists_the_listed_apps_in_english(client, catalog):
 
     assert "## Apps" in body
     assert (
-        "- [Invoices](https://testserver/apps/invoice/): Bill your customers." in body
+        "- [Invoices](https://testserver/en/apps/invoice/): Bill your customers." in body
     )
     assert (
-        "- [WhatsApp Inbox](https://testserver/apps/whatsapp_inbox/): Answer your chats."
+        "- [WhatsApp Inbox](https://testserver/en/apps/whatsapp_inbox/): Answer your chats."
         in body
     )
-    assert "Loyalty" not in body and "/apps/loyalty/" not in body
+    assert "Loyalty" not in body and "/en/apps/loyalty/" not in body
     assert "Facturas" not in body
 
 
@@ -835,7 +835,7 @@ def test_llms_txt_has_no_apps_section_without_listed_apps(client):
 
 def test_every_app_linked_by_llms_txt_answers_200(client, catalog):
     body = get_html(client, "/llms.txt")
-    links = re.findall(r"\]\(https://testserver(/apps/[^)]+)\)", body)
+    links = re.findall(r"\]\(https://testserver(/en/apps/[^)]+)\)", body)
 
     assert links
     for link in links:
@@ -848,10 +848,10 @@ def test_every_app_linked_by_llms_txt_answers_200(client, catalog):
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_the_menu_and_the_footer_link_the_store_as_apps(client, catalog, language):
     """«Apps» in English and in Spanish, each linking the store in its own language."""
-    html = get_html(client, "/apps/", language=language)
+    html = get_html(client, "/en/apps/", language=language)
     navbar = html[html.index('<nav class="ep-navbar"') : html.index("</nav>")]
     footer = html[html.index('<footer class="ep-footer"') :]
-    store = address("/apps/", language)
+    store = address("/en/apps/", language)
 
     assert re.search(rf'<a href="{store}"[^>]*>\s*Apps\s*</a>', navbar)
     assert re.search(rf'<a href="{store}"[^>]*>\s*Apps\s*</a>', footer)
@@ -901,13 +901,13 @@ def test_the_pages_run_the_operations_of_apps(client, catalog, monkeypatch):
     monkeypatch.setattr("public.store.run_operation_sync", spy)
     make_doc(catalog["invoice"], "es")
 
-    client.get("/apps/")
+    client.get("/en/apps/")
     assert "apps.app.list" in ran
     ran.clear()
-    client.get("/apps/invoice/")
+    client.get("/en/apps/invoice/")
     assert "apps.app.get" in ran
     ran.clear()
-    client.get("/apps/invoice/docs/")
+    client.get("/en/apps/invoice/docs/")
     assert {"apps.app.get", "apps.app.doc"} <= set(ran)
 
 
@@ -916,5 +916,5 @@ def test_the_store_card_paints_the_icon_it_was_given(client):
     make_app("cube", icon_svg=CUBE_SVG)
 
     assert '<svg xmlns="http://www.w3.org/2000/svg"' in card_of(
-        get_html(client, "/apps/"), "cube"
+        get_html(client, "/en/apps/"), "cube"
     )

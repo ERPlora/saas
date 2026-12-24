@@ -1,4 +1,4 @@
-"""The templates of the home ``/`` and the contact page ``/contact/`` (public/landing.py): the shared UI patterns they
+"""The templates of the home ``/`` and the contact page ``/en/contact/`` (public/landing.py): the shared UI patterns they
 use and the Spanish entry of every message, theirs and those of public/landing.py.
 
 * The contact page uses the ``ep-*`` classes.

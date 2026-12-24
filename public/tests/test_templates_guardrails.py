@@ -144,7 +144,7 @@ def test_public_navigation_has_no_global_floating_back_control():
 
 
 def test_no_public_template_advertises_the_retired_local_offline_product_or_the_old_demo_host():
-    """The demo is ``/demo/``, always by ``{% url 'public:demo' %}``; never the old
+    """The demo is ``/en/demo/``, always by ``{% url 'public:demo' %}``; never the old
     server-side demo host, nor a typed path that the route could leave behind."""
     offenders = []
     for template in public_templates():

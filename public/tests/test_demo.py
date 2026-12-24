@@ -1,8 +1,8 @@
-"""``/demo/``, ``/demo/start/`` and ``/demo/enter/``: the door to a demo hub (public/demo.py).
+"""``/en/demo/``, ``/en/demo/start/`` and ``/en/demo/enter/``: the door to a demo hub (public/demo.py).
 
-The SaaS keeps no row of a demo. ``/demo/`` reads the browser's session and never creates one; ``/demo/start/``
+The SaaS keeps no row of a demo. ``/en/demo/`` reads the browser's session and never creates one; ``/en/demo/start/``
 (POST, limited per address) asks the Hub for a demo of this browser (``POST /internal/demos``) and jumps to its
-``/auth/login``, which comes back to ``/demo/enter/`` with its ``state``; there the SaaS checks that this browser
+``/auth/login``, which comes back to ``/en/demo/enter/`` with its ``state``; there the SaaS checks that this browser
 owns that demo, asks for a one-time code (``POST /internal/demos/{slug}/codes``) and posts it to the demo's
 ``/auth/callback`` (``accounts/hub_login_form.html``). Against the Hub double of ``hubs/tests``.
 """
@@ -45,7 +45,7 @@ def test_the_door_is_in_the_sitemap_and_the_entry_is_not():
 
 
 # --- /try/: the same door at the address handed out -------------------------------------------------------
-# Browsers keep a permanent redirect, and erplora.com/demo/ answered one to the sign-up in the old stack: the link
+# Browsers keep a permanent redirect, and erplora.com/en/demo/ answered one to the sign-up in the old stack: the link
 # handed out is /try/, an address that never redirected.
 
 
@@ -59,7 +59,7 @@ def test_the_second_address_is_the_same_door_and_names_the_first_as_canonical(cl
 
     assert state_of(html) == "idle"
     assert 'data-testid="demo-start"' in html
-    assert '<link rel="canonical" href="https://testserver/demo/">' in html
+    assert '<link rel="canonical" href="https://testserver/en/demo/">' in html
     assert hub_double.calls == []
 
 

@@ -1,4 +1,4 @@
-"""The comparison table of ``/pricing/``: the devices, users, resources and support each plan buys, in plain
+"""The comparison table of ``/en/pricing/``: the devices, users, resources and support each plan buys, in plain
 words."""
 
 from __future__ import annotations

@@ -177,11 +177,11 @@ def test_an_icon_that_says_its_action_alone_paints_no_words():
 @pytest.mark.parametrize(
     ("source", "words"),
     [
-        ('<a class="b" href="/">{% icon "arrow-back-outline" %}<span>{% trans "Back" %}</span></a>', ['{% trans "Back" %}']),
+        ('<a class="b" href="/en/">{% icon "arrow-back-outline" %}<span>{% trans "Back" %}</span></a>', ['{% trans "Back" %}']),
         ('<button type="button">\n{% icon "lucide:x" size=20 %}\nClose</button>', ["Close"]),
-        ('<a href="/" aria-label="Back" title="Back">{% icon "ion:arrow-back-outline" %}</a>', [""]),
-        ('<a href="/"><span>All the apps</span> {% icon "lucide:arrow-right" %}</a>', []),
-        ('{% comment %}<a href="/">{% icon "close-outline" %} Close</a>{% endcomment %}', []),
+        ('<a href="/en/" aria-label="Back" title="Back">{% icon "ion:arrow-back-outline" %}</a>', [""]),
+        ('<a href="/en/"><span>All the apps</span> {% icon "lucide:arrow-right" %}</a>', []),
+        ('{% comment %}<a href="/en/">{% icon "close-outline" %} Close</a>{% endcomment %}', []),
     ],
 )
 def test_the_sweep_of_icons_that_stand_alone_reads_what_each_control_paints(source, words):

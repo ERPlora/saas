@@ -1,4 +1,4 @@
-"""Every plan includes every app on ``/pricing/``: the apps each plan lets a business turn on at once, no app sold
+"""Every plan includes every app on ``/en/pricing/``: the apps each plan lets a business turn on at once, no app sold
 on its own, no tier of apps, and the host the storage answer names.
 
 * Every plan includes every app: no «premium add-ons», no fee per activated app, no «marketplace» in the competitor
@@ -186,7 +186,7 @@ def test_the_switch_answer_says_a_downgrade_over_the_limits_takes_nothing_away(c
     ],
 )
 def test_the_detail_says_the_apps_the_plan_turns_on_at_once(client, seeded, slug, language, line):
-    response = get(client, f"/pricing/{slug}/", language)
+    response = get(client, f"/en/pricing/{slug}/", language)
     # «What's included»: the plan's own lines, not the other plans under it.
     included = response.content.decode().split('<h2 class="text-2xl font-semibold mb-6">', 1)[1].split("</ion-card>", 1)[0]
 

@@ -1,14 +1,14 @@
 """The public web says what ERPlora does, never what it is built with.
 
-«We don't need to say which technology we use»: ``/features/`` loses its «Built with modern
+«We don't need to say which technology we use»: ``/en/features/`` loses its «Built with modern
 technology.» section (the stack cards: Ionic, Vue, Django, PostgreSQL) and its «Cloud-native» cell,
-``/about/`` its «Built with Django 6.1 and modern web components…», ``/download/`` its «Managed
+``/en/about/`` its «Built with Django 6.1 and modern web components…», ``/en/download/`` its «Managed
 PostgreSQL» and the cookie policy the «(Django)» of its two technical cookies. This sweeps the copy
 of the public templates (template comments and scripts aside: they are for developers), their
 Spanish in the catalog and the help guides, so the next «Built on Django» is caught wherever
 somebody writes it.
 
-The guarantees a buyer asks about are not the stack: ``/security/`` keeps TLS, PBKDF2 and AWS.
+The guarantees a buyer asks about are not the stack: ``/en/security/`` keeps TLS, PBKDF2 and AWS.
 """
 
 import re

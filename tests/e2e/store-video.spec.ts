@@ -44,7 +44,7 @@ for (const language of ['en', 'es'] as const) {
     const youtube = await watchYouTube(page);
     const title = language === 'es' ? 'Cómo funciona E2E Documentación' : 'How E2E Store Docs works';
 
-    await page.goto(`/apps/${APP}/`);
+    await page.goto(`/en/apps/${APP}/`);
     const poster = page.getByRole('button', { name: `${language === 'es' ? 'Reproducir' : 'Play'} ${title}` });
     await expect(poster).toBeVisible();
     await expect(poster.locator('ion-icon svg')).toHaveCount(1);
@@ -60,7 +60,7 @@ for (const language of ['en', 'es'] as const) {
     expect(played.searchParams.get('hl')).toBe(language);
     // YouTube refuses to play without knowing the site; the page's address goes no further than that.
     expect(youtube.asked[0].referer).toBe(new URL('/', baseURL).href);
-    expect(page.url()).toContain(`/apps/${APP}/`);
+    expect(page.url()).toContain(`/en/apps/${APP}/`);
     expect(youtube.violations).toEqual([]);
     await context.close();
   });
@@ -70,7 +70,7 @@ test('without JavaScript the video is a link that opens it on YouTube', async ({
   const context = await browser.newContext({ baseURL, locale: 'en-GB', javaScriptEnabled: false });
   const page = await context.newPage();
 
-  await page.goto(`/apps/${APP}/`);
+  await page.goto(`/en/apps/${APP}/`);
 
   const link = page.getByRole('link', { name: 'How E2E Store Docs works' });
   await expect(link).toBeVisible();
@@ -93,8 +93,8 @@ test("without JavaScript, a task's video in the documentation says it opens on Y
     });
   };
 
-  const onThePage = await caption(`/apps/${APP}/`, '[data-youtube-video]');
-  expect(await caption(`/apps/${APP}/docs/`, `h3:has-text("${TASK}") + [data-youtube-video]`)).toEqual(onThePage);
+  const onThePage = await caption(`/en/apps/${APP}/`, '[data-youtube-video]');
+  expect(await caption(`/en/apps/${APP}/docs/`, `h3:has-text("${TASK}") + [data-youtube-video]`)).toEqual(onThePage);
   await context.close();
 });
 
@@ -103,7 +103,7 @@ test('the player takes the place of the link without moving the page', async ({ 
   for (const javaScriptEnabled of [false, true]) {
     const context = await browser.newContext({ baseURL, locale: 'en-GB', javaScriptEnabled });
     const page = await context.newPage();
-    await page.goto(`/apps/${APP}/`);
+    await page.goto(`/en/apps/${APP}/`);
     const holder = page.locator('[data-youtube-video]');
     if (javaScriptEnabled) await expect(holder.getByRole('button')).toBeVisible();
     heights.push((await holder.boundingBox())!.height);
@@ -114,7 +114,7 @@ test('the player takes the place of the link without moving the page', async ({ 
 });
 
 test('an app without a video has no player and its page admits no frame of YouTube', async ({ page }) => {
-  const response = await page.goto(`/apps/${APP_WITHOUT_VIDEO}/`);
+  const response = await page.goto(`/en/apps/${APP_WITHOUT_VIDEO}/`);
 
   await expect(page.locator('[data-youtube-video]')).toHaveCount(0);
   expect(response?.headers()['content-security-policy']).not.toContain('youtube');
@@ -129,7 +129,7 @@ for (const language of ['en', 'es'] as const) {
     const page = await context.newPage();
     const youtube = await watchYouTube(page);
 
-    await page.goto(`/apps/${APP}/docs/`);
+    await page.goto(`/en/apps/${APP}/docs/`);
     const poster = taskVideo(page).getByRole('button', { name: `${language === 'es' ? 'Reproducir' : 'Play'} ${TASK}` });
     await expect(poster).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -166,8 +166,8 @@ async function expectApartFromTheText(page: Page) {
 }
 
 const PAGES = {
-  page: { path: `/apps/${APP}/`, video: (page: Page) => page.locator('[data-youtube-video]') },
-  documentation: { path: `/apps/${APP}/docs/`, video: taskVideo },
+  page: { path: `/en/apps/${APP}/`, video: (page: Page) => page.locator('[data-youtube-video]') },
+  documentation: { path: `/en/apps/${APP}/docs/`, video: taskVideo },
 } as const;
 
 for (const [name, { path, video }] of Object.entries(PAGES)) {

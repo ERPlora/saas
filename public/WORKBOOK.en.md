@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:e81033a6a3fbb4beee2f19ae6a0b337b6ffad477f691e23e4c7479a8744177ff -->
+<!-- generated from WORKBOOK.md sha256:cc34b625ebed8439e8c4194889cb605a052c1bc4d0b6a0431510ffc735f7fd38 -->
 
 ## What it is for and who it is for
 
@@ -8,7 +8,8 @@ to the sign-in screen, where the account is also created.
 
 - Everything it promises the product does today: if something does not exist, the web does not name it.
 - The price it shows is the one charged, without VAT, with the tax note next to it.
-- It reads in English or in Spanish; the language is chosen by itself (browser) or from the footer of any page.
+- It reads in Spanish or in English; the language is chosen by itself (the browser's and, if it names none, Spanish) or
+  from the footer of any page.
 
 Who uses it:
 
@@ -371,13 +372,13 @@ Status: done
 Actor: visitor
 Screen: Footer
 Steps:
-1. Each page has an address per language: the English one, the address it always had (`/pricing/`), and the Spanish one, with `/es/` in front and its words in Spanish, without accents (`/es/precios/`, `/es/caracteristicas/`, `/es/sectores/`, `/es/legal/privacidad/`); identifiers are not translated (`/es/apps/sale/`, `/es/sectores/hair_salon/`) and the declaración responsable has the same name in both languages. Each address always reads in its language, whatever the browser says.
-2. Whoever enters an English address and prefers Spanish (they chose it before or, if they never chose, it is their browser's language) goes to the Spanish address of the same page. A search engine sends no language and stays on the English one.
+1. Each page has an address per language: the English one, with `/en/` in front (`/en/pricing/`), and the Spanish one, with `/es/` in front and its words in Spanish, without accents (`/es/precios/`, `/es/caracteristicas/`, `/es/sectores/`, `/es/legal/privacidad/`); identifiers are not translated (`/es/apps/sale/`, `/es/sectores/hair_salon/`) and the declaración responsable has the same name in both languages. Each address always reads in its language, whatever the browser says.
+2. Whoever enters an address without a language (`/`, `/pricing/`) goes to the same page in theirs, with whatever followed the address: the language they chose before; if they never chose, the first of their browser's that the web speaks; and if there is none, as with a search engine, which sends no language, Spanish.
 3. In the footer of any page they press "Español" (or "English"); the same page comes back at the address of that language, with the active language marked, and the page's links lead to pages in that language.
-4. The choice lasts a year: whoever chose English no longer goes to the Spanish address even with a browser in Spanish.
+4. The choice lasts a year: whoever chose English goes to the English address from one without a language even with a browser in Spanish.
 In: the chosen language and the page to go back to.
 Out: the language choice in the browser; an account's preference is not touched (it belongs to the panel). The panel, the sign-up and the sign-in keep their addresses and still speak the chosen language or, without a choice, the browser's.
-If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the person goes back to the page they came from; if that is not known either, to the home. An address with `/en/` in front, an English address with `/es/` in front (`/es/pricing/`) or a Spanish one that does not exist gives the web's "Page not found", never the panel's application. The old addresses that only lead to another page now (`/company/`, `/marketplace/`, `/documentation/`…) have one address, with no Spanish version. A form sent to an English address is not redirected: it is handled as it is.
+If it fails: a language not on the list changes nothing; a page to go back to that is not erplora.com's is ignored and the person goes back to the page they came from; if that is not known either, to the home. An address with the words of the other language (`/es/pricing/`, `/en/precios/`) or one that does not exist gives the web's "Page not found", never the panel's application. The old addresses that only lead to another page now (`/company/`, `/marketplace/`, `/documentation/`…) have one address, with no version per language. A form sent to an address without a language is not redirected, because what was sent would be lost: it gives "Page not found".
 Involved: none
 
 ### PUBLIC-F14 Search engines and assistants read the web
@@ -385,8 +386,8 @@ Status: done
 Actor: system
 Screen: none
 Steps:
-1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled. No private part lives under `/es/`.
-2. Each page states its own address (canonical) and its pair in the other language: `hreflang` `en`, `es` and `x-default` (the English one), all three in both versions.
+1. The crawling rules give each known search engine and assistant its own group, which keeps the private parts out and lets them into the public web; outside production, nothing may be crawled. No private part lives under `/es/` or `/en/`.
+2. Each page states its own address (canonical) and its pair in the other language: `hreflang` `en`, `es` and `x-default` (the address without a language, which takes each visitor to theirs), all three in both versions.
 3. The sitemap lists the public pages (Compliance, Collaborate and the guides included, each guide with the day of its last update), each active business type and the page of each published app, each at its two addresses and with its pairs; the summary for assistants tells what ERPlora is (a company from Madrid that sells across Spain; also that VeriFactu is included in every plan, Free too, at no extra cost), links the pages that answer what a buyer asks, lists the apps of the live catalogue and the guides, and also links the Spanish address of the pages to start with and of each guide.
 4. The home, pricing, the industries, each app and each guide carry their structured data, in the page's language and with its addresses, with the entry plan's price and the systems it runs on: web, Windows, Linux and Android; the home's description of ERPlora says that VeriFactu is included in every plan, Free too, and the organisation gives as its address only the Community of Madrid and Spain, with no street and no town, and Spain as the area it serves. Each guide carries its article, with its dates, and its frequently asked questions, the same ones read on the page.
 5. Every day, in production, the search engines that take notices (Bing, which ChatGPT search leans on) are told about the sitemap's pages, at both their addresses, so they read them that same day; outside production, none is told.

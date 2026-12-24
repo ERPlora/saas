@@ -1,4 +1,4 @@
-"""What the tests of the home ``/``, the contact page ``/contact/`` and its form ``/contact/submit/``
+"""What the tests of the home ``/``, the contact page ``/en/contact/`` and its form ``/en/contact/submit/``
 (public/landing.py) share: the plans they create, the page they read, the pieces of it they look at and the message
 they post.
 """
@@ -13,9 +13,9 @@ from django.contrib.messages import get_messages
 from hubs.models import Plan
 from public.tests.pages import address
 
-HOME = "/"
-CONTACT = "/contact/"
-SUBMIT = "/contact/submit/"
+HOME = "/en/"
+CONTACT = "/en/contact/"
+SUBMIT = "/en/contact/submit/"
 
 
 def make_plan(slug: str, *, trial_days: int = 0, **fields) -> Plan:

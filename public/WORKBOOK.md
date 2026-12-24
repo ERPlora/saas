@@ -16,7 +16,8 @@ entrar, donde también se crea la cuenta.
 
 - Todo lo que promete lo hace hoy el producto: si algo no existe, la web no lo nombra.
 - El precio que enseña es el que se cobra, sin IVA, con la nota de impuestos al lado.
-- Se lee en inglés o en español; el idioma se elige solo (navegador) o desde el pie de cualquier página.
+- Se lee en español o en inglés; el idioma se elige solo (el del navegador y, si no dice ninguno, el español) o desde
+  el pie de cualquier página.
 
 Quién la usa:
 
@@ -381,13 +382,13 @@ Estado: hecho
 Actor: visitante
 Pantalla: Pie de página
 Pasos:
-1. Cada página tiene una dirección por idioma: la inglesa, la de siempre (`/pricing/`), y la española, con `/es/` delante y sus palabras en español, sin tildes (`/es/precios/`, `/es/caracteristicas/`, `/es/sectores/`, `/es/legal/privacidad/`); los identificadores no se traducen (`/es/apps/sale/`, `/es/sectores/hair_salon/`) y la declaración responsable se llama igual en los dos idiomas. Cada dirección se lee siempre en su idioma, sin mirar el navegador.
-2. Quien entra en una dirección inglesa y prefiere el español (lo eligió antes o, si no eligió, es el idioma de su navegador) va a la española de la misma página. Un buscador no dice idioma y se queda en la inglesa.
+1. Cada página tiene una dirección por idioma: la inglesa, con `/en/` delante (`/en/pricing/`), y la española, con `/es/` delante y sus palabras en español, sin tildes (`/es/precios/`, `/es/caracteristicas/`, `/es/sectores/`, `/es/legal/privacidad/`); los identificadores no se traducen (`/es/apps/sale/`, `/es/sectores/hair_salon/`) y la declaración responsable se llama igual en los dos idiomas. Cada dirección se lee siempre en su idioma, sin mirar el navegador.
+2. Quien entra en una dirección sin idioma (`/`, `/pricing/`) va a la misma página en el suyo, con lo que llevara la dirección detrás: el idioma que eligió antes; si no eligió, el primero de los de su navegador que hable la web; y si no hay ninguno, como un buscador, que no dice idioma, el español.
 3. En el pie de cualquier página pulsa «Español» (o «English»); la misma página vuelve en la dirección de ese idioma, con el idioma activo marcado, y los enlaces de la página llevan a páginas en ese idioma.
-4. La elección dura un año: quien eligió el inglés ya no va a la española aunque su navegador esté en español.
+4. La elección dura un año: quien eligió el inglés va a la inglesa desde una dirección sin idioma aunque su navegador esté en español.
 Entra: el idioma elegido y la página de vuelta.
 Sale: la elección del idioma en el navegador; la preferencia de una cuenta no se toca (es del panel). El panel, el alta y la entrada no cambian de dirección y siguen hablando el idioma elegido o, si no hay elección, el del navegador.
-Si falla: un idioma que no está en la lista no cambia nada; una página de vuelta que no es de erplora.com se ignora y se vuelve a la página de la que se venía; si tampoco se sabe cuál es, a la portada. Una dirección con `/en/` delante, una dirección inglesa con `/es/` delante (`/es/pricing/`) o una española que no existe da «Página no encontrada» de la web, nunca la aplicación del panel. Las direcciones viejas que ya solo llevan a otra página (`/company/`, `/marketplace/`, `/documentation/`…) tienen una sola dirección, sin versión española. Un formulario enviado a una dirección inglesa no se redirige: se atiende tal cual.
+Si falla: un idioma que no está en la lista no cambia nada; una página de vuelta que no es de erplora.com se ignora y se vuelve a la página de la que se venía; si tampoco se sabe cuál es, a la portada. Una dirección con las palabras del otro idioma (`/es/pricing/`, `/en/precios/`) o que no existe da «Página no encontrada» de la web, nunca la aplicación del panel. Las direcciones viejas que ya solo llevan a otra página (`/company/`, `/marketplace/`, `/documentation/`…) tienen una sola dirección, sin versión por idioma. Un formulario enviado a una dirección sin idioma no se redirige, porque perdería lo enviado: da «Página no encontrada».
 Implicados: ninguno
 
 ### PUBLIC-F14 Que buscadores y asistentes lean la web
@@ -395,8 +396,8 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Las reglas de rastreo dan a cada buscador y asistente conocido su grupo, que deja fuera las partes privadas y deja entrar en la web pública; fuera de producción, no se deja rastrear nada. Ninguna parte privada vive bajo `/es/`.
-2. Cada página dice cuál es su dirección (canónica) y cuál es su pareja en el otro idioma: `hreflang` `en`, `es` y `x-default` (la inglesa), las tres en las dos versiones.
+1. Las reglas de rastreo dan a cada buscador y asistente conocido su grupo, que deja fuera las partes privadas y deja entrar en la web pública; fuera de producción, no se deja rastrear nada. Ninguna parte privada vive bajo `/es/` ni `/en/`.
+2. Cada página dice cuál es su dirección (canónica) y cuál es su pareja en el otro idioma: `hreflang` `en`, `es` y `x-default` (la dirección sin idioma, que lleva a cada visitante a la suya), las tres en las dos versiones.
 3. El mapa del sitio lista las páginas públicas (también Cumplimiento, Colabora y las guías, cada guía con el día de su última actualización), cada tipo de negocio activo y la ficha de cada app publicada, cada una en sus dos direcciones y con sus parejas; el resumen para asistentes cuenta qué es ERPlora (una empresa de Madrid que vende en toda España; también que VeriFactu va incluido en todos los planes, también en el gratuito, sin coste aparte), enlaza las páginas que contestan lo que pregunta un comprador, lista las apps del catálogo vivo y las guías, y enlaza también la dirección española de las páginas para empezar y de cada guía.
 4. La portada, los precios, los sectores, cada app y cada guía llevan sus datos estructurados, en el idioma de la página y con sus direcciones, con el precio del plan de entrada y los sistemas en los que funciona: web, Windows, Linux y Android; la descripción de ERPlora de la portada dice que VeriFactu va incluido en todos los planes, también en el gratuito, y la organización da como dirección solo la Comunidad de Madrid y España, sin calle ni localidad, y España como zona a la que da servicio. Cada guía lleva su artículo, con sus fechas, y sus preguntas frecuentes, las mismas que se leen en la página.
 5. Cada día, en producción, se avisa a los buscadores que aceptan avisos (Bing, en el que se apoya la búsqueda de ChatGPT) de las páginas del mapa del sitio, en sus dos direcciones, para que las lean ese mismo día; fuera de producción no se avisa a ninguno.
@@ -871,8 +872,8 @@ Implicados: PUBLIC-F14 (mapa del sitio, resumen para asistentes y datos estructu
 
 ## Lo que NO hace, a propósito
 
-- No tiene direcciones con `/en/` delante: el inglés se lee en la dirección de siempre (`/pricing/`) y solo el español
-  lleva prefijo (`/es/precios/`, PUBLIC-F13).
+- No enseña ninguna página en una dirección sin idioma (`/pricing/`): esa dirección solo lleva a la del idioma del
+  visitante (`/es/precios/`, `/en/pricing/`, PUBLIC-F13).
 - No lleva el plan ni el sector elegidos al alta: todo negocio nace en Gratis y el plan se cambia después.
 - No tiene página de desarrolladores, marketplace de terceros ni puente local: todas las apps son de ERPlora.
 - No cobra ni vende nada en la web pública: el pago está en el panel.

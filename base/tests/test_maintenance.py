@@ -50,36 +50,36 @@ def is_maintenance(response) -> bool:
 
 class TestOff:
     def test_without_a_row_nothing_changes(self, client):
-        assert get(client, "/").status_code == 200
+        assert get(client, "/en/").status_code == 200
 
     def test_with_the_switch_off_nothing_changes(self, client):
         SiteSettings.objects.create(maintenance_mode=False)
 
-        assert get(client, "/").status_code == 200
+        assert get(client, "/en/").status_code == 200
         assert get(client, "/launch").status_code == 200
 
 
 @pytest.mark.usefixtures("maintenance")
 class TestOnForAVisitor:
-    @pytest.mark.parametrize("path", ["/", "/pricing/", "/launch", "/dashboard/account/profile", "/hub-login/?hub=a"])
+    @pytest.mark.parametrize("path", ["/en/", "/en/pricing/", "/launch", "/dashboard/account/profile", "/hub-login/?hub=a"])
     def test_every_page_is_the_maintenance_page(self, client, path):
         response = get(client, path)
 
         assert is_maintenance(response), path
 
     def test_it_asks_to_come_back_and_is_never_cached(self, client):
-        response = get(client, "/")
+        response = get(client, "/en/")
 
         assert response["Retry-After"] == "300"
         assert "no-store" in response["Cache-Control"]
 
     def test_the_page_says_so_in_english(self, client):
-        page = get(client, "/", HTTP_ACCEPT_LANGUAGE="en").content.decode()
+        page = get(client, "/en/").content.decode()
 
         assert "503 · Maintenance" in page
         assert "We will be back soon" in page
         assert "We are improving ERPlora. Come back in a few minutes; your data is safe." in page
-        assert 'href="/"' in page
+        assert 'href="/en/"' in page
 
     def test_the_page_says_so_in_spanish(self, client):
         page = get(client, "/es/").content.decode()
@@ -94,7 +94,7 @@ class TestOnForAVisitor:
         maintenance.save()
         cache.clear()
 
-        english = get(client, "/", HTTP_ACCEPT_LANGUAGE="en").content.decode()
+        english = get(client, "/en/").content.decode()
         spanish = get(client, "/es/").content.decode()
 
         assert "Back at 14:00 CET." in english
@@ -106,7 +106,7 @@ class TestOnForAVisitor:
         maintenance.save()
         cache.clear()
 
-        page = get(client, "/", HTTP_ACCEPT_LANGUAGE="en").content.decode()
+        page = get(client, "/en/").content.decode()
 
         assert '<script>alert("x")</script>' not in page
         assert "&lt;script&gt;" in page
@@ -190,7 +190,7 @@ class TestTheStaff:
             django_user_model.objects.create_user(email="staff@example.com", password="x", is_staff=True)
         )
 
-        assert get(client, "/").status_code == 200
+        assert get(client, "/en/").status_code == 200
         assert get(client, "/launch").status_code == 200
 
     def test_an_inactive_staff_account_does_not(self, client, django_user_model):
@@ -199,28 +199,28 @@ class TestTheStaff:
         staff.is_active = False
         staff.save()
 
-        assert is_maintenance(get(client, "/"))
+        assert is_maintenance(get(client, "/en/"))
 
 
 class TestTheSwitch:
     def test_turning_it_on_applies_at_once_on_this_task_and_the_others(self, client, django_capture_on_commit_callbacks):
         site = SiteSettings.objects.create()
-        assert get(client, "/").status_code == 200
+        assert get(client, "/en/").status_code == 200
 
         with django_capture_on_commit_callbacks(execute=True):
             site.maintenance_mode = True
             site.save()
 
-        assert is_maintenance(get(client, "/"))
+        assert is_maintenance(get(client, "/en/"))
 
     def test_turning_it_off_applies_at_once(self, client, maintenance, django_capture_on_commit_callbacks):
-        assert is_maintenance(get(client, "/"))
+        assert is_maintenance(get(client, "/en/"))
 
         with django_capture_on_commit_callbacks(execute=True):
             maintenance.maintenance_mode = False
             maintenance.save()
 
-        assert get(client, "/").status_code == 200
+        assert get(client, "/en/").status_code == 200
 
     def test_it_is_read_once_and_kept_a_minute(self, client, django_assert_num_queries):
         SiteSettings.objects.create()
@@ -241,7 +241,7 @@ class TestTheSwitch:
         monkeypatch.setattr(queries, "_read_maintenance", unreadable)
 
         with caplog.at_level(logging.WARNING, logger="base.queries"):
-            response = get(client, "/")
+            response = get(client, "/en/")
 
         assert response.status_code == 200
         assert "base.maintenance_unreadable" in caplog.text

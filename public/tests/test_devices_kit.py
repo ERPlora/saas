@@ -1,4 +1,4 @@
-"""``/devices/``: the photo of the kit next to the title and the ERPlora dock (public/devices.py, PUBLIC-F39).
+"""``/en/devices/``: the photo of the kit next to the title and the ERPlora dock (public/devices.py, PUBLIC-F39).
 
 The photo is the point of sale as we use it, a transparent WebP that the page declares at its real size. The dock
 is our own stand, the one in the photo: it shows its price without VAT and that it is coming, and it cannot be
@@ -23,7 +23,7 @@ from public.tests.template_messages import template_messages
 
 pytestmark = pytest.mark.django_db
 
-PATH = "/devices/"
+PATH = "/en/devices/"
 STATIC = Path(settings.BASE_DIR) / "public" / "static"
 KIT_TEMPLATE = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "devices" / "_kit.html"
 KIT_ALT = {

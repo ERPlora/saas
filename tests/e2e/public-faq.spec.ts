@@ -39,8 +39,8 @@ async function openAnswer(page: Page) {
 }
 
 for (const [flow, path] of [
-  ['PUBLIC-F02', '/pricing/'],
-  ['PUBLIC-F05', '/industries/hair_salon/'],
+  ['PUBLIC-F02', '/en/pricing/'],
+  ['PUBLIC-F05', '/en/industries/hair_salon/'],
 ] as const) {
   test(`${flow} an open answer lines up with its question on ${path}`, async ({ page }) => {
     const clean = await watch(page);

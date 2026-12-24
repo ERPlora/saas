@@ -1,4 +1,4 @@
-"""The templates of ``/pricing/``: the shared UI patterns they use, and a Spanish entry for every message they
+"""The templates of ``/en/pricing/``: the shared UI patterns they use, and a Spanish entry for every message they
 and public/pricing.py show."""
 
 from __future__ import annotations

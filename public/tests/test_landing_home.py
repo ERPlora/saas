@@ -1,10 +1,10 @@
 """The home ``/`` (public/landing.py): the doors of its hero and closing band, its apps blocks and its JSON-LD.
 
-* «Try the demo» in the hero and the closing band leads to ``/demo/`` (public/demo.py); the hero has three doors:
+* «Try the demo» in the hero and the closing band leads to ``/en/demo/`` (public/demo.py); the hero has three doors:
   sign-up, the demo and downloads.
 * One grid of apps: its twelve cards are the first ``listed`` apps by section and name (``apps.app.list``), counted
   as one catalogue, each painted once; without any listed app the apps blocks are omitted. The cards link to the
-  store filtered by section (``/apps/?category=``).
+  store filtered by section (``/en/apps/?category=``).
 * The ecosystem section is our own catalogue, with no marketplace and no third party, and every plan includes all the
   apps: the home sells no tier of apps, the paid plans add devices, capacity and quotas.
 """
@@ -40,7 +40,7 @@ def test_the_hero_keeps_the_sign_up_and_the_downloads(client):
 
 
 def test_the_home_offers_the_demo_in_the_hero_and_the_closing_band(client):
-    """The hero's third door and the closing band's second, both to ``/demo/``."""
+    """The hero's third door and the closing band's second, both to ``/en/demo/``."""
     html = html_of(client)
     hero = html.split("</section>")[0]
     closing = html.split("Start today")[-1]
@@ -258,7 +258,7 @@ def test_there_is_an_organization_with_name_url_and_logo(client):
     organization = of_type(json_ld_blocks(html_of(client)), "Organization")
 
     assert organization["name"] == "ERPlora"
-    assert organization["url"] == "https://testserver/"
+    assert organization["url"] == "https://testserver/en/"
     assert organization["logo"].startswith("https://testserver/")
 
 

@@ -1,4 +1,4 @@
-"""The pages of the plans on sale, ``/pricing/`` and ``/pricing/<slug>/``: their routes, what the index lists and
+"""The pages of the plans on sale, ``/en/pricing/`` and ``/en/pricing/<slug>/``: their routes, what the index lists and
 never says, the internal plans no visitor sees, the empty state and the detail page.
 
 * ``Plan.objects.public()`` is pinned by ``hubs/tests/test_plan_list.py``; here, what the pages show of it.
@@ -34,13 +34,13 @@ pytestmark = [pytest.mark.django_db]
 
 
 def test_the_routes():
-    assert reverse("public:pricing") == "/pricing/"
-    assert reverse("public:pricing_detail", args=["starter"]) == "/pricing/starter/"
+    assert reverse("public:pricing") == "/en/pricing/"
+    assert reverse("public:pricing_detail", args=["starter"]) == "/en/pricing/starter/"
 
 
 def test_the_pages_only_answer_safe_methods(client, seeded):
     assert client.post(INDEX).status_code == 405
-    assert client.post("/pricing/starter/").status_code == 405
+    assert client.post("/en/pricing/starter/").status_code == 405
 
 
 # --- The index page ---------------------------------------------------------------------------
@@ -259,7 +259,7 @@ def test_the_catalogue_promises_no_trial_and_points_to_the_free_plan(client, see
 def test_the_detail_shows_the_plan_its_price_its_features_and_its_trial(client, seeded):
     # The dormant trial, on: no plan carries one, but staff may give one in the admin.
     Plan.objects.filter(slug="starter").update(trial_period_days=15)
-    response = get(client, "/pricing/starter/")
+    response = get(client, "/en/pricing/starter/")
     html = response.content.decode()
 
     assert response.context["plan"]["slug"] == "starter"
@@ -272,7 +272,7 @@ def test_the_detail_shows_the_plan_its_price_its_features_and_its_trial(client, 
 
 
 def test_the_detail_offers_the_other_plans_with_their_links(client, seeded):
-    html = html_of(client, "/pricing/starter/")
+    html = html_of(client, "/en/pricing/starter/")
 
     assert f'href="{reverse("public:pricing_detail", args=["standard"])}"' in html
 
@@ -290,16 +290,16 @@ def test_the_detail_sends_a_visitor_to_sign_up_and_a_customer_to_the_launcher(
 ):
     from accounts.handoff import LAUNCHER
 
-    html = html_of(client, "/pricing/starter/")
+    html = html_of(client, "/en/pricing/starter/")
     assert 'href="/launch"' in html
     assert "/accounts/login/" not in html
 
     client.force_login(django_user_model.objects.create_user(email="ana@example.com"))
-    assert f'href="{LAUNCHER}"' in html_of(client, "/pricing/starter/")
+    assert f'href="{LAUNCHER}"' in html_of(client, "/en/pricing/starter/")
 
 
 def test_the_detail_in_spanish(client, seeded):
-    html = html_of(client, "/pricing/starter/", language="es")
+    html = html_of(client, "/en/pricing/starter/", language="es")
 
     assert "Qué incluye" in html
     assert "/ mes por hub" in html

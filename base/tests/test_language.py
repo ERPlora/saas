@@ -86,7 +86,7 @@ class TestWithoutTheAccount:
         assert (response.json()["language"], response.json()["account_language"]) == ("es", None)
 
     def test_the_public_web_keeps_its_switchers_cookie(self, ana):
-        response = client_for(ana, cookie="en").get("/", HTTP_HOST=HOST)
+        response = client_for(ana, cookie="en").get("/en/", HTTP_HOST=HOST)
 
         assert response.status_code == 200
         assert response["Content-Language"] == "en"

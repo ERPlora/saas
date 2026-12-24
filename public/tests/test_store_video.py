@@ -1,4 +1,4 @@
-"""The video of an app on its public page, ``/apps/<id>/`` (PUBLIC-F23).
+"""The video of an app on its public page, ``/en/apps/<id>/`` (PUBLIC-F23).
 
 The Hub registers each app's YouTube video by language (``apps.app.get`` gives the reader's). The page asks Google for
 nothing: the server writes a plain link to YouTube, which ``frontend/app-videos.ts`` replaces with the very player of the

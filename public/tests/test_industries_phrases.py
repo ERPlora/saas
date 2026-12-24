@@ -1,4 +1,4 @@
-"""``/industries/<slug>/`` names its business type inside a sentence with the type's phrase, never its label.
+"""``/en/industries/<slug>/`` names its business type inside a sentence with the type's phrase, never its label.
 
 The taxonomy's label is written to be picked from a list («Servicios IT», «Instalador (Fontanero, Electricista,
 Clima)»), so lowercasing it into «Software TPV y ERP para tu …» wrote «tu servicios it» or «for a installer». Each

@@ -1,4 +1,4 @@
-"""Above the plans on sale of ``/pricing/``: no dedicated infrastructure nor an offer by contact, only the
+"""Above the plans on sale of ``/en/pricing/``: no dedicated infrastructure nor an offer by contact, only the
 upgrade-only plans, under «More capacity»."""
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ pytestmark = [pytest.mark.django_db]
 
 # --- Nothing above the plans: no dedicated infrastructure ------------------------------------------
 
-CONTACT = "/contact/"
+CONTACT = "/en/contact/"
 
 
 def test_the_page_offers_no_dedicated_infrastructure(client, seeded):

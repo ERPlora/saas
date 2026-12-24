@@ -1,7 +1,8 @@
 """``/robots.txt`` and ``/llms.txt`` of the public web.
 
-Both are machine-facing English files, not interface text: they are not translated. llms.txt also lists the
-Spanish address of the pages to start with, so a model asked in Spanish cites the Spanish page.
+Both are machine-facing English files, not interface text: they are not translated, whatever language the client
+asks for. llms.txt links each page at its English address and also lists the Spanish address of the pages to start
+with, so a model asked in Spanish cites the Spanish page.
 """
 
 from __future__ import annotations
@@ -115,7 +116,15 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
 
     The private half is absent by construction: nothing below names a URL that is not public.
     """
-    base = f"https://{request.get_host()}"
+    with translation.override("en"):
+        text = _llms_text(f"https://{request.get_host()}")
+    return HttpResponse(
+        text, content_type="text/plain; charset=utf-8", headers={"Content-Language": "en"}
+    )
+
+
+def _llms_text(base: str) -> str:
+    """The text of ``/llms.txt``, its addresses in the active language but for the Spanish section's."""
     lines = [
         "# ERPlora",
         "",
@@ -145,7 +154,7 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         lines.append("")
     lines += apps_section
     lines += _spanish_section(base)
-    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+    return "\n".join(lines)
 
 
 def _spanish_section(base: str) -> list[str]:

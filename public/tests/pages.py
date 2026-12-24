@@ -15,7 +15,7 @@ CATALOG = Path(settings.BASE_DIR) / "public" / "locale" / "es" / "LC_MESSAGES" /
 
 def address(path: str, language: str) -> str:
     """``path`` (an address of the public web) at its address in ``language``: Spanish under ``/es/``, in Spanish
-    words (``/pricing/`` is ``/es/precios/``)."""
+    words (``/en/pricing/`` is ``/es/precios/``)."""
     return in_language(path, language)
 
 

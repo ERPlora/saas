@@ -1,9 +1,9 @@
-"""``/industries/`` and ``/industries/<slug>/``: the business types the product serves.
+"""``/en/industries/`` and ``/en/industries/<slug>/``: the business types the product serves.
 
 The pages read the taxonomy of ``hubs`` through ``hubs.sector.list`` and ``hubs.business_type.list``; the tests
 create the rows with the ORM of ``hubs``. The apps block reads ``apps.app.list`` with the business type's
 ``vertical``: ONE list, «apps made for your <business>»; without a vertical there is no block. The onward links point
-at ``/pricing/``, ``/apps/`` (the store), ``/features/`` and ``/compliance/``. The cards are the ``ep-*`` partials,
+at ``/en/pricing/``, ``/en/apps/`` (the store), ``/en/features/`` and ``/en/compliance/``. The cards are the ``ep-*`` partials,
 so the «real link, not an undeclared slot» check looks for the ``<a class="ep-feature-card">`` itself.
 
 The price of the entry plan comes from ``Plan`` through ``hubs.plan.list`` (``public`` imports no model): the
@@ -58,7 +58,7 @@ def test_the_index_lists_every_active_business_type_with_a_link_to_its_page(
 
     assert response.status_code == 200
     main = _main(response.content.decode())
-    assert 'href="/industries/hair_salon/"' in main
+    assert 'href="/en/industries/hair_salon/"' in main
     assert "Hair salon" in main
     assert "Retired type" not in main
     assert response.context["total_count"] == 1
@@ -136,10 +136,10 @@ def test_without_business_types_the_index_says_so(client):
 def test_the_index_closes_with_the_store_and_contact(client, sector, salon):
     main = _main(client.get(INDEX, HTTP_HOST=HOST).content.decode())
 
-    assert 'href="/apps/"' in main, (
+    assert 'href="/en/apps/"' in main, (
         "the CTA that pointed at the marketplace now opens the store"
     )
-    assert 'href="/contact/"' in main
+    assert 'href="/en/contact/"' in main
     assert "marketplace" not in main.lower()
 
 

@@ -163,7 +163,7 @@ VALKEY_DOWN = {
 
 
 @pytest.mark.usefixtures("cookie_groups")
-@pytest.mark.parametrize("path", ["/", "/cookies/", "/apps/"])
+@pytest.mark.parametrize("path", ["/en/", "/en/cookies/", "/en/apps/"])
 @override_settings(CACHES=VALKEY_DOWN)
 def test_with_valkey_down_the_public_pages_still_answer(client, path):
     """The banner's tags read the cookie groups through the cache on every public page: with
