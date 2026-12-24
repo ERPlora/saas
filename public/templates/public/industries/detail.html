@@ -4,7 +4,8 @@
   /industries/<slug>/ (public/industries.py, detail):
   - the H1 is the buyer's literal question and the lead its answer; the view computes both so the
     title and the JSON-LD say exactly the same, and the meta description is the lead's first
-    sentence (industry.summary), which a search result shows whole;
+    sentence (industry.summary), which a search result shows whole. The business type's own
+    description, when it has one, is the hero's small print;
   - the JSON-LD is serialised in the view (public/structured_data.py), never written here;
   - ONE block of apps, the listed apps of the business type's vertical. They are the apps made for
     that business, not apps it comes with: every business is born with every app off, so the block
@@ -14,8 +15,9 @@
   - the FAQ renders the same list as the FAQPage JSON-LD (public.industry_copy.faq_items), with the
     bare ion-accordion of /pricing/;
   - the FAQ's heading and the closing band name the business type inside their sentence, as the headline does;
-  - the onward links are /pricing/, /apps/, /features/ and /compliance/. The page is pan-European:
-    it names no country's tax law.
+  - the onward links are /pricing/, /apps/, /features/ and /compliance/, with the sentence of
+    /pricing/ under them that VeriFactu comes with every plan; the FAQ asks /pricing/'s VeriFactu
+    question. No other law is named.
 {% endcomment %}
 
 {% block title %}{{ industry.headline }} · ERPlora{% endblock %}
@@ -29,7 +31,7 @@
 {% endblock %}
 
 {% block page_content %}
-  {% include "public/partials/page_hero.html" with hero_eyebrow=industry.sector_name hero_title=industry.headline hero_description=industry.lead %}
+  {% include "public/partials/page_hero.html" with hero_eyebrow=industry.sector_name hero_title=industry.headline hero_description=industry.lead hero_note=industry.description %}
 
   {% if apps %}
   <section class="ep-section--compact ep-section--soft ep-section--divider">
@@ -102,6 +104,7 @@
         {% include "public/components/feature_card.html" with icon="lucide:layout-dashboard" heading=features_heading body=features_body href=features_url %}
         {% include "public/components/feature_card.html" with icon="lucide:shield-check" heading=compliance_heading body=compliance_body href=compliance_url %}
       </div>
+      {% include "public/partials/_verifactu_included.html" with class="mt-8 text-center text-sm font-medium" %}
     </div>
   </section>
 

@@ -13,13 +13,16 @@
   staff have not written yet is «your business»;
 * the point of sale is offered only to a business that uses one: a page whose template's apps leave it out (an
   accountancy, an installer) sells the rest of the ERP;
-* the taxonomy's icons are data: one that is not baked into the public icons paints the default.
+* the taxonomy's icons are data: one that is not baked into the public icons paints the default;
+* the business type's own description from the taxonomy, when it has one, is the small print under the lead: it is
+  what sets apart two types of the same vertical (a bar and a pub), whose copy is otherwise the same.
 
 The structure is the one market references converge on: the buyer's literal question as the
 ``<h1>``, the answer in the lead, the live price, an FAQ marked up from the same list it renders,
 and links onward.
 
-Pan-European by contract: these pages describe the sector, never one country's tax law.
+The only law these pages name is VeriFactu, with the sentence and the FAQ entry of ``/pricing/``, never copy of their
+own.
 """
 
 from __future__ import annotations
@@ -223,6 +226,7 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
                 "headline": _headline(subject, offer),
                 "summary": answer,
                 "lead": lead,
+                "description": business_type.description,
                 "sector_name": sector.name if sector else "",
             },
             "apps": apps,

@@ -78,16 +78,16 @@ def test_a_free_entry_plan_is_announced_as_free_in_the_lead():
     assert "The Free plan is free and permanent, with no card." in _lead(_answer("bar", "tables"), 3, FREE_PLAN)
 
 
-def test_the_faq_answers_fit_price_start_devices_and_change_in_that_order():
+def test_the_faq_answers_fit_price_verifactu_start_devices_and_change_in_that_order():
     keys = [item["key"] for item in faq_items("bar", _apps("sale", "table"), PAID_PLAN)]
 
-    assert keys == ["fit", "price", "start", "devices", "change"]
+    assert keys == ["fit", "price", "verifactu", "start", "devices", "change"]
 
 
 def test_without_a_plan_the_faq_asks_nothing_about_the_price():
     keys = [item["key"] for item in faq_items("bar", [], None)]
 
-    assert keys == ["fit", "start", "devices", "change"]
+    assert keys == ["fit", "verifactu", "start", "devices", "change"]
 
 
 def test_the_start_answer_ends_by_saying_how_apps_turn_on():
