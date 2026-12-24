@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:281479fd9e98c754569dc0826fb83afdd526bccb5a29272a20617a11f08d641e -->
+<!-- generated from WORKBOOK.md sha256:e2b2252272d4f4cc30dfa950ebfb55edb0c9bad4e7a7053fa766bf81c3d8d0c4 -->
 
 ## What it is for and who it is for
 
@@ -307,7 +307,7 @@ Actor: visitor
 Screen: Security, Plans and prices, Home, About us
 Steps:
 1. The person reads what Security, the pricing FAQ, the home and About us say about access, data and availability.
-2. They read what works today: server sessions in secure cookies, a one-time code to enter the business, sign-in with Google, salted password hashing, encryption in transit and at rest, HTTPS only with TLS 1.2 or 1.3, AWS in Ireland with its web firewall, continuous backups from which the data of any moment of the last 14 days is recovered, keeping what was already sent to the tax agency, and high availability.
+2. They read what works today: server sessions in secure cookies, a one-time code to enter the business, sign-in with Google, salted password hashing, encryption in transit and at rest, HTTPS only with TLS 1.2 or 1.3, post-quantum encryption on the connection with the browsers that support it, AWS in Ireland with its web firewall, continuous backups from which the data of any moment of the last 14 days is recovered, keeping what was already sent to the tax agency, and high availability.
 3. To "Where is my data stored?" the answer is the European Union, on Amazon Web Services, in its Ireland region; of the AI it says only "The AI has no direct access to the database.", without naming which AI it is, who serves it or where, which the privacy policy says; and the link "Read the privacy policy". The home says the same of the AI, in its "AI assistant" cell, and nothing else.
 In: nothing; the pages' text, checked against the infrastructure and the privacy policy.
 Out: nothing saved.
