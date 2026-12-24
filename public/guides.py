@@ -98,6 +98,12 @@ GUIDES: tuple[Guide, ...] = (
         date(2026, 12, 24),
         date(2026, 12, 24),
     ),
+    Guide(
+        "booksy-fresha-alternatives",
+        _("guides/booksy-fresha-alternatives/"),
+        date(2026, 12, 24),
+        date(2026, 12, 24),
+    ),
 )
 
 
