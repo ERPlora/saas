@@ -63,10 +63,12 @@ RUN rm -rf packages \
 
 # 3. Runtime: read-only code owned by root, run as uid 10001; only /tmp needs to be writable.
 FROM ${PYTHON_IMAGE}
-# WeasyPrint (live.pdf, a list's PDF): Pango and HarfBuzz's subsetter, as its documentation lists them for Debian;
-# DejaVu, the fonts the page prints with (the image has none).
+# WeasyPrint (live.pdf, a list's PDF): Pango and HarfBuzz's subsetter, as its documentation lists them for Debian.
+# The fonts (the image has none): DejaVu, what the page prints with; emoji; and WenQuanYi Micro Hei, Chinese, Japanese
+# and Korean in 5 MB (Noto CJK takes 90).
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
+    && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
+        fonts-dejavu-core fonts-noto-color-emoji fonts-wqy-microhei \
     && rm -rf /var/lib/apt/lists/*
 # TLS verify-full against Aurora (DB_SSLROOTCERT).
 ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/certs/rds-global-bundle.pem

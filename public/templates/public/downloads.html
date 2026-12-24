@@ -40,7 +40,8 @@
               <li class="flex gap-2 items-start"><span class="text-success mt-1">{% icon "lucide:check" size=14 %}</span><span>{% trans "All apps included, VeriFactu ready" %}</span></li>
               <li class="flex gap-2 items-start"><span class="text-success mt-1">{% icon "lucide:check" size=14 %}</span><span>{% trans "Managed database, replicated across several European data centres, with continuous backups: recover your data from any moment of the last 14 days, and what was already sent to the tax agency is kept" %}</span></li>
             </ul>
-            {% button href="/launch" label=_("Start free") block=True end_icon="lucide:arrow-right" icon_size=15 extra_class="mt-auto" %}
+            {% sign_up_url as sign_up %}
+            {% button href=sign_up label=_("Start free") block=True end_icon="lucide:arrow-right" icon_size=15 extra_class="mt-auto" %}
           </ion-card-content>
         </ion-card>
 

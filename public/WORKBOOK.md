@@ -11,8 +11,8 @@ Estado de la app: completa (2026-11-01)
 ## Para qué sirve y para quién
 
 La web pública es el escaparate de ERPlora y la puerta del alta. Explica el producto con datos vivos (los planes y
-sus precios salen de los mismos planes que se cobran; las apps, del catálogo publicado) y lleva a la pantalla de
-entrar, donde también se crea la cuenta.
+sus precios salen de los mismos planes que se cobran; las apps, del catálogo publicado) y lleva a la
+pantalla de crear la cuenta.
 
 - Todo lo que promete lo hace hoy el producto: si algo no existe, la web no lo nombra.
 - El precio que enseña es el que se cobra, sin IVA, con la nota de impuestos al lado.
@@ -238,7 +238,7 @@ Pantalla: Planes y precios
 Pasos:
 1. La persona abre «Precios» (en el buscador, «Precios del TPV y ERP con VeriFactu») y ve «Precios del TPV y ERP.», con «Empieza gratis y crece cuando lo necesites.» debajo, que todos los planes incluyen todas las apps, y una tarjeta por plan con el que se puede empezar (Gratis, Starter y Standard), con el precio mensual por hub, sus características, cuántas apps se pueden tener activadas a la vez («Hasta 20 apps activadas a la vez»; sin tope, o con un tope al que no llega el catálogo, «Todas las apps activadas a la vez», y en la tabla, «Ilimitadas»), los mensajes al mes del asistente y, en los planes que lo incluyen, «Dominio propio para tu web (www.tunegocio.com)». Debajo de las tarjetas, una sola vez en la página y no en cada tarjeta, «VeriFactu incluido en todos los planes, también en el gratuito, sin coste aparte.» con «Lee nuestra declaración responsable», que abre la declaración responsable; después, la nota del IVA.
 2. Si el plan tiene precio anual, la tarjeta dice el precio del año y los meses que ahorra («≈ 299,90 €/año · 2 meses gratis»), calculados de los dos precios; si todos los planes de pago ahorran lo mismo, la cabecera lo dice una vez («Paga el año y llévate 2 meses gratis.»).
-3. Más abajo, «Más capacidad»: los planes de mejora (hoy Pro, Enterprise y Max), cada uno con su precio mensual y anual, su descripción y sus características, y «Disponible al pasar a Starter» en lugar del botón de alta; un solo botón, «Empieza gratis y mejora cuando quieras», lleva a la pantalla de entrar.
+3. Más abajo, «Más capacidad»: los planes de mejora (hoy Pro, Enterprise y Max), cada uno con su precio mensual y anual, su descripción y sus características, y «Disponible al pasar a Starter» en lugar del botón de alta; un solo botón, «Empieza gratis y mejora cuando quieras», lleva al alta (PUBLIC-F11).
 4. Después, la tabla de lo incluido en cada plan (también los de mejora), con las apps activadas a la vez de cada uno, el mismo tope que aplica el Hub («Ilimitadas» sin tope), y su «Dominio propio» («Para tu web» o «No incluido»), con la frase de que cada plan se cobra por hub y un hub cubre todos los dispositivos y usuarios; y las preguntas frecuentes, donde la de cambiar de plan explica que bajar no apaga ninguna app: con más apps activadas que el tope nuevo, se quedan activadas y no se pueden activar más hasta estar por debajo, y la del IVA («¿Estos precios llevan el IVA incluido?») dice que los precios son sin IVA y que, por ahora, solo se vende a quien se factura en España: el IVA sale de la dirección de facturación; península y Baleares suman el 21 %; Canarias, Ceuta y Melilla van sin IVA y solo a empresas y profesionales, que dan su NIF y declaran ellas el IGIC o el IPSI; y la de VeriFactu («¿VeriFactu se paga aparte?») responde que no: viene con todos los planes, también con el gratuito, y, una vez configurado, cada factura y cada tique se registra, lleva su código QR y se envía a la AEAT, salvo en el País Vasco y Navarra, que tienen sus propios sistemas. Nada se ofrece por contacto.
 Entra: los planes a la venta, también los de mejora (activos y no internos), en el orden que les da el personal.
 Sale: nada guardado; los datos estructurados de las preguntas frecuentes, salidos de la misma lista que el desplegable.
@@ -252,7 +252,7 @@ Pantalla: Detalle de un plan
 Pasos:
 1. La persona llega a la página de un plan (por su dirección o desde «Otros planes» de otro plan).
 2. Ve el nombre, la descripción, el precio mensual por hub con la nota de IVA y «Qué incluye», con las apps que se pueden tener activadas a la vez y, si el plan lo incluye, el dominio propio para su web.
-3. Pulsa «Comenzar» y llega a la pantalla de entrar, donde también se crea la cuenta (PUBLIC-F11); «Otros planes» lleva a los demás planes a la venta.
+3. Pulsa «Comenzar» y llega al alta (PUBLIC-F11); «Otros planes» lleva a los demás planes a la venta.
 Entra: el plan por su identificador.
 Sale: nada guardado.
 Si falla: un plan interno, retirado, de mejora o que no existe da «Página no encontrada». «Qué incluye» es la lista del plan sin las filas que solo son una línea separadora.
@@ -355,10 +355,10 @@ Estado: hecho
 Actor: visitante
 Pantalla: Portada, Planes y precios, Detalle de un plan, Sectores, Características, Cumplimiento
 Pasos:
-1. La persona pulsa «Empieza gratis» (cabecera, portada, sectores, características) «Empezar» (tarjetas de plan de pago) o «Comenzar» (detalle de un plan) en cualquier página. El botón responde desde el primer momento, aunque la página no haya terminado de cargar, y se puede abrir en otra pestaña: es un enlace, como todos los botones de la web pública que llevan a otra página.
-2. Llega a la pantalla de entrar de erplora.com, donde también se crea la cuenta.
+1. La persona pulsa «Empieza gratis» (cabecera, portada, sectores, características), «Empezar» (tarjetas de plan de pago) o «Comenzar» (detalle de un plan) en cualquier página. El botón responde desde el primer momento, aunque la página no haya terminado de cargar, y se puede abrir en otra pestaña: es un enlace, como todos los botones de la web pública que llevan a otra página.
+2. Llega a la entrada de erplora.com, abierta ya en la pestaña de crear la cuenta (ACCOUNTS-F01).
 3. Crea la cuenta y su negocio, que nace en el plan Gratis; el plan de pago se elige después, desde el panel.
-Entra: nada: el botón no lleva parámetros.
+Entra: nada: el botón solo dice que se abra la pestaña de crear la cuenta.
 Sale: nada en la web; la cuenta y el negocio los crea el alta.
 Si falla: la tarjeta del plan gratuito y su fila en la tabla de planes dicen «Empieza gratis» y las de un plan de pago «Empezar», porque todo negocio empieza en Gratis. Elegir un plan o un sector en la web no lo preselecciona en el alta. En el móvil, los enlaces de la cabecera están en el menú de las tres rayas, que se abre desde el primer momento, aunque la página no haya terminado de cargar o su script no llegue nunca. Con el menú abierto, el tabulador da la vuelta dentro de él y la página de detrás no se alcanza hasta cerrarlo, con la cruz, el fondo o Esc.
 Implicados: accounts (la entrada y el alta), hubs (el negocio en Gratis)
@@ -519,7 +519,7 @@ Pasos:
 1. Al pulsar una app se abre su ficha en «Resumen», con su vídeo si lo tiene (PUBLIC-F38), su descripción y, si necesita otras, «Apps necesarias», cada una enlazada a su ficha y con su acceso.
 2. Si la app tiene documentación, la pestaña «Documentación» la enseña con sus diagramas; si solo existe en español, lo avisa con «Esta documentación solo está disponible en español.».
 3. Cada tarea de la documentación que tiene vídeos cortos los enseña debajo de su título, uno tras otro: los mismos que la ayuda de la app enseña junto a esa tarea dentro del negocio, en el idioma de la página o, si no los hay, en español, con el mismo reproductor que el vídeo de la ficha (PUBLIC-F38): no se pide nada a YouTube hasta pulsar uno.
-4. «Empieza gratis» lleva a la entrada; quien ya tiene cuenta va a su panel.
+4. «Empieza gratis» lleva al alta (PUBLIC-F11); quien ya tiene cuenta va a su panel.
 Entra: la app del catálogo, su documentación y los vídeos de sus tareas.
 Sale: nada guardado.
 Si falla: una app que no existe o no está publicada da «Página no encontrada»; una app sin documentación no tiene esa pestaña; una tarea sin vídeo se queda con su texto, sin hueco; sin conexión o sin reproductor, cada vídeo se comporta como el de la ficha (PUBLIC-F38).

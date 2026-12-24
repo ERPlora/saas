@@ -84,8 +84,8 @@ def test_the_table_signs_up_on_the_plans_on_sale_and_says_when_the_others_open(c
     signable, upgrades = table.split(f'<td colspan="{COLUMNS}">More capacity</td>', 1)
 
     assert groups == ["Plans · sign up directly", "More capacity"]
-    assert signable.count('href="/launch"') == 3
-    assert 'href="/launch"' not in upgrades
+    assert signable.count('href="/launch?tab=signup"') == 3
+    assert 'href="/launch?tab=signup"' not in upgrades
     assert upgrades.count("Available once you are on Starter") == 3
     for amount in ("€109.99", "€209.99", "€419.99"):
         assert amount in upgrades, amount
@@ -208,7 +208,7 @@ def test_more_capacity_has_one_call_to_action_to_start_free(client, seeded):
     buttons = re.findall(r'<a class="ep-button[^"]*" href="([^"]*)">(.*?)</a>', section, re.S)
 
     assert len(buttons) == 1
-    assert buttons[0][0] == "/launch"
+    assert buttons[0][0] == "/launch?tab=signup"
     assert "Start free and upgrade whenever you want" in buttons[0][1]
 
 
@@ -259,7 +259,7 @@ def test_the_plans_to_sign_up_on_stay_as_they_were(client, seeded):
     assert re.findall(r'<div class="ep-pricing-card__name">(.*?)</div>', signable) == ["Free", "Starter", "Standard"]
     assert len(CARD_START.split(signable)[1:]) == 3
     for card in CARD_START.split(signable)[1:]:
-        assert re.search(r'<a class="ep-button[^"]*" href="/launch">', card_foot(card))
+        assert re.search(r'<a class="ep-button[^"]*" href="/launch\?tab=signup">', card_foot(card))
         assert "Available once you are on Starter" not in card
     assert painted_prices(signable) == {"Free": Decimal("0"), "Starter": Decimal("29.99"), "Standard": Decimal("54.99")}
 
