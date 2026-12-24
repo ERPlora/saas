@@ -7,6 +7,8 @@ name: test
 # every night, nightly.yml). Called by deploy.yml (pushes to main and pre) and ci.yml (every
 # other branch) as the job `test`: the job `test` below waits for the four, and its check,
 # `test / test`, is the one main and pre require.
+# Every job runs on ERPlora's self-hosted runners: the repository is private, and once the organization's
+# Actions budget is spent GitHub refuses a job on its own machines without starting it (tests/test_ci_runners.py).
 
 on:
   workflow_call:
@@ -16,8 +18,9 @@ permissions:
 
 jobs:
   python:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    runs-on: [self-hosted, linux, x64]
+    # 9 minutes on GitHub's machines; on a self-hosted runner shared with other work, a cap of 30 cut it at 97 %.
+    timeout-minutes: 45
     permissions:
       contents: read
     services:
@@ -70,7 +73,7 @@ jobs:
       - run: uv run --locked pytest -q -n 4
 
   frontend:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 30
     permissions:
       contents: read
@@ -95,7 +98,7 @@ jobs:
       - run: pnpm build
 
   scripts:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 15
     permissions:
       contents: read
@@ -135,7 +138,7 @@ jobs:
   test:
     needs: [python, frontend, scripts, e2e]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 5
     permissions:
       contents: read
