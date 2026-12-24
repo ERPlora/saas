@@ -600,8 +600,10 @@ def test_the_home_names_the_businesses_it_is_built_for_not_every_sector(client, 
 
 
 # --- What the web says of security and data is what runs -------------------------------------------
-# The load balancer accepts TLS 1.2 and 1.3 (``ELBSecurityPolicy-TLS13-1-2-2021-06`` in ERPlora/aws):
-# «TLS 1.3 required» was false. Nothing in the platform runs «regular security audits» nor has a
+# The load balancer accepts TLS 1.2 and 1.3 (``ELBSecurityPolicy-TLS13-1-2-PQ-2025-09`` in ERPlora/aws):
+# «TLS 1.3 required» was false. It negotiates the hybrid post-quantum key exchange (X25519MLKEM768) with the
+# browsers that offer it and the classic one with the rest, so the page promises it only on the connection and
+# only with a browser that supports it. Nothing in the platform runs «regular security audits» nor has a
 # pentest report to hand out. Where the data is kept is ``test_site_consistency.py``'s.
 
 UNVERIFIED_SECURITY_CLAIMS = (
@@ -626,6 +628,17 @@ def test_no_page_claims_what_nobody_checked(client, path, language):
     [("en", "HTTPS only, with TLS 1.2 or 1.3"), ("es", "Solo HTTPS, con TLS 1.2 o 1.3")],
 )
 def test_security_states_the_tls_versions_the_load_balancer_accepts(client, language, claim):
+    assert claim in page(client, "/security/", language)
+
+
+@pytest.mark.parametrize(
+    ("language", "claim"),
+    [
+        ("en", "Post-quantum encryption on your connection, with any browser that supports it"),
+        ("es", "Cifrado poscuántico en tu conexión, con cualquier navegador que lo admita"),
+    ],
+)
+def test_security_states_the_post_quantum_key_exchange_of_the_connection(client, language, claim):
     assert claim in page(client, "/security/", language)
 
 
