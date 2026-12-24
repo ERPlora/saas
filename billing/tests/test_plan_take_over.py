@@ -549,6 +549,40 @@ class TestThePaymentDetails:
         assert [business.id for business in method.businesses] == [paid.id]
 
 
+class TestThePreviousOwnersPaymentDetails:
+    """Once handed over, the business is no longer in the previous owner's Payment details, although they stay as an
+    admin and its payer is still theirs until the new owner says who pays: its billing details are read only by its
+    owner, and their card is never charged for it again."""
+
+    def shown(self, user):
+        """The businesses Payment details shows ``user``, each with the billing details its card reads."""
+        shown = [business.id for method in payment_details(user) for business in method.businesses]
+        for hub_id in shown:
+            payers.billing_profile_get(hub_ctx(user), BillingProfileGetIn(hub_id=hub_id))
+        return shown
+
+    def test_a_free_business_whose_payment_was_closed_unpaid(self, shop, owner, heir, stripe_double):
+        """Its details given and the payment opened (its payer became a Stripe customer), then closed without paying."""
+        BillingProfile.objects.filter(pk=shop.billing_profile_id).update(stripe_customer_id="cus_1")
+        stripe_double.answer("customers.retrieve", {"id": "cus_1", "object": "customer", "invoice_settings": {}})
+        assert self.shown(owner) == [shop.id]
+
+        hand_over(shop, owner, heir)
+
+        assert (self.shown(owner), self.shown(heir)) == ([], [])
+
+    def test_a_paid_plan_still_on_their_card_until_the_period_ends(self, shop, owner, heir, stripe_double):
+        paid = on_starter(shop, stripe_double)
+        norte = pay(create_business(owner, name="Bar Norte"), sub_id="sub_2", customer="cus_2")
+        stripe_double.answer("subscriptions.retrieve", card_on(subscription(items=lines()), "4242"))
+        assert sorted(self.shown(owner)) == sorted([paid.id, norte.id])
+
+        hand_over(paid, owner, heir)
+
+        assert payers.charged_to(local(paid), Hub.objects.get(pk=paid.pk).billing_profile)
+        assert (self.shown(owner), self.shown(heir)) == ([norte.id], [])
+
+
 # --- The business comes back to whoever pays it ---------------------------------------------------------
 
 
