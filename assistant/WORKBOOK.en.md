@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:2e4097fc803344916cd0e77bc75ca2c6774ce8182d580270d75f52c1fe46e277 -->
+<!-- generated from WORKBOOK.md sha256:52332c9c52a9e7e7bf90d8be00a7b525bf7eb3a4949f3822da6f3826dbeab33c -->
 
 ## What it is for and who uses it
 
@@ -358,7 +358,7 @@ Actor: the Hub's assistant of a business
 Screen: none
 Steps:
 1. In each turn, the model can use the business's tools (those the Hub sends: find a customer, create an appointment…) and erplora.com's: today's date, time and weekday, in the time zone it asks for; what one currency is worth in another, at the European Central Bank's reference rate and its date; and, if erplora.com has the search engine's key, searching the web in the person's language (in Spanish, in Spain). Searching the web belongs only to the chat, the Hub's and the panel's: an automation does not search (see ASSISTANT-F13).
-2. If the model asks for a tool of erplora.com, erplora.com runs it and gives it the result without the Hub seeing anything.
+2. If the model asks for a tool of erplora.com, erplora.com runs it and gives it the result without the Hub seeing anything. What it writes afterwards goes in a paragraph of its own, never glued to what it wrote before asking for it, in the chat and in what an automation keeps.
 3. If it asks for one of the business, the turn passes it to the Hub to run it (see ASSISTANT-F12); if it asks for several in the same answer (count the products and the customers), it passes them all at once. If the same answer mixes tools of erplora.com with the business's, erplora.com runs its own and tells the model the business's were not done, for it to ask for them again on their own: none is lost.
 4. The model is asked again at most five times in a turn; in the last one erplora.com's tools are no longer offered and it has to answer.
 5. An answer with what the exchange rate or the search gave says where it comes from: if the model names no source, erplora.com writes its address below the answer. The model only gives the web addresses a tool returned in the turn, and erplora.com tells the Hub and its panel which ones its tools looked up, so that the chat flags an address that does not come from there.

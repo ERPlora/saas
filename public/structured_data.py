@@ -140,8 +140,8 @@ def industry_software_application(
 ) -> dict:
     """``SoftwareApplication`` for one ``/industries/<slug>/`` page.
 
-    Not :func:`software_application` with another name: that one names Spanish VeriFactu, and the
-    industry pages are pan-European. Without a listable plan, no offer.
+    Not :func:`software_application` with another name: that one describes the whole product, and this
+    page describes itself with its own lead. Without a listable plan, no offer.
     """
     block = {
         "@context": "https://schema.org",

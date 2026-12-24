@@ -18,6 +18,8 @@ name: deploy
 # under its commit, but nothing deploys it: deploy needs test and build to pass, a release is only
 # cut by a deploy that passed them, and rollback.yml only goes back to revisions that already ran.
 # Back to the previous revisions without a release: rollback.yml.
+# While the organization's Actions budget keeps GitHub's machines from starting, the same deploy runs from the Mac:
+# .github/scripts/local_deploy.py, with the scripts these steps call.
 # The release is created here on purpose: one made with GITHUB_TOKEN triggers no other workflow.
 
 on:
@@ -126,31 +128,15 @@ jobs:
         id: ecr
         env:
           ACCOUNT_ID: ${{ steps.aws.outputs.aws-account-id }}
-        run: |
-          registry="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
-          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
-          echo "registry=$registry" >> "$GITHUB_OUTPUT"
+        run: bash .github/scripts/ecr-image.sh login
 
       # Into the environment's own repository: erplora/saas (prod) or erplora/saas-pre (pre).
       - name: Check whether the image is already in ECR
         id: image
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
-        run: |
-          image="$REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
-          echo "image=$image" >> "$GITHUB_OUTPUT"
-          # ECR tags are immutable: a re-run of the same commit keeps its image.
-          if found="$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" \
-            --region "$AWS_REGION" 2>&1)"; then
-            echo "$image is already in ECR"
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [[ "$found" != *ImageNotFoundException* ]]; then
-            echo "::error::cannot check $ECR_REPOSITORY:$GITHUB_SHA in ECR: $found"
-            exit 1
-          fi
-          echo "exists=false" >> "$GITHUB_OUTPUT"
+          IMAGE_TAG: ${{ github.sha }}
+        run: bash .github/scripts/ecr-image.sh find
 
       # Only on an x86 BUILD_RUNNER: the default ARM runner builds linux/arm64 natively.
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -183,19 +169,9 @@ jobs:
       - name: Push the image
         if: steps.image.outputs.exists == 'false'
         env:
-          IMAGE: ${{ steps.image.outputs.image }}
-        run: |
-          if ! docker push "$IMAGE"; then
-            # Another run of this commit (a manual run during its push run) may have pushed it first:
-            # ECR tags are immutable, and that image passed the same tests.
-            if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" \
-              --region "$AWS_REGION" > /dev/null 2>&1; then
-              echo "$IMAGE was pushed by another run of this commit"
-              exit 0
-            fi
-            echo "::error::cannot push $IMAGE"
-            exit 1
-          fi
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: bash .github/scripts/ecr-image.sh push
 
   deploy:
     needs: [environment, test, build]
@@ -269,7 +245,7 @@ jobs:
         id: ecr
         env:
           ACCOUNT_ID: ${{ steps.aws.outputs.aws-account-id }}
-        run: echo "registry=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com" >> "$GITHUB_OUTPUT"
+        run: bash .github/scripts/ecr-image.sh registry
 
       # An older push that gets the lock after a newer one has deployed deploys nothing. ENVIRONMENT
       # (job env) picks the parameter it reads: /erplora/<environment>/saas/image_tag.
@@ -285,31 +261,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          # A re-run of the same commit keeps its release.
-          existing="$(git tag --points-at "$GITHUB_SHA" --list 'saas-v*')"
-          if [ -n "$existing" ]; then
-            echo "already released as $existing"
-            exit 0
-          fi
-          tag="$(git tag --list 'saas-v*' | bash .github/scripts/next-version.sh saas "$(date -u +%Y.%m.%d)")"
-          previous="$(git tag --list 'saas-v*' --sort=-v:refname | head -1)"
-          # Notes: the commits since the previous release (all of them on the first one).
-          git log --format='- %s (%h)' "${previous:+$previous..}$GITHUB_SHA" > "$RUNNER_TEMP/notes.md"
-          gh release create "$tag" --target "$GITHUB_SHA" --title "saas ${tag#saas-v}" --notes-file "$RUNNER_TEMP/notes.md"
-          echo "released $tag"
+        run: bash .github/scripts/publish-release.sh
 
-      # ECR keeps the last 10 images (ERPlora/aws stacks/shared/ecr.tf): an old release may be gone.
       - name: Check the image exists
         if: steps.order.outputs.deploy == 'true'
         env:
           IMAGE_TAG: ${{ steps.commit.outputs.sha }}
-        run: |
-          if ! aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$IMAGE_TAG" \
-            --region "$AWS_REGION" > /dev/null; then
-            echo "::error::$ECR_REPOSITORY:$IMAGE_TAG is not in ECR (expired by the retention of 10?)"
-            exit 1
-          fi
+        run: bash .github/scripts/ecr-image.sh require
 
       # ENVIRONMENT (job env) picks the families, the service and the parameters of prod or pre.
       - name: Register revisions, migrate, update the service
@@ -320,15 +278,9 @@ jobs:
           CONFIRM_PROTECTED: ${{ inputs.confirm_protected }}
         run: python3 .github/scripts/ecs_deploy.py
 
-      # Through the ALB by name, so it also works before the DNS cutover: erplora.com (prod) or
-      # pre.erplora.com (pre), both on the same ALB.
       - name: Check /readyz on the environment's host
         if: steps.order.outputs.deploy == 'true'
         env:
           ALB_DNS_NAME: ${{ vars.ALB_DNS_NAME }}
           READYZ_HOST: ${{ needs.environment.outputs.readyz_host }}
-        run: |
-          curl --fail --silent --show-error --max-time 10 \
-            --retry 10 --retry-delay 15 --retry-all-errors \
-            --connect-to "${READYZ_HOST}:443:${ALB_DNS_NAME}:443" \
-            "https://${READYZ_HOST}/readyz"
+        run: bash .github/scripts/check-readyz.sh

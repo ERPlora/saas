@@ -14,7 +14,7 @@
   Their bars and cross are drawn in CSS, the 22 × 2 px of the old component.
 
   The actions follow the session: an anonymous visitor is offered to start free (the
-  sign-in, where an account is also created) or to try the demo (/demo/, public/demo.py);
+  sign-up) or to try the demo (/demo/, public/demo.py);
   a customer with a session gets one link into the product, the SPA's launcher. Reading
   `user` makes Django stamp `Vary: Cookie`, so no shared cache serves one customer's navbar to the
   next visitor. Contract: public/tests/test_templates.py.
@@ -42,7 +42,8 @@
                 {% button href="/launch" label=_("Dashboard") size="small" end_icon="arrow-forward-outline" %}
                 {% else %}
                 {% button href="public:demo" label=_("Try the demo") fill="clear" size="small" %}
-                {% button href="/launch" label=_("Start free") size="small" end_icon="arrow-forward-outline" %}
+                {% sign_up_url as sign_up %}
+                {% button href=sign_up label=_("Start free") size="small" end_icon="arrow-forward-outline" %}
                 {% endif %}
             </div>
         </div>

@@ -1,6 +1,7 @@
 """VeriFactu comes with every plan, Free included, at no extra cost, and the public web says so in a sentence of its
 own: under the plan cards of ``/pricing/`` and in its FAQ, in the ecosystem block of the home, on Spain's card of
-``/compliance/`` and in the descriptions search engines and assistants read.
+``/compliance/``, on the page of each business type, with the same FAQ entry as ``/pricing/``, and in the descriptions
+search engines and assistants read.
 
 The proof it links is our responsible declaration: the Tax Agency approves no software, so no sentence says
 «approved», «certified» or «homologated».
@@ -9,13 +10,17 @@ The proof it links is our responsible declaration: the Tax Agency approves no so
 from __future__ import annotations
 
 from decimal import Decimal
+from io import StringIO
+from pathlib import Path
 
 import pytest
+from django.core.management import call_command
 from django.urls import reverse
 from django.utils import translation
 
-from public import pricing
+from public import industry_copy, pricing
 from public.structured_data import organization, software_application
+from public.tests.industry_pages import _main, _page
 from public.tests.landing_pages import section
 from public.tests.pages import page
 from public.tests.pricing_pages import INDEX, card_items, faq_page_of, make_plan
@@ -122,6 +127,58 @@ def test_spains_card_says_it_is_in_every_plan(client, language):
 
     assert NOTE[language] in spain
     assert html.count(NOTE[language]) == 1
+
+
+# --- The page of each business type ---------------------------------------------------------------------
+
+SECTOR_PAGES = pytest.mark.parametrize("code", ["bar", "restaurant", "hair_salon"])
+PUBLIC_CODE = Path(pricing.__file__).parent
+
+
+@pytest.fixture
+def taxonomy(entry_plan):
+    call_command("seed_taxonomy", stdout=StringIO())
+
+
+@SECTOR_PAGES
+@LANGUAGES
+def test_each_business_type_page_says_it_once_with_the_declaration(client, taxonomy, code, language):
+    main = _main(_page(client, code, language=language).content.decode())
+
+    assert main.count(NOTE[language]) == 1
+    paragraph = note_paragraph(main, language)
+    assert declaration_link() in paragraph
+    assert LINK[language] in paragraph
+
+
+@SECTOR_PAGES
+@LANGUAGES
+def test_each_business_type_page_asks_the_pricing_question_and_marks_it_up(client, taxonomy, code, language):
+    html = _page(client, code, language=language).content.decode()
+    marked_up = {entry["name"]: entry["acceptedAnswer"]["text"] for entry in faq_page_of(html)["mainEntity"]}
+
+    assert QUESTION[language] in _main(html)
+    assert ANSWER[language] in _main(html)
+    assert marked_up[QUESTION[language]] == ANSWER[language]
+
+
+@LANGUAGES
+def test_the_business_type_faq_carries_the_pricing_entry(language):
+    with translation.override(language):
+        on_pricing = next(item for item in pricing.faq_items() if item["key"] == "verifactu")
+        on_a_business_type = [item for item in industry_copy.faq_items("bar", [], None) if item["key"] == "verifactu"]
+
+        assert on_a_business_type == [on_pricing]
+
+
+def test_the_question_and_its_answer_are_written_once():
+    """One entry used by both pages, not a copy that drifts from it."""
+    source = "".join(
+        path.read_text(encoding="utf-8") for path in PUBLIC_CODE.glob("*.py")
+    )
+
+    assert source.count('"Is VeriFactu charged separately?"') == 1
+    assert source.count('"No. VeriFactu comes with every plan, Free included, at no extra cost.') == 1
 
 
 # --- What search engines and assistants read -----------------------------------------------------------

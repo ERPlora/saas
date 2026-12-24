@@ -49,7 +49,6 @@ from live.context import OperationContext, Scope
 from live.ninja import run_operation_sync
 from live.operations import get as get_operation
 
-from accounts.handoff import LAUNCHER
 from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
 from public.structured_data import faq_page, json_ld
@@ -286,6 +285,19 @@ def _trial_answer(days: TrialDays) -> str:
     ) % trial_range(days)
 
 
+def verifactu_question() -> dict[str, str]:
+    """Whether VeriFactu is charged apart, asked in the FAQ of /pricing/ and of every business type's page."""
+    return {
+        "key": "verifactu",
+        "question": _("Is VeriFactu charged separately?"),
+        "answer": _(
+            "No. VeriFactu comes with every plan, Free included, at no extra cost. Once it is set up, every "
+            "invoice and receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax "
+            "Agency), except in the Basque Country and Navarre, which have their own systems."
+        ),
+    }
+
+
 def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
     """The questions on /pricing/, in ONE place.
 
@@ -351,15 +363,7 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
                 "predictable every month."
             ),
         },
-        {
-            "key": "verifactu",
-            "question": _("Is VeriFactu charged separately?"),
-            "answer": _(
-                "No. VeriFactu comes with every plan, Free included, at no extra cost. Once it is set up, every "
-                "invoice and receipt is recorded, carries its QR code and is sent to the AEAT (the Spanish Tax "
-                "Agency), except in the Basque Country and Navarre, which have their own systems."
-            ),
-        },
+        verifactu_question(),
         {
             # The long detail goes here and not on the card.
             "key": "vat",
@@ -443,6 +447,5 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
         {
             "plan": plan,
             "other_plans": [card for card in cards if card["slug"] != slug],
-            "launcher": LAUNCHER,
         },
     )

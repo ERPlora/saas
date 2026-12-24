@@ -321,9 +321,9 @@ def test_no_messages_no_region(client):
 def test_an_anonymous_visitor_is_offered_to_start_free_and_the_demo(client):
     navbar = navbar_of(get_page(client).content.decode())
 
-    # The sign-in is the launcher's (``/launch``), which also signs up.
     assert "Start free" in navbar
-    assert f'href="{LAUNCHER}"' in navbar
+    assert 'href="/launch?tab=signup"' in navbar
+    assert f'href="{LAUNCHER}"' not in navbar
     assert "Dashboard" not in navbar
     # The demo: a look without an account.
     assert "Try the demo" in navbar
