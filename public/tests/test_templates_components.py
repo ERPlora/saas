@@ -182,10 +182,10 @@ def test_feature_card_as_a_link_with_its_icon():
         eyebrow="POS",
         heading="Sell faster",
         body="Text",
-        href="/features/",
+        href="/en/features/",
     )
 
-    assert html.strip().startswith('<a class="ep-feature-card" href="/features/">')
+    assert html.strip().startswith('<a class="ep-feature-card" href="/en/features/">')
     assert '<span class="ep-feature-card__icon"><svg' in html
     assert '<h3 class="ep-feature-card__title">Sell faster</h3>' in html
     assert '<span class="ep-feature-card__eyebrow">POS</span>' in html
@@ -269,11 +269,11 @@ def test_product_card_with_badge_price_and_arrow():
         name="POS",
         badge="Free",
         price="0 €",
-        href="/apps/pos/",
+        href="/en/apps/pos/",
         body="Sell",
     )
 
-    assert html.strip().startswith('<a class="ep-product-card" href="/apps/pos/">')
+    assert html.strip().startswith('<a class="ep-product-card" href="/en/apps/pos/">')
     assert '<span class="ep-product-card__badge">Free</span>' in html
     assert '<span class="ep-product-card__price">0 €</span>' in html
     assert 'class="ep-product-card__go"' in html

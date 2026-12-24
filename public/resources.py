@@ -7,8 +7,9 @@ from the context processor of the public web (one source for the footer, the hel
 
 from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect
 from django.shortcuts import render
-from django.urls import reverse
 from django.views.decorators.http import require_safe
+
+from public.language import address_without_prefix
 
 
 @require_safe
@@ -16,7 +17,7 @@ def documentation(request: HttpRequest) -> HttpResponse:
     """The documentation that exists is the help center's guides, so this address, still linked from outside,
     leads there for good. Each app's own
     documentation is its tab in the app store (``/apps/<id>/docs/``)."""
-    return HttpResponsePermanentRedirect(reverse("public:help"))
+    return HttpResponsePermanentRedirect(address_without_prefix("public:help"))
 
 
 @require_safe

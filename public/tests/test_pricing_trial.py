@@ -63,8 +63,8 @@ def test_an_upgrade_only_plan_is_shown_but_has_no_sign_up_nor_detail_page(no_pla
     assert [plan["slug"] for plan in response.context["plans_upgrade"]] == ["pro"]
     assert '<div class="ep-pricing-card__name">Pro</div>' in upgrade_section(html)
     assert '<div class="ep-pricing-card__name">Pro</div>' not in html.split(UPGRADE_SECTION, 1)[0]
-    assert client.get("/pricing/pro/").status_code == 404
-    others = get(client, "/pricing/starter/").context["other_plans"]
+    assert client.get("/en/pricing/pro/").status_code == 404
+    others = get(client, "/en/pricing/starter/").context["other_plans"]
     assert [plan["slug"] for plan in others] == []
 
 

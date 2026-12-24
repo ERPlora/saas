@@ -8,14 +8,15 @@ cookie (``settings.LANGUAGE_COOKIE_NAME``, ``_lang``), which ``public.i18n.Publi
 
 from __future__ import annotations
 
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponseRedirect
-from django.urls import translate_url
+from django.urls import Resolver404, resolve, reverse, translate_url
 from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from django.views.generic import RedirectView
 
 
 def _safe_next(request: HttpRequest) -> str:
@@ -33,10 +34,52 @@ def _safe_next(request: HttpRequest) -> str:
 def in_language(url: str, language: str) -> str:
     """``url`` at its address in ``language``; a URL that is no page of the public web stays as it is.
 
-    Django's ``translate_url`` reads ``url`` in the active language: it is read in the language of its own address.
+    Django's ``translate_url`` reads ``url`` in the active language: it is read in the language of its own address. An
+    address without a prefix is read with the words it always had, the English ones: ``/pricing/`` is ``/en/pricing/``.
     """
-    with translation.override(translation.get_language_from_path(urlsplit(url).path) or settings.LANGUAGE_CODE):
+    parts = urlsplit(url)
+    own = translation.get_language_from_path(parts.path)
+    if own is None:
+        own = settings.LANGUAGE_CODE
+        prefixed = parts._replace(path=f"/{own}{parts.path}")
+        if not _is_page(prefixed.path, own):
+            return url
+        url = prefixed.geturl()
+    with translation.override(own):
         return translate_url(url, language)
+
+
+def without_prefix(path: str) -> str:
+    """An English address without its prefix (``/en/pricing/`` is ``/pricing/``): the one that sends each visitor to
+    the page in their language."""
+    prefix = f"/{settings.LANGUAGE_CODE}/"
+    return f"/{path.removeprefix(prefix)}" if path.startswith(prefix) else path
+
+
+def address_without_prefix(viewname: str, *args: str) -> str:
+    """The address without a prefix of the page ``viewname``, the same whatever language is active."""
+    with translation.override(settings.LANGUAGE_CODE):
+        return without_prefix(reverse(viewname, args=args))
+
+
+class MovedToPage(RedirectView):
+    """An old address, for good, to the page ``page`` at its address without a prefix: browsers and proxies keep a
+    301, so it is the same for every visitor, and the redirect after it chooses the language."""
+
+    permanent = True
+    page = ""
+
+    def get_redirect_url(self, *args, **kwargs) -> str:
+        return address_without_prefix(self.page)
+
+
+def _is_page(path: str, language: str) -> bool:
+    with translation.override(language):
+        try:
+            resolve(unquote(path))
+        except Resolver404:
+            return False
+    return True
 
 
 @require_POST

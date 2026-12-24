@@ -271,7 +271,7 @@ def test_no_public_page_carries_the_pre_launch_strip(client, language):
     """ERPlora is on sale: no page of the public web says it is a preview in development."""
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
     pages = [(address(location, language), 200) for location in sitemap_locations()]
-    pages += [(reverse("test_public_page"), 200), (address("/pricing/no-such-plan/", language), 404)]
+    pages += [(reverse("test_public_page"), 200), (address("/en/pricing/no-such-plan/", language), 404)]
 
     offenders = []
     for location, status in pages:

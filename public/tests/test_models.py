@@ -8,7 +8,7 @@ from public.models import IndexNowSubmission
 
 pytestmark = pytest.mark.django_db
 
-URL = "https://erplora.com/about/"
+URL = "https://erplora.com/en/about/"
 
 
 def test_each_address_is_kept_once():

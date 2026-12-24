@@ -20,7 +20,7 @@ HOST = "localhost:8001"
 
 # Namespace `public` (robots.txt, llms.txt, sitemap.xml) and django-cookie-consent's routes, which
 # have no namespace of their own (`cookie_consent_status` answers JSON, no template involved).
-PUBLIC_PATHS = ("/robots.txt", "/llms.txt", "/sitemap.xml", "/cookies/status/")
+PUBLIC_PATHS = ("/robots.txt", "/llms.txt", "/sitemap.xml", "/en/cookies/status/")
 CONTROL_PATH = "/robots.txt"
 # Not the public web: the admin's login (a Django template) and the SPA's sign-in keep the global
 # policy.
@@ -28,7 +28,7 @@ GLOBAL_PATHS = ("/launch",)
 # The admin: the panel's policy without Trusted Types (base.csp.admin_policy), never the public one.
 ADMIN_PATHS = ("/admin/login/",)
 # First segments the public web owns but whose pages do not exist (yet or ever): a real 404.
-NONEXISTENT_PATHS = ("/company/contact/", "/pricing/does-not-exist/", "/developers/")
+NONEXISTENT_PATHS = ("/company/contact/", "/en/pricing/does-not-exist/", "/developers/")
 
 
 def _directives(policy: str) -> dict[str, list[str]]:
@@ -275,7 +275,7 @@ def test_the_public_policy_without_recaptcha_names_nothing_of_it(settings, debug
 
 @pytest.mark.django_db
 def test_a_public_page_without_recaptcha_names_nothing_of_it(client):
-    policy = client.get("/contact/")["Content-Security-Policy"]
+    policy = client.get("/en/contact/")["Content-Security-Policy"]
 
     assert "recaptcha" not in policy
     assert "gstatic.com" not in policy

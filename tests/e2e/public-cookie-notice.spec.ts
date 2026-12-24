@@ -19,7 +19,7 @@ const SAAS_DIR = join(HERE, '..', '..');
 const SHOTS = join(HERE, '.artifacts', 'public-cookie-notice');
 // Direct children: Playwright also looks inside the shadow root of an ion-button, whose inner link has the same href.
 const START_FREE = '.ep-navbar__actions > [href="/launch?tab=signup"]';
-const TRY_THE_DEMO = '.ep-navbar__actions > [href="/demo/"]';
+const TRY_THE_DEMO = '.ep-navbar__actions > [href="/en/demo/"]';
 
 test.beforeAll(() => {
   // The cookie groups every deploy seeds (saas-migrate runs init_cookie_groups): without them there is no notice.
@@ -35,7 +35,7 @@ test.use({
 
 /** Opens the side menu with the notice up and waits for its slide to end: mid-slide a measure says nothing. */
 async function openMenu(page: Page) {
-  await page.goto('/');
+  await page.goto('/en/');
   await expect(page.locator('#cookie-consent-banner')).toBeVisible();
   await page.locator('[data-navbar-toggle]').click();
   const panel = page.locator('[data-navbar-panel]');

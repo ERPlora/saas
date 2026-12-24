@@ -28,7 +28,7 @@ pytestmark = pytest.mark.django_db
 
 LANGUAGES = pytest.mark.parametrize("language", ["en", "es"])
 EACH_GUIDE = pytest.mark.parametrize("guide", guides.GUIDES, ids=lambda guide: guide.id)
-INDEX = "/guides/"
+INDEX = "/en/guides/"
 SPANISH_INDEX = "/es/guias/"
 
 #: A count of apps written by hand goes out of date the day an app is added (the home reads it from the catalog).
@@ -241,7 +241,7 @@ def test_the_footer_links_the_guides(client, language):
 def test_the_index_and_every_guide_are_in_the_sitemap_at_both_addresses(client):
     sitemap = client.get("/sitemap.xml").content.decode()
 
-    assert "<loc>https://testserver/guides/</loc>" in sitemap
+    assert "<loc>https://testserver/en/guides/</loc>" in sitemap
     assert "<loc>https://testserver/es/guias/</loc>" in sitemap
     for guide in guides.GUIDES:
         for language in ("en", "es"):

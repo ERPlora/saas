@@ -22,13 +22,13 @@ for (const width of [390, 1440]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height: 900 });
 
-    await page.goto('/contact/');
+    await page.goto('/es/contacto/');
     const contact = page.locator(`main ${CHAT}`);
     await expect(contact).toContainText(NUMBER);
     await expect(contact).toContainText('WhatsApp');
     await contact.screenshot({ path: join(SHOTS, `contact-es-${width}.png`) });
 
-    await page.goto('/');
+    await page.goto('/es/');
     const block = page.locator('#contacto');
     await expect(block.locator(CHAT)).toContainText(NUMBER);
     await expect(block.locator(`${CHAT} svg`)).toBeVisible();

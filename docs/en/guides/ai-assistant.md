@@ -35,7 +35,7 @@ Language models can sound sure of something false. A good assistant reduces that
 
 ## What happens to my data?
 
-The assistant sends your request and the data it needs to an AI model run by an external provider. Ask any vendor which provider it uses, whether your data is used to train models and where it is processed. In ERPlora our [privacy policy](/legal/privacy/) explains it.
+The assistant sends your request and the data it needs to an AI model run by an external provider. Ask any vendor which provider it uses, whether your data is used to train models and where it is processed. In ERPlora our [privacy policy](/en/legal/privacy/) explains it.
 
 ## How does the ERPlora assistant work?
 
@@ -48,7 +48,7 @@ ERPlora is a modular ERP, and the assistant is built in: it is not an extra app 
 - when its answer says it changed something that did not change, the panel warns you;
 - it reads attached photos, PDF, Word and Excel files: to record an expense, update the menu of the day or pass a quote into an invoice.
 
-Each plan includes a number of assistant messages per month: see the [pricing page](/pricing/). You can also [try the demo](/demo/).
+Each plan includes a number of assistant messages per month: see the [pricing page](/en/pricing/). You can also [try the demo](/en/demo/).
 
 <!-- faq -->
 ## Frequently asked questions

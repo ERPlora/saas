@@ -56,9 +56,9 @@ class TestOrganization:
         assert block["@context"] == "https://schema.org"
         assert block["@type"] == "Organization"
         assert block["name"] == "ERPlora"
-        assert block["url"] == f"{BASE}/"
+        assert block["url"] == f"{BASE}/en/"
         assert block["logo"] == f"{BASE}/static/img/logo.png"
-        assert block["contactPoint"]["url"] == f"{BASE}/contact/"
+        assert block["contactPoint"]["url"] == f"{BASE}/en/contact/"
 
 
 class TestSoftwareApplication:
@@ -78,7 +78,7 @@ class TestSoftwareApplication:
             "@type": "Offer",
             "price": "7.77",
             "priceCurrency": "EUR",
-            "url": f"{BASE}/pricing/",
+            "url": f"{BASE}/en/pricing/",
             "availability": "https://schema.org/InStock",
         }
 
@@ -115,13 +115,13 @@ class TestIndustrySoftwareApplication:
         block = industry_software_application(
             BASE,
             name="ERPlora for restaurants",
-            url=f"{BASE}/industries/restaurant/",
+            url=f"{BASE}/en/industries/restaurant/",
             description="POS and kitchen for restaurants.",
             cheapest_price=Decimal("7.77"),
         )
 
         assert block["name"] == "ERPlora for restaurants"
-        assert block["url"] == f"{BASE}/industries/restaurant/"
+        assert block["url"] == f"{BASE}/en/industries/restaurant/"
         assert block["offers"]["price"] == "7.77"
 
     def test_without_a_price_there_is_no_offer(self):
@@ -140,7 +140,7 @@ class TestAppSoftwareApplication:
         return app_software_application(
             name="Inventory",
             description="Stock and warehouses.",
-            url=f"{BASE}/apps/inventory/",
+            url=f"{BASE}/en/apps/inventory/",
         )
 
     def test_every_app_is_offered_at_zero_on_its_own_page(self):
@@ -148,10 +148,10 @@ class TestAppSoftwareApplication:
 
         assert block["@type"] == "SoftwareApplication"
         assert block["name"] == "Inventory"
-        assert block["url"] == f"{BASE}/apps/inventory/"
+        assert block["url"] == f"{BASE}/en/apps/inventory/"
         assert block["offers"]["price"] == "0"
         assert block["offers"]["priceCurrency"] == "EUR"
-        assert block["offers"]["url"] == f"{BASE}/apps/inventory/"
+        assert block["offers"]["url"] == f"{BASE}/en/apps/inventory/"
 
     def test_there_is_no_rating(self):
         assert "aggregateRating" not in self._block()

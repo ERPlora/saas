@@ -88,7 +88,7 @@ def test_the_failed_check_speaks_spanish(client):
 def test_the_door_with_recaptcha_asks_google_for_its_token_without_a_word_of_ours(client, recaptcha):
     html = page(client.get(DOOR))
 
-    form = html.split('action="/demo/start/"', 1)[1].split("</form>", 1)[0]
+    form = html.split('action="/en/demo/start/"', 1)[1].split("</form>", 1)[0]
     assert 'data-recaptcha-action="demo_request"' in html
     assert 'data-recaptcha-site-key="test-site-key"' in html
     assert 'name="recaptcha_token"' in form

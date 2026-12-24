@@ -14,7 +14,6 @@ package's own templates.
 from django.conf import settings
 from django.urls import path, re_path
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import RedirectView
 
 from public import indexnow, language, seo, sitemaps
 from public import declaracion, legal
@@ -79,13 +78,10 @@ unprefixed_urlpatterns = [
         indexnow.key_file,
         name="indexnow_key",
     ),
-    # Old addresses, no longer linked, that external and cached links still point to: 301 to their page, which then
-    # answers in the visitor's language (the marketplace's keep their query).
-    path(
-        "company/",
-        RedirectView.as_view(pattern_name="public:about", permanent=True),
-        name="company",
-    ),
+    # Old addresses, no longer linked, that external and cached links still point to: 301 to their page's address
+    # without a prefix, the same for every visitor, which then sends each one to their language (the marketplace's
+    # keep their query).
+    path("company/", language.MovedToPage.as_view(page="public:about"), name="company"),
     path("documentation/", resources.documentation, name="documentation"),
     path("marketplace/", store.marketplace, name="marketplace"),
     path("marketplace/<slug:app_id>/", store.marketplace, name="marketplace_detail"),

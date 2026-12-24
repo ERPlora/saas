@@ -22,7 +22,7 @@ from public.tests.pages import address
 #   deletes a suspended business counts.
 # * Where ERPlora sells its paid plans (the clause with id=where-we-sell) is public/tests/test_where_we_sell.py.
 
-TERMS = "/legal/terms/"
+TERMS = "/en/legal/terms/"
 
 
 def terms_html(client, language: str | None = None) -> str:

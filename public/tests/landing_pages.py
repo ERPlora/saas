@@ -13,9 +13,9 @@ from django.contrib.messages import get_messages
 from hubs.models import Plan
 from public.tests.pages import address
 
-HOME = "/"
-CONTACT = "/contact/"
-SUBMIT = "/contact/submit/"
+HOME = "/en/"
+CONTACT = "/en/contact/"
+SUBMIT = "/en/contact/submit/"
 
 
 def make_plan(slug: str, *, trial_days: int = 0, **fields) -> Plan:

@@ -22,7 +22,7 @@ PAGE = """<html><head><script nonce="{nonce}" src="/static/assets/public-{build}
 <link rel="stylesheet" href="/static/assets/public-{build}.css"></head>
 <body><form><input type="hidden" name="csrfmiddlewaretoken" value="{token}"></form>
 <img srcset="/static/img/hero-{build}.webp 1x, /static/img/hero-{build}@2x.webp 2x" alt="">
-<a href="/pricing/">{says}</a></body></html>"""
+<a href="/en/pricing/">{says}</a></body></html>"""
 
 
 def page(says="Plans and prices", nonce="n1", token="t1", build="abc123") -> str:
@@ -61,7 +61,7 @@ def test_what_the_page_says_is_a_change():
 
 def test_where_a_link_leads_is_a_change():
     assert fingerprints.fingerprint(page()) != fingerprints.fingerprint(
-        page().replace('href="/pricing/"', 'href="/features/"')
+        page().replace('href="/en/pricing/"', 'href="/en/features/"')
     )
 
 

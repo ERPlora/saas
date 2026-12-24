@@ -26,7 +26,7 @@ Yes. They all share the business's database, with nothing to copy or synchronize
 
 ### Can I install ERPlora like an app?
 
-There is a single installable **ERPlora app** for desktop and Android: it is the same Hub, and the one that reaches receipt printers and cash drawers; see [Ways to try ERPlora](/download/). On a phone you can also keep the Hub on your home screen: scan the QR code at the foot of the side menu and add it from your browser menu.
+There is a single installable **ERPlora app** for desktop and Android: it is the same Hub, and the one that reaches receipt printers and cash drawers; see [Ways to try ERPlora](/en/download/). On a phone you can also keep the Hub on your home screen: scan the QR code at the foot of the side menu and add it from your browser menu.
 
 ## Apps
 
@@ -59,4 +59,4 @@ If something fails, use "Report a problem", in the user menu, both on erplora.co
 
 For a question, for help or to ask before you buy a plan, open "Support", in the same menu. It is a chat with a person on our team: you write, attach photos, videos or other files (up to five per message and 20 MB in all), and the answer reaches you right there and in your email, which you can also reply from. The conversation is the same on erplora.com and in all your businesses. In the Hub it shows, as "Report a problem" does, if you signed in with your account.
 
-If you cannot sign in to your account, write to us from the [Support](/support/) page. Never include passwords, PINs, verification codes or certificates or private signing keys in a support message.
+If you cannot sign in to your account, write to us from the [Support](/en/support/) page. Never include passwords, PINs, verification codes or certificates or private signing keys in a support message.

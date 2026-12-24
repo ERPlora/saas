@@ -181,7 +181,7 @@ class TestTheServedPages:
     def test_the_public_web_enforces_its_policy_with_a_nonce(self, client, settings):
         settings.DEBUG = False
 
-        response = client.get("/", HTTP_HOST="localhost:8001")
+        response = client.get("/en/", HTTP_HOST="localhost:8001")
 
         assert response.status_code == 200
         assert REPORT_ONLY_HEADER not in response.headers

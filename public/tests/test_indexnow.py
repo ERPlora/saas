@@ -113,7 +113,7 @@ def test_it_posts_the_sitemap_urls_with_the_key(settings, sent):
         "key": KEY,
         "keyLocation": f"https://erplora.com/{KEY}.txt",
         # The page at its address in each language: Bing indexes the Spanish one too.
-        "urlList": ["https://erplora.com/about/", "https://erplora.com/es/sobre-nosotros/"],
+        "urlList": ["https://erplora.com/en/about/", "https://erplora.com/es/sobre-nosotros/"],
     }
     assert call["timeout"] == indexnow.TIMEOUT_SECONDS
     assert submitted == 2
@@ -144,7 +144,7 @@ def test_the_private_half_is_never_submitted(settings, sent, monkeypatch, caplog
     indexnow.submit_sitemap_urls(host="erplora.com")
 
     urls = sent[0]["payload"]["urlList"]
-    assert urls == ["https://erplora.com/about/", "https://erplora.com/es/sobre-nosotros/"]
+    assert urls == ["https://erplora.com/en/about/", "https://erplora.com/es/sobre-nosotros/"]
     assert not any(
         url.removeprefix("https://erplora.com").startswith(private_prefixes())
         for url in urls

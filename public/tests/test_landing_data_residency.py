@@ -16,7 +16,7 @@ from public.tests.landing_pages import CONTACT, HOME, html_of
 
 pytestmark = [pytest.mark.django_db]
 
-MARKETING_PAGES = (HOME, "/pricing/", "/features/", "/security/", "/about/")
+MARKETING_PAGES = (HOME, "/en/pricing/", "/en/features/", "/en/security/", "/en/about/")
 
 NO_DIRECT_ACCESS = {
     "en": "The AI has no direct access to the database.",

@@ -19,10 +19,10 @@ HOST = "localhost:8001"
         ("llms_txt", "/llms.txt"),
         ("sitemap", "/sitemap.xml"),
         # django-cookie-consent's own names, without a namespace: its templates reverse them so.
-        ("cookie_consent_cookie_group_list", "/cookies/"),
-        ("cookie_consent_accept", "/cookies/accept/"),
-        ("cookie_consent_decline", "/cookies/decline/"),
-        ("cookie_consent_status", "/cookies/status/"),
+        ("cookie_consent_cookie_group_list", "/en/cookies/"),
+        ("cookie_consent_accept", "/en/cookies/accept/"),
+        ("cookie_consent_decline", "/en/cookies/decline/"),
+        ("cookie_consent_status", "/en/cookies/status/"),
     ],
 )
 def test_the_public_routes(name, path):
@@ -98,7 +98,7 @@ def test_the_public_web_declares_exactly_its_segments():
 @pytest.mark.django_db
 @pytest.mark.usefixtures("spa_manifest")
 @pytest.mark.parametrize(
-    "path", ["/developers/", "/bridge/", "/pricing/nope/"]
+    "path", ["/developers/", "/bridge/", "/en/pricing/nope/"]
 )
 def test_a_retired_or_unknown_public_page_is_a_404_not_the_shell(client, path):
     response = client.get(path, HTTP_HOST=HOST)

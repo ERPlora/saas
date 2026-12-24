@@ -58,8 +58,8 @@ def test_it_asks_for_the_current_time_bucket(monkeypatch):
 
 def test_what_indexnow_last_accepted_is_read_for_one_host_only():
     now = timezone.now()
-    IndexNowSubmission.objects.create(url="https://erplora.com/about/", fingerprint="a" * 64, submitted_at=now)
+    IndexNowSubmission.objects.create(url="https://erplora.com/en/about/", fingerprint="a" * 64, submitted_at=now)
     IndexNowSubmission.objects.create(url="https://erplora.com.evil.test/about/", fingerprint="e" * 64, submitted_at=now)
-    IndexNowSubmission.objects.create(url="https://www.erplora.com/about/", fingerprint="w" * 64, submitted_at=now)
+    IndexNowSubmission.objects.create(url="https://www.erplora.com/en/about/", fingerprint="w" * 64, submitted_at=now)
 
-    assert queries.indexnow_fingerprints("erplora.com") == {"https://erplora.com/about/": "a" * 64}
+    assert queries.indexnow_fingerprints("erplora.com") == {"https://erplora.com/en/about/": "a" * 64}

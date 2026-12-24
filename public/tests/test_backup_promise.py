@@ -46,7 +46,7 @@ PROMISE = {
     "es": "recuperas los datos de cualquier momento de los últimos 14 días, y lo ya enviado a Hacienda se conserva",
 }
 #: The pages that state it: the ways to try ERPlora, about, features and security.
-PAGES_WITH_THE_PROMISE = ("/download/", "/about/", "/features/", "/security/")
+PAGES_WITH_THE_PROMISE = ("/en/download/", "/en/about/", "/en/features/", "/en/security/")
 
 
 def claims(text: str) -> list[str]:

@@ -67,7 +67,7 @@ def test_turning_it_on_says_who_still_enters(client, superuser, django_capture_o
     assert site.maintenance_mode is True
     assert site.maintenance_message_en == "Back at 14:00."
     assert "Maintenance mode is on: only the ERPlora staff with a session uses erplora.com." in response.content.decode()
-    assert client.get("/", HTTP_HOST=HOST).status_code == 200  # the staff itself still enters
+    assert client.get("/en/", HTTP_HOST=HOST).status_code == 200  # the staff itself still enters
 
 
 def test_turning_it_off_says_so(client, superuser, django_capture_on_commit_callbacks):

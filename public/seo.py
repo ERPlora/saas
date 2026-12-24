@@ -113,9 +113,17 @@ def robots_txt(request: HttpRequest) -> HttpResponse:
 def llms_txt(request: HttpRequest) -> HttpResponse:
     """``/llms.txt`` (llmstxt.org): what ERPlora is, then the pages that answer what buyers ask.
 
-    The private half is absent by construction: nothing below names a URL that is not public.
+    The private half is absent by construction: nothing below names a URL that is not public. It has one address,
+    whatever language asks for it: its English part links the English pages and its last part the Spanish ones.
     """
     base = f"https://{request.get_host()}"
+    with translation.override("en"):
+        lines = _english_part(base)
+    lines += _spanish_section(base)
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def _english_part(base: str) -> list[str]:
     lines = [
         "# ERPlora",
         "",
@@ -144,8 +152,7 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         ]
         lines.append("")
     lines += apps_section
-    lines += _spanish_section(base)
-    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+    return lines
 
 
 def _spanish_section(base: str) -> list[str]:

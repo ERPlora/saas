@@ -14,7 +14,7 @@ The same page says it is meant for professionals, the self-employed and companie
 
 ## How long can I carry on as I am?
 
-After Royal Decree-law 43/2026, the AEAT states that invoicing systems must be adapted before 6 October 2028. The date has already moved several times, so before you rely on what you read, check the AEAT note linked in the sources. The full rules, with what each ticket must carry, are in our [VeriFactu guide](/guides/what-is-verifactu/).
+After Royal Decree-law 43/2026, the AEAT states that invoicing systems must be adapted before 6 October 2028. The date has already moved several times, so before you rely on what you read, check the AEAT note linked in the sources. The full rules, with what each ticket must carry, are in our [VeriFactu guide](/en/guides/what-is-verifactu/).
 
 ## What if I already have a cash register?
 
@@ -32,7 +32,7 @@ A free plan is hardly ever the whole software without limits. It usually limits 
 
 The software can be free; the counter is not. Count on:
 
-- **A tablet or a computer** where the POS runs. ERPlora runs on Android tablets, on Windows computers and in the browser; the models that work are under [devices](/devices/).
+- **A tablet or a computer** where the POS runs. ERPlora runs on Android tablets, on Windows computers and in the browser; the models that work are under [devices](/en/devices/).
 - **A network receipt printer**, which prints each ticket with its QR code.
 - **The card terminal**, which is usually your bank's, with the fees you have agreed.
 
@@ -45,9 +45,9 @@ Free or paid, ask for two things in writing:
 
 ## What does ERPlora give you for free, and what not?
 
-ERPlora's Free plan includes the POS and VeriFactu, at no extra cost and without asking for a card. Each ticket carries its QR code and its record is sent to the AEAT in the VERI\*FACTU mode; what could not be sent is retried on its own. Our responsible declaration is public: [ERPlora's responsible declaration](/legal/declaracion-responsable/). You can export your data whenever you want while your business is active, and there is no minimum term.
+ERPlora's Free plan includes the POS and VeriFactu, at no extra cost and without asking for a card. Each ticket carries its QR code and its record is sent to the AEAT in the VERI\*FACTU mode; what could not be sent is retried on its own. Our responsible declaration is public: [ERPlora's responsible declaration](/en/legal/declaracion-responsable/). You can export your data whenever you want while your business is active, and there is no minimum term.
 
-The devices and users the Free plan includes, and what changes with each paid plan, are on the [pricing page](/pricing/). We do not copy them here because they change, and that page is the one that counts.
+The devices and users the Free plan includes, and what changes with each paid plan, are on the [pricing page](/en/pricing/). We do not copy them here because they change, and that page is the one that counts.
 
 What it does not do, so that you know before you start:
 
@@ -79,8 +79,8 @@ Yes, if the ticket with VeriFactu is included in the free plan and the maker giv
 
 ### Do I have to buy a special tablet?
 
-No. ERPlora runs on Android tablets, on Windows computers and in the browser; see the models under [devices](/devices/). What you do need is a network receipt printer.
+No. ERPlora runs on Android tablets, on Windows computers and in the browser; see the models under [devices](/en/devices/). What you do need is a network receipt printer.
 
 ### What happens if my bar grows and the Free plan falls short?
 
-You move to a paid plan without starting over: your business, your products and your sales stay where they were. What each plan includes is on the [pricing page](/pricing/).
+You move to a paid plan without starting over: your business, your products and your sales stay where they were. What each plan includes is on the [pricing page](/en/pricing/).

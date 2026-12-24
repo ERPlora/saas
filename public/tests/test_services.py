@@ -10,8 +10,8 @@ from public.models import IndexNowSubmission
 
 pytestmark = pytest.mark.django_db
 
-ABOUT = "https://erplora.com/about/"
-PRICING = "https://erplora.com/pricing/"
+ABOUT = "https://erplora.com/en/about/"
+PRICING = "https://erplora.com/en/pricing/"
 
 
 def kept() -> dict[str, str]:

@@ -25,7 +25,7 @@ def test_the_contact_page_has_the_form_posting_to_the_submit_route(client):
     assert '<form id="contact-form"' in html
     assert f'action="{reverse("public:contact_submit")}"' in html
     assert 'name="csrfmiddlewaretoken"' in html
-    assert '<input type="hidden" name="next" value="/contact/">' in html
+    assert '<input type="hidden" name="next" value="/en/contact/">' in html
     for field in ("first_name", "last_name", "email", "phone", "message"):
         assert f'name="{field}"' in html, field
     assert 'id="contacto"' in html
@@ -92,7 +92,7 @@ def test_the_home_carries_the_contact_form_too(client):
     contact = section(html_of(client), "contacto")
 
     assert '<form id="contact-form"' in contact
-    assert '<input type="hidden" name="next" value="/">' in contact
+    assert '<input type="hidden" name="next" value="/en/">' in contact
 
 
 # --- One support address, one chat and one reply time, from one place ------------------------

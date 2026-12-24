@@ -83,9 +83,9 @@ def h1_of(html: str) -> str:
 #: Each Spanish page and the words its title and its h1 both carry.
 KEYWORDS = {
     "/": ("TPV", "VeriFactu"),
-    "/pricing/": ("Precios", "TPV"),
-    "/industries/restaurant/": ("TPV", "restaurante"),
-    "/industries/hair_salon/": ("citas", "TPV", "peluquería"),
+    "/en/pricing/": ("Precios", "TPV"),
+    "/en/industries/restaurant/": ("TPV", "restaurante"),
+    "/en/industries/hair_salon/": ("citas", "TPV", "peluquería"),
 }
 
 
@@ -119,7 +119,7 @@ def test_the_spanish_home_says_who_it_is_for_and_where(client, seeded):
 
 
 def test_the_spanish_pricing_description_names_the_pos_and_verifactu(client, seeded):
-    description = description_of(html_at(client, "/pricing/"))
+    description = description_of(html_at(client, "/en/pricing/"))
 
     for words in ("Precios", "TPV", "VeriFactu"):
         assert words in description, words
@@ -136,7 +136,7 @@ def test_the_spanish_pricing_description_names_the_pos_and_verifactu(client, see
     ],
 )
 def test_a_type_that_books_appointments_is_sold_its_appointment_book(client, hair_salon, language, headline):
-    html = html_at(client, "/industries/hair_salon/", language)
+    html = html_at(client, "/en/industries/hair_salon/", language)
 
     assert h1_of(html) == headline
     assert title_of(html) == f"{headline} · ERPlora"
@@ -147,7 +147,7 @@ def test_a_type_that_books_appointments_is_sold_its_appointment_book(client, hai
     [("en", ("appointment book", "online booking")), ("es", ("agenda de citas", "reservas online"))],
 )
 def test_the_description_of_a_type_that_books_appointments_names_the_booking(client, hair_salon, language, words):
-    description = description_of(html_at(client, "/industries/hair_salon/", language))
+    description = description_of(html_at(client, "/en/industries/hair_salon/", language))
 
     assert [word for word in words if word not in description] == [], description
 
@@ -159,18 +159,18 @@ def test_the_description_of_a_type_that_books_appointments_names_the_booking(cli
 def test_the_description_of_a_type_that_serves_tables_names_the_tables_and_the_kitchen(
     client, restaurant, language, words
 ):
-    description = description_of(html_at(client, "/industries/restaurant/", language))
+    description = description_of(html_at(client, "/en/industries/restaurant/", language))
 
     assert [word for word in words if word not in description] == [], description
 
 
 def test_a_type_that_serves_tables_keeps_the_point_of_sale_headline(client, restaurant):
-    assert h1_of(html_at(client, "/industries/restaurant/")) == "Software TPV y ERP para tu restaurante"
+    assert h1_of(html_at(client, "/en/industries/restaurant/")) == "Software TPV y ERP para tu restaurante"
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_the_description_is_the_first_sentence_of_the_lead(client, seeded, hair_salon, language):
-    response = client.get(address("/industries/hair_salon/", language), HTTP_HOST=HOST)
+    response = client.get(address("/en/industries/hair_salon/", language), HTTP_HOST=HOST)
     html = response.content.decode()
     lead = response.context["industry"]["lead"]
     description = description_of(html)

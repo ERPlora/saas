@@ -35,7 +35,7 @@ If none of these happen to you, a simple POS may be all you need for now. A modu
 
 - **Starting small:** can you turn on only the apps you need and add more later without moving data?
 - **One set of data:** do all the apps share the same customers, products and sales, or are they separate programs sold together?
-- **Spanish rules:** does it comply with VeriFactu, and is it included? See our [VeriFactu guide](/guides/what-is-verifactu/).
+- **Spanish rules:** does it comply with VeriFactu, and is it included? See our [VeriFactu guide](/en/guides/what-is-verifactu/).
 - **Devices:** does it work in the browser and on the tablets, phones and computers you already have?
 - **Leaving:** is there a minimum term, and can you export your data?
 
@@ -43,7 +43,7 @@ If none of these happen to you, a simple POS may be all you need for now. A modu
 
 ERPlora is a modular ERP with a built-in AI assistant. You turn its apps on and off from its catalogue, and when an app needs another one to work, that one is turned on with it. Each business gets its own hub, with its own database, and every app works on it with the same look and the same sign-in. The POS is one of the apps, next to tables and kitchen, appointments and online booking, stock, invoicing, VeriFactu, staff and reports.
 
-It works in the browser and through the free ERPlora app for Windows, Linux and Android, which also drives the receipt printer and the cash drawer. The [apps page](/apps/) shows the catalogue and the [pricing page](/pricing/) what each plan includes; there is a Free plan without a card, and paid plans have no minimum term.
+It works in the browser and through the free ERPlora app for Windows, Linux and Android, which also drives the receipt printer and the cash drawer. The [apps page](/en/apps/) shows the catalogue and the [pricing page](/en/pricing/) what each plan includes; there is a Free plan without a card, and paid plans have no minimum term.
 
 <!-- faq -->
 ## Frequently asked questions

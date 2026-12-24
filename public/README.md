@@ -42,17 +42,20 @@ ni SSR; ronda 16 y spec `knowledge/raw/superpowers/specs/2026-10-13-saas-public-
   marcaba «Cubierto» en el admin.
 - **Idioma (PUBLIC-F13):** selector en el pie de todas las páginas, un formulario POST por idioma a
   `/set-language/` (como Stripe, Shopify o Square), que vuelve a la misma página en la dirección del idioma elegido.
-- **Una dirección por idioma (PUBLIC-F13, F14; 2026-12-20):** los buscadores rastrean sin `Accept-Language` y
-  guardan un idioma por dirección, así que las páginas van en `i18n_patterns` de Django con
-  `prefix_default_language=False`: el inglés se queda en sus direcciones y el español pasa a `/es/…`, con las
-  palabras de cada ruta traducidas (`path(_("pricing/"), …)` y su `es` en `public/locale/es`: `/es/precios/`).
-  `public/tests/test_i18n.py` falla si una ruta nueva no trae sus palabras en español.
-  `public/i18n.py` hereda el `LocaleMiddleware` de Django para que la dirección decida el idioma solo en la web
-  pública (el panel, el alta, la API y los correos siguen con la cookie y, si no, el navegador) y para mandar a
-  `/es/…` a quien prefiere el español. El selector y los ficheros para máquinas (`robots.txt`, `llms.txt`,
-  `sitemap.xml`, la clave de IndexNow) y las direcciones viejas que solo redirigen se quedan fuera, en
-  `unprefixed_urlpatterns` y sin espacio de nombres. El
-  mapa del sitio usa el `i18n` de los sitemaps de Django (`alternates` y `x_default`).
+- **Una dirección por idioma, el español por defecto (PUBLIC-F13, F14):** los buscadores rastrean sin
+  `Accept-Language` y guardan un idioma por dirección, así que las páginas van en `i18n_patterns` de Django con
+  prefijo en los dos idiomas: `/es/…` y `/en/…`, con las palabras de cada ruta traducidas (`path(_("pricing/"), …)` y
+  su `es` en `public/locale/es`: `/es/precios/` ↔ `/en/pricing/`). `public/tests/test_i18n.py` falla si una ruta nueva
+  no trae sus palabras en español. `LANGUAGE_CODE` sigue en `en`: el panel, el alta, la API y los correos siguen con
+  la cookie y, si no, el navegador, y sin ninguno, en inglés. `public/i18n.py` hereda el `LocaleMiddleware` de Django
+  para que la dirección decida el idioma en la web pública y para que una dirección pública sin prefijo (`/pricing/`)
+  lleve con un 302 a la misma página en el idioma de la cookie, del navegador o, sin ninguno, en español, traduciendo
+  sus palabras con `in_language` (`public/language.py`, que lee la dirección sin prefijo con las palabras inglesas).
+  La redirección propia del `LocaleMiddleware` de Django para un 404 sin prefijo queda apagada: solo antepone el
+  prefijo, sin traducir las palabras, y también redirigiría un formulario. El selector y los ficheros para máquinas
+  (`robots.txt`, `llms.txt`, `sitemap.xml`, la clave de IndexNow) y las direcciones viejas que solo redirigen se quedan
+  fuera, en `unprefixed_urlpatterns` y sin espacio de nombres. El mapa del sitio usa el `i18n` de los sitemaps de
+  Django (`alternates` y `x_default`, que con los dos idiomas prefijados escribe la dirección sin prefijo).
 - **Datos estructurados (PUBLIC-F14):** `OPERATING_SYSTEMS` = los sistemas que se distribuyen (web, Windows, Linux y
   Android). La organización de la portada lleva `legalName`, `taxID` y `sameAs` de `identity.py`, de donde leen también
   el aviso legal (razón social y CIF) y el pie (los perfiles oficiales): se escriben una sola vez.

@@ -38,7 +38,7 @@ for (const lang of ['es', 'en'] as const) {
     await openUserMenu(page);
     const [tab] = await Promise.all([context.waitForEvent('page'), help.click()]);
     await tab.waitForLoadState('load');
-    expect(new URL(tab.url()).pathname).toBe('/help/');
+    expect(new URL(tab.url()).pathname).toBe('/en/help/');
     await expect(tab).toHaveTitle(/ · ERPlora$/);
     await expect(tab.locator('main')).toBeVisible();
     await expect(page).toHaveURL(/\/dashboard\/account\/profile$/);

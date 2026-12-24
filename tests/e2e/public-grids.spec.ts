@@ -13,9 +13,9 @@ const SIZES = [
 
 /** Each grid, where it lives and its columns at 375, 820 and 1440 px. */
 const GRIDS = [
-  { name: 'the apps of the home', path: '/', grid: '#modulos .grid', columns: [1, 2, 3] },
-  { name: 'the app steps of the home', path: '/', grid: '#app .grid', columns: [1, 2, 4] },
-  { name: 'the industries of Collaborate', path: '/collaborate/', grid: 'main .grid.grid-cols-2', columns: [2, 3, 4] },
+  { name: 'the apps of the home', path: '/en/', grid: '#modulos .grid', columns: [1, 2, 3] },
+  { name: 'the app steps of the home', path: '/en/', grid: '#app .grid', columns: [1, 2, 4] },
+  { name: 'the industries of Collaborate', path: '/en/collaborate/', grid: 'main .grid.grid-cols-2', columns: [2, 3, 4] },
 ] as const;
 
 /** The columns the browser laid the grid out in: every track it resolved, implicit ones included. */

@@ -13,7 +13,7 @@ import pytest
 from public.tests.conftest import without_tokens
 from public.tests.legal_pages import PAGES, list_items_naming, spanish
 
-LEGAL_PAGES = [*PAGES.values(), "/legal/declaracion-responsable/"]
+LEGAL_PAGES = [*PAGES.values(), "/en/legal/declaracion-responsable/"]
 
 SES = re.compile(r"\bSES\b|Simple Email Service")
 
@@ -48,7 +48,7 @@ def test_no_legal_page_names_amazon_ses(client, path, language):
 @pytest.mark.django_db
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_privacy_names_ovh_as_the_email_processor(client, language):
-    [mail] = list_items_naming(legal_page(client, "/legal/privacy/", language), "OVH")
+    [mail] = list_items_naming(legal_page(client, "/en/legal/privacy/", language), "OVH")
 
     for promise in MAIL_PROCESSOR[language]:
         assert promise in mail
@@ -57,6 +57,6 @@ def test_privacy_names_ovh_as_the_email_processor(client, language):
 @pytest.mark.django_db
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_privacy_names_amazon_only_for_what_it_hosts(client, language):
-    [amazon] = list_items_naming(legal_page(client, "/legal/privacy/", language), "Amazon")
+    [amazon] = list_items_naming(legal_page(client, "/en/legal/privacy/", language), "Amazon")
 
     assert EMAIL[language] not in amazon

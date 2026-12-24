@@ -18,18 +18,18 @@ from public.tests.legal_pages import spanish
 
 @pytest.mark.django_db
 def test_cookies_returns_200(client):
-    assert client.get("/legal/cookies/").status_code == 200
+    assert client.get("/en/legal/cookies/").status_code == 200
 
 
 @pytest.mark.django_db
 def test_cookies_contains_spanish_marker(client):
-    assert "Política de cookies" in spanish(client, "/legal/cookies/")
+    assert "Política de cookies" in spanish(client, "/en/legal/cookies/")
 
 
 @pytest.mark.django_db
 def test_the_cookie_policy_names_the_cookies_this_site_really_sets(client):
     """The language cookie is ``_lang``, never ``django_language``."""
-    html = client.get("/legal/cookies/").content.decode()
+    html = client.get("/en/legal/cookies/").content.decode()
 
     for name in (
         settings.SESSION_COOKIE_NAME,
@@ -45,7 +45,7 @@ def test_the_cookie_policy_names_the_cookies_this_site_really_sets(client):
 
 @pytest.mark.django_db
 def test_the_cookie_policy_links_the_privacy_policy_and_the_aepd_guide(client):
-    html = client.get("/legal/cookies/").content.decode()
+    html = client.get("/en/legal/cookies/").content.decode()
 
     assert f'href="{reverse("public:privacy")}"' in html
     assert "https://www.aepd.es" in html
@@ -53,7 +53,7 @@ def test_the_cookie_policy_links_the_privacy_policy_and_the_aepd_guide(client):
 
 # --- The banner the policy describes is the one the site shows ---------------------------------
 
-COOKIE_POLICY = "/legal/cookies/"
+COOKIE_POLICY = "/en/legal/cookies/"
 TRACKERS = {"GA_MEASUREMENT_ID": "G-TEST123", "CLARITY_PROJECT_ID": "xhn93kfr5b"}
 TRACKER_COOKIES = {"GA_MEASUREMENT_ID": "_ga, _ga_*", "CLARITY_PROJECT_ID": "_clck, _clsk"}
 
