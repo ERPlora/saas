@@ -435,7 +435,7 @@ test('PUBLIC-F26 from the installed app, the terms open in app mode and «Back»
   // texts with the surface, and the public web keeps the app mode while the app reads them.
   await page.goto('/shell/?surface=desktop');
   const terms = page.locator('.foot a').first();
-  await expect(terms).toHaveAttribute('href', '/en/legal/terms/?surface=desktop');
+  await expect(terms).toHaveAttribute('href', '/legal/terms/?surface=desktop');
   await terms.click();
   await expect(page).toHaveURL(/\/legal\/terms\/\?surface=desktop$/);
   await expect(page.locator('nav.ep-navbar')).toHaveCount(0);
@@ -465,7 +465,7 @@ test('PUBLIC-F26 on a slow device, «Back» returns to the sign-in even pressed 
 }) => {
   await page.goto('/shell/?surface=desktop');
   const terms = page.locator('.foot a').first();
-  await expect(terms).toHaveAttribute('href', '/en/legal/terms/?surface=desktop');
+  await expect(terms).toHaveAttribute('href', '/legal/terms/?surface=desktop');
 
   // The terms' scripts have not arrived yet when the person presses «Back» (saas#236): held until the end.
   const held: Route[] = [];
@@ -482,5 +482,5 @@ test('PUBLIC-F26 on a slow device, «Back» returns to the sign-in even pressed 
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   // Once its scripts arrive, the screen it returned to is the app's sign-in.
   await Promise.all(held.map((route) => route.continue().catch(() => undefined)));
-  await expect(page.locator('.foot a').first()).toHaveAttribute('href', '/en/legal/terms/?surface=desktop');
+  await expect(page.locator('.foot a').first()).toHaveAttribute('href', '/legal/terms/?surface=desktop');
 });

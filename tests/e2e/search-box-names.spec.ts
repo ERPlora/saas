@@ -10,9 +10,10 @@ for (const [locale, store, help, clear] of [
   test.describe(`in ${locale}`, () => {
     test.use({ locale });
 
+    // The addresses without a prefix: each browser is sent to the page in its language.
     for (const [flow, path, hint] of [
-      ['PUBLIC-F22', '/en/apps/', store],
-      ['PUBLIC-F15', '/en/help/', help],
+      ['PUBLIC-F22', '/apps/', store],
+      ['PUBLIC-F15', '/help/', help],
     ] as const) {
       test(`${flow} the search box of ${path} says «${hint}»`, async ({ page }) => {
         const clean = await watch(page);
