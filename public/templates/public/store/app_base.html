@@ -12,9 +12,6 @@
   app has documentation, «Documentation». The pages fill {% templatetag openblock %} block tab_content {% templatetag closeblock %}.
 {% endcomment %}
 
-{% block meta_description %}{{ app.summary }}{% endblock %}
-{% block og_description %}{{ app.summary }}{% endblock %}
-{% block twitter_description %}{{ app.summary }}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'public/store.css' %}">{% endblock %}
 
 {% block page_content %}

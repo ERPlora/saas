@@ -53,9 +53,9 @@ def test_the_url_names():
 @pytest.mark.parametrize(
     ("path", "title"),
     [
-        ("/en/features/", "<title>Features · ERPlora</title>"),
-        ("/en/security/", "<title>Security · ERPlora</title>"),
-        ("/en/updates/", "<title>Updates · ERPlora</title>"),
+        ("/en/features/", "<title>POS and ERP features for your business · ERPlora</title>"),
+        ("/en/security/", "<title>Security and backups for your POS and ERP · ERPlora</title>"),
+        ("/en/updates/", "<title>Automatic updates for your POS and ERP · ERPlora</title>"),
     ],
 )
 def test_each_page_has_its_own_title(client, path, title):

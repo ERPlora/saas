@@ -1,0 +1,14 @@
+{% load i18n icons %}
+{% comment %} The buyer's guides that name no other product (public/internal_links.py), by their question, and the way to all of them. {% endcomment %}
+  <section id="guides" class="ep-section ep-section--center ep-section--divider">
+    {% trans "Guides" as eyebrow %}
+    {% trans "Guides for choosing your POS and ERP." as title %}
+    {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title only %}
+    {% include "public/guides/_cards.html" with cards=guide_cards only %}
+    <div class="mt-10 flex justify-center">
+      <a href="{% url 'public:guides' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-primary group">
+        <span>{% trans "All guides" %}</span>
+        {% icon "lucide:arrow-right" css_class="transition-transform group-hover:translate-x-1" %}
+      </a>
+    </div>
+  </section>

@@ -149,6 +149,13 @@ def salon(sector):
 
 
 @pytest.fixture
+def linked_business_types(db):
+    """The business types every page links (``partials/industry_links.html``), which every deploy seeds."""
+    for code in ("bar", "restaurant", "hair_salon"):
+        make_business_type(code)
+
+
+@pytest.fixture
 def entry_plan():
     return Plan.objects.create(
         slug="entry-sentinel",

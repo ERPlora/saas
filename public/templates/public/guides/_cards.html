@@ -1,0 +1,13 @@
+{% comment %}
+  The buyer's guides as cards, in the guides' index and on the home. Variables: cards (each its `url` and `text`);
+  summaries (whether a card carries the guide's summary).
+{% endcomment %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
+  {% for card in cards %}
+    {% if summaries %}
+    {% include "public/components/feature_card.html" with icon="lucide:book-open" heading=card.text.title body=card.text.summary href=card.url only %}
+    {% else %}
+    {% include "public/components/feature_card.html" with icon="lucide:book-open" heading=card.text.title href=card.url only %}
+    {% endif %}
+  {% endfor %}
+</div>

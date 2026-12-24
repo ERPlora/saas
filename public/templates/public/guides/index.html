@@ -8,9 +8,7 @@
 {% block title %}{% trans "Guides for choosing your POS and ERP" %} · ERPlora{% endblock %}
 {% block meta_description %}{% trans "Plain answers for bars, restaurants, salons and small businesses in Spain: VeriFactu, how to choose a POS or salon software, and what a modular ERP and its AI assistant do." %}{% endblock %}
 {% block og_title %}{% trans "Guides for choosing your POS and ERP" %} · ERPlora{% endblock %}
-{% block twitter_title %}{% trans "Guides for choosing your POS and ERP" %} · ERPlora{% endblock %}
 {% block og_description %}{% trans "Plain answers for bars, restaurants, salons and small businesses in Spain: VeriFactu, how to choose a POS or salon software, and what a modular ERP and its AI assistant do." %}{% endblock %}
-{% block twitter_description %}{% trans "Plain answers for bars, restaurants, salons and small businesses in Spain: VeriFactu, how to choose a POS or salon software, and what a modular ERP and its AI assistant do." %}{% endblock %}
 
 {% block page_content %}
   {% trans "Guides" as hero_eyebrow %}
@@ -20,11 +18,7 @@
 
   <section class="ep-section--compact ep-section--divider">
     <div class="ep-container ep-section-content">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
-        {% for card in cards %}
-          {% include "public/components/feature_card.html" with icon="lucide:book-open" heading=card.text.title body=card.text.summary href=card.url only %}
-        {% endfor %}
-      </div>
+      {% include "public/guides/_cards.html" with cards=cards summaries=True only %}
     </div>
   </section>
 {% endblock %}

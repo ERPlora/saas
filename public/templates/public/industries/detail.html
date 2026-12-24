@@ -15,7 +15,8 @@
   - the FAQ renders the same list as the FAQPage JSON-LD (public.industry_copy.faq_items), with the
     bare ion-accordion of /pricing/;
   - the FAQ's heading and the closing band name the business type inside their sentence, as the headline does;
-  - the onward links are /pricing/, /apps/, /features/ and /compliance/, with the sentence of
+  - the onward links are the guides written for that business (public/internal_links.py), /pricing/, /apps/,
+    /features/ and /compliance/, with the sentence of
     /pricing/ under them that VeriFactu comes with every plan; the FAQ asks /pricing/'s VeriFactu
     question. No other law is named.
 {% endcomment %}
@@ -99,6 +100,9 @@
       {% trans "Compliance" as compliance_heading %}
       {% trans "The countries where you can create your business and the invoicing systems ERPlora connects to." as compliance_body %}
       <div class="ep-grid-cards">
+        {% for card in guide_cards %}
+        {% include "public/components/feature_card.html" with icon="lucide:book-open" heading=card.text.title body=card.text.summary href=card.url only %}
+        {% endfor %}
         {% include "public/components/feature_card.html" with icon="lucide:tag" heading=pricing_heading body=pricing_body href=pricing_url %}
         {% include "public/components/feature_card.html" with icon="lucide:blocks" heading=store_heading body=store_body href=store_url %}
         {% include "public/components/feature_card.html" with icon="lucide:layout-dashboard" heading=features_heading body=features_body href=features_url %}

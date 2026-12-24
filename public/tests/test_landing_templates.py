@@ -91,6 +91,7 @@ def test_the_home_sections_in_order_with_one_grid_of_apps_and_no_comparison_agai
         "_plans",
         "_cta",
         "_contact",
+        "_guides",
     ]
 
 
@@ -131,7 +132,7 @@ def test_every_section_head_of_the_home_is_centred(client, listed_apps, language
     """One alignment for every section head; the hero and the contact block are two-column layouts, not heads."""
     heads = section_heads(html_of(client, language=language))
 
-    assert len(heads) == 5, heads
+    assert len(heads) == 6, heads
     assert [head["title"] for head in heads if not head["centred"]] == []
 
 

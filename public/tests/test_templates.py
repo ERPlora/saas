@@ -127,8 +127,6 @@ def test_pages_can_fill_the_seo_blocks():
         "og_title",
         "og_description",
         "og_image",
-        "twitter_title",
-        "twitter_description",
         "twitter_image",
         "canonical_url",
         "hreflang",

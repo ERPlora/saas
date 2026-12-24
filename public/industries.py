@@ -48,6 +48,7 @@ from apps.schemas import AppListIn
 from base.operations import ANONYMOUS_KEY
 from hubs.retired_codes import current_business_type_code
 from public.industry_copy import _answer, _headline, _lead, _offer, _subject, faq_items, how_apps_turn_on
+from public.internal_links import guides_for
 from public.structured_data import faq_page, industry_software_application, json_ld
 from public.templatetags import icons
 
@@ -232,6 +233,7 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
             "apps": apps,
             "how_apps_turn_on": how_apps_turn_on(),
             "related": related,
+            "guide_cards": guides_for(business_type),
             "faq_items": faq,
             # Serialised here, never interpolated into the template: a name carrying a quote
             # would reach the JSON-LD HTML-escaped.
@@ -249,18 +251,19 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
     )
 
 
-# --- The sitemap's read, outside any request ----------------------------------------------------
+# --- What the sitemap and llms.txt read, outside any request ------------------------------------
+
+
+def active_business_types(language: str) -> list:
+    """Every active business type, named in ``language``: exactly what ``detail`` serves (any other is a 404).
+
+    The sitemap is also read outside a request (``indexnow_submit``), so the operation runs for an
+    anonymous visitor.
+    """
+    visitor = OperationContext(scope=Scope("user", ANONYMOUS_KEY), actor=None, language=language)
+    operation = get_operation("hubs.business_type.list")
+    return operation(visitor, operation.input()).business_types
 
 
 def business_type_codes() -> list[str]:
-    """The code of every active business type: exactly what ``detail`` serves (any other is a 404).
-
-    The sitemap is also read outside a request (``indexnow_submit``), so the operation runs for an
-    anonymous visitor in the default language.
-    """
-    visitor = OperationContext(
-        scope=Scope("user", ANONYMOUS_KEY), actor=None, language=settings.LANGUAGE_CODE
-    )
-    operation = get_operation("hubs.business_type.list")
-    listed = operation(visitor, operation.input())
-    return [row.code for row in listed.business_types]
+    return [row.code for row in active_business_types(settings.LANGUAGE_CODE)]

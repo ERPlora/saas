@@ -2873,9 +2873,6 @@ msgstr "Conforme con la normativa de tu país"
 msgid "Electronic invoicing and a full audit trail that meet your country's regulations — Verifactu in Spain today, more markets on the way."
 msgstr "Facturación electrónica y traza de auditoría completa que cumplen la normativa vigente de tu país: Verifactu en España hoy, más mercados en camino."
 
-msgid "Professional services"
-msgstr "Servicios profesionales"
-
 msgid "ERPlora's Terms and Conditions of Use. Rules governing the use of our ERP/POS SaaS platform and services."
 msgstr "Términos y Condiciones de uso de ERPlora. Normativa que rige el uso de nuestra plataforma ERP/POS SaaS y servicios."
 
@@ -3199,8 +3196,7 @@ msgstr "%(days)s días de prueba gratis"
 msgid "What's included"
 msgstr "Qué incluye"
 
-msgctxt "pricing page title"
-msgid "Plans"
+msgid "POS and ERP pricing with VeriFactu"
 msgstr "Precios del TPV y ERP con VeriFactu"
 
 #, python-format
@@ -3320,8 +3316,8 @@ msgid_plural "Within %(hours)s business hours"
 msgstr[0] "En un plazo de %(hours)s hora laborable"
 msgstr[1] "En un plazo de %(hours)s horas laborables"
 
-msgid "ERPlora · One ERP. Infinite configurations. Yours."
-msgstr "ERP con TPV y VeriFactu para pymes y autónomos · ERPlora"
+msgid "Modular POS and ERP with VeriFactu"
+msgstr "ERP con TPV y VeriFactu para pymes y autónomos"
 
 msgid "One free app on the device at your counter. It opens your ERPlora hub like any other window — and while it is open, it is what prints your receipts and opens your cash drawer."
 msgstr "Una sola app gratis en el dispositivo de tu mostrador. Abre tu hub de ERPlora como cualquier otra ventana — y mientras está abierta, es la que imprime tus tiques y abre tu cajón portamonedas."
@@ -3478,8 +3474,8 @@ msgstr "Cubrimos %(s)s sectores y %(t)s tipos de negocio."
 msgid "Don't see yours? We want to hear from you too."
 msgstr "¿No ves el tuyo? También queremos saber de ti."
 
-msgid "ERPlora — one modular ERP/POS, infinite configurations. Turn on only the apps your business needs. Cloud Hub per tenant, plug-and-play counter hardware from the ERPlora app."
-msgstr "ERPlora es el ERP en la nube con TPV, facturación VeriFactu, agenda de citas e IA para bares, restaurantes y peluquerías de Madrid y de toda España."
+msgid "ERPlora is the modular cloud POS and ERP with VeriFactu invoicing, stock and bookings for bars, restaurants and hair salons in Madrid and across Spain."
+msgstr "ERPlora es el ERP en la nube con TPV, facturación VeriFactu, inventario y citas para bares, restaurantes y peluquerías de Madrid y de toda España."
 
 msgid "Turn on only the apps your business needs."
 msgstr "Activa solo las apps que tu negocio necesita."
@@ -3747,9 +3743,6 @@ msgid "Want to keep what you do? Start free: it takes the same minute."
 msgstr "¿Quieres conservar lo que hagas? Empieza gratis: se tarda lo mismo."
 
 # --- The promises (PUBLIC-F07, PUBLIC-F08), the plans and the language switcher ---
-msgid "Hair and beauty"
-msgstr "Peluquería y estética"
-
 msgid "Read the privacy policy"
 msgstr "Lee la política de privacidad"
 
@@ -4280,3 +4273,39 @@ msgstr "guias/alternativa-holded-tpv/"
 
 msgid "(ERPlora): where you first came from (an advertising campaign or another website) and the page you came in by, for 30 days, kept with your account if you create one."
 msgstr "(ERPlora): de dónde llegaste por primera vez (una campaña de publicidad u otra web) y la página por la que entraste, durante 30 días, guardado con tu cuenta si la creas."
+
+# --- Page titles and descriptions, and the links to the business types ---
+msgid "POS and ERP apps for bars, restaurants and salons"
+msgstr "Apps del TPV y ERP para hostelería y peluquerías"
+
+msgid "POS and ERP features for your business"
+msgstr "Características del TPV y ERP para tu negocio"
+
+msgid "Security and backups for your POS and ERP"
+msgstr "Seguridad y copias de seguridad de tu TPV y ERP"
+
+msgid "Automatic updates for your POS and ERP"
+msgstr "Actualizaciones automáticas de tu TPV y ERP"
+
+msgid "About us: the POS and ERP made in Madrid"
+msgstr "Sobre nosotros: el TPV y ERP hecho en Madrid"
+
+#, python-format
+msgid "%(summary)s An app of ERPlora, the POS and ERP with VeriFactu."
+msgstr "%(summary)s App de ERPlora, el TPV y ERP con VeriFactu."
+
+#, python-format
+msgid "%(summary)s Step-by-step guide to this ERPlora app."
+msgstr "%(summary)s Guía paso a paso de esta app de ERPlora."
+
+msgid "POS for bars"
+msgstr "TPV para bares"
+
+msgid "POS for restaurants"
+msgstr "TPV para restaurantes"
+
+msgid "Hair salon software"
+msgstr "Programa para peluquerías"
+
+msgid "All industries"
+msgstr "Todos los sectores"

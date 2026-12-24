@@ -10,8 +10,9 @@
 {% endcomment %}
 
 {% block title %}{% blocktrans with name=app.name %}{{ name }} documentation{% endblocktrans %} · {% trans "ERPlora apps" %}{% endblock %}
+{% block meta_description %}{% blocktrans with summary=app.summary %}{{ summary }} Step-by-step guide to this ERPlora app.{% endblocktrans %}{% endblock %}
 {% block og_title %}{% blocktrans with name=app.name %}{{ name }} documentation{% endblocktrans %} · {% trans "ERPlora apps" %}{% endblock %}
-{% block twitter_title %}{% blocktrans with name=app.name %}{{ name }} documentation{% endblocktrans %} · {% trans "ERPlora apps" %}{% endblock %}
+{% block og_description %}{% blocktrans with summary=app.summary %}{{ summary }} Step-by-step guide to this ERPlora app.{% endblocktrans %}{% endblock %}
 
 {% block tab_content %}
 <div class="ep-store-docs-page">

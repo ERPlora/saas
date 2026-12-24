@@ -16,8 +16,10 @@
   Data: public/pricing.py (hubs.plan.list). Contract: public/tests/test_pricing_*.py.
 {% endcomment %}
 
-{% block title %}{% trans "Plans" context "pricing page title" %} · ERPlora{% endblock %}
+{% block title %}{% trans "POS and ERP pricing with VeriFactu" %} · ERPlora{% endblock %}
 {% block meta_description %}{% trans "ERPlora Cloud Hub plans — monthly or annual billing. Every plan includes all the apps. Switch anytime, no migration or data loss." %}{% endblock %}
+{% block og_title %}{% trans "POS and ERP pricing with VeriFactu" %} · ERPlora{% endblock %}
+{% block og_description %}{% trans "ERPlora Cloud Hub plans — monthly or annual billing. Every plan includes all the apps. Switch anytime, no migration or data loss." %}{% endblock %}
 
 {% block extra_css %}<link rel="stylesheet" href="{% static 'public/pricing.css' %}">{% endblock %}
 
