@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:e6b2e54ea57f5965b388ff1acfc578c7f096ada22235e07967876ec63e6c37ac -->
+<!-- generated from WORKBOOK.md sha256:afbedd19ec8b6eb928a0e1516074161ebd8e98383ee31bcddf694959746a61e6 -->
 
 ## What it is for and who it is for
 
@@ -214,11 +214,11 @@ Actor: visitor
 Screen: Home
 Steps:
 1. The person opens erplora.com and sees "One ERP. Infinite configurations. Yours." with three buttons: "Start free", "Try the demo" and "Downloads"; under them, the strip "For businesses of every size" leads to "POS for bars", "POS for restaurants", "Hair salon software" and "All industries" (PUBLIC-F05). In Spanish, the page title, its search description, the headline and the paragraph above use the words a business in Spain searches with (TPV, VeriFactu invoicing, ERP for small businesses and the self-employed, and bars, restaurants and hair salons in Madrid and the rest of Spain); they are not a literal translation of the English.
-2. Scrolling down they find the platform, the apps, the counter app, the ecosystem (every app on every plan and, in a sentence of its own, the same one as on Pricing: "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration"), the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form, beside "ERPlora is a company from Madrid that sells across Spain."; the guides close the page, one card per guide with its question, and "All guides" (PUBLIC-F40). Each section starts with its label, its title and its intro, centred.
+2. Scrolling down they find the platform, the apps, the counter app, the ecosystem (every app on every plan and, in a sentence of its own, the same one as on Pricing: "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration"), the plans (every one includes all the apps and each card gives its price per hub), the closing call and the contact form, beside "ERPlora is a company from Madrid that sells across Spain."; the guides close the page, one card per guide with its question, except the guides of alternatives, which name other products, and "All guides", which leads to all of them (PUBLIC-F40). Each section starts with its label, its title and its intro, centred.
 3. The apps are a single grid of twelve, the first of the published catalogue by section and name, each one once; the plan cards are the plans on sale, the free one first, all the same height and with the button at the bottom.
 In: the published app catalogue and the plans on sale.
 Out: nothing saved; the structured data of the organisation and of the application (PUBLIC-F14).
-If it fails: without published apps the grid of apps is left out; without plans on sale, the plans block. The cards state the price without VAT with its note, never a total with VAT. The home's figures are not typed by hand: the number of apps and the prices come from the data. The home speaks only of ERPlora: it names no other product, except in the question of a guide of alternatives (PUBLIC-F40), and gives no other product's price.
+If it fails: without published apps the grid of apps is left out; without plans on sale, the plans block. The cards state the price without VAT with its note, never a total with VAT. The home's figures are not typed by hand: the number of apps and the prices come from the data. The home speaks only of ERPlora: it names no other product and gives no other product's price.
 Involved: hubs (the plans), apps (the catalogue), accounts (the entrance)
 
 ### PUBLIC-F02 See the plans and the prices

@@ -11,6 +11,7 @@ import pytest
 from django.conf import settings
 
 from public import guides
+from public.tests.alternatives import ALTERNATIVES
 from public.tests.industry_pages import make_business_type, make_sector
 from public.tests.pages import address, page, untranslated
 from public.tests.template_messages import template_messages
@@ -70,13 +71,28 @@ def test_the_business_types_linked_everywhere_are_in_the_taxonomy_every_deploy_s
 
 
 @LANGUAGES
-def test_the_home_lists_every_guide_and_their_index(client, language):
+def test_the_home_lists_the_guides_that_name_no_competitor_and_links_all_of_them(client, language):
+    listed = [guide for guide in guides.GUIDES if guide.id not in ALTERNATIVES]
     html = region(page(client, "/", language), 'id="guides"', "</section>")
 
-    assert guide_links(html) == [address(guide.url(), language) for guide in guides.GUIDES]
-    for guide in guides.GUIDES:
+    assert guide_links(html) == [address(guide.url(), language) for guide in listed]
+    for guide in listed:
         assert guides.read(guide, language).title in html
     assert f'href="{address("/guides/", language)}"' in html
+
+
+@LANGUAGES
+@pytest.mark.parametrize("path", ["/", "/pricing/"])
+def test_neither_the_home_nor_the_footer_names_a_competitor(client, path, language):
+    html = page(client, path, language)
+    if path != "/":
+        html = region(html, "<footer", "</footer>")
+
+    assert re.findall(r"Revo\b|[ÁA]gora\b|Booksy|Fresha|Holded", html, re.IGNORECASE) == []
+
+
+def test_the_guides_of_alternatives_are_marked_in_their_registry():
+    assert {guide.id for guide in guides.GUIDES if guide.names_competitors} == set(ALTERNATIVES)
 
 
 @LANGUAGES

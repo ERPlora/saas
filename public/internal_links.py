@@ -19,9 +19,9 @@ def _cards(listed) -> list[dict[str, Any]]:
     return [{"url": guide.url(), "text": guides.read(guide)} for guide in listed]
 
 
-def all_guides() -> list[dict[str, Any]]:
-    """Every guide, in the language of the page."""
-    return _cards(guides.GUIDES)
+def home_guides() -> list[dict[str, Any]]:
+    """The guides the home lists, in the language of the page: the ones that name no other product."""
+    return _cards(guide for guide in guides.GUIDES if not guide.names_competitors)
 
 
 def guides_for(business_type) -> list[dict[str, Any]]:
