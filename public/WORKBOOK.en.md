@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:7da55c6d9f379d5784a3e19e9d2c966bfb5cdfca216ab4b4d8b05e16c7b3d1bc -->
+<!-- generated from WORKBOOK.md sha256:9a865a356dc54b587f2c292ad305e9ee636f6f502a094c213f505134e5e16ced -->
 
 ## What it is for and who it is for
 
@@ -294,7 +294,7 @@ Screen: Home, Plans and prices, Features, Collaborate
 Steps:
 1. The person reads the home, Plans and prices, the product pages and Collaborate to get an idea of what ERPlora does.
 2. Everything named exists today in the apps: point of sale, invoicing with VeriFactu, inventory, customers, appointments and bookings, staff and time tracking, kitchen and tables.
-3. No page names a product of the competition or gives its price: the web speaks only of ERPlora.
+3. No page names a product of the competition or gives its price: the web speaks only of ERPlora. The only exception is the guides of alternatives (PUBLIC-F40), which name it without giving its price.
 4. The number of apps is the same on every page, in `llms.txt` and in the structured data: that of the apps the catalogue lists, read from it and never typed into a text; no page says more apps than it lists.
 In: nothing; the pages' text, checked against the product's apps.
 Out: nothing saved.
@@ -727,9 +727,9 @@ Status: done
 Actor: visitor
 Screen: Guides
 Steps:
-1. From the Company column of the footer, "Guides" opens "Guides for choosing your POS and ERP." with a card per guide: its title, which is the question a buyer would ask, and its summary. Today there are seven: what VeriFactu is and what a bar, a restaurant or a salon has to do; how to choose a POS for a bar or restaurant; how to choose software for a hair salon; what a modular ERP is and when it suits a small business; what an AI assistant inside an ERP does; how to compare POS systems for hospitality; and whether there is a free POS for a bar that complies with VeriFactu.
+1. From the Company column of the footer, "Guides" opens "Guides for choosing your POS and ERP." with a card per guide: its title, which is the question a buyer would ask, and its summary. Today there are eight: what VeriFactu is and what a bar, a restaurant or a salon has to do; how to choose a POS for a bar or restaurant; how to choose software for a hair salon; what a modular ERP is and when it suits a small business; what an AI assistant inside an ERP does; how to compare POS systems for hospitality; whether there is a free POS for a bar that complies with VeriFactu; and what alternatives to Revo and Ágora a bar or a restaurant has.
 2. Tapping a card opens the guide: the title and the summary at the top, the date of its last update and that it is written by the team that makes ERPlora, its sections with the question as their title, a final section with what ERPlora does and its frequently asked questions; at the bottom, "All guides" goes back to the index and the closing call leads to starting free.
-3. About ERPlora, a guide only tells what the product does today and writes no count of apps, nor the devices, the users or the price of a plan: it links the pricing page. About the rules, only what the Tax Agency or the BOE say, linked in its sources; the VeriFactu guide gives the deadline the Tax Agency publishes today. The guide on a free POS for a bar says what does not work for a counter (the Tax Agency's free application issues no tickets), what is paid anyway even if the software is free and what to ask of any software, without naming products of others. The comparison names and scores no product of others: it gives the criteria, what to ask each provider and ERPlora's answers with the date they were checked, and says that it is written by the maker of ERPlora.
+3. About ERPlora, a guide only tells what the product does today and writes no count of apps, nor the devices, the users or the price of a plan: it links the pricing page. About the rules, only what the Tax Agency or the BOE say, linked in its sources; the VeriFactu guide gives the deadline the Tax Agency publishes today. The guide on a free POS for a bar says what does not work for a counter (the Tax Agency's free application issues no tickets), what is paid anyway even if the software is free and what to ask of any software, without naming products of others. The comparison names and scores no product of others: it gives the criteria, what to ask each provider and ERPlora's answers with the date they were checked, and says that it is written by the maker of ERPlora. A guide of alternatives does name the other products: it says when each one suits the reader better, links its official pricing page and what its maker publishes about VeriFactu, and copies no price or commission.
 4. Each guide has its address in English and in Spanish, with the words of each language, and reads entirely in the language of its address.
 In: the guides published with the web, in English and in Spanish.
 Out: nothing saved.

@@ -304,7 +304,7 @@ Pantalla: Portada, Planes y precios, Características, Colabora
 Pasos:
 1. La persona lee la portada, Planes y precios, las páginas de producto y Colabora para hacerse una idea de qué hace ERPlora.
 2. Todo lo que se nombra existe hoy en las apps: punto de venta, facturación con VeriFactu, inventario, clientes, citas y reservas, personal y control horario, cocina y mesas.
-3. Ninguna página nombra un producto de la competencia ni da su precio: la web habla solo de ERPlora.
+3. Ninguna página nombra un producto de la competencia ni da su precio: la web habla solo de ERPlora. La única excepción son las guías de alternativas (PUBLIC-F40), que lo nombran sin dar su precio.
 4. El número de apps es el mismo en todas las páginas, en `llms.txt` y en los datos estructurados: el de las apps que lista el catálogo, leído de él y nunca escrito a mano en un texto; ninguna página dice más apps de las que lista.
 Entra: nada; el texto de las páginas, contrastado con las apps del producto.
 Sale: nada guardado.
@@ -737,9 +737,9 @@ Estado: hecho
 Actor: visitante
 Pantalla: Guías
 Pasos:
-1. Desde la columna Empresa del pie, «Guías» abre «Guías para elegir tu TPV y tu ERP.» con una tarjeta por guía: su título, que es la pregunta que se haría un comprador, y su resumen. Hoy son siete: qué es VeriFactu y qué tiene que hacer un bar, un restaurante o una peluquería; cómo elegir un TPV para un bar o un restaurante; cómo elegir un programa para una peluquería; qué es un ERP modular y cuándo le conviene a una pyme o a un autónomo; qué hace un asistente de IA dentro de un ERP; cómo comparar TPV para hostelería; y si hay un TPV gratis para un bar que cumpla con VeriFactu.
+1. Desde la columna Empresa del pie, «Guías» abre «Guías para elegir tu TPV y tu ERP.» con una tarjeta por guía: su título, que es la pregunta que se haría un comprador, y su resumen. Hoy son ocho: qué es VeriFactu y qué tiene que hacer un bar, un restaurante o una peluquería; cómo elegir un TPV para un bar o un restaurante; cómo elegir un programa para una peluquería; qué es un ERP modular y cuándo le conviene a una pyme o a un autónomo; qué hace un asistente de IA dentro de un ERP; cómo comparar TPV para hostelería; si hay un TPV gratis para un bar que cumpla con VeriFactu; y qué alternativas hay a Revo y Ágora para un bar o un restaurante.
 2. Al tocar una tarjeta se abre la guía: el título y el resumen arriba, la fecha de su última actualización y que la escribe el equipo que desarrolla ERPlora, sus apartados con la pregunta como título, un apartado final con lo que hace ERPlora y sus preguntas frecuentes; al pie, «Todas las guías» vuelve al índice y la llamada final lleva a empezar gratis.
-3. De ERPlora, una guía solo cuenta lo que el producto hace hoy y no escribe ninguna cifra de apps, ni los dispositivos, los usuarios o el precio de un plan: enlaza la página de precios. De la normativa, solo lo que dicen la Agencia Tributaria o el BOE, enlazados en sus fuentes; la de VeriFactu da el plazo que la Agencia Tributaria publica hoy. La guía del TPV gratis para un bar dice qué no sirve para un mostrador (la aplicación gratuita de la Agencia Tributaria no emite tiques), qué se paga igual aunque el programa sea gratis y qué pedir a cualquier programa, sin nombrar productos de otros. La comparativa no nombra ni puntúa productos de otros: da los criterios, lo que hay que preguntar a cada proveedor y las respuestas de ERPlora con la fecha en que se comprobaron, y dice que la escribe quien hace ERPlora.
+3. De ERPlora, una guía solo cuenta lo que el producto hace hoy y no escribe ninguna cifra de apps, ni los dispositivos, los usuarios o el precio de un plan: enlaza la página de precios. De la normativa, solo lo que dicen la Agencia Tributaria o el BOE, enlazados en sus fuentes; la de VeriFactu da el plazo que la Agencia Tributaria publica hoy. La guía del TPV gratis para un bar dice qué no sirve para un mostrador (la aplicación gratuita de la Agencia Tributaria no emite tiques), qué se paga igual aunque el programa sea gratis y qué pedir a cualquier programa, sin nombrar productos de otros. La comparativa no nombra ni puntúa productos de otros: da los criterios, lo que hay que preguntar a cada proveedor y las respuestas de ERPlora con la fecha en que se comprobaron, y dice que la escribe quien hace ERPlora. Una guía de alternativas sí nombra los otros productos: dice cuándo le conviene más cada uno a quien lee, enlaza su página oficial de precios y lo que publica su fabricante sobre VeriFactu, y no copia ningún precio ni comisión.
 4. Cada guía tiene su dirección en inglés y en español, con las palabras de cada idioma, y se lee entera en el idioma de su dirección.
 Entra: las guías que se publican con la web, en inglés y en español.
 Sale: nada guardado.
@@ -843,7 +843,8 @@ Implicados: PUBLIC-F14 (mapa del sitio, resumen para asistentes y datos estructu
   prohibidas están en `public/tests/test_product.py` (`UNSHIPPED_CLAIMS`, `UNVERIFIED_SECURITY_CLAIMS` y
   `APP_TIER_CLAIMS`, los niveles de apps). `public/tests/test_site_consistency.py` lee todas las páginas ya pintadas, en
   los dos idiomas: un solo correo de soporte, el plan gratuito por su nombre en el idioma de la página, ninguna librería,
-  ninguna promesa de que los datos no salen de la UE y ninguna marca de la competencia. El
+  ninguna promesa de que los datos no salen de la UE y ninguna marca de la competencia, salvo en las guías de
+  alternativas y en la tarjeta que las enlaza (`public/tests/alternatives.py`). El
   balanceador acepta TLS 1.2 y 1.3 (`ssl_policy` de ERPlora/aws).
 - Textos legales (F20, F08): la privacidad nombra a cada encargado que recibe datos y qué recibe. El asistente solo
   recibe texto: no tiene dictado ni lectura en voz alta propios (para hablar, el micrófono del teclado del
