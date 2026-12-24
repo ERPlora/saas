@@ -63,6 +63,13 @@ La página de erplora.com a la que Meta lleva su ventana al terminar. Devuelve a
 se cierra sola, sin que nadie la vea. Si la abrió otra cosa, o lo que trae no es de un negocio, se queda abierta
 con «Esta ventana ya se puede cerrar.», en el idioma del navegador.
 
+### Adjunto que no se puede abrir
+La pestaña que se abre al pulsar «Abrir el adjunto» en la bandeja del Hub cuando erplora.com no puede servir el
+adjunto. Dice «No se puede abrir este adjunto» y el motivo, en el idioma de quien lo abre: «Este adjunto no está
+disponible.», «El negocio no tiene ningún número de WhatsApp conectado.», «Hay que volver a conectar WhatsApp para
+abrir los adjuntos.» o «Meta no ha podido entregar este adjunto ahora. Inténtalo más tarde.», con «Inicio» y
+«Contactar Soporte». Sin sesión en erplora.com, la pestaña pasa por la entrada y vuelve al adjunto.
+
 ### Correo «Vuelve a conectar WhatsApp»
 Lo recibe el propietario del negocio, en su idioma, cuando Meta no deja renovar el permiso. Asunto «Hay que
 actuar: vuelve a conectar WhatsApp (número)»; dice que el permiso está a punto de caducar, que hasta reconectar
@@ -188,7 +195,7 @@ Implicados: bandeja de WhatsApp del Hub
 ### WHATSAPP-F07 Recibir los avisos de Meta y entregarlos al Hub
 Estado: hecho
 Actor: sistema
-Pantalla: Bandeja de WhatsApp (en el Hub)
+Pantalla: Bandeja de WhatsApp (en el Hub); Adjunto que no se puede abrir
 Pasos:
 1. Un cliente escribe al número del negocio (o el dueño contesta desde el móvil, o llega el historial al conectar): Meta lo cuenta a erplora.com, que comprueba que el aviso es de Meta y lo guarda para el negocio de ese número.
 2. erplora.com lo entrega al Hub en el momento; si el Hub no está o no tiene la bandeja encendida, lo vuelve a intentar con una espera que crece hasta una hora y lo entrega en cuanto vence esa espera. Los mensajes de cada negocio llegan en el orden en que se escribieron: mientras uno espera, los siguientes de ese negocio esperan con él (como mucho una hora de intentos) y los de los demás negocios siguen. Si el Hub va lento, entrega lo que puede sin repetir lo que aún está entregando.
@@ -196,7 +203,7 @@ Pasos:
 4. El estado de un mensaje del negocio («Entregado», «Leído», «No entregado») llega a la bandeja: el de uno enviado desde el Hub, cuando erplora.com sabe cuál es; el de una respuesta del dueño desde el móvil, después de esa respuesta.
 Entra: los avisos de Meta: mensajes, ecos del móvil, historial, estados de entrega y veredictos de plantillas.
 Sale: el mensaje o el estado en la bandeja del Hub (`whatsapp.webhook.ingested`, `whatsapp.delivery.recorded`).
-Si falla: un aviso sin la firma de Meta se rechaza y no se guarda; uno de un número que nadie tiene conectado se descarta; el estado de un mensaje que el Hub no tiene se espera diez minutos y se descarta; si el Hub dice que el mensaje no vale, no se reintenta y queda a la vista del personal; un adjunto de otro negocio, o que Meta ya no tiene, dice que no está disponible; si al abrir un adjunto el permiso de Meta caducó o el negocio lo retiró en Meta, el adjunto no se abre, se dice que hay que volver a conectar el número (no que está sin conectar) y el número queda «Hay que reconectar» en el Hub. Si erplora.com no puede cargar sus certificados de confianza (`SSL_CERT_FILE` nombra un fichero que no está o que no tiene ninguno), no llega a llamar al Hub ni a Meta: lo que contó Meta se queda guardado y se reintenta como cuando el Hub no está, con el motivo como último error de la entrega; un adjunto dice que ahora no se puede abrir; el motivo y el registro del servidor nombran la variable y el fichero.
+Si falla: un aviso sin la firma de Meta se rechaza y no se guarda; uno de un número que nadie tiene conectado se descarta; el estado de un mensaje que el Hub no tiene se espera diez minutos y se descarta; si el Hub dice que el mensaje no vale, no se reintenta y queda a la vista del personal; un adjunto de otro negocio, o que Meta ya no tiene, dice que no está disponible; si al abrir un adjunto el permiso de Meta caducó o el negocio lo retiró en Meta, el adjunto no se abre, se dice que hay que volver a conectar el número (no que está sin conectar) y el número queda «Hay que reconectar» en el Hub. Si erplora.com no puede cargar sus certificados de confianza (`SSL_CERT_FILE` nombra un fichero que no está o que no tiene ninguno), no llega a llamar al Hub ni a Meta: lo que contó Meta se queda guardado y se reintenta como cuando el Hub no está, con el motivo como último error de la entrega; un adjunto dice que ahora no se puede abrir; el motivo y el registro del servidor nombran la variable y el fichero. Un adjunto que no se puede abrir lo dice en su pestaña, en el idioma de quien lo abre; a quien lo pide en JSON se le contesta en JSON.
 Implicados: bandeja de WhatsApp del Hub
 
 ### WHATSAPP-F08 Ver los números de WhatsApp en el admin

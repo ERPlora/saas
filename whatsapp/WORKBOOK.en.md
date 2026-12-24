@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:dcc75efe4dc11f90b82cdcb769788b4b632c3f912a54e84a5c86ac80e1f186ec -->
+<!-- generated from WORKBOOK.md sha256:56a76ad3f5d31e214ddeb47d764118c1a96ea6696326b460d08553dd710053b7 -->
 
 ## What it is for and who it is for
 
@@ -51,6 +51,13 @@ Who uses it:
 erplora.com's page Meta takes its window to when it ends. It hands what Meta gave back to the Hub that opened it and
 closes itself, without anyone seeing it. If something else opened it, or what it brings is no business's, it stays
 open with "This window can be closed now.", in the browser's language.
+
+### Attachment that cannot be opened
+The tab that opens on tapping "Open the attachment" in the Hub's inbox when erplora.com cannot serve the
+attachment. It says "This attachment cannot be opened" and the reason, in the language of whoever opens it: "This
+attachment is not available.", "The business has no WhatsApp number connected.", "WhatsApp needs connecting again
+to open attachments." or "Meta could not hand over this attachment now. Try again later.", with "Home" and "Contact
+Support". Without an erplora.com session, the tab goes through the sign-in and comes back to the attachment.
 
 ### "Connect WhatsApp again" email
 The business's owner receives it, in their language, when Meta does not let the permission be renewed. Subject
@@ -177,7 +184,7 @@ Involved: the Hub's WhatsApp inbox
 ### WHATSAPP-F07 Receive Meta's notices and hand them to the Hub
 Status: done
 Actor: system
-Screen: WhatsApp inbox (in the Hub)
+Screen: WhatsApp inbox (in the Hub); Attachment that cannot be opened
 Steps:
 1. A customer writes to the business's number (or the owner replies from the phone, or the history arrives on connecting): Meta reports it to erplora.com, which checks the notice is Meta's and keeps it for the business of that number.
 2. erplora.com hands it to the Hub at once; if the Hub is away or does not have the inbox switched on, it tries again with a wait that grows up to one hour and hands it over as soon as that wait is over. Each business's messages arrive in the order they were written: while one waits, the next ones of that business wait with it (for an hour of tries at most) and the other businesses' go on. If the Hub is slow, it hands over what it can without repeating what is still on its way.
@@ -185,7 +192,7 @@ Steps:
 4. The status of a message of the business ("Delivered", "Read", "Not delivered") reaches the inbox: that of one sent from the Hub, once erplora.com knows which it is; that of a reply of the owner from the phone, after that reply.
 In: Meta's notices: messages, echoes from the phone, history, delivery statuses and template verdicts.
 Out: the message or the status in the Hub's inbox (`whatsapp.webhook.ingested`, `whatsapp.delivery.recorded`).
-If it fails: a notice without Meta's signature is refused and not kept; one of a number nobody has connected is discarded; the status of a message the Hub does not have is waited for ten minutes and discarded; if the Hub says the message is not valid, it is not retried and stays visible to staff; an attachment of another business, or one Meta no longer has, says it is not available; if, on opening an attachment, Meta's permission expired or the business withdrew it in Meta, the attachment does not open, it says the number has to be connected again (not that it is not connected) and the number shows "Needs reconnecting" in the Hub. If erplora.com cannot load its trusted certificates (`SSL_CERT_FILE` names a file that is not there or holds none), it never calls the Hub nor Meta: what Meta reported stays kept and is retried as when the Hub is away, with the reason as the delivery's last error; an attachment says it cannot be opened now; the reason and the server's log name the variable and the file.
+If it fails: a notice without Meta's signature is refused and not kept; one of a number nobody has connected is discarded; the status of a message the Hub does not have is waited for ten minutes and discarded; if the Hub says the message is not valid, it is not retried and stays visible to staff; an attachment of another business, or one Meta no longer has, says it is not available; if, on opening an attachment, Meta's permission expired or the business withdrew it in Meta, the attachment does not open, it says the number has to be connected again (not that it is not connected) and the number shows "Needs reconnecting" in the Hub. If erplora.com cannot load its trusted certificates (`SSL_CERT_FILE` names a file that is not there or holds none), it never calls the Hub nor Meta: what Meta reported stays kept and is retried as when the Hub is away, with the reason as the delivery's last error; an attachment says it cannot be opened now; the reason and the server's log name the variable and the file. An attachment that cannot be opened says so in its tab, in the language of whoever opens it; whoever asks for it in JSON gets JSON.
 Involved: the Hub's WhatsApp inbox
 
 ### WHATSAPP-F08 See the WhatsApp numbers in the admin
