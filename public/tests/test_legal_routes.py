@@ -39,6 +39,7 @@ def test_a_legal_page_only_answers_safe_methods(client, path):
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("linked_business_types")
 @pytest.mark.parametrize("path", PAGES.values())
 def test_no_internal_link_of_a_legal_page_is_dead(client, path):
     """A link from a legal page to a 404 is a broken promise."""

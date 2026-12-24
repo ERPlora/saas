@@ -17,6 +17,7 @@ from django.utils import translation
 
 from public import seo
 from public.crawlers import ANSWER_ENGINE_AGENTS, private_prefixes
+from public.tests.industry_pages import make_business_type
 
 HOST = "localhost:8001"
 ORIGIN = f"https://{HOST}"
@@ -227,6 +228,28 @@ def test_llms_links_the_spanish_address_of_every_page_to_start_with(llms):
             address = f"{ORIGIN}{reverse(name)}"
         assert address.startswith(f"{ORIGIN}/es/")
         assert f"- [{text}]({address})" in spanish
+
+
+@pytest.mark.django_db
+def test_llms_lists_every_active_business_type_at_both_addresses(client):
+    make_business_type("bar", name_en="Bar", name_es="Bar")
+    make_business_type("hair_salon", name_en="Hair salon", name_es="Peluquería")
+    make_business_type("retired", is_active=False)
+
+    english, spanish = client.get("/llms.txt", HTTP_HOST=HOST).content.decode().split("## Pages in Spanish", 1)
+    section = english.split("## Industries\n", 1)[1].split("\n## ", 1)[0]
+
+    assert re.findall(r"^- .*$", section, re.M) == [
+        f"- [Bar]({ORIGIN}/en/industries/bar/)",
+        f"- [Hair salon]({ORIGIN}/en/industries/hair_salon/)",
+    ]
+    assert f"- [Peluquería]({ORIGIN}/es/sectores/hair_salon/)" in spanish
+    assert "retired" not in english + spanish
+
+
+@pytest.mark.django_db
+def test_llms_has_no_industries_section_without_business_types(llms):
+    assert "## Industries" not in llms.content.decode()
 
 
 # Outside prod (pre.erplora.com) nothing is crawled: pre is the team's, and

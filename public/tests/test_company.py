@@ -75,7 +75,7 @@ def test_about_keeps_its_three_cards(client):
     assert html.count('class="ep-feature-card"') == 3
     for heading in ("Our Mission", "Our Technology", "Our Apps"):
         assert heading in html
-    assert "<title>About Us · ERPlora</title>" in html
+    assert "<title>About us: the POS and ERP made in Madrid · ERPlora</title>" in html
 
 
 def test_about_speaks_of_our_apps_not_of_a_third_party_marketplace(client):

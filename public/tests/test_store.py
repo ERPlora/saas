@@ -309,7 +309,7 @@ def test_the_icon_is_painted_clean_or_falls_back(client):
 def test_the_page_title_and_hero_count_the_apps(client, catalog):
     html = get_html(client, "/en/apps/")
 
-    assert "<title>Apps · ERPlora</title>" in html
+    assert "<title>POS and ERP apps for bars, restaurants and salons · ERPlora</title>" in html
     assert "4 apps" in hero_of(html)
     assert '<meta name="robots"' not in html
 

@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}
+  The business types most visitors run and the way to all of them, the same in the footer (footer_links.html) and under
+  the home's hero (public/landing/home/_sectors.html).
+{% endcomment %}
+<a href="{% url 'public:industries_detail' 'bar' %}">{% trans "POS for bars" %}</a>
+<a href="{% url 'public:industries_detail' 'restaurant' %}">{% trans "POS for restaurants" %}</a>
+<a href="{% url 'public:industries_detail' 'hair_salon' %}">{% trans "Hair salon software" %}</a>
+<a href="{% url 'public:industries_index' %}">{% trans "All industries" %}</a>

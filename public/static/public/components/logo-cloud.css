@@ -34,6 +34,14 @@
   opacity: 1;
   filter: grayscale(0);
 }
+.ep-logo-cloud__row > a {
+  opacity: 0.75;
+  text-decoration: none;
+}
+.ep-logo-cloud__row > a:is(:hover, :focus-visible) {
+  opacity: 1;
+  color: var(--ep-primary, var(--ion-color-primary, #0091ce));
+}
 /* Marquee: a looping track (duplicate the logos in the template for a seamless loop). */
 .ep-logo-cloud--marquee .ep-logo-cloud__viewport {
   overflow: hidden;

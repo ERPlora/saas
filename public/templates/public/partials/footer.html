@@ -2,7 +2,7 @@
 {% comment %}
   The public footer as HTML + CSS (public/static/public/components/footer.css). A responsive grid
   of columns (the brand one twice as wide) and a bottom bar with the copyright and the legal links.
-  The page columns (Product, Company) live in public/partials/footer_links.html; Support and the
+  The page columns (Product, Company, Business types) live in public/partials/footer_links.html; Support and the
   legal links here. Only routes that exist, with {% templatetag openblock %} url {% templatetag closeblock %}.
   The bottom bar's legal links are Legal Notice, Privacy, Terms and Cookies, then the declaración
   responsable (art. 13.2 RRSIF: at hand before buying); Support's are Help Center, Support, Contact
@@ -37,7 +37,7 @@
             <a href="{% url 'public:support' %}">{% trans "Support" %}</a>
             <a href="{% url 'public:contact' %}">{% trans "Contact" %}</a>
             <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>
-            <a class="ep-footer__whatsapp" href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener">{% icon "logo-whatsapp" %}<span>{% trans "WhatsApp" %} {{ SUPPORT_WHATSAPP_NUMBER }}</span></a>
+            <a class="ep-footer__whatsapp" href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener">{% icon "logo-whatsapp" %}<span>{% trans "WhatsApp" %} <span class="whitespace-nowrap">{{ SUPPORT_WHATSAPP_NUMBER }}</span></span></a>
         </div>
     </div>
 

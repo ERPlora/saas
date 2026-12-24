@@ -1,14 +1,16 @@
 {% extends "public/public_base.html" %}
 {% load i18n %}
 {% comment %}
-  / — the landing, its eight sections in public/landing/home/. The JSON-LD is serialised by
+  / — the landing, its nine sections in public/landing/home/. The JSON-LD is serialised by
   the view (public/structured_data.py): the price comes from Plan and the escaping of a closing
   script tag cannot depend on remembering it. Data: public/landing.py. Contract:
   public/tests/test_landing_*.py.
 {% endcomment %}
 
-{% block title %}{% trans "ERPlora · One ERP. Infinite configurations. Yours." %}{% endblock %}
-{% block meta_description %}{% trans "ERPlora — one modular ERP/POS, infinite configurations. Turn on only the apps your business needs. Cloud Hub per tenant, plug-and-play counter hardware from the ERPlora app." %}{% endblock %}
+{% block title %}{% trans "Modular POS and ERP with VeriFactu" %} · ERPlora{% endblock %}
+{% block meta_description %}{% trans "ERPlora is the modular cloud POS and ERP with VeriFactu invoicing, stock and bookings for bars, restaurants and hair salons in Madrid and across Spain." %}{% endblock %}
+{% block og_title %}{% trans "Modular POS and ERP with VeriFactu" %} · ERPlora{% endblock %}
+{% block og_description %}{% trans "ERPlora is the modular cloud POS and ERP with VeriFactu invoicing, stock and bookings for bars, restaurants and hair salons in Madrid and across Spain." %}{% endblock %}
 
 {% block extra_seo %}
 <script type="application/ld+json">{{ json_ld_organization }}</script>
@@ -24,4 +26,5 @@
   {% include "public/landing/home/_plans.html" %}
   {% include "public/landing/home/_cta.html" %}
   {% include "public/landing/home/_contact.html" %}
+  {% include "public/landing/home/_guides.html" %}
 {% endblock %}
