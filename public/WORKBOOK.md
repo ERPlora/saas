@@ -317,7 +317,7 @@ Actor: visitante
 Pantalla: Seguridad, Planes y precios, Portada, Sobre nosotros
 Pasos:
 1. La persona lee qué dicen Seguridad, las preguntas frecuentes de precios, la portada y Sobre nosotros sobre el acceso, los datos y la disponibilidad.
-2. Lee lo que funciona hoy: sesiones de servidor en cookies seguras, código de un solo uso para entrar en el negocio, entrar con Google, contraseñas con hash y sal, cifrado en tránsito y en reposo, solo HTTPS con TLS 1.2 o 1.3, AWS en Irlanda con su cortafuegos web, copias continuas de las que se recuperan los datos de cualquier momento de los últimos 14 días, conservando lo ya enviado a Hacienda, y alta disponibilidad.
+2. Lee lo que funciona hoy: sesiones de servidor en cookies seguras, código de un solo uso para entrar en el negocio, entrar con Google, contraseñas con hash y sal, cifrado en tránsito y en reposo, solo HTTPS con TLS 1.2 o 1.3, cifrado poscuántico en la conexión con los navegadores que lo admiten, AWS en Irlanda con su cortafuegos web, copias continuas de las que se recuperan los datos de cualquier momento de los últimos 14 días, conservando lo ya enviado a Hacienda, y alta disponibilidad.
 3. A «¿Dónde se almacenan mis datos?» la respuesta es la Unión Europea, en Amazon Web Services, en su región de Irlanda; de la IA dice solo «La IA no tiene acceso directo a la base de datos.», sin nombrar qué IA es, quién la sirve ni dónde, que lo dice la política de privacidad; y el enlace «Lee la política de privacidad». La portada dice lo mismo de la IA, en su celda «Asistente de IA», y nada más.
 Entra: nada; el texto de las páginas, contrastado con la infraestructura y la política de privacidad.
 Sale: nada guardado.
