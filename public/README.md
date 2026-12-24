@@ -56,10 +56,16 @@ ni SSR; ronda 16 y spec `knowledge/raw/superpowers/specs/2026-10-13-saas-public-
 - **Datos estructurados (PUBLIC-F14):** `OPERATING_SYSTEMS` = los sistemas que se distribuyen (web, Windows, Linux y
   Android).
 - **IndexNow (PUBLIC-F14, 2026-10-23):** `manage.py indexnow_submit` corre cada día en la tarea `saas-cron` de
-  ERPlora/aws, cuya única alarma (`task_failed`) es salir con ≠ 0. Tres finales: enviado (0); nada que enviar, sin
-  `INDEXNOW_KEY` (lo normal en desarrollo) o sin URL en el mapa del sitio (0, con aviso y el motivo en el log); y
-  rechazado (4xx o 5xx) o sin respuesta (tiempo agotado o red), que `indexnow.SubmissionFailed` convierte en
-  `CommandError` con el estado HTTP o el tipo de error. La clave nunca va al log ni al mensaje, aunque la respuesta o la
+  ERPlora/aws, cuya única alarma (`task_failed`) es salir con ≠ 0. Solo manda lo que el protocolo pide: las direcciones
+  nuevas, las que cambiaron y las que salieron del mapa del sitio desde el último envío aceptado. De cada dirección
+  guarda en la base del SaaS (`IndexNowSubmission`, escrita por `services.record_indexnow_submission` solo tras un 200
+  o 202 y leída por `queries.indexnow_fingerprints`) la huella de su página (`fingerprints.py`): el sha256 del HTML
+  servido en el propio proceso, sin el nonce de CSP, el token CSRF ni los nombres con hash de los ficheros estáticos.
+  Cuatro finales: enviado (0); nada cambió (0, sin llamar a IndexNow); nada que intentar, sin `INDEXNOW_KEY` (lo normal
+  en desarrollo) o sin URL en el mapa del sitio (0, con aviso y el motivo en el log); y rechazado (4xx o 5xx) o sin
+  respuesta (tiempo agotado o red), que `indexnow.SubmissionFailed` convierte en `CommandError` con el estado HTTP o el
+  tipo de error, sin dar nada por enviado. Una página que no contesta 200 queda fuera del envío y del registro, con un
+  error en el log, y se vuelve a leer al día siguiente. La clave nunca va al log ni al mensaje, aunque la respuesta o la
   librería la devuelvan. Sin `PUBLIC_INDEXING_ENABLED` (en `pre` y en desarrollo) se niega con ≠ 0 (PLAN-SAAS §43).
 - **Ayuda y documentación (PUBLIC-F15, APP-PUBLIC-2):** `/documentation/` deja de ser «Muy pronto» y es un 301 a
   `/help/`, como `/company/` → `/about/`: la documentación que existe son las guías y la pestaña de cada app. Soporte

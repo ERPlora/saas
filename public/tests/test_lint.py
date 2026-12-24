@@ -8,7 +8,8 @@ The scan walks every ``.py`` of ``public/`` (tests left out) and fails on a modu
 - a manager (``<anything>.objects``) or ``apps.get_model(…)``, the back door without an import;
 - an import from ``django.db`` (``connection``, ``transaction``…): raw SQL is the ORM too.
 
-Allowed: ``queries.py`` and ``services.py`` (where the ORM lives), ``init_cookie_groups`` (it seeds
+Allowed: ``queries.py`` and ``services.py`` (where the ORM lives), ``models.py`` and its migrations (where the
+tables are declared, and nothing reads or writes them), ``init_cookie_groups`` (it seeds
 django-cookie-consent's own tables, which have no operation) and ``errors.py``'s
 ``from django.db import connections``, nothing else of ``django.db`` (it only closes this thread's
 stale connections before the error page renders, it never queries).
@@ -28,12 +29,13 @@ ORM_MODULES = frozenset(
     {
         "public/queries.py",
         "public/services.py",
+        "public/models.py",
         "public/management/commands/init_cookie_groups.py",
     }
 )
 #: The names each module may import from ``django.db``; never a model or a manager.
 DJANGO_DB_IMPORTS = {"public/errors.py": frozenset({"connections"})}
-SKIPPED_DIRS = frozenset({"tests", "__pycache__", "static", "templates", "locale"})
+SKIPPED_DIRS = frozenset({"tests", "__pycache__", "static", "templates", "locale", "migrations"})
 
 
 def python_files(root: Path = PUBLIC) -> list[str]:
