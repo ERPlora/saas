@@ -450,6 +450,35 @@ anterior: `gh workflow run rollback.yml --repo ERPlora/saas --ref pre -f environ
 las releases solo se redespliegan en prod (`.github/scripts/deploy-env.sh`). prod y pre no se esperan entre
 sí: el grupo de concurrencia es por rama.
 
+**Desplegar desde el Mac.** Cuando las máquinas de GitHub no arrancan los trabajos (el presupuesto de Actions de la
+organización, agotado), `.github/scripts/local_deploy.py` hace el mismo despliegue que `deploy.yml`, con los mismos
+scripts y las mismas guardas:
+
+```bash
+python3 .github/scripts/local_deploy.py prod --dry-run   # ensayo: dice qué haría y qué lo impide, sin escribir nada
+python3 .github/scripts/local_deploy.py prod             # la cabeza de main en producción, con su release
+python3 .github/scripts/local_deploy.py pre              # la cabeza de pre en pre.erplora.com
+```
+
+- **Qué necesita:** `git`, `gh` con la sesión iniciada, Docker en marcha y el perfil de la CLI de AWS del entorno,
+  `local-deploy-saas` (prod) o `local-deploy-saas-pre`. Cómo se crean los dos perfiles, en
+  [`docs/local-deploy.md` de `ERPlora/aws`](https://github.com/ERPlora/aws/blob/main/docs/local-deploy.md). Cada uno
+  tiene los permisos del rol con el que GitHub despliega ese entorno, y ninguno más. La sesión se llama
+  `deploy-<commit>`, que es lo que enseña CloudTrail.
+- **Qué despliega:** un commit que ya está en `origin/main` (prod) o en `origin/pre` (pre), en un clon limpio que borra
+  al acabar; nada de la copia local entra. Tras el entorno se puede nombrar un commit anterior de la rama. Las variables
+  del repo las lee de GitHub en el momento.
+- **Las pruebas:** igual que el workflow, no despliega un commit sin el check `test / test` en verde. El que entra por la
+  cola de fusión ya lo trae. Si falta, se crea una rama en ese commit, `ci.yml` lo prueba en los runners propios y, en
+  verde, la rama se borra. El propio aviso da la orden que la crea.
+- **Un despliegue cada vez:** no empieza si en GitHub corre un despliegue o una vuelta atrás de esa rama, ni si en el Mac
+  ya hay otro del mismo entorno. GitHub no ve el del Mac: mientras dure, no se lanza ninguno allí.
+- **Congelar:** con `deploy.yml` desactivado en GitHub tampoco se despliega desde el Mac.
+- **Un ajuste protegido** de `deploy/app-env.json` se confirma con `--confirm-protected VAR=valor`, como en `deploy.yml`.
+- **Cuando falla,** sale con un código distinto de cero y la línea `::error::` dice en qué paso. Se puede repetir: la
+  imagen que ya está en ECR y la release del commit se conservan. Volver a una release o a la revisión anterior sigue
+  siendo de `deploy.yml` y `rollback.yml`.
+
 **Guarda de entorno.** `ecs_deploy.py` y `ecs_rollback.py` solo copian o restauran revisiones con la etiqueta
 `Environment=<entorno>` y los roles `erplora-<entorno>-*`; si no, fallan sin registrar ni cambiar nada (el rol
 de despliegue de un entorno puede registrar revisiones en cualquier familia: `ecs:RegisterTaskDefinition` no
