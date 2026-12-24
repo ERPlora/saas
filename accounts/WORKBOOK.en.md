@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:48b0d0909d11b6d718e9ebc500c3d30a9ad783110420391125be1f4264fb0836 -->
+<!-- generated from WORKBOOK.md sha256:a02e20e3c3742a4333bc3bd77ac86515cb59c8280cfadf9b8a0362a68ef3db18 -->
 
 ## What it is for and who it is for
 
@@ -653,10 +653,11 @@ Screen: Entrance, the business, Entrance › sign-in error
 Steps:
 1. The person opens their business: with "Open" on the **Entrance** or in **Businesses**, or by typing their business's address. The business sends them to erplora.com with a mark of that browser.
 2. If they already have a session on erplora.com, erplora.com checks they are a member of that business and sends them back to it with a one-time pass, without showing them anything.
+   From a shared till of the business (a device where its people enter with a PIN) it is different: erplora.com always asks them to sign in, even if that browser has a session open, which it closes before showing the **Entrance**.
 3. If they do not, the **Entrance** asks them to sign in (with their email, their password and the mailed code, or with Google; ACCOUNTS-F04 and ACCOUNTS-F06) and, once in, goes on to the business by itself.
 4. The business redeems the pass with erplora.com, opens its own session and the person appears inside, on the page they were going to.
 In: the business they are going to, the page they were going to in it and the mark of the browser that started the jump.
-Out: a pass valid for one minute, usable once and only for that business; it travels hidden in a form, never in the address, and the page that carries it is neither stored nor told to other websites. The business receives who is entering (ACCOUNTS-F12) and opens its own session, which shares nothing with erplora.com's.
+Out: a pass valid for one minute, usable once and only for that business; it travels hidden in a form, never in the address, and the page that carries it is neither stored nor told to other websites. The business receives who is entering (ACCOUNTS-F12) and opens its own session, which shares nothing with erplora.com's. From a shared till, erplora.com closes its session as soon as the pass is out: the next person at the till finds nobody's account behind it.
 If it fails: if they are neither a member of that business nor ERPlora's staff (who come in as support, HUBS-F38), "You don't have access to this hub", naming only the business's address, never its name, with "Back to the hub" and "Contact Support"; a link that leads to no business, "This sign-in link doesn't lead to a hub". More than 20 jumps in 5 minutes, "Too many attempts" with "You have opened your businesses too many times in a few minutes. Wait a few minutes and open your business again.", without a pass. A pass that expired, was used, is for another business or is not redeemed by the business itself opens nothing, and the business does not let in a browser that did not start the jump. With two-step verification on and the authenticator app active, it first asks for the app's code.
 Involved: hubs (the person's businesses and "Open"; the support entry, HUBS-F38)
 
