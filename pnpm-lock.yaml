@@ -25,9 +25,6 @@ importers:
       '@ionic/vue':
         specifier: 8.8.9
         version: 8.8.9(patch_hash=2854586da1a210efdb94351fe1fd95ab8b2b47ce15dfb9a279f6f2143cf5c9e0)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
-      cldr-dates-full:
-        specifier: ^49.0.0
-        version: 49.0.0(cldr-numbers-full@49.0.0(cldr-core@49.0.0))
       ionicons:
         specifier: ^8.1.0
         version: 8.1.0
@@ -107,6 +104,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.0.10
         version: 6.0.10(vite@6.4.4(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0))(vue@3.5.44(typescript@5.9.3))
+      cldr-dates-full:
+        specifier: ^49.0.0
+        version: 49.0.0(cldr-numbers-full@49.0.0(cldr-core@49.0.0))
       ionicons:
         specifier: ^8.1.0
         version: 8.1.0
