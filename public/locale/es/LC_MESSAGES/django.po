@@ -4274,5 +4274,9 @@ msgstr "guias/alternativas-revo-agora/"
 msgid "guides/booksy-fresha-alternatives/"
 msgstr "guias/alternativas-booksy-fresha/"
 
+#: guides.py
+msgid "guides/holded-alternative-pos/"
+msgstr "guias/alternativa-holded-tpv/"
+
 msgid "(ERPlora): where you first came from (an advertising campaign or another website) and the page you came in by, for 30 days, kept with your account if you create one."
 msgstr "(ERPlora): de dónde llegaste por primera vez (una campaña de publicidad u otra web) y la página por la que entraste, durante 30 días, guardado con tu cuenta si la creas."

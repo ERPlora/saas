@@ -46,6 +46,16 @@ ALTERNATIVES = {
             "https://www.fresha.com/es/for-business/features/marketplace",
         ),
     ),
+    "holded-alternative-pos": Alternatives(
+        names=("Holded",),
+        english_route="guides/holded-alternative-pos/",
+        spanish_address="/es/guias/alternativa-holded-tpv/",
+        official_pages=(
+            "https://www.holded.com/es/tpv-software",
+            "https://www.holded.com/es/precios",
+            "https://www.holded.com/es/programa-facturacion-verifactu",
+        ),
+    ),
 }
 
 

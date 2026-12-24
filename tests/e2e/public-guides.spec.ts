@@ -11,12 +11,12 @@ const PAGES = [
 ];
 
 for (const { language, index, comparison } of PAGES) {
-  test(`the index leads to the nine guides and the comparison reads whole (${language})`, async ({ page }) => {
+  test(`the index leads to the ten guides and the comparison reads whole (${language})`, async ({ page }) => {
     const clean = await watch(page);
     await page.goto(index);
 
     const cards = page.locator('main a.ep-feature-card');
-    await expect(cards).toHaveCount(9);
+    await expect(cards).toHaveCount(10);
     await captureAtEveryWidth(page, { folder: 'guides', name: `index-${language}` });
 
     await page.locator(`main a[href="${comparison}"]`).click();
