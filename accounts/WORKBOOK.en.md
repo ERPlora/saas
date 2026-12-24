@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5b4beec88c1400060463674bf99f94d975f385cf516d57915c6d10ddc1bca827 -->
+<!-- generated from WORKBOOK.md sha256:48b0d0909d11b6d718e9ebc500c3d30a9ad783110420391125be1f4264fb0836 -->
 
 ## What it is for and who it is for
 
@@ -637,7 +637,7 @@ Status: done
 Actor: any person with an account
 Screen: Account › Profile
 Steps:
-1. In **Account › Profile**, the "Delete your account" card says up front whether something holds it: if they own a business, "You own 1 business: transfer or delete it before deleting your account." with the business's name, which leads to its settings; if they pay for someone else's business (with their payment details, or because after a hand-over its plan is still charged to their card), that its owner enter their own payment details. Meanwhile the "Delete account" icon is off.
+1. In **Account › Profile**, the "Delete your account" card says up front whether something holds it: if they own a business, "You own 1 business: transfer or delete it before deleting your account." with the business's name, which leads to its settings; if they pay for someone else's business (a paid plan or module charged with their payment details, or because after a hand-over its plan is still charged to their card), that its owner enter their own payment details; a business on Free is paid by nobody and does not hold it. Meanwhile the "Delete account" icon is off.
 2. With nothing holding it, they tap the "Delete account" icon: the dialog says what goes (the account, the photo, the preferences, the API keys and the conversation with support, and every session, also in the apps and in their businesses), that it cannot be undone and that "Your ERPlora invoices are kept for as long as the law requires.".
 3. They type their email to confirm and tap "Delete account". If their last sign-in is not recent, first they confirm it is them: with their password or, if they only sign in with Google, by signing in with Google again.
 4. The session ends and they reach the public website.
