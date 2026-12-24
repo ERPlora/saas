@@ -12,11 +12,14 @@ import re
 
 import pytest
 from django.conf import settings
+from django.http import HttpResponse
+from django.test import RequestFactory
 from django.urls import URLPattern
 from django.utils import translation
 
 from apps.tests.factories import make_app, make_doc
 from public import urls as public_urls
+from public.i18n import PublicLocaleMiddleware
 from public.sitemaps import SITEMAPS
 
 pytestmark = pytest.mark.django_db
@@ -377,6 +380,19 @@ def test_a_form_sent_to_an_address_without_a_prefix_is_a_404_never_a_redirect(cl
 
     assert response.status_code == 404
     assert "Location" not in response
+
+
+@pytest.mark.parametrize("path", ["//apps/", "//pricing/apps/", "//help/"])
+def test_a_path_that_reads_as_another_host_is_never_sent_there(path):
+    """``//apps/es/`` in a Location is the host ``apps``: the test client cannot send such a path, so the middleware
+    gets the request the server would build."""
+    request = RequestFactory().get("/")
+    request.path = request.path_info = request.META["PATH_INFO"] = path
+    middleware = PublicLocaleMiddleware(lambda request: HttpResponse(status=404))
+
+    response = middleware(request)
+
+    assert not response.get("Location", "").startswith("//"), response.get("Location")
 
 
 @pytest.mark.parametrize("headers", [SPANISH_BROWSER, ENGLISH_BROWSER, {}])

@@ -15,6 +15,7 @@ from django.http import HttpRequest, HttpResponse
 from django.middleware.locale import LocaleMiddleware
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation.trans_real import parse_accept_lang_header
 
 from public.language import in_language
@@ -95,5 +96,7 @@ def _page_address(request: HttpRequest, language: str) -> str | None:
     for here in candidates:
         address = in_language(here, language)
         if address != here:
-            return address
+            # A path such as //apps/ reads as the host «apps»: never a redirect off this site.
+            safe = url_has_allowed_host_and_scheme(address, allowed_hosts={request.get_host()})
+            return address if safe else None
     return None
