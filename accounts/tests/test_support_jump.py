@@ -80,6 +80,8 @@ class TestTheCodeOfSupport:
             user_id=str(support.pk),
             email="help@erplora.com",
             name="Sam Port",
+            first_name="Sam",
+            last_name="Port",
             locale=support.language,
             role=HUB_SUPPORT,
         )
@@ -267,6 +269,8 @@ class TestTheJumpOfSupport:
             "user_id": str(support.pk),
             "email": "help@erplora.com",
             "name": "Sam Port",
+            "first_name": "Sam",
+            "last_name": "Port",
             "locale": support.language,
             "role": HUB_SUPPORT,
         }
