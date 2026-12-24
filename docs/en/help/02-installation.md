@@ -16,7 +16,7 @@ At the foot of the side menu, the "Open on your phone" QR code opens the busines
 
 To print thermal receipts or open the cash drawer, install the **ERPlora app** on the device next to the printer: on its network, with its USB cable or paired over Bluetooth. A browser cannot reach the printers. There is no separate program: it is the same Hub.
 
-Then, in the Printing app (from **Settings › Printing**, "Printers and ticket"), add the printer under "Printers" and, from that same device, tap "Print from this device" under "Devices". See [the ERPlora app](/app/) for the supported hardware.
+Then, in the Printing app (from **Settings › Printing**, "Printers and ticket"), add the printer under "Printers" and, from that same device, tap "Print from this device" under "Devices". See [the ERPlora app](/en/app/) for the supported hardware.
 
 ## Using several devices
 
@@ -24,4 +24,4 @@ Several devices can work in the same business, and they all share its database i
 
 ## Getting started
 
-Don't have a Hub yet? On the [ways to try ERPlora page](/download/) you can **create a free cloud Hub** or **download the ERPlora app**. Both paths go through the free signup.
+Don't have a Hub yet? On the [ways to try ERPlora page](/en/download/) you can **create a free cloud Hub** or **download the ERPlora app**. Both paths go through the free signup.

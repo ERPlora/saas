@@ -16,7 +16,7 @@ Ask how allergens are shown when an order is taken and on the kitchen ticket: it
 
 ## Does the POS have to comply with VeriFactu?
 
-Yes. Every ticket a bar issues with software must create its VeriFactu record and carry its QR code, and the deadline set today is before 6 October 2028. Ask the provider three things: whether it sends the records to the Tax Agency itself (the VERI\*FACTU mode), whether that costs extra, and where its responsible declaration is published. Our [VeriFactu guide](/guides/what-is-verifactu/) explains the rules with their official sources.
+Yes. Every ticket a bar issues with software must create its VeriFactu record and carry its QR code, and the deadline set today is before 6 October 2028. Ask the provider three things: whether it sends the records to the Tax Agency itself (the VERI\*FACTU mode), whether that costs extra, and where its responsible declaration is published. Our [VeriFactu guide](/en/guides/what-is-verifactu/) explains the rules with their official sources.
 
 ## How will I take card payments?
 
@@ -49,7 +49,7 @@ Sooner or later a restaurant needs stock, the cash closing with its X and Z repo
 
 ERPlora is a modular ERP with a built-in AI assistant; the POS is one of its apps. For a bar or restaurant it brings the floor plan with tables and zones, tabs per table with pre-bills, splitting and merging bills, rounds to the kitchen on printers or on a kitchen screen, allergens visible when ordering, tips with their share-out, the cash closing with X and Z reports, stock that goes down with each sale, reservations, and a menu of the day with its own page and QR code. Card payments are taken on a separate terminal: the POS shows the amount to charge and you confirm it.
 
-It runs on Android tablets with Android 7 or later and Google Play, on Windows 10 or later and in the browser; receipt printers are network ESC/POS printers and the drawer opens from the printer. The [devices page](/devices/) lists what we use. There is a Free plan without a card, and paid plans have no minimum term: see the [pricing page](/pricing/), or [try the demo](/demo/).
+It runs on Android tablets with Android 7 or later and Google Play, on Windows 10 or later and in the browser; receipt printers are network ESC/POS printers and the drawer opens from the printer. The [devices page](/en/devices/) lists what we use. There is a Free plan without a card, and paid plans have no minimum term: see the [pricing page](/en/pricing/), or [try the demo](/en/demo/).
 
 <!-- faq -->
 ## Frequently asked questions

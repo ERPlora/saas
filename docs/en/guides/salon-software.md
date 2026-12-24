@@ -32,7 +32,7 @@ A good record saves the conversation every time: notes, the services and product
 
 The appointment should turn into the bill without typing it again: the services booked, the products sold at the chair and any discount. Ask whether it sells vouchers or packages of sessions and spends them visit by visit, and whether it calculates each professional's commission.
 
-Every ticket must also comply with VeriFactu, the Spanish rules for invoicing software, with its QR code and its record sent to the Tax Agency. Our [VeriFactu guide](/guides/what-is-verifactu/) explains what it asks of a salon.
+Every ticket must also comply with VeriFactu, the Spanish rules for invoicing software, with its QR code and its record sent to the Tax Agency. Our [VeriFactu guide](/en/guides/what-is-verifactu/) explains what it asks of a salon.
 
 ## What does it really cost?
 
@@ -49,7 +49,7 @@ ERPlora is a modular ERP with a built-in AI assistant; the diary, the services a
 - checkout of the appointment in the POS, vouchers of sessions that are spent and expire, and commissions per professional;
 - VeriFactu included in every plan, Free too.
 
-If you connect your WhatsApp Business number, the assistant can also answer clients who ask for an appointment by WhatsApp with the real free slots. There is a Free plan without a card and paid plans without a minimum term: see the [pricing page](/pricing/) or [try the demo](/demo/).
+If you connect your WhatsApp Business number, the assistant can also answer clients who ask for an appointment by WhatsApp with the real free slots. There is a Free plan without a card and paid plans without a minimum term: see the [pricing page](/en/pricing/) or [try the demo](/en/demo/).
 
 <!-- faq -->
 ## Frequently asked questions
