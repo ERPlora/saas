@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import pytest
+from django.utils import translation
 
 from apps.tests.factories import make_app
 from public.tests.conftest import without_tokens
 from public.tests.industry_pages import HOST, INDEX, _main, _page, make_business_type, make_sector
+from public.pricing import verifactu_question
 from public.tests.pages import address
 
 pytestmark = [pytest.mark.django_db]
@@ -65,6 +67,13 @@ def _promises(html: str) -> list[str]:
     return [phrase for phrase in OUT_OF_THE_BOX if phrase in html]
 
 
+def _without_the_verifactu_answer(html: str, language: str) -> str:
+    """The page without the FAQ answer it shares with /pricing/: that VeriFactu «comes with every plan» says what a
+    plan includes, not that a business comes with its apps."""
+    with translation.override(language):
+        return html.replace(str(verifactu_question()["answer"]), "")
+
+
 @LANGUAGES
 def test_the_index_promises_no_app_out_of_the_box(client, sector, salon, language):
     """The hero, the meta description and the Open Graph description: none says «comes with»."""
@@ -109,7 +118,7 @@ def test_the_detail_promises_no_app_out_of_the_box(client, restaurant, entry_pla
         _page(client, "restaurant", language=language).content.decode()
     )
 
-    assert _promises(html) == []
+    assert _promises(_without_the_verifactu_answer(html, language)) == []
 
 
 @pytest.mark.parametrize(
@@ -172,4 +181,4 @@ def test_without_apps_the_faq_promises_no_core_that_comes_with_every_hub(
 
     assert answers["start"].endswith(HOW_APPS_TURN_ON[language])
     assert _promises(answers["fit"] + answers["start"]) == []
-    assert _promises(without_tokens(response.content.decode())) == []
+    assert _promises(_without_the_verifactu_answer(without_tokens(response.content.decode()), language)) == []

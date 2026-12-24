@@ -14,7 +14,7 @@ from live.spa import PALETTE_COOKIE
 
 from accounts import origin_cookie
 from hubs.services.suspensions import SUSPENDED_DELETE_DAYS
-from public import pricing
+from public import identity, pricing
 
 #: The days after which the Hub erases a deleted business's database and files, all but its fiscal documents, as
 #: section 5.1 of the terms promises: the days its owner can still recover it (``Hub.RETENTION``), which the tests pin.
@@ -79,4 +79,9 @@ def cookies(request: HttpRequest) -> HttpResponse:
 
 @require_safe
 def legal_notice(request: HttpRequest) -> HttpResponse:
-    return render(request, "public/legal/legal_notice.html")
+    """The owner's identification, with the company and the tax ID the home's structured data says too."""
+    return render(
+        request,
+        "public/legal/legal_notice.html",
+        {"legal_name": identity.LEGAL_NAME, "tax_id": identity.TAX_ID},
+    )

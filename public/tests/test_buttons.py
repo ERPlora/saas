@@ -15,6 +15,8 @@ from django.template import Context, Template, TemplateSyntaxError
 from django.urls import NoReverseMatch, reverse
 from django.utils import translation
 
+from accounts.adapters import SPA_SIGN_UP
+
 BUTTON_CSS = Path(settings.BASE_DIR) / "public" / "static" / "public" / "components" / "button.css"
 
 
@@ -103,6 +105,18 @@ def test_the_address_takes_a_query():
 
 def test_a_literal_query_on_a_path():
     assert href_of(render('{% button href="/launch" query="a=1" label="Go" %}')) == "/launch?a=1"
+
+
+def test_the_sign_up_address_opens_the_create_account_tab():
+    """The same address the old sign-up pages lead to, written once (``accounts.adapters.SPA_SIGN_UP``)."""
+    html = render('{% sign_up_url as sign_up %}{% button href=sign_up label="Start free" %}')
+
+    assert href_of(html) == SPA_SIGN_UP == "/launch?tab=signup"
+
+
+def test_a_button_without_the_sign_up_address_loaded_fails_loudly():
+    with pytest.raises(NoReverseMatch):
+        render('{% button href=sign_up label="Start free" %}')
 
 
 def test_the_address_can_be_a_variable_and_is_escaped():

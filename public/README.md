@@ -54,7 +54,8 @@ ni SSR; ronda 16 y spec `knowledge/raw/superpowers/specs/2026-10-13-saas-public-
   `unprefixed_urlpatterns` y sin espacio de nombres. El
   mapa del sitio usa el `i18n` de los sitemaps de Django (`alternates` y `x_default`).
 - **Datos estructurados (PUBLIC-F14):** `OPERATING_SYSTEMS` = los sistemas que se distribuyen (web, Windows, Linux y
-  Android).
+  Android). La organización de la portada lleva `legalName`, `taxID` y `sameAs` de `identity.py`, de donde leen también
+  el aviso legal (razón social y CIF) y el pie (los perfiles oficiales): se escriben una sola vez.
 - **IndexNow (PUBLIC-F14, 2026-10-23):** `manage.py indexnow_submit` corre cada día en la tarea `saas-cron` de
   ERPlora/aws, cuya única alarma (`task_failed`) es salir con ≠ 0. Solo manda lo que el protocolo pide: las direcciones
   nuevas, las que cambiaron y las que salieron del mapa del sitio desde el último envío aceptado. De cada dirección

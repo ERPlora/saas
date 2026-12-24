@@ -102,7 +102,7 @@ check("build caches its layers in GitHub's cache",
       any("type=gha" in str((step.get("with") or {}).get("cache-from", ""))
           and "type=gha,mode=max" in str((step.get("with") or {}).get("cache-to", ""))
           for step in steps(build) if "build-push-action" in str(step.get("uses", ""))))
-check("build tests the image before it pushes it", before(build, "docker/image.test.sh", "docker push"))
+check("build tests the image before it pushes it", before(build, "docker/image.test.sh", "ecr-image.sh push"))
 check("the deploy never moves the environment back to an older commit",
       before(deploy_job, "deploy-order.sh", "ecs_deploy.py"))
 confirm_input = (((deploy.get(True) or {}).get("workflow_dispatch") or {}).get("inputs") or {}).get("confirm_protected") or {}

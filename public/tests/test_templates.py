@@ -17,6 +17,7 @@ from django.urls import NoReverseMatch, reverse
 
 from accounts.adapters import SPA_LOGIN
 from accounts.handoff import LAUNCHER
+from public import identity
 from public.sitemaps import SITEMAPS
 from public.tests.conftest import PUBLIC_CSS, PUBLIC_JS, without_tokens
 from public.tests.pages import address
@@ -320,9 +321,9 @@ def test_no_messages_no_region(client):
 def test_an_anonymous_visitor_is_offered_to_start_free_and_the_demo(client):
     navbar = navbar_of(get_page(client).content.decode())
 
-    # The sign-in is the launcher's (``/launch``), which also signs up.
     assert "Start free" in navbar
-    assert f'href="{LAUNCHER}"' in navbar
+    assert 'href="/launch?tab=signup"' in navbar
+    assert f'href="{LAUNCHER}"' not in navbar
     assert "Dashboard" not in navbar
     # The demo: a look without an account.
     assert "Try the demo" in navbar
@@ -466,8 +467,12 @@ def names_a_route(href: str) -> bool:
 def test_navbar_and_footer_link_only_to_routes_that_exist():
     """Nothing points at a page that does not exist. An internal link is a `{% url %}` or the name of a route (the
     ``href`` of a ``{% button %}``), or a page of the SPA: its launcher or its sign-in. The support chat is an
-    external address that comes from the settings."""
+    external address that comes from the settings, and each official profile one of ``public.identity``."""
     assert settings.SUPPORT_WHATSAPP_URL.startswith("https://")
+    assert all(url.startswith("https://") for url in identity.OFFICIAL_PROFILES.values())
+    external = {"{{ SUPPORT_WHATSAPP_URL }}"} | {
+        f"{{{{ OFFICIAL_PROFILES.{network} }}}}" for network in identity.OFFICIAL_PROFILES
+    }
     for name in ("navbar.html", "nav_links.html", "footer.html", "footer_links.html"):
         source = without_comments(
             (PUBLIC_TEMPLATES / "public" / "partials" / name).read_text(
@@ -477,7 +482,7 @@ def test_navbar_and_footer_link_only_to_routes_that_exist():
         for href in re.findall(r'href="([^"]*)"', source):
             assert (
                 href.startswith(("{% url ", "mailto:", "https://", "{% static "))
-                or href in (LAUNCHER, SPA_LOGIN, "{{ SUPPORT_WHATSAPP_URL }}")
+                or href in (LAUNCHER, SPA_LOGIN, *external)
                 or names_a_route(href)
             ), f"{name}: {href}"
 

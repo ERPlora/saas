@@ -53,11 +53,11 @@ def unreadable(what: str, why: Exception) -> Stop:
     return Stop(UNREADABLE)
 
 
-def run(command: list[str], stdin: bytes | None = None, stdout=subprocess.PIPE) -> str:
-    """Runs a command with its stderr passing through; a failure ends the run with its exit code. Returns what it
-    wrote without its trailing newlines, when it is read."""
+def run(command: list[str], stdin: bytes | None = None, stdout=subprocess.PIPE, **where) -> str:
+    """Runs a command (in <where>: cwd, env) with its stderr passing through; a failure ends the run with its exit code.
+    Returns what it wrote without its trailing newlines, when it is read."""
     try:
-        done = subprocess.run(command, input=stdin, stdout=stdout, check=False)
+        done = subprocess.run(command, input=stdin, stdout=stdout, check=False, **where)
     except FileNotFoundError:
         print(f"{program()}: {command[0]}: command not found", file=sys.stderr)
         raise Stop(127) from None
