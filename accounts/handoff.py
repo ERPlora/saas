@@ -29,6 +29,12 @@ Hub's: the link is refused as broken (``/login/error?code=invalid_hub``: «open 
 sign-in from its own screen»), before the login and without a code. The login and the 2FA detour
 come back to this same path and query (``next``), so the state survives both.
 
+A shared till of the hub (a device where its people enter with a PIN) adds ``prompt=login&device=shared``. OIDC's
+``prompt=login``, as Django's OIDC providers do it: whatever session this browser has is closed and the sign-in asks,
+coming back here without ``prompt``. ``device=shared``: once the code is in the form, erplora.com closes the session
+that minted it, so the next person at the till finds nobody's account behind the business. A link that leads to no hub
+closes nothing.
+
 Each account starts at most ``HUB_LOGIN_RATELIMIT`` jumps (20 in 5 minutes, counted per account and refused
 ones included): past it, ``/login/error?code=too_many`` asks to wait, and no code is minted.
 
@@ -45,6 +51,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
@@ -69,6 +76,10 @@ LOGIN_ERROR = "/login/error"
 REAUTHENTICATE = "/reauthenticate"
 #: The longest ``state`` handed back to the Hub, which mints 43 characters (``token_urlsafe(32)``).
 STATE_MAX_LENGTH = 128
+#: ``?prompt=login`` (OIDC): sign in again, whatever session this browser has.
+PROMPT_LOGIN = "login"
+#: ``?device=shared``: a shared till of the hub, where erplora.com keeps no session after the jump.
+SHARED_DEVICE = "shared"
 #: ``?audience=`` of the jump; without it, a member enters their hub (``hub-session``).
 AUDIENCES = (AuthExchangeCode.HUB_SESSION_AUDIENCE, AuthExchangeCode.HUB_ADMIN_AUDIENCE)
 #: Why «Open in the Hub admin» did nothing: with the flag on, ``hub-admin`` needs the second factor.
@@ -116,8 +127,8 @@ def hub_login(request: HttpRequest) -> HttpResponse:
         # A link the Hub never builds: refused as a broken one, echoing neither value.
         logger.warning("hub_login.invalid_link hub=%s", slug)
         return HttpResponseRedirect(login_error_url("invalid_hub"))
-    if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
+    if request.GET.get("prompt") == PROMPT_LOGIN or not request.user.is_authenticated:
+        return _sign_in_first(request)
     if too_many_jumps(request):
         logger.warning("hub_login.too_many user=%s", request.user.pk)
         return HttpResponseRedirect(login_error_url("too_many"))
@@ -139,7 +150,20 @@ def hub_login(request: HttpRequest) -> HttpResponse:
     }
     response = render(request, "accounts/hub_login_form.html", context)
     response["Referrer-Policy"] = "no-referrer"
+    if request.GET.get("device") == SHARED_DEVICE:
+        logout(request)
     return response
+
+
+def _sign_in_first(request: HttpRequest) -> HttpResponse:
+    """The sign-in, then back to this jump. With ``prompt=login`` this browser's session is closed first and the way
+    back has no ``prompt``, so it asks only once."""
+    if request.GET.get("prompt") != PROMPT_LOGIN:
+        return redirect_to_login(request.get_full_path())
+    logout(request)
+    query = request.GET.copy()
+    query.pop("prompt")
+    return redirect_to_login(f"{request.path}?{query.urlencode()}")
 
 
 def _refused_jump(request: HttpRequest, slug: str, refusal: Exception, *, staff_jump: bool) -> HttpResponse:
