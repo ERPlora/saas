@@ -111,6 +111,12 @@ def alternates(html: str) -> dict[str, str]:
     return dict(re.findall(r'<link rel="alternate" hreflang="([\w-]+)" href="([^"]+)">', html))
 
 
+def links_within_the_web(html: str) -> list[str]:
+    """The addresses of the public web that a page links: not its files, nor the panel and its sign-in."""
+    elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")
+    return [href for href in re.findall(r'href="(/[^"]*)"', html) if not href.startswith(elsewhere)]
+
+
 def canonical(html: str) -> str:
     return first(r'<link rel="canonical" href="([^"]+)">', html)
 
@@ -212,10 +218,7 @@ def test_a_page_that_is_not_found_names_no_other_language(client, path):
 @pytest.mark.parametrize("path", ["/", "/pricing/", "/apps/invoice/", "/help/", "/legal/terms/"])
 def test_the_links_of_a_spanish_page_stay_in_spanish(client, path):
     html = html_of(client, PAGES[path])
-    elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")
-    links = [
-        href for href in re.findall(r'href="(/[^"]*)"', html) if not href.startswith(elsewhere)
-    ]
+    links = links_within_the_web(html)
 
     assert links
     assert [href for href in links if not href.startswith("/es/")] == []
@@ -223,10 +226,7 @@ def test_the_links_of_a_spanish_page_stay_in_spanish(client, path):
 
 def test_the_links_of_an_english_page_stay_in_english(client):
     html = html_of(client, "/en/pricing/")
-    elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")
-    links = [
-        href for href in re.findall(r'href="(/[^"]*)"', html) if not href.startswith(elsewhere)
-    ]
+    links = links_within_the_web(html)
 
     assert links
     assert [href for href in links if not href.startswith("/en/")] == []
@@ -237,7 +237,7 @@ def test_the_links_of_an_english_text_name_its_language(client, path):
     """The guides and the help are written by hand, their links too."""
     html = html_of(client, f"/en{path}")
 
-    assert re.findall(r'href="(/(?!en/|static/|launch|shell/)[^"]*)"', html) == []
+    assert [href for href in links_within_the_web(html) if not href.startswith("/en/")] == []
 
 
 # --- The address without a language: to the visitor's, else to the Spanish one -------------------------------------
