@@ -88,8 +88,8 @@ def test_the_public_web_itself_is_crawlable(robots):
 @pytest.mark.parametrize("agent", [*ANSWER_ENGINE_AGENTS, "*", "Googlebot"])
 def test_a_real_parser_lets_every_agent_onto_the_public_web(parser, agent):
     assert parser.can_fetch(agent, f"{ORIGIN}/")
-    assert parser.can_fetch(agent, f"{ORIGIN}/pricing/")
-    assert parser.can_fetch(agent, f"{ORIGIN}/apps/inventory/")
+    assert parser.can_fetch(agent, f"{ORIGIN}/en/pricing/")
+    assert parser.can_fetch(agent, f"{ORIGIN}/es/apps/inventory/")
 
 
 @pytest.mark.parametrize("agent", [*ANSWER_ENGINE_AGENTS, "*", "Googlebot"])
@@ -168,17 +168,30 @@ def test_llms_has_no_apps_section_without_the_catalogue(llms):
 
 
 @pytest.mark.django_db
-def test_a_registered_page_is_listed_with_an_absolute_url(client, monkeypatch):
+@pytest.mark.parametrize("headers", [{}, {"HTTP_ACCEPT_LANGUAGE": "es-ES,es;q=0.9"}])
+def test_a_registered_page_is_listed_with_its_english_absolute_url(client, monkeypatch, headers):
+    """Whatever language asks for the file: it is one address, and its English part links English pages."""
     monkeypatch.setattr(
         seo,
         "LLMS_SECTIONS",
         (("Start here", (("public:about", "About", "who builds it."),)),),
     )
 
-    body = client.get("/llms.txt", HTTP_HOST=HOST).content.decode()
+    body = client.get("/llms.txt", HTTP_HOST=HOST, **headers).content.decode()
 
     assert "## Start here" in body
-    assert f"- [About]({ORIGIN}/about/): who builds it." in body
+    assert f"- [About]({ORIGIN}/en/about/): who builds it." in body
+
+
+@pytest.mark.django_db
+def test_every_link_carries_the_language_of_its_part(client, llms):
+    """English addresses before «Pages in Spanish», Spanish ones after it: never one without a prefix."""
+    english, spanish = llms.content.decode().split("## Pages in Spanish", 1)
+
+    for part, prefix in ((english, "/en/"), (spanish, "/es/")):
+        links = re.findall(r"\]\((https://[^)]+)\)", part)
+        assert links
+        assert [link for link in links if not link.startswith(f"{ORIGIN}{prefix}")] == []
 
 
 @pytest.mark.django_db

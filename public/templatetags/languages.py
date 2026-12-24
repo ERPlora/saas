@@ -1,7 +1,8 @@
 """``{% load languages %}``: the addresses of the page being rendered in every language (``public/i18n.py``).
 
-``{% page_alternates as alternates %}`` gives ``(hreflang, absolute URL)`` pairs, English also as ``x-default``,
-and nothing for what is no page with an address per language. Contract: public/tests/test_languages.py.
+``{% page_alternates as alternates %}`` gives ``(hreflang, absolute URL)`` pairs, and ``x-default`` the address
+without a prefix, which sends each visitor to their language (what Django's sitemaps write too); nothing for what is
+no page with an address per language. Contract: public/tests/test_languages.py.
 """
 
 from django import template
@@ -25,7 +26,8 @@ def alternates_of(request: HttpRequest) -> list[tuple[str, str]]:
         return []
     origin = f"https://{request.get_host()}"
     pairs = [(code, f"{origin}{address}") for code, address in addresses.items()]
-    return [*pairs, ("x-default", f"{origin}{addresses[settings.LANGUAGE_CODE]}")]
+    default = addresses[settings.LANGUAGE_CODE].replace(f"/{settings.LANGUAGE_CODE}/", "/", 1)
+    return [*pairs, ("x-default", f"{origin}{default}")]
 
 
 @register.simple_tag(takes_context=True)

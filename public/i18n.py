@@ -1,23 +1,30 @@
-"""The public web's address per language: English at its addresses without a prefix, Spanish under ``/es/``.
+"""The public web's address per language, every one prefixed (``/es/…`` and ``/en/…``), and Spanish by default.
 
 Search engines crawl without ``Accept-Language`` and keep one language per address, so the language of a page of
-the public web comes from its address (``i18n_patterns`` in ``config/urls.py``, English without a prefix). Django's
-``LocaleMiddleware`` would then read English on every unprefixed path of the site; the panel, the sign-in, the API
-and the mails keep their one address and choose as before: the ``_lang`` cookie, then ``Accept-Language``.
+the public web comes from its address (``i18n_patterns`` in ``config/urls.py``). An address of the public web without
+a prefix (``/pricing/``, the old English one) sends the visitor to the same page in their language: the ``_lang``
+cookie's, else the first of ``Accept-Language`` the web speaks, else Spanish, as for a crawler. The panel, the
+sign-in, the API and the mails keep their one address and choose as before: the cookie, then ``Accept-Language``,
+then ``LANGUAGE_CODE``.
 """
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.middleware.locale import LocaleMiddleware
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
+from django.utils.translation.trans_real import parse_accept_lang_header
 
 from public.language import in_language
 from public.urls import PUBLIC_PREFIXES
 
 #: Only a page being read goes to another address: a redirected form would lose what it sent.
 _SAFE_METHODS = ("GET", "HEAD")
+
+#: The public web's language for a visitor who names none: its market's.
+DEFAULT_LANGUAGE = "es"
 
 
 def is_public_path(path: str) -> bool:
@@ -26,11 +33,26 @@ def is_public_path(path: str) -> bool:
     return first == "" or first in PUBLIC_PREFIXES
 
 
+def visitor_language(request: HttpRequest) -> str:
+    """The ``_lang`` cookie's language, else the first of ``Accept-Language`` the web speaks, else Spanish."""
+    candidates = [request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, "")]
+    for code, _quality in parse_accept_lang_header(request.META.get("HTTP_ACCEPT_LANGUAGE", "")):
+        if code == "*":
+            break
+        candidates.append(code)
+    for candidate in candidates:
+        try:
+            return translation.get_supported_language_variant(candidate)
+        except LookupError:
+            continue
+    return DEFAULT_LANGUAGE
+
+
 class PublicLocaleMiddleware(LocaleMiddleware):
     """Django's ``LocaleMiddleware``, with the address deciding the language only on the public web.
 
-    An unprefixed page answers in English, unless the visitor prefers another language (chosen with the switcher,
-    else the browser's): then it goes to that language's address. A crawler sends no language and stays.
+    An address with a prefix reads in its language and never redirects. One without a prefix reads in the visitor's
+    language and, when it is a page, sends them to its address in that language.
     """
 
     def process_request(self, request: HttpRequest) -> HttpResponse | None:
@@ -38,17 +60,40 @@ class PublicLocaleMiddleware(LocaleMiddleware):
             translation.activate(translation.get_language_from_request(request))
             request.LANGUAGE_CODE = translation.get_language()
             return None
-        super().process_request(request)
-        return self._to_the_preferred_address(request)
-
-    def _to_the_preferred_address(self, request: HttpRequest) -> HttpResponse | None:
-        if request.method not in _SAFE_METHODS or translation.get_language_from_path(request.path_info):
+        if translation.get_language_from_path(request.path_info):
+            super().process_request(request)
             return None
-        preferred = translation.get_language_from_request(request)
-        here = request.get_full_path()
-        address = in_language(here, preferred)
-        if address == here:
+        translation.activate(visitor_language(request))
+        request.LANGUAGE_CODE = translation.get_language()
+        return self._to_the_visitors_address(request)
+
+    def process_response(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
+        if response.status_code == 404 and not translation.get_language_from_path(request.path_info):
+            # Django would send it under the active language's prefix with its words untranslated, and a form too:
+            # every page being read already went to its address in process_request.
+            patch_vary_headers(response, ("Accept-Language",))
+            response.headers.setdefault("Content-Language", translation.get_language())
+            return response
+        return super().process_response(request, response)
+
+    def _to_the_visitors_address(self, request: HttpRequest) -> HttpResponse | None:
+        if request.method not in _SAFE_METHODS:
+            return None
+        address = _page_address(request, translation.get_language())
+        if address is None:
             return None
         response = self.response_redirect_class(address)
         patch_vary_headers(response, ("Accept-Language", "Cookie"))
         return response
+
+
+def _page_address(request: HttpRequest, language: str) -> str | None:
+    """The address in ``language`` of the page asked for, also without its last slash; ``None`` if it is no page."""
+    candidates = [request.get_full_path()]
+    if settings.APPEND_SLASH and not request.path_info.endswith("/"):
+        candidates.append(request.get_full_path(force_append_slash=True))
+    for here in candidates:
+        address = in_language(here, language)
+        if address != here:
+            return address
+    return None

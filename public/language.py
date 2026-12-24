@@ -8,11 +8,11 @@ cookie (``settings.LANGUAGE_COOKIE_NAME``, ``_lang``), which ``public.i18n.Publi
 
 from __future__ import annotations
 
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponseRedirect
-from django.urls import translate_url
+from django.urls import Resolver404, resolve, translate_url
 from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -33,10 +33,28 @@ def _safe_next(request: HttpRequest) -> str:
 def in_language(url: str, language: str) -> str:
     """``url`` at its address in ``language``; a URL that is no page of the public web stays as it is.
 
-    Django's ``translate_url`` reads ``url`` in the active language: it is read in the language of its own address.
+    Django's ``translate_url`` reads ``url`` in the active language: it is read in the language of its own address. An
+    address without a prefix is read with the words it always had, the English ones: ``/pricing/`` is ``/en/pricing/``.
     """
-    with translation.override(translation.get_language_from_path(urlsplit(url).path) or settings.LANGUAGE_CODE):
+    parts = urlsplit(url)
+    own = translation.get_language_from_path(parts.path)
+    if own is None:
+        own = settings.LANGUAGE_CODE
+        prefixed = parts._replace(path=f"/{own}{parts.path}")
+        if not _is_page(prefixed.path, own):
+            return url
+        url = prefixed.geturl()
+    with translation.override(own):
         return translate_url(url, language)
+
+
+def _is_page(path: str, language: str) -> bool:
+    with translation.override(language):
+        try:
+            resolve(unquote(path))
+        except Resolver404:
+            return False
+    return True
 
 
 @require_POST
