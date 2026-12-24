@@ -660,7 +660,7 @@ Estado: hecho
 Actor: cualquier persona con cuenta
 Pantalla: Cuenta › Perfil
 Pasos:
-1. En **Cuenta › Perfil**, la tarjeta «Eliminar tu cuenta» dice de entrada si algo la retiene: si es propietaria de un negocio, «Eres propietario de 1 negocio: transfiérelo o elimínalo antes de borrar la cuenta.» con el nombre del negocio, que lleva a sus ajustes; si paga el negocio de otra persona (con sus datos de pago, o porque tras un traspaso su plan se sigue cobrando en su tarjeta), que su propietario ponga sus datos de pago. Mientras tanto el icono «Eliminar cuenta» está apagado.
+1. En **Cuenta › Perfil**, la tarjeta «Eliminar tu cuenta» dice de entrada si algo la retiene: si es propietaria de un negocio, «Eres propietario de 1 negocio: transfiérelo o elimínalo antes de borrar la cuenta.» con el nombre del negocio, que lleva a sus ajustes; si paga el negocio de otra persona (un plan o un módulo de pago que se cobra con sus datos de pago, o porque tras un traspaso su plan se sigue cobrando en su tarjeta), que su propietario ponga sus datos de pago; un negocio en Gratis no lo paga nadie y no la retiene. Mientras tanto el icono «Eliminar cuenta» está apagado.
 2. Sin nada que la retenga, pulsa el icono «Eliminar cuenta»: el diálogo dice qué se borra (la cuenta, la foto, las preferencias, las claves de API y la conversación con soporte, y todas las sesiones, también en las apps y en sus negocios), que no se puede deshacer y que «Tus facturas de ERPlora se conservan el tiempo que exige la ley.».
 3. Escribe su correo para confirmar y pulsa «Eliminar cuenta». Si su última entrada no es reciente, antes confirma que es ella: con su contraseña o, si solo entra con Google, entrando otra vez con Google.
 4. La sesión se cierra y llega a la web pública.

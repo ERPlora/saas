@@ -575,7 +575,7 @@ Pasos:
 3. El negocio recibe la lista de personas sin ella y cierra en ese momento sus sesiones en ese negocio, solo en ese: si vuelve, erplora.com le dice «No tienes acceso a este hub».
 Entra: la persona; la sesión de quien la quita, que tiene que tener más rango que ella.
 Sale: la persona fuera de ese negocio (su cuenta y sus otros negocios siguen), una oferta de propiedad que tuviera pendiente retirada, el aviso al negocio y el cierre de sus sesiones allí, que se reintenta si el negocio no contesta. Anota `hubs.member.removed`.
-Si falla: a uno mismo, «No puedes cambiar tu propia pertenencia.»; a alguien de igual o más rango (el propietario nunca), «No puedes gestionar a un miembro con un rol igual o superior al tuyo.». Una invitación sin responder se cancela, no se quita: «Esta persona aún no ha respondido: cancela la invitación.». A quien aún paga el negocio (el propietario anterior tras un traspaso) no se le quita: «… sigue pagando este negocio. Antes di quién paga a partir de ahora: tus datos de facturación se piden al pagar aquí un plan o un módulo.» o, si el plan sigue en su tarjeta, «El plan de este negocio aún se paga con la tarjeta de …: antes mantenlo con la tuya en Facturación.».
+Si falla: a uno mismo, «No puedes cambiar tu propia pertenencia.»; a alguien de igual o más rango (el propietario nunca), «No puedes gestionar a un miembro con un rol igual o superior al tuyo.». Una invitación sin responder se cancela, no se quita: «Esta persona aún no ha respondido: cancela la invitación.». A quien aún paga el negocio (el propietario anterior tras un traspaso, mientras se le cobra un plan o un módulo de pago) no se le quita: «… sigue pagando este negocio. Antes di quién paga a partir de ahora: tus datos de facturación se piden al pagar aquí un plan o un módulo.» o, si el plan sigue en su tarjeta, «El plan de este negocio aún se paga con la tarjeta de …: antes mantenlo con la tuya en Facturación.». Un negocio en Gratis, sin nada de pago, no lo paga nadie: el propietario anterior se quita como cualquier otra persona.
 Implicados: el negocio (BASE-F13: recibe la lista sin ella y cierra sus sesiones), billing (quién paga el negocio)
 
 ### HUBS-F28 Traspasar la propiedad de un negocio
@@ -835,8 +835,9 @@ Implicados: HUBS-F09, HUBS-F29, billing (BILLING-F22 y BILLING-F23)
   `/account`, `/billing`, `/store`, `/report-a-problem` y sus hijas, a las que enlaza el Hub) son 301 de
   `config/urls.py` (`MovedToPanel`) a la misma página bajo `/dashboard/`, con su consulta (`config/tests/test_panel_prefix.py`).
 - Quitar a quien aún paga (HUBS-F27): `hubs.member.remove`
-  no saca del negocio a quien aún lo paga (`queries.payers.still_pays`: es dueño de su pagador, o tras un traspaso el plan
-  se sigue cobrando al cliente de Stripe de uno de sus pagadores). 409 `hubs.member_pays` con qué hacer: que el
+  no saca del negocio a quien aún lo paga (`queries.payers.still_pays`: es dueño de su pagador y Stripe cobra el negocio, un plan o un
+  módulo de pago, o tras un traspaso el plan se sigue cobrando al cliente de Stripe de uno de sus pagadores). En Gratis
+  no lo paga nadie: el pagador que nace con el negocio solo guarda los datos a los que se facturaría. 409 `hubs.member_pays` con qué hacer: que el
   propietario ponga sus datos de pago (se piden al pagar un plan o un módulo) o, si el plan sigue en la tarjeta
   anterior, que lo mantenga con la suya en Facturación (`billing.plan.take_over`, HUBS-F28; hasta entonces
   `billing.payer_required`). Así nadie paga un negocio que ya no ve, y

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:de62115d5779922dd47480d882ea099fe36855e6ae759d492637ba21c1d088cd -->
+<!-- generated from WORKBOOK.md sha256:62bcd83068f6f62ff3e35488c5a243d2815243e29bd2212b288e18fef5cb5f79 -->
 
 ## What it is for and who it is for
 
@@ -557,7 +557,7 @@ Steps:
 3. The business receives the list of people without them and ends their sessions in that business at that moment, only in that one: if they come back, erplora.com tells them "You don't have access to this hub".
 In: the person; the session of whoever removes them, who has to rank above them.
 Out: the person out of that business (their account and their other businesses stay), an ownership offer pending to them withdrawn, the notice to the business and the end of their sessions there, retried if the business does not answer. Records `hubs.member.removed`.
-If it fails: oneself, "You cannot change your own membership."; somebody of an equal or higher rank (never the owner), "You cannot manage a member whose role is equal to or above yours.". An unanswered invitation is cancelled, not removed: "This person has not answered yet: cancel the invitation.". Whoever still pays for the business (the previous owner after a transfer) is not removed: "… still pays for this business. Say who pays from now on first: your billing details are asked when you pay a plan or a module here." or, if the plan is still on their card, "This business's plan is still paid with …'s card: keep it with yours in Billing first.".
+If it fails: oneself, "You cannot change your own membership."; somebody of an equal or higher rank (never the owner), "You cannot manage a member whose role is equal to or above yours.". An unanswered invitation is cancelled, not removed: "This person has not answered yet: cancel the invitation.". Whoever still pays for the business (the previous owner after a transfer, while a paid plan or module is charged to them) is not removed: "… still pays for this business. Say who pays from now on first: your billing details are asked when you pay a plan or a module here." or, if the plan is still on their card, "This business's plan is still paid with …'s card: keep it with yours in Billing first.". A business on Free, with nothing paid, is paid by nobody: the previous owner is removed like anybody else.
 Involved: the business (BASE-F13: receives the list without them and ends their sessions), billing (who pays for the business)
 
 ### HUBS-F28 Transfer the ownership of a business

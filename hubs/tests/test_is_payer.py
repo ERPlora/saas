@@ -1,16 +1,17 @@
-"""``is_payer`` on a business's row and page: the account owns the business's payer (``hub.billing_profile``).
+"""``is_payer`` on a business's row and page: Stripe bills the business to the account.
 
-The payer is somebody's: the owner who set it up keeps it after handing the business over, until the new owner
-writes its own (``hubs.billing_profile.update``). The flag is ``still_pays``: it
-also holds when the plan's Stripe subscription is still charged to a customer of one of the account's own payers
-after a hand-over. accounts reads the flag through ``hubs.business.list`` to refuse deleting an account that still
-pays for a live business, and ``hubs.member.remove`` refuses to take that person out of it.
+The payer (``hub.billing_profile``) is somebody's: the owner who set it up keeps it after handing the business over,
+until the new owner writes its own (``hubs.billing_profile.update``). The flag is ``still_pays``: the account owns that
+payer and Stripe bills the business (a paid plan or a paid module), or the plan's Stripe subscription is still charged
+to a customer of one of the account's own payers after a hand-over. On Free nothing is billed, so nobody pays.
+accounts reads the flag through ``hubs.business.list`` to refuse deleting an account that still pays for a live
+business, and ``hubs.member.remove`` refuses to take that person out of it.
 """
 
 import pytest
 
 from hubs.queries import businesses
-from hubs.models import BillingProfile, Hub, HubMember
+from hubs.models import BillingProfile, Hub, HubMember, Subscription
 from hubs.schemas.businesses import BusinessListIn
 from hubs.schemas.common import ByIdIn
 from hubs.tests.conftest import ctx_for
@@ -27,10 +28,56 @@ def page(user, business):
     return businesses.business_get(ctx_for(user), ByIdIn(id=business.id))
 
 
-def test_the_owner_who_set_up_the_payer_pays(business, owner):
-    assert business.billing_profile.owner_id == owner.pk
+def billed(business, customer):
+    """Stripe bills ``business`` to ``customer``, which its payer became when it paid."""
+    from billing.tests.conftest import pay
+
+    BillingProfile.objects.filter(pk=business.billing_profile_id).update(stripe_customer_id=customer)
+    pay(business, customer=customer)
+
+
+def hand_over(business, owner, heir):
+    HubMember.objects.filter(hub=business, user=owner).update(role=HubMember.Role.ADMIN)
+    HubMember.objects.filter(hub=business, user=heir).update(role=HubMember.Role.OWNER)
+
+
+def test_the_owner_whose_payer_stripe_bills_pays(business, owner):
+    billed(business, "cus_owner")
 
     assert (row(owner, business).is_payer, page(owner, business).is_payer) == (True, True)
+
+
+def test_on_free_nobody_pays_not_even_the_owner_of_its_payer(business, owner):
+    """The payer made with the business only holds the details ERPlora would invoice: nothing is billed to it."""
+    assert business.billing_profile.owner_id == owner.pk
+
+    assert (row(owner, business).is_payer, page(owner, business).is_payer) == (False, False)
+
+
+def test_a_module_paid_on_free_is_paid(business, owner):
+    from billing.tests.conftest import pay
+
+    BillingProfile.objects.filter(pk=business.billing_profile_id).update(stripe_customer_id="cus_owner")
+    pay(business, plan="free", modules=["inventory"], customer="cus_owner")
+
+    assert (row(owner, business).is_payer, page(owner, business).is_payer) == (True, True)
+
+
+def test_a_paid_plan_holds_the_owner_of_its_payer_whatever_its_stripe_customer(business, team, owner):
+    """Stripe bills the business in its payer's details, so their owner pays it even before Stripe names a customer."""
+    Subscription.objects.filter(hub=business).update(stripe_subscription_id="sub_1", status="active")
+    hand_over(business, owner, team["admin"])
+
+    assert (row(owner, business).is_payer, page(owner, business).is_payer) == (True, True)
+    assert row(team["admin"], business).is_payer is False
+
+
+def test_a_business_handed_over_on_free_holds_nobody(business, team, owner):
+    """The old owner still owns the payer made with the business, but nothing is billed to it: it does not pay."""
+    hand_over(business, owner, team["admin"])
+
+    assert business.billing_profile.owner_id == owner.pk
+    assert (row(owner, business).is_payer, page(owner, business).is_payer) == (False, False)
 
 
 def test_an_admin_does_not(business, team):
@@ -38,9 +85,9 @@ def test_an_admin_does_not(business, team):
 
 
 def test_the_payer_is_whoever_owns_it_not_the_role(business, team, owner):
-    """After a hand-over the old owner still pays until the new one writes its own payer."""
-    HubMember.objects.filter(hub=business, user=owner).update(role=HubMember.Role.ADMIN)
-    HubMember.objects.filter(hub=business, user=team["admin"]).update(role=HubMember.Role.OWNER)
+    """After a hand-over the old owner still pays the plan billed to its payer until the new one writes its own."""
+    billed(business, "cus_owner")
+    hand_over(business, owner, team["admin"])
 
     assert (row(owner, business).is_payer, row(team["admin"], business).is_payer) == (True, False)
 

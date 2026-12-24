@@ -412,9 +412,10 @@ class TestRemove:
 
 
 class TestRemoveThePayer:
-    """After a hand-over the old owner stays as an admin and keeps paying (its payer and card) until the
-    new owner says who pays from now on. Taking it out of the business would leave it paying for a business it no
-    longer sees, and free to delete its account with Stripe charging a card nobody can stop."""
+    """After a hand-over the old owner stays as an admin and keeps paying what Stripe bills to its payer and card
+    until the new owner says who pays from now on. Taking it out of the business would leave it paying for a business
+    it no longer sees, and free to delete its account with Stripe charging a card nobody can stop. On Free nothing is
+    billed: nobody pays, and the old owner goes like anybody else."""
 
     @pytest.fixture
     def handed_over(self, business, team):
@@ -423,18 +424,34 @@ class TestRemoveThePayer:
         accept(team["admin"], offer(team["owner"], business, team["admin"]).id)
         return business
 
+    @pytest.fixture
+    def still_billed(self, handed_over):
+        """Its plan billed to the old owner's payer, as Stripe still charges it until its paid period ends."""
+        from billing.tests.conftest import pay
+
+        BillingProfile.objects.filter(pk=handed_over.billing_profile_id).update(stripe_customer_id="cus_olga")
+        pay(handed_over, customer="cus_olga")
+        return handed_over
+
     def remove(self, actor, member):
         return member_management.member_remove(ctx_for(actor), ByIdIn(id=member.id))
 
-    def test_the_new_owner_cannot_take_out_the_one_who_pays(self, handed_over, team):
+    def test_on_free_the_old_owner_pays_nothing_and_can_go(self, handed_over, team):
+        assert handed_over.billing_profile.owner_id == team["owner"].pk
+
+        self.remove(team["admin"], member_of(handed_over, team["owner"]))
+
+        assert not HubMember.objects.filter(hub=handed_over, user=team["owner"]).exists()
+
+    def test_the_new_owner_cannot_take_out_the_one_who_pays(self, still_billed, team):
         with pytest.raises(Conflict) as refused:
-            self.remove(team["admin"], member_of(handed_over, team["owner"]))
+            self.remove(team["admin"], member_of(still_billed, team["owner"]))
 
         assert refused.value.code == "hubs.member_pays"
-        assert HubMember.objects.filter(hub=handed_over, user=team["owner"]).exists()
+        assert HubMember.objects.filter(hub=still_billed, user=team["owner"]).exists()
 
-    def test_the_refusal_speaks_spanish(self, handed_over, team):
-        old_owner = member_of(handed_over, team["owner"])
+    def test_the_refusal_speaks_spanish(self, still_billed, team):
+        old_owner = member_of(still_billed, team["owner"])
         with pytest.raises(Conflict) as english:
             self.remove(team["admin"], old_owner)
         with translation.override("es"), pytest.raises(Conflict) as spanish:
