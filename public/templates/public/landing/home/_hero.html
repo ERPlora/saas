@@ -27,7 +27,8 @@
             {% endblocktrans %}
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
-            {% button href="/launch" label=_("Start free") size="large" end_icon="lucide:arrow-right" %}
+            {% sign_up_url as sign_up %}
+            {% button href=sign_up label=_("Start free") size="large" end_icon="lucide:arrow-right" %}
             {% button href="public:demo" label=_("Try the demo") fill="outline" size="large" start_icon="lucide:sparkles" %}
             {% button href="public:downloads" label=_("Downloads") fill="clear" size="large" start_icon="lucide:download" %}
           </div>

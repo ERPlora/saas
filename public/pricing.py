@@ -49,7 +49,6 @@ from live.context import OperationContext, Scope
 from live.ninja import run_operation_sync
 from live.operations import get as get_operation
 
-from accounts.handoff import LAUNCHER
 from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
 from public.structured_data import faq_page, json_ld
@@ -448,6 +447,5 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
         {
             "plan": plan,
             "other_plans": [card for card in cards if card["slug"] != slug],
-            "launcher": LAUNCHER,
         },
     )

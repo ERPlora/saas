@@ -5,7 +5,7 @@
   public/partials/page_hero.html, split:
   the way back to the store, the category, the name, the summary and the access on the left, the
   card that says how to get it on the right. The button follows who is looking: a
-  visitor starts free (the sign-in, where the account is created), a customer goes to the dashboard
+  visitor starts free (the sign-up), a customer goes to the dashboard
   (the launcher), where a hub is picked and the app turned on. No price, tiers nor payment.
 
   The tabs are links, one URL each (the old page swapped htmx fragments): «Overview» and, when the
@@ -32,7 +32,8 @@
         {% if user.is_authenticated %}
         {% button href=launcher label=_("Go to dashboard") end_icon="arrow-forward-outline" %}
         {% else %}
-        {% button href="/launch" label=_("Start free") start_icon="rocket-outline" %}
+        {% sign_up_url as sign_up %}
+        {% button href=sign_up label=_("Start free") start_icon="rocket-outline" %}
         {% endif %}
       </div>
     </header>
