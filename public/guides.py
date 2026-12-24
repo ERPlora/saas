@@ -92,6 +92,12 @@ GUIDES: tuple[Guide, ...] = (
         date(2026, 12, 20),
     ),
     Guide("free-bar-pos", _("guides/free-bar-pos-verifactu/"), date(2026, 12, 24), date(2026, 12, 24)),
+    Guide(
+        "revo-agora-alternatives",
+        _("guides/revo-agora-alternatives/"),
+        date(2026, 12, 24),
+        date(2026, 12, 24),
+    ),
 )
 
 

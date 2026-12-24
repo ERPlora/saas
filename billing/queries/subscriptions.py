@@ -384,13 +384,14 @@ def payment_method_get(ctx: OperationContext, data: PaymentMethodIn) -> dict:
     pays and its last failed charge. Read from Stripe (the subscription's card, else the customer's default),
     kept a few minutes; changing it is Stripe's Customer Portal (``billing.portal.open``)."""
     user = _billing_account(ctx)
-    # Details saved before any payment are there too, of a business the account owns: a payer becomes a Stripe
-    # customer only when it pays, and its details are read only by the business's owner.
+    # Only businesses the account owns: after a hand-over the payer stays the previous owner's until the new one says
+    # who pays, but its details are read only by the business's owner and that card is never charged for it again.
+    # Details saved before any payment count too: a payer becomes a Stripe customer only when it pays.
     given = ~Q(billing_profile__billing_name="") | ~Q(billing_profile__tax_id="") | ~Q(billing_profile__billing_address="")
-    given &= Q(pk__in=_owned_hub_ids(user))
     hubs = (
         Hub.objects.select_related("billing_profile", "subscription")
-        .filter(Q(billing_profile__owner=user), ~Q(billing_profile__stripe_customer_id="") | given)
+        .filter(billing_profile__owner=user, pk__in=_owned_hub_ids(user))
+        .filter(~Q(billing_profile__stripe_customer_id="") | given)
         .exclude(status=Hub.Status.DELETED)
         .order_by("name", "id")
     )
