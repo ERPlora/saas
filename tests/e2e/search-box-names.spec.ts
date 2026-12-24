@@ -11,8 +11,8 @@ for (const [locale, store, help, clear] of [
     test.use({ locale });
 
     for (const [flow, path, hint] of [
-      ['PUBLIC-F22', '/apps/', store],
-      ['PUBLIC-F15', '/help/', help],
+      ['PUBLIC-F22', '/en/apps/', store],
+      ['PUBLIC-F15', '/en/help/', help],
     ] as const) {
       test(`${flow} the search box of ${path} says «${hint}»`, async ({ page }) => {
         const clean = await watch(page);

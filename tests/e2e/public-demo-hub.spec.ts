@@ -24,7 +24,7 @@ const VIEWPORTS = [
   { width: 834, height: 1112 },
   { width: 1440, height: 900 },
 ];
-const DOOR = '/demo/';
+const DOOR = '/en/demo/';
 const HUB = process.env.E2E_DEMO_HUB ?? '';
 const HUB_PORT = HUB ? new URL(HUB).port : '';
 const DEMO_HOST = new RegExp(`^http://(demo-[0-9a-f]{8})\\.localhost:${HUB_PORT}/`);
@@ -55,7 +55,7 @@ test('PUBLIC-F28 a press creates the demo, opens it as «Demo» and the door tak
   const slug = await inTheDemo(page);
 
   // Through the SaaS's entry with the Hub's state, and the code posted in a form, never in an address.
-  expect(asked.filter((url) => url.includes('/demo/enter/?') && url.includes('state='))).toHaveLength(1);
+  expect(asked.filter((url) => url.includes('/en/demo/enter/?') && url.includes('state='))).toHaveLength(1);
   expect(asked.filter((url) => /[?&]code=/.test(url))).toEqual([]);
 
   const me = await context.request.get(`http://${slug}.localhost:${HUB_PORT}/api/me`, {

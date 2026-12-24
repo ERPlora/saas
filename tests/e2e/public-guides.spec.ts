@@ -6,7 +6,7 @@ import { expect, test } from './public-test';
 import { captureAtEveryWidth, watch } from './public-web';
 
 const PAGES = [
-  { language: 'en', index: '/guides/', comparison: '/guides/how-to-compare-hospitality-pos/' },
+  { language: 'en', index: '/en/guides/', comparison: '/en/guides/how-to-compare-hospitality-pos/' },
   { language: 'es', index: '/es/guias/', comparison: '/es/guias/como-comparar-tpv-hosteleria/' },
 ];
 

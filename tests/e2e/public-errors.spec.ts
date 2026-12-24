@@ -33,10 +33,10 @@ const LANGUAGES = [
 
 const execFileAsync = promisify(execFile);
 
-/** The address that fails: a page of the public web reads in the language of its address, English without a prefix. */
+/** The address that fails: a page of the public web reads in the language of its address, every one prefixed. */
 function failingPath(side: 'private' | 'public', language: string): string {
   if (side === 'private') return '/accounts/fails/';
-  return language === 'en' ? '/pricing/fails/' : `/${language}/pricing/fails/`;
+  return `/${language}/pricing/fails/`;
 }
 
 /**
@@ -54,7 +54,7 @@ async function rendered500(side: 'private' | 'public', language: string): Promis
     'def fails(request):',
     '    raise RuntimeError("the 500 page of the e2e")',
     side === 'public'
-      ? 'urlpatterns = [*i18n_patterns(path("", include(([path("pricing/fails/", fails)], "public"))), prefix_default_language=False), *project.urlpatterns]'
+      ? 'urlpatterns = [*i18n_patterns(path("", include(([path("pricing/fails/", fails)], "public")))), *project.urlpatterns]'
       : 'urlpatterns = [path("accounts/fails/", fails), *project.urlpatterns]',
     'handler404, handler500 = project.handler404, project.handler500',
     'with override_settings(ROOT_URLCONF="__main__", ALLOWED_HOSTS=["localhost"]):',
@@ -95,7 +95,7 @@ const TEXTS = {
     privateError: 'Something went wrong on our end',
     home: 'Home',
     support: 'Contact Support',
-    homeAddress: '/',
+    homeAddress: '/en/',
   },
   es: {
     publicNotFound: 'Página no encontrada',
@@ -120,8 +120,10 @@ for (const { code, locale } of LANGUAGES) {
     });
 
     test(`ACCOUNTS-F42 · an unknown page of the public web is its 404, with a way home (${code})`, async ({ page }) => {
+      // The old address without a prefix sends each browser to its language first.
       const answer = await page.goto('/pricing/no-such-plan/');
       expect(answer?.status()).toBe(404);
+      expect(new URL(page.url()).pathname).toBe(code === 'en' ? '/en/pricing/no-such-plan/' : '/es/precios/no-such-plan/');
       await atEverySize(page, `ACCOUNTS-G81-public-404-${code}`, async () => {
         await expect(page.locator('body')).toContainText(TEXTS[code].publicNotFound);
         await expect(page.locator(`a[href="${TEXTS[code].homeAddress}"]`).first()).toBeAttached();
