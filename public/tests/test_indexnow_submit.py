@@ -1,8 +1,9 @@
 """``manage.py indexnow_submit``: the daily push to IndexNow.
 
 It runs every day in a scheduled ECS task whose only alarm is a non-zero exit (aws ``task_failed``),
-so its three endings are part of the contract (PUBLIC-F14): submitted (0), no key configured (0, a
-legitimate state in development, with a warning) and rejected or unanswered (``CommandError``)."""
+so its four endings are part of the contract (PUBLIC-F14): submitted (0), no page changed since the last accepted
+submission (0, and IndexNow is not called), no key configured (0, a legitimate state in development, with a warning)
+and rejected or unanswered (``CommandError``)."""
 
 import logging
 from io import StringIO
