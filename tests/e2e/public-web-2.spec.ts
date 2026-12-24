@@ -326,7 +326,7 @@ test.describe('in Spanish', () => {
     mkdirSync(ARTIFACTS, { recursive: true });
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
-      await page.goto('/en/legal/privacy/');
+      await page.goto('/legal/privacy/');
       const recipients = page.getByRole('heading', { level: 2, name: '5. Destinatarios — Encargados del tratamiento' });
       const transfers = page.getByRole('heading', { level: 2, name: '6. Transferencias internacionales' });
       await expect(page.locator('li', { hasText: 'El asistente es OPCIONAL:' })).toContainText(
@@ -336,7 +336,7 @@ test.describe('in Spanish', () => {
       await expect(transfers).toBeVisible();
       await expect(page.getByText('Estas transferencias', { exact: false })).toHaveCount(0);
       const overflow = await horizontalOverflow(page);
-      expect(overflow, `/en/legal/privacy/ overflows sideways at ${viewport.width}px`).toBeLessThanOrEqual(0);
+      expect(overflow, `/legal/privacy/ overflows sideways at ${viewport.width}px`).toBeLessThanOrEqual(0);
       // The whole of section 5, from its heading to the next one.
       await recipients.scrollIntoViewIfNeeded();
       const top = await recipients.evaluate((node) => node.getBoundingClientRect().top + window.scrollY);

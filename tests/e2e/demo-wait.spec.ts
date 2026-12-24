@@ -181,7 +181,7 @@ test.describe('in Spanish', () => {
     next = ['ready'];
     const violations = watchCsp(page);
     await demoDoor(page);
-    await page.goto('/en/demo/');
+    await page.goto('/demo/');
     await page.getByTestId('demo-start').click();
     await page.waitForURL(/^http:\/\/demo-[0-9a-f]{8}\.localhost(:\d+)?\/auth\/login/, { timeout: 15_000 });
 
@@ -189,7 +189,7 @@ test.describe('in Spanish', () => {
     mkdirSync(ARTIFACTS, { recursive: true });
     for (const [width, height] of [[1440, 900], [1280, 665], [820, 1180], [375, 667]]) {
       await page.setViewportSize({ width, height });
-      await page.goto('/en/demo/?state=expired');
+      await page.goto('/demo/?state=expired');
       const card = page.getByTestId('demo-state-ready');
       await expect(card).toContainText('Tu demo está en marcha');
       await expect(card.getByText('Volver a mi demo')).toBeVisible();
@@ -199,9 +199,9 @@ test.describe('in Spanish', () => {
 
     demo.statuses = ['expired'];
     demo.asked = 0;
-    await page.goto('/en/demo/?state=expired');
+    await page.goto('/demo/?state=expired');
     await expect(page.getByTestId('demo-state-expired')).toContainText('Esta demo ha terminado. Empieza otra.');
-    await page.goto('/en/demo/');
+    await page.goto('/demo/');
     await expect(page.getByTestId('demo-state-idle')).toBeVisible();
     expect(violations()).toEqual([]);
   });
@@ -209,7 +209,7 @@ test.describe('in Spanish', () => {
   test('the waiting door and the one not ready yet speak Spanish', async ({ page }) => {
     next = ['requested'];
     const violations = watchCsp(page);
-    await page.goto('/en/demo/');
+    await page.goto('/demo/');
 
     await page.getByTestId('demo-start').click();
 
@@ -221,7 +221,7 @@ test.describe('in Spanish', () => {
       await expect(page.getByTestId('demo-state-preparing')).toBeVisible();
       await page.screenshot({ path: join(ARTIFACTS, `demo-preparing-es-${width}.png`), fullPage: true });
     }
-    await page.goto('/en/demo/?state=not_ready');
+    await page.goto('/demo/?state=not_ready');
     await expect(page.getByText('Tu demo aún no está lista. Vuelve a intentarlo en un momento.')).toBeVisible();
     await expect(page.getByTestId('demo-retry')).toContainText('Volver a intentarlo');
     expect(violations()).toEqual([]);

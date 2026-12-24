@@ -44,7 +44,7 @@ for (const language of ['en', 'es'] as const) {
     const youtube = await watchYouTube(page);
     const title = language === 'es' ? 'Cómo funciona E2E Documentación' : 'How E2E Store Docs works';
 
-    await page.goto(`/en/apps/${APP}/`);
+    await page.goto(`/apps/${APP}/`);
     const poster = page.getByRole('button', { name: `${language === 'es' ? 'Reproducir' : 'Play'} ${title}` });
     await expect(poster).toBeVisible();
     await expect(poster.locator('ion-icon svg')).toHaveCount(1);
@@ -60,7 +60,7 @@ for (const language of ['en', 'es'] as const) {
     expect(played.searchParams.get('hl')).toBe(language);
     // YouTube refuses to play without knowing the site; the page's address goes no further than that.
     expect(youtube.asked[0].referer).toBe(new URL('/', baseURL).href);
-    expect(page.url()).toContain(`/en/apps/${APP}/`);
+    expect(page.url()).toContain(`/${language}/apps/${APP}/`);
     expect(youtube.violations).toEqual([]);
     await context.close();
   });
@@ -129,7 +129,7 @@ for (const language of ['en', 'es'] as const) {
     const page = await context.newPage();
     const youtube = await watchYouTube(page);
 
-    await page.goto(`/en/apps/${APP}/docs/`);
+    await page.goto(`/apps/${APP}/docs/`);
     const poster = taskVideo(page).getByRole('button', { name: `${language === 'es' ? 'Reproducir' : 'Play'} ${TASK}` });
     await expect(poster).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -166,8 +166,8 @@ async function expectApartFromTheText(page: Page) {
 }
 
 const PAGES = {
-  page: { path: `/en/apps/${APP}/`, video: (page: Page) => page.locator('[data-youtube-video]') },
-  documentation: { path: `/en/apps/${APP}/docs/`, video: taskVideo },
+  page: { path: `/apps/${APP}/`, video: (page: Page) => page.locator('[data-youtube-video]') },
+  documentation: { path: `/apps/${APP}/docs/`, video: taskVideo },
 } as const;
 
 for (const [name, { path, video }] of Object.entries(PAGES)) {

@@ -224,7 +224,7 @@ for (const locale of ['en-GB', 'es-ES']) {
   test(`the name of a required app is read whole on a phone (${locale})`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, locale, viewport: { width: 375, height: 667 } });
     const page = await context.newPage();
-    await page.goto(`/en/apps/${APP}/`);
+    await page.goto(`/apps/${APP}/`);
     const label = page.locator('.ep-store-required ion-item.hydrated ion-label');
     await expect(label).toContainText(locale === 'es-ES' ? 'E2E Impuestos' : 'E2E Customers');
 
@@ -243,9 +243,9 @@ for (const width of [390, 834, 1440]) {
       // The language cookie of the public web.
       await context.addCookies([{ name: '_lang', value: language, url: test.info().project.use.baseURL as string }]);
       for (const [name, path] of [
-        ['list', '/en/apps/'],
-        ['overview', `/en/apps/${APP}/`],
-        ['docs', `/en/apps/${APP}/docs/`],
+        ['list', '/apps/'],
+        ['overview', `/apps/${APP}/`],
+        ['docs', `/apps/${APP}/docs/`],
       ]) {
         await page.goto(path);
         await expect(page.locator('h1').first()).toBeVisible();

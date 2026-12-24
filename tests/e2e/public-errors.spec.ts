@@ -120,7 +120,7 @@ for (const { code, locale } of LANGUAGES) {
     });
 
     test(`ACCOUNTS-F42 · an unknown page of the public web is its 404, with a way home (${code})`, async ({ page }) => {
-      const answer = await page.goto('/en/pricing/no-such-plan/');
+      const answer = await page.goto('/pricing/no-such-plan/');
       expect(answer?.status()).toBe(404);
       await atEverySize(page, `ACCOUNTS-G81-public-404-${code}`, async () => {
         await expect(page.locator('body')).toContainText(TEXTS[code].publicNotFound);

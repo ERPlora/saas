@@ -125,7 +125,7 @@ test.describe('in Spanish', () => {
 
   test('the page speaks Spanish', async ({ page }) => {
     const clean = await watch(page);
-    await page.goto('/en/devices/');
+    await page.goto('/devices/');
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qué comprar para usar ERPlora.');
     await expect(page.locator('#tablets').getByText('12,1 pulgadas · 8 GB de RAM o más', { exact: true })).toBeVisible();
@@ -137,7 +137,7 @@ test.describe('in Spanish', () => {
     await expect(page.locator('#receipt-printers').getByText('Compatibles: la app de ERPlora las configura')).toBeVisible();
     await expect(page.locator('#remote-support').getByRole('link', { name: 'Abrir WhatsApp' })).toBeVisible();
     await captureAtEveryWidth(page, { folder: SHOTS, name: 'devices-es' }, expectTheKitPhotoInsideThePage);
-    await clean('/en/devices/ in Spanish');
+    await clean('/devices/ in Spanish');
   });
 
   test('the dock shows itself whole and its underside inside its card, in light and in dark', async ({ page }) => {
@@ -148,7 +148,7 @@ test.describe('in Spanish', () => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto('/en/devices/');
+        await page.goto('/devices/');
         await expect(page.locator('#dock').getByRole('img', { name: 'Render del dock de ERPlora con sus imanes.' })).toBeAttached();
         await expectTheDockPicturesInsideTheCard(page);
         await page.locator('#dock').screenshot({ path: join(shots, `dock-${colorScheme}-${width}.png`) });

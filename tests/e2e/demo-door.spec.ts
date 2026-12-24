@@ -98,12 +98,12 @@ test.describe('in Spanish', () => {
   test('the door speaks Spanish', async ({ page }) => {
     const problems = await watchCsp(page);
 
-    await page.goto('/en/demo/');
+    await page.goto('/demo/');
 
     await expect(page.getByTestId('demo-state-idle')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Prueba ERPlora sin registrarte.');
     await expect(page.getByTestId('demo-start')).toContainText('Prueba la demo');
     await captureAtEveryWidth(page, 'es');
-    await expectNoCspProblems(problems, '/en/demo/ in Spanish');
+    await expectNoCspProblems(problems, '/demo/ in Spanish');
   });
 });

@@ -25,7 +25,7 @@ const VIEWPORTS = [
   { width: 834, height: 1112 },
   { width: 1440, height: 900 },
 ];
-const DOOR = '/en/demo/';
+const DOOR = '/demo/';
 
 /** Every CSP violation and page error, however the browser reports it (as public-web-2.spec.ts). */
 async function watch(page: Page) {
