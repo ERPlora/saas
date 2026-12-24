@@ -720,22 +720,22 @@ def test_a_flow_shows_only_what_its_reader_can_use(client, catalog):
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        ("/marketplace/", "/en/apps/"),
-        ("/marketplace/?q=stock&category=catalog", "/en/apps/?q=stock&category=catalog"),
-        ("/marketplace/inventory/", "/en/apps/inventory/"),
-        ("/marketplace/inventory/?ref=mail", "/en/apps/inventory/?ref=mail"),
-        ("/solutions/", "/en/apps/"),
-        ("/solutions/restaurant/", "/en/apps/"),
-        ("/modules/", "/en/apps/"),
+        ("/marketplace/", "/apps/"),
+        ("/marketplace/?q=stock&category=catalog", "/apps/?q=stock&category=catalog"),
+        ("/marketplace/inventory/", "/apps/inventory/"),
+        ("/marketplace/inventory/?ref=mail", "/apps/inventory/?ref=mail"),
+        ("/solutions/", "/apps/"),
+        ("/solutions/restaurant/", "/apps/"),
+        ("/modules/", "/apps/"),
     ],
 )
-def test_the_old_addresses_move_permanently_to_the_store_in_the_visitors_language(client, old, new):
-    """They keep one address without a prefix, which reads in the visitor's language: Spanish when none is named."""
-    in_english = client.get(old, HTTP_ACCEPT_LANGUAGE="en")
-    in_spanish = client.get(old)
+def test_the_old_addresses_move_permanently_to_the_store_without_a_prefix(client, old, new):
+    """The same 301 for every visitor, which browsers keep: the store's address without a prefix then sends each one
+    to their language."""
+    for headers in ({"HTTP_ACCEPT_LANGUAGE": "en"}, SPANISH, {}):
+        response = client.get(old, **headers)
 
-    assert (in_english.status_code, in_english["Location"]) == (301, new)
-    assert (in_spanish.status_code, in_spanish["Location"]) == (301, address(new, "es"))
+        assert (response.status_code, response["Location"]) == (301, new)
 
 
 # --- Sitemap and llms.txt ------------------------------------------------------------------------

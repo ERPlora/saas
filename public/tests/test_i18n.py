@@ -9,11 +9,11 @@ the sign-in, the API) keeps reading the language cookie, then ``Accept-Language`
 """
 
 import re
+from urllib.parse import urlsplit
 
 import pytest
 from django.conf import settings
-from django.http import HttpResponse
-from django.test import RequestFactory
+from django.http import HttpResponseNotFound
 from django.urls import URLPattern
 from django.utils import translation
 
@@ -382,17 +382,113 @@ def test_a_form_sent_to_an_address_without_a_prefix_is_a_404_never_a_redirect(cl
     assert "Location" not in response
 
 
-@pytest.mark.parametrize("path", ["//apps/", "//pricing/apps/", "//help/"])
-def test_a_path_that_reads_as_another_host_is_never_sent_there(path):
-    """``//apps/es/`` in a Location is the host ``apps``: the test client cannot send such a path, so the middleware
-    gets the request the server would build."""
-    request = RequestFactory().get("/")
-    request.path = request.path_info = request.META["PATH_INFO"] = path
-    middleware = PublicLocaleMiddleware(lambda request: HttpResponse(status=404))
+#: Paths a browser would read as another host if they came back in a Location: ``//apps/es/`` is the host ``apps``.
+OFF_SITE = [
+    "//example.com/pricing/",
+    "//pricing.example.com/",
+    "/\\apps/",
+    "///apps/",
+    "/%2F%2Fapps/",
+    "//apps/",
+    "//pricing/apps/",
+    "//help/",
+]
 
-    response = middleware(request)
 
-    assert not response.get("Location", "").startswith("//"), response.get("Location")
+def assert_stays_on_this_site(response) -> None:
+    location = response.get("Location", "")
+    assert not location.startswith(("//", "/\\")), location
+    assert urlsplit(location).netloc in {"", "testserver"}, location
+
+
+@pytest.mark.parametrize("headers", [{}, ENGLISH_BROWSER])
+@pytest.mark.parametrize("path", OFF_SITE)
+def test_a_path_that_reads_as_another_host_is_never_sent_there(client, path, headers):
+    """The test client would take ``//example.com`` for its host: the path goes in as the server would build it."""
+    response = client.request(PATH_INFO=path, REQUEST_METHOD="GET", **headers)
+
+    assert_stays_on_this_site(response)
+
+
+def test_a_query_that_names_another_host_stays_in_the_query(client):
+    response = client.get("/pricing/?next=//evil.example/")
+
+    assert response["Location"] == "/es/precios/?next=//evil.example/"
+    assert_stays_on_this_site(response)
+
+
+@pytest.mark.usefixtures("spa_manifest")
+@pytest.mark.parametrize("path", ["/pricing/", "/es/precios/", "/en/pricing/", "/legal/nope/", "/launch"])
+@pytest.mark.parametrize("value", ["xx", "<script>alert(1)</script>"])
+def test_a_language_cookie_the_web_does_not_speak_is_ignored_and_never_echoed(client, value, path):
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = value
+
+    response = client.get(path)
+
+    assert response.status_code < 500
+    assert response.get("Location", "/es/") .startswith("/es/")
+    assert all(value not in header for header in response.headers.values())
+    if value.startswith("<"):
+        assert value not in response.content.decode()
+
+
+#: The old addresses that only lead to a page now, and the page's address without a prefix they lead to.
+OLD_ADDRESSES = {
+    "/company/": "/about/",
+    "/documentation/": "/help/",
+    "/marketplace/": "/apps/",
+    "/marketplace/?q=stock&category=catalog": "/apps/?q=stock&category=catalog",
+    "/marketplace/invoice/?ref=mail": "/apps/invoice/?ref=mail",
+    "/solutions/": "/apps/",
+    "/solutions/restaurant/": "/apps/",
+    "/modules/": "/apps/",
+}
+
+#: Visitors who name their language in every way the web reads it, and one who names none.
+VISITORS = [("en", {}), ("es", {}), (None, ENGLISH_BROWSER), (None, SPANISH_BROWSER), (None, {})]
+
+
+@pytest.mark.parametrize(("old", "page"), OLD_ADDRESSES.items())
+def test_an_old_address_moves_for_good_to_the_same_address_for_everybody(client, old, page):
+    """Browsers and proxies keep a 301: it never depends on the visitor's language; the 302 after it does."""
+    locations = set()
+    for cookie, headers in VISITORS:
+        client.cookies.clear()
+        if cookie:
+            client.cookies[settings.LANGUAGE_COOKIE_NAME] = cookie
+        response = client.get(old, **headers)
+        assert response.status_code == 301, (old, cookie, headers)
+        locations.add(response["Location"])
+
+    assert locations == {page}
+
+
+@pytest.mark.parametrize(("headers", "page"), [({}, "/es/apps/invoice/?ref=mail"), (ENGLISH_BROWSER, "/en/apps/invoice/?ref=mail")])
+def test_an_old_address_ends_on_the_page_in_the_visitors_language(client, headers, page):
+    response = client.get("/marketplace/invoice/?ref=mail", follow=True, **headers)
+
+    assert response.status_code == 200
+    assert response.redirect_chain == [("/apps/invoice/?ref=mail", 301), (page, 302)]
+
+
+@pytest.mark.parametrize(("method", "path"), [("get", "/legal/privacidad/"), ("get", "/api/v1/nope"), ("post", "/contact/submit/")])
+def test_a_404_without_a_prefix_says_it_depends_on_the_language_and_the_cookie(client, method, path):
+    """Its language comes from the cookie too: a cache must not hand one visitor's 404 to another."""
+    response = getattr(client, method)(path)
+
+    assert response.status_code == 404
+    assert {"accept-language", "cookie"} <= vary_of(response)
+
+
+@pytest.mark.parametrize(("method", "path"), [("get", "/legal/privacidad/"), ("post", "/contact/submit/")])
+def test_the_locale_middleware_marks_a_404_without_a_prefix_as_varying_with_the_cookie(rf, method, path):
+    """Not left to whatever else reads the session: the middleware that read the cookie says so itself."""
+    middleware = PublicLocaleMiddleware(lambda request: HttpResponseNotFound())
+
+    response = middleware(getattr(rf, method)(path))
+
+    assert response.status_code == 404
+    assert {"accept-language", "cookie"} <= vary_of(response)
 
 
 @pytest.mark.parametrize("headers", [SPANISH_BROWSER, ENGLISH_BROWSER, {}])

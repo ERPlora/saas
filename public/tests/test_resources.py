@@ -52,7 +52,7 @@ def test_documentation_leads_to_the_help_center_for_good(client, path):
     response = client.get(path)
 
     assert response.status_code == 301
-    assert response["Location"] == reverse("public:help")
+    assert response["Location"] == "/help/"
 
 
 def test_documentation_answers_no_other_method(client):

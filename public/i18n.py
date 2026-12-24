@@ -71,8 +71,9 @@ class PublicLocaleMiddleware(LocaleMiddleware):
     def process_response(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
         if response.status_code == 404 and not translation.get_language_from_path(request.path_info):
             # Django would send it under the active language's prefix with its words untranslated, and a form too:
-            # every page being read already went to its address in process_request.
-            patch_vary_headers(response, ("Accept-Language",))
+            # every page being read already went to its address in process_request. Its language came from the
+            # cookie as well as from the browser.
+            patch_vary_headers(response, ("Accept-Language", "Cookie"))
             response.headers.setdefault("Content-Language", translation.get_language())
             return response
         return super().process_response(request, response)

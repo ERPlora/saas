@@ -49,11 +49,12 @@ def test_the_url_names():
 
 
 def test_the_old_company_address_moves_permanently_to_about(client):
-    """No longer linked, but external and cached links still point there."""
+    """No longer linked, but external and cached links still point there: to the address of about without a prefix,
+    the same for every visitor, which then sends each one to their language."""
     response = client.get("/company/")
 
     assert response.status_code == 301
-    assert response["Location"] == reverse("public:about")
+    assert response["Location"] == "/about/"
 
 
 def test_the_developers_page_is_gone(client):

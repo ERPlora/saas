@@ -12,10 +12,11 @@ from urllib.parse import unquote, urlsplit
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponseRedirect
-from django.urls import Resolver404, resolve, translate_url
+from django.urls import Resolver404, resolve, reverse, translate_url
 from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from django.views.generic import RedirectView
 
 
 def _safe_next(request: HttpRequest) -> str:
@@ -46,6 +47,30 @@ def in_language(url: str, language: str) -> str:
         url = prefixed.geturl()
     with translation.override(own):
         return translate_url(url, language)
+
+
+def without_prefix(path: str) -> str:
+    """An English address without its prefix (``/en/pricing/`` is ``/pricing/``): the one that sends each visitor to
+    the page in their language."""
+    prefix = f"/{settings.LANGUAGE_CODE}/"
+    return f"/{path.removeprefix(prefix)}" if path.startswith(prefix) else path
+
+
+def address_without_prefix(viewname: str, *args: str) -> str:
+    """The address without a prefix of the page ``viewname``, the same whatever language is active."""
+    with translation.override(settings.LANGUAGE_CODE):
+        return without_prefix(reverse(viewname, args=args))
+
+
+class MovedToPage(RedirectView):
+    """An old address, for good, to the page ``page`` at its address without a prefix: browsers and proxies keep a
+    301, so it is the same for every visitor, and the redirect after it chooses the language."""
+
+    permanent = True
+    page = ""
+
+    def get_redirect_url(self, *args, **kwargs) -> str:
+        return address_without_prefix(self.page)
 
 
 def _is_page(path: str, language: str) -> bool:

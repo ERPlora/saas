@@ -9,7 +9,7 @@ from django import template
 from django.conf import settings
 from django.http import HttpRequest
 
-from public.language import in_language
+from public.language import in_language, without_prefix
 
 register = template.Library()
 
@@ -26,8 +26,7 @@ def alternates_of(request: HttpRequest) -> list[tuple[str, str]]:
         return []
     origin = f"https://{request.get_host()}"
     pairs = [(code, f"{origin}{address}") for code, address in addresses.items()]
-    default = addresses[settings.LANGUAGE_CODE].replace(f"/{settings.LANGUAGE_CODE}/", "/", 1)
-    return [*pairs, ("x-default", f"{origin}{default}")]
+    return [*pairs, ("x-default", f"{origin}{without_prefix(addresses[settings.LANGUAGE_CODE])}")]
 
 
 @register.simple_tag(takes_context=True)
