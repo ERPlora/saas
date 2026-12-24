@@ -24,7 +24,7 @@ from billing.models import Product, ProductOrder
 from billing.schemas.invoices import InvoiceFilterIn
 from billing.tests.conftest import inventory, pay, shop
 from billing.tests.test_queries_invoices import issue
-from hubs.models import Hub, Subscription
+from hubs.models import Hub, HubMember, Subscription
 from hubs.schemas.businesses import BusinessDeleteIn
 from hubs.services import deletion
 from hubs.tests.conftest import business, ctx_for, make_user, owner, plans, team
@@ -123,6 +123,21 @@ class TestWhatItWrites:
         answer = export(ctx_for(owner, "es"), operation="hubs.business.list", format="csv", columns=BUSINESSES)
 
         assert csv_rows(answer) == [["Negocio", "Estado", "Plan", "Rol"], ["Bar Manolo", "Preparando", "Gratis", "Propietario"]]
+
+    def test_a_pdf_of_businesses_cuts_no_word_but_a_long_address(self, owner, business):
+        Hub.objects.filter(pk=business.pk).update(
+            name="Restaurante La Tahona de Chamberí", slug="restaurante-la-tahona-de-chamberi", status="past_due"
+        )
+        HubMember.objects.filter(hub=business).update(last_opened_at=dt.datetime(2026, 12, 24, 10, 30, tzinfo=dt.UTC))
+        name, *others = BUSINESSES
+        opened = {"key": "last_opened_at", "label": "Última apertura"}
+        columns = [name, {"key": "host", "label": "Dirección"}, *others, opened]
+
+        text = pdf_text(export(ctx_for(owner, "es"), operation="hubs.business.list", format="pdf", columns=columns))
+
+        for whole in ("Restaurante", "Chamberí", "pendiente", "Gratis", "Propietario", "24/12/2026"):
+            assert whole in text
+        assert "restaurante-la-tahona-de-chamberi." in "".join(text.split())
 
     def test_the_next_invoice_is_an_amount_and_the_modules_their_names(self, owner, paid_inventory):
         answer = export(ctx_for(owner, "es"), operation="billing.subscription.list", columns=SUBSCRIPTIONS)
