@@ -61,9 +61,9 @@ def plain(html: str) -> str:
 # --- The text ----------------------------------------------------------------------------------------------------
 
 
-def test_there_are_nine_guides_with_distinct_ids():
-    assert len(guides.GUIDES) == 9
-    assert len({guide.id for guide in guides.GUIDES}) == 9
+def test_there_are_ten_guides_with_distinct_ids():
+    assert len(guides.GUIDES) == 10
+    assert len({guide.id for guide in guides.GUIDES}) == 10
 
 
 @EACH_GUIDE

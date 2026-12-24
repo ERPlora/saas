@@ -104,6 +104,12 @@ GUIDES: tuple[Guide, ...] = (
         date(2026, 12, 24),
         date(2026, 12, 24),
     ),
+    Guide(
+        "holded-alternative-pos",
+        _("guides/holded-alternative-pos/"),
+        date(2026, 12, 24),
+        date(2026, 12, 24),
+    ),
 )
 
 
