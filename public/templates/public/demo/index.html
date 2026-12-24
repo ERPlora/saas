@@ -30,6 +30,7 @@
 {% block meta_description %}{% trans "Open a real ERPlora hub in your browser for 60 minutes: no account, no card, nothing to install." %}{% endblock %}
 
 {% block page_content %}
+{% sign_up_url as sign_up %}
   {% trans "Demo" as hero_eyebrow %}
   {% trans "Try ERPlora without signing up." as hero_title %}
   {% trans "The demo hub is yours for 60 minutes; no account, no card. Everything you type disappears when it ends." as hero_description %}
@@ -117,7 +118,7 @@
             {% elif demo.url %}
               {% button href=demo.url label=_("Back to my demo") size="large" block=True end_icon="lucide:arrow-right" icon_size=15 %}
             {% elif demo_state == "off" or demo_state == "throttled" %}
-              {% button href="/launch" label=_("Start free") size="large" block=True end_icon="lucide:arrow-right" icon_size=15 %}
+              {% button href=sign_up label=_("Start free") size="large" block=True end_icon="lucide:arrow-right" icon_size=15 %}
             {% else %}
               <form method="post" action="{% url 'public:demo_start' %}" class="m-0"{% if RECAPTCHA_SITE_KEY %} data-recaptcha-action="demo_request" data-recaptcha-site-key="{{ RECAPTCHA_SITE_KEY }}"{% endif %}>
                 {% csrf_token %}
@@ -132,7 +133,7 @@
             {% if demo_state != "off" and demo_state != "throttled" %}
               <p class="text-sm text-fg/65 m-0 text-center">
                 {% trans "Want to keep what you do? Start free: it takes the same minute." %}
-                <a href="/launch">{% trans "Start free" %}</a>
+                <a href="{{ sign_up }}">{% trans "Start free" %}</a>
               </p>
             {% endif %}
 

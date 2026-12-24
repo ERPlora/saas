@@ -2100,6 +2100,9 @@ msgstr "Cifrado en tránsito y en reposo"
 msgid "HTTPS only, with TLS 1.2 or 1.3"
 msgstr "Solo HTTPS, con TLS 1.2 o 1.3"
 
+msgid "Post-quantum encryption on your connection, with any browser that supports it"
+msgstr "Cifrado poscuántico en tu conexión, con cualquier navegador que lo admita"
+
 msgid "Salted password hashing (PBKDF2)"
 msgstr "Contraseñas guardadas con hash y sal (PBKDF2)"
 

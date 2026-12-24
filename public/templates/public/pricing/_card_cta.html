@@ -1,3 +1,4 @@
 {% load buttons %}
-{% comment %} The CTA of a plan card, on /pricing/ and on the home: the sign-in, where an account is also created. {% endcomment %}
-{% button href="/launch" label=plan.cta_label fill=plan.featured_label|yesno:"solid,outline" block=True end_icon="lucide:arrow-right" %}
+{% comment %} The CTA of a plan card, on /pricing/ and on the home: the sign-up. {% endcomment %}
+{% sign_up_url as sign_up %}
+{% button href=sign_up label=plan.cta_label fill=plan.featured_label|yesno:"solid,outline" block=True end_icon="lucide:arrow-right" %}

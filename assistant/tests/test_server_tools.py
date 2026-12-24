@@ -626,6 +626,49 @@ class TestInTheTurn:
         assert response["continuation"] is None
         assert got[-2]["used"] == 1
 
+    def spoken_rounds(self, fake_provider, first: str):
+        """A round that says ``first`` and asks for today's date, then the round that answers."""
+        asks = openai_tool_call("current_datetime", "{}", call_id="call_d")
+        fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk(first), *asks])
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Today is Thursday."))
+
+    @pytest.mark.parametrize(
+        ("first", "opening"),
+        [("Let me check today's date.", "\n\n"), ("Let me check today's date.\n", "\n"), ("Let me check today's date.\n\n", "")],
+    )
+    def test_what_the_next_round_says_starts_its_own_paragraph(self, internal, business, answering, fake_provider, first, opening):
+        """The panel shows each round in a paragraph of its own (BASE-F101): one blank line between two, never two."""
+        self.spoken_rounds(fake_provider, first)
+
+        got = frames(door(Client(), "/internal/assistant/chat/stream", self.turn(business)))
+
+        said = [frame["text"] for frame in got if isinstance(frame, dict) and frame["type"] == "text_delta"]
+        assert said == [first, f"{opening}Today is Thursday."]
+        response = next(frame for frame in got if isinstance(frame, dict) and frame["type"] == "response")
+        assert response["output"][0]["content"][0]["text"] == f"{first}{opening}Today is Thursday."
+        assert self.chat_requests(fake_provider)[1].body["messages"][-2]["content"] == first
+
+    def test_the_model_rereads_each_round_as_it_wrote_it(self, internal, business, answering, fake_provider):
+        for n, said in enumerate(["Let me check.", "Once more."]):
+            asks = openai_tool_call("current_datetime", "{}", call_id=f"call_{n}")
+            fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk(said), *asks])
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Today is Thursday."))
+
+        got = frames(door(Client(), "/internal/assistant/chat/stream", self.turn(business)))
+
+        response = next(frame for frame in got if isinstance(frame, dict) and frame["type"] == "response")
+        assert response["output"][0]["content"][0]["text"] == "Let me check.\n\nOnce more.\n\nToday is Thursday."
+        assert self.chat_requests(fake_provider)[2].body["messages"][-2]["content"] == "Once more."
+
+    def test_the_turn_at_once_keeps_each_round_in_its_own_paragraph(self, internal, business, answering, fake_provider):
+        """An automation keeps what the turn answered and shows it in its history (FLOW-F38): never two rounds glued."""
+        self.spoken_rounds(fake_provider, "Let me check today's date.")
+
+        answer = door(Client(), "/internal/assistant/chat", self.turn(business))
+
+        assert answer.status_code == 200
+        assert answer.json()["output"][0]["content"][0]["text"] == "Let me check today's date.\n\nToday is Thursday."
+
     def test_the_hubs_tool_still_goes_back_to_the_hub(self, internal, business, answering, fake_provider):
         fake_provider.reply("POST", COMPLETIONS, sse=openai_tool_call("sale_order_list", "{}"))
 

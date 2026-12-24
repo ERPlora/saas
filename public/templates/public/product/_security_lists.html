@@ -7,7 +7,9 @@
   back any moment of the last 14 days, keeping what it already sent to the tax agency
   (`backup_retention_period = 14`; the same clause as the plans of the panel), no uptime SLA and no
   reCAPTCHA. The load balancer accepts TLS 1.2 and 1.3 (ERPlora/aws, `ssl_policy`), so not «TLS 1.3
-  required», and no «regular security audits» nobody runs.
+  required», and no «regular security audits» nobody runs. It negotiates the hybrid post-quantum key
+  exchange with the browsers that offer it and the classic one with the rest, so post-quantum is
+  promised only on the connection and only with a browser that supports it.
 {% endcomment %}
 <ul class="list-none p-0 m-0 flex flex-col gap-2">
 {% if list == "auth" %}
@@ -17,6 +19,7 @@
 {% elif list == "data" %}
   <li>✓ {% trans "Encryption in transit and at rest" %}</li>
   <li>✓ {% trans "HTTPS only, with TLS 1.2 or 1.3" %}</li>
+  <li>✓ {% trans "Post-quantum encryption on your connection, with any browser that supports it" %}</li>
   <li>✓ {% trans "Salted password hashing (PBKDF2)" %}</li>
 {% elif list == "infrastructure" %}
   <li>✓ {% trans "Amazon Web Services, Ireland region (eu-west-1)" %}</li>

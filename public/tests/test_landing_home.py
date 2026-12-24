@@ -35,7 +35,7 @@ def test_the_hero_keeps_the_sign_up_and_the_downloads(client):
     """Asserted on the HERO alone: downloads also live in the footer."""
     hero = html_of(client).split("</section>")[0]
 
-    assert 'href="/launch"' in hero
+    assert 'href="/launch?tab=signup"' in hero
     assert reverse("public:downloads") in hero
 
 
@@ -53,7 +53,7 @@ def test_the_home_offers_the_demo_in_the_hero_and_the_closing_band(client):
 def test_the_closing_band_offers_to_start_free(client):
     closing = html_of(client).split("Start today")[-1]
 
-    assert 'href="/launch"' in closing
+    assert 'href="/launch?tab=signup"' in closing
 
 
 MOCKUP_URL = re.compile(r'<span class="url">([^<]*)</span>')
@@ -80,20 +80,20 @@ def test_the_trust_strip_is_not_limited_to_small_businesses(client, language, la
     assert f'<div class="ep-logo-cloud__label">{label}</div>' in hero
 
 
-def test_a_plan_card_of_the_home_starts_at_the_sign_in(no_plans, client):
-    """The SPA's sign-in, which also signs up: no door of the home leads to allauth's old pages."""
+def test_a_plan_card_of_the_home_starts_at_the_sign_up(no_plans, client):
+    """The «Create account» tab of the SPA: no door of the home leads to allauth's old pages."""
     make_plan("starter")
 
     html = html_of(client)
 
-    assert 'href="/launch"' in section(html, "planes")
+    assert 'href="/launch?tab=signup"' in section(html, "planes")
     assert "/accounts/login/" not in html
 
 
 def test_a_paid_plan_card_of_the_home_says_get_started_not_start_free(no_plans, client):
     """Every business starts on Free and is upgraded later, so a paid card does not promise a free start of ITS
-    price: it says «Get started», as on /pricing/; the free one keeps «Start free». Both lead to the sign-in, which
-    also signs up."""
+    price: it says «Get started», as on /pricing/; the free one keeps «Start free». Both lead to the
+    sign-up."""
     make_plan("free", price_monthly=Decimal("0"))
     make_plan("starter")
 
@@ -102,7 +102,7 @@ def test_a_paid_plan_card_of_the_home_says_get_started_not_start_free(no_plans, 
 
     assert "Start free" in free and "Get started" not in free
     assert "Get started" in starter and "Start free" not in starter
-    assert free.count('href="/launch"') == starter.count('href="/launch"') == 1
+    assert free.count('href="/launch?tab=signup"') == starter.count('href="/launch?tab=signup"') == 1
 
 
 # --- The apps blocks --------------------------------------------------------------------------
