@@ -2100,6 +2100,9 @@ msgstr "Cifrado en tránsito y en reposo"
 msgid "HTTPS only, with TLS 1.2 or 1.3"
 msgstr "Solo HTTPS, con TLS 1.2 o 1.3"
 
+msgid "Post-quantum encryption on your connection, with any browser that supports it"
+msgstr "Cifrado poscuántico en tu conexión, con cualquier navegador que lo admita"
+
 msgid "Salted password hashing (PBKDF2)"
 msgstr "Contraseñas guardadas con hash y sal (PBKDF2)"
 
@@ -4258,6 +4261,10 @@ msgstr "guias/asistente-ia-en-un-erp/"
 #: guides.py
 msgid "guides/how-to-compare-hospitality-pos/"
 msgstr "guias/como-comparar-tpv-hosteleria/"
+
+#: guides.py
+msgid "guides/free-bar-pos-verifactu/"
+msgstr "guias/tpv-gratis-bar-verifactu/"
 
 msgid "(ERPlora): where you first came from (an advertising campaign or another website) and the page you came in by, for 30 days, kept with your account if you create one."
 msgstr "(ERPlora): de dónde llegaste por primera vez (una campaña de publicidad u otra web) y la página por la que entraste, durante 30 días, guardado con tu cuenta si la creas."

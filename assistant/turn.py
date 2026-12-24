@@ -181,10 +181,10 @@ async def ask(asked: Round, remaining: list, build, outcome: Outcome) -> AsyncIt
         elif event.type == "fallback":
             logger.warning("assistant.turn.fallback from=%s to=%s status=%s", payload["from"], payload["to"], payload["status"])
         elif event.type == "text_delta":
+            written = outcome.write(payload["text"], opens_round=not asked.text)
             asked.text += payload["text"]
-            outcome.text += payload["text"]
             outcome.answered = True
-            yield {"type": "text_delta", "text": payload["text"]}
+            yield {"type": "text_delta", "text": written}
         elif event.type == "tool_call":
             asked.calls.append({"name": payload["name"], "call_id": payload["call_id"], "arguments": payload["arguments"]})
         elif event.type == "usage":

@@ -20,6 +20,8 @@ from django.urls import reverse
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import get_language, gettext, gettext_noop
 
+from public import identity
+
 # `<`, `>` and `&` escaped as unicode: valid JSON, inert inside <script> (as Django's json_script).
 _SCRIPT_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"}
 
@@ -50,11 +52,14 @@ def _offer(price: Decimal | str, url: str) -> dict:
 
 
 def organization(base: str, logo_url: str) -> dict:
-    """Who ERPlora is: the block that answers «what company is this?»."""
+    """Who ERPlora is: the block that answers «what company is this?», with the company and the tax ID of the legal
+    notice and the official profiles of the footer (``public.identity``)."""
     return {
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "ERPlora",
+        "legalName": identity.LEGAL_NAME,
+        "taxID": identity.TAX_ID,
         "url": f"{base}{reverse('public:home')}",
         "logo": logo_url,
         "description": gettext(
@@ -71,6 +76,7 @@ def organization(base: str, logo_url: str) -> dict:
             "url": f"{base}{reverse('public:contact')}",
             "availableLanguage": ["es", "en"],
         },
+        "sameAs": list(identity.OFFICIAL_PROFILES.values()),
     }
 
 
@@ -134,8 +140,8 @@ def industry_software_application(
 ) -> dict:
     """``SoftwareApplication`` for one ``/industries/<slug>/`` page.
 
-    Not :func:`software_application` with another name: that one names Spanish VeriFactu, and the
-    industry pages are pan-European. Without a listable plan, no offer.
+    Not :func:`software_application` with another name: that one describes the whole product, and this
+    page describes itself with its own lead. Without a listable plan, no offer.
     """
     block = {
         "@context": "https://schema.org",

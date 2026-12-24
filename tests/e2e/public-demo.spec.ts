@@ -66,7 +66,7 @@ const startButton = (page: Page) => page.getByTestId('demo-start');
  */
 const startFree = (page: Page, state: string) =>
   card(page, state).evaluate((element) =>
-    [...element.querySelectorAll('[href="/launch"]')].map((link) => (link.textContent ?? '').trim()),
+    [...element.querySelectorAll('[href="/launch?tab=signup"]')].map((link) => (link.textContent ?? '').trim()),
   );
 
 /** `path` at the three viewports, each loaded afresh and captured whole. */

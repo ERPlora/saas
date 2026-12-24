@@ -34,23 +34,23 @@ test('PUBLIC-F11 on a slow device, the buttons of the public web lead on even pr
 
   // By their address alone: what is under test is that pressing it leads there, whatever the element is.
   const buttons: Array<[string, string, RegExp]> = [
-    ['/en/', 'nav.ep-navbar [href="/launch"]', /\/launch$/],
+    ['/en/', 'nav.ep-navbar [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
     ['/en/', 'nav.ep-navbar [href="/en/demo/"]', /\/demo\/$/],
-    ['/en/', 'section.hero-bg [href="/launch"]', /\/launch$/],
+    ['/en/', 'section.hero-bg [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
     ['/en/', 'section.hero-bg [href="/en/demo/"]', /\/demo\/$/],
     ['/en/', 'section.hero-bg [href="/en/download/"]', /\/download\/$/],
-    ['/en/', '#planes [href="/launch"] >> nth=1', /\/launch$/],
+    ['/en/', '#planes [href="/launch?tab=signup"] >> nth=1', /\/launch\?tab=signup$/],
     ['/en/', '.ep-cta-band [href="/en/demo/"]', /\/demo\/$/],
-    ['/en/pricing/', '.ep-pricing-card [href="/launch"] >> nth=0', /\/launch$/],
-    ['/en/pricing/', '#more-capacity [href="/launch"]', /\/launch$/],
-    ['/en/pricing/starter/', 'main [href="/launch"] >> nth=0', /\/launch$/],
+    ['/en/pricing/', '.ep-pricing-card [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
+    ['/en/pricing/', '#more-capacity [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
+    ['/en/pricing/starter/', 'main [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
     ['/en/pricing/no-such-plan/', 'main [href="/en/"]', /\/$/],
     ['/en/industries/', 'main [href="/en/apps/"]', /\/apps\/$/],
-    ['/en/industries/hair_salon/', 'main [href="/launch"] >> nth=0', /\/launch$/],
-    ['/en/features/', '.ep-cta-band [href="/launch"] >> nth=0', /\/launch$/],
+    ['/en/industries/hair_salon/', 'main [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
+    ['/en/features/', '.ep-cta-band [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
     ['/en/updates/', '.ep-cta-band [href="/en/legal/terms/"]', /\/legal\/terms\/$/],
     ['/en/collaborate/', 'main [href="/en/contact/?subject=collaborate"] >> nth=0', /\/contact\/\?subject=collaborate$/],
-    ['/en/download/', 'main [href="/launch"]', /\/launch$/],
+    ['/en/download/', 'main [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
     ['/en/app/', 'main [href="/en/pricing/"]', /\/pricing\/$/],
   ];
   for (const [path, button, destination] of buttons) {

@@ -156,11 +156,11 @@ def test_each_outcome_of_a_try_is_said_on_the_door(client, state, says):
 @pytest.mark.django_db
 @pytest.mark.parametrize("state", ["idle", "expired", "full", "throttled", "unavailable", "failed", "not_ready"])
 def test_every_state_of_the_door_has_a_way_to_start_free(client, state):
-    """From any state, «Start free» leads to the same entrance as every other one (/launch)."""
+    """From any state, «Start free» leads to the same sign-up as every other one."""
     html = page(client.get(DOOR if state == "idle" else f"{DOOR}?state={state}"))
 
     card = html.split(f'data-testid="demo-state-{state}"', 1)[1].split("</ion-card>", 1)[0]
-    assert card.count('href="/launch"') == 1
+    assert card.count('href="/launch?tab=signup"') == 1
 
 
 @pytest.mark.django_db
@@ -314,7 +314,7 @@ def test_with_the_demo_switched_off_nothing_reaches_the_hub(client, hub_double, 
 
     assert state_of(html) == "off"
     assert 'data-testid="demo-start"' not in html
-    assert 'href="/launch"' in html
+    assert 'href="/launch?tab=signup"' in html
     assert (started.status_code, started["Location"]) == (302, DOOR)
     assert (entered.status_code, entered["Location"]) == (302, DOOR)
     assert hub_double.calls == []

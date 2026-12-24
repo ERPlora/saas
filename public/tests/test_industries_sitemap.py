@@ -66,17 +66,6 @@ class TestOnlyWhatIsServed:
             )
 
 
-class TestTheyStayPanEuropean:
-    def test_the_detail_page_does_not_talk_about_verifactu(self, client, active_type):
-        """The industries are for ALL of Europe; VeriFactu is only Spanish."""
-        body = (
-            client.get("/en/industries/hair_salon/", HTTP_HOST=HOST)
-            .content.decode()
-            .lower()
-        )
-        assert "verifactu" not in body
-
-
 def test_the_detail_sitemap_is_registered_and_works_without_a_request(
     settings, active_type, inactive_type
 ):

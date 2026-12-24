@@ -55,7 +55,7 @@ test('PUBLIC-F01 the home shows the product, its apps, its plans and its three d
 
   await captureEverywhere(page, '/en/', 'PUBLIC-G30', async (p) => {
     await expect(heading(p)).toContainText('One ERP.');
-    await expect(p.locator('section.hero-bg a.ep-button[href="/launch"]')).toBeVisible();
+    await expect(p.locator('section.hero-bg a.ep-button[href="/launch?tab=signup"]')).toBeVisible();
   });
 
   await expect(page.locator('section.hero-bg a.ep-button[href="/en/demo/"]')).toBeVisible();
@@ -104,7 +104,7 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
     // Three plans to sign up on, then the three upgrade-only ones under «More capacity».
     await expect(p.locator('.ep-pricing-card')).toHaveCount(6);
     await expect(p.locator('#more-capacity .ep-pricing-card')).toHaveCount(3);
-    await expect(p.locator('#more-capacity a.ep-button[href="/launch"]')).toBeVisible();
+    await expect(p.locator('#more-capacity a.ep-button[href="/launch?tab=signup"]')).toBeVisible();
     // With its column of the apps turned on at once, the table still fits its surface at every width.
     const spill = await p.locator('#plan-compare').evaluate((table) => table.scrollWidth - (table.parentElement?.clientWidth ?? 0));
     expect(spill, `the plan table spills out of its surface at ${p.viewportSize()?.width}px`).toBeLessThanOrEqual(0);
@@ -120,7 +120,7 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
   await expect(more.locator('.ep-pricing-card__cta')).toHaveText(Array(3).fill('Available once you are on Starter'));
   await expect(more.locator('.ep-pricing-card [href]')).toHaveCount(0);
   await expect(more.locator('[href]')).toHaveCount(1);
-  await expect(more.locator('a.ep-button[href="/launch"]')).toContainText('Start free and upgrade whenever you want');
+  await expect(more.locator('a.ep-button[href="/launch?tab=signup"]')).toContainText('Start free and upgrade whenever you want');
   const table = page.locator('#plan-compare');
   await expect(table.locator('tbody strong')).toHaveText(['Free', 'Starter', 'Standard', 'Pro', 'Enterprise', 'Max']);
   await expect(table.getByText('Available once you are on Starter')).toHaveCount(3);
@@ -263,21 +263,22 @@ test('PUBLIC-F10 the company: about, collaborate, the old address and the coming
   await clean('/about/, /collaborate/, /company/');
 });
 
-test('PUBLIC-F11 every «Start free» and «Get started» ends at the sign-in, which also signs up', async ({ page }) => {
+test('PUBLIC-F11 every «Start free» and «Get started» opens the sign-up', async ({ page }) => {
   const doors: Array<[string, string]> = [
-    ['/en/', 'section.hero-bg a.ep-button[href="/launch"]'],
-    ['/en/', '#planes a.ep-button[href="/launch"] >> nth=1'],
-    ['/en/pricing/', '.ep-pricing-card a.ep-button[href="/launch"] >> nth=0'],
-    ['/en/pricing/starter/', 'main a.ep-button[href="/launch"] >> nth=0'],
-    ['/en/industries/hair_salon/', 'main a.ep-button[href="/launch"] >> nth=0'],
-    ['/en/features/', 'main a.ep-button[href="/launch"] >> nth=0'],
-    ['/en/compliance/', 'nav a.ep-button[href="/launch"]'],
+    ['/en/', 'section.hero-bg a.ep-button[href="/launch?tab=signup"]'],
+    ['/en/', '#planes a.ep-button[href="/launch?tab=signup"] >> nth=1'],
+    ['/en/pricing/', '.ep-pricing-card a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/pricing/starter/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/industries/hair_salon/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/features/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/compliance/', 'nav a.ep-button[href="/launch?tab=signup"]'],
   ];
   for (const [path, door] of doors) {
     await page.goto(path);
     await page.locator(door).click();
-    await expect(page, `${path} ${door}`).toHaveURL(/\/launch$/);
+    await expect(page, `${path} ${door}`).toHaveURL(/\/launch\?tab=signup$/);
     await expect(page.getByTestId('login-form')).toBeVisible();
+    await expect(page.getByTestId('login-tabs'), `${path} ${door}`).toHaveJSProperty('value', 'signup');
   }
   await expect(page.locator('#planes')).toHaveCount(0);
 

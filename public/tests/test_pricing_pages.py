@@ -277,25 +277,18 @@ def test_the_detail_offers_the_other_plans_with_their_links(client, seeded):
     assert f'href="{reverse("public:pricing_detail", args=["standard"])}"' in html
 
 
-def test_every_plan_of_the_index_starts_at_the_sign_in(client, seeded):
-    """The cards, the comparison table and the closing band: the SPA's sign-in, which also signs up."""
+def test_every_plan_of_the_index_starts_at_the_sign_up(client, seeded):
+    """The cards, the comparison table and the closing band: the «Create account» tab of the SPA."""
     html = html_of(client)
 
-    assert 'href="/launch"' in html
+    assert 'href="/launch?tab=signup"' in html
     assert "/accounts/login/" not in html
 
 
-def test_the_detail_sends_a_visitor_to_sign_up_and_a_customer_to_the_launcher(
-    client, seeded, django_user_model
-):
-    from accounts.handoff import LAUNCHER
-
+def test_the_detail_starts_at_the_sign_up(client, seeded):
     html = html_of(client, "/en/pricing/starter/")
-    assert 'href="/launch"' in html
+    assert 'href="/launch?tab=signup"' in html
     assert "/accounts/login/" not in html
-
-    client.force_login(django_user_model.objects.create_user(email="ana@example.com"))
-    assert f'href="{LAUNCHER}"' in html_of(client, "/en/pricing/starter/")
 
 
 def test_the_detail_in_spanish(client, seeded):

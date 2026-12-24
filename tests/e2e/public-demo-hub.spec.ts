@@ -76,7 +76,7 @@ test('PUBLIC-F28 a press creates the demo, opens it as «Demo» and the door tak
     await expect(running).toContainText(/It ends in \d+ minutes?\./);
     await expect(page.getByTestId('demo-start')).toHaveCount(0);
     const startFree = await running.evaluate((element) =>
-      [...element.querySelectorAll('[href="/launch"]')].map((link) => (link.textContent ?? '').trim()),
+      [...element.querySelectorAll('[href="/launch?tab=signup"]')].map((link) => (link.textContent ?? '').trim()),
     );
     expect(startFree).toEqual(['Start free']);
     const overflow = await horizontalOverflow(page);

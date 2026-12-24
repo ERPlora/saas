@@ -56,7 +56,7 @@ def test_a_page_opened_from_the_app_has_a_way_back_and_nothing_of_the_web(client
     assert '<nav class="ep-navbar"' not in body
     assert '<footer class="ep-footer"' not in body
     assert 'id="cookie-consent-banner"' not in body
-    assert 'href="/launch"' not in body
+    assert 'href="/launch' not in body
     assert back_link(body).label == "Back"
     assert f'data-surface="{surface}"' in response.content.decode()
 

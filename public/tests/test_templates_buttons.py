@@ -117,6 +117,45 @@ def test_every_look_a_page_asks_of_a_button_has_its_style():
     assert [name for name in sorted(asked - {"solid"}) if not re.search(rf"\.ep-button--{name}\b", css)] == []
 
 
+#: A link to the bare launcher, which opens on «Sign in», written by hand or as a button, with what it says.
+LAUNCHER_LINK = re.compile(
+    r"""\{%\s*button\b(?=[^%]*\bhref=(?:"/launch"|launcher)\s)[^%]*?\blabel=(\S+(?:\s[^"]*"\))?)"""
+    r"""|<a\b[^>]*\bhref="/launch"[^>]*>(.*?)</a>"""
+)
+#: The only links that belong there: who has an account already.
+SIGN_IN_LABELS = {'_("Sign in")', '_("Dashboard")', '_("Go to dashboard")'}
+
+
+def launcher_labels(source: str) -> list[str]:
+    return [button or link for button, link in LAUNCHER_LINK.findall(without_comments(source))]
+
+
+def test_only_who_has_an_account_is_led_to_the_sign_in_tab():
+    """«Start free» and its like open «Create account» (``{% sign_up_url %}``): the bare launcher asks a newcomer for
+    a password they do not have."""
+    labels = {
+        label
+        for template in public_templates()
+        for label in launcher_labels(template.read_text(encoding="utf-8"))
+    }
+
+    assert labels == SIGN_IN_LABELS
+
+
+@pytest.mark.parametrize(
+    ("source", "labels"),
+    [
+        ('{% button href="/launch" label=_("Start free") size="large" %}', ['_("Start free")']),
+        ('{% button href=launcher label=_("Get Started") %}', ['_("Get Started")']),
+        ('{% button href="/launch" label=plan.cta_label block=True %}', ["plan.cta_label"]),
+        ('<a href="/launch" class="text-primary">{{ plan.cta_label }}</a>', ["{{ plan.cta_label }}"]),
+        ('{% button href=sign_up label=_("Start free") %}<a href="{{ sign_up }}">Go</a>', []),
+    ],
+)
+def test_the_sweep_of_links_to_the_sign_in_reads_what_each_one_says(source, labels):
+    assert launcher_labels(source) == labels
+
+
 @pytest.mark.parametrize(
     ("template", "full_width"),
     [
