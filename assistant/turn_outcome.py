@@ -39,6 +39,14 @@ class Outcome:
     def tokens_output(self) -> int:
         return sum(spent.tokens.output for spent in self.spent.values())
 
+    def write(self, piece: str, *, opens_round: bool) -> str:
+        """Add ``piece`` to the text and give back what was added. The first words of a round start a paragraph of
+        their own below what an earlier round of the turn said: one blank line, never two."""
+        if opens_round and self.text and not self.text.endswith("\n\n"):
+            piece = ("\n" if self.text.endswith("\n") else "\n\n") + piece
+        self.text += piece
+        return piece
+
     def add_usage(self, answering: RouteCandidate, tokens: Tokens) -> None:
         spent = self.spent.setdefault(answering.model_id, Spent())
         spent.tokens += tokens
