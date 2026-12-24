@@ -58,7 +58,7 @@ def test_the_index_lists_every_active_business_type_with_a_link_to_its_page(
 
     assert response.status_code == 200
     main = _main(response.content.decode())
-    assert 'href="/industries/hair_salon/"' in main
+    assert 'href="/en/industries/hair_salon/"' in main
     assert "Hair salon" in main
     assert "Retired type" not in main
     assert response.context["total_count"] == 1
@@ -136,10 +136,10 @@ def test_without_business_types_the_index_says_so(client):
 def test_the_index_closes_with_the_store_and_contact(client, sector, salon):
     main = _main(client.get(INDEX, HTTP_HOST=HOST).content.decode())
 
-    assert 'href="/apps/"' in main, (
+    assert 'href="/en/apps/"' in main, (
         "the CTA that pointed at the marketplace now opens the store"
     )
-    assert 'href="/contact/"' in main
+    assert 'href="/en/contact/"' in main
     assert "marketplace" not in main.lower()
 
 

@@ -18,7 +18,7 @@ import pytest
 from django.urls import reverse
 
 from apps.tests.factories import make_app
-from public.tests.landing_pages import html_of, make_plan, page, section
+from public.tests.landing_pages import HOME, html_of, make_plan, page, section
 from public.tests.pricing_pages import json_ld_blocks
 
 pytestmark = [pytest.mark.django_db]
@@ -254,11 +254,14 @@ def test_every_block_is_valid_json_with_the_schema_context(client):
         assert block["@context"] == "https://schema.org"
 
 
-def test_there_is_an_organization_with_name_url_and_logo(client):
-    organization = of_type(json_ld_blocks(html_of(client)), "Organization")
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_there_is_an_organization_with_name_url_and_logo(client, language):
+    """Its address is the home in the page's language, never the address without a prefix, which only redirects."""
+    organization = of_type(json_ld_blocks(html_of(client, HOME, language)), "Organization")
 
     assert organization["name"] == "ERPlora"
-    assert organization["url"] == "https://testserver/"
+    assert organization["url"] == f"https://testserver/{language}/"
+    assert organization["contactPoint"]["url"].startswith(f"https://testserver/{language}/")
     assert organization["logo"].startswith("https://testserver/")
 
 

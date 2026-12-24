@@ -119,7 +119,7 @@ def test_about_us_says_the_company_is_from_madrid(client, language):
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-@pytest.mark.parametrize("path", ["/", "/pricing/", ABOUT, LEGAL_NOTICE])
+@pytest.mark.parametrize("path", ["/", "/en/pricing/", ABOUT, LEGAL_NOTICE])
 def test_the_footer_of_every_page_says_it_is_made_in_madrid(client, path, language):
     footer = region(html_at(client, path, language), "<footer", "</footer>")
 

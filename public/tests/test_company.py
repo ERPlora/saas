@@ -16,8 +16,8 @@ from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
-PAGES = ("/about/", "/blog/", "/careers/", "/press/")
-COMING_SOON = ("/blog/", "/careers/", "/press/")
+PAGES = ("/en/about/", "/en/blog/", "/en/careers/", "/en/press/")
+COMING_SOON = ("/en/blog/", "/en/careers/", "/en/press/")
 
 
 def page(client, path: str, language: str = "en") -> str:
@@ -42,10 +42,10 @@ def test_the_page_only_answers_safe_methods(client, path):
 
 
 def test_the_url_names():
-    assert reverse("public:about") == "/about/"
-    assert reverse("public:blog") == "/blog/"
-    assert reverse("public:careers") == "/careers/"
-    assert reverse("public:press") == "/press/"
+    assert reverse("public:about") == "/en/about/"
+    assert reverse("public:blog") == "/en/blog/"
+    assert reverse("public:careers") == "/en/careers/"
+    assert reverse("public:press") == "/en/press/"
 
 
 def test_the_old_company_address_moves_permanently_to_about(client):
@@ -68,7 +68,7 @@ def test_the_developers_page_is_gone(client):
 
 
 def test_about_keeps_its_three_cards(client):
-    html = page(client, "/about/")
+    html = page(client, "/en/about/")
 
     assert "About ERPlora." in html
     assert html.count('class="ep-feature-card"') == 3
@@ -78,7 +78,7 @@ def test_about_keeps_its_three_cards(client):
 
 
 def test_about_speaks_of_our_apps_not_of_a_third_party_marketplace(client):
-    html = page(client, "/about/")
+    html = page(client, "/en/about/")
 
     assert "marketplace" not in html.lower()
     assert "lets developers extend" not in html
@@ -112,7 +112,7 @@ def test_about_says_what_the_platform_gives_not_what_it_is_built_with(
     client, language, sentences
 ):
     """«Our Technology» says what the platform gives the business, not the stack it is built with."""
-    html = page(client, "/about/", language)
+    html = page(client, "/en/about/", language)
 
     for sentence in sentences:
         assert sentence in html, sentence
@@ -137,11 +137,11 @@ def test_about_says_what_the_platform_gives_not_what_it_is_built_with(
 )
 def test_our_apps_card_puts_every_app_on_every_plan(client, language, sentence):
     """Every plan includes every app: the card never offers free apps or premium features."""
-    assert sentence in page(client, "/about/", language)
+    assert sentence in page(client, "/en/about/", language)
 
 
 def test_about_in_spanish(client):
-    html = page(client, "/about/", "es")
+    html = page(client, "/en/about/", "es")
 
     assert "Acerca de ERPlora." in html
     assert "Todas las apps las desarrolla el equipo de ERPlora" in html
@@ -159,9 +159,9 @@ def test_a_coming_soon_page_is_not_indexed(client, path):
 @pytest.mark.parametrize(
     ("path", "title", "copy"),
     [
-        ("/blog/", "Blog", "are coming soon."),
-        ("/careers/", "Careers", "will be published here."),
-        ("/press/", "Press", "are coming soon."),
+        ("/en/blog/", "Blog", "are coming soon."),
+        ("/en/careers/", "Careers", "will be published here."),
+        ("/en/press/", "Press", "are coming soon."),
     ],
 )
 def test_a_coming_soon_page_says_what_is_coming(client, path, title, copy):
@@ -172,20 +172,20 @@ def test_a_coming_soon_page_says_what_is_coming(client, path, title, copy):
 
 
 def test_the_coming_soon_pages_in_spanish(client):
-    assert "Muy pronto: historias de producto" in page(client, "/blog/", "es")
-    assert "Empleos" in page(client, "/careers/", "es")
-    assert "Prensa" in page(client, "/press/", "es")
+    assert "Muy pronto: historias de producto" in page(client, "/en/blog/", "es")
+    assert "Empleos" in page(client, "/en/careers/", "es")
+    assert "Prensa" in page(client, "/en/press/", "es")
 
 
 def test_about_is_indexed(client):
-    assert "noindex" not in page(client, "/about/")
+    assert "noindex" not in page(client, "/en/about/")
 
 
 # --- Navigation, sitemap and llms.txt ---------------------------------------------------------
 
 
 def test_the_footer_links_about(client):
-    html = page(client, "/features/")
+    html = page(client, "/en/features/")
     footer = html[html.index('<footer class="ep-footer"') :]
 
     assert f'href="{reverse("public:about")}">About Us</a>' in footer
@@ -203,7 +203,7 @@ def test_the_sitemap_lists_about_and_not_the_coming_soon_pages():
 def test_llms_txt_says_who_builds_erplora(client):
     body = client.get("/llms.txt").content.decode()
 
-    assert "- [About](https://testserver/about/): who builds ERPlora." in body
+    assert "- [About](https://testserver/en/about/): who builds ERPlora." in body
 
 
 # --- /collaborate/ ---------------------------------------------------------------------------
@@ -213,7 +213,7 @@ def test_llms_txt_says_who_builds_erplora(client):
 # sale or internal is never shown. ``cheapest_slug`` is the Free plan, whose «valued at €0/year» says nothing, hence the
 # cheapest paid one. There is no third-party marketplace: no «Module marketplace», no paid modules with an 85 % share.
 
-COLLABORATE = "/collaborate/"
+COLLABORATE = "/en/collaborate/"
 
 
 def make_plan(slug: str, price: str, **fields):

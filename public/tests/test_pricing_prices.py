@@ -45,7 +45,7 @@ def net_plan():
     )
 
 
-SELLING_SURFACES = ["/pricing/", "/pricing/net-display/"]
+SELLING_SURFACES = ["/en/pricing/", "/en/pricing/net-display/"]
 
 
 @pytest.mark.parametrize("path", SELLING_SURFACES)
@@ -156,7 +156,7 @@ def test_the_year_painted_is_the_year_charged(client, plans):
 def test_the_detail_page_paints_the_price_the_checkout_charges(client, plans):
     starter = Plan.objects.get(slug="starter")
 
-    html = html_of(client, f"/pricing/{starter.slug}/")
+    html = html_of(client, f"/en/pricing/{starter.slug}/")
 
     assert f">€{stripe_sales.plan_sale(None, 'starter', 'month').net:.2f}<" in html
 

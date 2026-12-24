@@ -22,8 +22,8 @@ pytestmark = pytest.mark.django_db
 
 HOST = "localhost:8001"
 AD = "/es/?utm_source=facebook&utm_medium=paid&utm_campaign=tpv"
-ACCEPT = "/cookies/accept/"
-DECLINE = "/cookies/decline/"
+ACCEPT = "/en/cookies/accept/"
+DECLINE = "/en/cookies/decline/"
 
 
 @pytest.fixture(autouse=True)

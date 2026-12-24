@@ -18,8 +18,8 @@ pytestmark = pytest.mark.urls("public.tests.urls")
 # `?surface=<desktop|mobile|account>`; the page then opens like an app's in-app viewer (Shopify POS, Square POS:
 # the text alone and a way back), with nothing of the web around it, and stays so for that session.
 
-TERMS = "/legal/terms/"
-PRIVACY = "/legal/privacy/"
+TERMS = "/en/legal/terms/"
+PRIVACY = "/en/legal/privacy/"
 
 
 def body_of(response) -> str:

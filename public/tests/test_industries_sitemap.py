@@ -38,7 +38,7 @@ def _sitemap(client) -> str:
 
 class TestTheDetailPagesAreAnnounced:
     def test_an_active_business_type_is_in_the_sitemap(self, client, active_type):
-        assert "/industries/hair_salon/" in _sitemap(client), (
+        assert "/en/industries/hair_salon/" in _sitemap(client), (
             "the page exists and answers, but the sitemap does not name it: published and invisible"
         )
 
@@ -53,12 +53,12 @@ class TestOnlyWhatIsServed:
     ):
         """Announcing a URL that answers 404 spends crawl budget and fills the reports with our own
         errors."""
-        assert "/industries/retirado/" not in _sitemap(client)
+        assert "/en/industries/retirado/" not in _sitemap(client)
 
     def test_every_announced_url_actually_answers_200(self, client, active_type):
         """A sitemap is a promise; this checks it end to end, by path (the host is the request's)."""
         locs = re.findall(r"<loc>([^<]+)</loc>", _sitemap(client))
-        paths = [urlparse(url).path for url in locs if "/industries/" in url]
+        paths = [urlparse(url).path for url in locs if "/en/industries/" in url]
         assert paths, "no industries URL in the sitemap"
         for path in paths:
             assert client.get(path, HTTP_HOST=HOST).status_code == 200, (
@@ -70,7 +70,7 @@ class TestTheyStayPanEuropean:
     def test_the_detail_page_does_not_talk_about_verifactu(self, client, active_type):
         """The industries are for ALL of Europe; VeriFactu is only Spanish."""
         body = (
-            client.get("/industries/hair_salon/", HTTP_HOST=HOST)
+            client.get("/en/industries/hair_salon/", HTTP_HOST=HOST)
             .content.decode()
             .lower()
         )
@@ -85,7 +85,7 @@ def test_the_detail_sitemap_is_registered_and_works_without_a_request(
 
     assert SITEMAPS["industries"] is IndustryDetailSitemap
     assert [url["location"] for url in IndustryDetailSitemap().get_urls()] == [
-        "https://erplora.com/industries/hair_salon/",
+        "https://erplora.com/en/industries/hair_salon/",
         "https://erplora.com/es/sectores/hair_salon/",
     ]
     assert ("public:industries_index", 0.7) in StaticPagesSitemap.pages
@@ -94,10 +94,10 @@ def test_the_detail_sitemap_is_registered_and_works_without_a_request(
 def test_llms_txt_points_at_the_industries(client):
     body = client.get("/llms.txt", HTTP_HOST=HOST).content.decode()
 
-    assert f"(https://{HOST}/industries/)" in body
+    assert f"(https://{HOST}/en/industries/)" in body
 
 
 def test_the_footer_links_to_the_industries(client):
     html = client.get(INDEX, HTTP_HOST=HOST).content.decode()
 
-    assert 'href="/industries/"' in html[html.index("</main>") :]
+    assert 'href="/en/industries/"' in html[html.index("</main>") :]

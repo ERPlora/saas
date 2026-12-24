@@ -18,7 +18,7 @@ from django.conf import settings
 from hubs.models import Plan
 from public.tests.pages import address
 
-INDEX = "/pricing/"
+INDEX = "/en/pricing/"
 
 
 def make_plan(slug: str, *, trial_days: int = 0, features=None, **fields) -> Plan:

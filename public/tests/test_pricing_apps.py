@@ -186,7 +186,7 @@ def test_the_switch_answer_says_a_downgrade_over_the_limits_takes_nothing_away(c
     ],
 )
 def test_the_detail_says_the_apps_the_plan_turns_on_at_once(client, seeded, slug, language, line):
-    response = get(client, f"/pricing/{slug}/", language)
+    response = get(client, f"/en/pricing/{slug}/", language)
     # «What's included»: the plan's own lines, not the other plans under it.
     included = response.content.decode().split('<h2 class="text-2xl font-semibold mb-6">', 1)[1].split("</ion-card>", 1)[0]
 

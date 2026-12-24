@@ -187,7 +187,7 @@ def test_partial_hidden_when_id_empty():
 
 def test_partial_hidden_outside_the_public_half():
     """Consent and id, but not a public page (a signed-in customer): Clarity records screens."""
-    request = _request_with_consent("/pricing/", analytical_accepted=True)
+    request = _request_with_consent("/en/pricing/", analytical_accepted=True)
 
     assert CLARITY_MARKER not in _render(
         request, clarity_id="xhn93kfr5b", is_public_page=False
@@ -317,7 +317,7 @@ def test_one_optional_tracker_is_enough_to_ask(settings, tracker):
     assert BANNER_MARKER in Client().get(reverse("test_public_page")).content.decode()
 
 
-@pytest.mark.parametrize("path", ["/", "/pricing/", "/legal/cookies/", "/cookies/"])
+@pytest.mark.parametrize("path", ["/en/", "/en/pricing/", "/en/legal/cookies/", "/en/cookies/"])
 def test_without_trackers_a_public_page_sets_only_technical_cookies(client, settings, path):
     """The cookies a visitor gets with no tracker configured are all in the essential group."""
     from cookie_consent.models import Cookie

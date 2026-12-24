@@ -34,7 +34,7 @@ from public.declaracion import (
 
 pytestmark = [pytest.mark.django_db]
 
-URL = "/legal/declaracion-responsable/"
+URL = "/en/legal/declaracion-responsable/"
 
 #: Status markers of the template. Asserted on THESE and not on the sentence: the text goes through
 #: i18n and changes language, the guarantee does not.

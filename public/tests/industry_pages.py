@@ -8,7 +8,7 @@ from hubs.models import BusinessType, Sector
 from public.tests.pages import address
 
 HOST = "localhost:8001"
-INDEX = "/industries/"
+INDEX = "/en/industries/"
 
 
 def make_sector(code: str = "beauty", **fields) -> Sector:
@@ -21,7 +21,7 @@ def make_business_type(code: str = "hair_salon", **fields) -> BusinessType:
     return BusinessType.objects.create(code=code, **{**defaults, **fields})
 
 def _page(client, slug="hair_salon", language="en", **headers):
-    response = client.get(address(f"/industries/{slug}/", language), HTTP_HOST=HOST, **headers)
+    response = client.get(address(f"/en/industries/{slug}/", language), HTTP_HOST=HOST, **headers)
     assert response.status_code == 200
     return response
 

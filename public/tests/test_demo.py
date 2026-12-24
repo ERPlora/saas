@@ -59,7 +59,7 @@ def test_the_second_address_is_the_same_door_and_names_the_first_as_canonical(cl
 
     assert state_of(html) == "idle"
     assert 'data-testid="demo-start"' in html
-    assert '<link rel="canonical" href="https://testserver/demo/">' in html
+    assert '<link rel="canonical" href="https://testserver/en/demo/">' in html
     assert hub_double.calls == []
 
 

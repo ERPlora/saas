@@ -48,7 +48,7 @@ COMPETITOR = re.compile(
 
 #: Routes that answer no text to read: form posts, the demo's JSON and its way back, and the sitemap.
 WITHOUT_TEXT = {"set_language", "contact_submit", "demo_start", "demo_enter", "demo_status", "sitemap"}
-NOT_FOUND = "/pricing/no-such-plan/"
+NOT_FOUND = "/en/pricing/no-such-plan/"
 
 PATHS = [
     *(
@@ -58,9 +58,9 @@ PATHS = [
         and not route.pattern.converters
         and route.name not in WITHOUT_TEXT
     ),
-    "/pricing/free/",
-    "/industries/hair_salon/",
-    "/apps/sale/",
+    "/en/pricing/free/",
+    "/en/industries/hair_salon/",
+    "/en/apps/sale/",
     NOT_FOUND,
 ]
 
@@ -126,7 +126,7 @@ def test_each_rule_catches_the_sentence_it_is_for(language, sentence, rule):
         ("en", '<p>The Free plan is free forever. <a href="mailto:privacy@erplora.com">Write</a></p>'),
         ("es", "<p>El plan Gratis es gratis para siempre.</p>"),
         ("es", "<p>Dentro de la Unión Europea: en Amazon Web Services, en su región de Irlanda.</p>"),
-        ("en", '<a href="/contact/"><svg data-icon="lucide:message-square"></svg> Write to us</a>'),
+        ("en", '<a href="/en/contact/"><svg data-icon="lucide:message-square"></svg> Write to us</a>'),
         ("en", "<p>A square table for four, and toast for breakfast.</p>"),
         ("es", "<!-- Holded and Odoo publish their country list --><p>Cumplimiento</p>"),
     ],

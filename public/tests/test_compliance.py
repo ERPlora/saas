@@ -25,7 +25,7 @@ from public.tests.template_messages import template_messages
 pytestmark = pytest.mark.django_db
 
 TEMPLATE = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "compliance" / "index.html"
-PATH = "/compliance/"
+PATH = "/en/compliance/"
 
 
 def test_the_route():
@@ -187,7 +187,7 @@ def test_an_industry_page_points_to_compliance(client):
     sector = Sector.objects.create(code="food", name_en="Food", is_active=True)
     BusinessType.objects.create(code="bakery", name_en="Bakery", sector=sector, is_active=True)
 
-    assert f'href="{PATH}"' in page(client, "/industries/bakery/").split('class="ep-footer"')[0]
+    assert f'href="{PATH}"' in page(client, "/en/industries/bakery/").split('class="ep-footer"')[0]
 
 
 def test_the_sitemap_lists_compliance(client):
