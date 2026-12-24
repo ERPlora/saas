@@ -34,6 +34,18 @@ ALTERNATIVES = {
             "https://www.agorapos.com/verifactu/",
         ),
     ),
+    "booksy-fresha-alternatives": Alternatives(
+        names=("Booksy", "Fresha"),
+        english_route="guides/booksy-fresha-alternatives/",
+        spanish_address="/es/guias/alternativas-booksy-fresha/",
+        official_pages=(
+            "https://biz.booksy.com/es-es/precios",
+            "https://biz.booksy.com/es-es/funcionalidades/boost",
+            "https://biz.booksy.com/es-es/funcionalidades/verifactu",
+            "https://www.fresha.com/es/pricing",
+            "https://www.fresha.com/es/for-business/features/marketplace",
+        ),
+    ),
 }
 
 
