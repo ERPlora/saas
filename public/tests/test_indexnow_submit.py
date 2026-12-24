@@ -1,8 +1,9 @@
 """``manage.py indexnow_submit``: the daily push to IndexNow.
 
 It runs every day in a scheduled ECS task whose only alarm is a non-zero exit (aws ``task_failed``),
-so its three endings are part of the contract (PUBLIC-F14): submitted (0), no key configured (0, a
-legitimate state in development, with a warning) and rejected or unanswered (``CommandError``)."""
+so its four endings are part of the contract (PUBLIC-F14): submitted (0), no page changed since the last accepted
+submission (0, and IndexNow is not called), no key configured (0, a legitimate state in development, with a warning)
+and rejected or unanswered (``CommandError``)."""
 
 import logging
 from io import StringIO
@@ -19,6 +20,12 @@ KEY = "0123456789abcdef0123456789abcdef"
 
 # The submission reads the sitemaps, and the store's read the catalog from the database.
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def public_host_allowed(settings):
+    """Each page is read at its address on the host it is submitted for, before the submission."""
+    settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "erplora.com"]
 
 
 @pytest.fixture
@@ -201,3 +208,17 @@ def test_without_a_key_it_warns_and_exits_cleanly(settings, monkeypatch):
     call_command("indexnow_submit", "--host", "erplora.com", stdout=out)
 
     assert "nothing submitted" in out.getvalue()
+
+
+def test_a_day_with_nothing_changed_says_so_and_calls_nobody(settings, sent):
+    """Not an error and not a warning: nothing new since the last accepted submission is a normal day."""
+    settings.INDEXNOW_KEY = KEY
+    call_command("indexnow_submit", "--host", "erplora.com", stdout=StringIO())
+    out = StringIO()
+
+    call_command("indexnow_submit", "--host", "erplora.com", stdout=out)
+
+    assert out.getvalue().strip() == (
+        "IndexNow: no page changed on erplora.com since the last submission, nothing submitted"
+    )
+    assert len(sent) == 1

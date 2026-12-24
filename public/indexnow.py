@@ -7,6 +7,10 @@ the shortest path from «we published a page» to «an assistant can cite it».
 Two halves, both mandatory: the key file at ``/<key>.txt`` (proof we control the domain) and the
 submission carrying the same key. With ``INDEXNOW_KEY`` empty the whole thing is inert on purpose.
 The daily run is the ``indexnow_submit`` command in a scheduled ECS task.
+
+The protocol is for added, updated and deleted URLs only (https://www.indexnow.org/faq: «Do not resubmit unchanged
+URLs»), so each run sends the new addresses, the ones whose page changed (``public.fingerprints``) and the ones gone
+from the sitemaps since the last batch IndexNow accepted, which the SaaS's database remembers.
 """
 
 from __future__ import annotations
@@ -19,6 +23,7 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.views.decorators.http import require_safe
 
+from public import fingerprints, queries, services
 from public.crawlers import private_prefixes
 from public.sitemaps import SITEMAPS
 
@@ -62,20 +67,44 @@ def _redacted(text: str, api_key: str) -> str:
     return text.replace(api_key, "[INDEXNOW_KEY]")
 
 
-def submit_sitemap_urls(host: str) -> int:
-    """Submit the public URLs and return how many were accepted.
+def submit_sitemap_urls(host: str) -> int | None:
+    """Tell IndexNow what changed on ``host`` since the last batch it accepted; how many URLs were sent.
 
-    0 when there is nothing to do (no key, the legitimate state in development, or no URLs),
-    logged. A rejected or unanswered submission raises ``SubmissionFailed`` after logging it: the
-    daily command turns it into a failed exit, the only thing its alarm sees."""
+    ``None`` when nothing was attempted (no key, the legitimate state in development, or no URLs), logged; 0 when no
+    page changed, logged, and IndexNow is not called. A rejected or unanswered submission raises ``SubmissionFailed``
+    after logging it and remembers nothing, so the next run sends the same URLs again: the daily command turns it
+    into a failed exit, the only thing its alarm sees."""
     api_key = key()
     if not api_key:
         logger.info("indexnow: INDEXNOW_KEY is not set, nothing submitted")
-        return 0
+        return None
     urls = public_urls(host)
     if not urls:
         logger.warning("indexnow: the sitemaps produced no URLs, nothing submitted")
+        return None
+    current = fingerprints.page_fingerprints(urls, host)
+    known = queries.indexnow_fingerprints(host)
+    changed = {url: fingerprint for url, fingerprint in current.items() if known.get(url) != fingerprint}
+    gone = sorted(set(known) - set(urls))
+    if not changed and not gone:
+        logger.info("indexnow: no page changed on %s since the last submission (%s read)", host, len(current))
         return 0
+    batch = [*changed, *gone]
+    _post(host, api_key, batch)
+    services.record_indexnow_submission(changed, gone)
+    logger.info(
+        "indexnow: submitted %s URLs for %s (%s new or changed, %s gone, %s unchanged)",
+        len(batch),
+        host,
+        len(changed),
+        len(gone),
+        len(current) - len(changed),
+    )
+    return len(batch)
+
+
+def _post(host: str, api_key: str, urls: list[str]) -> None:
+    """One batch to IndexNow; ``SubmissionFailed``, logged, unless it answers 200 or 202."""
     payload = {
         "host": host,
         "key": api_key,
@@ -107,8 +136,6 @@ def submit_sitemap_urls(host: str) -> int:
         raise SubmissionFailed(
             f"the submission was rejected with HTTP {response.status_code}"
         )
-    logger.info("indexnow: submitted %s URLs for %s", len(urls), host)
-    return len(urls)
 
 
 @require_safe

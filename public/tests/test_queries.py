@@ -8,10 +8,12 @@ the query neither touches the ORM nor needs a permission: the installed app asks
 from unittest.mock import patch
 
 import pytest
+from django.utils import timezone
 from live.context import OperationContext, Scope
 from live.operations import get
 
 from public import queries
+from public.models import IndexNowSubmission
 from public.schemas import AppReleaseIn
 
 pytestmark = pytest.mark.django_db
@@ -52,3 +54,12 @@ def test_it_asks_for_the_current_time_bucket(monkeypatch):
         queries.app_release(visitor(), AppReleaseIn())
 
     release.assert_called_once_with(7)
+
+
+def test_what_indexnow_last_accepted_is_read_for_one_host_only():
+    now = timezone.now()
+    IndexNowSubmission.objects.create(url="https://erplora.com/about/", fingerprint="a" * 64, submitted_at=now)
+    IndexNowSubmission.objects.create(url="https://erplora.com.evil.test/about/", fingerprint="e" * 64, submitted_at=now)
+    IndexNowSubmission.objects.create(url="https://www.erplora.com/about/", fingerprint="w" * 64, submitted_at=now)
+
+    assert queries.indexnow_fingerprints("erplora.com") == {"https://erplora.com/about/": "a" * 64}

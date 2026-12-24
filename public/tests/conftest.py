@@ -1,7 +1,6 @@
 """Fixtures of the public web's tests."""
 
 import json
-import re
 from decimal import Decimal
 
 import pytest
@@ -14,6 +13,7 @@ from hubs.tests.conftest import (  # noqa: F401 - an empty plan table, and the H
     no_plans,
     offline_hub,
 )
+from public import fingerprints
 from public.templatetags.public_assets import PUBLIC_ENTRY
 from public.tests.industry_pages import make_business_type, make_sector
 
@@ -21,20 +21,13 @@ from public.tests.industry_pages import make_business_type, make_sector
 PUBLIC_JS = "assets/public-abc123.js"
 PUBLIC_CSS = "assets/public-def456.css"
 
-#: Where a page writes its per-response tokens: the CSP nonce and the CSRF token.
-RESPONSE_TOKEN = re.compile(
-    r"""(nonce="|name="csrfmiddlewaretoken" value="|var CSRF = "|'X-CSRFToken': ')[^"']+"""
-)
+#: The page without its per-response tokens, as the daily IndexNow run reads it.
+without_tokens = fingerprints.without_tokens
 
 
 @pytest.fixture(autouse=True)
 def public_indexing(settings):
     settings.PUBLIC_INDEXING_ENABLED = True
-
-
-def without_tokens(html: str) -> str:
-    """The page without its per-response tokens: random strings, not what the page says."""
-    return RESPONSE_TOKEN.sub(r"\1", html)
 
 
 @pytest.fixture(autouse=True)
