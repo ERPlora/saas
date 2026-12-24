@@ -98,7 +98,7 @@ test('PUBLIC-F11 on a slow device, the mobile menu opens and closes even pressed
   await menu.burger.click();
   await menu.isOpen('before Tab');
   const stops = await panelLinks(page);
-  expect(stops, 'what the keyboard goes through').toEqual(expect.arrayContaining(['/features/', '/demo/', '/launch']));
+  expect(stops, 'what the keyboard goes through').toEqual(expect.arrayContaining(['/features/', '/demo/', '/launch?tab=signup']));
   await pressThrough(page, 'Tab', [...stops, 'close']);
   await pressThrough(page, 'Shift+Tab', [...stops].reverse().concat('close'));
   await page.keyboard.press('Escape');
@@ -108,7 +108,7 @@ test('PUBLIC-F11 on a slow device, the mobile menu opens and closes even pressed
   // What the menu is for: the sign-up and the demo are in it, and a link of the panel leads on, closing it on its way.
   await menu.burger.click();
   await menu.isOpen('before a link');
-  await expect(menu.panel.locator('[href="/launch"]')).toBeVisible();
+  await expect(menu.panel.locator('[href="/launch?tab=signup"]')).toBeVisible();
   await expect(menu.panel.locator('[href="/demo/"]')).toBeVisible();
   await page.screenshot({ path: join(ARTIFACTS, 'PUBLIC-G51-menu-before-the-script-375x667.png'), animations: 'disabled' });
   await menu.panel.locator('a[href="/features/"]').click();
@@ -134,7 +134,7 @@ test('PUBLIC-F11 on a slow phone, the buttons of the menu lead on even pressed b
   const menu = mobileMenu(page);
 
   for (const [button, destination] of [
-    ['[href="/launch"]', /\/launch$/],
+    ['[href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
     ['[href="/demo/"]', /\/demo\/$/],
   ] as const) {
     await page.goto('/pricing/', { waitUntil: 'commit' });
@@ -203,7 +203,7 @@ test('PUBLIC-F11 with the mobile menu open, Tab goes round inside it and the pag
   await menu.burger.click();
   await menu.isOpen('opened');
   const links = await panelLinks(page);
-  expect(links, 'what the panel is for').toEqual(expect.arrayContaining(['/features/', '/demo/', '/launch']));
+  expect(links, 'what the panel is for').toEqual(expect.arrayContaining(['/features/', '/demo/', '/launch?tab=signup']));
 
   // Two whole rounds forward, from the close button that opening focused, and one back.
   await pressThrough(page, 'Tab', [...links, 'close', ...links, 'close']);

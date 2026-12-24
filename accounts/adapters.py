@@ -41,6 +41,8 @@ logger = logging.getLogger(__name__)
 
 #: The Vue sign-in: the launcher's (``hubs/frontend/pages/LaunchPage.vue``, ``SignInForm.vue``).
 SPA_LOGIN = "/launch"
+#: Its «Create account» tab; ``SPA_LOGIN`` alone opens on «Sign in».
+SPA_SIGN_UP = settings.HEADLESS_FRONTEND_URLS["account_signup"]
 
 
 def _login_url(next_url: str | None) -> str:

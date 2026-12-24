@@ -1,4 +1,5 @@
 {% load buttons %}
 {% comment %} The actions of the landing's closing band: start free, or look first in a demo (/demo/). {% endcomment %}
-{% button href="/launch" label=_("Start free") size="large" color="light" start_icon="lucide:gift" %}
+{% sign_up_url as sign_up %}
+{% button href=sign_up label=_("Start free") size="large" color="light" start_icon="lucide:gift" %}
 {% button href="public:demo" label=_("Try the demo") fill="outline" size="large" start_icon="lucide:sparkles" %}

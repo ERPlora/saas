@@ -1,10 +1,10 @@
-<!-- generated from WORKBOOK.md sha256:e81033a6a3fbb4beee2f19ae6a0b337b6ffad477f691e23e4c7479a8744177ff -->
+<!-- generated from WORKBOOK.md sha256:1028be3657e2441c9f25b40cb48d07b8ab9b49dfc2c077d8fd0037dcb7dde267 -->
 
 ## What it is for and who it is for
 
 The public web is ERPlora's shop window and the door to signing up. It explains the product with live data (the
 plans and their prices come from the same plans that are charged; the apps, from the published catalogue) and leads
-to the sign-in screen, where the account is also created.
+to the screen that creates the account.
 
 - Everything it promises the product does today: if something does not exist, the web does not name it.
 - The price it shows is the one charged, without VAT, with the tax note next to it.
@@ -228,7 +228,7 @@ Screen: Plans and prices
 Steps:
 1. The person opens "Pricing" and sees "Start free. Scale when you need it.", that every plan includes all the apps, and one card per plan one can start with (Free, Starter and Standard), with the monthly price per hub, its features, how many apps can be turned on at once ("Up to 20 apps turned on at once"; with no cap, or a cap the catalogue does not reach, "All the apps turned on at once", and in the table, "Unlimited"), the assistant messages a month and, on the plans that include it, "Your own domain for your website (www.yourbusiness.com)". Under the cards, once on the page and not on every card, "VeriFactu included in every plan, Free too, at no extra cost." with "Read our responsible declaration", which opens the responsible declaration; then the VAT note.
 2. If the plan has an annual price, the card states the year's price and the months it saves ("≈ €299.90/year · 2 months free"), worked out from the two prices; if every paid plan saves the same, the header says it once ("Pay for the year and get 2 months free.").
-3. Further down, "More capacity": the upgrade plans (today Pro, Enterprise and Max), each with its monthly and annual price, its description and its features, and "Available once you are on Starter" instead of the sign-up button; one button, "Start free and upgrade whenever you want", leads to the sign-in screen.
+3. Further down, "More capacity": the upgrade plans (today Pro, Enterprise and Max), each with its monthly and annual price, its description and its features, and "Available once you are on Starter" instead of the sign-up button; one button, "Start free and upgrade whenever you want", leads to the sign-up (PUBLIC-F11).
 4. Then the table of what each plan includes (the upgrade plans too), with the apps each one can have turned on at once, the same cap the Hub applies ("Unlimited" with no cap), and its "Own domain" ("For your website" or "Not included"), with the sentence that every plan is priced per hub and one hub covers all the devices and users; and the frequently asked questions, where the one on switching plans explains that moving down turns no app off: with more apps turned on than the new cap, they stay on and no more can be turned on until under it, and the one on VAT ("Is VAT included in these prices?") says that prices exclude VAT and that, for now, ERPlora only sells to payers billed in Spain: the VAT comes from the billing address; the mainland and the Balearic Islands add 21%; the Canary Islands, Ceuta and Melilla go without VAT and only to businesses and professionals, who give their tax ID and account for the IGIC or the IPSI themselves; and the one on VeriFactu ("Is VeriFactu charged separately?") answers no: it comes with every plan, Free included, and once set up every invoice and receipt is recorded, carries its QR code and is sent to the AEAT, except in the Basque Country and Navarre, which have their own systems. Nothing is offered by contact.
 In: the plans on sale, the upgrade plans too (active and not internal), in the order staff give them.
 Out: nothing saved; the structured data of the frequently asked questions, taken from the same list as the accordion.
@@ -242,7 +242,7 @@ Screen: Plan detail
 Steps:
 1. The person reaches the page of a plan (by its address or from "Other plans" of another plan).
 2. They see the name, the description, the monthly price per hub with the VAT note and "What's included", with the apps that can be turned on at once and, if the plan includes it, the own domain for its website.
-3. They press "Get Started" and reach the sign-in screen, where the account is also created (PUBLIC-F11); "Other plans" leads to the other plans on sale.
+3. They press "Get Started" and reach the sign-up (PUBLIC-F11); "Other plans" leads to the other plans on sale.
 In: the plan by its identifier.
 Out: nothing saved.
 If it fails: an internal, retired, upgrade or non-existent plan gives "Page not found". "What's included" is the plan's list without the rows that are only a separator line.
@@ -307,7 +307,7 @@ Actor: visitor
 Screen: Security, Plans and prices, Home, About us
 Steps:
 1. The person reads what Security, the pricing FAQ, the home and About us say about access, data and availability.
-2. They read what works today: server sessions in secure cookies, a one-time code to enter the business, sign-in with Google, salted password hashing, encryption in transit and at rest, HTTPS only with TLS 1.2 or 1.3, AWS in Ireland with its web firewall, continuous backups from which the data of any moment of the last 14 days is recovered, keeping what was already sent to the tax agency, and high availability.
+2. They read what works today: server sessions in secure cookies, a one-time code to enter the business, sign-in with Google, salted password hashing, encryption in transit and at rest, HTTPS only with TLS 1.2 or 1.3, post-quantum encryption on the connection with the browsers that support it, AWS in Ireland with its web firewall, continuous backups from which the data of any moment of the last 14 days is recovered, keeping what was already sent to the tax agency, and high availability.
 3. To "Where is my data stored?" the answer is the European Union, on Amazon Web Services, in its Ireland region; of the AI it says only "The AI has no direct access to the database.", without naming which AI it is, who serves it or where, which the privacy policy says; and the link "Read the privacy policy". The home says the same of the AI, in its "AI assistant" cell, and nothing else.
 In: nothing; the pages' text, checked against the infrastructure and the privacy policy.
 Out: nothing saved.
@@ -346,9 +346,9 @@ Actor: visitor
 Screen: Home, Plans and prices, Plan detail, Industries, Features, Compliance
 Steps:
 1. The person presses "Start free" (header, home, industries, features), "Get started" (paid plan cards) or "Get Started" (plan detail) on any page. The button responds from the first moment, even if the page has not finished loading, and can be opened in another tab: it is a link, like every button of the public web that leads to another page.
-2. They reach erplora.com's sign-in screen, where the account is also created.
+2. They reach erplora.com's entrance, already open on the tab that creates the account (ACCOUNTS-F01).
 3. They create the account and their business, which is born on the Free plan; the paid plan is chosen afterwards, from the panel.
-In: nothing: the button carries no parameters.
+In: nothing: the button only says to open the tab that creates the account.
 Out: nothing on the web; the account and the business are created by the sign-up.
 If it fails: the free plan's card and its row in the plans table say "Start free" and a paid plan's "Get started", because every business starts on Free. Choosing a plan or an industry on the web does not preselect it at sign-up. On a phone, the header's links are in the three-bar menu, which opens from the first moment, even if the page has not finished loading or its script never arrives. With the menu open, the Tab key goes round inside it and the page behind cannot be reached until it closes, with the cross, the backdrop or Esc.
 Involved: accounts (the entrance and the sign-up), hubs (the business on Free)
@@ -509,7 +509,7 @@ Steps:
 1. Pressing an app opens its page on "Overview", with its video if it has one (PUBLIC-F38), its description and, if it needs others, "Required apps", each linked to its page and with its access.
 2. If the app has documentation, the "Documentation" tab shows it with its diagrams; if it only exists in Spanish, it says so with "This documentation is only available in Spanish.".
 3. Each task of the documentation that has short videos shows them under its title, one after another: the same ones the app's help shows next to that task inside the business, in the page's language or, if there are none, in Spanish, with the same player as the page's video (PUBLIC-F38): nothing is asked of YouTube until one is pressed.
-4. "Start free" leads to the sign-in; someone who already has an account goes to their dashboard.
+4. "Start free" leads to the sign-up (PUBLIC-F11); someone who already has an account goes to their dashboard.
 In: the app of the catalogue, its documentation and the videos of its tasks.
 Out: nothing saved.
 If it fails: an app that does not exist or is not published gives "Page not found"; an app without documentation has no such tab; a task without a video keeps its text, with no gap; offline or without the player, each video behaves as the page's one (PUBLIC-F38).
