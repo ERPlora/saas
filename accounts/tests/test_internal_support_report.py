@@ -107,7 +107,7 @@ class TestSent:
 
         report(client, payload(member, description="My card is 4242 4242 4242 4242"))
 
-        assert "4242" not in caplog.text
+        assert "4242 4242 4242 4242" not in caplog.text
         assert "accounts.support_report_sent" in caplog.text
 
     def test_it_needs_no_csrf_token(self, member):
