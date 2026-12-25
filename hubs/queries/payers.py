@@ -153,16 +153,22 @@ def billing_profile_get(
     return payer_of(member.hub, member.user)
 
 
+def new_payer_details(hub: Hub) -> dict[str, str]:
+    """What a payer of ``hub`` starts with before its owner writes it, as the sign-up leaves the first one."""
+    return {"billing_country": hub.country}
+
+
 def payer_of(hub: Hub, owner) -> dict[str, Any]:
-    """The payer of ``hub`` as its ``owner`` edits it: empty when there is none yet, and when it is
-    another account's (it keeps paying; its data is not the new owner's to read)."""
+    """The payer of ``hub`` as its ``owner`` edits it. Without one of their own (none yet, or another account's, whose
+    data is not theirs to read) it reads as a new payer; another account pays only while Stripe bills the business."""
     profile = hub.billing_profile
     if profile is None or profile.owner_id != owner.pk:
         return {
             "hub_id": hub.id,
             **{field: "" for field in PAYER_FIELDS},
+            **new_payer_details(hub),
             "same_as_business": False,
-            "paid_by_another_account": profile is not None,
+            "paid_by_another_account": profile is not None and has_paid_plan(getattr(hub, "subscription", None)),
         }
     return {
         "hub_id": hub.id,

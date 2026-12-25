@@ -60,7 +60,7 @@ def billing_profile_update(ctx: OperationContext, data: BillingProfileIn) -> dic
     if profile is None or profile.owner_id != member.user_id:
         # A payer is somebody's: the one another account set up (the owner before a transfer) keeps
         # its data and its other businesses; this business gets a payer of its current owner.
-        profile = BillingProfile.objects.create(owner=member.user)
+        profile = BillingProfile.objects.create(owner=member.user, **payers.new_payer_details(hub))
         hub.billing_profile = profile
         hub.save(update_fields=["billing_profile", "updated_at"])
     for field, value in changes.items():

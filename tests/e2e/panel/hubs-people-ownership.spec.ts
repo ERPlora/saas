@@ -29,9 +29,9 @@ import {
   shown,
 } from './people';
 import { rowAction, rowActionText, rowFields } from './row-actions';
-import { captureAtEverySize, toast } from './screen';
+import { captureAtEverySize, dialogInPlace, toast } from './screen';
 import { apiPost } from './session';
-import { payInStripe, playStripe } from './stripe';
+import { gotoWithCheckout, payInStripe, playStripe } from './stripe';
 
 const atEverySize = captureAtEverySize('APP-HUBS-3');
 /** The row of a business in Subscriptions, on the page on screen. */
@@ -325,6 +325,43 @@ test('HUBS-F28 and BILLING-F24, in Spanish: a Free business handed over leaves t
     await expect(shown(hers).getByTestId('payment-method-empty')).toContainText('Método de pago');
     await expect(shown(hers).getByTestId('profile-error')).toHaveCount(0);
   });
+
+  await context.close();
+  expect(herErrors).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('HUBS-F28 and BILLING-F01, in Spanish: upgrading a Free business received in a hand-over asks her details in Spain, never that another account paid it', async ({
+  browser,
+  page,
+}) => {
+  const errors = watchPageErrors(page);
+  const olga = await account('free-up-olga', 'Olga', 'Ruiz');
+  const lucia = await account('free-up-lucia', 'Lucía', 'Gil');
+  const id = await businessOf(page, olga, 'Bar Manolo');
+  await joins(page, browser, id, lucia, 'hub_admin');
+  await speaksSpanish(lucia);
+  const stamp = Date.now();
+  await accepts(lucia.email, await offers(page, id, lucia.email), `cus_e2e_free_up_${stamp}`, `sub_e2e_free_up_${stamp}`);
+
+  const { context, page: hers, errors: herErrors } = await browserOf(browser, lucia, 'es-ES');
+  const started = await gotoWithCheckout(hers, `/dashboard/store/plans?business=${id}`);
+  await hers.getByTestId('plan-starter').getByTestId('plan-upgrade').click();
+  const modal = hers.getByTestId('checkout-modal');
+  await expect(modal.getByTestId('details-name')).toBeVisible();
+  await expect(modal.getByTestId('checkout-another-account')).toHaveCount(0);
+  await expect(modal.getByTestId('details-country')).toHaveJSProperty('value', 'ES');
+  await modal.getByTestId('details-name').locator('input').fill('Lucía Gil SL');
+  await modal.getByTestId('details-address').locator('input').fill('Calle Mayor 1');
+  await modal.getByTestId('details-city').locator('input').fill('Madrid');
+  await modal.getByTestId('details-postal-code').locator('input').fill('28001');
+  await atEverySize(hers, 'BILLING-F01-handed-over-free-upgrade-es', async () => {
+    await dialogInPlace(hers, 'checkout-modal-submit');
+    await expect(modal.getByTestId('checkout-modal-submit').locator('button')).toBeEnabled();
+  });
+  await modal.getByTestId('checkout-modal-submit').click();
+  await expect(modal.getByTestId('stripe-double')).toBeVisible();
+  expect(started).toEqual([{ hub_id: id, plan: 'starter', interval: 'month', promo_code: '' }]);
 
   await context.close();
   expect(herErrors).toEqual([]);
