@@ -397,13 +397,35 @@ class TestTheNewOwnersPayer:
         )
         accept(team["admin"], offer(team["owner"], business, team["admin"]).id)
 
-    def test_the_new_owner_does_not_read_the_old_owners_payer(self, business, team):
-        self.handed_over(business, team)
+    def read_by_the_new_owner(self, business, team):
+        return payers.billing_profile_get(ctx_for(team["admin"]), BillingProfileGetIn(hub_id=business.id))
 
-        payer = payers.billing_profile_get(ctx_for(team["admin"]), BillingProfileGetIn(hub_id=business.id))
+    def test_the_new_owner_does_not_read_the_old_owners_payer(self, business, team):
+        from billing.tests.conftest import pay
+
+        self.handed_over(business, team)
+        pay(business, customer="cus_olga")  # the plan Stripe still bills to Olga's card
+
+        payer = self.read_by_the_new_owner(business, team)
 
         assert (payer.billing_name, payer.tax_id, payer.paid_by_another_account) == ("", "", True)
         assert Hub.objects.get(pk=business.pk).billing_profile.billing_name == "Olga SL"  # still paying
+
+    def test_on_free_the_new_owner_is_not_told_another_account_paid_it(self, business, team):
+        """On Free Stripe bills nobody: the old owner's payer only holds the details ERPlora would invoice."""
+        from hubs.models import Plan, Subscription
+
+        Subscription.objects.filter(hub=business).update(plan=Plan.objects.get(slug="free"))
+        self.handed_over(business, team)
+
+        payer = self.read_by_the_new_owner(business, team)
+
+        assert (payer.billing_name, payer.tax_id, payer.paid_by_another_account) == ("", "", False)
+
+    def test_the_new_owners_details_start_in_the_business_country_as_the_first_owners_did(self, business, team):
+        self.handed_over(business, team)
+
+        assert self.read_by_the_new_owner(business, team).billing_country == "ES"
 
     def saved_by_the_new_owner(self, business, team, **details):
         """What the new owner saves of the payer, and the old owner's payer as it stays."""
@@ -426,6 +448,12 @@ class TestTheNewOwnersPayer:
 
         assert (saved.billing_name, saved.tax_id, saved.billing_email) == ("", "", "adela@example.com")
         assert (old.billing_name, old.tax_id) == ("Olga SL", "B12345674")
+
+    def test_the_new_owners_payer_is_born_in_the_business_country_as_it_read(self, business, team):
+        saved, _ = self.saved_by_the_new_owner(business, team, billing_email="adela@example.com")
+
+        assert saved.billing_country == "ES"
+        assert Hub.objects.get(pk=business.pk).billing_profile.billing_country == "ES"
 
     def test_a_new_owner_at_the_free_limit_cannot_accept(self, business, team):
         from hubs.models import Plan, Subscription
