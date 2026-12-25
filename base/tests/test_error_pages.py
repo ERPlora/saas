@@ -125,7 +125,9 @@ def test_the_rate_limit_page_leads_back_to_the_sign_in():
 
 @pytest.mark.django_db
 def test_a_form_posted_with_an_expired_session_shows_our_csrf_page(production):
-    response = Client(enforce_csrf_checks=True).post("/set-language/", {"language": "es", "next": "/"})
+    response = Client(enforce_csrf_checks=True).post(
+        "/set-language/", {"language": "es", "next": "/"}, HTTP_ACCEPT_LANGUAGE="en"
+    )
 
     assert response.status_code == 403
     assert "<h1>Your session expired while you were away</h1>" in text(response)
@@ -182,7 +184,7 @@ def public_manifest(settings, tmp_path):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("public_manifest")
 def test_an_unknown_page_of_the_public_web_keeps_the_public_404(client, production):
-    response = client.get("/pricing/does-not-exist/")
+    response = client.get("/en/pricing/does-not-exist/")
 
     names = [template.name for template in response.templates]
     assert response.status_code == 404

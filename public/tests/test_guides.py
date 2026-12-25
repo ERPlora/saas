@@ -3,7 +3,8 @@
 Each guide answers a question somebody choosing a POS or an ERP in Spain asks, with an address per language, its own
 canonical and ``hreflang`` (tested with every page in test_i18n.py), its ``Article`` and ``FAQPage`` data, and a place
 in the sitemap and in ``llms.txt``. The text lives in one markdown file per language; these tests also keep it honest:
-an answer and not a stub, question headings, a frequently asked questions block and no count of apps written by hand.
+an answer and not a stub, question headings, a frequently asked questions block, and no count of apps nor a plan's
+devices or users written by hand.
 """
 
 from __future__ import annotations
@@ -27,11 +28,16 @@ pytestmark = pytest.mark.django_db
 
 LANGUAGES = pytest.mark.parametrize("language", ["en", "es"])
 EACH_GUIDE = pytest.mark.parametrize("guide", guides.GUIDES, ids=lambda guide: guide.id)
-INDEX = "/guides/"
+INDEX = "/en/guides/"
 SPANISH_INDEX = "/es/guias/"
 
 #: A count of apps written by hand goes out of date the day an app is added (the home reads it from the catalog).
 APP_COUNT = re.compile(r"\b\d+\s*(?:apps|aplicaciones|modules|módulos)\b", re.IGNORECASE)
+#: A plan's devices and users, written by hand, go out of date the day the plan changes: a guide links the pricing page.
+PLAN_LIMIT = re.compile(
+    r"\b(?:\d+|one|two|three|four|five|un|una|uno|dos|tres|cuatro|cinco)\s+(?:devices?|users?|dispositivos?|usuarios?)\b",
+    re.IGNORECASE,
+)
 
 
 def raw(guide: guides.Guide, language: str) -> str:
@@ -55,9 +61,9 @@ def plain(html: str) -> str:
 # --- The text ----------------------------------------------------------------------------------------------------
 
 
-def test_there_are_six_guides_with_distinct_ids():
-    assert len(guides.GUIDES) == 6
-    assert len({guide.id for guide in guides.GUIDES}) == 6
+def test_there_are_ten_guides_with_distinct_ids():
+    assert len(guides.GUIDES) == 10
+    assert len({guide.id for guide in guides.GUIDES}) == 10
 
 
 @EACH_GUIDE
@@ -102,6 +108,17 @@ def test_every_guide_ends_with_the_same_frequently_asked_questions_in_both_langu
 @LANGUAGES
 def test_no_guide_writes_a_count_of_apps_by_hand(guide, language):
     assert APP_COUNT.findall(raw(guide, language)) == []
+
+
+@EACH_GUIDE
+@LANGUAGES
+def test_no_guide_writes_the_devices_or_users_of_a_plan_by_hand(guide, language):
+    assert PLAN_LIMIT.findall(raw(guide, language)) == []
+
+
+@pytest.mark.parametrize("sentence", ["El plan Gratis incluye un dispositivo y 3 usuarios.", "Free: one device"])
+def test_a_plan_limit_written_by_hand_is_caught(sentence):
+    assert PLAN_LIMIT.findall(sentence)
 
 
 @LANGUAGES
@@ -179,6 +196,7 @@ def test_a_guide_carries_its_article_and_its_visible_questions_as_structured_dat
 
 @EACH_GUIDE
 @LANGUAGES
+@pytest.mark.usefixtures("linked_business_types")
 def test_the_links_of_a_guide_stay_in_its_language_and_answer(client, guide, language):
     html = page(client, guide.url(), language)
     elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")
@@ -224,7 +242,7 @@ def test_the_footer_links_the_guides(client, language):
 def test_the_index_and_every_guide_are_in_the_sitemap_at_both_addresses(client):
     sitemap = client.get("/sitemap.xml").content.decode()
 
-    assert "<loc>https://testserver/guides/</loc>" in sitemap
+    assert "<loc>https://testserver/en/guides/</loc>" in sitemap
     assert "<loc>https://testserver/es/guias/</loc>" in sitemap
     for guide in guides.GUIDES:
         for language in ("en", "es"):

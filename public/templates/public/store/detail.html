@@ -8,8 +8,9 @@
 {% endcomment %}
 
 {% block title %}{{ app.name }} · {% trans "ERPlora apps" %}{% endblock %}
+{% block meta_description %}{% blocktrans with summary=app.summary %}{{ summary }} An app of ERPlora, the POS and ERP with VeriFactu.{% endblocktrans %}{% endblock %}
 {% block og_title %}{{ app.name }} · {% trans "ERPlora apps" %}{% endblock %}
-{% block twitter_title %}{{ app.name }} · {% trans "ERPlora apps" %}{% endblock %}
+{% block og_description %}{% blocktrans with summary=app.summary %}{{ summary }} An app of ERPlora, the POS and ERP with VeriFactu.{% endblocktrans %}{% endblock %}
 {% block extra_seo %}<script type="application/ld+json">{{ json_ld }}</script>{% endblock %}
 
 {% block tab_content %}

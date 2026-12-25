@@ -99,7 +99,7 @@ def test_a_wrong_password_accepts_nothing(ana):
     assert _acceptance(ana) == (None, None)
 
 
-@pytest.mark.parametrize(("page", "version"), [("/legal/terms/", TERMS_VERSION), ("/legal/privacy/", PRIVACY_VERSION)])
+@pytest.mark.parametrize(("page", "version"), [("/en/legal/terms/", TERMS_VERSION), ("/en/legal/privacy/", PRIVACY_VERSION)])
 def test_the_versions_are_the_dates_the_pages_say(client, spa_manifest, page, version):
     """A page updated without its version (or the other way round) would record a text nobody accepted."""
     with translation.override("en"):

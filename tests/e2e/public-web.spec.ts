@@ -53,13 +53,13 @@ test.use({ locale: 'en-GB', reducedMotion: 'reduce' });
 test('PUBLIC-F01 the home shows the product, its apps, its plans and its three doors', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/', 'PUBLIC-G30', async (p) => {
+  await captureEverywhere(page, '/en/', 'PUBLIC-G30', async (p) => {
     await expect(heading(p)).toContainText('One ERP.');
     await expect(p.locator('section.hero-bg a.ep-button[href="/launch?tab=signup"]')).toBeVisible();
   });
 
-  await expect(page.locator('section.hero-bg a.ep-button[href="/demo/"]')).toBeVisible();
-  await expect(page.locator('section.hero-bg a.ep-button[href="/download/"]')).toBeVisible();
+  await expect(page.locator('section.hero-bg a.ep-button[href="/en/demo/"]')).toBeVisible();
+  await expect(page.locator('section.hero-bg a.ep-button[href="/en/download/"]')).toBeVisible();
   await expect(page.locator('#planes .ep-pricing-card')).not.toHaveCount(0);
   // captureEverywhere leaves the page at 1440 px: one alignment for every section head, and the plan cards lined up with their buttons at the foot.
   const offCentre = await page.locator('.ep-section-head').evaluateAll((heads) =>
@@ -67,12 +67,12 @@ test('PUBLIC-F01 the home shows the product, its apps, its plans and its three d
   );
   expect(offCentre).toEqual([]);
   await expectPlanCardsLinedUp(page, '/ at 1440px');
-  await clean('/');
+  await clean('/en/');
 });
 
 test('PUBLIC-F07 the home and the plans promise only what the product does', async ({ page }) => {
   const clean = await watch(page);
-  await page.goto('/');
+  await page.goto('/en/');
 
   // ERPlora only: no table against other products, nor its link.
   await expect(page.locator('#comparativa, a[href$="#comparativa"]')).toHaveCount(0);
@@ -87,7 +87,7 @@ test('PUBLIC-F07 the home and the plans promise only what the product does', asy
   await expect(page.locator('#ecosystem')).toContainText('One ecosystem. Every app on every plan.');
   expect(await page.evaluate(() => document.body.innerText)).not.toMatch(/premium|free apps/i);
 
-  await captureEverywhere(page, '/pricing/', 'PUBLIC-G49', async (p) => {
+  await captureEverywhere(page, '/en/pricing/', 'PUBLIC-G49', async (p) => {
     await expect(p.locator('#plan-compare')).toBeVisible();
     await expect(p.locator('#comparativa')).toHaveCount(0);
   });
@@ -100,7 +100,7 @@ test('PUBLIC-F07 the home and the plans promise only what the product does', asy
 test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under More capacity, the annual saving worked out and the storage answer', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/pricing/', 'PUBLIC-G31', async (p) => {
+  await captureEverywhere(page, '/en/pricing/', 'PUBLIC-G31', async (p) => {
     // Three plans to sign up on, then the three upgrade-only ones under «More capacity».
     await expect(p.locator('.ep-pricing-card')).toHaveCount(6);
     await expect(p.locator('#more-capacity .ep-pricing-card')).toHaveCount(3);
@@ -160,14 +160,14 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
   // Of the AI the answer says one thing; which one it is, who serves it and where are the privacy policy's.
   await expect(storage).toContainText('The AI has no direct access to the database.');
   await expect(storage).not.toContainText('language model');
-  await expect(storage.getByRole('link', { name: 'Read the privacy policy' })).toHaveAttribute('href', '/legal/privacy/');
-  await clean('/pricing/');
+  await expect(storage.getByRole('link', { name: 'Read the privacy policy' })).toHaveAttribute('href', '/en/legal/privacy/');
+  await clean('/en/pricing/');
 });
 
 test('PUBLIC-F02 a plan card writes its assistant messages as the language does', async ({ page }) => {
   const clean = await watch(page);
   const standard = page.locator('.ep-pricing-card', { has: page.locator('.ep-pricing-card__name', { hasText: 'Standard' }) });
-  await page.goto('/pricing/');
+  await page.goto('/en/pricing/');
   await expect(standard).toContainText('AI assistant: 1,000 messages a month');
   await page.goto('/es/precios/');
   await expect(standard).toContainText('Asistente de IA: 1.000 mensajes al mes');
@@ -176,13 +176,13 @@ test('PUBLIC-F02 a plan card writes its assistant messages as the language does'
 
 test('PUBLIC-F03 PUBLIC-F04 a plan page paints the price of its card', async ({ page }) => {
   const clean = await watch(page);
-  await page.goto('/pricing/');
+  await page.goto('/en/pricing/');
   const painted = await page
     .locator('.ep-pricing-card', { has: page.locator('.ep-pricing-card__name', { hasText: 'Standard' }) })
     .locator('.ep-pricing-card__amount')
     .textContent();
 
-  await captureEverywhere(page, '/pricing/standard/', 'PUBLIC-G32', async (p) => {
+  await captureEverywhere(page, '/en/pricing/standard/', 'PUBLIC-G32', async (p) => {
     await expect(heading(p)).toContainText('Standard');
   });
 
@@ -190,36 +190,36 @@ test('PUBLIC-F03 PUBLIC-F04 a plan page paints the price of its card', async ({ 
   await expect(page.getByText(capLine(80, await catalogueSize(page.request)))).toBeVisible();
   await expect(page.getByText('€54.99', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('All prices exclude VAT', { exact: false }).first()).toBeVisible();
-  expect((await page.goto('/pricing/pro/'))?.status()).toBe(404);
-  await clean('/pricing/standard/');
+  expect((await page.goto('/en/pricing/pro/'))?.status()).toBe(404);
+  await clean('/en/pricing/standard/');
 });
 
 test('PUBLIC-F05 the industries: the list, one business type and its links', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/industries/', 'PUBLIC-G34', async (p) => {
-    await expect(p.locator('a.ep-product-card[href="/industries/hair_salon/"]')).toBeVisible();
+  await captureEverywhere(page, '/en/industries/', 'PUBLIC-G34', async (p) => {
+    await expect(p.locator('a.ep-product-card[href="/en/industries/hair_salon/"]')).toBeVisible();
   });
-  await page.locator('a.ep-product-card[href="/industries/hair_salon/"]').click();
+  await page.locator('a.ep-product-card[href="/en/industries/hair_salon/"]').click();
   await expect(page).toHaveURL(/\/industries\/hair_salon\/$/);
 
-  await captureEverywhere(page, '/industries/hair_salon/', 'PUBLIC-G06', async (p) => {
+  await captureEverywhere(page, '/en/industries/hair_salon/', 'PUBLIC-G06', async (p) => {
     await expect(heading(p)).toContainText('hair salon', { ignoreCase: true });
   });
-  await expect(page.locator('a.ep-feature-card[href="/compliance/"]')).toBeVisible();
-  await clean('/industries/');
+  await expect(page.locator('a.ep-feature-card[href="/en/compliance/"]')).toBeVisible();
+  await clean('/en/industries/');
 });
 
 test('PUBLIC-F06 PUBLIC-F08 features, security and updates say what runs', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/features/', 'PUBLIC-G35', async (p) => {
+  await captureEverywhere(page, '/en/features/', 'PUBLIC-G35', async (p) => {
     await expect(heading(p)).toBeVisible();
   });
-  await captureEverywhere(page, '/updates/', 'PUBLIC-G16', async (p) => {
-    await expect(p.locator('a.ep-button[href="/legal/terms/"]', { hasText: 'Read section 7' })).toBeVisible();
+  await captureEverywhere(page, '/en/updates/', 'PUBLIC-G16', async (p) => {
+    await expect(p.locator('a.ep-button[href="/en/legal/terms/"]', { hasText: 'Read section 7' })).toBeVisible();
   });
-  await captureEverywhere(page, '/security/', 'PUBLIC-G50', async (p) => {
+  await captureEverywhere(page, '/en/security/', 'PUBLIC-G50', async (p) => {
     await expect(p.getByText('HTTPS only, with TLS 1.2 or 1.3')).toBeVisible();
   });
   for (const claim of ['TLS 1.3 required', 'security audits', 'pentest']) {
@@ -228,17 +228,17 @@ test('PUBLIC-F06 PUBLIC-F08 features, security and updates say what runs', async
   await page.locator('a.ep-button', { hasText: 'Contact Security Team' }).click();
   // The form opens on the security topic (PUBLIC-F17).
   await expect(page).toHaveURL(/\/contact\/\?subject=security$/);
-  await expect(page.locator('form[action="/contact/submit/"]')).toBeVisible();
+  await expect(page.locator('form[action="/en/contact/submit/"]')).toBeVisible();
   await clean('/security/ → /contact/');
 });
 
 test('PUBLIC-F09 compliance: the countries, the one connected and the rest, from the footer', async ({ page }) => {
   const clean = await watch(page);
-  await page.goto('/');
-  await page.locator('footer a[href="/compliance/"]').click();
+  await page.goto('/en/');
+  await page.locator('footer a[href="/en/compliance/"]').click();
   await expect(page).toHaveURL(/\/compliance\/$/);
 
-  await captureEverywhere(page, '/compliance/', 'PUBLIC-G36', async (p) => {
+  await captureEverywhere(page, '/en/compliance/', 'PUBLIC-G36', async (p) => {
     await expect(heading(p)).toContainText('EU compliance.');
     await expect(p.locator('[data-country="ES"]')).toContainText('VeriFactu');
   });
@@ -246,16 +246,16 @@ test('PUBLIC-F09 compliance: the countries, the one connected and the rest, from
   await expect(page.locator('[data-figure="connected"]')).toHaveText('1');
   await expect(page.locator('[data-country="ES"]')).toContainText('TicketBAI');
   await expect(page.locator('[data-country="FR"]')).toContainText('Not connected yet');
-  await clean('/compliance/');
+  await clean('/en/compliance/');
 });
 
 test('PUBLIC-F10 the company: about, collaborate, the old address and the coming-soon pages', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/about/', 'PUBLIC-G37', async (p) => {
+  await captureEverywhere(page, '/en/about/', 'PUBLIC-G37', async (p) => {
     await expect(heading(p)).toContainText('About ERPlora.');
   });
-  await captureEverywhere(page, '/collaborate/', 'PUBLIC-G12', async (p) => {
+  await captureEverywhere(page, '/en/collaborate/', 'PUBLIC-G12', async (p) => {
     await expect(p.getByText('valued at €299.90/year', { exact: false })).toBeVisible();
   });
   await page.goto('/company/');
@@ -265,13 +265,13 @@ test('PUBLIC-F10 the company: about, collaborate, the old address and the coming
 
 test('PUBLIC-F11 every «Start free» and «Get started» opens the sign-up', async ({ page }) => {
   const doors: Array<[string, string]> = [
-    ['/', 'section.hero-bg a.ep-button[href="/launch?tab=signup"]'],
-    ['/', '#planes a.ep-button[href="/launch?tab=signup"] >> nth=1'],
-    ['/pricing/', '.ep-pricing-card a.ep-button[href="/launch?tab=signup"] >> nth=0'],
-    ['/pricing/starter/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
-    ['/industries/hair_salon/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
-    ['/features/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
-    ['/compliance/', 'nav a.ep-button[href="/launch?tab=signup"]'],
+    ['/en/', 'section.hero-bg a.ep-button[href="/launch?tab=signup"]'],
+    ['/en/', '#planes a.ep-button[href="/launch?tab=signup"] >> nth=1'],
+    ['/en/pricing/', '.ep-pricing-card a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/pricing/starter/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/industries/hair_salon/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/features/', 'main a.ep-button[href="/launch?tab=signup"] >> nth=0'],
+    ['/en/compliance/', 'nav a.ep-button[href="/launch?tab=signup"]'],
   ];
   for (const [path, door] of doors) {
     await page.goto(path);
@@ -285,7 +285,7 @@ test('PUBLIC-F11 every «Start free» and «Get started» opens the sign-up', as
   await captureEverywhere(page, '/launch', 'PUBLIC-G51', async (p) => {
     await expect(p.getByTestId('login-form')).toBeVisible();
   });
-  await page.goto('/');
+  await page.goto('/en/');
   await expect(page.locator('#planes .ep-pricing-card').first()).toContainText('Start free');
   await expect(page.locator('#planes .ep-pricing-card').nth(1)).toContainText('Get started');
 });
@@ -293,11 +293,11 @@ test('PUBLIC-F11 every «Start free» and «Get started» opens the sign-up', as
 test('PUBLIC-F12 the coming-soon pages are not indexed and the retired addresses answer for good', async ({ page }) => {
   const clean = await watch(page);
 
-  await captureEverywhere(page, '/blog/', 'PUBLIC-G52', async (p) => {
+  await captureEverywhere(page, '/en/blog/', 'PUBLIC-G52', async (p) => {
     await expect(heading(p)).toBeVisible();
   });
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
-  for (const path of ['/careers/', '/press/']) {
+  for (const path of ['/en/careers/', '/en/press/']) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
   }
@@ -313,7 +313,7 @@ test('PUBLIC-F12 the coming-soon pages are not indexed and the retired addresses
 
 test('PUBLIC-F13 a visitor switches the language from the footer and it stays', async ({ page, context }) => {
   const clean = await watch(page);
-  await page.goto('/pricing/');
+  await page.goto('/en/pricing/');
   await expect(heading(page)).toContainText('Start free.');
 
   await page.locator('.ep-footer__language ion-button[lang="es"]').click();
@@ -323,16 +323,17 @@ test('PUBLIC-F13 a visitor switches the language from the footer and it stays', 
   // Ionic moves aria-current into the native button of its shadow, where assistive technology reads it.
   await expect(page.locator('.ep-footer__language ion-button[lang="es"] button')).toHaveAttribute('aria-current', 'true');
   expect((await context.cookies()).find((cookie) => cookie.name === '_lang')?.value).toBe('es');
+  // An old address without a prefix follows the choice; an address with one never leaves its language.
   await page.goto('/compliance/');
   await expect(page).toHaveURL(/\/es\/cumplimiento\/$/);
   await expect(heading(page)).toContainText('Cumplimiento en la UE.');
   await expect(page.locator('[data-country="FR"]')).toContainText('Francia');
 
-  await captureEverywhere(page, '/compliance/', 'PUBLIC-G42', async (p) => {
+  await captureEverywhere(page, '/es/cumplimiento/', 'PUBLIC-G42', async (p) => {
     await expect(p.locator('.ep-footer__language')).toBeVisible();
   });
   await page.locator('.ep-footer__language ion-button[lang="en"]').click();
-  await expect(page).toHaveURL(/\/compliance\/$/);
+  await expect(page).toHaveURL(/\/en\/compliance\/$/);
   await expect(heading(page)).toContainText('EU compliance.');
   await clean('language switch');
 });
@@ -343,13 +344,13 @@ test('PUBLIC-F14 robots, the sitemap, llms.txt and the structured data', async (
   expect(await robots.text()).toContain('User-agent: *');
 
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  for (const path of ['/compliance/</loc>', '/pricing/</loc>', '/industries/hair_salon/</loc>']) {
+  for (const path of ['/en/compliance/</loc>', '/es/precios/</loc>', '/en/industries/hair_salon/</loc>']) {
     expect(sitemap).toContain(path);
   }
   const llms = await (await request.get('/llms.txt')).text();
-  expect(llms).toContain('/compliance/)');
+  expect(llms).toContain('/en/compliance/)');
 
-  await page.goto('/');
+  await page.goto('/en/');
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
   const application = blocks.map((block) => JSON.parse(block)).find((block) => block['@type'] === 'SoftwareApplication');
   expect(application.operatingSystem).toBe('Web, Windows, Linux, Android');

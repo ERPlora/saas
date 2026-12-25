@@ -23,7 +23,7 @@ from public.tests.template_messages import template_messages
 
 pytestmark = pytest.mark.django_db
 
-PATH = "/devices/"
+PATH = "/en/devices/"
 STATIC = Path(settings.BASE_DIR) / "public" / "static"
 KIT_TEMPLATE = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "devices" / "_kit.html"
 KIT_ALT = {

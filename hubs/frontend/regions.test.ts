@@ -1,10 +1,11 @@
 // The countries a business may be created in and the time zones its settings offer: the server's lists
 // (hubs/schemas/common.py `COUNTRIES`, hubs/services/creation.py `TIME_ZONES`), named in the person's language: the
-// countries by Intl, the cities of the zones by CLDR, because Intl does not name them.
+// countries by Intl, the zones by `formatTimeZone` of @erplora/ui, the name the Hub shows them by too.
 // clock: data only — no code under test compares these dates with now.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { formatTimeZone } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -13,7 +14,6 @@ import {
   countryOptions,
   DEFAULT_COUNTRY,
   suggestedCountry,
-  timeZoneLabel,
   timeZoneOptions,
 } from './regions';
 
@@ -113,13 +113,10 @@ describe('time zones', () => {
     ]);
   });
 
-  it('name a zone by its city and its time, true all year («Madrid (GMT+2)» stops being true when the clocks change)', () => {
-    const winter = new Date('2026-01-15T12:00:00Z');
-    const summer = new Date('2026-07-15T12:00:00Z');
-    expect(timeZoneLabel('Europe/Madrid', 'en', winter)).toBe('Madrid (Central European Time)');
-    expect(timeZoneLabel('Europe/Madrid', 'en', summer)).toBe('Madrid (Central European Time)');
-    expect(timeZoneLabel('Atlantic/Canary', 'es', summer)).toBe('Canarias (hora de Europa occidental)');
-    expect(timeZoneLabel('Europe/Helsinki', 'es', winter)).toBe('Helsinki (hora de Europa oriental)');
+  it('are named as the Hub names them, by the shared formatter', () => {
+    for (const locale of ['en', 'es']) {
+      for (const { value, label } of timeZoneOptions(locale)) expect(label, value).toBe(formatTimeZone(value, locale));
+    }
   });
 
   // flow: ASSISTANT-F25: the assistant's card says a zone as this screen does.
@@ -137,6 +134,11 @@ describe('time zones', () => {
     const options = timeZoneOptions('en', 'America/New_York');
     expect(options.map((option) => option.value)).toContain('America/New_York');
     expect(options.find((option) => option.value === 'America/New_York')?.label).toMatch(/^New York \(/);
+  });
+
+  it('keep a value that is no zone as it came, as the server and the Hub say it', () => {
+    const options = timeZoneOptions('es', 'Mars/Olympus');
+    expect(options.find((option) => option.value === 'Mars/Olympus')?.label).toBe('Mars/Olympus');
   });
 
   // flow: HUBS-F15

@@ -63,6 +63,8 @@ def redeem(request: HttpRequest) -> JsonResponse:
             "user_id": identity.user_id,
             "email": identity.email,
             "name": identity.name,
+            "first_name": identity.first_name,
+            "last_name": identity.last_name,
             "locale": identity.locale,
             "role": identity.role,
         }

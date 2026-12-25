@@ -60,7 +60,7 @@ function shot(name: string): string {
 test('the documentation tab paints its Mermaid diagram with no CSP violation', async ({ page }) => {
   const csp = await watchCsp(page);
 
-  const response = await page.goto(`/apps/${APP}/docs/`);
+  const response = await page.goto(`/en/apps/${APP}/docs/`);
 
   expect(response?.status()).toBe(200);
   const policy = response?.headers()['content-security-policy'] ?? '';
@@ -89,13 +89,13 @@ test('the documentation tab paints its Mermaid diagram with no CSP violation', a
 test('the store searches from its searchbar and opens the app', async ({ page }) => {
   const csp = await watchCsp(page);
 
-  await page.goto('/apps/');
+  await page.goto('/en/apps/');
   const search = page.locator('ion-searchbar[name="q"] input');
   await search.fill('E2E Store');
   await search.press('Enter');
 
   await expect(page).toHaveURL(/\/apps\/\?q=E2E\+Store$/);
-  const card = page.locator(`a.ep-product-card[href="/apps/${APP}/"]`);
+  const card = page.locator(`a.ep-product-card[href="/en/apps/${APP}/"]`);
   await expect(card).toBeVisible();
   await page.screenshot({ path: shot('store-list--search'), fullPage: true });
   await card.click();
@@ -112,7 +112,7 @@ test('the store searches from its searchbar and opens the app', async ({ page })
 
 test('a table wider than a phone scrolls inside its own box and fills the text on a desktop', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto(`/apps/${APP}/docs/`);
+  await page.goto(`/en/apps/${APP}/docs/`);
   const box = page.locator('article.ep-store-docs .ep-table-scroll');
   await expect(box).toBeAttached();
   await box.scrollIntoViewIfNeeded();
@@ -151,7 +151,7 @@ function lineCount(element: Locator): Promise<number> {
 
 test('a long address in the text wraps inside the card on a phone and stays whole where it fits', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto(`/apps/${APP}/docs/`);
+  await page.goto(`/en/apps/${APP}/docs/`);
   const article = page.locator('article.ep-store-docs');
   const inText = article.locator('p > code', { hasText: '/book/' });
   const plain = article.locator('li', { hasText: 'developers.google.com' });
@@ -178,7 +178,7 @@ test('a long address in the text wraps inside the card on a phone and stays whol
 type TextStyle = { size: number; weight: number; margin: string; font: string };
 
 test('the manual in its card reads like any other text of the web, each title above its text', async ({ page }) => {
-  await page.goto(`/apps/${APP}/docs/`);
+  await page.goto(`/en/apps/${APP}/docs/`);
   await expect(page.locator('ion-card.ep-store-card ion-card-content.hydrated')).toBeVisible();
 
   // The same titles and paragraph as the manual renders them, in the card's manual and in a text outside any card.
@@ -224,6 +224,7 @@ for (const locale of ['en-GB', 'es-ES']) {
   test(`the name of a required app is read whole on a phone (${locale})`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, locale, viewport: { width: 375, height: 667 } });
     const page = await context.newPage();
+    // The address without a prefix sends each browser to its language.
     await page.goto(`/apps/${APP}/`);
     const label = page.locator('.ep-store-required ion-item.hydrated ion-label');
     await expect(label).toContainText(locale === 'es-ES' ? 'E2E Impuestos' : 'E2E Customers');
@@ -240,7 +241,7 @@ for (const width of [390, 834, 1440]) {
   test(`the store's pages fit ${width} px`, async ({ page, context }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const language of ['en', 'es']) {
-      // The language cookie of the public web.
+      // The language cookie of the public web, which the addresses without a prefix follow.
       await context.addCookies([{ name: '_lang', value: language, url: test.info().project.use.baseURL as string }]);
       for (const [name, path] of [
         ['list', '/apps/'],

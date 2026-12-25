@@ -43,7 +43,7 @@ from live.meta import Category
 from live.ninja import run_operation_sync
 
 from base.emails import branded_message
-from public import context_processors, pricing
+from public import context_processors, internal_links, pricing
 from public.structured_data import json_ld, organization, software_application
 
 logger = logging.getLogger(__name__)
@@ -159,6 +159,7 @@ def home(request: HttpRequest) -> HttpResponse:
             ],
             "chip_apps": apps[:CHIP_COUNT],
             "total_apps": len(apps),
+            "guide_cards": internal_links.home_guides(),
             "contact_trial_note": contact_trial_note(pricing.trial_days(plans)),
             **contact_form_context(request),
             # Built here so the price tracks Plan: a price typed into the template is the number

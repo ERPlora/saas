@@ -10,6 +10,7 @@ from django.conf import settings
 from django.http import HttpRequest
 from live import recaptcha
 
+from public import identity
 from public.crawlers import is_private
 
 #: Pages that carry passwords, one-time codes or keys: allauth's headless API and the SPA's sign-in
@@ -85,6 +86,8 @@ def public_site(request: HttpRequest) -> dict:
         "SUPPORT_REPLY_HOURS": SUPPORT_REPLY_HOURS,
         "SUPPORT_WHATSAPP_NUMBER": settings.SUPPORT_WHATSAPP_NUMBER,
         "SUPPORT_WHATSAPP_URL": settings.SUPPORT_WHATSAPP_URL,
+        # The footer's links to the official profiles, the same the home's structured data names.
+        "OFFICIAL_PROFILES": identity.OFFICIAL_PROFILES,
         # Opened from the installed app: no menu, footer, cookie notice nor measurement, and a way back (PUBLIC-F26).
         "app_surface": app_surface(request),
         # Clarity records the screen: only an anonymous visitor on the public half. The boundary

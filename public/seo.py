@@ -12,13 +12,13 @@ from django.urls import reverse
 from django.utils import translation
 from django.views.decorators.http import require_safe
 
-from public import guides, store
+from public import guides, industries, store
 from public.crawlers import ANSWER_ENGINE_AGENTS, private_prefixes
 from public.structured_data import VERIFACTU_IN_EVERY_PLAN
 
 #: Sections of llms.txt after the summary: ``(title, ((URL name, link text, note), …))``. Only
-#: pages that exist. An empty section is omitted. The apps
-#: section (``## Apps``) goes before «Optional», built from the listed apps (``_apps_section``).
+#: pages that exist. An empty section is omitted. The apps,
+#: the business types and the guides go before «Optional», read live (``_english_part``).
 LLMS_SECTIONS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
     (
         "Start here",
@@ -113,9 +113,17 @@ def robots_txt(request: HttpRequest) -> HttpResponse:
 def llms_txt(request: HttpRequest) -> HttpResponse:
     """``/llms.txt`` (llmstxt.org): what ERPlora is, then the pages that answer what buyers ask.
 
-    The private half is absent by construction: nothing below names a URL that is not public.
+    The private half is absent by construction: nothing below names a URL that is not public. It has one address,
+    whatever language asks for it: its English part links the English pages and its last part the Spanish ones.
     """
     base = f"https://{request.get_host()}"
+    with translation.override("en"):
+        lines = _english_part(base)
+    lines += _spanish_section(base)
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def _english_part(base: str) -> list[str]:
     lines = [
         "# ERPlora",
         "",
@@ -131,7 +139,7 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         "Each customer gets an isolated Hub with its own database.",
         "",
     ]
-    apps_section = _apps_section(base) + _guides_section(base)
+    apps_section = _apps_section(base) + _industries_section(base) + _guides_section(base)
     for title, pages in LLMS_SECTIONS:
         if title == "Optional":
             lines += apps_section
@@ -144,8 +152,7 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
         ]
         lines.append("")
     lines += apps_section
-    lines += _spanish_section(base)
-    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+    return lines
 
 
 def _spanish_section(base: str) -> list[str]:
@@ -162,6 +169,7 @@ def _spanish_section(base: str) -> list[str]:
         "",
         *links,
         *_guide_links(base, "es"),
+        *_industry_links(base, "es"),
         "",
     ]
 
@@ -172,6 +180,23 @@ def _guide_links(base: str, language: str) -> list[str]:
         return [
             f"- [{guides.read(guide).title}]({base}{guide.url()})" for guide in guides.GUIDES
         ]
+
+
+def _industry_links(base: str, language: str) -> list[str]:
+    """Each active business type at its page in ``language``, named in that language."""
+    with translation.override(language):
+        return [
+            f"- [{row.name}]({base}{reverse('public:industries_detail', args=[row.code])})"
+            for row in industries.active_business_types(language)
+        ]
+
+
+def _industries_section(base: str) -> list[str]:
+    """``## Industries``: what ERPlora does for each business type. Without one the section is omitted."""
+    links = _industry_links(base, "en")
+    if not links:
+        return []
+    return ["## Industries", "", "What ERPlora does for each type of business.", "", *links, ""]
 
 
 def _guides_section(base: str) -> list[str]:

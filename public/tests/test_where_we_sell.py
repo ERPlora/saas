@@ -21,7 +21,7 @@ from hubs.countries import PAYER_COUNTRY_NAMES
 from public import pricing
 from public.tests.pages import address
 
-TERMS = "/legal/terms/"
+TERMS = "/en/legal/terms/"
 
 #: How the texts call each region of ``vat_countries.BUSINESS_ONLY_REGIONS``, per language.
 REGION_NAMES = {

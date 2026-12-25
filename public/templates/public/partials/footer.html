@@ -2,7 +2,7 @@
 {% comment %}
   The public footer as HTML + CSS (public/static/public/components/footer.css). A responsive grid
   of columns (the brand one twice as wide) and a bottom bar with the copyright and the legal links.
-  The page columns (Product, Company) live in public/partials/footer_links.html; Support and the
+  The page columns (Product, Company, Business types) live in public/partials/footer_links.html; Support and the
   legal links here. Only routes that exist, with {% templatetag openblock %} url {% templatetag closeblock %}.
   The bottom bar's legal links are Legal Notice, Privacy, Terms and Cookies, then the declaración
   responsable (art. 13.2 RRSIF: at hand before buying); Support's are Help Center, Support, Contact
@@ -21,11 +21,11 @@
             <p class="ep-footer__tagline">{% trans "One ERP. Infinite configurations. Yours." %}</p>
             <p class="ep-footer__motto">{% trans "Your business. Your rules." %}</p>
             <div class="ep-footer__social">
-                <a href="https://www.facebook.com/erplora" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">{% icon "logo-facebook" %}</a>
-                <a href="https://x.com/erplora" target="_blank" rel="noopener" aria-label="X (Twitter)" title="X (Twitter)">{% icon "logo-x" %}</a>
-                <a href="https://www.linkedin.com/company/erplora" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">{% icon "logo-linkedin" %}</a>
-                <a href="https://www.tiktok.com/@erplora" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok">{% icon "logo-tiktok" %}</a>
-                <a href="https://www.youtube.com/@ERPlora" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">{% icon "logo-youtube" %}</a>
+                <a href="{{ OFFICIAL_PROFILES.facebook }}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">{% icon "logo-facebook" %}</a>
+                <a href="{{ OFFICIAL_PROFILES.x }}" target="_blank" rel="noopener" aria-label="X (Twitter)" title="X (Twitter)">{% icon "logo-x" %}</a>
+                <a href="{{ OFFICIAL_PROFILES.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">{% icon "logo-linkedin" %}</a>
+                <a href="{{ OFFICIAL_PROFILES.tiktok }}" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok">{% icon "logo-tiktok" %}</a>
+                <a href="{{ OFFICIAL_PROFILES.youtube }}" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">{% icon "logo-youtube" %}</a>
             </div>
         </div>
 
@@ -37,7 +37,7 @@
             <a href="{% url 'public:support' %}">{% trans "Support" %}</a>
             <a href="{% url 'public:contact' %}">{% trans "Contact" %}</a>
             <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>
-            <a class="ep-footer__whatsapp" href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener">{% icon "logo-whatsapp" %}<span>{% trans "WhatsApp" %} {{ SUPPORT_WHATSAPP_NUMBER }}</span></a>
+            <a class="ep-footer__whatsapp" href="{{ SUPPORT_WHATSAPP_URL }}" target="_blank" rel="noopener">{% icon "logo-whatsapp" %}<span>{% trans "WhatsApp" %} <span class="whitespace-nowrap">{{ SUPPORT_WHATSAPP_NUMBER }}</span></span></a>
         </div>
     </div>
 

@@ -1,7 +1,7 @@
 """The name of a time zone in the person's language: «Canarias (hora de Europa occidental)».
 
-The assistant's card says a zone by it. The Settings of a business name it with ``Intl`` and CLDR
-(``frontend/regions.ts``); Babel carries the same CLDR, so there is no list of names to keep here. No ORM.
+The assistant's card says a zone by it. The Settings of a business, and the Hub, name it with ``Intl`` and CLDR
+(``formatTimeZone`` of @erplora/ui); Babel carries the same CLDR, so there is no list of names to keep here. No ORM.
 """
 
 from babel import Locale

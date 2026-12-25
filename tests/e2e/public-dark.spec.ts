@@ -15,7 +15,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './public-test';
 
 const ARTIFACTS = join(dirname(fileURLToPath(import.meta.url)), '.artifacts', 'public-dark');
-const PAGES = ['/', '/pricing/', '/apps/', '/devices/', '/legal/privacy/'];
+const PAGES = ['/en/', '/en/pricing/', '/en/apps/', '/en/devices/', '/en/legal/privacy/'];
 const WIDTHS = [390, 1440];
 const SCHEMES = ['dark', 'light'] as const;
 
@@ -127,7 +127,7 @@ test.describe('the system changing', () => {
   test.use({ colorScheme: 'dark', reducedMotion: 'reduce' });
 
   test('turns an open page light and back to dark, live', async ({ page }) => {
-    await page.goto('/pricing/');
+    await page.goto('/en/pricing/');
     expectScheme(await luminances(page), 'dark', 'before');
 
     await page.emulateMedia({ colorScheme: 'light' });
@@ -144,7 +144,7 @@ test.describe('the system changing', () => {
     // module script runs after the first paint could happen, so a page that waited for it flashed.
     await page.route(/\/static\/spa\/assets\/public-[^/]+\.js$/, (route) => route.abort());
 
-    await page.goto('/pricing/');
+    await page.goto('/en/pricing/');
 
     expectScheme(await luminances(page), 'dark', 'without the entry script');
   });

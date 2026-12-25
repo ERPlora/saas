@@ -10,6 +10,7 @@ for (const [locale, store, help, clear] of [
   test.describe(`in ${locale}`, () => {
     test.use({ locale });
 
+    // The addresses without a prefix: each browser is sent to the page in its language.
     for (const [flow, path, hint] of [
       ['PUBLIC-F22', '/apps/', store],
       ['PUBLIC-F15', '/help/', help],

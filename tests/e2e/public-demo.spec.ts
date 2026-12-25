@@ -25,7 +25,8 @@ const VIEWPORTS = [
   { width: 834, height: 1112 },
   { width: 1440, height: 900 },
 ];
-const DOOR = '/demo/';
+const DOOR = '/en/demo/';
+const SPANISH_DOOR = '/es/demo/';
 
 /** Every CSP violation and page error, however the browser reports it (as public-web-2.spec.ts). */
 async function watch(page: Page) {
@@ -91,10 +92,10 @@ test.describe('in English', () => {
     const clean = await watch(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    await page.goto('/');
-    await expect(page.locator('nav a.ep-button[href="/demo/"]')).toContainText('Try the demo');
-    await expect(page.locator('section.hero-bg a.ep-button[href="/demo/"]')).toBeVisible();
-    await page.locator('section.hero-bg a.ep-button[href="/demo/"]').click();
+    await page.goto('/en/');
+    await expect(page.locator('nav a.ep-button[href="/en/demo/"]')).toContainText('Try the demo');
+    await expect(page.locator('section.hero-bg a.ep-button[href="/en/demo/"]')).toBeVisible();
+    await page.locator('section.hero-bg a.ep-button[href="/en/demo/"]').click();
 
     await expect(page).toHaveURL(/\/demo\/$/);
     await expect(card(page, 'idle')).toBeVisible();
@@ -102,14 +103,14 @@ test.describe('in English', () => {
     await expect(card(page, 'idle')).toContainText('No account and no card');
     await expect(startButton(page)).toContainText('Try the demo');
 
-    const short = await page.goto('/try/');
+    const short = await page.goto('/en/try/');
     expect(short?.status()).toBe(200);
     expect(page.url()).toMatch(/\/try\/$/);
     await expect(card(page, 'idle')).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/demo\/$/);
 
     await captureEverywhere(page, DOOR, 'PUBLIC-G53', 'idle');
-    await captureEverywhere(page, '/try/', 'PUBLIC-G53-try', 'idle');
+    await captureEverywhere(page, '/en/try/', 'PUBLIC-G53-try', 'idle');
     await clean('the door');
   });
 
@@ -200,11 +201,11 @@ test.describe('in Spanish', () => {
       ['expired', 'Esta demo ha terminado. Empieza otra.'],
     ];
     for (const [state, text] of says) {
-      await page.goto(state === 'idle' ? DOOR : `${DOOR}?state=${state}`);
+      await page.goto(state === 'idle' ? SPANISH_DOOR : `${SPANISH_DOOR}?state=${state}`);
       await expect(card(page, state), state).toContainText(text);
       expect(await startFree(page, state), state).toEqual(['Empieza gratis']);
     }
-    await captureEverywhere(page, `${DOOR}?state=expired`, 'PUBLIC-G61-es', 'expired');
+    await captureEverywhere(page, `${SPANISH_DOOR}?state=expired`, 'PUBLIC-G61-es', 'expired');
     await clean('the door in Spanish');
   });
 });

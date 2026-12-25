@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:5b4beec88c1400060463674bf99f94d975f385cf516d57915c6d10ddc1bca827 -->
+<!-- generated from WORKBOOK.md sha256:a02e20e3c3742a4333bc3bd77ac86515cb59c8280cfadf9b8a0362a68ef3db18 -->
 
 ## What it is for and who it is for
 
@@ -637,7 +637,7 @@ Status: done
 Actor: any person with an account
 Screen: Account › Profile
 Steps:
-1. In **Account › Profile**, the "Delete your account" card says up front whether something holds it: if they own a business, "You own 1 business: transfer or delete it before deleting your account." with the business's name, which leads to its settings; if they pay for someone else's business (with their payment details, or because after a hand-over its plan is still charged to their card), that its owner enter their own payment details. Meanwhile the "Delete account" icon is off.
+1. In **Account › Profile**, the "Delete your account" card says up front whether something holds it: if they own a business, "You own 1 business: transfer or delete it before deleting your account." with the business's name, which leads to its settings; if they pay for someone else's business (a paid plan or module charged with their payment details, or because after a hand-over its plan is still charged to their card), that its owner enter their own payment details; a business on Free is paid by nobody and does not hold it. Meanwhile the "Delete account" icon is off.
 2. With nothing holding it, they tap the "Delete account" icon: the dialog says what goes (the account, the photo, the preferences, the API keys and the conversation with support, and every session, also in the apps and in their businesses), that it cannot be undone and that "Your ERPlora invoices are kept for as long as the law requires.".
 3. They type their email to confirm and tap "Delete account". If their last sign-in is not recent, first they confirm it is them: with their password or, if they only sign in with Google, by signing in with Google again.
 4. The session ends and they reach the public website.
@@ -653,10 +653,11 @@ Screen: Entrance, the business, Entrance › sign-in error
 Steps:
 1. The person opens their business: with "Open" on the **Entrance** or in **Businesses**, or by typing their business's address. The business sends them to erplora.com with a mark of that browser.
 2. If they already have a session on erplora.com, erplora.com checks they are a member of that business and sends them back to it with a one-time pass, without showing them anything.
+   From a shared till of the business (a device where its people enter with a PIN) it is different: erplora.com always asks them to sign in, even if that browser has a session open, which it closes before showing the **Entrance**.
 3. If they do not, the **Entrance** asks them to sign in (with their email, their password and the mailed code, or with Google; ACCOUNTS-F04 and ACCOUNTS-F06) and, once in, goes on to the business by itself.
 4. The business redeems the pass with erplora.com, opens its own session and the person appears inside, on the page they were going to.
 In: the business they are going to, the page they were going to in it and the mark of the browser that started the jump.
-Out: a pass valid for one minute, usable once and only for that business; it travels hidden in a form, never in the address, and the page that carries it is neither stored nor told to other websites. The business receives who is entering (ACCOUNTS-F12) and opens its own session, which shares nothing with erplora.com's.
+Out: a pass valid for one minute, usable once and only for that business; it travels hidden in a form, never in the address, and the page that carries it is neither stored nor told to other websites. The business receives who is entering (ACCOUNTS-F12) and opens its own session, which shares nothing with erplora.com's. From a shared till, erplora.com closes its session as soon as the pass is out: the next person at the till finds nobody's account behind it.
 If it fails: if they are neither a member of that business nor ERPlora's staff (who come in as support, HUBS-F38), "You don't have access to this hub", naming only the business's address, never its name, with "Back to the hub" and "Contact Support"; a link that leads to no business, "This sign-in link doesn't lead to a hub". More than 20 jumps in 5 minutes, "Too many attempts" with "You have opened your businesses too many times in a few minutes. Wait a few minutes and open your business again.", without a pass. A pass that expired, was used, is for another business or is not redeemed by the business itself opens nothing, and the business does not let in a browser that did not start the jump. With two-step verification on and the authenticator app active, it first asks for the app's code.
 Involved: hubs (the person's businesses and "Open"; the support entry, HUBS-F38)
 

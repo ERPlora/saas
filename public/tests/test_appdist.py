@@ -347,7 +347,7 @@ class TestAndroidPageWhileThePlayListingIsNotLive:
         assert response.status_code == 200
         assert "<title>" in html
         assert "noindex" not in html
-        assert 'rel="canonical" href="https://testserver/app/download/android/"' in html
+        assert 'rel="canonical" href="https://testserver/en/app/download/android/"' in html
 
     def test_the_page_is_translated_into_spanish(self, client):
         html = client.get(address(download_url("android"), "es")).content.decode()
@@ -383,32 +383,32 @@ class TestAndroidPageWhileThePlayListingIsNotLive:
 
 class TestInstallableAppPage:
     def test_page_is_served(self, client):
-        response = client.get("/app/")
+        response = client.get("/en/app/")
 
         assert response.status_code == 200
-        assert reverse("public:app") == "/app/"
+        assert reverse("public:app") == "/en/app/"
         assert "<title>The ERPlora app · ERPlora</title>" in response.content.decode()
 
     @pytest.mark.parametrize("platform", ["windows", "linux", "android"])
     def test_every_download_button_resolves_to_the_download(self, client, platform):
-        assert download_url(platform) in client.get("/app/").content.decode()
+        assert download_url(platform) in client.get("/en/app/").content.decode()
 
     def test_page_never_links_back_to_the_dead_bridge(self, client):
-        assert "/bridge/" not in client.get("/app/").content.decode()
+        assert "/bridge/" not in client.get("/en/app/").content.decode()
 
     def test_page_shows_store_labels_when_the_listings_are_live(self, client, settings):
         settings.MICROSOFT_STORE_APP_ID = "9NBLGGH4ERPL"
         settings.GOOGLE_PLAY_LISTING_LIVE = True
         settings.GOOGLE_PLAY_APP_ID = "com.erplora.app"
 
-        html = client.get("/app/").content.decode()
+        html = client.get("/en/app/").content.decode()
 
         assert "Get it from Microsoft Store" in html
         assert "Get it on Google Play" in html
 
     def test_android_button_says_get_it_on_play_with_no_env(self, client):
-        html = client.get("/app/").content.decode()
-        html_es = client.get(address("/app/", "es")).content.decode()
+        html = client.get("/en/app/").content.decode()
+        html_es = client.get(address("/en/app/", "es")).content.decode()
 
         assert "Get it on Google Play" in html
         assert "Coming to Google Play" not in html
@@ -418,7 +418,7 @@ class TestInstallableAppPage:
         self, client, settings
     ):
         settings.GOOGLE_PLAY_LISTING_LIVE = False
-        html = client.get("/app/").content.decode()
+        html = client.get("/en/app/").content.decode()
 
         assert "Coming to Google Play" in html
         assert "Get it on Google Play" not in html
@@ -428,7 +428,7 @@ class TestInstallableAppPage:
     ):
         settings.MICROSOFT_STORE_APP_ID = ""
 
-        html = client.get("/app/").content.decode()
+        html = client.get("/en/app/").content.decode()
 
         assert "Microsoft Store" not in html
         assert "Download the app" in html
@@ -438,10 +438,10 @@ class TestInstallableAppPage:
     ):
         settings.GOOGLE_PLAY_APP_ID = ""
 
-        assert "Google Play" in client.get("/app/").content.decode()
+        assert "Google Play" in client.get("/en/app/").content.decode()
 
     def test_page_states_the_limits_instead_of_promising_them(self, client):
-        html = client.get("/app/").content.decode()
+        html = client.get("/en/app/").content.decode()
 
         assert "USB and Bluetooth printer transport are not supported." in html
         assert download_url("macos") not in html
@@ -450,7 +450,7 @@ class TestInstallableAppPage:
         assert "offline-first" not in html.lower()
 
     def test_page_offers_to_create_a_hub_first(self, client):
-        html = client.get("/app/").content.decode()
+        html = client.get("/en/app/").content.decode()
 
         assert "You need a hub before you need the app." in html
         assert 'href="/launch?tab=signup"' in html
@@ -489,7 +489,7 @@ class TestTheDownloadPagesSellNoInfrastructure:
 
 class TestTheAppPageIsTranslated:
     def test_spanish_visitors_get_spanish(self, client):
-        html = client.get(address("/app/", "es")).content.decode()
+        html = client.get(address("/en/app/", "es")).content.decode()
 
         assert "Tu hub y tu hardware, en una sola app." in html
         assert "Hardware compatible" in html
@@ -535,10 +535,10 @@ class TestTheAppPageAndTheDevicesPageStateTheSameAndroidMinimum:
 
 class TestWaysToTryPage:
     def test_download_renders_the_two_free_ways_to_try(self, client):
-        response = client.get("/download/")
+        response = client.get("/en/download/")
 
         assert response.status_code == 200
-        assert reverse("public:downloads") == "/download/"
+        assert reverse("public:downloads") == "/en/download/"
         html = response.content.decode()
         # Path A: create a free cloud hub, through the sign-up.
         assert 'href="/launch?tab=signup"' in html
@@ -550,7 +550,7 @@ class TestWaysToTryPage:
         assert "/bridge/" not in html
 
     def test_download_does_not_link_the_old_demo_host(self, client):
-        assert "demo.erplora.com" not in client.get("/download/").content.decode()
+        assert "demo.erplora.com" not in client.get("/en/download/").content.decode()
 
     @pytest.mark.parametrize(
         ("language", "line"),
@@ -562,13 +562,13 @@ class TestWaysToTryPage:
     def test_the_free_hub_comes_with_every_app(self, client, language, line):
         """Every plan includes all the apps, so the free hub never reads as if the paid plans had others; the web
         says «apps», never «modules»."""
-        html = client.get(address("/download/", language)).content.decode()
+        html = client.get(address("/en/download/", language)).content.decode()
 
         assert "All modules included" not in html
         assert f"<span>{line}</span>" in html
 
     def test_download_in_spanish(self, client):
-        html = client.get(address("/download/", "es")).content.decode()
+        html = client.get(address("/en/download/", "es")).content.decode()
 
         assert "Dos formas gratuitas de probar ERPlora." in html
 
@@ -586,7 +586,7 @@ class TestTheFreeHubStatesTheFreePlan:
     def test_it_states_the_devices_and_users_of_the_free_plan(self, client):
         Plan.objects.filter(slug="free").update(max_devices=2, max_users=5)
 
-        card = free_hub_card(client.get("/download/").content.decode())
+        card = free_hub_card(client.get("/en/download/").content.decode())
 
         assert "2 devices · 5 users" in card
         assert "3 local users" not in card
@@ -594,21 +594,21 @@ class TestTheFreeHubStatesTheFreePlan:
     def test_an_unlimited_free_plan_says_so(self, client):
         Plan.objects.filter(slug="free").update(max_devices=0, max_users=0)
 
-        card = free_hub_card(client.get("/download/").content.decode())
+        card = free_hub_card(client.get("/en/download/").content.decode())
 
         assert "Unlimited devices · Unlimited users" in card
 
     def test_in_spanish_it_reads_the_same_plan(self, client):
         Plan.objects.filter(slug="free").update(max_devices=1, max_users=4)
 
-        card = free_hub_card(client.get(address("/download/", "es")).content.decode(), "Opción A", "Opción B")
+        card = free_hub_card(client.get(address("/en/download/", "es")).content.decode(), "Opción A", "Opción B")
 
         assert "1 dispositivo · 4 usuarios" in card
 
     def test_without_a_free_plan_on_sale_no_limit_is_invented(self, client):
         Plan.objects.filter(price_monthly=0).delete()
 
-        card = free_hub_card(client.get("/download/").content.decode())
+        card = free_hub_card(client.get("/en/download/").content.decode())
 
         assert "device" not in card
         assert "users" not in card
@@ -620,7 +620,7 @@ class TestTheFreeHubStatesTheFreePlan:
 class TestPublicPagesSendPeopleToTheApp:
     def test_the_footer_points_to_the_app_page_and_the_downloads(self, client):
         """On every public page, since the footer is one partial."""
-        html = client.get("/features/").content.decode()
+        html = client.get("/en/features/").content.decode()
         footer = html[html.index('<footer class="ep-footer"') :]
 
         assert f'href="{reverse("public:app")}"' in footer
@@ -666,7 +666,7 @@ def test_llms_txt_points_at_the_counter_app(client):
     body = client.get("/llms.txt").content.decode()
 
     assert (
-        "- [Counter app](https://testserver/app/): the installable app that drives "
+        "- [Counter app](https://testserver/en/app/): the installable app that drives "
         "printers and cash drawer." in body
     )
 
@@ -694,7 +694,7 @@ class TestTheAppIsOnlyNeededNextToThePrinters:
         return " ".join(unescape(visible_text(response.content.decode())).split())
 
     def test_the_app_page_no_longer_says_the_old_story(self, client):
-        text = self._read(client, "/app/")
+        text = self._read(client, "/en/app/")
 
         assert "One install runs the whole business." in text
         assert not [stale for stale in self.STALE if stale in text]
@@ -785,7 +785,7 @@ class TestMostDevicesNeedNothingInstalled:
 
     @staticmethod
     def _html(client, language: str = "en") -> str:
-        response = client.get(address("/app/", language))
+        response = client.get(address("/en/app/", language))
         assert response.status_code == 200
         return response.content.decode()
 
@@ -830,7 +830,7 @@ def test_every_message_of_the_app_page_has_its_spanish_entry():
 def test_the_sections_under_the_hero_alternate_plain_and_soft(client):
     """Plain under the hero, then soft and plain in turn down to the closing band: never two sections of the same
     surface side by side."""
-    sections = re.findall(r'<section id="([\w-]+)" class="([^"]*)"', client.get("/app/").content.decode())
+    sections = re.findall(r'<section id="([\w-]+)" class="([^"]*)"', client.get("/en/app/").content.decode())
     surfaces = [(section_id, "ep-section--soft" in classes.split()) for section_id, classes in sections]
 
     assert surfaces[-1][0] == "get-started", surfaces

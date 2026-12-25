@@ -13,13 +13,16 @@
   staff have not written yet is «your business»;
 * the point of sale is offered only to a business that uses one: a page whose template's apps leave it out (an
   accountancy, an installer) sells the rest of the ERP;
-* the taxonomy's icons are data: one that is not baked into the public icons paints the default.
+* the taxonomy's icons are data: one that is not baked into the public icons paints the default;
+* the business type's own description from the taxonomy, when it has one, is the small print under the lead: it is
+  what sets apart two types of the same vertical (a bar and a pub), whose copy is otherwise the same.
 
 The structure is the one market references converge on: the buyer's literal question as the
 ``<h1>``, the answer in the lead, the live price, an FAQ marked up from the same list it renders,
 and links onward.
 
-Pan-European by contract: these pages describe the sector, never one country's tax law.
+The only law these pages name is VeriFactu, with the sentence and the FAQ entry of ``/pricing/``, never copy of their
+own.
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ from apps.schemas import AppListIn
 from base.operations import ANONYMOUS_KEY
 from hubs.retired_codes import current_business_type_code
 from public.industry_copy import _answer, _headline, _lead, _offer, _subject, faq_items, how_apps_turn_on
+from public.internal_links import guides_for
 from public.structured_data import faq_page, industry_software_application, json_ld
 from public.templatetags import icons
 
@@ -223,11 +227,13 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
                 "headline": _headline(subject, offer),
                 "summary": answer,
                 "lead": lead,
+                "description": business_type.description,
                 "sector_name": sector.name if sector else "",
             },
             "apps": apps,
             "how_apps_turn_on": how_apps_turn_on(),
             "related": related,
+            "guide_cards": guides_for(business_type),
             "faq_items": faq,
             # Serialised here, never interpolated into the template: a name carrying a quote
             # would reach the JSON-LD HTML-escaped.
@@ -245,18 +251,19 @@ def detail(request: HttpRequest, slug: str) -> HttpResponse:
     )
 
 
-# --- The sitemap's read, outside any request ----------------------------------------------------
+# --- What the sitemap and llms.txt read, outside any request ------------------------------------
+
+
+def active_business_types(language: str) -> list:
+    """Every active business type, named in ``language``: exactly what ``detail`` serves (any other is a 404).
+
+    The sitemap is also read outside a request (``indexnow_submit``), so the operation runs for an
+    anonymous visitor.
+    """
+    visitor = OperationContext(scope=Scope("user", ANONYMOUS_KEY), actor=None, language=language)
+    operation = get_operation("hubs.business_type.list")
+    return operation(visitor, operation.input()).business_types
 
 
 def business_type_codes() -> list[str]:
-    """The code of every active business type: exactly what ``detail`` serves (any other is a 404).
-
-    The sitemap is also read outside a request (``indexnow_submit``), so the operation runs for an
-    anonymous visitor in the default language.
-    """
-    visitor = OperationContext(
-        scope=Scope("user", ANONYMOUS_KEY), actor=None, language=settings.LANGUAGE_CODE
-    )
-    operation = get_operation("hubs.business_type.list")
-    listed = operation(visitor, operation.input())
-    return [row.code for row in listed.business_types]
+    return [row.code for row in active_business_types(settings.LANGUAGE_CODE)]

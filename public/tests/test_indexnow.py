@@ -19,6 +19,12 @@ HOST = "localhost:8001"
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def public_host_allowed(settings):
+    """Each page is read at its address on the host it is submitted for, before the submission."""
+    settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "erplora.com"]
+
+
 class _Answer:
     def __init__(self, status_code, text=""):
         self.status_code = status_code
@@ -107,7 +113,7 @@ def test_it_posts_the_sitemap_urls_with_the_key(settings, sent):
         "key": KEY,
         "keyLocation": f"https://erplora.com/{KEY}.txt",
         # The page at its address in each language: Bing indexes the Spanish one too.
-        "urlList": ["https://erplora.com/about/", "https://erplora.com/es/sobre-nosotros/"],
+        "urlList": ["https://erplora.com/en/about/", "https://erplora.com/es/sobre-nosotros/"],
     }
     assert call["timeout"] == indexnow.TIMEOUT_SECONDS
     assert submitted == 2
@@ -138,7 +144,7 @@ def test_the_private_half_is_never_submitted(settings, sent, monkeypatch, caplog
     indexnow.submit_sitemap_urls(host="erplora.com")
 
     urls = sent[0]["payload"]["urlList"]
-    assert urls == ["https://erplora.com/about/", "https://erplora.com/es/sobre-nosotros/"]
+    assert urls == ["https://erplora.com/en/about/", "https://erplora.com/es/sobre-nosotros/"]
     assert not any(
         url.removeprefix("https://erplora.com").startswith(private_prefixes())
         for url in urls
@@ -155,7 +161,7 @@ def test_without_a_key_nothing_is_posted(settings, monkeypatch):
 
     monkeypatch.setattr(indexnow.requests, "post", explode)
 
-    assert indexnow.submit_sitemap_urls(host="erplora.com") == 0
+    assert indexnow.submit_sitemap_urls(host="erplora.com") is None
 
 
 def test_without_pages_nothing_is_posted_and_it_says_so(settings, monkeypatch, caplog):
@@ -167,7 +173,7 @@ def test_without_pages_nothing_is_posted_and_it_says_so(settings, monkeypatch, c
 
     monkeypatch.setattr(indexnow.requests, "post", explode)
 
-    assert indexnow.submit_sitemap_urls(host="erplora.com") == 0
+    assert indexnow.submit_sitemap_urls(host="erplora.com") is None
     assert any("no URLs" in record.getMessage() for record in caplog.records)
 
 

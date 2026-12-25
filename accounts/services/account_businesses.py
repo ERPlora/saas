@@ -17,8 +17,9 @@ def businesses_holding(ctx: OperationContext) -> tuple[list[dict], list[dict]]:
     """``(owned, paid)``: the businesses that are not deleted which the caller owns, and those it pays for without
     owning them, as ``[{id, name, is_platform}]``, from ``hubs.business.list``.
 
-    A business has one owner, and its row says the account's role. ``is_payer`` says the account still pays for it: it owns the business's payer, or the
-    plan is still charged to its card after a hand-over (``hubs.queries.payers.still_pays``); and a payer cannot be
+    A business has one owner, and its row says the account's role. ``is_payer`` says Stripe still bills it to the
+    account: it owns the business's payer and the business has a paid plan or module, or the plan is still charged to
+    its card after a hand-over (``hubs.queries.payers.still_pays``); on Free nobody pays. And a payer cannot be
     taken out of the business (``hubs.member_pays``), so the list sees it. A deleted business in its 90 days of
     recovery holds nobody (``deletion_requested_at``).
     """

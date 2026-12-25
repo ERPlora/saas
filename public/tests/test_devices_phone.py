@@ -22,7 +22,7 @@ from public.tests.template_messages import template_messages
 
 pytestmark = pytest.mark.django_db
 
-PATH = "/devices/"
+PATH = "/en/devices/"
 TEMPLATES = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "devices"
 STEP_TEMPLATES = ("_install_android.html", "_install_iphone.html", "_install_step.html")
 

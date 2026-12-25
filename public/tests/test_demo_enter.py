@@ -53,7 +53,7 @@ def test_the_door_and_the_entry_may_send_their_form_to_a_demos_host(client, hub_
 
     for response in (enter(client, slug), client.get(DOOR), client.get(DOOR, {"state": "expired"})):
         assert form_action(response) == ["'self'", settings.HUB_ORIGIN_PATTERN]
-    assert form_action(client.get("/")) == ["'self'"]
+    assert form_action(client.get("/en/")) == ["'self'"]
 
 
 @pytest.mark.django_db

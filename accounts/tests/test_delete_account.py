@@ -183,7 +183,8 @@ class TestOwnersFirstHandTheirBusinessesOver:
 
 class TestPayersFirstHandThePaymentOver:
     """After a hand-over the old owner may still pay for the business (its payer stays until the new owner writes
-    its own): deleting the account would leave Stripe charging a card nobody can stop. Read from the business's
+    its own, and Stripe bills its plan to that payer until the paid period ends): deleting the account would leave
+    Stripe charging a card nobody can stop. On Free nothing is billed, so nothing holds it. Read from the business's
     row (``is_payer`` of ``hubs.business.list``)."""
 
     @pytest.fixture
@@ -196,16 +197,42 @@ class TestPayersFirstHandThePaymentOver:
         add_member(business, make_owner, HubMember.Role.OWNER)
         return business
 
-    def test_the_payer_of_a_business_is_refused_with_it(self, signed_in, ana, handed_over):
-        refused_for_paying(api_post(signed_in, DELETE), handed_over)
+    @pytest.fixture
+    def still_billed(self, handed_over):
+        """Its plan billed to ana's payer, as Stripe still charges it until its paid period ends."""
+        from billing.tests.conftest import pay
+        from hubs.models import BillingProfile
+
+        BillingProfile.objects.filter(pk=handed_over.billing_profile_id).update(stripe_customer_id="cus_ana")
+        return pay(handed_over, customer="cus_ana")
+
+    def test_the_payer_of_a_business_is_refused_with_it(self, signed_in, ana, still_billed):
+        refused_for_paying(api_post(signed_in, DELETE), still_billed)
         assert _exists(ana)
 
-    def test_refused_before_the_password_is_asked(self, signed_in_long_ago, handed_over):
+    def test_a_business_handed_over_on_free_does_not_hold_it(
+        self, signed_in, ana, handed_over, make_owner, django_capture_on_commit_callbacks
+    ):
+        """ana still owns the payer made with the business, but nothing is billed to it: she goes, her payer goes
+        with her and the business keeps its owner."""
+        from hubs.models import BillingProfile, Hub, HubMember
+
+        payer = handed_over.billing_profile_id
+        with django_capture_on_commit_callbacks(execute=True):
+            response = api_post(signed_in, DELETE)
+
+        assert response.status_code == 200, response.json()
+        assert not _exists(ana)
+        assert not BillingProfile.objects.filter(pk=payer).exists()
+        assert Hub.objects.get(pk=handed_over.pk).billing_profile_id is None
+        assert HubMember.objects.get(hub=handed_over).user_id == make_owner.pk
+
+    def test_refused_before_the_password_is_asked(self, signed_in_long_ago, still_billed):
         response = api_post(signed_in_long_ago, DELETE)
 
         assert response.json()["error"]["code"] == "accounts.pays_businesses"
 
-    def test_in_spanish(self, signed_in, handed_over):
+    def test_in_spanish(self, signed_in, still_billed):
         response = signed_in.post(DELETE, {}, content_type="application/json", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es")
 
         assert response.json()["error"]["message"] == (
@@ -213,7 +240,7 @@ class TestPayersFirstHandThePaymentOver:
             "tu cuenta."
         )
 
-    def test_a_payer_taken_out_of_the_business_is_refused_too(self, signed_in, ana, handed_over, make_owner):
+    def test_a_payer_taken_out_of_the_business_is_refused_too(self, signed_in, ana, still_billed, make_owner):
         """The new owner tries to take the old one out of the business while its card still pays
         for it. ``hubs.member.remove`` refuses it (``hubs.member_pays``), so the payer stays a member and its account
         is still refused, or Stripe would keep charging a card nobody can stop and ``forget_departed_payer`` would
@@ -227,7 +254,7 @@ class TestPayersFirstHandThePaymentOver:
 
         with pytest.raises(Conflict) as kept:
             member_management.member_remove(
-                ctx_for(make_owner), ByIdIn(id=HubMember.objects.get(hub=handed_over, user=ana).id)
+                ctx_for(make_owner), ByIdIn(id=HubMember.objects.get(hub=still_billed, user=ana).id)
             )
         assert kept.value.code == "hubs.member_pays"
 
@@ -237,29 +264,25 @@ class TestPayersFirstHandThePaymentOver:
         assert response.json()["error"]["code"] == "accounts.pays_businesses"
         assert _exists(ana)
 
-    def test_a_card_that_still_pays_the_plan_is_refused_too(self, signed_in, ana, handed_over, make_owner):
+    def test_a_card_that_still_pays_the_plan_is_refused_too(self, signed_in, ana, still_billed, make_owner):
         """The new owner said who pays from now on (``hubs.billing_profile.update``), but the plan's Stripe
         subscription is still charged to ana's customer until support moves it (``billing.payer_required``):
         deleting ana's customer would end the business's plan, keeping it would charge a card nobody can stop."""
-        from billing.tests.conftest import pay
         from hubs.services import billing_profiles
-        from hubs.models import BillingProfile
         from hubs.schemas.payers import BillingProfileIn
         from hubs.tests.conftest import ctx_for
 
-        BillingProfile.objects.filter(pk=handed_over.billing_profile_id).update(stripe_customer_id="cus_ana")
-        pay(handed_over, customer="cus_ana")
         billing_profiles.billing_profile_update(
-            ctx_for(make_owner), BillingProfileIn(hub_id=handed_over.id, billing_name="Marta SL")
+            ctx_for(make_owner), BillingProfileIn(hub_id=still_billed.id, billing_name="Marta SL")
         )
 
-        refused_for_paying(api_post(signed_in, DELETE), handed_over)
+        refused_for_paying(api_post(signed_in, DELETE), still_billed)
         assert _exists(ana)
 
-    def test_a_deleted_business_does_not_hold_its_payer(self, signed_in, ana, handed_over):
+    def test_a_deleted_business_does_not_hold_its_payer(self, signed_in, ana, still_billed):
         from hubs.models import Hub
 
-        Hub.objects.filter(pk=handed_over.pk).update(status=Hub.Status.DELETING, deletion_requested_at=timezone.now())
+        Hub.objects.filter(pk=still_billed.pk).update(status=Hub.Status.DELETING, deletion_requested_at=timezone.now())
 
         assert api_post(signed_in, DELETE).status_code == 200
 

@@ -10,7 +10,7 @@ from public.tests.legal_pages import list_items_naming, section, spanish
 
 pytestmark = pytest.mark.django_db
 
-PRIVACY, COOKIES = "/legal/privacy/", "/legal/cookies/"
+PRIVACY, COOKIES = "/en/legal/privacy/", "/en/legal/cookies/"
 
 
 def test_the_privacy_policy_names_who_serves_the_videos_and_what_it_receives(client):

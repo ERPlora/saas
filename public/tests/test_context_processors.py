@@ -52,7 +52,7 @@ def test_the_site_measures_visits_only_with_an_optional_tracker(rf, settings, ga
 
 
 @pytest.mark.parametrize(
-    "path", ["/", "/pricing/", "/legal/privacy/", "/apps/inventory/"]
+    "path", ["/", "/en/pricing/", "/en/legal/privacy/", "/en/apps/inventory/"]
 )
 def test_an_anonymous_visitor_on_the_public_web_is_on_a_public_page(rf, path):
     assert _context(rf, path)["is_public_page"] is True
@@ -61,7 +61,7 @@ def test_an_anonymous_visitor_on_the_public_web_is_on_a_public_page(rf, path):
 @pytest.mark.django_db
 def test_a_signed_in_person_is_never_on_a_public_page(rf, ana):
     """Clarity records the screen: the boundary is the session, not the URL."""
-    assert _context(rf, "/pricing/", user=ana)["is_public_page"] is False
+    assert _context(rf, "/en/pricing/", user=ana)["is_public_page"] is False
 
 
 @pytest.mark.parametrize("path", ["/admin/", "/api/me", "/launch", "/hub-login/"])
@@ -89,7 +89,7 @@ def test_the_pages_that_show_credentials_are_flagged(rf, path):
     assert _context(rf, path)["is_credentials_page"] is True
 
 
-@pytest.mark.parametrize("path", ["/", "/pricing/", "/launchpad", "/loginx"])
+@pytest.mark.parametrize("path", ["/", "/en/pricing/", "/launchpad", "/loginx"])
 def test_the_other_pages_do_not_show_credentials(rf, path):
     assert _context(rf, path)["is_credentials_page"] is False
 

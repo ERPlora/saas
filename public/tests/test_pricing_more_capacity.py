@@ -33,7 +33,7 @@ pytestmark = [pytest.mark.django_db]
 
 # --- Nothing above the plans: no dedicated infrastructure ------------------------------------------
 
-CONTACT = "/contact/"
+CONTACT = "/en/contact/"
 
 
 def test_the_page_offers_no_dedicated_infrastructure(client, seeded):

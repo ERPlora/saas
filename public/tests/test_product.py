@@ -17,7 +17,7 @@ from public.tests.pages import address
 
 pytestmark = pytest.mark.django_db
 
-PAGES = ("/features/", "/security/", "/updates/")
+PAGES = ("/en/features/", "/en/security/", "/en/updates/")
 
 
 def page(client, path: str, language: str = "en") -> str:
@@ -45,17 +45,17 @@ def test_the_page_only_answers_safe_methods(client, path):
 
 
 def test_the_url_names():
-    assert reverse("public:features") == "/features/"
-    assert reverse("public:security") == "/security/"
-    assert reverse("public:updates") == "/updates/"
+    assert reverse("public:features") == "/en/features/"
+    assert reverse("public:security") == "/en/security/"
+    assert reverse("public:updates") == "/en/updates/"
 
 
 @pytest.mark.parametrize(
     ("path", "title"),
     [
-        ("/features/", "<title>Features · ERPlora</title>"),
-        ("/security/", "<title>Security · ERPlora</title>"),
-        ("/updates/", "<title>Updates · ERPlora</title>"),
+        ("/en/features/", "<title>POS and ERP features for your business · ERPlora</title>"),
+        ("/en/security/", "<title>Security and backups for your POS and ERP · ERPlora</title>"),
+        ("/en/updates/", "<title>Automatic updates for your POS and ERP · ERPlora</title>"),
     ],
 )
 def test_each_page_has_its_own_title(client, path, title):
@@ -66,7 +66,7 @@ def test_each_page_has_its_own_title(client, path, title):
 
 
 def test_features_keeps_its_sections(client):
-    html = page(client, "/features/")
+    html = page(client, "/en/features/")
 
     assert "Powerful features for modern businesses." in html
     assert html.count('class="ep-bento-item ') == 9
@@ -85,7 +85,7 @@ def test_features_keeps_its_sections(client):
 def test_features_does_not_name_the_stack(client, language, section):
     """The page says what ERPlora does, not what it is built with: no stack section, and no stack names in the bento
     nor in the meta descriptions."""
-    html = copy_of(page(client, "/features/", language))
+    html = copy_of(page(client, "/en/features/", language))
 
     assert section not in html
     assert 'class="ep-feature-card"' not in html
@@ -116,7 +116,7 @@ def test_features_does_not_name_the_stack(client, language, section):
     ],
 )
 def test_features_says_what_the_platform_gives_instead(client, language, sentences):
-    html = page(client, "/features/", language)
+    html = page(client, "/en/features/", language)
 
     for sentence in sentences:
         assert sentence in html, sentence
@@ -132,7 +132,7 @@ def test_features_says_what_the_platform_gives_instead(client, language, sentenc
 def test_features_starts_with_what_the_product_does(client, language, headings):
     """The page of a business type links here as «The point of sale, the catalogue, the assistant and the installable
     app for the counter» (PUBLIC-F06): those four come first, before how the platform runs."""
-    cells = re.findall(r'<h3 class="ep-bento-item__title">([^<]+)</h3>', page(client, "/features/", language))
+    cells = re.findall(r'<h3 class="ep-bento-item__title">([^<]+)</h3>', page(client, "/en/features/", language))
 
     assert cells[:4] == headings
 
@@ -140,13 +140,13 @@ def test_features_starts_with_what_the_product_does(client, language, headings):
 def test_the_features_grid_does_not_wait_for_a_scroll_to_show(client):
     """Stacked on a phone, the nine cells are so tall that less of the grid than the scroll reveal asks for fits on
     the first screen: wrapped in one reveal, the page opened with nothing under its heading."""
-    html = page(client, "/features/")
+    html = page(client, "/en/features/")
 
     assert "ep-reveal" not in html[html.index("</h1>") : html.index('class="ep-bento ')]
 
 
 def test_features_in_spanish(client):
-    html = page(client, "/features/", "es")
+    html = page(client, "/en/features/", "es")
 
     assert "Funciones potentes para negocios modernos." in html
     assert "¿Listo para comenzar?" in html
@@ -156,7 +156,7 @@ def test_features_in_spanish(client):
 
 
 def test_security_keeps_its_four_cards_and_the_contact_band(client):
-    html = page(client, "/security/")
+    html = page(client, "/en/security/")
 
     assert "Enterprise-grade security." in html
     assert html.count('class="ep-feature-card"') == 4
@@ -168,11 +168,11 @@ def test_security_keeps_its_four_cards_and_the_contact_band(client):
     ):
         assert heading in html
     assert "Talk to our security team." in html
-    assert 'href="/contact/"' in html
+    assert 'href="/en/contact/"' in html
 
 
 def test_security_in_spanish(client):
-    html = page(client, "/security/", "es")
+    html = page(client, "/en/security/", "es")
 
     assert "Seguridad de nivel empresarial." in html
     assert "Cumple con el RGPD" in html
@@ -184,14 +184,14 @@ def test_security_in_spanish(client):
 
 def test_updates_page_is_no_longer_a_coming_soon_stub(client):
     """It shipped as a placeholder; a placeholder cannot carry a policy."""
-    html = page(client, "/updates/")
+    html = page(client, "/en/updates/")
 
     assert "coming soon" not in html.lower()
     assert "noindex" not in html
 
 
 def test_updates_page_explains_why_we_do_not_ask(client):
-    html = page(client, "/updates/", "es")
+    html = page(client, "/en/updates/", "es")
 
     assert "No te preguntamos" in html
     assert "lo hacemos nosotros" in html
@@ -199,7 +199,7 @@ def test_updates_page_explains_why_we_do_not_ask(client):
 
 def test_updates_page_states_the_four_commitments(client):
     """Same four obligations as clause 7, in words a shop owner reads once and keeps."""
-    html = page(client, "/updates/", "es")
+    html = page(client, "/en/updates/", "es")
 
     assert "No para tu trabajo" in html
     assert "No te quita nada" in html
@@ -209,7 +209,7 @@ def test_updates_page_states_the_four_commitments(client):
 
 def test_updates_page_states_when_we_do_warn(client):
     """The login → charge path is the one thing an update is not allowed to move silently."""
-    html = page(client, "/updates/", "es")
+    html = page(client, "/en/updates/", "es")
 
     assert "iniciar sesión" in html
     assert "cobrar" in html
@@ -217,16 +217,16 @@ def test_updates_page_states_when_we_do_warn(client):
 
 def test_updates_page_says_you_can_bring_an_update_forward(client):
     """You cannot postpone it, but the Update button is still there."""
-    assert "Puedes adelantarlo" in page(client, "/updates/", "es")
+    assert "Puedes adelantarlo" in page(client, "/en/updates/", "es")
 
 
 def test_updates_page_carves_out_the_installable_app(client):
-    assert "nunca la instalamos por ti" in page(client, "/updates/", "es")
+    assert "nunca la instalamos por ti" in page(client, "/en/updates/", "es")
 
 
 def test_updates_page_tells_you_that_you_can_walk_away(client):
     """The terms give a 30-day right to terminate free of charge when a change hurts you."""
-    html = page(client, "/updates/", "es")
+    html = page(client, "/en/updates/", "es")
 
     assert "treinta días" in html
     assert "sin pagar nada" in html
@@ -235,12 +235,12 @@ def test_updates_page_tells_you_that_you_can_walk_away(client):
 
 def test_updates_page_links_the_contract_clause(client):
     """A plain-language page that does not point at the binding text is marketing, not a policy."""
-    assert "/es/legal/condiciones/" in page(client, "/updates/", "es")
+    assert "/es/legal/condiciones/" in page(client, "/en/updates/", "es")
 
 
 def test_updates_page_closing_band_links_the_contract_clause(client):
     """The band says where the binding text is and links it (``public:terms``)."""
-    html = page(client, "/updates/")
+    html = page(client, "/en/updates/")
 
     assert "section 7 of the terms of service" in html
     # The button itself, not the footer's «Terms», which links the same page from every page.
@@ -249,7 +249,7 @@ def test_updates_page_closing_band_links_the_contract_clause(client):
 
 def test_updates_page_is_reachable_from_the_footer(client):
     """An unlinked page explains nothing to anybody."""
-    assert 'href="/updates/"' in page(client, "/features/")
+    assert 'href="/en/updates/"' in page(client, "/en/features/")
 
 
 # --- Navigation, sitemap and llms.txt ---------------------------------------------------------
@@ -260,14 +260,14 @@ def footer_of(html: str) -> str:
 
 
 def test_the_navbar_links_features(client):
-    html = page(client, "/security/")
+    html = page(client, "/en/security/")
     navbar = html[html.index('<nav class="ep-navbar"') : html.index("</nav>")]
 
     assert f'href="{reverse("public:features")}">Features</a>' in navbar
 
 
 def test_the_footer_links_the_three_product_pages_in_the_old_order(client):
-    footer = footer_of(page(client, "/about/"))
+    footer = footer_of(page(client, "/en/about/"))
     positions = [
         footer.index(f'href="{reverse(name)}"')
         for name in ("public:features", "public:security", "public:updates")
@@ -291,11 +291,11 @@ def test_llms_txt_points_answer_engines_at_features_and_security(client):
     body = client.get("/llms.txt").content.decode()
 
     assert (
-        "- [Features](https://testserver/features/): what the platform does across ERP, "
+        "- [Features](https://testserver/en/features/): what the platform does across ERP, "
         "POS and back office." in body
     )
     assert (
-        "- [Security](https://testserver/security/): how customer data is isolated and "
+        "- [Security](https://testserver/en/security/): how customer data is isolated and "
         "protected." in body
     )
 
@@ -304,17 +304,17 @@ def test_llms_txt_points_answer_engines_at_features_and_security(client):
 
 #: The product, company, resources, help and app pages.
 PAGES_WITHOUT_DATA = (
-    "/features/",
-    "/security/",
-    "/updates/",
-    "/about/",
-    "/blog/",
-    "/careers/",
-    "/press/",
-    "/support/",
-    "/help/",
-    "/app/",
-    "/download/",
+    "/en/features/",
+    "/en/security/",
+    "/en/updates/",
+    "/en/about/",
+    "/en/blog/",
+    "/en/careers/",
+    "/en/press/",
+    "/en/support/",
+    "/en/help/",
+    "/en/app/",
+    "/en/download/",
 )
 #: The old hosting (Hetzner, in Falkenstein, Germany, behind Cloudflare) and the AWS Spain region: the servers are in
 #: AWS's Ireland region.
@@ -346,7 +346,7 @@ def test_no_page_names_the_old_hosting(client, path, language):
 )
 def test_security_names_the_aws_region_in_ireland(client, language, region):
     """Ireland, for all of Europe; never the Spain region."""
-    html = page(client, "/security/", language)
+    html = page(client, "/en/security/", language)
 
     assert region in html
     assert "Spain region" not in html
@@ -364,7 +364,7 @@ def test_security_names_the_perimeter_on_aws(
     client, language, perimeter, tokens_spelling_the_claims
 ):
     """Route 53, AWS WAF and the ALB are the perimeter; no CDN in front."""
-    html = without_tokens(page(client, "/security/", language))
+    html = without_tokens(page(client, "/en/security/", language))
 
     assert perimeter in html
     assert "CDN" not in html
@@ -414,14 +414,14 @@ STALE_CLAIMS = (
 @pytest.mark.parametrize(
     "path",
     [
-        "/security/",
-        "/features/",
-        "/about/",
+        "/en/security/",
+        "/en/features/",
+        "/en/about/",
         "/",
-        "/contact/",
-        "/collaborate/",
-        "/help/",
-        "/support/",
+        "/en/contact/",
+        "/en/collaborate/",
+        "/en/help/",
+        "/en/support/",
     ],
 )
 def test_no_page_promises_what_the_old_stack_did(
@@ -461,15 +461,15 @@ def catalogue_with_the_premium_flag():
     "path",
     [
         "/",
-        "/download/",
-        "/about/",
-        "/apps/",
-        "/apps/kitchen/",
-        "/apps/tables/",
-        "/industries/pizzeria/",
-        "/legal/terms/",
-        "/pricing/",
-        "/collaborate/",
+        "/en/download/",
+        "/en/about/",
+        "/en/apps/",
+        "/en/apps/kitchen/",
+        "/en/apps/tables/",
+        "/en/industries/pizzeria/",
+        "/en/legal/terms/",
+        "/en/pricing/",
+        "/en/collaborate/",
     ],
 )
 def test_no_page_sells_tiers_of_apps(
@@ -526,7 +526,7 @@ def test_llms_txt_sells_no_tier_of_apps(client, catalogue_with_the_premium_flag)
     ],
 )
 def test_security_states_what_the_new_stack_does(client, language, claims):
-    html = page(client, "/security/", language)
+    html = page(client, "/en/security/", language)
 
     assert [claim for claim in claims if claim not in html] == []
 
@@ -576,7 +576,7 @@ UNSHIPPED_CLAIMS = (
 
 @pytest.mark.parametrize("language", ["en", "es"])
 @pytest.mark.parametrize(
-    "path", ["/", "/pricing/", "/features/", "/security/", "/about/", "/collaborate/"]
+    "path", ["/", "/en/pricing/", "/en/features/", "/en/security/", "/en/about/", "/en/collaborate/"]
 )
 def test_no_page_promises_what_the_product_does_not_do(client, path, language):
     html = without_tokens(page(client, path, language))
@@ -616,7 +616,7 @@ UNVERIFIED_SECURITY_CLAIMS = (
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
-@pytest.mark.parametrize("path", ["/security/", "/features/", "/pricing/", "/", "/about/"])
+@pytest.mark.parametrize("path", ["/en/security/", "/en/features/", "/en/pricing/", "/", "/en/about/"])
 def test_no_page_claims_what_nobody_checked(client, path, language):
     html = without_tokens(page(client, path, language))
 
@@ -628,7 +628,7 @@ def test_no_page_claims_what_nobody_checked(client, path, language):
     [("en", "HTTPS only, with TLS 1.2 or 1.3"), ("es", "Solo HTTPS, con TLS 1.2 o 1.3")],
 )
 def test_security_states_the_tls_versions_the_load_balancer_accepts(client, language, claim):
-    assert claim in page(client, "/security/", language)
+    assert claim in page(client, "/en/security/", language)
 
 
 @pytest.mark.parametrize(
@@ -662,10 +662,10 @@ def test_the_storage_answer_says_one_thing_of_the_ai_and_leaves_the_rest_to_the_
 ):
     """The answer says where the business data is stored; of the AI, only that it has no direct access to the
     database. Which AI it is, who serves it and where are said by the privacy policy it links to."""
-    html = page(client, "/pricing/", language)
+    html = page(client, "/en/pricing/", language)
     answers = re.findall(r'<div class="ion-padding" slot="content">(.*?)</div>', html, re.S)
     (storage,) = [answer for answer in answers if "eu-west-1" in answer]
 
     assert no_direct_access in storage
     assert [words for words in about_the_ai if words in storage] == []
-    assert f'href="{address("/legal/privacy/", language)}"' in storage
+    assert f'href="{address("/en/legal/privacy/", language)}"' in storage

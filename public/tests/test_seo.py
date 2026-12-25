@@ -17,6 +17,7 @@ from django.utils import translation
 
 from public import seo
 from public.crawlers import ANSWER_ENGINE_AGENTS, private_prefixes
+from public.tests.industry_pages import make_business_type
 
 HOST = "localhost:8001"
 ORIGIN = f"https://{HOST}"
@@ -88,8 +89,8 @@ def test_the_public_web_itself_is_crawlable(robots):
 @pytest.mark.parametrize("agent", [*ANSWER_ENGINE_AGENTS, "*", "Googlebot"])
 def test_a_real_parser_lets_every_agent_onto_the_public_web(parser, agent):
     assert parser.can_fetch(agent, f"{ORIGIN}/")
-    assert parser.can_fetch(agent, f"{ORIGIN}/pricing/")
-    assert parser.can_fetch(agent, f"{ORIGIN}/apps/inventory/")
+    assert parser.can_fetch(agent, f"{ORIGIN}/en/pricing/")
+    assert parser.can_fetch(agent, f"{ORIGIN}/es/apps/inventory/")
 
 
 @pytest.mark.parametrize("agent", [*ANSWER_ENGINE_AGENTS, "*", "Googlebot"])
@@ -168,17 +169,30 @@ def test_llms_has_no_apps_section_without_the_catalogue(llms):
 
 
 @pytest.mark.django_db
-def test_a_registered_page_is_listed_with_an_absolute_url(client, monkeypatch):
+@pytest.mark.parametrize("headers", [{}, {"HTTP_ACCEPT_LANGUAGE": "es-ES,es;q=0.9"}])
+def test_a_registered_page_is_listed_with_its_english_absolute_url(client, monkeypatch, headers):
+    """Whatever language asks for the file: it is one address, and its English part links English pages."""
     monkeypatch.setattr(
         seo,
         "LLMS_SECTIONS",
         (("Start here", (("public:about", "About", "who builds it."),)),),
     )
 
-    body = client.get("/llms.txt", HTTP_HOST=HOST).content.decode()
+    body = client.get("/llms.txt", HTTP_HOST=HOST, **headers).content.decode()
 
     assert "## Start here" in body
-    assert f"- [About]({ORIGIN}/about/): who builds it." in body
+    assert f"- [About]({ORIGIN}/en/about/): who builds it." in body
+
+
+@pytest.mark.django_db
+def test_every_link_carries_the_language_of_its_part(client, llms):
+    """English addresses before «Pages in Spanish», Spanish ones after it: never one without a prefix."""
+    english, spanish = llms.content.decode().split("## Pages in Spanish", 1)
+
+    for part, prefix in ((english, "/en/"), (spanish, "/es/")):
+        links = re.findall(r"\]\((https://[^)]+)\)", part)
+        assert links
+        assert [link for link in links if not link.startswith(f"{ORIGIN}{prefix}")] == []
 
 
 @pytest.mark.django_db
@@ -214,6 +228,28 @@ def test_llms_links_the_spanish_address_of_every_page_to_start_with(llms):
             address = f"{ORIGIN}{reverse(name)}"
         assert address.startswith(f"{ORIGIN}/es/")
         assert f"- [{text}]({address})" in spanish
+
+
+@pytest.mark.django_db
+def test_llms_lists_every_active_business_type_at_both_addresses(client):
+    make_business_type("bar", name_en="Bar", name_es="Bar")
+    make_business_type("hair_salon", name_en="Hair salon", name_es="Peluquería")
+    make_business_type("retired", is_active=False)
+
+    english, spanish = client.get("/llms.txt", HTTP_HOST=HOST).content.decode().split("## Pages in Spanish", 1)
+    section = english.split("## Industries\n", 1)[1].split("\n## ", 1)[0]
+
+    assert re.findall(r"^- .*$", section, re.M) == [
+        f"- [Bar]({ORIGIN}/en/industries/bar/)",
+        f"- [Hair salon]({ORIGIN}/en/industries/hair_salon/)",
+    ]
+    assert f"- [Peluquería]({ORIGIN}/es/sectores/hair_salon/)" in spanish
+    assert "retired" not in english + spanish
+
+
+@pytest.mark.django_db
+def test_llms_has_no_industries_section_without_business_types(llms):
+    assert "## Industries" not in llms.content.decode()
 
 
 # Outside prod (pre.erplora.com) nothing is crawled: pre is the team's, and

@@ -8,8 +8,10 @@
   filters that match nothing (with «Clear filters»).
 {% endcomment %}
 
-{% block title %}{% trans "Apps" %} · ERPlora{% endblock %}
+{% block title %}{% trans "POS and ERP apps for bars, restaurants and salons" %} · ERPlora{% endblock %}
 {% block meta_description %}{% trans "Browse the ERPlora apps by category and turn on only the ones your business needs. They all share one database, one interface and one login." %}{% endblock %}
+{% block og_title %}{% trans "POS and ERP apps for bars, restaurants and salons" %} · ERPlora{% endblock %}
+{% block og_description %}{% trans "Browse the ERPlora apps by category and turn on only the ones your business needs. They all share one database, one interface and one login." %}{% endblock %}
 {% block meta_robots %}{% if catalog_empty %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'public/store.css' %}">{% endblock %}
 

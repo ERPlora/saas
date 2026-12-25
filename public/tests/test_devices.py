@@ -23,7 +23,7 @@ from public.tests.template_messages import template_messages
 pytestmark = pytest.mark.django_db
 
 TEMPLATE = Path(settings.BASE_DIR) / "public" / "templates" / "public" / "devices" / "index.html"
-PATH = "/devices/"
+PATH = "/en/devices/"
 STORE_HOSTS = ("amazon.es", "pccomponentes.com", "aliexpress.com")
 MICROSOFT_STORE_ID = "9P5C0XP1GS69"
 
@@ -541,7 +541,7 @@ def test_the_menu_links_the_page_between_apps_and_pricing(client):
     html = page(client, "/")
     navbar = html[html.index("<nav") : html.index("</nav>")]
 
-    assert navbar.index('href="/apps/"') < navbar.index(f'href="{PATH}"') < navbar.index('href="/pricing/"')
+    assert navbar.index('href="/en/apps/"') < navbar.index(f'href="{PATH}"') < navbar.index('href="/en/pricing/"')
 
 
 def test_the_footer_links_the_page_in_the_product_column(client):
@@ -552,7 +552,7 @@ def test_the_footer_links_the_page_in_the_product_column(client):
 
 
 def test_the_app_page_links_its_hardware_block_to_the_devices_page(client):
-    html = page(client, "/app/")
+    html = page(client, "/en/app/")
     hardware = html[html.index('id="hardware"') :]
 
     assert f'href="{PATH}"' in hardware[: hardware.index("</section>")]

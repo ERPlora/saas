@@ -9,7 +9,7 @@ from public.tests.pricing_pages import html_of
 
 SYMBOL_FIRST = re.compile(r"(?:€|&euro;)\s*\d[\d.,]*")
 SYMBOL_LAST = re.compile(r"\d[\d.,]*\s*(?:€|&euro;)")
-PAGES = ["/", "/pricing/", "/pricing/starter/", "/collaborate/"]
+PAGES = ["/", "/en/pricing/", "/en/pricing/starter/", "/en/collaborate/"]
 
 
 @pytest.fixture
@@ -29,9 +29,9 @@ def test_a_page_writes_its_amounts_in_its_language(client, selling, path, langua
 
 @pytest.mark.parametrize(("language", "price"), [("en", "€1,029.90"), ("es", "1.029,90\xa0€")])
 def test_a_price_is_written_with_its_thousands_grouped(client, selling, language, price):
-    assert price in html_of(client, "/pricing/", language)
+    assert price in html_of(client, "/en/pricing/", language)
 
 
 @pytest.mark.parametrize(("language", "free"), [("en", ">€0<"), ("es", ">0\xa0€<")])
 def test_a_whole_price_is_written_without_its_cents(client, selling, language, free):
-    assert free in html_of(client, "/pricing/", language)
+    assert free in html_of(client, "/en/pricing/", language)

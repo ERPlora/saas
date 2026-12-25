@@ -1,4 +1,6 @@
-"""Push the public sitemap URLs to IndexNow. Safe to run repeatedly (it is a ping).
+"""Tell IndexNow which public sitemap URLs are new, changed or gone since the last batch it accepted.
+
+Safe to run repeatedly: a run with nothing changed calls nobody.
 
 Only with PUBLIC_INDEXING_ENABLED: otherwise nothing is announced to a search engine,
 and asking for it is an error, not a quiet no-op.
@@ -15,7 +17,10 @@ from public import indexnow
 
 
 class Command(BaseCommand):
-    help = "Submit the public sitemap URLs to IndexNow (Bing, Yandex). No-op without INDEXNOW_KEY."
+    help = (
+        "Submit to IndexNow (Bing, Yandex) the public sitemap URLs that are new, changed or gone since the last "
+        "accepted submission. No-op without INDEXNOW_KEY."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -36,15 +41,19 @@ class Command(BaseCommand):
             raise CommandError(
                 f"IndexNow: nothing submitted for {host}: {error}"
             ) from None
-        if count:
-            self.stdout.write(
-                self.style.SUCCESS(f"IndexNow: {count} URLs submitted for {host}")
-            )
-        else:
+        if count is None:
             # Not an error exit: no key is a legitimate state (development), and the reason is in
             # the log. But it must never look like success.
             self.stdout.write(
                 self.style.WARNING(
                     f"IndexNow: nothing submitted for {host}, see the log"
                 )
+            )
+        elif count:
+            self.stdout.write(
+                self.style.SUCCESS(f"IndexNow: {count} URLs submitted for {host}")
+            )
+        else:
+            self.stdout.write(
+                f"IndexNow: no page changed on {host} since the last submission, nothing submitted"
             )

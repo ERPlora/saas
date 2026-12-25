@@ -43,12 +43,16 @@ _QUESTION_RE = re.compile(r"^###\s+(.+?)\s*$", re.MULTILINE)
 
 @dataclass(frozen=True)
 class Guide:
-    """A guide: its file name, its route in each language (``gettext``) and the days it was published and updated."""
+    """A guide: its file name, its route in each language (``gettext``) and the days it was published and updated.
+
+    One whose title ``names_competitors`` is listed in the index of guides, never on the home.
+    """
 
     id: str
     route: str
     published: date
     updated: date
+    names_competitors: bool = False
 
     @property
     def route_name(self) -> str:
@@ -90,6 +94,28 @@ GUIDES: tuple[Guide, ...] = (
         _("guides/how-to-compare-hospitality-pos/"),
         date(2026, 12, 20),
         date(2026, 12, 20),
+    ),
+    Guide("free-bar-pos", _("guides/free-bar-pos-verifactu/"), date(2026, 12, 24), date(2026, 12, 24)),
+    Guide(
+        "revo-agora-alternatives",
+        _("guides/revo-agora-alternatives/"),
+        date(2026, 12, 24),
+        date(2026, 12, 24),
+        names_competitors=True,
+    ),
+    Guide(
+        "booksy-fresha-alternatives",
+        _("guides/booksy-fresha-alternatives/"),
+        date(2026, 12, 24),
+        date(2026, 12, 24),
+        names_competitors=True,
+    ),
+    Guide(
+        "holded-alternative-pos",
+        _("guides/holded-alternative-pos/"),
+        date(2026, 12, 24),
+        date(2026, 12, 24),
+        names_competitors=True,
     ),
 )
 

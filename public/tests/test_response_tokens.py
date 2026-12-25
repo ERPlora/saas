@@ -16,7 +16,7 @@ import pytest
 
 pytestmark = pytest.mark.django_db
 
-PATH = "/compliance/"
+PATH = "/en/compliance/"
 WORD = "SdI"
 CSRF_INPUT = re.compile(r'name="csrfmiddlewaretoken" value="([^"]+)"')
 HEADER_NONCE = re.compile(r"'nonce-([^']+)'")

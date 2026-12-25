@@ -429,3 +429,139 @@ def test_robots_txt_keeps_crawlers_out_of_the_attachments():
     from public.crawlers import private_prefixes
 
     assert "/whatsapp/" in private_prefixes()
+
+
+#: What a browser asks for when a person opens a link in a new tab.
+BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+SPANISH, ENGLISH = "es-ES,es;q=0.9", "en-US,en;q=0.9"
+HEADING = {SPANISH: "No se puede abrir este adjunto", ENGLISH: "This attachment cannot be opened"}
+
+
+def open_in_browser(client, row_or_id, language=SPANISH):
+    ref = row_or_id.id if isinstance(row_or_id, Delivery) else row_or_id
+    return client.get(
+        f"/whatsapp/media/{ref}", HTTP_HOST="localhost", HTTP_ACCEPT=BROWSER, HTTP_ACCEPT_LANGUAGE=language
+    )
+
+
+def page_text(response) -> str:
+    import html
+
+    assert response["Content-Type"].startswith("text/html")
+    return html.unescape(response.content.decode())
+
+
+def meta_no_longer_has_it():
+    respx.get(f"{GRAPH}/{MEDIA_ID}").mock(
+        return_value=httpx.Response(
+            400, json={"error": {"message": "Unsupported get request.", "type": "GraphMethodException", "code": 100}}
+        )
+    )
+
+
+def metas_permission_expired():
+    respx.get(f"{GRAPH}/{MEDIA_ID}").mock(
+        return_value=httpx.Response(
+            401, json={"error": {"message": "Error validating access token", "type": "OAuthException", "code": 190}}
+        )
+    )
+
+
+def meta_unreachable():
+    respx.get(f"{GRAPH}/{MEDIA_ID}").mock(side_effect=httpx.ConnectError("down"))
+
+
+#: case → (status, what Meta does, code, the sentence in English, in Spanish).
+REFUSALS = {
+    "gone": (
+        404, meta_no_longer_has_it, "whatsapp.media_not_found",
+        "This attachment is not available.", "Este adjunto no está disponible.",
+    ),
+    "reconnect": (
+        409, metas_permission_expired, "whatsapp.reconnect_needed",
+        "WhatsApp needs connecting again to open attachments.",
+        "Hay que volver a conectar WhatsApp para abrir los adjuntos.",
+    ),
+    "unavailable": (
+        502, meta_unreachable, "whatsapp.media_unavailable",
+        "Meta could not hand over this attachment now. Try again later.",
+        "Meta no ha podido entregar este adjunto ahora. Inténtalo más tarde.",
+    ),
+}
+
+
+@pytest.mark.parametrize("language", [SPANISH, ENGLISH])
+@pytest.mark.parametrize("case", list(REFUSALS))
+@respx.mock
+def test_a_person_reads_why_an_attachment_cannot_be_opened_on_a_page_in_their_language(
+    client, number, business, owner, case, language
+):
+    status, meta_does, code, english, spanish = REFUSALS[case]
+    meta_does()
+    row = attachment(business)
+    client.force_login(owner)
+
+    response = open_in_browser(client, row, language)
+
+    assert response.status_code == status
+    text = page_text(response)
+    assert f"<h1>{HEADING[language]}</h1>" in text
+    assert (spanish if language == SPANISH else english) in text
+    assert code not in text
+    assert "no-store" in response["Cache-Control"]
+
+
+@pytest.mark.parametrize("ref", ["0199e7c2-0000-7000-8000-000000000999", "not-a-uuid"])
+def test_an_unknown_attachment_opened_in_a_browser_is_the_same_page(client, number, business, owner, ref):
+    client.force_login(owner)
+
+    response = open_in_browser(client, ref)
+
+    assert response.status_code == 404
+    assert "Este adjunto no está disponible." in page_text(response)
+
+
+def test_without_a_connected_number_a_browser_reads_it_in_spanish(client, whatsapp_on, business, owner):
+    row = attachment(business)
+    client.force_login(owner)
+
+    with respx.mock(assert_all_called=False) as router:
+        response = open_in_browser(client, row)
+
+    assert response.status_code == 409
+    assert "El negocio no tiene ningún número de WhatsApp conectado." in page_text(response)
+    assert not router.calls
+
+
+def test_a_browser_without_a_session_is_sent_to_sign_in_and_back_to_the_attachment(client, number, business):
+    row = attachment(business)
+
+    with respx.mock(assert_all_called=False) as router:
+        response = open_in_browser(client, row)
+
+    assert response.status_code == 302
+    assert response["Location"] == f"/launch?next=/whatsapp/media/{row.id}"
+    assert not router.calls
+
+
+@respx.mock
+def test_whoever_asks_for_json_still_gets_the_envelope(client, number, business, owner):
+    meta_no_longer_has_it()
+    row = attachment(business)
+    client.force_login(owner)
+
+    response = client.get(
+        f"/whatsapp/media/{row.id}", HTTP_HOST="localhost", HTTP_ACCEPT="application/json",
+        HTTP_ACCEPT_LANGUAGE=SPANISH,
+    )
+
+    assert (response.status_code, response["Content-Type"]) == (404, "application/json")
+    assert error_code(response) == "whatsapp.media_not_found"
+
+
+def test_whoever_asks_for_json_without_a_session_still_gets_401(client, number, business):
+    row = attachment(business)
+
+    response = client.get(f"/whatsapp/media/{row.id}", HTTP_HOST="localhost", HTTP_ACCEPT="application/json")
+
+    assert (response.status_code, error_code(response)) == (401, "unauthorized")

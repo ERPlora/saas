@@ -50,6 +50,8 @@ def test_a_signed_valid_code_returns_who_signs_in(client, code, ana):
         "user_id": str(ana.pk),
         "email": "ana@example.com",
         "name": "Ana García",
+        "first_name": "Ana",
+        "last_name": "García",
         "locale": "es",
         "role": "hub_employee",
     }
@@ -185,6 +187,8 @@ class TestHubAdminAudience:
             "user_id": str(platform_admin.pk),
             "email": "boss@erplora.com",
             "name": "boss@erplora.com",
+            "first_name": "",
+            "last_name": "",
             "locale": "en",
             "role": "platform_admin",
         }

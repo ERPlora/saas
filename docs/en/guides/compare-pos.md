@@ -24,7 +24,7 @@ A low monthly fee with paid add-ons can end up costing more than a higher fee th
 
 ## How do I check VeriFactu?
 
-Every ticket a bar issues with software must comply with VeriFactu, and the deadline set today is before 6 October 2028. Ask three things: whether the POS sends each record to the Tax Agency itself, whether that costs extra, and where its responsible declaration is published. The Tax Agency does not approve software, so a "certified" badge is not proof; the declaration is. Our [VeriFactu guide](/guides/what-is-verifactu/) has the official sources.
+Every ticket a bar issues with software must comply with VeriFactu, and the deadline set today is before 6 October 2028. Ask three things: whether the POS sends each record to the Tax Agency itself, whether that costs extra, and where its responsible declaration is published. The Tax Agency does not approve software, so a "certified" badge is not proof; the declaration is. Our [VeriFactu guide](/en/guides/what-is-verifactu/) has the official sources.
 
 ## Which hardware and card terminal will it need?
 
@@ -40,15 +40,15 @@ Ask in writing whether there is a minimum term or a penalty, whether the hardwar
 
 ## What are ERPlora's answers?
 
-Our answers to the questions above, checked on 20 December 2026. Prices and plan details are always the ones on the [pricing page](/pricing/).
+Our answers to the questions above, checked on 20 December 2026. Prices and plan details are always the ones on the [pricing page](/en/pricing/).
 
 | Criterion | What to ask | ERPlora |
 |---|---|---|
 | Price | Full monthly price for your case, VAT apart, and paid add-ons | Free plan without a card; paid plans priced per month without VAT, two months free when paying for the year |
-| VeriFactu | Does it send to the Tax Agency, at what cost, and where is the declaration? | Included in every plan, Free too; sends in the VERI\*FACTU mode; [public declaration](/legal/declaracion-responsable/) |
+| VeriFactu | Does it send to the Tax Agency, at what cost, and where is the declaration? | Included in every plan, Free too; sends in the VERI\*FACTU mode; [public declaration](/en/legal/declaracion-responsable/) |
 | Card payments | Linked terminal or your own, and which fees? | Your bank's terminal: the POS shows the amount and you confirm the payment |
-| Hardware | Standard or proprietary, bought or rented? | Android tablets with Android 7 or later and Google Play, Windows 10 or later or the browser; network receipt printers; see [devices](/devices/) |
-| Modules | Tables, kitchen, stock, reservations, invoicing: included or extra? | Apps you turn on from the [catalogue](/apps/), on the same data as the POS |
+| Hardware | Standard or proprietary, bought or rented? | Android tablets with Android 7 or later and Google Play, Windows 10 or later or the browser; network receipt printers; see [devices](/en/devices/) |
+| Modules | Tables, kitchen, stock, reservations, invoicing: included or extra? | Apps you turn on from the [catalogue](/en/apps/), on the same data as the POS |
 | Minimum term | Is there a minimum term or a penalty? | No minimum term; you cancel when you want |
 | Your data | Can you export it if you leave? | You can export it whenever you want while your business is active |
 

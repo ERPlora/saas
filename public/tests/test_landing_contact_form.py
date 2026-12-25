@@ -41,10 +41,10 @@ def test_a_valid_message_is_mailed_to_support_and_answers_with_a_redirect(
 ):
     settings.SUPPORT_EMAIL = "support@erplora.test"
 
-    response = submit(client, next="/contact/")
+    response = submit(client, next="/en/contact/")
 
     assert response.status_code == 302
-    assert response["Location"] == "/contact/#contacto"
+    assert response["Location"] == "/en/contact/#contacto"
     (sent,) = mail.outbox
     assert sent.to == ["support@erplora.test"]
     assert sent.from_email == settings.DEFAULT_FROM_EMAIL
@@ -115,15 +115,15 @@ def test_an_external_next_is_refused(client):
 
 
 def test_without_next_it_goes_back_to_the_referer(client):
-    response = client.post(SUBMIT, VALID, HTTP_REFERER="http://testserver/pricing/")
+    response = client.post(SUBMIT, VALID, HTTP_REFERER="http://testserver/en/pricing/")
 
-    assert response["Location"] == "http://testserver/pricing/#contacto"
+    assert response["Location"] == "http://testserver/en/pricing/#contacto"
 
 
 def test_an_anchor_already_in_next_is_not_doubled(client):
-    response = submit(client, next="/pricing/#faq")
+    response = submit(client, next="/en/pricing/#faq")
 
-    assert response["Location"] == "/pricing/#faq"
+    assert response["Location"] == "/en/pricing/#faq"
 
 
 def test_a_mail_failure_is_told_to_the_visitor_and_logged(client, monkeypatch, caplog):
@@ -268,7 +268,7 @@ def test_what_was_typed_is_escaped_when_it_comes_back(client):
 
 
 def test_the_collaborate_button_opens_the_form_on_its_topic(client):
-    html = html_of(client, "/collaborate/")
+    html = html_of(client, "/en/collaborate/")
 
     assert f'href="{CONTACT}?subject=collaborate"' in html
 
@@ -282,7 +282,7 @@ def test_a_known_topic_rides_with_the_form_and_names_the_mail(client):
 
 
 def test_the_security_button_opens_the_form_on_its_topic(client):
-    html = html_of(client, "/security/")
+    html = html_of(client, "/en/security/")
 
     assert f'href="{CONTACT}?subject=security"' in html
     submit(client, subject="security")

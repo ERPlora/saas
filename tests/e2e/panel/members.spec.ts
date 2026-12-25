@@ -357,7 +357,7 @@ test.describe('members', () => {
     expect(errors).toEqual([]);
   });
 
-  test('after a hand-over, whoever still pays is not removed: «Remove» says what to do first', async ({
+  test('after a hand-over, whoever Stripe still bills is not removed: «Remove» says what to do first; on Free they go', async ({
     page,
     browser,
   }) => {
@@ -379,6 +379,20 @@ test.describe('members', () => {
     await signIn(carlos.request, panelAccount('carlos'));
     const accepted = await apiPost(carlos.request, '/api/hubs/ownership/accept', { id: transfer });
     expect(accepted.status(), await accepted.text()).toBe(200);
+    // Its plan is still billed to the old owner's card until its paid period ends, as Stripe's webhook leaves it.
+    await djangoPrintWarm(
+      [
+        'from datetime import timedelta',
+        'from django.utils import timezone',
+        'from hubs.models import BillingProfile, Hub',
+        'from hubs.schemas.subscriptions import SubscriptionApplyIn',
+        'from hubs.services import hub_callbacks, subscription_sync',
+        `hub = Hub.objects.get(pk="${id}")`,
+        'BillingProfile.objects.filter(pk=hub.billing_profile_id).update(stripe_customer_id="cus_e2e_members")',
+        'now = timezone.now()',
+        'subscription_sync.subscription_apply(hub_callbacks.system_ctx_for(hub.id), SubscriptionApplyIn(hub_id=hub.id, plan="starter", billing_interval="month", status="active", stripe_customer_id="cus_e2e_members", stripe_subscription_id="sub_e2e_members", current_period_start=now - timedelta(days=10), current_period_end=now + timedelta(days=20), cancel_at_period_end=True))',
+      ].join('\n'),
+    );
 
     // The new owner's «Remove» on the old one, now an admin: refused in the dialog, which stays open.
     const oldOwner = (await membersOf(carlos, id)).rows.find((one) => one.email === 'e2e-several@example.com');
@@ -411,6 +425,19 @@ test.describe('members', () => {
     const refused = await apiPost(carlos.request, '/api/hubs/members/remove', { id: oldOwner.id });
     expect(refused.status()).toBe(409);
     expect(((await refused.json()) as { error: { code: string } }).error.code).toBe('hubs.member_pays');
+
+    // The paid period ends (Stripe's `customer.subscription.deleted`): back on Free, nothing is billed to anybody, and
+    // the old owner goes like anybody else, although the payer made with the business is still theirs.
+    await djangoPrintWarm(
+      ['from billing.services import subscription_webhooks', 'print(subscription_webhooks.subscription_deleted({"id": "sub_e2e_members"}))'].join('\n'),
+    );
+    await carlos.reload();
+    await rowAction(carlos, 'members', oldOwner.id, 'remove');
+    await carlos.getByTestId('remove-dialog-submit').click();
+    await expect(dialog).toBeHidden();
+    await expect(carlos.getByTestId('members-row').filter({ hasText: 'e2e-several@example.com' })).toHaveCount(0);
+    await carlos.screenshot({ path: shot('HUBS-F27-old-owner-removed-on-free-1440') });
+    expect((await membersOf(carlos, id)).rows.map((one) => one.email)).not.toContain('e2e-several@example.com');
 
     await context.close();
     expect(carlosErrors).toEqual([]);

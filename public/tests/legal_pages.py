@@ -11,11 +11,11 @@ ROOT = Path(settings.BASE_DIR)
 LEGAL_TEMPLATES = ROOT / "public" / "templates" / "public" / "legal"
 
 PAGES = {
-    "public:privacy": "/legal/privacy/",
-    "public:cookies": "/legal/cookies/",
-    "public:legal_notice": "/legal/legal-notice/",
+    "public:privacy": "/en/legal/privacy/",
+    "public:cookies": "/en/legal/cookies/",
+    "public:legal_notice": "/en/legal/legal-notice/",
     # It reads Plan (the trial of section 4).
-    "public:terms": "/legal/terms/",
+    "public:terms": "/en/legal/terms/",
 }
 
 

@@ -57,7 +57,7 @@ test('PUBLIC-F11 on a slow device, the mobile menu opens and closes even pressed
     expect(await page.evaluate(() => customElements.get('ion-button') === undefined), where).toBe(true);
 
   // The home, the door (its own policy, wider only on form-action) and the public 404: each renders the navbar and its nonce.
-  for (const path of ['/', '/demo/', '/pricing/no-such-plan/']) {
+  for (const path of ['/en/', '/en/demo/', '/en/pricing/no-such-plan/']) {
     await page.goto(path, { waitUntil: 'commit' });
     await menu.burger.click();
     await menu.isOpen(`${path} opened`);
@@ -66,7 +66,7 @@ test('PUBLIC-F11 on a slow device, the mobile menu opens and closes even pressed
   }
 
   // Each way out says it is closed; the two that leave the focus in the panel give it back to the burger.
-  await page.goto('/', { waitUntil: 'commit' });
+  await page.goto('/en/', { waitUntil: 'commit' });
   await menu.burger.click();
   await menu.isOpen('before Escape');
   await page.keyboard.press('Escape');
@@ -98,7 +98,7 @@ test('PUBLIC-F11 on a slow device, the mobile menu opens and closes even pressed
   await menu.burger.click();
   await menu.isOpen('before Tab');
   const stops = await panelLinks(page);
-  expect(stops, 'what the keyboard goes through').toEqual(expect.arrayContaining(['/features/', '/demo/', '/launch?tab=signup']));
+  expect(stops, 'what the keyboard goes through').toEqual(expect.arrayContaining(['/en/features/', '/en/demo/', '/launch?tab=signup']));
   await pressThrough(page, 'Tab', [...stops, 'close']);
   await pressThrough(page, 'Shift+Tab', [...stops].reverse().concat('close'));
   await page.keyboard.press('Escape');
@@ -109,9 +109,9 @@ test('PUBLIC-F11 on a slow device, the mobile menu opens and closes even pressed
   await menu.burger.click();
   await menu.isOpen('before a link');
   await expect(menu.panel.locator('[href="/launch?tab=signup"]')).toBeVisible();
-  await expect(menu.panel.locator('[href="/demo/"]')).toBeVisible();
+  await expect(menu.panel.locator('[href="/en/demo/"]')).toBeVisible();
   await page.screenshot({ path: join(ARTIFACTS, 'PUBLIC-G51-menu-before-the-script-375x667.png'), animations: 'disabled' });
-  await menu.panel.locator('a[href="/features/"]').click();
+  await menu.panel.locator('a[href="/en/features/"]').click();
   await expect(page).toHaveURL(/\/features\/$/);
   await menu.isClosed('the page the link led to');
   await scriptHasNotRun('after every press');
@@ -135,9 +135,9 @@ test('PUBLIC-F11 on a slow phone, the buttons of the menu lead on even pressed b
 
   for (const [button, destination] of [
     ['[href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
-    ['[href="/demo/"]', /\/demo\/$/],
+    ['[href="/en/demo/"]', /\/demo\/$/],
   ] as const) {
-    await page.goto('/pricing/', { waitUntil: 'commit' });
+    await page.goto('/en/pricing/', { waitUntil: 'commit' });
     await menu.burger.click();
     await menu.isOpen(button);
     // The control: the page's script has really not run, so nothing but the HTML can lead anywhere.
@@ -158,7 +158,7 @@ test('PUBLIC-F11 once the page script has run, one press opens the mobile menu a
 
   // public.ts is a module with no `async`: it has run by DOMContentLoaded. A second binding of the burger would
   // answer the same press again and close what it opened, which only shows once the script is there.
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/en/', { waitUntil: 'domcontentloaded' });
   expect(await page.evaluate(() => customElements.get('ion-button') !== undefined)).toBe(true);
 
   await menu.burger.click();
@@ -197,13 +197,13 @@ test('PUBLIC-F11 with the mobile menu open, Tab goes round inside it and the pag
   await page.setViewportSize({ width: 375, height: 667 });
   const clean = await watch(page);
   const menu = mobileMenu(page);
-  await page.goto('/');
+  await page.goto('/en/');
   const behind = page.locator('footer a[href]').first();
 
   await menu.burger.click();
   await menu.isOpen('opened');
   const links = await panelLinks(page);
-  expect(links, 'what the panel is for').toEqual(expect.arrayContaining(['/features/', '/demo/', '/launch?tab=signup']));
+  expect(links, 'what the panel is for').toEqual(expect.arrayContaining(['/en/features/', '/en/demo/', '/launch?tab=signup']));
 
   // Two whole rounds forward, from the close button that opening focused, and one back.
   await pressThrough(page, 'Tab', [...links, 'close', ...links, 'close']);

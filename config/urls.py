@@ -222,15 +222,14 @@ urlpatterns = [
     # The public web's switcher and its files for machines, at one address.
     path("", include(unprefixed_urlpatterns)),
     # Its pages (public/urls.py, namespace `public`) and its cookie consent, whose third-party URL names have no
-    # namespace (its templates reverse them so), at an address per language: English without a prefix, Spanish
-    # under /es/ (public/i18n.py).
+    # namespace (its templates reverse them so), at an address per language, every one prefixed: /en/ and /es/
+    # (public/i18n.py).
     *i18n_patterns(
         path("cookies/", include("cookie_consent.urls")),
         path("", include("public.urls")),
         # `home` is the project-wide name of `/` (the public web's navbar, footer and error pages): the landing,
         # `public:home`, answers `/` from the include above, so this line only names it.
         path("", landing.home, name="home"),
-        prefix_default_language=False,
     ),
     # Last: every other path, save one that names a file (/favicon.ico, /wp-login.php), which is a plain 404.
     re_path(spa_route(NON_SPA_PREFIXES), spa, name="spa"),

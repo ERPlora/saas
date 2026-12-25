@@ -100,6 +100,8 @@ class TestRedeemCode:
             user_id=str(member.pk),
             email="ana@example.com",
             name="Ana García",
+            first_name="Ana",
+            last_name="García",
             locale="es",
             role="hub_manager",
         )
@@ -199,10 +201,9 @@ class TestRedeemCode:
             first_name="", last_name=""
         )
 
-        assert (
-            hub_jump.redeem_code(hub_jump.issue_code(member, "a"), "a").name
-            == "ana@example.com"
-        )
+        identity = hub_jump.redeem_code(hub_jump.issue_code(member, "a"), "a")
+
+        assert (identity.name, identity.first_name, identity.last_name) == ("ana@example.com", "", "")
 
 
 class TestSeedDemoCustomer:
@@ -364,6 +365,8 @@ class TestHubAdminCode:
             user_id=str(platform_admin.pk),
             email="boss@erplora.com",
             name="Bo Ss",
+            first_name="Bo",
+            last_name="Ss",
             locale="en",
             role="platform_admin",
         )

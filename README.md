@@ -43,8 +43,9 @@ Solo lo que necesita el salto al Hub (PLAN-SAAS §2.1 y §3.1, pasos 4–6; PLAN
   las dos, `base/signing.signed_headers`), con `INTERNAL_SHARED_SECRET` o, durante una rotación, `INTERNAL_SHARED_SECRET_PREVIOUS`, ±300 s
   (`accounts/signing.py`, L1-A2). Sin `audience` es `hub-session` (un miembro entra en su hub);
   con `"hub-admin"` canjea el salto del personal al admin del Hub (ronda 13, PLAN §18). 200 →
-  `{user_id, email, name, locale, role}` (`hub_*` del miembro, o `platform_admin`/`platform_support`
-  con `hub-admin`); 401 `unauthorized`; 400 `invalid_code` (también si `hub` no es un slug válido,
+  `{user_id, email, name, first_name, last_name, locale, role}` (`name` es el nombre completo de la cuenta o, sin
+  él, su correo; `first_name` y `last_name`, los suyos por separado, vacíos si no los tiene; `hub_*` del miembro, o
+  `platform_admin`/`platform_support` con `hub-admin`); 401 `unauthorized`; 400 `invalid_code` (también si `hub` no es un slug válido,
   es reservado (salvo `erp`) o es `hubs`, o si el código es de la otra audiencia) o `invalid_request`.
 - **«Abrir en el admin del Hub»** (admin del SaaS, ronda 13, PLAN §18.1.6): en cada fila de
   `/admin/hubs/hubmember/` y en la página «Hubs» (`/admin/accounts/hubs/`, un hub por fila). El botón abre
@@ -180,14 +181,15 @@ solo cubre la contraseña):
   `/hub-login/?hub=…&next=…` sigue funcionando tras Google. «Confirma que eres tú» de una cuenta solo de
   Google es entrar otra vez con Google (el mismo redirect, de vuelta a la página).
 
-## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto, encendido en `prod` y `pre`)
+## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto, encendido en `prod`)
 
 Ioan, 2026-10-22: «siempre que hay un form hay que meter recaptcha», «que no se vea en la pantalla» y «límites en
 los registros de login para que no intenten sin parar». Vuelve reCAPTCHA, que ADR-0154 había retirado: ahora
 **reCAPTCHA Enterprise por puntuación**, sin casilla ni puzle.
 
 **reCAPTCHA nace APAGADO** (`RECAPTCHA_ENABLED` vale `False` por defecto) y se enciende por entorno: hoy está
-encendido en `prod` y en `pre` y apagado en local. Se suma al
+encendido en `prod` y apagado en `pre` y en local: la QA de `pre` entra con navegadores ocultos y desde
+servidores, que Google puntúa como programas. Se suma al
 WAF del ALB (`ERPlora/aws`), que frena el tráfico sospechoso en el borde, y a los **límites de intentos** (abajo,
 sin cambios), que frenan la fuerza bruta; no los sustituye.
 
@@ -379,8 +381,8 @@ sin `CACHE_KEY_PREFIX` o sin una de las otras tres, en `environment` o en `secre
 ese fichero, por entorno y por familia de tareas (`saas`, `saas-cron`, `saas-migrate` y `saas-worker`; `pre` no
 tiene `saas-cron`): `STRIPE_EXPECTED_MODE`, `PUBLIC_INDEXING_ENABLED`, `AEAT_PRODUCTION_ENABLED` y
 `PLATFORM_INVOICING_ENABLED` en todas, y en la web (`saas`) `MICROSOFT_STORE_APP_ID`, `WHATSAPP_WEBHOOK_OVERRIDE_URL`
-(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp), `RECAPTCHA_ENABLED` (en `prod` y `pre`: la
-comprobación de reCAPTCHA de los formularios públicos) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar
+(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp), `RECAPTCHA_ENABLED` (`true` en `prod` y
+`false` en `pre`: la comprobación de reCAPTCHA de los formularios públicos) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar
 uno es cambiar el fichero y desplegar. `CACHE_KEY_PREFIX`, las direcciones y los
 secretos siguen en `ERPlora/aws`. El despliegue (`ecs_deploy.py`, con `.github/scripts/app_env.py`) lee el
 fichero **del commit que despliega** y, antes de registrar nada, rechaza:
@@ -449,6 +451,35 @@ anterior: `gh workflow run rollback.yml --repo ERPlora/saas --ref pre -f environ
 `-f confirm_protected=PLATFORM_INVOICING_ENABLED=false`, por ejemplo). Una ejecución manual tiene que nombrar el entorno de su rama, y
 las releases solo se redespliegan en prod (`.github/scripts/deploy-env.sh`). prod y pre no se esperan entre
 sí: el grupo de concurrencia es por rama.
+
+**Desplegar desde el Mac.** Cuando las máquinas de GitHub no arrancan los trabajos (el presupuesto de Actions de la
+organización, agotado), `.github/scripts/local_deploy.py` hace el mismo despliegue que `deploy.yml`, con los mismos
+scripts y las mismas guardas:
+
+```bash
+python3 .github/scripts/local_deploy.py prod --dry-run   # ensayo: dice qué haría y qué lo impide, sin escribir nada
+python3 .github/scripts/local_deploy.py prod             # la cabeza de main en producción, con su release
+python3 .github/scripts/local_deploy.py pre              # la cabeza de pre en pre.erplora.com
+```
+
+- **Qué necesita:** `git`, `gh` con la sesión iniciada, Docker en marcha y el perfil de la CLI de AWS del entorno,
+  `local-deploy-saas` (prod) o `local-deploy-saas-pre`. Cómo se crean los dos perfiles, en
+  [`docs/local-deploy.md` de `ERPlora/aws`](https://github.com/ERPlora/aws/blob/main/docs/local-deploy.md). Cada uno
+  tiene los permisos del rol con el que GitHub despliega ese entorno, y ninguno más. La sesión se llama
+  `deploy-<commit>`, que es lo que enseña CloudTrail.
+- **Qué despliega:** un commit que ya está en `origin/main` (prod) o en `origin/pre` (pre), en un clon limpio que borra
+  al acabar; nada de la copia local entra. Tras el entorno se puede nombrar un commit anterior de la rama. Las variables
+  del repo las lee de GitHub en el momento.
+- **Las pruebas:** igual que el workflow, no despliega un commit sin el check `test / test` en verde. El que entra por la
+  cola de fusión ya lo trae. Si falta, se crea una rama en ese commit, `ci.yml` lo prueba en los runners propios y, en
+  verde, la rama se borra. El propio aviso da la orden que la crea.
+- **Un despliegue cada vez:** no empieza si en GitHub corre un despliegue o una vuelta atrás de esa rama, ni si en el Mac
+  ya hay otro del mismo entorno. GitHub no ve el del Mac: mientras dure, no se lanza ninguno allí.
+- **Congelar:** con `deploy.yml` desactivado en GitHub tampoco se despliega desde el Mac.
+- **Un ajuste protegido** de `deploy/app-env.json` se confirma con `--confirm-protected VAR=valor`, como en `deploy.yml`.
+- **Cuando falla,** sale con un código distinto de cero y la línea `::error::` dice en qué paso. Se puede repetir: la
+  imagen que ya está en ECR y la release del commit se conservan. Volver a una release o a la revisión anterior sigue
+  siendo de `deploy.yml` y `rollback.yml`.
 
 **Guarda de entorno.** `ecs_deploy.py` y `ecs_rollback.py` solo copian o restauran revisiones con la etiqueta
 `Environment=<entorno>` y los roles `erplora-<entorno>-*`; si no, fallan sin registrar ni cambiar nada (el rol

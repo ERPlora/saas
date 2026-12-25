@@ -48,7 +48,7 @@ from public.tests.pages import address
 pytestmark = pytest.mark.django_db(transaction=True)
 
 HOST = "localhost:8001"
-PAGE = "/pricing/"
+PAGE = "/en/pricing/"
 PANEL_READ = "/api/accounts/preferences"
 PREFERENCES_UPDATE = "accounts.preferences.update"
 PROFILE_UPDATE = "accounts.profile.update"

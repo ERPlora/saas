@@ -39,7 +39,7 @@ SETTINGS = {
         "saas": {
             **POLICIES_PRE,
             "MICROSOFT_STORE_APP_ID": "9P5C0XP1GS69",
-            "RECAPTCHA_ENABLED": "true",
+            "RECAPTCHA_ENABLED": "false",
             "WHATSAPP_WEBHOOK_OVERRIDE_URL": PRE_WEBHOOK,
         },
         "saas-migrate": dict(POLICIES_PRE),
@@ -99,6 +99,12 @@ class TheFileOfTheRepository(unittest.TestCase):
     def test_deploy_app_env_json_passes_every_check(self):
         text = (REPO / "deploy" / "app-env.json").read_text()
         self.assertEqual(app_env.file_errors(json.loads(text)), [])
+
+    def test_recaptcha_checks_the_forms_in_production_and_not_in_pre(self):
+        # QA drives pre from hidden browsers and servers, which reCAPTCHA scores as bots.
+        data = json.loads((REPO / "deploy" / "app-env.json").read_text())
+        self.assertEqual(data["prod"]["saas"]["RECAPTCHA_ENABLED"], "true")
+        self.assertEqual(data["pre"]["saas"]["RECAPTCHA_ENABLED"], "false")
 
     def test_the_settings_of_these_tests_pass_every_check(self):
         self.assertEqual(app_env.file_errors(settings()), [])

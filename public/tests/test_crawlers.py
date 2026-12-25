@@ -142,7 +142,7 @@ def test_is_private_needs_the_path_or_the_spa_route(rf):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("spa_manifest")
 @pytest.mark.parametrize(
-    "path", ["/", "/features/", "/robots.txt", "/llms.txt", "/sitemap.xml", "/login", "/accounts/login/"]
+    "path", ["/en/", "/es/", "/en/features/", "/robots.txt", "/llms.txt", "/sitemap.xml", "/login", "/accounts/login/"]
 )
 def test_disabled_indexing_marks_every_response_noindex(client, settings, path):
     """Disabling indexing protects even public pages, regardless of the metric label."""

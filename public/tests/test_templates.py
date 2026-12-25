@@ -17,6 +17,7 @@ from django.urls import NoReverseMatch, reverse
 
 from accounts.adapters import SPA_LOGIN
 from accounts.handoff import LAUNCHER
+from public import identity
 from public.sitemaps import SITEMAPS
 from public.tests.conftest import PUBLIC_CSS, PUBLIC_JS, without_tokens
 from public.tests.pages import address
@@ -126,8 +127,6 @@ def test_pages_can_fill_the_seo_blocks():
         "og_title",
         "og_description",
         "og_image",
-        "twitter_title",
-        "twitter_description",
         "twitter_image",
         "canonical_url",
         "hreflang",
@@ -270,7 +269,7 @@ def test_no_public_page_carries_the_pre_launch_strip(client, language):
     """ERPlora is on sale: no page of the public web says it is a preview in development."""
     client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
     pages = [(address(location, language), 200) for location in sitemap_locations()]
-    pages += [(reverse("test_public_page"), 200), (address("/pricing/no-such-plan/", language), 404)]
+    pages += [(reverse("test_public_page"), 200), (address("/en/pricing/no-such-plan/", language), 404)]
 
     offenders = []
     for location, status in pages:
@@ -466,8 +465,12 @@ def names_a_route(href: str) -> bool:
 def test_navbar_and_footer_link_only_to_routes_that_exist():
     """Nothing points at a page that does not exist. An internal link is a `{% url %}` or the name of a route (the
     ``href`` of a ``{% button %}``), or a page of the SPA: its launcher or its sign-in. The support chat is an
-    external address that comes from the settings."""
+    external address that comes from the settings, and each official profile one of ``public.identity``."""
     assert settings.SUPPORT_WHATSAPP_URL.startswith("https://")
+    assert all(url.startswith("https://") for url in identity.OFFICIAL_PROFILES.values())
+    external = {"{{ SUPPORT_WHATSAPP_URL }}"} | {
+        f"{{{{ OFFICIAL_PROFILES.{network} }}}}" for network in identity.OFFICIAL_PROFILES
+    }
     for name in ("navbar.html", "nav_links.html", "footer.html", "footer_links.html"):
         source = without_comments(
             (PUBLIC_TEMPLATES / "public" / "partials" / name).read_text(
@@ -477,7 +480,7 @@ def test_navbar_and_footer_link_only_to_routes_that_exist():
         for href in re.findall(r'href="([^"]*)"', source):
             assert (
                 href.startswith(("{% url ", "mailto:", "https://", "{% static "))
-                or href in (LAUNCHER, SPA_LOGIN, "{{ SUPPORT_WHATSAPP_URL }}")
+                or href in (LAUNCHER, SPA_LOGIN, *external)
                 or names_a_route(href)
             ), f"{name}: {href}"
 

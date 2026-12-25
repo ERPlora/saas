@@ -9,11 +9,11 @@ from django.test import Client
 from accounts.queries.hub_links import hub_start_url
 from public.tests.pages import address
 
-DOOR = "/demo/"
-START = "/demo/start/"
-ENTER = "/demo/enter/"
-STATUS = "/demo/status/"
-TRY = "/try/"
+DOOR = "/en/demo/"
+START = "/en/demo/start/"
+ENTER = "/en/demo/enter/"
+STATUS = "/en/demo/status/"
+TRY = "/en/try/"
 DEMO_SLUG = re.compile(r"demo-[0-9a-f]{8}")
 
 

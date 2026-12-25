@@ -124,7 +124,7 @@ class TestTheSpaPage:
 
         assert "stripe.com" not in response["Content-Security-Policy"]
 
-    @pytest.mark.parametrize("path", ["/", "/robots.txt"])
+    @pytest.mark.parametrize("path", ["/en/", "/robots.txt"])
     def test_the_public_web_admits_no_stripe_while_the_panel_does(self, client, path):
         """The public web charges nothing: its own policy never names Stripe."""
         public = client.get(path, HTTP_HOST=HOST)

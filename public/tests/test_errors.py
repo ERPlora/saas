@@ -52,10 +52,10 @@ def test_the_project_uses_the_public_error_pages():
 def test_an_unknown_page_answers_the_public_404(client, settings):
     settings.DEBUG = False
 
-    response = client.get("/pricing/nope/", HTTP_HOST=HOST)
+    response = client.get("/en/pricing/nope/", HTTP_HOST=HOST)
 
     assert response.status_code == 404
-    assert response.content.decode() == "not-found:/pricing/nope/"
+    assert response.content.decode() == "not-found:/en/pricing/nope/"
 
 
 @pytest.mark.django_db
@@ -98,7 +98,7 @@ def test_a_server_error_of_a_spa_page_answers_djangos_500(rf):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("error_templates")
 def test_a_server_error_answers_the_public_500(rf, ana):
-    request = rf.get("/pricing/")
+    request = rf.get("/en/pricing/")
     request.user = ana
 
     response = errors.server_error(request)
@@ -123,7 +123,7 @@ def test_an_api_server_error_answers_the_json_envelope(rf):
 def test_a_500_page_that_fails_to_render_still_answers_and_says_why(rf, caplog):
     """A broken 500 page must not turn into the server's bare error: a minimal page, and the
     failure in the log."""
-    request = rf.get("/pricing/")
+    request = rf.get("/en/pricing/")
 
     with patch.object(errors, "render", side_effect=TemplateSyntaxError("broken")):
         response = errors.server_error(request)
@@ -141,7 +141,7 @@ def test_the_minimal_500_speaks_the_visitors_language(rf):
     from django.utils import translation
 
     with translation.override("es"), patch.object(errors, "render", side_effect=TemplateSyntaxError("broken")):
-        html = errors.server_error(rf.get("/pricing/")).content.decode()
+        html = errors.server_error(rf.get("/en/pricing/")).content.decode()
 
     assert '<html lang="es">' in html
     assert "Algo ha fallado por nuestra parte" in html
@@ -201,7 +201,7 @@ def test_the_error_page_survives_a_connection_that_died_while_idle(
 ):
     def scenario(connection):
         _kill(connection)
-        return handler(_signed_in_request(rf, ana, "/pricing/nope/")).status_code
+        return handler(_signed_in_request(rf, ana, "/en/pricing/nope/")).status_code
 
     assert _in_a_worker_thread(scenario) == status
 
@@ -211,7 +211,7 @@ def test_the_error_page_survives_a_connection_that_died_while_idle(
 def test_the_error_page_does_not_keep_its_connection(rf, ana):
     def scenario(connection):
         errors.page_not_found(
-            _signed_in_request(rf, ana, "/pricing/nope/"), exception=None
+            _signed_in_request(rf, ana, "/en/pricing/nope/"), exception=None
         )
         return connection.connection is None
 
@@ -228,7 +228,7 @@ def test_the_error_page_does_query_the_database(rf, ana):
     def scenario(connection):
         with patch.object(errors, "_release_stale_connections"):
             errors.page_not_found(
-                _signed_in_request(rf, ana, "/pricing/nope/"), exception=None
+                _signed_in_request(rf, ana, "/en/pricing/nope/"), exception=None
             )
         return connection.connection is not None
 

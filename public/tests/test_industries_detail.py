@@ -253,14 +253,14 @@ def test_the_faq_names_the_business_type_it_is_answering_about(
     )
 
 
-@pytest.mark.parametrize("target", ["/pricing/", "/apps/", "/features/"])
+@pytest.mark.parametrize("target", ["/en/pricing/", "/en/apps/", "/en/features/"])
 def test_the_page_links_onward(client, salon, entry_plan, target):
     assert f'href="{target}' in _main(_page(client).content.decode()), (
         f"no internal link to {target} in the page's own content"
     )
 
 
-@pytest.mark.parametrize("target", ["/pricing/", "/apps/", "/features/"])
+@pytest.mark.parametrize("target", ["/en/pricing/", "/en/apps/", "/en/features/"])
 def test_each_onward_link_is_a_real_link_and_not_a_slot_that_does_not_exist(
     client, salon, entry_plan, target
 ):
@@ -295,16 +295,10 @@ def test_the_link_check_ignores_the_footer(client, salon, entry_plan):
     would pass on an untouched template if they read the whole document."""
     html = _page(client).content.decode()
 
-    assert 'href="/industries/"' in html[html.index("</main>") :], (
+    assert 'href="/en/industries/"' in html[html.index("</main>") :], (
         "the footer stopped linking to /industries/"
     )
-    assert 'href="/industries/"' not in _main(html)
-
-
-def test_the_new_copy_stays_pan_european(client, salon, entry_plan):
-    """Same contract as `TestTheyStayPanEuropean`, restated where the new copy is written so it
-    cannot be reintroduced by an FAQ answer or a link label."""
-    assert "verifactu" not in _page(client).content.decode().lower()
+    assert 'href="/en/industries/"' not in _main(html)
 
 
 def test_the_new_copy_is_translated_to_spanish(client, salon, entry_plan):
@@ -340,29 +334,29 @@ def test_the_translation_check_is_looking_at_a_string_that_can_change(
 
 def test_a_retired_code_is_sent_on_for_good_to_its_replacement(client, salon):
     """``peluqueria`` was folded into ``hair_salon``: an indexed URL keeps working."""
-    response = client.get("/industries/peluqueria/", HTTP_HOST=HOST)
+    response = client.get("/en/industries/peluqueria/", HTTP_HOST=HOST)
 
     assert response.status_code == 301
-    assert response["Location"] == "/industries/hair_salon/"
+    assert response["Location"] == "/en/industries/hair_salon/"
 
 
 def test_a_code_in_another_case_is_sent_to_the_canonical_url(client, salon):
-    response = client.get("/industries/Hair_Salon/", HTTP_HOST=HOST)
+    response = client.get("/en/industries/Hair_Salon/", HTTP_HOST=HOST)
 
     assert response.status_code == 301
-    assert response["Location"] == "/industries/hair_salon/"
+    assert response["Location"] == "/en/industries/hair_salon/"
 
 
 def test_an_unknown_or_inactive_business_type_is_a_404(client, sector):
     make_business_type("closed", sector=sector, is_active=False)
 
-    assert client.get("/industries/closed/", HTTP_HOST=HOST).status_code == 404
-    assert client.get("/industries/nope/", HTTP_HOST=HOST).status_code == 404
+    assert client.get("/en/industries/closed/", HTTP_HOST=HOST).status_code == 404
+    assert client.get("/en/industries/nope/", HTTP_HOST=HOST).status_code == 404
 
 
 def test_the_url_names_resolve():
-    assert reverse("public:industries_index") == "/industries/"
+    assert reverse("public:industries_index") == "/en/industries/"
     assert (
         reverse("public:industries_detail", kwargs={"slug": "hair_salon"})
-        == "/industries/hair_salon/"
+        == "/en/industries/hair_salon/"
     )

@@ -6,17 +6,17 @@ import { expect, test } from './public-test';
 import { captureAtEveryWidth, watch } from './public-web';
 
 const PAGES = [
-  { language: 'en', index: '/guides/', comparison: '/guides/how-to-compare-hospitality-pos/' },
+  { language: 'en', index: '/en/guides/', comparison: '/en/guides/how-to-compare-hospitality-pos/' },
   { language: 'es', index: '/es/guias/', comparison: '/es/guias/como-comparar-tpv-hosteleria/' },
 ];
 
 for (const { language, index, comparison } of PAGES) {
-  test(`the index leads to the six guides and the comparison reads whole (${language})`, async ({ page }) => {
+  test(`the index leads to the ten guides and the comparison reads whole (${language})`, async ({ page }) => {
     const clean = await watch(page);
     await page.goto(index);
 
     const cards = page.locator('main a.ep-feature-card');
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(10);
     await captureAtEveryWidth(page, { folder: 'guides', name: `index-${language}` });
 
     await page.locator(`main a[href="${comparison}"]`).click();

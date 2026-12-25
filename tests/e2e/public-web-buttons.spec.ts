@@ -34,24 +34,24 @@ test('PUBLIC-F11 on a slow device, the buttons of the public web lead on even pr
 
   // By their address alone: what is under test is that pressing it leads there, whatever the element is.
   const buttons: Array<[string, string, RegExp]> = [
-    ['/', 'nav.ep-navbar [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
-    ['/', 'nav.ep-navbar [href="/demo/"]', /\/demo\/$/],
-    ['/', 'section.hero-bg [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
-    ['/', 'section.hero-bg [href="/demo/"]', /\/demo\/$/],
-    ['/', 'section.hero-bg [href="/download/"]', /\/download\/$/],
-    ['/', '#planes [href="/launch?tab=signup"] >> nth=1', /\/launch\?tab=signup$/],
-    ['/', '.ep-cta-band [href="/demo/"]', /\/demo\/$/],
-    ['/pricing/', '.ep-pricing-card [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
-    ['/pricing/', '#more-capacity [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
-    ['/pricing/starter/', 'main [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
-    ['/pricing/no-such-plan/', 'main [href="/"]', /\/$/],
-    ['/industries/', 'main [href="/apps/"]', /\/apps\/$/],
-    ['/industries/hair_salon/', 'main [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
-    ['/features/', '.ep-cta-band [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
-    ['/updates/', '.ep-cta-band [href="/legal/terms/"]', /\/legal\/terms\/$/],
-    ['/collaborate/', 'main [href="/contact/?subject=collaborate"] >> nth=0', /\/contact\/\?subject=collaborate$/],
-    ['/download/', 'main [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
-    ['/app/', 'main [href="/pricing/"]', /\/pricing\/$/],
+    ['/en/', 'nav.ep-navbar [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
+    ['/en/', 'nav.ep-navbar [href="/en/demo/"]', /\/demo\/$/],
+    ['/en/', 'section.hero-bg [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
+    ['/en/', 'section.hero-bg [href="/en/demo/"]', /\/demo\/$/],
+    ['/en/', 'section.hero-bg [href="/en/download/"]', /\/download\/$/],
+    ['/en/', '#planes [href="/launch?tab=signup"] >> nth=1', /\/launch\?tab=signup$/],
+    ['/en/', '.ep-cta-band [href="/en/demo/"]', /\/demo\/$/],
+    ['/en/pricing/', '.ep-pricing-card [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
+    ['/en/pricing/', '#more-capacity [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
+    ['/en/pricing/starter/', 'main [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
+    ['/en/pricing/no-such-plan/', 'main [href="/en/"]', /\/$/],
+    ['/en/industries/', 'main [href="/en/apps/"]', /\/apps\/$/],
+    ['/en/industries/hair_salon/', 'main [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
+    ['/en/features/', '.ep-cta-band [href="/launch?tab=signup"] >> nth=0', /\/launch\?tab=signup$/],
+    ['/en/updates/', '.ep-cta-band [href="/en/legal/terms/"]', /\/legal\/terms\/$/],
+    ['/en/collaborate/', 'main [href="/en/contact/?subject=collaborate"] >> nth=0', /\/contact\/\?subject=collaborate$/],
+    ['/en/download/', 'main [href="/launch?tab=signup"]', /\/launch\?tab=signup$/],
+    ['/en/app/', 'main [href="/en/pricing/"]', /\/pricing\/$/],
   ];
   for (const [path, button, destination] of buttons) {
     await page.goto(path, { waitUntil: 'commit' });
@@ -64,7 +64,7 @@ test('PUBLIC-F11 on a slow device, the buttons of the public web lead on even pr
   }
 
   // Before the script it already looks like a button, and not like a text link: the stylesheet is enough.
-  await page.goto('/', { waitUntil: 'commit' });
+  await page.goto('/en/', { waitUntil: 'commit' });
   await expect(page.locator('section.hero-bg a.ep-button--large >> nth=0')).toHaveCSS('border-top-left-radius', '10px');
   expect(await page.evaluate(() => customElements.get('ion-button') === undefined)).toBe(true);
 
@@ -123,7 +123,7 @@ test('PUBLIC-F11 a button that is a real link looks and reacts exactly like an i
       };
     }, id);
 
-  await page.goto('/');
+  await page.goto('/en/');
   await page.waitForLoadState('domcontentloaded');
   await page.waitForFunction(() => customElements.get('ion-button') !== undefined);
   // On the solid band an outline button turns white: no ion-button is left there to compare it with.

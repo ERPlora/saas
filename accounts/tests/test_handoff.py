@@ -275,6 +275,59 @@ class TestTheStateOfTheJump:
         assert _hidden(response.content.decode(), "state") == STATE
 
 
+#: What a shared till of the hub adds to its jump: sign in again (OIDC's ``prompt=login``) and keep no session.
+TILL = {"prompt": "login", "device": "shared"}
+
+
+def _signed_in(client) -> bool:
+    return "_auth_user_id" in client.session
+
+
+class TestTheJumpFromASharedTill:
+    """Whoever enters a shared till of the hub with an account types their own credentials, and erplora.com keeps no
+    session in that browser once the code is on its way: the next person at the till finds nobody's account."""
+
+    def test_with_a_session_open_it_closes_it_and_asks_to_sign_in_again_without_a_code(self, client, member):
+        response = client.get(HUB_LOGIN, {"hub": "a", "next": "/demo/items", "state": STATE, **TILL})
+
+        assert response.status_code == 302
+        assert response.url == "/launch?next=" + quote(
+            f"/hub-login/?hub=a&next=%2Fdemo%2Fitems&state={STATE}&device=shared", safe="/"
+        )
+        assert not _signed_in(client)
+        assert not AuthExchangeCode.objects.exists()
+
+    def test_without_a_session_the_sign_in_comes_back_without_asking_again(self, client):
+        response = client.get(HUB_LOGIN, {"hub": "a", "next": "/", "state": STATE, **TILL})
+
+        assert response.url == "/launch?next=" + quote(
+            f"/hub-login/?hub=a&next=%2F&state={STATE}&device=shared", safe="/"
+        )
+
+    def test_once_signed_in_again_the_code_goes_to_the_hub_and_erplora_com_keeps_no_session(self, client, member):
+        asked = client.get(HUB_LOGIN, {"hub": "a", "next": "/", "state": STATE, **TILL})
+        client.force_login(member)
+
+        response = client.get(parse_qs(urlsplit(asked.url).query)["next"][0])
+
+        assert response.status_code == 200
+        assert _hidden(response.content.decode(), "state") == STATE
+        assert AuthExchangeCode.objects.get().user == member
+        assert not _signed_in(client)
+
+    def test_a_link_that_leads_to_no_hub_closes_no_session(self, client, member):
+        response = client.get(HUB_LOGIN, {"hub": "INVALID", "next": "/", "state": STATE, **TILL})
+
+        assert response.url == "/login/error?code=invalid_hub"
+        assert _signed_in(client)
+
+    def test_anywhere_else_erplora_com_keeps_its_session(self, client, member):
+        response = client.get(HUB_LOGIN, {"hub": "a", "next": "/", "state": STATE})
+
+        assert response.status_code == 200
+        assert _signed_in(client)
+
+
 class TestTheJumpToTheHubAdmin:
     """``audience=hub-admin``: the staff's «Open in the Hub admin», started at
     ``hubs.erplora.com/auth/login``, which sends the browser here with its ``state``. A one-time
