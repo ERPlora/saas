@@ -39,7 +39,7 @@
                         {% icon "mail-outline" css_class="text-2xl text-primary" %}
                     </div>
                     <div class="flex-1">
-                        <p class="text-sm mb-1 text-fg/60">{% trans "Email" %}</p>
+                        <p class="text-sm mb-1 text-muted">{% trans "Email" %}</p>
                         <p class="font-medium">{{ SUPPORT_EMAIL }}</p>
                     </div>
                 </a>
@@ -49,7 +49,7 @@
                         {% icon "logo-whatsapp" css_class="text-2xl text-success" %}
                     </div>
                     <div class="flex-1">
-                        <p class="text-sm mb-1 text-fg/60">{% trans "WhatsApp" %}</p>
+                        <p class="text-sm mb-1 text-muted">{% trans "WhatsApp" %}</p>
                         <p class="font-medium whitespace-nowrap">{{ SUPPORT_WHATSAPP_NUMBER }}</p>
                     </div>
                 </a>
@@ -58,7 +58,7 @@
             <ion-card>
                 <ion-card-content>
                     <h3 class="font-semibold mb-4">{% trans "Response time" %}</h3>
-                    <div class="flex flex-col gap-2 text-fg/60">
+                    <div class="flex flex-col gap-2 text-muted">
                         <div class="flex justify-between gap-4">
                             <span>{% trans "Email and contact form" %}</span>
                             <span class="text-right">{% blocktrans trimmed count n=SUPPORT_REPLY_HOURS with hours=SUPPORT_REPLY_HOURS|floatformat:"g" %}Within {{ hours }} business hour{% plural %}Within {{ hours }} business hours{% endblocktrans %}</span>

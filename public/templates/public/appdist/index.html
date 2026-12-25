@@ -88,7 +88,7 @@
                 </div>
                 <div>
                   <strong class="block mb-2">{% trans "Receipt printer" %}</strong>
-                  <p class="text-sm text-fg/60 m-0">{% trans "A network ESC/POS printer using Ethernet or Wi-Fi and TCP port 9100. Receipts, invoices, delivery notes, kitchen orders, barcode labels and the cash-up report." %}</p>
+                  <p class="text-sm text-muted m-0">{% trans "A network ESC/POS printer using Ethernet or Wi-Fi and TCP port 9100. Receipts, invoices, delivery notes, kitchen orders, barcode labels and the cash-up report." %}</p>
                 </div>
               </div>
 
@@ -98,7 +98,7 @@
                 </div>
                 <div>
                   <strong class="block mb-2">{% trans "Cash drawer" %}</strong>
-                  <p class="text-sm text-fg/60 m-0">{% trans "A compatible drawer connected to the assigned receipt printer's drawer port. It opens with the sale." %}</p>
+                  <p class="text-sm text-muted m-0">{% trans "A compatible drawer connected to the assigned receipt printer's drawer port. It opens with the sale." %}</p>
                 </div>
               </div>
 
@@ -108,7 +108,7 @@
                 </div>
                 <div>
                   <strong class="block mb-2">{% trans "Barcode scanner" %}</strong>
-                  <p class="text-sm text-fg/60 m-0">{% trans "Keyboard-style scanners type straight into the field, in the app and in the browser alike. Nothing to install and nothing to configure." %}</p>
+                  <p class="text-sm text-muted m-0">{% trans "Keyboard-style scanners type straight into the field, in the app and in the browser alike. Nothing to install and nothing to configure." %}</p>
                 </div>
               </div>
             </div>
@@ -116,7 +116,7 @@
             <div class="flex flex-wrap items-center justify-center gap-3 mt-6 pt-4">
               {% trans "Network only" as label %}
               {% include "public/components/status_pill.html" with tone="info" label=label dot=True only %}
-              <p class="text-sm text-fg/60 m-0">{% trans "USB and Bluetooth printer transport are not supported." %}</p>
+              <p class="text-sm text-muted m-0">{% trans "USB and Bluetooth printer transport are not supported." %}</p>
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
@@ -144,9 +144,9 @@
               <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-5 text-primary">
                 {% icon "logo-windows" size=24 %}
               </div>
-              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% trans "Windows 10 / 11 · x64" %}</p>
+              <p class="font-mono text-xs uppercase tracking-wider text-muted m-0 mb-2">{% trans "Windows 10 / 11 · x64" %}</p>
               <ion-card-title class="mb-3">Windows</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The usual choice for a fixed till workstation." %}</p>
+              <p class="text-sm text-muted m-0 mb-6">{% trans "The usual choice for a fixed till workstation." %}</p>
               {% if app_ms_store %}{% trans "Get it from Microsoft Store" as store_label %}{% else %}{% trans "Download the app" as store_label %}{% endif %}
               {% button href="public:app_download" arg="windows" label=store_label block=True start_icon="download-outline" extra_class="mt-auto" %}
             </ion-card-content>
@@ -157,9 +157,9 @@
               <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-5 text-primary">
                 {% icon "logo-tux" size=24 %}
               </div>
-              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% trans "x86_64 · AppImage" %}</p>
+              <p class="font-mono text-xs uppercase tracking-wider text-muted m-0 mb-2">{% trans "x86_64 · AppImage" %}</p>
               <ion-card-title class="mb-3">Linux</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "For a dedicated machine on your business network." %}</p>
+              <p class="text-sm text-muted m-0 mb-6">{% trans "For a dedicated machine on your business network." %}</p>
               {% button href="public:app_download" arg="linux" label=_("Download the app") fill="outline" block=True start_icon="download-outline" extra_class="mt-auto" %}
             </ion-card-content>
           </ion-card>
@@ -169,9 +169,9 @@
               <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-5 text-primary">
                 {% icon "logo-google-playstore" size=24 %}
               </div>
-              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% blocktrans with version=android_min_version %}Android {{ version }} or later{% endblocktrans %}</p>
+              <p class="font-mono text-xs uppercase tracking-wider text-muted m-0 mb-2">{% blocktrans with version=android_min_version %}Android {{ version }} or later{% endblocktrans %}</p>
               <ion-card-title class="mb-3">Android</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The same app, on an Android tablet or phone next to your printers." %}</p>
+              <p class="text-sm text-muted m-0 mb-6">{% trans "The same app, on an Android tablet or phone next to your printers." %}</p>
               {% comment %} Never «Download»: on Android the only channel is Play. While the
                  listing is under review the button says so instead of promising it, because the
                  destination is the page of /app/download/android/, not Play. {% endcomment %}

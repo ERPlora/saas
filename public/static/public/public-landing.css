@@ -31,10 +31,6 @@ body > main {
   flex: 1 0 auto;
 }
 
-.text-muted {
-  color: rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.6);
-}
-
 /* While the navbar's mobile panel is open the page behind it does not scroll. */
 html.ep-navbar-open,
 html.ep-navbar-open body {

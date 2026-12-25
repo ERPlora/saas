@@ -42,9 +42,9 @@
                 </div>
                 {% include "public/components/status_pill.html" with tone="success" label=available dot=True only %}
               </div>
-              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% trans "On your Android phone or tablet" %}</p>
+              <p class="font-mono text-xs uppercase tracking-wider text-muted m-0 mb-2">{% trans "On your Android phone or tablet" %}</p>
               <ion-card-title class="mb-3">{% trans "Open your hub in the browser" %}</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "Your hub has its own web address and it works in Chrome on Android, full size. Install it from Chrome's menu and it opens like an app, without the browser's bar. What you print there comes out through the device that has the app, next to your printers." %}</p>
+              <p class="text-sm text-muted m-0 mb-6">{% trans "Your hub has its own web address and it works in Chrome on Android, full size. Install it from Chrome's menu and it opens like an app, without the browser's bar. What you print there comes out through the device that has the app, next to your printers." %}</p>
               {% sign_up_url as sign_up %}
               {% button href=sign_up label=_("Create your free hub") block=True end_icon="lucide:arrow-right" icon_size=15 extra_class="mt-auto" %}
             </ion-card-content>
@@ -58,9 +58,9 @@
                 </div>
                 {% include "public/components/status_pill.html" with tone="success" label=available dot=True only %}
               </div>
-              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% trans "Windows 10 / 11 · x64" %}</p>
+              <p class="font-mono text-xs uppercase tracking-wider text-muted m-0 mb-2">{% trans "Windows 10 / 11 · x64" %}</p>
               <ion-card-title class="mb-3">{% trans "Install it on the till instead" %}</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "If what you need is the receipt printer and the cash drawer, the device that has to run the app is the one at the counter — not the phone in your pocket. The Windows build is published and free." %}</p>
+              <p class="text-sm text-muted m-0 mb-6">{% trans "If what you need is the receipt printer and the cash drawer, the device that has to run the app is the one at the counter — not the phone in your pocket. The Windows build is published and free." %}</p>
               {% button href="public:app_download" arg="windows" label=_("Download for Windows") fill="outline" block=True start_icon="download-outline" extra_class="mt-auto" %}
             </ion-card-content>
           </ion-card>
@@ -73,9 +73,9 @@
                 </div>
                 {% include "public/components/status_pill.html" with tone="success" label=available dot=True only %}
               </div>
-              <p class="font-mono text-xs uppercase tracking-wider text-fg/55 m-0 mb-2">{% trans "x86_64 · AppImage" %}</p>
+              <p class="font-mono text-xs uppercase tracking-wider text-muted m-0 mb-2">{% trans "x86_64 · AppImage" %}</p>
               <ion-card-title class="mb-3">{% trans "Or on a Linux machine" %}</ion-card-title>
-              <p class="text-sm text-fg/60 m-0 mb-6">{% trans "The same app, portable, for a dedicated machine on your business network. It prints and opens the drawer exactly like the Windows one." %}</p>
+              <p class="text-sm text-muted m-0 mb-6">{% trans "The same app, portable, for a dedicated machine on your business network. It prints and opens the drawer exactly like the Windows one." %}</p>
               {% button href="public:app_download" arg="linux" label=_("Download for Linux") fill="outline" block=True start_icon="download-outline" extra_class="mt-auto" %}
             </ion-card-content>
           </ion-card>
@@ -101,7 +101,7 @@
                 </div>
                 <div>
                   <strong class="block mb-2">{% trans "Updates that arrive on their own" %}</strong>
-                  <p class="text-sm text-fg/60 m-0">{% trans "An app installed from a file never updates itself. A till that stays two versions behind is a till that stops matching what your invoices have to say." %}</p>
+                  <p class="text-sm text-muted m-0">{% trans "An app installed from a file never updates itself. A till that stays two versions behind is a till that stops matching what your invoices have to say." %}</p>
                 </div>
               </div>
 
@@ -111,7 +111,7 @@
                 </div>
                 <div>
                   <strong class="block mb-2">{% trans "One signed identity" %}</strong>
-                  <p class="text-sm text-fg/60 m-0">{% trans "Every ERPlora install comes from the same signed listing, so you always know the app on your counter is ours and nobody else's." %}</p>
+                  <p class="text-sm text-muted m-0">{% trans "Every ERPlora install comes from the same signed listing, so you always know the app on your counter is ours and nobody else's." %}</p>
                 </div>
               </div>
 
@@ -121,7 +121,7 @@
                 </div>
                 <div>
                   <strong class="block mb-2">{% trans "This page becomes the listing" %}</strong>
-                  <p class="text-sm text-fg/60 m-0">{% trans "The day Google approves it, this same address takes you straight to Google Play. Any link or bookmark you already have keeps working — there is nothing for you to update." %}</p>
+                  <p class="text-sm text-muted m-0">{% trans "The day Google approves it, this same address takes you straight to Google Play. Any link or bookmark you already have keeps working — there is nothing for you to update." %}</p>
                 </div>
               </div>
             </div>

@@ -503,7 +503,7 @@ async function keepTheModule(module: SaleModule): Promise<void> {
   font-weight: 400;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: color-mix(in oklch, var(--ion-text-color) 60%, transparent);
+  color: var(--ep-text-muted);
 }
 .section-intro {
   margin: 4px 0 0;

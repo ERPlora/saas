@@ -54,7 +54,7 @@
 .foot {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 11px;
-  color: color-mix(in oklch, var(--ion-text-color) 45%, transparent);
+  color: var(--ep-text-muted);
   text-align: center;
   text-transform: none;
 }
@@ -104,7 +104,7 @@
 }
 .pill.off {
   background: color-mix(in oklch, var(--ion-text-color) 8%, transparent);
-  color: color-mix(in oklch, var(--ion-text-color) 55%, transparent);
+  color: var(--ep-text-muted);
 }
 /* Recovery codes are read and copied by hand: monospaced, open tracking, one per line. */
 .recovery-codes {
