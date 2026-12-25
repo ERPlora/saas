@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from public.tests.template_pages import PUBLIC_STATIC, PUBLIC_TEMPLATES, get_page, region
 
-pytestmark = pytest.mark.urls("public.tests.urls")
+pytestmark = [pytest.mark.urls("public.tests.urls"), pytest.mark.usefixtures("english_visitor")]
 
 
 # --- The cookie banner and the cookie settings page -------------------------------------------

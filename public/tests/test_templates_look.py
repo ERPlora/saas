@@ -9,7 +9,7 @@ from django.urls import reverse
 
 from public.tests.template_pages import COMPONENT_CSS, PUBLIC_STATIC, ROOT, public_templates
 
-pytestmark = pytest.mark.urls("public.tests.urls")
+pytestmark = [pytest.mark.urls("public.tests.urls"), pytest.mark.usefixtures("english_visitor")]
 
 
 # --- The public web keeps the look of the previous site (side-by-side captures) -----------------
