@@ -113,6 +113,12 @@ def test_positive_control_layers_media_scales_and_colours(generator):
     assert "ep-eyebrow" not in css
 
 
+def test_the_secondary_text_is_the_themes_muted_token_the_panel_uses(generator):
+    # A share of the text colour fainter than 61 % misses 4.5:1 (frontend/text-contrast.test.ts); `text-muted` is the
+    # theme's measured grey instead of one of the page's own.
+    assert ".text-muted { color: var(--ep-text-muted); }" in generator.render(["text-muted"])
+
+
 def test_leading_overrides_the_text_size_line_height_regardless_of_order(generator):
     """`text-*` reads `--tw-leading` with its own line as the fallback; `leading-*` sets it."""
     css = generator.render(["text-sm", "leading-relaxed"])

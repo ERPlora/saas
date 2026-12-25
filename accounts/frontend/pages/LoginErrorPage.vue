@@ -162,7 +162,7 @@ onMounted(() => {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
-  color: color-mix(in oklch, var(--ion-text-color) 50%, transparent);
+  color: var(--ep-text-muted);
 }
 .links {
   display: flex;

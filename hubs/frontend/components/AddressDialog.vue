@@ -148,6 +148,6 @@ const value = (event: CustomEvent<{ value?: unknown }>) => String(event.detail.v
 .address-consequence-icon {
   flex: none;
   margin-top: 2px;
-  color: color-mix(in oklab, var(--ion-text-color) 60%, transparent);
+  color: var(--ep-text-muted);
 }
 </style>

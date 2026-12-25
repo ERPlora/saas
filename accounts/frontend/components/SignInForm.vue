@@ -420,7 +420,7 @@ async function submit(): Promise<void> {
 .intro {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 13px;
-  color: color-mix(in oklch, var(--ion-text-color) 45%, transparent);
+  color: var(--ep-text-muted);
   text-align: center;
   margin: 0 0 1rem;
 }
@@ -458,12 +458,12 @@ async function submit(): Promise<void> {
   margin: 1rem 0 0;
   text-align: center;
   font-size: 13px;
-  color: color-mix(in oklch, var(--ion-text-color) 60%, transparent);
+  color: var(--ep-text-muted);
 }
 .hint {
   margin: 0.5rem 0 0;
   font-size: 13px;
-  color: color-mix(in oklch, var(--ion-text-color) 60%, transparent);
+  color: var(--ep-text-muted);
 }
 /* A text link that is a button (it changes the tab, it goes nowhere), padded to the 44 px a finger needs. */
 .link {
@@ -493,7 +493,7 @@ async function submit(): Promise<void> {
   align-items: center;
   gap: 0.75rem;
   margin: 1.25rem 0 0.75rem;
-  color: color-mix(in oklch, var(--ion-text-color) 45%, transparent);
+  color: var(--ep-text-muted);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;

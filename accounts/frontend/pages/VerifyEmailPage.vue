@@ -283,6 +283,6 @@ async function useDifferentEmail(): Promise<void> {
   margin: 1rem 0 0.25rem;
   font-size: 13px;
   text-align: center;
-  color: color-mix(in oklch, var(--ion-text-color) 60%, transparent);
+  color: var(--ep-text-muted);
 }
 </style>
