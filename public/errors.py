@@ -1,8 +1,8 @@
 """The site's 404 and 500 pages (``handler404``/``handler500`` in ``config/urls.py``).
 
 Each side keeps
-its own look: a request of the public web (resolved to it, or an unknown path under one of its
-first segments, ``public.urls.PUBLIC_PREFIXES``) gets its templates (``public/404.html``,
+its own look: a request of the public web (resolved to it, or an unknown path that is not of the private
+half, ``public.i18n.is_public_path``) gets its templates (``public/404.html``,
 ``public/500.html``); everything else (sign-in, the jump to a hub, the admin, static files, the
 SPA's panel) Django's default pages, ``templates/404.html`` and ``templates/500.html`` with the
 error layout of the sign-in pages. An API path that reaches the
@@ -40,7 +40,7 @@ from live.database_cut import DatabaseCut, current_cut, marked
 from live.errors import OperationError
 
 from public.csp import is_public
-from public.urls import PUBLIC_PREFIXES
+from public.i18n import is_public_path
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ def _is_public_web(request: HttpRequest) -> bool:
     """Whether the failed request belongs to the public web."""
     if getattr(request, "resolver_match", None) is not None:
         return is_public(request)
-    return request.path.lstrip("/").split("/", 1)[0] in PUBLIC_PREFIXES
+    return is_public_path(request.path)
 
 
 def _release_stale_connections() -> None:

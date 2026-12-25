@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:a02e20e3c3742a4333bc3bd77ac86515cb59c8280cfadf9b8a0362a68ef3db18 -->
+<!-- generated from WORKBOOK.md sha256:3d148cde3811be357a890c21d5b3c3d7a5071152e941eec9c2070193a926e307 -->
 
 ## What it is for and who it is for
 
@@ -844,7 +844,7 @@ Status: done
 Actor: anyone
 Screen: Error page, erplora.com's admin
 Steps:
-1. Whoever reaches an address of the public web that does not exist sees "Page not found" and "The page you are looking for does not exist or has moved.", with the web's menu and footer and "Back to the home page".
+1. Whoever reaches an address that does not exist, outside the panel and the entrance, sees "Page not found" and "The page you are looking for does not exist or has moved.", with the web's menu and footer and "Back to the home page".
 2. In the private part (the account, the entrance) they see "We couldn't find this page", with "Home" and "Contact Support". In the panel, with the session open, they see "This page does not exist" inside the panel, with its menu, "Go to my businesses" and "Contact Support", which writes to the same support email (PUBLIC-F18); without a session, the address leads to the **Entrance**.
 3. If erplora.com fails, the public web shows "Something went wrong" and "Something went wrong on our side. Please try again in a few minutes."; the private part, "Something went wrong on our end". Both in the visitor's language.
 4. The staff sees the admin with ERPlora's name: "ERPlora Cloud" at the top and "Administration" on its front page.

@@ -105,9 +105,9 @@ def test_a_client_root_path_does_not_reach_the_admin():
 
     location = headers.get("location", "")
     assert not urlsplit(location).path.startswith("/x/")
-    # /x/admin/ is no Django route: the SPA answers it, as it does without the header.
-    assert (status, location) == (200, "")
-    assert SHELL_MARK in body
+    # /x/admin/ is nobody's address: the public web's «Page not found» answers it, as it does without the header.
+    assert (status, location) == (404, "")
+    assert SHELL_MARK not in body
 
 
 # HTTPS behind the ALB (aws README, «Obligaciones de la app»): the ALB terminates TLS and reaches

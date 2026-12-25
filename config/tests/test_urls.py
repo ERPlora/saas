@@ -59,7 +59,7 @@ def test_the_django_launcher_address_leads_to_the_vue_launcher(client):
         ("/_allauth/browser/v1/auth/signup", "signup"),
         ("/_allauth/browser/v1/auth/session", "current_session"),
         ("/_allauth/browser/v1/auth/provider/redirect", "redirect_to_provider"),
-        # The public web (public/urls.py) and its cookie consent, before the SPA's catch-all.
+        # The public web (public/urls.py) and its cookie consent, before the SPA.
         ("/robots.txt", "robots_txt"),
         ("/set-language/", "set_language"),
         ("/en/cookies/", "cookie_consent_cookie_group_list"),
@@ -84,11 +84,8 @@ def test_the_admin_is_mounted(client):
     [
         "/login/error",
         "/launch",
-        "/launchpad",
         "/password/reset",
-        "/signup",
-        "/accountsx",
-        "/apiary",
+        "/shell/",
     ],
 )
 def test_spa_paths_get_the_shell(client, path):
@@ -96,6 +93,17 @@ def test_spa_paths_get_the_shell(client, path):
 
     assert response.status_code == 200
     assert is_shell(response)
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("spa_manifest")
+@pytest.mark.parametrize("path", ["/launchpad", "/signup", "/accountsx", "/apiary"])
+def test_a_path_that_only_starts_like_a_prefix_is_a_404(client, path):
+    """A prefix counts as a whole segment, for the SPA and for Django's own."""
+    response = client.get(path, HTTP_HOST=HOST)
+
+    assert response.status_code == 404
+    assert not is_shell(response)
 
 
 @pytest.mark.django_db

@@ -18,6 +18,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation.trans_real import parse_accept_lang_header
 
+from base.private_paths import is_private_path
 from public.language import in_language
 from public.urls import PUBLIC_PREFIXES
 
@@ -29,9 +30,8 @@ DEFAULT_LANGUAGE = "es"
 
 
 def is_public_path(path: str) -> bool:
-    """Whether ``path`` is under one of the public web's first segments (or is its home)."""
-    first = path.lstrip("/").split("/", 1)[0]
-    return first == "" or first in PUBLIC_PREFIXES
+    """Whether ``path`` is the public web's: under one of its first segments, or of nobody's (its «Page not found»)."""
+    return path.lstrip("/").split("/", 1)[0] in PUBLIC_PREFIXES or not is_private_path(path)
 
 
 def visitor_language(request: HttpRequest) -> str:

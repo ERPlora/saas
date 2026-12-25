@@ -867,7 +867,7 @@ Estado: hecho
 Actor: cualquiera
 Pantalla: Página de error, el admin de erplora.com
 Pasos:
-1. Quien llega a una dirección de la web pública que no existe ve «Página no encontrada» y «La página que buscas no existe o ha cambiado de dirección.», con el menú y el pie de la web y «Volver a la página de inicio».
+1. Quien llega a una dirección que no existe, fuera del panel y de la entrada, ve «Página no encontrada» y «La página que buscas no existe o ha cambiado de dirección.», con el menú y el pie de la web y «Volver a la página de inicio».
 2. En la parte privada (la cuenta, la entrada) ve «No hemos podido encontrar esta página», con «Inicio» y «Contactar Soporte». En el panel, con la sesión abierta, ve «Esta página no existe» dentro del panel, con su menú, «Ir a mis negocios» y «Contactar Soporte», que escribe al mismo correo de soporte (PUBLIC-F18); sin sesión, la dirección lleva a la **Entrada**.
 3. Si erplora.com falla, la web pública enseña «Algo ha fallado» y «Algo ha fallado por nuestra parte. Vuelve a intentarlo en unos minutos.»; la parte privada, «Algo ha ido mal por nuestra parte». Las dos, en el idioma de quien visita.
 4. El personal ve el admin con el nombre de ERPlora: «ERPlora Cloud» arriba y «Administración» en su portada.
