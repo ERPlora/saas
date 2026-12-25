@@ -288,3 +288,23 @@ def test_the_english_document_finds_its_flows_with_its_own_words():
     assert headings_of(markdown, "en") == [
         FlowHeading(flow_id="SALE-F01", anchor="charge-a-sale", title="Charge a sale")
     ]
+
+
+def test_the_reference_the_design_adopted_leaves_with_its_subsections():
+    """The note names the products the design was taken from: it is for whoever maintains the app."""
+    note = "- **Fresha, Vagaro and Square**: the day by professional.\n\n### What was decided\n\nAs Odoo does.\n\n"
+    before, after = "## What it is for\n\nThe diary.\n\n", "## Before you start\n\nCreate a service.\n"
+    for language, titles in {"es": ("Referencia adoptada",), "en": ("Reference adopted", "Adopted reference")}.items():
+        for title in titles:
+            assert public_markdown(f"{before}## {title}\n\n{note}{after}", language) == before + after
+
+
+def test_a_section_that_only_mentions_the_reference_stays_and_a_code_block_does_not_open_the_note():
+    kept = "## Referencia de los estados\n\nLibre y ocupada.\n\n```\n## Referencia adoptada\n```\n\nSigue.\n"
+    assert public_markdown(kept, "es") == kept
+
+
+def test_a_flow_after_the_adopted_reference_keeps_its_heading():
+    document = "## Referencia adoptada\n\n### Square\n\nTexto.\n\n" + SPANISH
+    html = render_markdown(public_markdown(document, "es"))
+    assert [heading.flow_id for heading in flow_headings(document, "es", html)] == ["TABLE-F01"]
