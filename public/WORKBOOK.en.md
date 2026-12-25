@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:585dd24e7890ca93dd627fe1c4274d2d9a2d244e4048865add1cfa1abd561a47 -->
+<!-- generated from WORKBOOK.md sha256:dd6d8c403aab0e462bfb702492ade65c81d6f8886a54b1a641fa7c1b401aefc3 -->
 
 ## What it is for and who it is for
 
@@ -508,7 +508,7 @@ Actor: visitor
 Screen: App page
 Steps:
 1. Pressing an app opens its page on "Overview", with its video if it has one (PUBLIC-F38), its description and, if it needs others, "Required apps", each linked to its page and with its access. In a search engine, the page and its documentation start with the app's summary and end with a different sentence: what ERPlora is, or that it is a step-by-step guide.
-2. If the app has documentation, the "Documentation" tab shows it with its diagrams; if it only exists in Spanish, it says so with "This documentation is only available in Spanish.".
+2. If the app has documentation, the "Documentation" tab shows it with its diagrams; if it only exists in Spanish, it says so with "This documentation is only available in Spanish.". It does not publish the internal note on which product was taken as the reference (PUBLIC-F07).
 3. Each task of the documentation that has short videos shows them under its title, one after another: the same ones the app's help shows next to that task inside the business, in the page's language or, if there are none, in Spanish, with the same player as the page's video (PUBLIC-F38): nothing is asked of YouTube until one is pressed.
 4. "Start free" leads to the sign-up (PUBLIC-F11); someone who already has an account goes to their dashboard.
 In: the app of the catalogue, its documentation and the videos of its tasks.

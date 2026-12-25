@@ -518,7 +518,7 @@ Actor: visitante
 Pantalla: Ficha de una app
 Pasos:
 1. Al pulsar una app se abre su ficha en «Resumen», con su vídeo si lo tiene (PUBLIC-F38), su descripción y, si necesita otras, «Apps necesarias», cada una enlazada a su ficha y con su acceso. En el buscador, la ficha y su documentación empiezan por el resumen de la app y acaban con una frase distinta: qué es ERPlora, o que es una guía paso a paso.
-2. Si la app tiene documentación, la pestaña «Documentación» la enseña con sus diagramas; si solo existe en español, lo avisa con «Esta documentación solo está disponible en español.».
+2. Si la app tiene documentación, la pestaña «Documentación» la enseña con sus diagramas; si solo existe en español, lo avisa con «Esta documentación solo está disponible en español.». No publica la nota interna sobre de qué producto se tomó la referencia (PUBLIC-F07).
 3. Cada tarea de la documentación que tiene vídeos cortos los enseña debajo de su título, uno tras otro: los mismos que la ayuda de la app enseña junto a esa tarea dentro del negocio, en el idioma de la página o, si no los hay, en español, con el mismo reproductor que el vídeo de la ficha (PUBLIC-F38): no se pide nada a YouTube hasta pulsar uno.
 4. «Empieza gratis» lleva al alta (PUBLIC-F11); quien ya tiene cuenta va a su panel.
 Entra: la app del catálogo, su documentación y los vídeos de sus tareas.
