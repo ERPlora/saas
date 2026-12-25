@@ -181,14 +181,15 @@ solo cubre la contraseña):
   `/hub-login/?hub=…&next=…` sigue funcionando tras Google. «Confirma que eres tú» de una cuenta solo de
   Google es entrar otra vez con Google (el mismo redirect, de vuelta a la página).
 
-## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto, encendido en `prod` y `pre`)
+## Protección contra bots: límites de intentos y reCAPTCHA (apagado por defecto, encendido en `prod`)
 
 Ioan, 2026-10-22: «siempre que hay un form hay que meter recaptcha», «que no se vea en la pantalla» y «límites en
 los registros de login para que no intenten sin parar». Vuelve reCAPTCHA, que ADR-0154 había retirado: ahora
 **reCAPTCHA Enterprise por puntuación**, sin casilla ni puzle.
 
 **reCAPTCHA nace APAGADO** (`RECAPTCHA_ENABLED` vale `False` por defecto) y se enciende por entorno: hoy está
-encendido en `prod` y en `pre` y apagado en local. Se suma al
+encendido en `prod` y apagado en `pre` y en local: la QA de `pre` entra con navegadores ocultos y desde
+servidores, que Google puntúa como programas. Se suma al
 WAF del ALB (`ERPlora/aws`), que frena el tráfico sospechoso en el borde, y a los **límites de intentos** (abajo,
 sin cambios), que frenan la fuerza bruta; no los sustituye.
 
@@ -380,8 +381,8 @@ sin `CACHE_KEY_PREFIX` o sin una de las otras tres, en `environment` o en `secre
 ese fichero, por entorno y por familia de tareas (`saas`, `saas-cron`, `saas-migrate` y `saas-worker`; `pre` no
 tiene `saas-cron`): `STRIPE_EXPECTED_MODE`, `PUBLIC_INDEXING_ENABLED`, `AEAT_PRODUCTION_ENABLED` y
 `PLATFORM_INVOICING_ENABLED` en todas, y en la web (`saas`) `MICROSOFT_STORE_APP_ID`, `WHATSAPP_WEBHOOK_OVERRIDE_URL`
-(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp), `RECAPTCHA_ENABLED` (en `prod` y `pre`: la
-comprobación de reCAPTCHA de los formularios públicos) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar
+(hoy solo en `pre`: la dirección propia de los avisos de WhatsApp), `RECAPTCHA_ENABLED` (`true` en `prod` y
+`false` en `pre`: la comprobación de reCAPTCHA de los formularios públicos) y, solo en prod, `GA_MEASUREMENT_ID`. Cambiar
 uno es cambiar el fichero y desplegar. `CACHE_KEY_PREFIX`, las direcciones y los
 secretos siguen en `ERPlora/aws`. El despliegue (`ecs_deploy.py`, con `.github/scripts/app_env.py`) lee el
 fichero **del commit que despliega** y, antes de registrar nada, rechaza:
