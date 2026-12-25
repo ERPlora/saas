@@ -102,23 +102,35 @@ describe('guardrail: no text of the SaaS in a faded grey of its own below AA', (
   });
 
   it('catches a faded text in a component, an Ionic colour and an rgba with a fallback, and leaves a readable one, a background and a border', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'text-contrast-'));
-    onTestFinished(() => rmSync(root, { recursive: true, force: true }));
-    const sheets: Record<string, string> = {
+    const root = sheetsIn({
       'faded/Form.vue': '<style scoped>\n.intro {\n  color: color-mix(in oklch, var(--ion-text-color) 45%, transparent);\n}\n</style>',
       'faded/button.css': '.link { --color: color-mix(in oklab, var(--ion-text-color, #1c1b18) 50%, transparent); }',
       'faded/muted.css': '.muted { color: rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.6); }',
       'readable/lead.css': '.lead { color: color-mix(in oklch, var(--ion-text-color) 70%, transparent); }',
       'readable/surfaces.css':
         '.tabs { background-color: color-mix(in oklab, var(--ion-text-color) 7%, transparent); border-color: color-mix(in oklch, var(--ion-text-color) 12%, transparent); }',
-    };
-    for (const [file, css] of Object.entries(sheets)) {
-      mkdirSync(dirname(join(root, file)), { recursive: true });
-      writeFileSync(join(root, file), css);
-    }
+    });
     expect(await fadedTextsBelowAA(root, ['faded/*.{vue,css}', 'readable/*.css', 'nothing/*.css'], themeCss)).toEqual({
       below: ['faded/Form.vue:3 45% (2.83:1)', 'faded/button.css:1 50% (3.23:1)', 'faded/muted.css:1 60% (4.37:1)'],
       emptyGlobs: ['nothing/*.css'],
     });
   });
+
+  it('measures the dark theme too: a share that reads on the light card misses on a dim dark text colour', async () => {
+    const root = sheetsIn({ 'lead.css': '.lead { color: color-mix(in oklch, var(--ion-text-color) 70%, transparent); }' });
+    const dimDark = themeCss.replace(/(:root\.ion-palette-dark \{[^}]*--ion-text-color:\s*)#[0-9a-fA-F]{6}/, '$1#8a8d93');
+    expect(dimDark).not.toBe(themeCss);
+    expect(await fadedTextsBelowAA(root, ['*.css'], dimDark)).toEqual({ below: ['lead.css:1 70% (3.27:1)'], emptyGlobs: [] });
+  });
 });
+
+/** A folder of its own, removed after the test, with each of `sheets` (path → text) written in it. */
+function sheetsIn(sheets: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'text-contrast-'));
+  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  for (const [file, css] of Object.entries(sheets)) {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), css);
+  }
+  return root;
+}
