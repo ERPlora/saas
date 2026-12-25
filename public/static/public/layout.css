@@ -408,7 +408,8 @@ ion-card-content .ep-prose > :last-child {
  * label before it (`content: attr(data-title)`). Works with a <table>, with divs
  * (.ep-thead/.ep-trow > .ep-tcell[data-title]) and with ion-grid/ion-row/ion-col.
  * .ep-table-surface frames an editorial table; .ep-table-group marks a section row.
- * Tokens: --ep-table-cols (columns of the non-<table> markup), --ep-table-label-w (45%).
+ * A label that does not fit wraps, and its row grows with it.
+ * Tokens: --ep-table-cols (columns of the non-<table> markup), --ep-table-label-w (45cqi, a share of the row).
  */
 
 .ep-table-stack {
@@ -493,6 +494,7 @@ table.ep-table-stack {
     border-radius: 12px;
     margin-bottom: 0.75rem;
     overflow: hidden;
+    container-type: inline-size;
     background: var(--ep-surface, var(--ion-card-background, #fff));
     box-shadow: 0 1px 3px color-mix(in oklab, var(--ep-text, var(--ion-text-color, #18181b)) 9%, transparent);
   }
@@ -507,14 +509,13 @@ table.ep-table-stack {
   }
 
   .ep-table-stack :is(td, .ep-tcell) {
-    display: block;
+    display: flow-root;
     width: 100%;
     max-width: 100%;
-    position: relative;
     border: none;
     border-bottom: 1px solid color-mix(in oklab, var(--ep-text, var(--ion-text-color, #18181b)) 7%, transparent);
     padding: 0.55rem 0.75rem;
-    padding-inline-start: calc(var(--ep-table-label-w, 45%) + 0.75rem);
+    padding-inline-start: calc(var(--ep-table-label-w, 45cqi) + 0.75rem);
     white-space: normal;
     text-align: left;
   }
@@ -523,15 +524,13 @@ table.ep-table-stack {
     border-bottom: none;
   }
 
+  /* Pulled back into the cell's padding, the float takes no width from the value and still stretches the cell. */
   .ep-table-stack :is(td, .ep-tcell)::before {
     content: attr(data-title);
-    position: absolute;
-    top: 0.55rem;
-    inset-inline-start: 0.75rem;
-    width: calc(var(--ep-table-label-w, 45%) - 1rem);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    float: inline-start;
+    width: calc(var(--ep-table-label-w, 45cqi) - 1rem);
+    margin-inline-start: calc(-1 * var(--ep-table-label-w, 45cqi));
+    overflow-wrap: break-word;
     font-weight: 600;
     font-size: 0.82rem;
     color: var(--ep-muted, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.62));

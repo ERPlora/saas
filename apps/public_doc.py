@@ -3,7 +3,8 @@
 The Hub registers the customer's part of each WORKBOOK as written. Of each flow the store publishes what
 the Hub's help window does: only the flows that are done, each with its title without its id, its steps
 and what happens if it fails; the flow keys are read in the document's language with the Hub's words.
-The index table of the flows leaves. A flow id left in the text becomes the «title» of that flow when it
+The index table of the flows leaves, and so does the section on the products the design was taken from («Referencia
+adoptada»), which is for whoever maintains the app. A flow id left in the text becomes the «title» of that flow when it
 is published; any other flow id and every issue number point at nothing a reader can open, so between
 parentheses the part of the enumeration that holds one leaves, and elsewhere the reference alone. In a
 published flow, a part between parentheses that names an operation, an event or an error leaves too, and
@@ -32,6 +33,8 @@ class Words:
     steps: str
     failure: str
     keys: tuple[str, ...]
+    #: The titles of the section on the products the app's design was taken from.
+    adopted_reference: tuple[str, ...]
 
 
 WORDS = {
@@ -42,6 +45,7 @@ WORDS = {
         failure="Si falla",
         keys=("Estado", "Vertical", "Actor", "Pantalla", "Pasos", "Entra", "Sale", "Si falla",
               "Por el asistente", "Implicados"),
+        adopted_reference=("Referencia adoptada",),
     ),
     "en": Words(
         done="done",
@@ -50,11 +54,13 @@ WORDS = {
         failure="If it fails",
         keys=("Status", "Vertical", "Actor", "Screen", "Steps", "In", "Out", "If it fails",
               "Through the assistant", "Involved"),
+        adopted_reference=("Reference adopted", "Adopted reference"),
     ),
 }
 
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 _HEADING = re.compile(r"^ {0,3}#{1,3}(?:\s|$)")
+_SECTION_TITLE = re.compile(r"^ {0,3}#{1,2}\s+(.+?)\s*$")
 _FLOW = re.compile(r"^### ([A-Z][A-Z0-9_]*-F\d+)\s+(.+)$")
 _TABLE_ROW = re.compile(r"^ {0,3}\|")
 _FLOW_ID = r"\b[A-Z][A-Z0-9_]*-F\d+\b"
@@ -153,7 +159,7 @@ def _titles(blocks: list[_Block]) -> dict[str, str]:
 
 def _blocks(lines: list[str], words: Words) -> Iterator[_Block]:
     """The document cut into code blocks, published flows and the text around them, in order."""
-    for section in _sections(_tagged(lines)):
+    for section in _without_the_adopted_reference(_sections(_tagged(lines)), words):
         first, code = section[0]
         heading = None if code else _FLOW.match(first)
         if heading:
@@ -163,6 +169,20 @@ def _blocks(lines: list[str], words: Words) -> Iterator[_Block]:
         for code, run in groupby(section, key=itemgetter(1)):
             run_lines = [line for line, _code in run]
             yield from [_Block(run_lines, code=True)] if code else _text(run_lines)
+
+
+def _without_the_adopted_reference(
+    sections: Iterator[list[tuple[str, bool]]], words: Words
+) -> Iterator[list[tuple[str, bool]]]:
+    """``sections`` without the adopted reference, its subsections included: up to the next heading of its level."""
+    inside = False
+    for section in sections:
+        first, code = section[0]
+        title = None if code else _SECTION_TITLE.match(first)
+        if title:
+            inside = title.group(1) in words.adopted_reference
+        if not inside:
+            yield section
 
 
 def _tagged(lines: list[str]) -> Iterator[tuple[str, bool]]:

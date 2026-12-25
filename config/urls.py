@@ -1,4 +1,4 @@
-"""URLconf of the SaaS: Django's own prefixes first, then the SPA for every other path.
+"""URLconf of the SaaS: Django's own prefixes and the public web first, then the SPA under its first segments.
 
 Django keeps the sign-in's API (allauth.headless at ``/_allauth/``, headless only: allauth serves no
 page; Google comes back to the redirect URI registered with it), the old addresses of the sign-in, the
@@ -6,11 +6,11 @@ jump to a hub and its redeem, the API, the live stream, the admin, the CSP repor
 ``/healthz`` is answered by ``base.health.HealthCheckMiddleware`` before the Host is validated, so it has
 no route here.
 ``/webhooks/stripe/`` is Stripe's single webhook (``billing.webhooks``); anything else under
-``/webhooks/`` is a 404 of Django's, never the SPA. Every other path is the Ionic Vue SPA (``base.spa``):
-the launcher with its sign-in (``/launch``) and the sign-in's errors (``/login/error``) among them, and the panel
-under ``/dashboard/`` (its old addresses at the root lead there for good). Save a path that names a file and has no
-URL of its own (``/favicon.ico``, ``/wp-login.php``: ``base.spa.NOT_A_FILE``), which is Django's plain 404, with no
-shell and no cookie.
+``/webhooks/`` is a 404 of Django's, never the SPA. The Ionic Vue SPA (``base.spa``) answers under the first segments
+of its router (``base.private_paths``): the launcher with its sign-in (``/launch``), the sign-in's errors
+(``/login/error``) and the panel under ``/dashboard/`` (its old addresses at the root lead there for good) among them.
+Any other path is the public web's «Page not found» (``public.errors``), save one that names a file and has no URL of
+its own (``/favicon.ico``, ``/wp-login.php``), which is Django's plain 404, with no shell and no cookie.
 """
 
 from django.conf.urls.i18n import i18n_patterns
@@ -19,7 +19,6 @@ from django.urls import include, path, re_path
 from django.utils.translation import gettext_lazy
 from django.views.generic import RedirectView
 from live.live_view import live_stream
-from live.spa import BASE_NON_SPA_PREFIXES
 
 from accounts import app_sign_in, doors, google, handoff, hub_pass, internal
 from accounts.adapters import SPA_LOGIN, SPA_SIGN_UP
@@ -28,6 +27,7 @@ from assistant import internal as assistant_internal
 from base.csp_report import csp_report
 from base.health import readyz
 from base.navigation import PANEL
+from base.private_paths import MOVED_PANEL_SEGMENTS, under
 from base.spa import spa, spa_route
 from billing import webhooks as billing_webhooks
 from config.api import api
@@ -42,27 +42,7 @@ from whatsapp import internal as whatsapp_internal
 from whatsapp import media as whatsapp_media
 from whatsapp import signup_return as whatsapp_signup_return
 from whatsapp import webhooks as whatsapp_webhooks
-from public.urls import PUBLIC_PREFIXES, unprefixed_urlpatterns
-
-# Prefixes of the SaaS on top of the shared ones: allauth.headless's API, the old addresses of the
-# sign-in (`/accounts/`), Google's redirect URI, the jump to a hub and Stripe's webhook
-# (`/webhooks/stripe/`). Not `launch`: `/launch` is the SPA's launcher, and only the
-# exact `/launch/` (its old address) is a Django route, matched before the SPA's catch-all.
-NON_SPA_PREFIXES = (
-    *BASE_NON_SPA_PREFIXES,
-    "_allauth",
-    "accounts",
-    "auth",
-    "hub-login",
-    "hub-pass",
-    "webhooks",
-    # The public web's own first segments (public/urls.py).
-    *PUBLIC_PREFIXES,
-)
-
-#: The panel's pages at the root before it moved under `PANEL`, each with the
-#: pages under it. Not `accounts`: allauth's old prefix, matched whole above.
-MOVED_PANEL_PAGES = r"^(?:businesses|account|billing|store|report-a-problem)(?:/.*)?$"
+from public.urls import unprefixed_urlpatterns
 
 
 class SignUpRedirect(RedirectView):
@@ -137,8 +117,8 @@ urlpatterns = [
     # The old panel's addresses of the businesses, for good, to the new panel.
     path("", include("hubs.redirects")),
     path("", include("accounts.redirects")),
-    # The panel's old addresses at the root, before the SPA's catch-all would answer them.
-    re_path(MOVED_PANEL_PAGES, MovedToPanel.as_view()),
+    # The panel's old addresses at the root.
+    re_path(rf"^{under(MOVED_PANEL_SEGMENTS)}", MovedToPanel.as_view()),
     # ReDoc for /api/docs without its one outside address, before ninja's /api/.
     path("", include("accounts.api_docs")),
     path("internal/auth/redeem", internal.redeem, name="internal_auth_redeem"),
@@ -231,8 +211,8 @@ urlpatterns = [
         # `public:home`, answers `/` from the include above, so this line only names it.
         path("", landing.home, name="home"),
     ),
-    # Last: every other path, save one that names a file (/favicon.ico, /wp-login.php), which is a plain 404.
-    re_path(spa_route(NON_SPA_PREFIXES), spa, name="spa"),
+    # Last: the pages of the panel's router. What is left is a 404 (handler404).
+    re_path(spa_route(), spa, name="spa"),
 ]
 
 # The site's error pages are the public web's (public/errors.py), with its CSP.

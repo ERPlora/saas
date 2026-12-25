@@ -44,6 +44,7 @@ ACCENT_FREE_ON_PURPOSE = {
     "sectors:professional_services:name_es",
     "sectors:real_estate:name_es",
     "activities:car_dealership:name_es",
+    "activities:car_dealership:description_es",
     "activities:cleaning_company:name_es",
     "activities:cleaning_company:description_es",
     "activities:construction_company:name_es",
@@ -70,14 +71,16 @@ ACCENT_FREE_ON_PURPOSE = {
     "activities:transport_company:name_es",
     "activities:food_workshop:name_es",
     "activities:gym:name_es",
+    "activities:gym:description_es",
     "activities:massage_therapy:name_es",
+    "activities:massage_therapy:description_es",
     "activities:spa:name_es",
     "activities:spa:description_es",
     "activities:tattoo_studio:name_es",
     "activities:it_services:name_es",
     "activities:law_firm:name_es",
-    "activities:law_firm:description_es",
     "activities:marketing_agency:name_es",
+    "activities:marketing_agency:description_es",
     "activities:real_estate_agency:name_es",
     "activities:fashion_retail:name_es",
     "activities:pet_shop:name_es",
@@ -87,8 +90,6 @@ ACCENT_FREE_ON_PURPOSE = {
 
 #: The entries that carry an «ñ»: one folded inside a string accented elsewhere stays non-ASCII.
 CARRIES_ENYE = {
-    "activities:car_rental:description_es",
-    "activities:pizzeria:description_es",
     "activities:tattoo_studio:description_es",
 }
 
@@ -133,7 +134,7 @@ def test_the_seed_carries_no_folded_spanish():
 
 def test_only_the_pinned_entries_carry_no_accent():
     """Re-folding any Spanish string makes it pure ASCII, which this set does not allow."""
-    plain = {key for key, text in _spanish_strings() if _is_ascii(text)}
+    plain = {key for key, text in _spanish_strings() if text and _is_ascii(text)}
     assert plain == ACCENT_FREE_ON_PURPOSE
 
 
@@ -143,7 +144,7 @@ def test_every_row_is_pinned_or_accented(collection):
     for row in _seed()[collection]:
         for field in SPANISH_FIELDS:
             text = row.get(field)
-            if text is None:
+            if not text:
                 continue
             key = f"{collection}:{row['code']}:{field}"
             accented = any(unicodedata.combining(char) for char in unicodedata.normalize("NFD", text)) or "ñ" in text

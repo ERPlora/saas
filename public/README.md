@@ -3,7 +3,7 @@
 App de plataforma (`LiveAppConfig`, `kind = "platform"`) que sirve la web pública con plantillas de Django (sin Vue
 ni SSR; ronda 16 y spec `knowledge/raw/superpowers/specs/2026-10-13-saas-public-web-and-app-catalog-design.md`
 §8). Es la excepción de PLAN-SAAS §6 «Rutas con vistas»: tiene `urls.py` y vistas, montadas en la raíz por
-`config/urls.py` delante del comodín de la SPA; sus primeros segmentos son `PUBLIC_PREFIXES`.
+`config/urls.py` delante de la SPA; sus primeros segmentos son `PUBLIC_PREFIXES`.
 
 - Flujos y comportamiento: `WORKBOOK.md` (y su traducción `WORKBOOK.en.md`, con el hash de la parte de usuario en la
   cabecera, el mismo esquema que `translate_workbooks` del Hub). El SaaS no tiene ese comando: la traducción se

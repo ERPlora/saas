@@ -30,6 +30,13 @@ def public_indexing(settings):
     settings.PUBLIC_INDEXING_ENABLED = True
 
 
+@pytest.fixture
+def english_visitor(client):
+    """The browser asks for English: an address without a language, as those of ``public/tests/urls.py``, reads in
+    the visitor's. The ``_lang`` cookie still wins."""
+    client.defaults["HTTP_ACCEPT_LANGUAGE"] = "en"
+
+
 @pytest.fixture(autouse=True)
 def public_manifest(settings, tmp_path):
     """A Vite manifest with the public entry, as `vite build` writes it (the files need not exist).

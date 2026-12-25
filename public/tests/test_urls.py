@@ -1,11 +1,11 @@
 """The public web's routes (``public/urls.py``) and how the project mounts them (``config/urls.py``): before the
-SPA's catch-all, its first segments out of the SPA. Its pages (namespace ``public``) answer at an address per
+SPA, which answers none of its first segments. Its pages (namespace ``public``) answer at an address per
 language; the switcher and the files for machines, without a namespace, at one."""
 
 import pytest
 from django.urls import resolve, reverse
 
-from config.urls import NON_SPA_PREFIXES
+from base.private_paths import PRIVATE_SEGMENTS
 from public.urls import PUBLIC_PREFIXES
 
 HOST = "localhost:8001"
@@ -87,7 +87,7 @@ RETIRED_SEGMENTS = ("developers", "bridge")
 @pytest.mark.parametrize("segment", [*PUBLIC_SEGMENTS, *RETIRED_SEGMENTS])
 def test_the_public_segments_never_reach_the_spa(segment):
     assert segment in PUBLIC_PREFIXES
-    assert segment in NON_SPA_PREFIXES
+    assert segment not in PRIVATE_SEGMENTS
 
 
 def test_the_public_web_declares_exactly_its_segments():
@@ -105,3 +105,38 @@ def test_a_retired_or_unknown_public_page_is_a_404_not_the_shell(client, path):
 
     assert response.status_code == 404
     assert '<div id="app"></div>' not in response.content.decode()
+
+
+#: Addresses nobody serves: a page that is gone, a link copied badly, one that only starts like a page of the panel.
+UNKNOWN = ("/jobs/", "/tpv-bares/", "/xyz-no-existe", "/jobs/bar/", "/launcher", "/dashboards/")
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("spa_manifest")
+@pytest.mark.parametrize("signed_in", [False, True])
+@pytest.mark.parametrize("path", UNKNOWN)
+def test_an_address_without_a_language_that_is_nobody_s_is_the_web_s_404_not_the_shell(client, ana, path, signed_in):
+    if signed_in:
+        client.force_login(ana)
+
+    response = client.get(path, HTTP_HOST=HOST)
+
+    assert response.status_code == 404
+    assert "public/404.html" in [template.name for template in response.templates]
+    assert 'id="spa-config"' not in response.content.decode()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("headers", "language"), [({}, "es"), ({"HTTP_ACCEPT_LANGUAGE": "en-GB,en;q=0.9"}, "en")]
+)
+def test_that_404_speaks_the_visitor_s_language_and_spanish_by_default(client, headers, language):
+    response = client.get("/jobs/", HTTP_HOST=HOST, **headers)
+
+    assert response["Content-Language"] == language
+    assert f'<html lang="{language}"' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_a_form_sent_to_an_address_that_is_nobody_s_is_a_404(client):
+    assert client.post("/jobs/", {"email": "a@example.com"}, HTTP_HOST=HOST).status_code == 404

@@ -180,7 +180,7 @@ test.describe('the chrome', () => {
     await page.goto('/login/error?code=invalid_hub');
     const support = await page.getByRole('link', { name: 'Contact Support' }).getAttribute('href');
     expect(support).toMatch(/^mailto:.+@/);
-    await page.goto('/no-such-page');
+    await page.goto('/dashboard/no-such-page');
     const notFound = shown(page).getByTestId('not-found');
     await expect(notFound).toContainText('The address you opened is not part of the panel.');
     await expect(notFound).not.toContainText('hub');

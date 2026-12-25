@@ -98,13 +98,15 @@ def test_the_panel_under_dashboard_is_the_spa(client, path):
         "/2fa",
         "/2fa/authenticate",
         "/reauthenticate",
-        # A first segment that only starts like a panel's one is not the panel's.
-        "/businessesx",
-        "/accountsx",
     ],
 )
 def test_the_sign_in_and_the_invitations_stay_at_the_root(client, path):
     assert is_shell(client.get(path, HTTP_HOST=HOST))
+
+
+@pytest.mark.parametrize("path", ["/businessesx", "/accountsx"])
+def test_a_first_segment_that_only_starts_like_a_panel_s_one_is_not_the_panel_s(client, path):
+    assert client.get(path, HTTP_HOST=HOST).status_code == 404
 
 
 def test_the_old_sign_in_address_under_accounts_is_not_the_panels(client):
