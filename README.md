@@ -471,8 +471,8 @@ python3 .github/scripts/local_deploy.py pre              # la cabeza de pre en p
   al acabar; nada de la copia local entra. Tras el entorno se puede nombrar un commit anterior de la rama. Las variables
   del repo las lee de GitHub en el momento.
 - **Las pruebas:** igual que el workflow, no despliega un commit sin el check `test / test` en verde. El que entra por la
-  cola de fusión ya lo trae. Si falta, se crea una rama en ese commit, `ci.yml` lo prueba en los runners propios y, en
-  verde, la rama se borra. El propio aviso da la orden que la crea.
+  cola de fusión ya lo trae. Si falta, se crea una rama en ese commit, `ci.yml` lo prueba en las máquinas de GitHub y,
+  en verde, la rama se borra. El propio aviso da la orden que la crea.
 - **Un despliegue cada vez:** no empieza si en GitHub corre un despliegue o una vuelta atrás de esa rama, ni si en el Mac
   ya hay otro del mismo entorno. GitHub no ve el del Mac: mientras dure, no se lanza ninguno allí.
 - **Congelar:** con `deploy.yml` desactivado en GitHub tampoco se despliega desde el Mac.
