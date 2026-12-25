@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:9026725e2185345b406f403f6f0f89ec68df3fda1723ce47c76bfd45d8d6a4cd -->
+<!-- generated from WORKBOOK.md sha256:787fe6fbab953bd1b058f3a41463dd7741652f4d85f68001f33233307fa6f116 -->
 
 ## What it is for and who it is for
 
@@ -133,7 +133,7 @@ to upgrade or change it.
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" or the table's skeleton while the data arrives; "Working out what is charged today…" in a plan change. |
-| Empty | Invoices: "No invoices yet" and "See plans"; Orders: "No orders yet" and "See products"; Products: "No products on sale right now"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid nor given its billing details: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in (from the screen or with the panel's assistant) and no card yet, "Payment method" only says "No card saved yet.", without "Pays …" or "Change card". |
+| Empty | Invoices: "No invoices yet", "What you pay ERPlora for all your businesses. The invoices of your sales are inside each business." and "See plans"; Orders: "No orders yet" and "See products"; Products: "No products on sale right now"; Subscriptions: "All your businesses are on Free"; Payment details of an account that has never paid nor given its billing details: "Payment method" says "None yet: it is asked on the first payment of a plan or a module." and "Billing details", "None yet: they are asked on the first payment, so the invoice is in your name or your company’s."; with the billing details already in (from the screen or with the panel's assistant) and no card yet, "Payment method" only says "No card saved yet.", without "Pays …" or "Change card". |
 | Error | "We could not load …" with "Retry"; a payment that does not open says "Nothing has been charged" with "Retry". If it could not be checked whether there are unpaid invoices, the bell's panel says "Could not load notifications" with "Retry". |
 | Stripe not answering | The card: "We cannot show you the card right now: try again in a few minutes"; a payment: the notice that nothing has been charged. |
 | Unpaid invoice | The bell of the top bar, red with its number; in its panel, the notice of each business with the amount, until when it works and "Pay the invoice · …"; with the card declined, "Change card". |
@@ -491,7 +491,7 @@ Steps:
 6. An integration of the account, with a Billing read key, reads the same list with the same filters, each invoice with its business, its lines, its VAT and who it is made out to, its PDF and the spreadsheet.
 In: the invoices the account paid and those of the businesses it owns.
 Out: the PDF of the issued invoice, which ERPlora's platform business makes on each download with its VeriFactu QR (BILLING-F25), and the list of what is filtered in Excel, PDF or CSV.
-If it fails: an invoice still being issued says "Issuing" and offers no PDF; if the invoice service does not answer, "The invoice service is not answering. Try again in a moment"; if in "Download PDF (n)" some fail and others are still being issued, a single notice says both (one download, one notice); without invoices, "No invoices yet". An invoice of another account is not found.
+If it fails: an invoice still being issued says "Issuing" and offers no PDF; if the invoice service does not answer, "The invoice service is not answering. Try again in a moment"; if in "Download PDF (n)" some fail and others are still being issued, a single notice says both (one download, one notice); without invoices, "No invoices yet", with what will be there and where the ones of the sales are. An invoice of another account is not found.
 Involved: hubs (HUBS-F40: the download of the list)
 
 ### BILLING-F23 See the subscriptions of each business

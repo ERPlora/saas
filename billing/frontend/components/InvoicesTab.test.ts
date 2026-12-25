@@ -305,14 +305,23 @@ describe('InvoicesTab: a clean page', () => {
 });
 
 describe('InvoicesTab: empty', () => {
-  it('without invoices it says why (Free charges nothing) and offers the plans on the web', async () => {
+  it('without invoices it says whose they are and why there are none (Free charges nothing), and offers the plans on the web', async () => {
     const s = await setup();
     await s.show([]);
     expect(s.prop('hideToolbarWhenEmpty')).toBe(true);
     const empty = s.testid('invoices-empty');
     expect(empty.text()).toContain('No invoices yet');
+    expect(empty.text()).toContain('What you pay ERPlora for all your businesses. The invoices of your sales are inside each business.');
     expect(empty.text()).toContain('On the Free plan nothing is charged, so there are no invoices. They appear here when you pay for a plan or a module.');
     expect(s.testid('invoices-empty-plans').attributes('routerlink')).toBe('/dashboard/store/plans');
+  });
+
+  it('says the same in Spanish', async () => {
+    const s = await setup('/dashboard/billing/invoices', undefined, 'es');
+    await s.show([]);
+    const empty = s.testid('invoices-empty');
+    expect(empty.text()).toContain('Aún no hay facturas');
+    expect(empty.text()).toContain('Lo que pagas a ERPlora por todos tus negocios. Las facturas de tus ventas están dentro de cada negocio.');
   });
 
   it('inside the apps, the same without selling', async () => {
@@ -327,6 +336,7 @@ describe('InvoicesTab: empty', () => {
     const s = await setup('/dashboard/billing/invoices?business=cafe');
     await s.show([]);
     expect(s.testid('invoices-empty').text()).toContain('Café Central is on Free: it has no invoices.');
+    expect(s.testid('invoices-empty').text()).not.toContain('What you pay ERPlora');
   });
 
   it('filters that find nothing keep the toolbar and offer to show everything', async () => {
@@ -334,6 +344,7 @@ describe('InvoicesTab: empty', () => {
     await s.show([]);
     expect(s.prop('hideToolbarWhenEmpty')).toBe(false);
     expect(s.testid('invoices-empty').text()).toContain('No invoice matches the search or the filters');
+    expect(s.testid('invoices-empty').text()).not.toContain('What you pay ERPlora');
     await s.testid('invoices-show-all').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.query).toEqual({});

@@ -232,8 +232,7 @@
         "subscriptions": "Subscriptions",
         "payment": "Payment details",
         "orders": "Orders"
-      },
-      "lead": "What you pay ERPlora for all your businesses. The invoices of your sales are inside each business."
+      }
     },
     "notice": {
       "declined": "The bank declined the card.",
@@ -282,6 +281,7 @@
       "retry": "Retry",
       "empty": {
         "title": "No invoices yet",
+        "lead": "What you pay ERPlora for all your businesses. The invoices of your sales are inside each business.",
         "body": "On the Free plan nothing is charged, so there are no invoices. They appear here when you pay for a plan or a module.",
         "plans": "See plans",
         "freeBusiness": "{name} is on Free: it has no invoices."

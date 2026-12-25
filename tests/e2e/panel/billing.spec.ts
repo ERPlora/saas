@@ -96,9 +96,6 @@ test.describe('billing', () => {
     const errors = watchPageErrors(page);
     await page.goto('/dashboard/billing');
     await expect(page).toHaveURL(/\/dashboard\/billing\/invoices$/);
-    await expect(page.getByTestId('billing-lead')).toHaveText(
-      'What you pay ERPlora for all your businesses. The invoices of your sales are inside each business.',
-    );
     await expect(page.getByTestId('invoices-row')).toHaveCount(4);
     const ids = await invoiceIds(page);
     // Not collected: Stripe's reference until it is paid, «Pay» on the row.

@@ -46,32 +46,23 @@ describe('BillingPage', () => {
     expect(s.wrapper.get('.billing-stack').classes('panel-fill')).toBe(fills);
   });
 
-  it('on Orders: the orders of the businesses the account owns, without the invoices’ note', async () => {
+  it('on Orders: the orders of the businesses the account owns', async () => {
     const s = await page('orders');
     expect(s.wrapper.findComponent(OrdersTab).exists()).toBe(true);
     expect(s.wrapper.findComponent(InvoicesTab).exists()).toBe(false);
-    expect(s.wrapper.find('[data-testid="billing-lead"]').exists()).toBe(false);
-  });
-
-  it('on Invoices: what this section is and the invoices, no notice of its own', async () => {
-    const s = await page('invoices');
-    expect(s.wrapper.get('[data-testid="billing-lead"]').text()).toBe(
-      'What you pay ERPlora for all your businesses. The invoices of your sales are inside each business.',
-    );
-    expect(s.wrapper.get('.billing-stack').element.children).toHaveLength(2);
-    expect(s.wrapper.findComponent(InvoicesTab).exists()).toBe(true);
-    expect(s.wrapper.findComponent(SubscriptionsTab).exists()).toBe(false);
   });
 
   it.each([
+    ['invoices', InvoicesTab],
     ['subscriptions', SubscriptionsTab],
     ['payment', PaymentTab],
-  ] as const)('on %s: that section alone, without the lead', async (tab, section) => {
+    ['orders', OrdersTab],
+  ] as const)('on %s: that section alone, with no text or notice above it', async (tab, section) => {
     const s = await page(tab);
-    expect(s.wrapper.find('[data-testid="billing-lead"]').exists()).toBe(false);
-    expect(s.wrapper.get('.billing-stack').element.children).toHaveLength(1);
-    expect(s.wrapper.findComponent(section as never).exists()).toBe(true);
-    expect(s.wrapper.findComponent(InvoicesTab).exists()).toBe(false);
+    const stack = s.wrapper.get('.billing-stack');
+    expect(stack.element.children).toHaveLength(1);
+    expect(stack.element.firstElementChild).toBe(s.wrapper.findComponent(section as never).element);
+    expect(stack.text()).toBe('');
   });
 
   it.each(['desktop', 'mobile', 'account'] as const)('on the %s surface it is there, every section too', async (surface) => {
@@ -86,8 +77,5 @@ describe('BillingPage', () => {
     const frame = s.wrapper.findComponent(AppPage);
     expect(frame.props('title')).toBe('Facturación');
     expect((frame.props('tabs') as Array<{ label: string }>).map((tab) => tab.label)).toEqual(['Facturas', 'Suscripciones', 'Datos de pago', 'Pedidos']);
-    expect(s.wrapper.get('[data-testid="billing-lead"]').text()).toBe(
-      'Lo que pagas a ERPlora por todos tus negocios. Las facturas de tus ventas están dentro de cada negocio.',
-    );
   });
 });
