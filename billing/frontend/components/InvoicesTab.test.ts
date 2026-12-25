@@ -336,6 +336,7 @@ describe('InvoicesTab: empty', () => {
     const s = await setup('/dashboard/billing/invoices?business=cafe');
     await s.show([]);
     expect(s.testid('invoices-empty').text()).toContain('Café Central is on Free: it has no invoices.');
+    expect(s.testid('invoices-empty').text()).not.toContain('What you pay ERPlora');
   });
 
   it('filters that find nothing keep the toolbar and offer to show everything', async () => {
@@ -343,6 +344,7 @@ describe('InvoicesTab: empty', () => {
     await s.show([]);
     expect(s.prop('hideToolbarWhenEmpty')).toBe(false);
     expect(s.testid('invoices-empty').text()).toContain('No invoice matches the search or the filters');
+    expect(s.testid('invoices-empty').text()).not.toContain('What you pay ERPlora');
     await s.testid('invoices-show-all').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.query).toEqual({});
