@@ -24,5 +24,5 @@ def test_a_change_of_email_waiting_is_seen_without_its_code_nor_its_session(staf
 
     assert listing.status_code == page.status_code == 200
     assert "ana@new.example" in listing.text
-    assert "c0de" not in listing.text + page.text and "secret-session-key" not in listing.text + page.text
+    assert change.code_hash not in listing.text + page.text and "secret-session-key" not in listing.text + page.text
     assert client.get("/admin/accounts/emailchangerequest/add/").status_code == 403
