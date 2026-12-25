@@ -1,7 +1,7 @@
 // Test helper of the panel's assistant (assistant/frontend): its pieces mounted as the shell mounts them — the SDK's
 // live harness on the SaaS's op → route map (the fake network answers `base.assistant.usage`), the shell's i18n with the
 // catalogues main.ts merges (the chat's words as the panel says them and the entry's `saas.*`), a session, the shell's
-// config, a memory router with the panel's screens, Ionic's router API on it, and the chat configured as the panel's
+// config, a memory router with the panel's screens and the Entrance, Ionic's router API on it, and the chat configured as the panel's
 // (`SAAS_ASSISTANT`). The tab's assistant is the test's own (`installAssistant`): its turns go to the test's `post`.
 import { assistantMessages, createAssistant, installAssistant, type Assistant, configureAssistant } from '@erplora/ui/components';
 import type { TurnBody, TurnFrame, TurnOptions } from '@erplora/ui/components';
@@ -13,10 +13,11 @@ import { type Component, createApp, ref } from 'vue';
 import { createMemoryHistory, createRouter, type RouteLocationRaw, type Router } from 'vue-router';
 
 import { type ApiHandler, createTestClient } from '../../../packages/ui/src/sdk/__tests__/live-harness';
-import { ACCOUNT, BILLING, BUSINESSES, STORE } from '../../../accounts/frontend/paths';
+import { ACCOUNT, BILLING, BUSINESSES, LAUNCHER, STORE } from '../../../accounts/frontend/paths';
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import saasEn from '../../../frontend/locale/en.json';
 import saasEs from '../../../frontend/locale/es.json';
+import hubsRoutes from '../../../hubs/frontend/routes';
 import { ASK, SAAS_ASSISTANT } from '../options';
 
 export { flush } from '../../../packages/ui/src/sdk/__tests__/live-harness';
@@ -104,9 +105,13 @@ export interface MountOptions {
   /** What the fake API answers (`base.assistant.usage`…). */
   onApi?: ApiHandler;
   stubs?: Record<string, Component | boolean>;
+  /** The screen it is mounted on: a panel's screen (Businesses by default) or the Entrance. */
+  path?: string;
 }
 
 const BLANK = { template: '<div />' };
+/** The Entrance as the SaaS declares it: its own frame, without the panel's bar. */
+const LAUNCH_META = hubsRoutes.find((route) => route.path === LAUNCHER)?.meta;
 
 export async function mountAssistant(component: Component, options: MountOptions = {}) {
   configureAssistant(SAAS_ASSISTANT);
@@ -115,11 +120,13 @@ export async function mountAssistant(component: Component, options: MountOptions
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      ...[BUSINESSES, STORE, BILLING, ACCOUNT].map((path) => ({ path, component: BLANK })),
+      // The panel's screens need a session, as `main.ts` gives every route that does not say otherwise.
+      ...[BUSINESSES, STORE, BILLING, ACCOUNT].map((path) => ({ path, component: BLANK, meta: { auth: true } })),
+      { path: LAUNCHER, component: BLANK, meta: LAUNCH_META },
       { path: '/:pathMatch(.*)*', name: 'not-found', component: BLANK },
     ],
   });
-  await router.push(BUSINESSES);
+  await router.push(options.path ?? BUSINESSES);
   await router.isReady();
   const app = createApp({});
   provideSession(ref(options.session === null ? undefined : (options.session ?? LENA)), ref('live'), { app });
