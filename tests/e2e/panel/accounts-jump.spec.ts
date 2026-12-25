@@ -116,7 +116,8 @@ test('ACCOUNTS-F28 · ACCOUNTS-F12 · a member enters the business with a one-ti
   const entered = await redeem(page.request, { code: jump.fields.code, hub: slug });
   expect(entered.status).toBe(200);
   const userId = (await sessionOf(page.request)).user?.id;
-  expect(entered.body).toEqual({ user_id: userId, email: ana.email, name: 'Ana García', locale: 'es', role: 'hub_owner' });
+  const names = { name: 'Ana García', first_name: 'Ana', last_name: 'García' };
+  expect(entered.body).toEqual({ user_id: userId, email: ana.email, ...names, locale: 'es', role: 'hub_owner' });
   const again = await redeem(page.request, { code: jump.fields.code, hub: slug });
   expect([again.status, (again.body.error as { code: string }).code]).toEqual([400, 'invalid_code']);
   expect(errors).toEqual([]);

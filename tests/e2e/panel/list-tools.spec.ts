@@ -24,7 +24,9 @@ const SIZES = [
   { width: 820, height: 1180 },
   { width: 1280, height: 900 },
 ] as const;
-const PAID = ['ERP-2026-90071', 'ERP-2026-90098'];
+/** The two paid invoices of billing_seed.py, with the status their pill shows: the second is still being issued. */
+const PAID_STATUS = { 'ERP-2026-90071': 'Pagada', 'ERP-2026-90098': 'Emitiéndose' };
+const PAID = Object.keys(PAID_STATUS);
 
 const BILLING = qaAccount('BILLING', panelAccount('billing'));
 
@@ -69,13 +71,13 @@ test('HUBS-F40 — Invoices filtered by status downloads the whole list in Excel
   expect(excel.name).toMatch(/^Facturas de ERPlora-\d{4}-\d{2}-\d{2}\.xlsx$/);
   const [header, ...rows] = excelRows(excel.path);
   expect(header).toEqual(['Factura', 'Fecha', 'Negocio', 'Importe', 'Estado']);
-  expect(rows.map((row) => row[0]).sort()).toEqual(PAID);
-  expect(rows.map((row) => row[4])).toEqual(['Pagada', 'Pagada']);
+  expect(rows).toHaveLength(2);
+  expect(Object.fromEntries(rows.map((row) => [row[0], row[4]]))).toEqual(PAID_STATUS);
   expect(rows.every((row) => typeof row[3] === 'number')).toBe(true);
 
   const pdf = await downloaded(page, 'invoices', 'pdf', 'facturas-pagadas');
   const text = pdfText(pdf.path);
-  for (const said of ['Facturas de ERPlora', 'Descargado el', 'Estado: Pagadas', ...PAID, 'Pagada']) expect(text).toContain(said);
+  for (const said of ['Facturas de ERPlora', 'Descargado el', 'Estado: Pagadas', ...PAID, 'Pagada', 'Emitiéndose']) expect(text).toContain(said);
 
   const csv = await downloaded(page, 'invoices', 'csv', 'facturas-pagadas');
   expect(csv.name).toMatch(/^erplora-invoices-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -84,7 +86,12 @@ test('HUBS-F40 — Invoices filtered by status downloads the whole list in Excel
   const lines = content.slice(1).trim().split(/\r?\n/);
   expect(lines).toHaveLength(3);
   expect(lines[0]).toBe('Factura,Fecha,Negocio,Base imponible,IVA,Total,Moneda,Pago,Estado');
-  expect(lines.slice(1).map((line) => line.split(',')[0]).sort()).toEqual(PAID);
+  const cells = lines.slice(1).map((line) => line.split(','));
+  // The accountant's CSV says the payment and the fiscal status apart.
+  expect(Object.fromEntries(cells.map((row) => [row[0], row.slice(-2)]))).toEqual({
+    'ERP-2026-90071': ['Pagada', 'Aceptada'],
+    'ERP-2026-90098': ['Pagada', 'Emitiéndose'],
+  });
 });
 
 test('HUBS-F40 — Businesses, Members, Invoices and Subscriptions offer «Download» at every size', async ({ page }) => {
