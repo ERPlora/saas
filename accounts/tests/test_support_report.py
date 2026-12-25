@@ -78,7 +78,7 @@ class TestSending:
 
         _report(client, description="My card is 4242 4242 4242 4242")
 
-        assert "4242 4242 4242 4242" not in caplog.text
+        assert "4242 4242" not in caplog.text
 
 
 class TestRefused:

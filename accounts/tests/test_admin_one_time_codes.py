@@ -16,7 +16,7 @@ def test_a_change_of_email_waiting_is_seen_without_its_code_nor_its_session(staf
 
     client, _ = staff_client
     change = EmailChangeRequest.objects.create(
-        user=ana, session_key="secret-session-key-0123456789", email="ana@new.example", code_hash="c0de" * 16
+        user=ana, session_key="secret-session-key-0123456789", email="ana@new.example", code_hash="secret-code-0123456"
     )
 
     listing = client.get("/admin/accounts/emailchangerequest/")
@@ -24,5 +24,5 @@ def test_a_change_of_email_waiting_is_seen_without_its_code_nor_its_session(staf
 
     assert listing.status_code == page.status_code == 200
     assert "ana@new.example" in listing.text
-    assert change.code_hash not in listing.text + page.text and "secret-session-key" not in listing.text + page.text
+    assert "secret-code" not in listing.text + page.text and "secret-session-key" not in listing.text + page.text
     assert client.get("/admin/accounts/emailchangerequest/add/").status_code == 403
