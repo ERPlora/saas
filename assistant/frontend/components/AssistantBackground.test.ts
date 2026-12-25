@@ -16,6 +16,7 @@ import {
   testAssistant,
   usage,
 } from '../__tests__/mount-assistant';
+import { BUSINESSES, LAUNCHER } from '../../../accounts/frontend/paths';
 import AssistantBackground from './AssistantBackground.vue';
 
 vi.mock('@ionic/vue', async (importOriginal) => {
@@ -78,6 +79,26 @@ describe('AssistantBackground', () => {
     await flush();
     expect(wrapper.find('[data-testid="assistant-veil"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="assistant-panel"]').attributes('aria-modal')).toBe('true');
+    expect(document.documentElement.classList.contains('assistant-docked')).toBe(false);
+  });
+
+  it('left open, it does not cover the Entrance on a phone, and the panel finds it as it was left', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    const { router, wrapper } = await mountAssistant(AssistantBackground, { path: LAUNCHER, onApi: serving(usage(0)) });
+    await flush();
+    expect(wrapper.get('[data-testid="assistant-panel"]').attributes('data-open')).toBe('false');
+    expect(wrapper.find('[data-testid="assistant-veil"]').exists()).toBe(false);
+
+    await router.push(BUSINESSES);
+    await flush();
+    expect(wrapper.get('[data-testid="assistant-panel"]').attributes('data-open')).toBe('true');
+    expect(wrapper.find('[data-testid="assistant-veil"]').exists()).toBe(true);
+  });
+
+  it('from 768 px, a panel left open is not docked beside the Entrance, nor pushes it', async () => {
+    const { wrapper } = await mountAssistant(AssistantBackground, { path: LAUNCHER, onApi: serving(usage(0)) });
+    await flush();
+    expect(wrapper.get('[data-testid="assistant-panel"]').attributes('data-open')).toBe('false');
     expect(document.documentElement.classList.contains('assistant-docked')).toBe(false);
   });
 
