@@ -413,7 +413,7 @@ onIonViewWillEnter(entered);
 .foot {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 11px;
-  color: color-mix(in oklch, var(--ion-text-color) 45%, transparent);
+  color: var(--ep-text-muted);
   text-align: center;
 }
 .foot a {

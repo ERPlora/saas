@@ -4,24 +4,13 @@
 import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { BRAND_BLUE } from '@erplora/ui/shell';
 import { offBrandBlues } from '@erplora/ui/testing';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
-import config, { FRONTEND_APPS } from '../vite.config';
-
-/** The root of the SaaS: the globs below are relative to it. */
-const SAAS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
-/** Where the SaaS writes styles by hand: the panel's entry (not `frontend/dist`, where the build leaves its sheets), the
- *  frontend of every app, the public web and the shared sheets. */
-const SHEETS = [
-  'frontend/{*,!(dist)/**/*}.css',
-  `{${FRONTEND_APPS.join(',')}}/frontend/**/*.{vue,css}`,
-  'public/static/public/**/*.css',
-  'static/css/*.css',
-];
+import config from '../vite.config';
+import { SAAS_DIR, SHEETS } from './__tests__/hand-written-sheets';
 
 describe('guardrail: the SaaS paints no blue of its own', () => {
   it('every primary token its sheets write by hand holds a value of the theme, no older blue is left, and every glob reads something', async () => {

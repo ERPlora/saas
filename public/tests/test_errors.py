@@ -86,11 +86,11 @@ def test_a_server_error_of_the_private_half_answers_djangos_500(rf, path):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("error_templates")
 def test_a_server_error_of_a_spa_page_answers_djangos_500(rf):
-    """A page of the SPA (any path its catch-all resolves) is the panel: the private half."""
+    """A page of the SPA is the panel: the private half."""
     from django.urls import resolve
 
-    request = rf.get("/a-panel-page")
-    request.resolver_match = resolve("/a-panel-page")
+    request = rf.get("/dashboard/businesses")
+    request.resolver_match = resolve("/dashboard/businesses")
 
     assert errors.server_error(request).content.decode() == "private-server-error"
 

@@ -9,7 +9,7 @@ ion-card {
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in oklch, var(--ion-text-color) 60%, transparent);
+  color: var(--ep-text-muted);
 }
 .card-title {
   margin: 2px 0 0;

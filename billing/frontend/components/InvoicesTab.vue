@@ -402,6 +402,7 @@ const freeBusiness = computed(() => {
           </template>
           <template v-else>
             <strong class="invoices-empty__title">{{ $t('billing.invoices.empty.title') }}</strong>
+            <span>{{ $t('billing.invoices.empty.lead') }}</span>
             <span>{{ $t('billing.invoices.empty.body') }}</span>
             <WebOnly>
               <ion-button

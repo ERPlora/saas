@@ -141,7 +141,7 @@ ion-router-outlet#main.split-pane-main > .ion-page > ion-content.auth-content::p
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in oklch, var(--ion-text-color) 50%, transparent);
+  color: var(--ep-text-muted);
   margin-top: 0.4rem;
   text-align: center;
 }
@@ -171,7 +171,7 @@ ion-router-outlet#main.split-pane-main > .ion-page > ion-content.auth-content::p
   --border-width: 0;
 }
 .auth-back {
-  --color: color-mix(in oklch, var(--ion-text-color) 60%, transparent);
+  --color: var(--ep-text-muted);
   text-transform: none;
   font-size: 13px;
 }

@@ -23,7 +23,7 @@
   <section class="ep-section--compact ep-section--divider">
     <div class="ep-container ep-section-content">
       <article class="ep-prose max-w-4xl mx-auto">
-        <p class="text-sm text-fg/60">{% blocktrans %}Updated on {{ updated }} by the team that makes ERPlora.{% endblocktrans %}</p>
+        <p class="text-sm text-muted">{% blocktrans %}Updated on {{ updated }} by the team that makes ERPlora.{% endblocktrans %}</p>
         {{ text.html|scroll_tables }}
         <p><a href="{% url 'public:guides' %}">{% trans "All guides" %}</a></p>
       </article>

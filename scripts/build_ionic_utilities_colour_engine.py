@@ -12,6 +12,8 @@ COLOR_VALUE = {
     "surface-2": "var(--ion-color-step-50, #f4f5f8)",
     "surface-3": "var(--ion-border-color, var(--ion-color-step-150, #e0e0e0))",
     "fg": "var(--ion-text-color, #1c1b18)",
+    # The secondary text the theme measures at 4.5:1; a faded `fg/N` below 61 % does not reach it.
+    "muted": "var(--ep-text-muted)",
     # brand / states
     "primary-content": "var(--ion-color-primary-contrast, #ffffff)",
     "primary": "var(--ion-color-primary)",

@@ -3,7 +3,7 @@
 // four sections in the footer tabbar, each at its own address. It is not selling, so it shows on every surface; paying, changing the
 // card and changing or cancelling a plan are web only, inside each section. One payment at a time on the page
 // (`providePaying`).
-import { AppPage, HubIcon, type ShellTab } from '@erplora/ui/shell';
+import { AppPage, type ShellTab } from '@erplora/ui/shell';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -50,18 +50,6 @@ const tabs = computed<ShellTab[]>(() =>
       class="billing-stack"
       :class="{ 'panel-fill': fills }"
     >
-      <p
-        v-if="tab === 'invoices'"
-        class="billing-lead"
-        data-testid="billing-lead"
-      >
-        <HubIcon
-          class="billing-lead__icon"
-          name="ion:information-circle-outline"
-          aria-hidden="true"
-        />
-        <span>{{ $t('billing.page.lead') }}</span>
-      </p>
       <InvoicesTab v-if="tab === 'invoices'" />
       <SubscriptionsTab v-else-if="tab === 'subscriptions'" />
       <OrdersTab v-else-if="tab === 'orders'" />
@@ -69,24 +57,3 @@ const tabs = computed<ShellTab[]>(() =>
     </div>
   </AppPage>
 </template>
-
-<style scoped>
-.billing-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.billing-lead {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--ep-text-secondary, color-mix(in oklab, var(--ion-text-color) 68%, transparent));
-}
-.billing-lead__icon {
-  flex: none;
-  margin-top: 2px;
-  font-size: 15px;
-}
-</style>

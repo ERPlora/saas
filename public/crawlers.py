@@ -40,7 +40,7 @@ ANSWER_ENGINE_AGENTS = (
 #: a private page cannot outlive the page itself.
 NOINDEX_HEADER = "noindex, nofollow, noarchive"
 
-#: URL name of the SPA's catch-all (``config/urls.py``): every page of the account panel.
+#: URL name of the SPA's route (``config/urls.py``): every page of the account panel.
 SPA_URL_NAME = "spa"
 
 

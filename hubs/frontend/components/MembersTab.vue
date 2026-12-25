@@ -316,7 +316,7 @@ async function withdrawOffer(id: string): Promise<void> {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: color-mix(in oklab, var(--ion-text-color) 60%, transparent);
+  color: var(--ep-text-muted);
 }
 .member-email {
   overflow-wrap: anywhere;

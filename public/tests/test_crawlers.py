@@ -95,7 +95,7 @@ def test_the_private_paths_carry_noindex(client, path):
 @pytest.mark.django_db
 @pytest.mark.usefixtures("spa_manifest")
 @pytest.mark.parametrize(
-    "path", ["/login/error", "/launch", "/2fa", "/a-panel-page-not-built-yet"]
+    "path", ["/login/error", "/launch", "/2fa", "/dashboard/a-page-not-built-yet"]
 )
 def test_every_page_of_the_spa_carries_noindex(client, path):
     """The SPA is the account panel: a page it gains later is private without touching this list."""

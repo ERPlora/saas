@@ -5,10 +5,9 @@
 
 .bg-primary\/10 { background-color: color-mix(in oklab, var(--ion-color-primary) 10%, transparent); }
 .bg-success\/10 { background-color: color-mix(in oklab, var(--ion-color-success) 10%, transparent); }
-.text-fg\/55 { color: color-mix(in oklab, var(--ion-text-color, #1c1b18) 55%, transparent); }
-.text-fg\/60 { color: color-mix(in oklab, var(--ion-text-color, #1c1b18) 60%, transparent); }
 .text-fg\/65 { color: color-mix(in oklab, var(--ion-text-color, #1c1b18) 65%, transparent); }
 .text-fg\/70 { color: color-mix(in oklab, var(--ion-text-color, #1c1b18) 70%, transparent); }
+.text-muted { color: var(--ep-text-muted); }
 .text-primary { color: var(--ion-color-primary); }
 .text-success { color: var(--ion-color-success); }
 

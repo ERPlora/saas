@@ -1,5 +1,5 @@
-"""Routes of the public web, mounted at the root by ``config/urls.py`` before the SPA's catch-all, and the
-first segments it owns (``PUBLIC_PREFIXES``, which the project keeps out of the SPA).
+"""Routes of the public web, mounted at the root by ``config/urls.py`` before the SPA, and the
+first segments it owns (``PUBLIC_PREFIXES``).
 
 Its pages (``urlpatterns``, namespace ``public``) have an address per language: ``config/urls.py`` mounts them
 under ``i18n_patterns``, English without a prefix and Spanish under ``/es/`` with its words translated. The

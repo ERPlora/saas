@@ -310,7 +310,7 @@ const history = computed(() =>
 .todo {
   flex: none;
   font-size: 18px;
-  color: color-mix(in oklab, var(--ion-text-color) 55%, transparent);
+  color: var(--ep-text-muted);
 }
 .history li {
   overflow-wrap: anywhere;

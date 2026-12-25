@@ -58,7 +58,7 @@ SPELLED_THE_SAME_IN_BOTH = {
 
 def test_no_spanish_string_is_a_verbatim_copy_of_the_english_one():
     """Equality both ways: an untranslated row fails, and so does a pin that stopped being true."""
-    copied = {key for key, spanish, english in _spanish_copy() if english is not None and spanish == english}
+    copied = {key for key, spanish, english in _spanish_copy() if spanish and spanish == english}
     assert copied == SPELLED_THE_SAME_IN_BOTH
 
 
@@ -116,7 +116,7 @@ AS_PRODUCTION_SERVED = {
 def _reads_as_english(key, text):
     """True when either guard of this module would flag ``text`` sitting in ``key``."""
     english_twin = {k: en for k, _, en in _spanish_copy()}[key]
-    return bool(english_function_words_in(text)) or text == english_twin
+    return bool(english_function_words_in(text)) or bool(text) and text == english_twin
 
 
 @pytest.mark.parametrize("key", sorted(AS_PRODUCTION_SERVED))

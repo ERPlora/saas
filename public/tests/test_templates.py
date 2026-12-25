@@ -31,7 +31,7 @@ from public.tests.template_pages import (
     without_comments,
 )
 
-pytestmark = pytest.mark.urls("public.tests.urls")
+pytestmark = [pytest.mark.urls("public.tests.urls"), pytest.mark.usefixtures("english_visitor")]
 
 PUBLIC_CATALOG = ROOT / "public" / "locale" / "es" / "LC_MESSAGES" / "django.po"
 SITEMAP_HOST = "localhost:8001"

@@ -35,7 +35,7 @@
                             <span class="text-2xl font-bold text-primary">1</span>
                         </div>
                         <h3 class="heading-sm">{% trans "Tell us about your business" %}</h3>
-                        <p class="text-fg/60">{% trans "Share your daily workflows, tools you use, what's missing, and what you wish you had." %}</p>
+                        <p class="text-muted">{% trans "Share your daily workflows, tools you use, what's missing, and what you wish you had." %}</p>
                     </ion-card-content>
                 </ion-card>
 
@@ -45,7 +45,7 @@
                             <span class="text-2xl font-bold text-primary">2</span>
                         </div>
                         <h3 class="heading-sm">{% trans "We build for you" %}</h3>
-                        <p class="text-fg/60">{% trans "We develop or adapt apps tailored to your specific needs — completely free." %}</p>
+                        <p class="text-muted">{% trans "We develop or adapt apps tailored to your specific needs — completely free." %}</p>
                     </ion-card-content>
                 </ion-card>
 
@@ -55,7 +55,7 @@
                             <span class="text-2xl font-bold text-primary">3</span>
                         </div>
                         <h3 class="heading-sm">{% trans "Use it free for a year" %}</h3>
-                        <p class="text-fg/60">{% if paid_plan %}{% blocktrans with plan=paid_plan.name price=paid_plan_annual|euros %}Get a full ERPlora Hub on the {{ plan }} plan — free for 12 months (valued at {{ price }}/year).{% endblocktrans %}{% else %}{% trans "Get a full ERPlora Hub free for 12 months." %}{% endif %}</p>
+                        <p class="text-muted">{% if paid_plan %}{% blocktrans with plan=paid_plan.name price=paid_plan_annual|euros %}Get a full ERPlora Hub on the {{ plan }} plan — free for 12 months (valued at {{ price }}/year).{% endblocktrans %}{% else %}{% trans "Get a full ERPlora Hub free for 12 months." %}{% endif %}</p>
                     </ion-card-content>
                 </ion-card>
 
@@ -69,7 +69,7 @@
             <ion-card class="">
                 <ion-card-content class="p-6">
                     <h2 class="heading-lg mb-4">{% trans "What we've already built" %}</h2>
-                    <p class="text-fg/60 mb-6">{% trans "ERPlora is a modular ERP with a minimalist core that does one thing: load apps. Everything else — invoicing, inventory, appointments, POS, staff — are independent apps you install based on what you need." %}</p>
+                    <p class="text-muted mb-6">{% trans "ERPlora is a modular ERP with a minimalist core that does one thing: load apps. Everything else — invoicing, inventory, appointments, POS, staff — are independent apps you install based on what you need." %}</p>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="flex gap-3 items-center">
                             <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -127,7 +127,7 @@
                             </div>
                             <div>
                                 <h4 class="font-semibold mb-1">{% trans "Free Hub for 1 year" %}</h4>
-                                <p class="text-fg/60 text-sm">{% if paid_plan %}{% blocktrans with plan=paid_plan.name %}The full {{ plan }} plan with all core features, no credit card required.{% endblocktrans %}{% else %}{% trans "A full Hub with all core features, no credit card required." %}{% endif %}</p>
+                                <p class="text-muted text-sm">{% if paid_plan %}{% blocktrans with plan=paid_plan.name %}The full {{ plan }} plan with all core features, no credit card required.{% endblocktrans %}{% else %}{% trans "A full Hub with all core features, no credit card required." %}{% endif %}</p>
                             </div>
                         </div>
 
@@ -137,7 +137,7 @@
                             </div>
                             <div>
                                 <h4 class="font-semibold mb-1">{% trans "Custom apps at no cost" %}</h4>
-                                <p class="text-fg/60 text-sm">{% trans "We develop or adapt apps based on your specific business needs." %}</p>
+                                <p class="text-muted text-sm">{% trans "We develop or adapt apps based on your specific business needs." %}</p>
                             </div>
                         </div>
 
@@ -147,7 +147,7 @@
                             </div>
                             <div>
                                 <h4 class="font-semibold mb-1">{% trans "Priority support" %}</h4>
-                                <p class="text-fg/60 text-sm">{% trans "Direct access to our development team throughout the collaboration." %}</p>
+                                <p class="text-muted text-sm">{% trans "Direct access to our development team throughout the collaboration." %}</p>
                             </div>
                         </div>
 
@@ -157,7 +157,7 @@
                             </div>
                             <div>
                                 <h4 class="font-semibold mb-1">{% trans "Permanent discount after year one" %}</h4>
-                                <p class="text-fg/60 text-sm">{% trans "Active collaborators enjoy a special permanent discount on any plan." %}</p>
+                                <p class="text-muted text-sm">{% trans "Active collaborators enjoy a special permanent discount on any plan." %}</p>
                             </div>
                         </div>
 
@@ -168,7 +168,7 @@
                             </div>
                             <div>
                                 <h4 class="font-semibold mb-1">{% trans "No technical skills required" %}</h4>
-                                <p class="text-fg/60 text-sm">{% trans "You don't need to code. Just share your industry knowledge and daily workflows." %}</p>
+                                <p class="text-muted text-sm">{% trans "You don't need to code. Just share your industry knowledge and daily workflows." %}</p>
                             </div>
                         </div>
                     </div>
@@ -188,21 +188,21 @@
                                 {% icon "chatbubbles-outline" css_class="text-primary" %}
                             </div>
                             <h4 class="font-semibold mb-2">{% trans "Honest feedback" %}</h4>
-                            <p class="text-fg/60 text-sm">{% trans "Tell us what works and what doesn't. Your input shapes the product." %}</p>
+                            <p class="text-muted text-sm">{% trans "Tell us what works and what doesn't. Your input shapes the product." %}</p>
                         </div>
                         <div>
                             <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
                                 {% icon "bulb-outline" css_class="text-primary" %}
                             </div>
                             <h4 class="font-semibold mb-2">{% trans "Real needs and ideas" %}</h4>
-                            <p class="text-fg/60 text-sm">{% trans "Share what you actually need in your daily operations. No invented features — real workflows." %}</p>
+                            <p class="text-muted text-sm">{% trans "Share what you actually need in your daily operations. No invented features — real workflows." %}</p>
                         </div>
                         <div>
                             <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
                                 {% icon "time-outline" css_class="text-primary" %}
                             </div>
                             <h4 class="font-semibold mb-2">{% trans "Occasional availability" %}</h4>
-                            <p class="text-fg/60 text-sm">{% trans "We won't call every day. Just a few conversations to understand your workflows better." %}</p>
+                            <p class="text-muted text-sm">{% trans "We won't call every day. Just a few conversations to understand your workflows better." %}</p>
                         </div>
                     </div>
                 </ion-card-content>
@@ -216,7 +216,7 @@
               <span class="ep-eyebrow">{% trans "Built around you" %}</span>
               <h2 class="ep-section-title">{% trans "Any industry, any business" %}</h2>
             </header>
-            <p class="text-fg/60 text-center mb-8 max-w-2xl mx-auto">
+            <p class="text-muted text-center mb-8 max-w-2xl mx-auto">
                 {% if sector_count %}{% blocktrans with s=sector_count t=business_type_count %}We cover {{ s }} sectors and {{ t }} business types.{% endblocktrans %} {% endif %}{% trans "Don't see yours? We want to hear from you too." %}
             </p>
             <div class="ep-reveal" data-reveal="up">
@@ -332,25 +332,25 @@
                 <ion-card class="">
                     <ion-card-content class="p-6">
                         <h4 class="font-semibold mb-2">{% trans "Do I need technical knowledge?" %}</h4>
-                        <p class="text-fg/60">{% trans "Not at all. We handle all the development. You just need to know your business and be willing to share your experience." %}</p>
+                        <p class="text-muted">{% trans "Not at all. We handle all the development. You just need to know your business and be willing to share your experience." %}</p>
                     </ion-card-content>
                 </ion-card>
                 <ion-card class="">
                     <ion-card-content class="p-6">
                         <h4 class="font-semibold mb-2">{% trans "What happens after the free year?" %}</h4>
-                        <p class="text-fg/60">{% trans "Active collaborators receive a permanent special discount on any ERPlora plan. You keep all your data and apps." %}</p>
+                        <p class="text-muted">{% trans "Active collaborators receive a permanent special discount on any ERPlora plan. You keep all your data and apps." %}</p>
                     </ion-card-content>
                 </ion-card>
                 <ion-card class="">
                     <ion-card-content class="p-6">
                         <h4 class="font-semibold mb-2">{% trans "How much time do I need to invest?" %}</h4>
-                        <p class="text-fg/60">{% trans "Very little. A few conversations to explain your workflows and occasional feedback when we deliver new features. No daily commitment." %}</p>
+                        <p class="text-muted">{% trans "Very little. A few conversations to explain your workflows and occasional feedback when we deliver new features. No daily commitment." %}</p>
                     </ion-card-content>
                 </ion-card>
                 <ion-card class="">
                     <ion-card-content class="p-6">
                         <h4 class="font-semibold mb-2">{% trans "Can I leave the program anytime?" %}</h4>
-                        <p class="text-fg/60">{% trans "Yes. There's no lock-in. If you decide to leave, you keep access until the end of your free period." %}</p>
+                        <p class="text-muted">{% trans "Yes. There's no lock-in. If you decide to leave, you keep access until the end of your free period." %}</p>
                     </ion-card-content>
                 </ion-card>
             </div>

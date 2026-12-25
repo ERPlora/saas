@@ -22,7 +22,7 @@ import { expect, test } from './fixtures';
 import { waitForMail } from './mail';
 import { watchPageErrors } from './page-events';
 import { PANEL_MAIL_DIR } from './project';
-import { expectNoSidewaysScroll, settled, shot } from './screen';
+import { expectNoSidewaysScroll, settled, shot, VIEWPORTS } from './screen';
 import { signIn } from './session';
 
 const BUSINESS = 'E2E Asistente Panel';
@@ -298,6 +298,47 @@ test('the panel closes with Escape, its own button or the veil, and the device r
   await veil.click({ position: { x: 20, y: 500 } });
   await expect(panel).toHaveAttribute('data-open', 'false');
   await expect(veil).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('left open, it never covers the Entrance: on a phone its business opens with a tap, and the panel finds it as left', async ({
+  page,
+}) => {
+  await seed('panel');
+  await openBusinesses(page);
+  const errors = watchPageErrors(page);
+  const panel = page.getByTestId('assistant-panel');
+  await page.getByTestId('assistant-button').click();
+  await expect(panel).toHaveAttribute('data-open', 'true');
+
+  // Back on erplora.com on a phone: the Entrance and its business, with nothing over them.
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/launch');
+  const open = page.getByTestId('launch-open').first();
+  await expect(open).toBeVisible();
+  await open.click({ trial: true, timeout: 10_000 });
+  await expect(panel).toHaveAttribute('data-open', 'false');
+  await expect(page.getByTestId('assistant-veil')).toHaveCount(0);
+  await expectNoSidewaysScroll(page, '375: nothing scrolls sideways');
+  await settled(page);
+  await page.screenshot({ path: shot('assistant-left-open-entrance-375') });
+
+  // «Go to the panel»: the assistant is there as it was left, over the screen on a phone.
+  await page.getByTestId('launch-panel').click();
+  await expect(page).toHaveURL(/\/dashboard\/businesses$/);
+  await expect(panel).toHaveAttribute('data-open', 'true');
+  await expect(page.getByTestId('assistant-veil')).toBeVisible();
+
+  // From 768 px it does not dock beside the Entrance either, nor push it.
+  for (const size of [VIEWPORTS[1], VIEWPORTS[2]]) {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto('/launch');
+    await expect(page.getByTestId('launch-open').first()).toBeVisible();
+    await expect(panel).toHaveAttribute('data-open', 'false');
+    await expect(page.locator('html')).not.toHaveClass(/assistant-docked/);
+    await settled(page);
+    await page.screenshot({ path: shot(`assistant-left-open-entrance-${size.width}`) });
+  }
   expect(errors).toEqual([]);
 });
 
