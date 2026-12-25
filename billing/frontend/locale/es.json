@@ -232,8 +232,7 @@
         "subscriptions": "Suscripciones",
         "payment": "Datos de pago",
         "orders": "Pedidos"
-      },
-      "lead": "Lo que pagas a ERPlora por todos tus negocios. Las facturas de tus ventas están dentro de cada negocio."
+      }
     },
     "notice": {
       "declined": "El banco rechazó la tarjeta.",
@@ -282,6 +281,7 @@
       "retry": "Reintentar",
       "empty": {
         "title": "Aún no hay facturas",
+        "lead": "Lo que pagas a ERPlora por todos tus negocios. Las facturas de tus ventas están dentro de cada negocio.",
         "body": "Con el plan Gratis no hay cobros, así que no hay facturas. Aparecen aquí cuando pagas un plan o un módulo.",
         "plans": "Ver planes",
         "freeBusiness": "{name} está en Gratis: no tiene facturas."
