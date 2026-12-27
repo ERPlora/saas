@@ -62,6 +62,9 @@ export default defineConfig({
     // Vite only reads files under the checkout. The pre-push's temporary tree borrows this checkout's node_modules
     // by links, so the pnpm store it really reads from is elsewhere; in a plain checkout it is inside ROOT already.
     fs: { allow: [ROOT, realpathSync(`${ROOT}/node_modules/.pnpm`)] },
+    // The Python packages hold no page code, and watching their files ran the machine out of file watchers once a
+    // dozen test stacks ran at once (ENOSPC). Vite adds this to its own `.git`, `node_modules` and `test-results`.
+    watch: { ignored: ['**/.venv/**'] },
   },
   test: {
     environment: 'happy-dom',
