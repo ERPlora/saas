@@ -109,7 +109,7 @@ class TestTheLiveAnswer:
 
         [sent] = chat_requests(fake_provider)
         [system, question] = sent.body["messages"]
-        assert system == {"role": "system", "content": f"You are the assistant of Bar Manolo.\n\n{server_tools.rules()}"}
+        assert system == {"role": "system", "content": f"{server_tools.rules()}\n\nYou are the assistant of Bar Manolo."}
         assert question == {"role": "user", "content": "What is on today?"}
         assert sent.body["model"] == "gpt-test"
         assert sent.body["max_tokens"] == 4096

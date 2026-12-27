@@ -104,8 +104,10 @@ def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = Fals
     """The conversation the model sees, or ``TurnRefused``: 422 for a message of an unknown role, 413 for a text
     over ``MAX_TEXT_BYTES`` or an attachment over its limit (``attachments.check``). Its documents are turned into
     their text (``attachments.expand``): CPU work, which the door runs off its event loop. The system message is the
-    caller's instructions and, when they are offered (``ours``), what erplora.com's own tools need of the model
-    (``server_tools.rules``)."""
+    caller's instructions with, when they are offered (``ours``), what erplora.com's own tools need of the model
+    (``server_tools.rules``) before their last paragraph: the Hub's chat and the panel close with the person's language,
+    which has to be the last rule the model reads, or the sentence it writes before a tool follows the English of these
+    rules."""
     check_roles(messages)
     attachments.check(messages)
     if text_bytes(messages) > MAX_TEXT_BYTES:
@@ -113,7 +115,8 @@ def prepare(messages: list[dict], instructions: str, *, answer_kept: bool = Fals
     client = [message for message in messages if message["role"] != "system"]
     conversation = history.window(history.sanitized(client))
     rules = server_tools.rules(answer_kept=answer_kept) if ours else ""
-    system = "\n\n".join(part for part in (instructions, rules) if part)
+    body, _, closing = instructions.rpartition("\n\n")
+    system = "\n\n".join(part for part in (body, rules, closing) if part)
     return [{"role": "system", "content": system}, *attachments.expand(conversation)]
 
 
