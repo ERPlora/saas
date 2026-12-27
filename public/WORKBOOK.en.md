@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:dd6d8c403aab0e462bfb702492ade65c81d6f8886a54b1a641fa7c1b401aefc3 -->
+<!-- generated from WORKBOOK.md sha256:35a7f9a4f3443f0511094725487a870b2318c36f24efababf250178d6cdbe8ea -->
 
 ## What it is for and who it is for
 
@@ -372,7 +372,7 @@ Actor: visitor
 Screen: Footer
 Steps:
 1. Each page has an address per language, with the language in front: the Spanish one, with its words in Spanish and without accents (`/es/precios/`, `/es/caracteristicas/`, `/es/sectores/`, `/es/legal/privacidad/`), and the English one (`/en/pricing/`); identifiers are not translated (`/es/apps/sale/`, `/es/sectores/hair_salon/`) and the declaración responsable has the same name in both languages. Each address always reads in its language, whatever the browser or the saved choice say, and never leads to another.
-2. Whoever enters an address with no language in front (`/`, `/pricing/`, an old link or a search engine's) goes to the same page in their language, with whatever the address carried after the `?`: the one they chose before; if they never chose, the first of their browser's that the web speaks; and if they ask for none, as a search engine, Spanish.
+2. Whoever enters an address with no language in front (`/`, `/pricing/`, an old link or a search engine's) goes to the same page in their language, with whatever the address carried after the `?`: the one they chose before; if they never chose, the first of their browser's that the web speaks; and if they ask for none, as a search engine, Spanish. For whoever asks for none the change of address is permanent (301), so the search engine keeps the Spanish page and not the address without a language; for whoever chose one, or whose browser asks for one, it is temporary (302), even if the web does not speak that language.
 3. In the footer of any page they press "Español" (or "English"); the same page comes back at the address of that language, with the active language marked, and the page's links lead to pages in that language.
 4. The choice lasts a year: whoever chose English goes to the English address from an address with no language even with a browser in Spanish.
 In: the chosen language and the page to go back to.

@@ -42,7 +42,7 @@ def test_the_project_wide_home_name_is_the_landing():
 def test_the_root_leads_to_the_landing_not_the_launcher(client):
     response = client.get("/", follow=True)
 
-    assert response.redirect_chain == [("/es/", 302)]
+    assert response.redirect_chain == [("/es/", 301)]
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/html")
     assert "ERPlora" in response.content.decode()

@@ -30,7 +30,7 @@ def test_the_root_is_the_public_landing_not_the_launcher(client):
     way to reverse the landing (the public web's navbar, footer and error pages), in the active language."""
     response = client.get("/", HTTP_HOST=HOST, follow=True)
 
-    assert response.redirect_chain == [("/es/", 302)]
+    assert response.redirect_chain == [("/es/", 301)]
     assert response.status_code == 200
     assert not is_shell(response)
     with translation.override("en"):

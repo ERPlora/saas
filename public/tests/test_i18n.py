@@ -282,11 +282,18 @@ def vary_of(response) -> set[str]:
     ],
 )
 def test_a_client_without_a_language_is_sent_to_the_spanish_address(client, path, spanish):
-    """A crawler names no language: it reads the web in Spanish, the language of its market."""
+    """A crawler names no language: it reads the web in Spanish, the language of its market. The move is permanent
+    because a search engine keeps the address of a temporary redirect as the page's canonical one."""
     response = client.get(path)
 
-    assert (response.status_code, response["Location"]) == (302, spanish)
+    assert (response.status_code, response["Location"]) == (301, spanish)
     assert {"accept-language", "cookie"} <= vary_of(response)
+
+
+def test_an_empty_accept_language_names_no_language(client):
+    response = client.get("/pricing/", HTTP_ACCEPT_LANGUAGE="")
+
+    assert (response.status_code, response["Location"]) == (301, "/es/precios/")
 
 
 @pytest.mark.parametrize(
@@ -342,10 +349,21 @@ def test_who_chose_spanish_is_sent_to_the_spanish_address_whatever_the_browser(c
     assert (response.status_code, response["Location"]) == (302, "/es/precios/")
 
 
-def test_a_head_is_sent_like_a_get(client):
-    response = client.head("/pricing/")
+@pytest.mark.parametrize(("chosen", "address"), [("es", "/es/precios/"), ("en", "/en/pricing/"), ("xx", "/es/precios/")])
+def test_the_redirect_of_a_client_with_only_the_cookie_is_temporary(client, chosen, address):
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = chosen
 
-    assert (response.status_code, response["Location"]) == (302, "/es/precios/")
+    response = client.get("/pricing/")
+
+    assert (response.status_code, response["Location"]) == (302, address)
+    assert {"accept-language", "cookie"} <= vary_of(response)
+
+
+@pytest.mark.parametrize(("headers", "status"), [({}, 301), (SPANISH_BROWSER, 302)])
+def test_a_head_is_sent_like_a_get(client, headers, status):
+    response = client.head("/pricing/", **headers)
+
+    assert (response.status_code, response["Location"]) == (status, "/es/precios/")
 
 
 def test_an_address_without_its_last_slash_is_sent_to_the_page(client):
@@ -353,12 +371,12 @@ def test_an_address_without_its_last_slash_is_sent_to_the_page(client):
     assert client.get("/pricing")["Location"] == "/es/precios/"
 
 
-@pytest.mark.parametrize("headers", [SPANISH_BROWSER, {}])
-def test_an_old_english_link_ends_on_the_spanish_page_in_one_hop(client, headers):
+@pytest.mark.parametrize(("headers", "status"), [(SPANISH_BROWSER, 302), ({}, 301)])
+def test_an_old_english_link_ends_on_the_spanish_page_in_one_hop(client, headers, status):
     response = client.get("/pricing/", follow=True, **headers)
 
     assert response.status_code == 200
-    assert response.redirect_chain == [("/es/precios/", 302)]
+    assert response.redirect_chain == [("/es/precios/", status)]
     assert '<html lang="es"' in response.content.decode()
 
 
@@ -450,7 +468,8 @@ VISITORS = [("en", {}), ("es", {}), (None, ENGLISH_BROWSER), (None, SPANISH_BROW
 
 @pytest.mark.parametrize(("old", "page"), OLD_ADDRESSES.items())
 def test_an_old_address_moves_for_good_to_the_same_address_for_everybody(client, old, page):
-    """Browsers and proxies keep a 301: it never depends on the visitor's language; the 302 after it does."""
+    """Browsers and proxies keep a 301: it never depends on the visitor's language. The redirect after it
+    does, so it is a 301 only for who names none."""
     locations = set()
     for cookie, headers in VISITORS:
         client.cookies.clear()
@@ -463,12 +482,15 @@ def test_an_old_address_moves_for_good_to_the_same_address_for_everybody(client,
     assert locations == {page}
 
 
-@pytest.mark.parametrize(("headers", "page"), [({}, "/es/apps/invoice/?ref=mail"), (ENGLISH_BROWSER, "/en/apps/invoice/?ref=mail")])
-def test_an_old_address_ends_on_the_page_in_the_visitors_language(client, headers, page):
+@pytest.mark.parametrize(
+    ("headers", "page", "status"),
+    [({}, "/es/apps/invoice/?ref=mail", 301), (ENGLISH_BROWSER, "/en/apps/invoice/?ref=mail", 302)],
+)
+def test_an_old_address_ends_on_the_page_in_the_visitors_language(client, headers, page, status):
     response = client.get("/marketplace/invoice/?ref=mail", follow=True, **headers)
 
     assert response.status_code == 200
-    assert response.redirect_chain == [("/apps/invoice/?ref=mail", 301), (page, 302)]
+    assert response.redirect_chain == [("/apps/invoice/?ref=mail", 301), (page, status)]
 
 
 @pytest.mark.parametrize(("method", "path"), [("get", "/legal/privacidad/"), ("get", "/api/v1/nope"), ("post", "/contact/submit/")])

@@ -49,8 +49,9 @@ ni SSR; ronda 16 y spec `knowledge/raw/superpowers/specs/2026-10-13-saas-public-
   no trae sus palabras en español. `LANGUAGE_CODE` sigue en `en`: el panel, el alta, la API y los correos siguen con
   la cookie y, si no, el navegador, y sin ninguno, en inglés. `public/i18n.py` hereda el `LocaleMiddleware` de Django
   para que la dirección decida el idioma en la web pública y para que una dirección pública sin prefijo (`/pricing/`)
-  lleve con un 302 a la misma página en el idioma de la cookie, del navegador o, sin ninguno, en español, traduciendo
-  sus palabras con `in_language` (`public/language.py`, que lee la dirección sin prefijo con las palabras inglesas).
+  lleve con un 302 a la misma página en el idioma de la cookie o del navegador o, sin cookie ni `Accept-Language`,
+  como un buscador, con un 301 a la española (con un 302 Google se queda la dirección sin prefijo como canónica),
+  traduciendo sus palabras con `in_language` (`public/language.py`, que lee la dirección sin prefijo con las palabras inglesas).
   La redirección propia del `LocaleMiddleware` de Django para un 404 sin prefijo queda apagada: solo antepone el
   prefijo, sin traducir las palabras, y también redirigiría un formulario. El selector y los ficheros para máquinas
   (`robots.txt`, `llms.txt`, `sitemap.xml`, la clave de IndexNow) y las direcciones viejas que solo redirigen se quedan

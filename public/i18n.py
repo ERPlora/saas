@@ -3,15 +3,16 @@
 Search engines crawl without ``Accept-Language`` and keep one language per address, so the language of a page of
 the public web comes from its address (``i18n_patterns`` in ``config/urls.py``). An address of the public web without
 a prefix (``/pricing/``, the old English one) sends the visitor to the same page in their language: the ``_lang``
-cookie's, else the first of ``Accept-Language`` the web speaks, else Spanish, as for a crawler. The panel, the
-sign-in, the API and the mails keep their one address and choose as before: the cookie, then ``Accept-Language``,
-then ``LANGUAGE_CODE``.
+cookie's, else the first of ``Accept-Language`` the web speaks, else Spanish, as for a crawler. The redirect is
+permanent only for who names no language: a search engine keeps the address of a temporary one as the canonical. The
+panel, the sign-in, the API and the mails keep their one address and choose as before: the cookie, then
+``Accept-Language``, then ``LANGUAGE_CODE``.
 """
 
 from __future__ import annotations
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect
 from django.middleware.locale import LocaleMiddleware
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
@@ -84,7 +85,9 @@ class PublicLocaleMiddleware(LocaleMiddleware):
         address = _page_address(request, translation.get_language())
         if address is None:
             return None
-        response = self.response_redirect_class(address)
+        names_a_language = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME) or request.headers.get("Accept-Language")
+        redirect_class = self.response_redirect_class if names_a_language else HttpResponsePermanentRedirect
+        response = redirect_class(address)
         patch_vary_headers(response, ("Accept-Language", "Cookie"))
         return response
 
