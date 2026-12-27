@@ -18,7 +18,12 @@ from assistant.tests.doors import door, frames
 pytestmark = pytest.mark.django_db
 
 COMPLETIONS = "/v1/chat/completions"
-BODY = "You are the assistant of the business «Bar Manolo» in ERPlora.\nAnswer in Spanish, short and plain."
+#: Several paragraphs, as the Hub sends them: erplora.com's rules go behind all of them, not behind the first.
+BODY = (
+    "You are the assistant of the business «Bar Manolo» in ERPlora.\nAnswer in Spanish, short and plain.\n"
+    "- Only help with this business: to anything else, say kindly that you only help with it.\n\n"
+    "The business today:\n- It sells in EUR."
+)
 SPANISH = language_rule("es")
 
 
