@@ -80,8 +80,8 @@
         "createAnother": "Crear otro negocio"
       },
       "invitationBanner": {
-        "heading": "Te han invitado a {name}",
-        "action": "Ver la invitación"
+        "heading": "Te han invitado a {name} | Tienes {count} invitaciones",
+        "action": "Ver la invitación | Ver las invitaciones"
       }
     },
     "create": {
@@ -181,6 +181,7 @@
       "accept": "Aceptar y entrar",
       "decline": "Rechazar",
       "accepted": "Ya tienes acceso a {name}",
+      "joined": "Ya formas parte de {name}",
       "declineTitle": "Rechazar la invitación",
       "declineMessage": "{inviter} te invitó a {name}. Si la rechazas, tendrá que invitarte otra vez.",
       "declineMessageNoInviter": "Te invitaron a {name}. Si la rechazas, tendrán que invitarte otra vez.",

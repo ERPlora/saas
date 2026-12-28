@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:62bcd83068f6f62ff3e35488c5a243d2815243e29bd2212b288e18fef5cb5f79 -->
+<!-- generated from WORKBOOK.md sha256:829fe6ba01d3691851197c0bc2b1c63be0f15cb03fb8b3cac9d8e086a726dd3c -->
 
 ## What it is for and who it is for
 
@@ -63,7 +63,8 @@ Who uses it:
 The centred card of erplora.com, the same one the installed app opens when it starts. Without a session, the form
 to sign in or create the account. With a session and no businesses, "Create your business" with the sign-up form;
 with one business, "Hello, …" with the "Open …" icon and "Go to the panel"; with several, "Where are you working today?"
-with the last opened on top. A pending invitation shows above.
+with the last opened on top. A pending invitation shows above; with several, one notice says how many there are ("You have
+2 invitations") and names every business, and "See the invitations" leads to "You have been invited".
 
 ### Create business
 The sign-up form: "Business name", "Country" (suggested by the browser's language), "Business type (optional)", which
@@ -131,7 +132,7 @@ invitation lasts 7 days." and the places left; "Send invitation" is enabled with
 The centred card of the invitations waiting for an answer: "Someone gave you access to their business. Accept to
 enter.", one card per business with "… invites you · …" and the icons "Accept and enter" (✓) and "Decline" (✕), and at the foot "The
 owner or an admin of the business can take this access away.". In **Businesses** and in the Entrance the same
-invitation shows above the list.
+invitations show above the list.
 
 ### Transfer the ownership
 The "Transfer …" dialog: to whom it is offered, that they have 7 days to accept it, that a paid plan stays until the
@@ -526,8 +527,8 @@ Status: done
 Actor: administrator, manager, employee, accountant
 Screen: You have been invited, Businesses
 Steps:
-1. The invited person enters erplora.com with the invitation's email (or follows its link): "You have been invited" shows one card per business with "… invites you · …"; in **Businesses** and in the Entrance the same invitation shows above the list.
-2. They press the "Accept and enter" icon (✓): they go into the business without typing the password again, with the role the invitation says, and the business is now in their list.
+1. The invited person enters erplora.com with the invitation's email (or follows its link): "You have been invited" shows one card per business with "… invites you · …"; in **Businesses** and in the Entrance the same invitations show above the list (in the Entrance, several fit in one notice: "You have 2 invitations", with the name of each business and "See the invitations"). To whoever has no business, the Entrance shows them all, to answer them right there.
+2. They press the "Accept and enter" icon (✓): they go into the business without typing the password again, with the role the invitation says, and the business is now in their list. If the business opens in a window of its own (installed as a web app), back in the erplora.com tab it says "You are now part of …", with the "Open …" icon to go into it.
 3. Or they press the "Decline" icon (✕) and confirm it in "Decline the invitation": "Invitation declined" shows and whoever invited them would have to invite them again.
 In: the account's invitations waiting for an answer and still within their 7 days.
 Out: on accepting, the person inside the business and the business told, with the list of people up to date; on declining, the invitation deleted. Records `hubs.invitation.accepted` or `hubs.invitation.declined`. The owner and the administrators see the change in "Members" at once.

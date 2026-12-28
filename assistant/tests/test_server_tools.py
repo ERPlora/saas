@@ -731,7 +731,7 @@ class TestInTheTurn:
 
         [sent] = self.chat_requests(fake_provider)
         system = sent.body["messages"][0]
-        assert system == {"role": "system", "content": f"Be brief.\n\n{server_tools.rules()}"}
+        assert system == {"role": "system", "content": f"{server_tools.rules()}\n\nBe brief."}
         assert "`currency_rate`" in system["content"]
         assert "web_search" not in system["content"]
         assert "as plain text" in system["content"]
@@ -745,7 +745,7 @@ class TestInTheTurn:
         frames(door(Client(), "/internal/assistant/chat/stream", self.turn(business)))
 
         [sent] = self.chat_requests(fake_provider)
-        assert sent.body["messages"][0]["content"].startswith("Be brief.")
+        assert sent.body["messages"][0]["content"].endswith("\n\nBe brief.")
         assert "`web_search`" in sent.body["messages"][0]["content"]
         assert [tool["function"]["name"] for tool in sent.body["tools"]] == ["current_datetime", "currency_rate", "web_search"]
 

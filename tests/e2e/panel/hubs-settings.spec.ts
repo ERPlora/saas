@@ -147,9 +147,10 @@ test('HUBS-F16: the owner moves the business to another web address; the old one
   await typeInto(page, 'address-dialog-slug', 'hubs');
   await dialog.getByTestId('address-dialog-submit').click();
   await expect(dialog.getByTestId('address-dialog-error')).toContainText('This address is reserved. Choose another one.');
-  // No field says it, so it stays until the next try.
+  await expect(dialog).toBeVisible();
+  // Another address written, the refusal has done its job.
   await typeInto(page, 'address-dialog-slug', wanted);
-  await expect(dialog.getByTestId('address-dialog-error')).toContainText('This address is reserved. Choose another one.');
+  await expect(dialog.getByTestId('address-dialog-error')).toBeHidden();
   await afterADoubleTap(page);
   await dialog.getByTestId('address-dialog-submit').click();
   await expect(page.getByText(`The business now opens at ${wanted}.`)).toBeVisible();

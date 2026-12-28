@@ -117,7 +117,7 @@ class TestWhatACallMarks:
         assert names[:2] == ["inventory_product_list", "sale_order_list"]
         assert [tool.get("cache_control") for tool in body["tools"]] == [None] * (len(names) - 1) + [EPHEMERAL]
         [instructions] = body["system"]
-        assert instructions["text"].startswith("Answer in Spanish.")
+        assert instructions["text"].endswith("\n\nAnswer in Spanish.")
         assert instructions["cache_control"] == EPHEMERAL
         assert body["cache_control"] == EPHEMERAL
         assert "cache_control" not in json.dumps(body["messages"])

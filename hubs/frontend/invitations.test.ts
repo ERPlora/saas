@@ -60,6 +60,29 @@ describe('useAcceptInvitation', () => {
     expect(navigate).toHaveBeenCalledOnce();
   });
 
+  it('is entering until the person looks at the tab again: the business may open in a window of its own', async () => {
+    vi.spyOn(navigation, 'assign').mockImplementation(() => undefined);
+    const tab = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    await mountHubs(Probe, { api: () => Response.json({ ...ROW, url: 'http://bakery.localhost:8000/' }) });
+    const done = api.accept(INVITATION as never);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(api.accepting.value).toBe('m1');
+    await done;
+    expect(api.accepting.value).toBe('m1');
+    expect(api.joined.value).toMatchObject({ invitation: 'm1', business: ROW });
+    tab.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(api.accepting.value).toBe('m1');
+    tab.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(api.accepting.value).toBeNull();
+    await api.enter();
+    expect(api.accepting.value).toBe('m1');
+    // Two windows side by side: the tab was never hidden, it only gets the focus back.
+    window.dispatchEvent(new Event('focus'));
+    expect(api.accepting.value).toBeNull();
+  });
+
   it('lands on Businesses when the business does not open yet', async () => {
     const m = await mountHubs(Probe, { api: () => Response.json({ ...ROW, can_open: false }) });
     await api.accept(INVITATION as never);

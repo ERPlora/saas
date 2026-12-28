@@ -3,11 +3,11 @@
 // `config/settings/web.py`): the dev server URLs and the manifest Django reads come from here. Node's
 // environment: it loads the e2e's Playwright config (see «the tests that load Playwright» below).
 import { spawnSync } from 'node:child_process';
-import { existsSync, globSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, type Plugin, type PluginOption } from 'vite';
+import { build, createServer, type Plugin, type PluginOption } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { VITE_ROOT_HEADER } from './tests/e2e/panel/project';
@@ -144,6 +144,34 @@ describe('vite.config', () => {
     // The pre-push checks the pushed commit in a temporary tree that borrows this checkout's node_modules by links:
     // a dependency Vitest transforms (ionicons, in Node's environment) is then outside the tree.
     expect(config.server?.fs?.allow).toEqual([SAAS_DIR, realpathSync(join(SAAS_DIR, 'node_modules', '.pnpm'))]);
+  });
+
+  it('keeps every Python environment (.venv) out of the dev server watcher, a nested one too, and still watches the frontends', async () => {
+    // The Python packages are some 22 000 files: with a dozen test stacks on one machine, their Vites used up the
+    // system's file watchers (ENOSPC) and the next one died at start.
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'saas-vite-watch-')));
+    for (const file of ['frontend/main.ts', '.venv/lib/site.py', 'packages/live/.venv/lib/site.py', 'packages/live/src/index.ts']) {
+      mkdirSync(join(root, dirname(file)), { recursive: true });
+      writeFileSync(join(root, file), '');
+    }
+    const server = await createServer({
+      configFile: false,
+      root,
+      logLevel: 'silent',
+      server: { watch: config.server?.watch, hmr: false, ws: false },
+      optimizeDeps: { noDiscovery: true },
+    });
+    try {
+      await vi.waitFor(() => expect(server.watcher.getWatched()[join(root, 'packages/live/src')]).toContain('index.ts'));
+      const watched = server.watcher.getWatched();
+      expect(watched[root]).toContain('frontend');
+      expect(watched[root]).not.toContain('.venv');
+      expect(watched[join(root, 'packages/live')]).not.toContain('.venv');
+      expect(Object.keys(watched).filter((dir) => dir.split(sep).includes('.venv'))).toEqual([]);
+    } finally {
+      await server.close();
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("lists the apps with a frontend: accounts, hubs, billing, fiscal and the panel's assistant (no marketplace; apps and public have none)", () => {

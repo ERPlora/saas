@@ -8,15 +8,17 @@
 //     account; signed in, the page loads again with the new session (or `next`). Signed in with a `next` of
 //     this site (Django's `LOGIN_URL` keeps it), it goes there at once, as the template login did;
 //   - no business → the sign-up form, «or», «Go to the panel»; with a pending invitation the card IS
-//     the invitation (accept and enter, decline, or create one's own); after creating, «Preparing»
+//     the invitation, or all of them (accept and enter, decline, or create one's own); after creating, «Preparing»
 //     and it opens by itself when the Hub reports it ready (or says it could not be prepared);
 //   - one business → «Open X» (disabled while it is prepared, gone while suspended) and «Go to the
 //     panel», with why it does not open;
 //   - several → the server's order (the last opened first), «Open» on each, «Create another business».
+// Above the businesses, one notice for the invitations: with several it counts them and names every business, and
+// they are answered on their own page, so that the list stays in view on a phone.
 // Live data: `hubs.business.list` (the account's businesses and its pending invitations), its states truthful
 // (`useLiveState`: no answer in time is an error with «Retry», never a spinner for ever).
 // Ionic reuses the page when it comes back on screen: its address (`?notice=`) and the tab's title are read then.
-import { InlineFeedback } from '@erplora/ui/components';
+import { formatQuantity, InlineFeedback } from '@erplora/ui/components';
 import AuthShell from '../../../accounts/frontend/components/AuthShell.vue';
 import SignInForm from '../../../accounts/frontend/components/SignInForm.vue';
 import { legalHref } from '../../../accounts/frontend/legal';
@@ -42,7 +44,7 @@ import LaunchInvitation from '../components/LaunchInvitation.vue';
 import { useAcceptInvitation } from '../invitations';
 import { useOpenBusiness } from '../open-business';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const session = useSession();
 const { surface } = useSurface();
@@ -86,6 +88,10 @@ const firstName = computed(() => {
   return label && !label.includes('@') ? label.split(/\s+/)[0] : '';
 });
 const invitation = computed(() => invitations.value[0] ?? null);
+const severalInvitations = computed(() => invitations.value.length > 1);
+const invitedTo = computed(() =>
+  new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(invitations.value.map(({ hub }) => hub.name)),
+);
 
 const title = computed(() => {
   switch (variant.value) {
@@ -94,7 +100,9 @@ const title = computed(() => {
     case 'failed':
       return t('hubs.createModal.errorTitle');
     case 'invited':
-      return t('hubs.launch.invited.title', { name: invitation.value?.hub.name ?? '' });
+      return severalInvitations.value
+        ? t('hubs.invitation.pageTitle')
+        : t('hubs.launch.invited.title', { name: invitation.value?.hub.name ?? '' });
     case 'first':
       return t('hubs.launch.first.title');
     case 'several':
@@ -111,7 +119,8 @@ const lead = computed(() => {
       return key ? t(key) : '';
     }
     case 'invited':
-      return ''; // the `#lead` slot: the role in bold.
+      // With one, the `#lead` slot: the role in bold.
+      return severalInvitations.value ? t('hubs.invitation.lead') : '';
     case 'first':
       return t('hubs.launch.first.lead');
     case 'several':
@@ -170,6 +179,8 @@ function decline(it: InvitationOut): void {
   declineOpen.value = true;
 }
 
+const toInvitations = () =>
+  router.push(severalInvitations.value ? '/invitation' : `/invitations/${invitation.value?.id}`);
 const toPanel = () => router.push(BUSINESSES);
 
 /** Each time the page comes on screen (Ionic reuses it): what its address says, and the tab's name. */
@@ -204,7 +215,7 @@ onIonViewWillEnter(entered);
     :lead="lead"
   >
     <template
-      v-if="variant === 'invited' && invitation"
+      v-if="variant === 'invited' && invitation && !severalInvitations"
       #lead
     >
       <i18n-t :keypath="invitation.invited_by ? 'hubs.launch.invited.lead' : 'hubs.launch.invited.leadNoInviter'">
@@ -295,8 +306,8 @@ onIonViewWillEnter(entered);
 
       <!-- ═══ Invited, without a business of one's own: the card is the invitation ═══ -->
       <LaunchInvitation
-        v-else-if="variant === 'invited' && invitation"
-        :invitation="invitation"
+        v-else-if="variant === 'invited'"
+        :invitations="invitations"
         :accepting="accepting"
         @accept="accept"
         @decline="decline"
@@ -341,16 +352,25 @@ onIonViewWillEnter(entered);
           icon="ion:mail-outline"
           class="launch-notice"
           data-testid="launch-invitation"
-          :heading="$t('hubs.launch.invitationBanner.heading', { name: invitation.hub.name })"
+          :heading="
+            $t(
+              'hubs.launch.invitationBanner.heading',
+              { name: invitation.hub.name, count: formatQuantity(invitations.length, locale) },
+              invitations.length,
+            )
+          "
         >
+          <template v-if="severalInvitations">
+            {{ invitedTo }}
+          </template>
           <template #actions>
             <ion-button
               data-testid="launch-invitation-open"
               size="small"
               fill="outline"
-              @click="router.push(`/invitations/${invitation.id}`)"
+              @click="toInvitations"
             >
-              {{ $t('hubs.launch.invitationBanner.action') }}
+              {{ $t('hubs.launch.invitationBanner.action', invitations.length) }}
             </ion-button>
           </template>
         </InlineFeedback>

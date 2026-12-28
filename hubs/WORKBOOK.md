@@ -74,7 +74,8 @@ Quién la usa:
 La tarjeta centrada de erplora.com, la misma que abre la aplicación instalada al arrancar. Sin sesión, el
 formulario de entrar o crear la cuenta. Con sesión y sin negocios, «Crea tu negocio» con el formulario del alta;
 con un negocio, «Hola, …» con el icono «Abrir …» e «Ir al panel»; con varios, «¿Dónde trabajas hoy?» con el último abierto
-arriba. Una invitación pendiente sale encima.
+arriba. Una invitación pendiente sale encima; con varias, un solo aviso dice cuántas son («Tienes 2 invitaciones») y
+nombra todos los negocios, y «Ver las invitaciones» lleva a «Te han invitado».
 
 ### Crear negocio
 El formulario del alta: «Nombre del negocio», «País» (sugerido por el idioma del navegador), «Tipo de negocio
@@ -148,8 +149,8 @@ invitación dura 7 días.» y las plazas que quedan; «Enviar invitación» se a
 ### Te han invitado
 La tarjeta centrada de las invitaciones que esperan respuesta: «Alguien te ha dado acceso a su negocio. Acepta
 para entrar.», una tarjeta por negocio con «Te invita … · …» y los iconos «Aceptar y entrar» (✓) y «Rechazar» (✕), y al pie «El
-propietario o un administrador del negocio pueden quitarte este acceso.». En **Negocios** y en la Entrada sale la
-misma invitación encima de la lista.
+propietario o un administrador del negocio pueden quitarte este acceso.». En **Negocios** y en la Entrada salen las
+mismas invitaciones encima de la lista.
 
 ### Transferir la propiedad
 El diálogo «Transferir …»: a quién se ofrece, que tiene 7 días para aceptarla, que un plan de pago sigue hasta el
@@ -544,8 +545,8 @@ Estado: hecho
 Actor: administrador, encargado, empleado, gestoría
 Pantalla: Te han invitado, Negocios
 Pasos:
-1. La persona invitada entra en erplora.com con el correo de la invitación (o sigue su enlace): «Te han invitado» enseña una tarjeta por negocio con «Te invita … · …»; en **Negocios** y en la Entrada la misma invitación sale encima de la lista.
-2. Pulsa el icono «Aceptar y entrar» (✓): entra en el negocio sin volver a escribir la contraseña, con el rol que dice la invitación, y el negocio ya sale en su lista.
+1. La persona invitada entra en erplora.com con el correo de la invitación (o sigue su enlace): «Te han invitado» enseña una tarjeta por negocio con «Te invita … · …»; en **Negocios** y en la Entrada las mismas invitaciones salen encima de la lista (en la Entrada, varias caben en un aviso: «Tienes 2 invitaciones», con el nombre de cada negocio y «Ver las invitaciones»). A quien no tiene ningún negocio, la Entrada le enseña todas para contestarlas allí mismo.
+2. Pulsa el icono «Aceptar y entrar» (✓): entra en el negocio sin volver a escribir la contraseña, con el rol que dice la invitación, y el negocio ya sale en su lista. Si el negocio se abre en su propia ventana (instalado como app web), al volver a la pestaña de erplora.com pone «Ya formas parte de …», con el icono «Abrir …» para entrar en él.
 3. O pulsa el icono «Rechazar» (✕) y lo confirma en «Rechazar la invitación»: sale «Invitación rechazada» y quien la invitó tendría que invitarla otra vez.
 Entra: las invitaciones de la cuenta que esperan respuesta y siguen dentro de sus 7 días.
 Sale: al aceptar, la persona dentro del negocio y el negocio avisado con la lista de personas al día; al rechazar, la invitación borrada. Anota `hubs.invitation.accepted` o `hubs.invitation.declined`. El propietario y los administradores ven el cambio en «Miembros» al momento.
