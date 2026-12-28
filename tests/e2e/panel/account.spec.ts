@@ -118,7 +118,7 @@ test('changing only the last name with no first name says why «Save changes» s
   expect(errors).toEqual([]);
 });
 
-test('the theme and the language stay after a reload', async ({ page }) => {
+test('the theme and the language stay after a reload, the dark theme from the first paint', async ({ page }) => {
   const errors = watchPageErrors(page);
   // An account of its own: the others' specs read English.
   await signIn(page.request, panelAccount('invited'));
@@ -130,7 +130,10 @@ test('the theme and the language stay after a reload', async ({ page }) => {
   await page.locator('ion-popover ion-radio', { hasText: 'Español' }).click();
   await expect(toast(page, 'Preferencias guardadas')).toBeVisible();
   await expect(page.getByTestId('preferences-appearance')).toContainText('Apariencia');
-  await page.reload();
+  expect(await page.context().cookies()).toContainEqual(expect.objectContaining({ name: 'ep_mode', value: 'dark' }));
+  // The HTML the server sends is already dark: the page is never painted light before the SPA boots.
+  const reloaded = await page.reload();
+  expect(await reloaded?.text()).toMatch(/<html[^>]* class="ion-palette-dark"/);
   await expect(page.getByTestId('preferences-appearance')).toContainText('Apariencia');
   await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
   await expect(page.getByTestId('preferences-theme')).toHaveJSProperty('value', 'dark');
