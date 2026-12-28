@@ -17,7 +17,9 @@ const SIZES = [
   { width: 820, height: 1180 },
   { width: 1440, height: 900 },
 ] as const;
-const INVITING = ['Peluquería Ana', 'Bar Norte', 'Distribuciones López', 'Consultoría Vega', 'Taller Ruiz'];
+// 31 characters with no space: nowhere to break but inside the word.
+const ONE_WORD = 'PanaderíaLópezDeLaEsquinaGrande';
+const INVITING = ['Peluquería Ana', ONE_WORD, 'Distribuciones López', 'Consultoría Vega', 'Taller Ruiz'];
 
 test.beforeAll(() => removeOwnRows());
 test.afterAll(() => removeOwnRows());
@@ -44,6 +46,11 @@ async function invitedTo(browser: Browser, name: string, index: number, email: s
   };
 }
 
+/** The pixels of the card's content hidden past its edge: the card clips them, so the page never scrolls sideways. */
+function hiddenByTheCard(page: Page): Promise<number> {
+  return page.locator('ion-card.shell-card').evaluate((card) => card.scrollWidth - card.clientWidth);
+}
+
 test('with businesses: five invitations are counted and named in one notice, and the list stays in view', async ({ page, browser }) => {
   const errors = watchPageErrors(page);
   const email = await invitee(page, 'several');
@@ -59,6 +66,7 @@ test('with businesses: five invitations are counted and named in one notice, and
     await settled(page);
     await expect(page.getByTestId('launch-business')).toBeInViewport({ ratio: 1 });
     expect(await sidewaysScroll(page), `/launch scrolls sideways at ${size.width} px`).toEqual([]);
+    expect(await hiddenByTheCard(page), `the card hides a name at ${size.width} px`).toBe(0);
     await page.screenshot({ path: shot(`launch-five-invitations-${size.width}x${size.height}`) });
   }
   for (const cancel of withdraw.slice(1)) await cancel();
@@ -79,11 +87,18 @@ test('without a business: the card is both invitations; declining one leaves the
     await expect(page.getByTestId('invitation-accept')).toHaveCount(2);
     await settled(page);
     expect(await sidewaysScroll(page), `/launch scrolls sideways at ${size.width} px`).toEqual([]);
+    expect(await hiddenByTheCard(page), `the card hides a name at ${size.width} px`).toBe(0);
     await page.screenshot({ path: shot(`launch-two-invitations-no-business-${size.width}x${size.height}`), fullPage: true });
   }
-  await page.locator('[data-testid^="businesses-invitation-"]', { hasText: 'Bar Norte' }).getByTestId('invitation-decline').click();
+  await page.locator('[data-testid^="businesses-invitation-"]', { hasText: 'Peluquería Ana' }).getByTestId('invitation-decline').click();
   await page.getByTestId('decline-dialog-submit').click();
-  await expect(page.getByRole('heading', { name: 'Te han invitado a Peluquería Ana' })).toBeVisible();
+  await page.setViewportSize(SIZES[0]);
+  await expect(page.getByRole('heading', { name: `Te han invitado a ${ONE_WORD}` })).toBeVisible();
   await expect(page.getByTestId('launch-accept')).toBeVisible();
+  expect(await hiddenByTheCard(page), 'the entry hides the name of the only invitation').toBe(0);
+  await page.goto('/invitation');
+  await expect(page.locator('.invite-card')).toContainText(ONE_WORD);
+  await settled(page);
+  expect(await hiddenByTheCard(page), 'the invitations page hides the name').toBe(0);
   expect(errors).toEqual([]);
 });

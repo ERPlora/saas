@@ -151,6 +151,8 @@ ion-router-outlet#main.split-pane-main > .ion-page > ion-content.card-shell-cont
 }
 .shell-card {
   margin: 0;
+  /* The card clips what does not fit: a business name with no spaces breaks inside the word. */
+  overflow-wrap: anywhere;
   --background: var(--ion-card-background);
 }
 .shell-logo {
