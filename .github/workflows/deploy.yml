@@ -54,7 +54,7 @@ concurrency:
 # Each job asks for what it needs: id-token only in build and deploy, because the OIDC token of any
 # job of a push to main or pre carries the sub that gha-deploy-saas or gha-deploy-saas-pre trusts
 # (repo:ERPlora/saas:ref:refs/heads/<branch>), and the test jobs run third-party code (pnpm and uv
-# installs). The repo is public: no pull_request trigger, so a fork never runs this workflow.
+# installs). No pull_request trigger, so a fork never runs this workflow.
 permissions:
   contents: read
 
