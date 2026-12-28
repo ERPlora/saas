@@ -345,7 +345,7 @@ Actor: el asistente del Hub de un negocio
 Pantalla: ninguna
 Pasos:
 1. La persona escribe al asistente del Hub; el Hub manda a erplora.com la conversación entera (es suya: vive en el navegador de la persona), sus instrucciones y las herramientas que ofrece el negocio.
-2. erplora.com prepara la conversación: sus instrucciones son las únicas del sistema; la petición en curso y la anterior (cada mensaje de la persona con lo que lo contestó) van enteras; de las más antiguas, lo que devolvieron sus herramientas va como una nota corta, que el modelo sabe que puede volver a pedir, y solo van las más recientes que caben en unos 16.000 tokens; se quita la respuesta de una herramienta que nadie pidió, y también la petición de una herramienta que se quedó sin respuesta (la deja así un turno que se cortó a medias, al recargar la página o al caerse la red); los adjuntos se convierten en lo que el modelo puede leer.
+2. erplora.com prepara la conversación: sus instrucciones son las únicas del sistema, y las reglas de las herramientas de erplora.com van delante de su último párrafo, el idioma de la persona, que así es lo último que lee el modelo; la petición en curso y la anterior (cada mensaje de la persona con lo que lo contestó) van enteras; de las más antiguas, lo que devolvieron sus herramientas va como una nota corta, que el modelo sabe que puede volver a pedir, y solo van las más recientes que caben en unos 16.000 tokens; se quita la respuesta de una herramienta que nadie pidió, y también la petición de una herramienta que se quedó sin respuesta (la deja así un turno que se cortó a medias, al recargar la página o al caerse la red); los adjuntos se convierten en lo que el modelo puede leer.
 3. Toma un mensaje del cupo del negocio y manda el turno al modelo que contesta (o a su reserva, si su proveedor falla antes de contestar nada).
 4. Devuelve la respuesta en directo, trozo a trozo, y cada herramienta del negocio que el modelo pide; al final, la respuesta entera con su consumo, lo que le queda al negocio del cupo y el cierre.
 5. Si el modelo pidió herramientas del negocio, el turno acaba ahí con un pase de continuación: el Hub las ejecuta y vuelve a mandar la misma conversación, con el mensaje del modelo que las pidió, sus resultados y ese pase, y esa vuelta no gasta otro mensaje.
@@ -671,8 +671,11 @@ propio texto por `code`.
   cada puerta tiene que decirlo): el Hub guarda esa respuesta (FLOW-F39) y una herramienta con `may_be_kept=False`, hoy
   `web_search`, ni se ofrece, ni sale en las reglas, ni corre si el modelo la pide (`web_search.not_here`). El corte es por
   puerta, no por un campo que mande el llamante, y el Hub solo llama a esa puerta desde `apps/flow/gateway.py`.
-  `turn.prepare` añade `server_tools.rules()` a las instrucciones del llamante, que
-  rechazan lo que no sea su tema: solo la pasarela sabe qué se ofrece, y así ni el Hub ni el panel cambian. `turn.run`
+  `turn.prepare` pone `server_tools.rules()` en las instrucciones del llamante, que
+  rechazan lo que no sea su tema, delante de su último párrafo: el Hub y el panel las cierran con el idioma de la persona
+  (`live.assistant.language_rule`), que tiene que ser lo último que lee el modelo, porque detrás de estas reglas en inglés
+  escribía en inglés la frase de antes de una herramienta (hub#2309). Solo la pasarela sabe qué se ofrece, y así ni el Hub ni
+  el panel cambian. `turn.run`
   escribe la fuente con `source_line` si el modelo no la nombró, en texto: el Markdown del chat quita la dirección de un
   enlace a otro sitio, y es a propósito. Los avisos de la burbuja no ven estos resultados, solo las direcciones que consultaron (`sources`); las reglas
   piden además no escribir una dirección web que ninguna herramienta haya devuelto en el turno.
