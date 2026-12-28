@@ -11,7 +11,7 @@ import LaunchInvitation from './LaunchInvitation.vue';
 setUpLaunchPage();
 
 async function setup(accepting: string | null = null) {
-  const m = await mountHubs(LaunchInvitation, { props: { invitation: INVITATION, accepting } });
+  const m = await mountHubs(LaunchInvitation, { props: { invitations: [INVITATION], accepting } });
   const button = (id: string) => m.wrapper.get(`[data-testid="${id}"]`);
   return { ...m, button };
 }
