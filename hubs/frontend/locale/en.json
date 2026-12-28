@@ -181,6 +181,7 @@
       "accept": "Accept and enter",
       "decline": "Decline",
       "accepted": "You now have access to {name}",
+      "joined": "You are now part of {name}",
       "declineTitle": "Decline the invitation",
       "declineMessage": "{inviter} invited you to {name}. If you decline it, they will have to invite you again.",
       "declineMessageNoInviter": "You were invited to {name}. If you decline it, you will have to be invited again.",

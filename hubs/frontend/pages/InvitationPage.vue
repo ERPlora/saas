@@ -4,7 +4,8 @@
 // launcher, with every invitation waiting for the account's answer (the one asked for first): who
 // invites and as what, «Accept and enter» (into the business at once) and «Decline» (confirmed). None
 // waiting, or not the one asked for (expired after 7 days, already answered, sent to another email):
-// «This invitation is no longer valid», with the panel and «Create my own business».
+// «This invitation is no longer valid», with the panel and «Create my own business». Accepting takes the
+// invitation out of the list too: the one accepted here says the person is part of the business, with «Open».
 // Live data: `hubs.invitation.list_mine`, its states truthful (`useLiveState`): no answer
 // in time is an error with «Retry», never a spinner for ever nor «no longer valid».
 import { HubIcon, useSession } from '@erplora/ui/shell';
@@ -21,6 +22,7 @@ import type { InvitationOut } from '../../../frontend/sdk-types/hubs';
 import AnswerButton from '../components/AnswerButton.vue';
 import CardShell from '../components/CardShell.vue';
 import DeclineDialog from '../components/DeclineDialog.vue';
+import LaunchBusinesses from '../components/LaunchBusinesses.vue';
 import { useAcceptInvitation } from '../invitations';
 
 const props = defineProps<{
@@ -33,25 +35,39 @@ const router = useRouter();
 const session = useSession();
 const live = useLive('hubs.invitation.list_mine', {});
 const load = useLiveState(live);
-const { accept, accepting } = useAcceptInvitation();
+const { accept, accepting, enter, joined: accepted } = useAcceptInvitation();
 
 const declining = shallowRef<InvitationOut | null>(null);
 const declineOpen = shallowRef(false);
 
+/** The business joined from here, unless another invitation is asked for now. */
+const joined = computed(() =>
+  accepted.value && (!props.id || props.id === accepted.value.invitation) ? accepted.value.business : null,
+);
+/** While one is being accepted the list stays as it was: the live one may lose it before the answer comes. */
+const waiting = computed<InvitationOut[]>((shown) =>
+  accepting.value && accepting.value !== accepted.value?.invitation && shown ? shown : (live.data.value?.invitations ?? []),
+);
 const invitations = computed<InvitationOut[]>(() => {
-  const all = live.data.value?.invitations ?? [];
+  const all = waiting.value.filter((invitation) => invitation.id !== accepted.value?.invitation);
   const asked = all.find((invitation) => invitation.id === props.id);
   return asked ? [asked, ...all.filter((invitation) => invitation !== asked)] : all;
 });
 const loaded = computed(() => !!live.data.value);
 /** Nothing to answer, or the one asked for is not waiting any more. */
 const expired = computed(
-  () => loaded.value && (invitations.value.length === 0 || (!!props.id && invitations.value[0]?.id !== props.id)),
+  () => loaded.value && !joined.value && (invitations.value.length === 0 || (!!props.id && invitations.value[0]?.id !== props.id)),
 );
 const email = computed(() => session.user.value?.email ?? '');
 
-const title = computed(() => (expired.value ? t('hubs.invitation.expired.title') : t('hubs.invitation.pageTitle')));
-const lead = computed(() => (expired.value ? t('hubs.invitation.expired.lead') : t('hubs.invitation.lead')));
+const title = computed(() => {
+  if (joined.value) return t('hubs.invitation.joined', { name: joined.value.name });
+  return expired.value ? t('hubs.invitation.expired.title') : t('hubs.invitation.pageTitle');
+});
+const lead = computed(() => {
+  if (joined.value) return '';
+  return expired.value ? t('hubs.invitation.expired.lead') : t('hubs.invitation.lead');
+});
 
 function byLine(invitation: InvitationOut): string {
   return invitation.invited_by
@@ -97,12 +113,22 @@ onIonViewWillEnter(entered);
         <ion-spinner name="crescent" />
       </div>
 
+      <LaunchBusinesses
+        v-else-if="joined?.can_open"
+        :rows="[joined]"
+        :opening="accepting === accepted?.invitation ? joined.id : accepting"
+        @open="enter"
+      />
+
       <div
-        v-else-if="expired"
+        v-else-if="expired || joined"
         class="ion-text-center"
-        data-testid="invitation-expired"
+        :data-testid="expired ? 'invitation-expired' : 'invitation-joined'"
       >
-        <p class="card-text">
+        <p
+          v-if="expired"
+          class="card-text"
+        >
           {{ email ? $t('hubs.invitation.expired.body', { email }) : $t('hubs.invitation.expired.bodyNoEmail') }}
         </p>
         <ion-button
@@ -119,6 +145,7 @@ onIonViewWillEnter(entered);
           {{ $t('hubs.common.goToPanel') }}
         </ion-button>
         <ion-button
+          v-if="expired"
           data-testid="invitation-create-own"
           class="link-button"
           expand="block"
@@ -134,8 +161,11 @@ onIonViewWillEnter(entered);
         </ion-button>
       </div>
 
-      <template v-else>
-        <div class="invite-list">
+      <template v-if="invitations.length && !expired">
+        <div
+          class="invite-list"
+          :class="{ 'ion-margin-top': joined }"
+        >
           <div
             v-for="invitation in invitations"
             :key="invitation.id"
