@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:62bcd83068f6f62ff3e35488c5a243d2815243e29bd2212b288e18fef5cb5f79 -->
+<!-- generated from WORKBOOK.md sha256:d5e7132fdd28a73f225ec00b0e254a7e513ac1b902a0c4ffdc3acee88e3f6dd2 -->
 
 ## What it is for and who it is for
 
@@ -527,7 +527,7 @@ Actor: administrator, manager, employee, accountant
 Screen: You have been invited, Businesses
 Steps:
 1. The invited person enters erplora.com with the invitation's email (or follows its link): "You have been invited" shows one card per business with "… invites you · …"; in **Businesses** and in the Entrance the same invitation shows above the list.
-2. They press the "Accept and enter" icon (✓): they go into the business without typing the password again, with the role the invitation says, and the business is now in their list.
+2. They press the "Accept and enter" icon (✓): they go into the business without typing the password again, with the role the invitation says, and the business is now in their list. If the business opens in a window of its own (installed as a web app), back in the erplora.com tab it says "You are now part of …", with the "Open …" icon to go into it.
 3. Or they press the "Decline" icon (✕) and confirm it in "Decline the invitation": "Invitation declined" shows and whoever invited them would have to invite them again.
 In: the account's invitations waiting for an answer and still within their 7 days.
 Out: on accepting, the person inside the business and the business told, with the list of people up to date; on declining, the invitation deleted. Records `hubs.invitation.accepted` or `hubs.invitation.declined`. The owner and the administrators see the change in "Members" at once.

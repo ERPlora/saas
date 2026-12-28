@@ -1,7 +1,8 @@
 // The invitation (`/invitation` from the email, `/invitations/:id` from a banner; mockups
 // `invitation.html`): a centred card with every invitation waiting for the account's answer (the one
 // asked for first), each with «Accept and enter» and «Decline»; none (expired, used, another email) →
-// «This invitation is no longer valid», with the panel and «Create my own business».
+// «This invitation is no longer valid», with the panel and «Create my own business»; the one accepted
+// here → part of the business, with «Open».
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@ionic/vue', async (importOriginal) => ({
@@ -11,10 +12,12 @@ vi.mock('@ionic/vue', async (importOriginal) => ({
 vi.mock('@erplora/ui/shell', async (original) => (await import('../__tests__/module-mocks')).shellWithToastSpies(original));
 
 import { LIVE_TIMEOUT_MS } from '../../../frontend/live-state';
-import { BYE, describeCall, enterView, errorFrame, flush, type MountOptions, mountHubs, subId } from '../__tests__/mount-hubs';
+import { business } from '../__tests__/businesses';
+import { apiError, BYE, describeCall, enterView, errorFrame, flush, ionProps, type MountOptions, mountHubs, subId } from '../__tests__/mount-hubs';
 import { iconAction, iconOnly } from '../../../frontend/__tests__/icon-action';
 import InvitationPage from './InvitationPage.vue';
 import { navigation } from '../open-business';
+import { toastError } from '@erplora/ui/shell';
 
 const invitation = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   id,
@@ -28,6 +31,8 @@ const invitation = (id: string, name: string, extra: Record<string, unknown> = {
   ...extra,
 });
 const ANA = invitation('m1', 'Peluquería Ana');
+/** Ana's business, as the acceptance answers it. */
+const JOINED = business('h-m1', 'Peluquería Ana', { role: 'hub_manager', role_label: 'Manager' });
 const NORTE = invitation('m2', 'Bar Norte', { invited_by: 'Pedro Sanz', role: 'hub_employee', role_label: 'Employee' });
 
 afterEach(() => {
@@ -42,7 +47,7 @@ async function setup(invitations: unknown[] | null, options: MountOptions = {}) 
     path: '/invitation',
     api: (call) => {
       const c = describeCall(call);
-      if (c.path === '/api/hubs/invitations/accept') return Response.json({ id: 'h-m1', name: 'Peluquería Ana', can_open: true });
+      if (c.path === '/api/hubs/invitations/accept') return Response.json(JOINED);
       if (c.path === '/api/hubs/businesses/open') return Response.json({ url: 'http://bakery.localhost:8000/auth/login?next=/' });
       return Response.json({});
     },
@@ -52,7 +57,20 @@ async function setup(invitations: unknown[] | null, options: MountOptions = {}) 
   if (invitations) await m.result(call, 'hubs.invitation.list_mine', { invitations });
   const testid = (id: string) => m.wrapper.find(`[data-testid="${id}"]`);
   const title = () => m.wrapper.get('ion-card-title').text();
-  return { ...m, call, testid, title };
+  /** The live list again, with these invitations waiting. */
+  let rev = 1;
+  const waiting = (...rows: unknown[]) => m.result(call, 'hubs.invitation.list_mine', { invitations: rows }, ++rev);
+  const accept = async (id = 'm1') => {
+    await testid(`invitation-${id}`).get('[data-testid="invitation-accept"]').trigger('click');
+    await flush();
+  };
+  return { ...m, call, testid, title, waiting, accept };
+}
+
+/** The person looks at the tab again, after the business opened in a window of its own. */
+async function backToTheTab(): Promise<void> {
+  document.dispatchEvent(new Event('visibilitychange'));
+  await flush();
 }
 
 describe('InvitationPage', () => {
@@ -102,6 +120,86 @@ describe('InvitationPage', () => {
     expect(s.router.currentRoute.value.path).toBe('/launch');
   });
 
+  it('accepted here, it leaves the list and is never «no longer valid»: entering, then part of the business', async () => {
+    const s = await setup([ANA]);
+    await s.accept();
+    await s.waiting();
+    expect(s.testid('invitation-expired').exists()).toBe(false);
+    expect(s.title()).toBe('You are now part of Peluquería Ana');
+    const open = s.testid('launch-open');
+    expect(iconAction(open.element)).toEqual(iconOnly('Opening Peluquería Ana…'));
+    expect(ionProps(open, 'disabled')).toEqual({ disabled: true });
+
+    await backToTheTab();
+    expect(s.title()).toBe('You are now part of Peluquería Ana');
+    expect(iconAction(s.testid('launch-open').element)).toEqual(iconOnly('Open Peluquería Ana'));
+    await s.testid('launch-open').trigger('click');
+    await flush();
+    expect(s.calls().map((c) => c.path)).toEqual(['/api/hubs/invitations/accept', '/api/hubs/businesses/open', '/api/hubs/businesses/open']);
+    expect(navigation.assign).toHaveBeenCalledTimes(2);
+  });
+
+  it('out of the list before the acceptance is answered: still entering', async () => {
+    let answer!: (response: Response) => void;
+    const s = await setup([ANA], { api: () => new Promise<Response>((resolve) => (answer = resolve)) });
+    await s.accept();
+    await s.waiting();
+    expect(s.testid('invitation-expired').exists()).toBe(false);
+    expect(s.title()).toBe('You have been invited');
+    await backToTheTab();
+    expect(ionProps(s.testid('invitation-m1').get('[data-testid="invitation-accept"]'), 'disabled')).toEqual({ disabled: true });
+    answer(Response.json({ ...JOINED, can_open: false }));
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/dashboard/businesses');
+  });
+
+  it('a business that does not open yet: part of it, with the way to the panel', async () => {
+    const s = await setup([ANA], { api: () => Response.json({ ...JOINED, status: 'preparing', can_open: false }) });
+    await s.accept();
+    await s.waiting();
+    expect(s.title()).toBe('You are now part of Peluquería Ana');
+    expect(s.testid('launch-open').exists()).toBe(false);
+    expect(s.testid('invitation-create-own').exists()).toBe(false);
+    expect(s.testid('invitation-panel').exists()).toBe(true);
+  });
+
+  it('the other invitations go on waiting under the business just joined', async () => {
+    const s = await setup([ANA, NORTE]);
+    await s.accept();
+    expect(s.testid('invitation-m1').exists()).toBe(false);
+    expect(s.testid('launch-open').exists()).toBe(true);
+    await backToTheTab();
+    await s.waiting(NORTE);
+    expect(s.title()).toBe('You are now part of Peluquería Ana');
+    expect(s.testid('invitation-m2').get('h2').text()).toBe('Bar Norte');
+  });
+
+  it('withdrawn or expired while the page is open: no longer valid', async () => {
+    const s = await setup([ANA]);
+    await s.waiting();
+    expect(s.title()).toBe('This invitation is no longer valid');
+    expect(s.testid('invitation-expired').exists()).toBe(true);
+  });
+
+  it('another invitation asked for afterwards, not waiting: no longer valid, whatever was accepted before', async () => {
+    const s = await setup([ANA], { path: '/invitations/m1', props: { id: 'm1' } });
+    await s.accept();
+    await s.waiting();
+    await backToTheTab();
+    await s.wrapper.setProps({ id: 'm9' });
+    expect(s.title()).toBe('This invitation is no longer valid');
+  });
+
+  it('an acceptance refused says why, and the invitation is still there to answer', async () => {
+    const s = await setup([ANA], { api: () => apiError(409, 'hubs.seat_limit', 'This business has no seat left on its plan.') });
+    await s.accept();
+    expect(toastError).toHaveBeenCalledWith('This business has no seat left on its plan.');
+    expect(s.title()).toBe('You have been invited');
+    expect(ionProps(s.testid('invitation-m1').get('[data-testid="invitation-accept"]'), 'disabled')).toEqual({ disabled: false });
+    await s.waiting();
+    expect(s.testid('invitation-expired').exists()).toBe(true);
+  });
+
   it('loading: a spinner; an error: why, and «Retry»', async () => {
     const s = await setup(null);
     expect(s.testid('invitation-loading').exists()).toBe(true);
@@ -139,5 +237,7 @@ describe('InvitationPage', () => {
     expect(s.testid('invitation-m1').get('.invite-by').text()).toBe('Te invita Carlos Ruiz · Manager');
     expect(iconAction(s.testid('invitation-m1').get('[data-testid="invitation-accept"]').element)).toEqual(iconOnly('Aceptar y entrar'));
     expect(iconAction(s.testid('invitation-m1').get('[data-testid="invitation-decline"]').element)).toEqual(iconOnly('Rechazar'));
+    await s.accept();
+    expect(s.title()).toBe('Ya formas parte de Peluquería Ana');
   });
 });
