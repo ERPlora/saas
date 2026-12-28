@@ -80,8 +80,8 @@
         "createAnother": "Create another business"
       },
       "invitationBanner": {
-        "heading": "You have been invited to {name}",
-        "action": "See the invitation"
+        "heading": "You have been invited to {name} | You have {count} invitations",
+        "action": "See the invitation | See the invitations"
       }
     },
     "create": {
