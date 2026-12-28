@@ -112,8 +112,16 @@ class TestTheLiveAnswer:
         assert system == {"role": "system", "content": f"{server_tools.rules()}\n\nYou are the assistant of Bar Manolo."}
         assert question == {"role": "user", "content": "What is on today?"}
         assert sent.body["model"] == "gpt-test"
-        assert sent.body["max_tokens"] == 4096
         assert sent.headers["authorization"] == f"Bearer {API_KEY}"
+
+    def test_a_model_that_thinks_before_it_answers_has_room_for_both(self, client, internal, business, answering, fake_provider):
+        """What the model thinks counts as output: with 4096 tokens in all, a long thought left none for the answer."""
+        fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Ok"))
+
+        frames(door(client, STREAM, turn(business)))
+
+        [sent] = chat_requests(fake_provider)
+        assert sent.body["max_tokens"] == 16000
 
     def test_a_long_conversation_of_short_messages_reaches_the_model_whole(self, client, internal, business, answering, fake_provider):
         fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Ok"))

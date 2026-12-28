@@ -61,8 +61,9 @@ logger = logging.getLogger(__name__)
 
 #: The text of a conversation (its attachments apart, ``attachments``): over it the turn is refused, never cut.
 MAX_TEXT_BYTES = 1_000_000
-#: The longest answer of one call to the model, in tokens.
-MAX_OUTPUT_TOKENS = 4096
+#: The most one call to the model may write, in tokens: what it thinks before it answers counts too, and a thought that
+#: takes them all ends the turn with no answer. As it thinks, nothing streams: they fit in the readers' 120 seconds.
+MAX_OUTPUT_TOKENS = 16_000
 ROLES = frozenset({"system", "user", "assistant", "tool"})
 
 #: The plain sentence of each failure the Hub may show (its own text by ``code`` is better).
