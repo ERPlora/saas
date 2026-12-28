@@ -174,6 +174,42 @@ describe('InvitationPage', () => {
     expect(s.testid('invitation-m2').get('h2').text()).toBe('Bar Norte');
   });
 
+  it.each([{ path: '/invitation', props: {} }, { path: '/invitations/m2', props: { id: 'm2' } }])(
+    'a second one accepted in the same tab ($path): its own card is entering, never the first business nor «no longer valid»',
+    async ({ path, props }) => {
+      let answer!: (response: Response) => void;
+      const s = await setup([ANA, NORTE], {
+        path,
+        props,
+        api: (call) => {
+          if (describeCall(call).path === '/api/hubs/businesses/open') return Response.json({ url: 'http://bakery.localhost:8000/' });
+          return new Promise<Response>((resolve) => (answer = resolve));
+        },
+      });
+      await s.accept('m1');
+      answer(Response.json(JOINED));
+      await flush();
+      await s.waiting(NORTE);
+      await backToTheTab();
+
+      await s.accept('m2');
+      await s.waiting();
+      expect(s.testid('invitation-expired').exists()).toBe(false);
+      const accepting = s.testid('invitation-m2').get('[data-testid="invitation-accept"]');
+      expect(ionProps(accepting, 'disabled')).toEqual({ disabled: true });
+      const first = s.testid('launch-open');
+      if (first.exists()) {
+        expect(iconAction(first.element)).toEqual(iconOnly('Open Peluquería Ana'));
+        expect(ionProps(first, 'disabled')).toEqual({ disabled: true });
+      }
+
+      answer(Response.json(business('h-m2', 'Bar Norte')));
+      await flush();
+      expect(s.title()).toBe('You are now part of Bar Norte');
+      expect(iconAction(s.testid('launch-open').element)).toEqual(iconOnly('Opening Bar Norte…'));
+    },
+  );
+
   it('withdrawn or expired while the page is open: no longer valid', async () => {
     const s = await setup([ANA]);
     await s.waiting();

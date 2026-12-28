@@ -46,7 +46,7 @@ const joined = computed(() =>
 );
 /** While one is being accepted the list stays as it was: the live one may lose it before the answer comes. */
 const waiting = computed<InvitationOut[]>((shown) =>
-  accepting.value && !accepted.value && shown ? shown : (live.data.value?.invitations ?? []),
+  accepting.value && accepting.value !== accepted.value?.invitation && shown ? shown : (live.data.value?.invitations ?? []),
 );
 const invitations = computed<InvitationOut[]>(() => {
   const all = waiting.value.filter((invitation) => invitation.id !== accepted.value?.invitation);
@@ -116,7 +116,7 @@ onIonViewWillEnter(entered);
       <LaunchBusinesses
         v-else-if="joined?.can_open"
         :rows="[joined]"
-        :opening="accepting ? joined.id : null"
+        :opening="accepting === accepted?.invitation ? joined.id : accepting"
         @open="enter"
       />
 
