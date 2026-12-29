@@ -66,7 +66,7 @@ describe('vite.config', () => {
     expect(pluginNames(config.plugins)).toEqual(expect.arrayContaining(['vite:vue', 'erplora:defines']));
   });
 
-  it('fails a build in which a page would lose the brand blue to an earlier or later stylesheet (theme-cascade.ts)', () => {
+  it("fails a build in which a page would end with one of Ionic's default colours instead of the theme's (theme-cascade.ts)", () => {
     expect(pluginNames(config.plugins)).toContain('erplora:theme-cascade');
   });
 
