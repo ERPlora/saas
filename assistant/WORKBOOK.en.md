@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:d24c0799e8a7f803defd32a34cfc3b54a9231c7880b9f9b158ce68f67cac74f5 -->
+<!-- generated from WORKBOOK.md sha256:df1af56aa96232a0a55a97af22f5560175af3bd362c136540523d47c8995cca1 -->
 
 ## What it is for and who uses it
 
@@ -112,12 +112,13 @@ that answers, the text as it arrives, the tools it asks for and a table with "In
 and "Cost" (in dollars).
 
 ### Admin: Assistant usage records
-One row per business, month and model (a demo, one per model in its whole life; an account, one per month and model
-with the panel's assistant) with "Business, demo or account" (an account's, its email), "Month", "Model" (the name its
-provider gives it; "Not recorded" in the rows from before it was kept), "Messages", "Cost (USD)", "Input tokens",
+One row per business, month, model and mode (a demo, one per model and mode in its whole life; an account, one per month
+and model with the panel's assistant) with "Business, demo or account" (an account's, its email), "Month", "Model" (the name its
+provider gives it; "Not recorded" in the rows from before it was kept), "Mode" ("Server" or "API": who runs the tools of the Hub's
+assistant, ASSISTANT-F30), "Messages", "Cost (USD)", "Input tokens",
 "Cache read tokens", "Cache write tokens", "Output tokens", "Embedding tokens". On top, the search box (by the
 business's name or address, by the demo's address, by the account's email or by the model) and the months; on the
-right, the "By kind" filter ("Businesses", "Demos" or "Accounts"), the month's and the model's. Each row opens to see
+right, the "By kind" filter ("Businesses", "Demos" or "Accounts"), the month's, the model's and the mode's. Each row opens to see
 it whole, without being able to change it.
 
 ### Panel: Assistant
@@ -171,6 +172,7 @@ offering it to someone else or cancelling its plan also ask to type "CONFIRM".
 | ASSISTANT-F27 | Search the documentation from the panel | done |
 | ASSISTANT-F28 | Search the documentation from the Hub | done |
 | ASSISTANT-F29 | Email an account that its messages with the panel's assistant are running out | done |
+| ASSISTANT-F30 | Answer a turn whose tools the person's browser runs | done |
 
 ### ASSISTANT-F01 Add an AI provider
 Status: done
@@ -443,7 +445,7 @@ Screen: none
 Steps:
 1. The person marks an answer of the assistant as incorrect, harmful, not doing what was asked or something else, and adds, if they want, a comment.
 2. The Hub —or erplora.com's panel, with its own assistant (ASSISTANT-F25)— sends erplora.com the report with the question, the answer and whether its turn brought pages from the web. erplora.com says so as it closes each round of the turn, and the chat keeps it with the answer in the tab, also after reloading it: one round that brought pages is enough, even if the continuation after the tools brought none. If the chat does not know (a conversation from before the mark, or a round that was writing when it was stopped), it does not say.
-3. erplora.com mails it to ERPlora's support mailbox with the business, the reason, the comment, the question and the answer (each text, at most 4,000 characters), and keeps nothing.
+3. erplora.com mails it to ERPlora's support mailbox with the business, the reason, the mode it was answered in (the server's if the Hub does not say), the comment, the question and the answer (each text, at most 4,000 characters), and keeps nothing.
 4. If the turn brought pages from the web, or the Hub does not say where the answer came from while the search is on, the mail carries everything but the answer: in its place it says it was left out because it may quote the web, and to ask the question again to see it. Brave's terms do not allow keeping its results, not even in part, and a mailbox keeps; their address and title are part of them too, so the sources do not go either.
 5. If the same answer of the same business is reported again within 24 hours (a double tap, a retry), no other mail is sent.
 In: the business, the reported answer, whether its turn brought pages from the web, the reason, the comment and the question.
@@ -457,13 +459,13 @@ Actor: ERPlora's staff
 Screen: Admin: Assistant usage records
 Steps:
 1. In erplora.com's admin, open "Assistant usage records".
-2. Search the business by its name or its address (the demo by its address, the account by its email), or filter "By kind" ("Businesses", "Demos" or "Accounts"), by month and by model.
-3. Read its rows of the month, one per model: "Model", the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices: what was read from the provider's cache and written to it, at its own, and the rest of the input at the input's), "Input tokens" (all of the input), "Cache read tokens" and "Cache write tokens" (of the input, what the provider read from its cache and what it wrote to it), "Output tokens", "Embedding tokens". The month's allowance counts the messages of all its models; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
+2. Search the business by its name or its address (the demo by its address, the account by its email), or filter "By kind" ("Businesses", "Demos" or "Accounts"), by month, by model and by mode.
+3. Read its rows of the month, one per model and mode: "Model", "Mode" ("Server", and "API" in the turns of ASSISTANT-F30), the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices: what was read from the provider's cache and written to it, at its own, and the rest of the input at the input's), "Input tokens" (all of the input), "Cache read tokens" and "Cache write tokens" (of the input, what the provider read from its cache and what it wrote to it), "Output tokens", "Embedding tokens". The month's allowance counts the messages of all its models and of both modes; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
 4. Open the row to see it whole, with when it was created and when it changed.
 In: the business, the demo or the account and the month.
-Out: what the business (or the account) spent in the month with each model, without being able to change it.
+Out: what the business (or the account) spent in the month with each model and mode, without being able to change it.
 If it fails: nobody can add, change nor delete a row, not even a superuser (deleting the month's row gave the business its whole allowance back); a team member without the permission to see it does not enter.
-Involved: ASSISTANT-F18, ASSISTANT-F26
+Involved: ASSISTANT-F18, ASSISTANT-F26, ASSISTANT-F30
 
 ### ASSISTANT-F25 Answer the panel's assistant of an account
 Status: done
@@ -540,3 +542,18 @@ In: the message taken from the account (ASSISTANT-F26), and the person's email a
 Out: the email, and the mark that it went out in the account's month (`assistant.usage.warned`, with the account and the figures).
 If it fails: an email that does not go out does not stop the turn: it stays in the log and is tried again with the next message the person writes that month, with the figures of that moment, also if they have none left; with the allowance spent only the "You have used" one goes out, never the "You have left" one. A business's allowance (ASSISTANT-F18) and a demo's do not send this email. It cannot be turned off in Preferences: they are two emails a month at most, with no advertising (see ACCOUNTS-F23).
 Involved: ASSISTANT-F25, ASSISTANT-F26, ACCOUNTS-F23
+
+### ASSISTANT-F30 Answer a turn whose tools the person's browser runs
+Status: done
+Actor: the Hub's assistant of a business
+Screen: none
+Steps:
+1. The person writes to the Hub's assistant in the mode through the API; the Hub sends erplora.com the conversation, the index of the business's operations, the instructions and the browser's tools.
+2. erplora.com puts the index before the instructions, which end with the person's language, and answers live as in ASSISTANT-F12: with the same model and its fallback, the same tools of erplora.com and the same notices.
+3. If the model asks for tools of the browser, the turn ends there with a continuation pass: the browser runs them with the person's session, and the return with their results and that pass spends no other message.
+4. On the last round of a request the Hub offers no tools, and the model answers.
+5. What was spent stays in a row of the month of its own, with the mode "API", and comes out of the same allowance of the plan as the business's other turns.
+In: the business, the conversation, the index of its operations, the instructions, the browser's tools and, when answering some tools, their continuation pass.
+Out: the same as in ASSISTANT-F12, with the mode in what is counted and in the log of each call to the model.
+If it fails: the same as in ASSISTANT-F12 and ASSISTANT-F15; a new request without tools, or an index, instructions or tools over their limit, is refused without spending a message.
+Involved: ASSISTANT-F11, ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F23, ASSISTANT-F24

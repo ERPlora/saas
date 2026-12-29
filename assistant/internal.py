@@ -155,7 +155,11 @@ async def chat_stream(call: Call) -> HttpResponse:
     the Hub, ``response`` (the whole output, its tokens and the ``continuation`` of the tools), ``usage`` (the
     allowance after the turn) and ``[DONE]``; a failure of the provider is an ``error`` frame (``code``,
     ``retriable``) before ``usage``. What it answers reaches the person and no server keeps it."""
-    started = await turn.start(call.caller, call.data, answer_kept=False)
+    return event_stream(await turn.start(call.caller, call.data, answer_kept=False))
+
+
+def event_stream(started: turn.Turn) -> StreamingHttpResponse:
+    """The turn as it is answered, which nothing on its way may keep nor hold back."""
     response = StreamingHttpResponse(turn.stream(started), content_type="text/event-stream")
     response["Cache-Control"] = "no-cache"
     response["X-Accel-Buffering"] = "no"
