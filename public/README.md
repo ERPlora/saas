@@ -63,8 +63,13 @@ ni SSR; ronda 16 y spec `knowledge/raw/superpowers/specs/2026-10-13-saas-public-
   ERPlora/aws, cuya única alarma (`task_failed`) es salir con ≠ 0. Solo manda lo que el protocolo pide: las direcciones
   nuevas, las que cambiaron y las que salieron del mapa del sitio desde el último envío aceptado. De cada dirección
   guarda en la base del SaaS (`IndexNowSubmission`, escrita por `services.record_indexnow_submission` solo tras un 200
-  o 202 y leída por `queries.indexnow_fingerprints`) la huella de su página (`fingerprints.py`): el sha256 del HTML
-  servido en el propio proceso, sin el nonce de CSP, el token CSRF ni los nombres con hash de los ficheros estáticos.
+  o 202 y leída por `queries.indexnow_fingerprints`) la huella de su página (`fingerprints.py`): el sha256 de lo que
+  lee un buscador en el HTML servido en el propio proceso (título, descripción, `robots`, canónica y `hreflang`, datos
+  estructurados, texto, destino de los enlaces y `alt` de las imágenes), sin clases, estilos, scripts, hojas de estilo
+  ni los nombres con hash de los ficheros estáticos: un cambio de diseño o de compilación no reenvía la web entera.
+  Cada huella guarda la receta que la calculó (`recipe`, `fingerprints.RECIPE`); al cambiar la forma de leer una
+  página se sube `RECIPE`, y la siguiente pasada sustituye las huellas viejas por las de hoy sin enviarlas
+  (`services.record_indexnow_fingerprints`).
   Cuatro finales: enviado (0); nada cambió (0, sin llamar a IndexNow); nada que intentar, sin `INDEXNOW_KEY` (lo normal
   en desarrollo) o sin URL en el mapa del sitio (0, con aviso y el motivo en el log); y rechazado (4xx o 5xx) o sin
   respuesta (tiempo agotado o red), que `indexnow.SubmissionFailed` convierte en `CommandError` con el estado HTTP o el

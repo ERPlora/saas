@@ -1,9 +1,11 @@
 """The fingerprint of a public page: what tells the daily IndexNow run that a page changed since it was last sent.
 
 A page is read in-process, through the whole middleware stack, at its own address on the public host and with no
-cookie, as a crawler gets it. The fingerprint is the sha256 of that HTML without what changes from one response to the
-next while the page says the same: the CSP nonce and the CSRF token, drawn for each response, and the names of the
-static files, which carry the hash of their build.
+cookie, as a crawler gets it. The fingerprint is the sha256 of what a search engine reads of it: the title, the
+description and the robots rule, the canonical and language addresses, the structured data, the text, where its links
+lead and what its images show. A change of look or of the build is not the page saying something new, so it does not
+count: the classes and inline styles, the scripts and stylesheets, the per-response tokens they carry, how the markup is
+laid out and the names of the static files, which carry the hash of their build.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
+from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -18,20 +21,59 @@ from django.test import Client
 
 logger = logging.getLogger(__name__)
 
-#: Where a page writes its per-response tokens: the CSP nonce and the CSRF token.
-RESPONSE_TOKEN = re.compile(
-    r"""(nonce="|name="csrfmiddlewaretoken" value="|var CSRF = "|'X-CSRFToken': ')[^"']+"""
-)
+#: Which way ``fingerprint`` reads a page. It goes up whenever that changes, so the daily run takes the fingerprints
+#: kept from an older recipe for unknown instead of for changed pages.
+RECIPE = 2
+
+#: The attributes a search engine reads, by tag, besides the text.
+READ_ATTRIBUTES = {"a": ("href",), "img": ("alt",)}
+#: The ``<meta name>`` whose content it reads, and the ``<link rel>`` whose address it reads.
+READ_META = frozenset({"description", "robots"})
+READ_LINKS = frozenset({"canonical", "alternate"})
+#: The only script a search engine reads: the structured data.
+STRUCTURED_DATA = "application/ld+json"
 
 
-def without_tokens(html: str) -> str:
-    """The page without its per-response tokens: random strings, not what the page says."""
-    return RESPONSE_TOKEN.sub(r"\1", html)
+class _SearchEngineReading(HTMLParser):
+    """What a search engine reads of a page, in the page's order."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.read: list[str] = []
+        self._in_code = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = {name: value or "" for name, value in attrs}
+        if tag in ("script", "style"):
+            self._in_code = attributes.get("type") != STRUCTURED_DATA
+        self.read.extend(f"{tag} {name}={attributes[name]}" for name in _read_attributes(tag, attributes))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style"):
+            self._in_code = False
+
+    def handle_data(self, data: str) -> None:
+        text = " ".join(data.split())
+        if text and not self._in_code:
+            self.read.append(text)
+
+
+def _read_attributes(tag: str, attributes: dict[str, str]) -> list[str]:
+    if tag == "meta":
+        wanted = ("content",) if attributes.get("name", "").lower() in READ_META else ()
+    elif tag == "link":
+        wanted = ("hreflang", "href") if READ_LINKS & set(attributes.get("rel", "").lower().split()) else ()
+    else:
+        wanted = READ_ATTRIBUTES.get(tag, ())
+    return [name for name in wanted if name in attributes]
 
 
 def fingerprint(html: str) -> str:
+    reading = _SearchEngineReading()
+    reading.feed(html)
+    reading.close()
     static_file = re.compile(re.escape(settings.STATIC_URL) + r"""[^"'\s,)]+""")
-    normalized = static_file.sub(settings.STATIC_URL, without_tokens(html))
+    normalized = static_file.sub(settings.STATIC_URL, "\n".join(reading.read))
     return hashlib.sha256(normalized.encode()).hexdigest()
 
 
