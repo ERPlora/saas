@@ -100,6 +100,14 @@ def test_a_call_that_is_not_the_hub_s_is_refused(headers):
     assert refused(call(raw=b'{"name": "Ana"}', headers=headers)) == (401, "unauthorized")
 
 
+def test_a_v2_signature_covers_the_query():
+    asked = f"{PATH}?x=1"
+    of_the_bare_path = signed_headers("POST", PATH, b'{"name": "Ana"}', int(time.time()), SECRET)
+
+    assert call(path=asked).status_code == 200
+    assert refused(call(raw=b'{"name": "Ana"}', path=asked, headers=of_the_bare_path)) == (401, "unauthorized")
+
+
 def test_a_body_over_the_door_s_limit_is_refused_by_its_stated_length():
     assert refused(call({"name": "a" * LIMIT})) == (413, "payload_too_large")
 
