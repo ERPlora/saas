@@ -712,8 +712,9 @@ propio texto por `code`.
   `config.asgi.IN_MEMORY_PATHS`), `GET /api/assistant/usage` (`base.assistant.usage`) y `POST /api/assistant/report`
   (`base.assistant.report`: el freno `ASSISTANT_REPORT_RATELIMIT` de la puerta `report` del Hub, por cuenta, 429
   `rate_limited` sin correo; 503 `base.assistant_report_not_sent`). Permiso `assistant.ask` del rol `account` en las tres (sin él, 403).
-- **Herramientas**: toda operación del SaaS declara `ai=` (`live.E017`): `AI(description=…, risk=…)` o `INTERNAL` con
-  su motivo en un comentario. `catalog(ctx)` = las `AI` que la cuenta puede usar, en todas las apps (son de
+- **Herramientas**: toda operación del SaaS declara `ai=`: `AI(description=…, risk=…)` o `INTERNAL` con
+  su motivo en un comentario. En el panel nada se abre solo por tener pantalla, como en el Hub: lo exige
+  `base/tests/test_assistant_declared.py`. `catalog(ctx)` = las `AI` que la cuenta puede usar, en todas las apps (son de
   plataforma); en la superficie de la cuenta (`base.surface`) sin las de la pantalla Tienda (`navigation.WEB_ONLY`).
   `relevant` con `ALWAYS = ("hubs.business.list", "assistant.docs.search")` y las palabras de las pantallas del menú, en
   `PLACES` (19) puestos y con la búsqueda `base.assistant.find_tools` la última (`live.assistant.offered`, la del Hub): lo

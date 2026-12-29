@@ -87,7 +87,7 @@ No se guarda ninguna conversación ni adjunto alguno: el turno pasa y se olvida 
 | `assistant.docs.search` | `assistant.ask` (toda cuenta) | — |
 
 Todas llevan `ai=INTERNAL` (son la pasarela, no herramientas del asistente) salvo `assistant.docs.search`, que es
-`AI(...)`: la herramienta `assistant__docs__search` del asistente del panel (`live.E017`, PLAN §30). La puerta
+`AI(...)`: la herramienta `assistant__docs__search` del asistente del panel. La puerta
 `/internal/assistant/docs/search` hace esa misma búsqueda como la plataforma, en el idioma que manda el Hub.
 
 ## Comandos y ajustes
