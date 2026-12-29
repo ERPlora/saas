@@ -23,6 +23,7 @@ import {
   setupReveal,
   type ToastOptions,
 } from './public';
+import { rootDeclarations } from '../theme-cascade';
 import { page, PUBLIC_TEMPLATES, SAAS_DIR, SOURCE } from './__tests__/public-entry';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -56,9 +57,12 @@ function usedIonClasses(): Set<string> {
   return used;
 }
 
-/** The CSS this entry imports, in order, as paths relative to the SaaS's root (or package names). */
+/** The stylesheet of the public web, whose `@import`s Vite inlines in order into the entry's own CSS file. */
+const PUBLIC_CSS = readFileSync(join(HERE, 'public.css'), 'utf8');
+
+/** The CSS the public stylesheet imports, in order, as paths relative to the SaaS's root (or package names). */
 function importedSheets(): string[] {
-  return [...SOURCE.matchAll(/^import '([^']+\.css)';$/gm)].map(([, spec]) =>
+  return [...PUBLIC_CSS.matchAll(/^@import '([^']+\.css)';$/gm)].map(([, spec]) =>
     spec.startsWith('.') ? relative(SAAS_DIR, join(HERE, spec)) : spec,
   );
 }
@@ -108,7 +112,21 @@ describe('the public entry: components and styles', () => {
       'public/static/public/cookie-consent-banner.css',
     ]);
     // structure.css locks the body (position: fixed) for an app shell; the public pages scroll.
-    expect(SOURCE).not.toMatch(/^import '[^']*structure\.css';$/m);
+    expect(PUBLIC_CSS).not.toMatch(/^@import '[^']*structure\.css';$/m);
+  });
+
+  it("brings them as one stylesheet, which no other entry imports, so Ionic's colours never beat the theme", () => {
+    // A stylesheet the panel's entry imports too would go to a sheet Vite links before this one, whatever the order
+    // here: Ionic's default blue came after the brand blue that way. theme-cascade.ts checks the build itself.
+    expect([...SOURCE.matchAll(/^import '([^']+\.css)';$/gm)].map(([, spec]) => spec)).toEqual(['./public.css']);
+  });
+
+  it('repeats in theme.css no token the @erplora/ui theme already gives :root with that value', () => {
+    // The theme comes before theme.css in the same stylesheet: a copy changes nothing until the theme changes it.
+    const theme = rootDeclarations(readFileSync(join(SAAS_DIR, 'packages/ui/src/shell/theme/variables.css'), 'utf8'));
+    const own = rootDeclarations(readFileSync(join(PUBLIC_STATIC, 'theme.css'), 'utf8'));
+    expect(own.size).toBeGreaterThan(0);
+    expect([...own].filter(([token, value]) => theme.get(token) === value).map(([token]) => token)).toEqual([]);
   });
 
   it('brings a rule for every Ionic utility class the public templates use', () => {
