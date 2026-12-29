@@ -33,7 +33,7 @@ from django.views.decorators.csrf import csrf_exempt
 from live.errors import OperationError
 from pydantic import BaseModel, ValidationError
 
-from accounts.signing import live_secrets, may_be_signed, verify_signed
+from accounts.signing import InternalCall, live_secrets, may_be_signed, verify_signed
 from assistant import queries, services, turn
 from assistant.schemas import (
     Caller,
@@ -107,9 +107,7 @@ def read(request: HttpRequest, schema: type[BaseModel], max_bytes: int) -> BaseM
     raw = request.read(max_bytes + 1)
     if len(raw) > max_bytes:
         raise too_large(max_bytes)
-    if not verify_signed(
-        request.method, request.get_full_path(), raw, request.headers, secrets=live_secrets(), now=now, max_age=max_age
-    ):
+    if not verify_signed(InternalCall.of(request, raw), secrets=live_secrets(), now=now, max_age=max_age):
         raise unauthorized(request)
     try:
         payload = json.loads(raw)

@@ -12,7 +12,7 @@ import uuid
 
 import pytest
 
-from accounts.signing import verify, verify_signed
+from accounts.signing import InternalCall, verify, verify_signed
 from hubs import hub_client
 from hubs.hub_client import HubRefused, HubUnavailable
 from hubs.tests.conftest import SECRET
@@ -183,8 +183,8 @@ def test_every_call_also_signs_its_method_and_path(hub_double):
     assert state.signed_v2 and revoke.signed_v2
     headers = dict(state.headers)
     raw = state.raw
-    assert verify_signed("PUT", f"/internal/hubs/{HUB_ID}/state", raw, headers, secrets=[SECRET], now=int(time.time()))
-    assert not verify_signed("PUT", f"/internal/hubs/{HUB_ID}", raw, headers, secrets=[SECRET], now=int(time.time()))
+    assert verify_signed(InternalCall("PUT", f"/internal/hubs/{HUB_ID}/state", raw, headers), secrets=[SECRET], now=int(time.time()))
+    assert not verify_signed(InternalCall("PUT", f"/internal/hubs/{HUB_ID}", raw, headers), secrets=[SECRET], now=int(time.time()))
 
 
 def test_the_client_signs_with_the_current_secret_only(hub_double, settings):
@@ -193,9 +193,9 @@ def test_the_client_signs_with_the_current_secret_only(hub_double, settings):
     hub_client.put_hub(REGISTRY)
 
     (call,) = hub_double.calls
-    assert verify_signed("PUT", call.path, call.raw, call.headers, secrets=[SECRET], now=int(time.time()))
+    assert verify_signed(InternalCall("PUT", call.path, call.raw, call.headers), secrets=[SECRET], now=int(time.time()))
     assert not verify_signed(
-        "PUT", call.path, call.raw, call.headers, secrets=["the-secret-before-the-rotation"], now=int(time.time())
+        InternalCall("PUT", call.path, call.raw, call.headers), secrets=["the-secret-before-the-rotation"], now=int(time.time())
     )
 
 
@@ -231,7 +231,7 @@ def test_get_usage_asks_for_one_day_signed_with_its_query(hub_double):
     # v2 covers the query too: the same signature does not open another day.
     assert call.signed_v2
     assert not verify_signed(
-        "GET", "/internal/usage?day=2026-10-12", call.raw, call.headers, secrets=[SECRET], now=int(time.time())
+        InternalCall("GET", "/internal/usage?day=2026-10-12", call.raw, call.headers), secrets=[SECRET], now=int(time.time())
     )
 
 

@@ -71,7 +71,7 @@ from django.views.decorators.debug import sensitive_variables
 from live.slugs import is_demo_slug
 from pydantic import ValidationError
 
-from accounts.signing import live_secrets, may_be_signed, verify_signed
+from accounts.signing import InternalCall, live_secrets, may_be_signed, verify_signed
 from billing.nif import normalise_nif
 from fiscal_gateway import aeat, queries, seal
 from fiscal_gateway.schemas import AnswerOut, PresentIn, ProbeIn, ProbeOut
@@ -221,10 +221,7 @@ def _body(request: HttpRequest, schema: type[ProbeIn]) -> ProbeIn:
     if len(raw) > MAX_BODY_BYTES:
         raise _too_large()
     signed = verify_signed(
-        request.method,
-        request.get_full_path(),
-        raw,
-        request.headers,
+        InternalCall.of(request, raw),
         secrets=live_secrets(),
         now=now,
         max_age=max_age,
