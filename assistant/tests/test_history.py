@@ -165,8 +165,12 @@ class TestHowAnOlderCallEnded:
 
         assert results_read([*done("call_1", "printing__job__list", content, "Jobs"), *request(2), user("Ok")])[0] == history.CLEARED
 
-    @pytest.mark.parametrize("content", ["w" * 400, json.dumps(["r" * 400]), json.dumps("t" * 400)])
+    @pytest.mark.parametrize(
+        "content",
+        ["w" * 400, json.dumps(["r" * 400]), json.dumps("t" * 400), pytest.param("[" * 100_000, id="nested-too-deep")],
+    )
     def test_a_result_that_is_no_object_went_through(self, content):
+        """Also one nested deeper than its reading goes: the conversation comes from the browser."""
         assert results_read([*done("call_1", "page__read", content, "Read"), *request(2), user("Ok")])[0] == history.CLEARED
 
     def test_in_five_requests_each_call_says_how_it_ended_and_stays_said_so(self):

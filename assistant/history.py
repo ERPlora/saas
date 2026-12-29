@@ -60,7 +60,7 @@ def has_error(content: object) -> bool:
     among the data of one whose work failed."""
     try:
         answer = json.loads(content) if isinstance(content, str) else None
-    except ValueError:
+    except (ValueError, RecursionError):
         return False
     return isinstance(answer, dict) and bool(answer.get("error"))
 
