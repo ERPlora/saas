@@ -15,9 +15,9 @@ const MANIFEST_FILE = '.vite/manifest.json';
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 const STRING = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
 
-type Rule = { prelude: string; body: string; nested: boolean };
+type Rule = { prelude: string; body: string };
 
-/** The top-level rules of a stylesheet. Braces inside strings do not count; an at-rule comes out whole, `nested`. */
+/** The top-level rules of a stylesheet; braces inside strings do not count, and an at-rule comes out whole. */
 function topLevelRules(css: string): Rule[] {
   const text = css.replace(COMMENT, '');
   const masked = text.replace(STRING, (literal) => ' '.repeat(literal.length));
@@ -30,8 +30,7 @@ function topLevelRules(css: string): Rule[] {
     if (char === '{' && depth++ === 0) {
       bodyStart = i + 1;
     } else if (char === '}' && depth > 0 && --depth === 0) {
-      const nested = masked.slice(bodyStart, i).includes('{');
-      rules.push({ prelude: text.slice(preludeStart, bodyStart - 1).trim(), body: text.slice(bodyStart, i), nested });
+      rules.push({ prelude: text.slice(preludeStart, bodyStart - 1).trim(), body: text.slice(bodyStart, i) });
       preludeStart = i + 1;
     } else if (char === ';' && depth === 0) {
       preludeStart = i + 1;
@@ -47,7 +46,7 @@ function topLevelRules(css: string): Rule[] {
 export function rootValue(css: string, property: string): string | undefined {
   let value: string | undefined;
   for (const rule of topLevelRules(css)) {
-    if (rule.prelude !== ':root' || rule.nested) continue;
+    if (rule.prelude !== ':root') continue;
     for (const declaration of rule.body.split(';')) {
       const colon = declaration.indexOf(':');
       if (colon > 0 && declaration.slice(0, colon).trim() === property) value = declaration.slice(colon + 1).trim();
