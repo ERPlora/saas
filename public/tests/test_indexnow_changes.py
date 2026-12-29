@@ -120,6 +120,25 @@ def test_a_build_that_links_other_files_sends_nothing(pages, sent, rebuild_publi
     assert len(sent) == 1
 
 
+def test_a_page_whose_text_changed_is_sent_that_day_and_one_that_only_looks_different_is_not(pages, sent, monkeypatch):
+    urls = pages("public:about", "public:legal_notice")
+    indexnow.submit_sitemap_urls(HOST)
+    read = fingerprints._read
+    text, look = ("</h1>", " and a new line</h1>"), ("<body", '<body data-look="other"')
+
+    def read_edited(url, host):
+        old, new = text if url == urls[0] else look
+        html = read(url, host)
+        assert old in html, f"the control: the page has {old!r}"
+        return html.replace(old, new)
+
+    monkeypatch.setattr(fingerprints, "_read", read_edited)
+
+    assert indexnow.submit_sitemap_urls(HOST) == 1
+
+    assert sent[-1] == [urls[0]]
+
+
 def broken(*args, **kwargs):
     raise RuntimeError("the template blew up")
 

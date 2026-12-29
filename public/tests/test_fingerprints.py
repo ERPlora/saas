@@ -121,6 +121,16 @@ def test_what_a_search_engine_reads_is_a_change(replacements):
     assert fingerprints.fingerprint(edited(*replacements)) != fingerprints.fingerprint(PAGE)
 
 
+def test_reading_a_page_another_way_comes_with_a_new_recipe():
+    """The fingerprints kept in production were computed this way. Reading a page another way changes every one of
+    them at once: raise ``RECIPE`` by one and write the new fingerprint here, in that same change, so the next run
+    replaces the kept ones instead of sending the whole web."""
+    assert (fingerprints.RECIPE, fingerprints.fingerprint(PAGE)) == (
+        2,
+        "074fb1eb487513ffc731f5fb59c6b5ceb9a4f3a21654ddaaf2444093c8bcebd7",
+    )
+
+
 def test_a_build_that_links_other_files_leaves_every_page_as_it_was(rebuild_public_entry):
     """The day the public entry's stylesheets were merged, every page linked another number of files and IndexNow
     was sent the whole web."""
