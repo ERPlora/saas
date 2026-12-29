@@ -7,7 +7,7 @@ Keys are UUIDv7.
   the APIs do not give them), those of reading from and writing to its provider's cache among them, and what it
   supports.
 - ``AIRoutingPolicy``: one row, the model that answers and the fallback one; a model it uses is never deleted.
-- ``AssistantUsage``: what a business (or a demo) spent through the gateway, a row per calendar month
+- ``AssistantUsage``: what a business (or a demo) spent through the gateway, a row per model, mode and calendar month
   (UTC; a demo, one row for its whole life): its messages, the tokens of its turns (all of their input, of which
   those read from the provider's cache and those written to it) and what it cost; its embedding tokens are
   only the history of the search fingerprints the documentation search no longer computes.
@@ -263,16 +263,23 @@ class AIRoutingPolicy(models.Model):
 
 
 class AssistantUsage(models.Model):
-    """What a business spent through the gateway with one model in a calendar month (UTC), a demo in its whole life, or
-    an account with the assistant of erplora.com's own panel in a calendar month.
+    """What a business spent through the gateway with one model in one ``mode`` of the Hub's assistant in a calendar
+    month (UTC), a demo in its whole life, or an account with the assistant of erplora.com's own panel in a calendar
+    month.
 
     ``messages`` is what the allowance is counted against — a business's plan's (``Plan.assistant_messages_per_month``),
     a demo's few, an account's fixed ``ASSISTANT_ACCOUNT_MESSAGES`` —, one per request of a person, reserved on the row
     of the model asked before it is called (``assistant.message.claim``); the allowance adds the messages of every
-    model. The tokens and the cost (USD, with its prices) go to the row of the model that answered, when the turn ends.
-    A demo has no row in the SaaS (its Hub keeps it): it is named by its ``demo-…`` address. Each row is of exactly one
-    of them: an account's never counts its businesses'.
+    model and mode. The tokens and the cost (USD, with its prices) go to the row of the model that answered, when the
+    turn ends. A demo has no row in the SaaS (its Hub keeps it): it is named by its ``demo-…`` address. Each row is of
+    exactly one of them: an account's never counts its businesses'.
     """
+
+    class Mode(models.TextChoices):
+        """Who runs the tools the model asks for: the Hub's server, or the person's browser through the Hub's API."""
+
+        SERVER = "server", _("Server")
+        BROWSER = "browser", _("API")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     hub = models.ForeignKey(
@@ -300,6 +307,15 @@ class AssistantUsage(models.Model):
         default="",
         help_text=_("The name the provider's API gives it; empty in the records from before the model was kept."),
     )
+    # ``db_default`` keeps a row the previous code writes during a deploy valid.
+    mode = models.CharField(
+        _("mode"),
+        max_length=16,
+        choices=Mode.choices,
+        default=Mode.SERVER,
+        db_default=Mode.SERVER,
+        help_text=_("Who runs the tools of the Hub's assistant: its server, or the person's browser through the API."),
+    )
     messages = models.PositiveIntegerField(_("messages"), default=0)
     tokens_input = models.PositiveBigIntegerField(_("input tokens"), default=0)
     tokens_output = models.PositiveBigIntegerField(_("output tokens"), default=0)
@@ -321,7 +337,7 @@ class AssistantUsage(models.Model):
     class Meta:
         verbose_name = _("assistant usage record")
         verbose_name_plural = _("assistant usage records")
-        ordering = ["-month", "hub__name", "demo", "user__email", "model"]
+        ordering = ["-month", "hub__name", "demo", "user__email", "model", "mode"]
         constraints = [
             models.CheckConstraint(
                 condition=(Q(hub__isnull=False) & Q(demo="") & Q(user__isnull=True))
@@ -330,17 +346,17 @@ class AssistantUsage(models.Model):
                 name="assistant_usage_business_demo_or_account",
             ),
             models.UniqueConstraint(
-                fields=["hub", "month", "model"],
+                fields=["hub", "month", "model", "mode"],
                 condition=Q(hub__isnull=False),
-                name="assistant_usage_one_per_model_month",
+                name="assistant_usage_one_per_model_mode_month",
             ),
             models.UniqueConstraint(
-                fields=["demo", "model"], condition=~Q(demo=""), name="assistant_usage_one_per_demo_model"
+                fields=["demo", "model", "mode"], condition=~Q(demo=""), name="assistant_usage_one_per_demo_model_mode"
             ),
             models.UniqueConstraint(
-                fields=["user", "month", "model"],
+                fields=["user", "month", "model", "mode"],
                 condition=Q(user__isnull=False),
-                name="assistant_usage_one_per_account_model_month",
+                name="assistant_usage_one_per_account_model_mode_month",
             ),
         ]
 

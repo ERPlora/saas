@@ -1,11 +1,11 @@
 """The Hub's turn: the plan's messages and what each turn spent.
 
 - ``assistant.message.claim`` / ``.release``: a message of the plan's monthly allowance (a demo's own few), taken
-  on the row of the model asked before it is called and given back there if the turn failed before answering; the
-  allowance adds the messages of every model. An account's claim that reaches 80 % of its month, or the last message,
-  mails it once that month (``assistant.emails``).
+  on the row of the model asked and the turn's mode before it is called and given back there if the turn failed before
+  answering; the allowance adds the messages of every model and mode. An account's claim that reaches 80 % of its
+  month, or the last message, mails it once that month (``assistant.emails``).
 - ``assistant.usage.record``: what a turn spent with a model (its tokens) and its cost in USD, on the row of that
-  model.
+  model and the turn's mode.
 """
 
 import logging
@@ -39,18 +39,20 @@ def _caller_payload(caller: Caller) -> dict:
     return payload
 
 
-def _row_of(caller: Caller, model: str, now) -> AssistantUsage:
-    """The caller's row of usage of ``model`` now (made the first time): a business's or an account's of this month, a
-    demo's of its whole life. A demo's first row forgets the rows of the demos that started more than a day ago."""
+def _row_of(caller: Caller, model: str, mode: str, now) -> AssistantUsage:
+    """The caller's row of usage of ``model`` in ``mode`` now (made the first time): a business's or an account's of
+    this month, a demo's of its whole life. A demo's first row forgets the rows of the demos that started more than a
+    day ago."""
     month = queries.usage.month_of(now)
+    asked = {"model": model, "mode": mode}
     if caller.demo:
-        row, created = AssistantUsage.objects.get_or_create(demo=caller.demo, model=model, defaults={"month": month})
+        row, created = AssistantUsage.objects.get_or_create(demo=caller.demo, **asked, defaults={"month": month})
         if created:
             AssistantUsage.objects.exclude(demo="").filter(created_at__lt=now - DEMO_USAGE_KEPT).delete()
         return row
     if caller.user_id is not None:
-        return AssistantUsage.objects.get_or_create(user_id=caller.user_id, month=month, model=model)[0]
-    return AssistantUsage.objects.get_or_create(hub_id=caller.hub_id, month=month, model=model)[0]
+        return AssistantUsage.objects.get_or_create(user_id=caller.user_id, month=month, **asked)[0]
+    return AssistantUsage.objects.get_or_create(hub_id=caller.hub_id, month=month, **asked)[0]
 
 
 @operation(
@@ -63,9 +65,9 @@ def _row_of(caller: Caller, model: str, now) -> AssistantUsage:
 )
 def message_claim(ctx: OperationContext, data: ClaimIn) -> dict:
     """Take a message of the caller's allowance for a turn that asks ``data.model``, before it is called (the platform
-    only), on the row of that model. The caller's rows of every model are locked first, so a concurrent claim waits
-    for this one and then counts what it took; the row of the model is one ``UPDATE … WHERE messages < limit - the
-    other models' messages``, which a concurrent claim on the same new row evaluates again, so two turns never pass
+    only), on the row of that model and ``data.mode``. The caller's rows of every model and mode are locked first, so a
+    concurrent claim waits for this one and then counts what it took; the row asked is one ``UPDATE … WHERE messages <
+    limit - the other rows' messages``, which a concurrent claim on the same new row evaluates again, so two turns never pass
     the last message together. Without one left nothing is taken (nor a row made) and ``claimed`` is false."""
     queries.gates.platform_only(ctx)
     caller, now = data.caller, timezone.now()
@@ -73,10 +75,10 @@ def message_claim(ctx: OperationContext, data: ClaimIn) -> dict:
     month = queries.usage.month_of(now)
     rows = queries.usage.rows_of(caller, month)
     list(rows.select_for_update().order_by("pk").values_list("pk", flat=True))
-    elsewhere = queries.usage.messages_of(rows.exclude(model=data.model))
+    elsewhere = queries.usage.messages_of(rows.exclude(model=data.model, mode=data.mode))
     claimed = 0
     if elsewhere < limit:
-        row = _row_of(caller, data.model, now)
+        row = _row_of(caller, data.model, data.mode, now)
         claimed = AssistantUsage.objects.filter(pk=row.pk, messages__lt=limit - elsewhere).update(
             messages=F("messages") + 1, updated_at=now
         )
@@ -162,7 +164,8 @@ def message_release(ctx: OperationContext, data: MessageReleaseIn) -> dict:
     queries.gates.platform_only(ctx)
     caller = data.caller
     rows = queries.usage.rows_of(caller, data.month)
-    if rows.filter(model=data.model, messages__gt=0).update(messages=F("messages") - 1, updated_at=timezone.now()):
+    taken = rows.filter(model=data.model, mode=data.mode, messages__gt=0)
+    if taken.update(messages=F("messages") - 1, updated_at=timezone.now()):
         record_event(ctx, events.MESSAGE_RELEASED, {**_caller_payload(caller), "used": queries.usage.messages_of(rows)})
     return queries.usage.usage_of(caller, timezone.now())
 
@@ -180,8 +183,8 @@ def usage_record(ctx: OperationContext, data: UsageRecordIn) -> dict:
     their cost in USD. Never a message: those are claimed."""
     queries.gates.platform_only(ctx)
     now = timezone.now()
-    row = _row_of(data.caller, data.model, now)
-    spent = data.model_dump(exclude={"caller", "model"})
+    row = _row_of(data.caller, data.model, data.mode, now)
+    spent = data.model_dump(exclude={"caller", "model", "mode"})
     AssistantUsage.objects.filter(pk=row.pk).update(
         **{field: F(field) + value for field, value in spent.items()}, updated_at=now
     )
