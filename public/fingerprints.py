@@ -35,27 +35,31 @@ STRUCTURED_DATA = "application/ld+json"
 
 
 class _SearchEngineReading(HTMLParser):
-    """What a search engine reads of a page, in the page's order."""
+    """What a search engine reads of a page: its text as one run, however the markup splits it, and the attributes it
+    reads, in the page's order."""
 
     def __init__(self) -> None:
         super().__init__()
-        self.read: list[str] = []
+        self._text: list[str] = []
+        self._attributes: list[str] = []
         self._in_code = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name: value or "" for name, value in attrs}
         if tag in ("script", "style"):
             self._in_code = attributes.get("type") != STRUCTURED_DATA
-        self.read.extend(f"{tag} {name}={attributes[name]}" for name in _read_attributes(tag, attributes))
+        self._attributes.extend(f"{tag} {name}={attributes[name]}" for name in _read_attributes(tag, attributes))
 
     def handle_endtag(self, tag: str) -> None:
         if tag in ("script", "style"):
             self._in_code = False
 
     def handle_data(self, data: str) -> None:
-        text = " ".join(data.split())
-        if text and not self._in_code:
-            self.read.append(text)
+        if not self._in_code:
+            self._text.append(data)
+
+    def read(self) -> str:
+        return "\n".join([" ".join("".join(self._text).split()), *self._attributes])
 
 
 def _read_attributes(tag: str, attributes: dict[str, str]) -> list[str]:
@@ -73,7 +77,7 @@ def fingerprint(html: str) -> str:
     reading.feed(html)
     reading.close()
     static_file = re.compile(re.escape(settings.STATIC_URL) + r"""[^"'\s,)]+""")
-    normalized = static_file.sub(settings.STATIC_URL, "\n".join(reading.read))
+    normalized = static_file.sub(settings.STATIC_URL, reading.read())
     return hashlib.sha256(normalized.encode()).hexdigest()
 
 

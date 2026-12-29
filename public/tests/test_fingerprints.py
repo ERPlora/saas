@@ -93,6 +93,10 @@ def rendered(url: str) -> str:
         ),
         pytest.param([("classList.add('ep-js')", "classList.add('ep-js', 'ep-motion')")], id="an inline script"),
         pytest.param([("\n", "\n    "), ("><", ">\n  <")], id="the markup laid out otherwise"),
+        pytest.param(
+            [("Plans and prices</h1>", "Plans <span>and</span> prices</h1>"), ("for free", "<strong>for</strong> free")],
+            id="words wrapped in a tag",
+        ),
     ],
 )
 def test_what_a_search_engine_does_not_read_is_not_a_change(replacements):
