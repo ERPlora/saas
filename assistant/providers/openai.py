@@ -13,6 +13,7 @@ from typing import Any
 
 import httpx
 
+from assistant.providers import reasoning_trace
 from assistant.providers.base import (
     DiscoveredModel,
     Provider,
@@ -28,7 +29,7 @@ from assistant.providers.base import (
 #: Families of OpenAI's list that are not chat models.
 NOT_CHAT = ("embedding", "whisper", "tts", "dall-e", "moderation", "davinci", "babbage", "realtime", "transcribe", "image", "audio", "sora", "search")
 FINISH_REASONS = {"stop": "stop", "tool_calls": "tool_use", "function_call": "tool_use", "length": "length", "content_filter": "content_filter"}
-NEWER_MODELS = ("o1", "o3", "o4", "gpt-5")
+NEWER_MODELS = ("o1", "o3", "o4", "gpt-5", "gpt-6")
 
 
 class Answer:
@@ -38,10 +39,13 @@ class Answer:
         self.fragments: dict[int, dict[str, str]] = {}
         self.usage: dict[str, int] = {}
         self.reason = "stop"
+        self.trace = reasoning_trace.Trace()
+        self.spent: dict = {}
 
     def read(self, chunk: dict) -> list[str]:
         """Take ``chunk`` in; the pieces of text it adds to the answer."""
         if chunk.get("usage"):
+            self.spent = chunk["usage"]
             self.usage = {
                 "input_tokens": int(chunk["usage"].get("prompt_tokens") or 0),
                 "output_tokens": int(chunk["usage"].get("completion_tokens") or 0),
@@ -51,6 +55,7 @@ class Answer:
             if choice.get("finish_reason"):
                 self.reason = FINISH_REASONS.get(choice["finish_reason"], "stop")
             delta = choice.get("delta") or {}
+            self.trace.read(delta)
             if delta.get("content"):
                 texts.append(delta["content"])
             for piece in delta.get("tool_calls") or []:
@@ -81,18 +86,19 @@ class OpenAIProvider(Provider):
 
     @staticmethod
     def is_newer(model_id: str) -> bool:
-        return model_id.lower().startswith(NEWER_MODELS)
+        return model_id.lower().rpartition("/")[2].startswith(NEWER_MODELS)
 
     def chat_request(self, req: TurnRequest) -> tuple[str, dict[str, str], dict[str, Any]]:
         messages: list[dict] = []
         if req.system:
             messages.append({"role": "system", "content": req.system})
-        messages.extend(req.messages)
+        messages.extend(reasoning_trace.returned(req.messages))
         body: dict[str, Any] = {
             "model": req.model_id,
             "messages": messages,
             "stream": True,
             "stream_options": {"include_usage": True},
+            **reasoning_trace.asked(),
         }
         if self.is_newer(req.model_id):
             body["max_completion_tokens"] = req.max_tokens
@@ -108,6 +114,12 @@ class OpenAIProvider(Provider):
         if req.tool_choice:
             body["tool_choice"] = {"type": "function", "function": {"name": req.tool_choice}}
         return f"{self.base_url}/chat/completions", self.headers(), body
+
+    async def stream_turn(self, req: TurnRequest) -> AsyncIterator[ProviderEvent]:
+        async for event in super().stream_turn(req):
+            if event.type == "error":
+                reasoning_trace.Trace().log(req.model_id, {}, [], event.payload["message"])
+            yield event
 
     async def parse_stream(self, response: httpx.Response, req: TurnRequest) -> AsyncIterator[ProviderEvent]:
         answer = Answer()
@@ -125,6 +137,8 @@ class OpenAIProvider(Provider):
                 return
             for text in answer.read(chunk):
                 yield ProviderEvent("text_delta", {"text": text})
+        answer.trace.keep([call["call_id"] for call in answer.calls()])
+        answer.trace.log(req.model_id, answer.spent, answer.calls())
         for event in closing_events(answer.calls(), answer.usage, answer.reason):
             yield event
 
