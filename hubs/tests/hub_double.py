@@ -46,7 +46,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import DomainNameValidator
 from django.http.request import validate_host
 
-from accounts.signing import SIGNATURE_V2_HEADER, verify_signed
+from accounts.signing import SIGNATURE_V2_HEADER, InternalCall, verify_signed
 from base.tests.quiet_server import QuietServer
 
 HUB_PATH = re.compile(
@@ -185,7 +185,7 @@ class HubDouble:
     def _dispatch(
         self, method: str, path: str, raw: bytes, headers: dict[str, str]
     ) -> tuple[int, Any]:
-        signed = verify_signed(method, path, raw, headers, secrets=[self.secret], now=int(time.time()))
+        signed = verify_signed(InternalCall(method, path, raw, headers), secrets=[self.secret], now=int(time.time()))
         try:
             body = json.loads(raw) if raw else None
         except ValueError:
