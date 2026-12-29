@@ -45,7 +45,7 @@ export default defineConfig({
     erploraVite({
       frontendSources: ['frontend/**/*.{vue,ts}', ...FRONTEND_APPS.map((app) => `${app}/frontend/**/*.{vue,ts}`)],
     }),
-    themeCascade(),
+    themeCascade({ ionic: 'node_modules/@ionic/core/css/core.css', theme: 'packages/ui/src/shell/theme/variables.css' }),
   ],
   build: {
     outDir: 'frontend/dist',

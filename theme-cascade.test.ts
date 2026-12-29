@@ -1,11 +1,15 @@
 // @vitest-environment node
-import { BRAND_BLUE } from '@erplora/ui/shell';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
-import { pageStylesheets, rootValue, themeCascade, themeCascadeProblems, type ViteManifest } from './theme-cascade';
+import { pageStylesheets, rootDeclarations, themeCascade, themeCascadeProblems, type ViteManifest } from './theme-cascade';
 
-const IONIC_DEFAULT = ':root{--ion-color-primary: #0054e9;--ion-color-primary-rgb: 0, 84, 233}';
-const THEME = `:root{--ion-color-primary: ${BRAND_BLUE};--ion-color-primary-rgb: 0, 145, 206}`;
+/** Ionic's core.css and the @erplora/ui theme (variables.css), cut down to what these tests need. */
+const IONIC = ':root{--ion-color-primary:#0054e9;--ion-color-medium:#636469;--ion-color-tertiary:#6030ff}';
+const THEME = ':root {\n  --ion-color-primary: #0091ce;\n  --ion-color-medium: #6b7280;\n  --ep-radius: 12px;\n}';
+const SOURCES = { ionic: IONIC, theme: THEME };
 
 /** The two entries as `vite build` splits them: what both import goes to a shared chunk, linked first. */
 const MANIFEST: ViteManifest = {
@@ -24,37 +28,32 @@ function reader(sheets: Record<string, string>): (file: string) => string {
   };
 }
 
-describe('rootValue', () => {
-  it('reads the last declaration of a property on :root, minified or not', () => {
-    const css = `:root{--ion-color-primary: #0054e9}\n:root {\n  --other: 1;\n  --ion-color-primary: ${BRAND_BLUE};\n}`;
-    expect(rootValue(css, '--ion-color-primary')).toBe(BRAND_BLUE);
+describe('rootDeclarations', () => {
+  it('reads the custom properties of :root, the last declaration of each winning, minified or not', () => {
+    const css = ':root{--ion-color-primary: #0054e9;--a:1}\n:root {\n  --ion-color-primary:  #0091CE ;\n  color: red;\n}';
+    expect(Object.fromEntries(rootDeclarations(css))).toEqual({ '--ion-color-primary': '#0091ce', '--a': '1' });
   });
 
   it('only counts the plain :root, which is what a page in light mode with no palette chosen gets', () => {
     const css = [
-      `:root{--ion-color-primary: ${BRAND_BLUE}}`,
+      ':root{--ion-color-primary: #0091ce}',
       ':root.ion-palette-dark{--ion-color-primary: #4d8dff}',
       ':root[data-ep-contrast=aa]{--ion-color-primary: #006f9e}',
       '.ion-palette-dark{--ion-color-primary: #4d8dff}',
       'html{--ion-color-primary: #111111}',
       ':root .card{--ion-color-primary: #222222}',
     ].join('');
-    expect(rootValue(css, '--ion-color-primary')).toBe(BRAND_BLUE);
+    expect(Object.fromEntries(rootDeclarations(css))).toEqual({ '--ion-color-primary': '#0091ce' });
   });
 
   it('ignores a :root inside an at-rule, which only applies under its condition', () => {
-    const css = `:root{--ion-color-primary: ${BRAND_BLUE}}@media (prefers-contrast:more){:root{--ion-color-primary: #000000}}@layer base{:root{--ion-color-primary: #333333}}`;
-    expect(rootValue(css, '--ion-color-primary')).toBe(BRAND_BLUE);
-  });
-
-  it('tells a property from a longer one that starts the same', () => {
-    expect(rootValue(':root{--ion-color-primary-rgb: 0, 84, 233}', '--ion-color-primary')).toBeUndefined();
-    expect(rootValue(':root{--ion-color-primary-rgb: 0, 84, 233}', '--ion-color-primary-rgb')).toBe('0, 84, 233');
+    const css = ':root{--ion-color-primary: #0091ce}@media (prefers-contrast:more){:root{--ion-color-primary: #000000}}@layer base{:root{--ion-color-primary: #333333}}';
+    expect(rootDeclarations(css).get('--ion-color-primary')).toBe('#0091ce');
   });
 
   it('skips comments and strings that hold braces', () => {
-    const css = `.a::after{content:"{"}/* :root{--ion-color-primary: #0054e9} */:root{--ion-color-primary: ${BRAND_BLUE}}`;
-    expect(rootValue(css, '--ion-color-primary')).toBe(BRAND_BLUE);
+    const css = '.a::after{content:"{"}/* :root{--ion-color-primary: #0054e9} */:root{--ion-color-primary: #0091ce}';
+    expect(rootDeclarations(css).get('--ion-color-primary')).toBe('#0091ce');
   });
 });
 
@@ -66,61 +65,95 @@ describe('pageStylesheets', () => {
 });
 
 describe('themeCascadeProblems', () => {
-  it("names the page whose stylesheets end with Ionic's default blue on :root, the reproduction of saas#1085", () => {
+  it("names the page whose stylesheets end with Ionic's colours on :root, the reproduction of saas#1085", () => {
     // The theme in the shared chunk, linked first; Ionic's core.css in the entry's own sheet, linked after: it wins.
     const read = reader({
       'assets/vendor.css': '',
       'assets/shared.css': THEME,
-      'assets/main.css': `${IONIC_DEFAULT}${THEME}`,
-      'assets/public.css': IONIC_DEFAULT,
+      'assets/main.css': `${IONIC}${THEME}`,
+      'assets/public.css': IONIC,
     });
-    expect(themeCascadeProblems(MANIFEST, read)).toEqual([
-      `frontend/public.ts: on :root the page ends with --ion-color-primary #0054e9, not the brand blue ${BRAND_BLUE}` +
+    expect(themeCascadeProblems(MANIFEST, read, SOURCES)).toEqual([
+      "frontend/public.ts: on :root the page does not end with the @erplora/ui theme's value of" +
+        ' --ion-color-primary (#0054e9, not #0091ce), --ion-color-medium (#636469, not #6b7280)' +
         ' (its stylesheets in link order: assets/vendor.css, assets/shared.css, assets/public.css)',
     ]);
   });
 
-  it("finds nothing when every page's theme comes after Ionic's CSS, whatever the case of its hex digits", () => {
+  it('checks every token both declare on :root, not only the primary colour', () => {
     const read = reader({
       'assets/vendor.css': '',
       'assets/shared.css': '',
-      'assets/main.css': `${IONIC_DEFAULT}${THEME}`,
-      'assets/public.css': `${IONIC_DEFAULT}:root{--ion-color-primary: ${BRAND_BLUE.toUpperCase()}}`,
+      'assets/main.css': `${IONIC}${THEME}`,
+      'assets/public.css': `${THEME}:root{--ion-color-medium:#636469}`,
     });
-    expect(themeCascadeProblems(MANIFEST, read)).toEqual([]);
+    expect(themeCascadeProblems(MANIFEST, read, SOURCES)).toEqual([
+      "frontend/public.ts: on :root the page does not end with the @erplora/ui theme's value of --ion-color-medium" +
+        ' (#636469, not #6b7280) (its stylesheets in link order: assets/vendor.css, assets/shared.css, assets/public.css)',
+    ]);
   });
 
-  it('names a page that never sets the primary colour on :root', () => {
-    const read = reader({ 'assets/vendor.css': '', 'assets/shared.css': '', 'assets/main.css': THEME, 'assets/public.css': '' });
-    expect(themeCascadeProblems(MANIFEST, read)).toEqual([
-      `frontend/public.ts: on :root the page ends with --ion-color-primary (none), not the brand blue ${BRAND_BLUE}` +
-        ' (its stylesheets in link order: assets/vendor.css, assets/shared.css, assets/public.css)',
+  it("finds nothing when every page's theme comes after Ionic's CSS, whatever the case and spacing of the values", () => {
+    const read = reader({
+      'assets/vendor.css': '',
+      'assets/shared.css': IONIC,
+      'assets/main.css': THEME,
+      'assets/public.css': `${IONIC}:root{--ion-color-primary:#0091CE;--ion-color-medium:  #6b7280}`,
+    });
+    expect(themeCascadeProblems(MANIFEST, read, SOURCES)).toEqual([]);
+  });
+
+  it('names a page that never sets a token the theme does', () => {
+    const read = reader({ 'assets/vendor.css': '', 'assets/shared.css': '', 'assets/main.css': THEME, 'assets/public.css': ':root{--ion-color-medium:#6b7280}' });
+    expect(themeCascadeProblems(MANIFEST, read, SOURCES)).toEqual([
+      "frontend/public.ts: on :root the page does not end with the @erplora/ui theme's value of --ion-color-primary" +
+        ' (none, not #0091ce) (its stylesheets in link order: assets/vendor.css, assets/shared.css, assets/public.css)',
+    ]);
+  });
+
+  it('refuses to pass when Ionic and the theme share no token, which would check nothing', () => {
+    const read = reader({ 'assets/vendor.css': '', 'assets/shared.css': '', 'assets/main.css': '', 'assets/public.css': '' });
+    expect(themeCascadeProblems(MANIFEST, read, { ionic: IONIC, theme: ':root{--ep-radius: 12px}' })).toEqual([
+      'Ionic and the @erplora/ui theme declare no token in common on :root: the check reads the wrong stylesheets',
     ]);
   });
 });
 
 describe('the erplora:theme-cascade plugin', () => {
-  type WriteBundle = (this: { error: (message: string) => never }, options: object, bundle: object) => void;
+  type Context = { error: (message: string) => never };
+  type Hooks = {
+    configResolved: (config: { root: string }) => void;
+    writeBundle: (this: Context, options: object, bundle: object) => void;
+  };
+
+  /** The plugin on a project whose Ionic and theme stylesheets are the fixtures above. */
+  function pluginOnFixtures(): Hooks {
+    const root = mkdtempSync(join(tmpdir(), 'theme-cascade-'));
+    writeFileSync(join(root, 'ionic.css'), IONIC);
+    writeFileSync(join(root, 'theme.css'), THEME);
+    const plugin = themeCascade({ ionic: 'ionic.css', theme: 'theme.css' }) as unknown as Hooks;
+    plugin.configResolved({ root });
+    return plugin;
+  }
 
   function runWriteBundle(bundle: object): ReturnType<typeof vi.fn> {
-    const plugin = themeCascade();
     const error = vi.fn((message: string) => {
       throw new Error(message);
     });
     try {
-      (plugin.writeBundle as unknown as WriteBundle).call({ error }, {}, bundle);
+      pluginOnFixtures().writeBundle.call({ error }, {}, bundle);
     } catch {
       // `this.error` throws, as Rollup's does; the spy keeps the message.
     }
     return error;
   }
 
-  function asset(fileName: string, source: string) {
+  function asset(fileName: string, source: string | Uint8Array) {
     return { type: 'asset', fileName, source };
   }
 
   it('runs on `vite build` only, after the files are written', () => {
-    const plugin = themeCascade();
+    const plugin = themeCascade({ ionic: 'ionic.css', theme: 'theme.css' });
     expect(plugin.name).toBe('erplora:theme-cascade');
     expect(plugin.apply).toBe('build');
     expect(plugin.writeBundle).toBeTypeOf('function');
@@ -131,20 +164,20 @@ describe('the erplora:theme-cascade plugin', () => {
       '.vite/manifest.json': asset('.vite/manifest.json', JSON.stringify(MANIFEST)),
       'assets/vendor.css': asset('assets/vendor.css', ''),
       'assets/shared.css': asset('assets/shared.css', THEME),
-      'assets/main.css': asset('assets/main.css', `${IONIC_DEFAULT}${THEME}`),
-      'assets/public.css': asset('assets/public.css', IONIC_DEFAULT),
+      'assets/main.css': asset('assets/main.css', `${IONIC}${THEME}`),
+      'assets/public.css': asset('assets/public.css', IONIC),
     });
     expect(error).toHaveBeenCalledOnce();
     expect(error.mock.calls[0][0]).toMatch(/^The @erplora\/ui theme loses to Ionic's default colours:\n {2}frontend\/public\.ts: on :root /);
   });
 
-  it('lets a build whose pages end with the brand blue through', () => {
+  it("lets a build through whose pages end with the theme's values", () => {
     const error = runWriteBundle({
       '.vite/manifest.json': asset('.vite/manifest.json', JSON.stringify(MANIFEST)),
       'assets/vendor.css': asset('assets/vendor.css', ''),
-      'assets/shared.css': asset('assets/shared.css', IONIC_DEFAULT),
+      'assets/shared.css': asset('assets/shared.css', IONIC),
       'assets/main.css': asset('assets/main.css', THEME),
-      'assets/public.css': asset('assets/public.css', THEME),
+      'assets/public.css': asset('assets/public.css', new TextEncoder().encode(THEME)),
     });
     expect(error).not.toHaveBeenCalled();
   });

@@ -1,16 +1,19 @@
-// Every `vite build` checks that each page ends up with the brand blue. A stylesheet both entries (the panel
-// and the public web) import goes to a shared file the page links before the entry's own, so it loses a tie
-// with the entry's rules whatever the import order in the source: that is how Ionic's default blue beat the
-// @erplora/ui theme on erplora.com while the sources looked right (saas#1085).
-import type { Plugin, Rollup } from 'vite';
+// Every `vite build` checks that each page ends up with the @erplora/ui theme's colours, not Ionic's defaults.
+// A stylesheet both entries (the panel and the public web) import goes to a shared file the page links before
+// the entry's own, so it loses a tie with the entry's rules whatever the import order in the source: that is how
+// Ionic's default blue beat the theme on erplora.com while the sources looked right (saas#1085).
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-import { BRAND_BLUE } from './packages/ui/src/shell/brandbook';
+import type { Plugin, Rollup } from 'vite';
 
 /** What this check reads of a chunk of Vite's manifest (`build.manifest`), the file Django links the pages from. */
 export type ManifestChunk = { file: string; css?: string[]; imports?: string[]; isEntry?: boolean };
 export type ViteManifest = Record<string, ManifestChunk>;
 
-const PRIMARY = '--ion-color-primary';
+/** Ionic's core.css and the theme's variables.css, as text. */
+export type ThemeSources = { ionic: string; theme: string };
+
 const MANIFEST_FILE = '.vite/manifest.json';
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 const STRING = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
@@ -40,19 +43,21 @@ function topLevelRules(css: string): Rule[] {
 }
 
 /**
- * The value a stylesheet leaves `property` with on the plain `:root`, the selector a page in light mode with no
- * palette chosen gets: the last declaration wins. Other selectors and anything inside an at-rule are not read.
+ * The custom properties a stylesheet leaves on the plain `:root`, the selector a page in light mode with no palette
+ * chosen gets: the last declaration of each wins. Other selectors and anything inside an at-rule are not read.
+ * Values are lower-cased and their spaces collapsed, so the same colour reads the same minified or not.
  */
-export function rootValue(css: string, property: string): string | undefined {
-  let value: string | undefined;
+export function rootDeclarations(css: string): Map<string, string> {
+  const tokens = new Map<string, string>();
   for (const rule of topLevelRules(css)) {
     if (rule.prelude !== ':root') continue;
     for (const declaration of rule.body.split(';')) {
       const colon = declaration.indexOf(':');
-      if (colon > 0 && declaration.slice(0, colon).trim() === property) value = declaration.slice(colon + 1).trim();
+      const name = declaration.slice(0, colon).trim();
+      if (colon > 0 && name.startsWith('--')) tokens.set(name, declaration.slice(colon + 1).trim().replace(/\s+/g, ' ').toLowerCase());
     }
   }
-  return value;
+  return tokens;
 }
 
 /**
@@ -73,16 +78,27 @@ export function pageStylesheets(manifest: ViteManifest, entry: string): string[]
   return sheets;
 }
 
-/** One line per entry whose stylesheets, read in link order, leave `:root` with another primary than the brand blue. */
-export function themeCascadeProblems(manifest: ViteManifest, read: (file: string) => string): string[] {
+/**
+ * One line per entry whose stylesheets, read in link order, leave `:root` with another value than the theme's for a
+ * token Ionic's core.css declares there too.
+ */
+export function themeCascadeProblems(manifest: ViteManifest, read: (file: string) => string, sources: ThemeSources): string[] {
+  const ionic = rootDeclarations(sources.ionic);
+  const theme = rootDeclarations(sources.theme);
+  const shared = [...theme.keys()].filter((token) => ionic.has(token));
+  if (shared.length === 0) {
+    return ['Ionic and the @erplora/ui theme declare no token in common on :root: the check reads the wrong stylesheets'];
+  }
   const problems: string[] = [];
   for (const [entry, chunk] of Object.entries(manifest)) {
     if (!chunk.isEntry) continue;
     const sheets = pageStylesheets(manifest, entry);
-    const primary = rootValue(sheets.map(read).join('\n'), PRIMARY);
-    if (primary?.toLowerCase() === BRAND_BLUE.toLowerCase()) continue;
+    const page = rootDeclarations(sheets.map(read).join('\n'));
+    const lost = shared.filter((token) => page.get(token) !== theme.get(token));
+    if (lost.length === 0) continue;
+    const values = lost.map((token) => `${token} (${page.get(token) ?? 'none'}, not ${theme.get(token)})`);
     problems.push(
-      `${entry}: on :root the page ends with ${PRIMARY} ${primary ?? '(none)'}, not the brand blue ${BRAND_BLUE}` +
+      `${entry}: on :root the page does not end with the @erplora/ui theme's value of ${values.join(', ')}` +
         ` (its stylesheets in link order: ${sheets.join(', ')})`,
     );
   }
@@ -95,17 +111,25 @@ function assetText(bundle: Rollup.OutputBundle, fileName: string): string | unde
   return typeof output.source === 'string' ? output.source : new TextDecoder().decode(output.source);
 }
 
-/** Fails `vite build` when a page of the build would show another primary colour than the brand blue. */
-export function themeCascade(): Plugin {
+/**
+ * Fails `vite build` when a page would show one of Ionic's default colours instead of the theme's. `ionic` and `theme`
+ * are the paths, from the project's root, of Ionic's core.css and of the theme's variables.css.
+ */
+export function themeCascade(paths: ThemeSources): Plugin {
+  let root = '';
   return {
     name: 'erplora:theme-cascade',
     apply: 'build',
+    configResolved(config) {
+      root = config.root;
+    },
     writeBundle(_options, bundle) {
       const manifest = assetText(bundle, MANIFEST_FILE);
       if (manifest === undefined) {
         this.error(`erplora:theme-cascade: no ${MANIFEST_FILE} in the build to read the pages' stylesheets from`);
       }
-      const problems = themeCascadeProblems(JSON.parse(manifest) as ViteManifest, (file) => assetText(bundle, file) ?? '');
+      const sources = { ionic: readFileSync(resolve(root, paths.ionic), 'utf8'), theme: readFileSync(resolve(root, paths.theme), 'utf8') };
+      const problems = themeCascadeProblems(JSON.parse(manifest) as ViteManifest, (file) => assetText(bundle, file) ?? '', sources);
       if (problems.length > 0) {
         this.error(`The @erplora/ui theme loses to Ionic's default colours:\n  ${problems.join('\n  ')}`);
       }
