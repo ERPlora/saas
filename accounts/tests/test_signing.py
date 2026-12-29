@@ -108,13 +108,16 @@ class TestTheSignatureV2:
         assert headers[SIGNATURE_HEADER] == _expected(NOW)
         assert headers[SIGNATURE_V2_HEADER] == _expected_v2(NOW)
 
-    def test_a_call_cannot_change_and_never_shows_its_body(self):
-        """A body may carry a customer's certificate: the text of the call, which an error report prints, leaves it out."""
-        call = InternalCall("PUT", PATH, b"a secret", {})
+    def test_a_call_cannot_change_and_never_shows_its_body_or_its_headers(self):
+        """A body may carry a customer's certificate and the headers carry the signatures: the text of the call,
+        which an error report prints, leaves both out."""
+        headers = signed_headers("PUT", PATH, b"a secret", NOW, SECRET)
+        call = InternalCall("PUT", PATH, b"a secret", headers)
 
         with pytest.raises(FrozenInstanceError):
             call.body = BODY
         assert "a secret" not in repr(call)
+        assert not [value for value in headers.values() if value in repr(call)]
 
     def test_a_signed_call_verifies(self):
         headers = signed_headers("PUT", PATH, BODY, NOW, SECRET)

@@ -54,9 +54,9 @@ class InternalCall:
 
     method: str
     path: str
-    # Never printed: the gateway's carries a customer's certificate.
+    # Never printed: the gateway's body carries a customer's certificate, and the headers carry the signatures.
     body: bytes = field(repr=False)
-    headers: Mapping[str, str]
+    headers: Mapping[str, str] = field(repr=False)
 
     @classmethod
     def of(cls, request: HttpRequest, body: bytes) -> InternalCall:
