@@ -6,8 +6,10 @@ person and everything that answered it: the model's calls of tools, their result
 reply. The request in progress goes whole, and so does the one before: the person often answers the model's question
 or speaks of what it just did («remove those two»), and the model reads what that request's tools gave. What an older
 request's tools gave was read for it, and its reply says what mattered: each such result reaches the model as a short
-note, as the providers' own context editing clears old tool results, and the model calls the tool again if it needs
-that data now. The older requests go, oldest first and whole, beyond ``BUDGET_TOKENS``.
+note, as the providers' own context editing clears old tool results. The note says the call went through and that the
+model had its result: read as a result that never came, it made the model take back what it had done. A call that was
+not done (refused, failed, turned down on its card) keeps its error, which is short and says so. The older requests go,
+oldest first and whole, beyond ``BUDGET_TOKENS``.
 
 What changes only changes when the person writes: within a request, its rounds leave the rest as it was, so the
 provider's cache reads it again.
@@ -21,8 +23,11 @@ from __future__ import annotations
 import json
 import math
 
-#: What the model reads in place of a result of an older request.
-CLEARED = "[Cleared: this result answered an earlier request. Call the tool again if you need its data now.]"
+#: What the model reads in place of what a call of an older request gave.
+CLEARED = (
+    "[Cleared to save space: this call went through, and you had its whole result when you answered. What it gave may "
+    "have changed since: to say how things are now, read them again.]"
+)
 #: The requests that go whole, the one in progress included.
 WHOLE = 2
 #: The older requests the model reads, in tokens (estimated: ``tokens``).
@@ -50,12 +55,24 @@ def requests(messages: list[dict]) -> list[list[dict]]:
     return split
 
 
+def has_error(content: object) -> bool:
+    """Whether a tool's result says something went wrong: its ``error``, in the envelope of a call that was not done or
+    among the data of one whose work failed."""
+    try:
+        answer = json.loads(content) if isinstance(content, str) else None
+    except ValueError:
+        return False
+    return isinstance(answer, dict) and bool(answer.get("error"))
+
+
 def lighter(request: list[dict]) -> list[dict]:
-    """An older request with each tool result in it as ``CLEARED``, unless the result is no longer than the note."""
+    """An older request with each tool result in it as ``CLEARED``, unless it has an error (``has_error``) or is no
+    longer than the note."""
     kept = []
     for message in request:
         note = {**message, "content": CLEARED}
-        kept.append(note if message["role"] == "tool" and tokens(note) < tokens(message) else message)
+        clears = message["role"] == "tool" and not has_error(message["content"]) and tokens(note) < tokens(message)
+        kept.append(note if clears else message)
     return kept
 
 
