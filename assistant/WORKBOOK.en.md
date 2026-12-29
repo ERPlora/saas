@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:7b066b799745d19869a0d5d3a74e9baa2ac4fc3414489395981f4d2c48b8afa5 -->
+<!-- generated from WORKBOOK.md sha256:d24c0799e8a7f803defd32a34cfc3b54a9231c7880b9f9b158ce68f67cac74f5 -->
 
 ## What it is for and who uses it
 
@@ -328,7 +328,7 @@ Actor: the Hub's assistant of a business
 Screen: none
 Steps:
 1. The person writes to the Hub's assistant; the Hub sends erplora.com the whole conversation (it is its own: it lives in the person's browser), its instructions and the tools the business offers.
-2. erplora.com prepares the conversation: its instructions are the only system ones, and the rules of erplora.com's tools go before their last paragraph, the person's language, which is so the last thing the model reads; the request in progress and the one before (each message of the person with what answered it) go whole; of the older ones, what their tools returned goes as a short note, which the model knows it can ask for again, and only the newest that fit in about 16,000 tokens go; the answer of a tool nobody asked for goes, and so does the request for a tool that was left without its answer (a turn cut half way, by reloading the page or by the network dropping, leaves it so); the attachments become what the model can read.
+2. erplora.com prepares the conversation: its instructions are the only system ones, and the rules of erplora.com's tools go before their last paragraph, the person's language, which is so the last thing the model reads; the request in progress and the one before (each message of the person with what answered it) go whole; of the older ones, what their tools returned goes as a short note, which says that the call went through, that the model had its result when it answered and that, to say how things are now, it has to read them again; what was refused, turned down or failed keeps its error, so that it is never told as done; and only the newest that fit in about 16,000 tokens go; the answer of a tool nobody asked for goes, and so does the request for a tool that was left without its answer (a turn cut half way, by reloading the page or by the network dropping, leaves it so); the attachments become what the model can read.
 3. It takes a message from the business's allowance and sends the turn to the model that answers (or to its fallback, if its provider fails before answering anything).
 4. It sends the answer back live, piece by piece, and each tool of the business the model asks for; at the end, the whole answer with its consumption, what the business has left of its allowance and the close.
 5. If the model asked for tools of the business, the turn ends there with a continuation pass: the Hub runs them and sends the same conversation back, with the model's message that asked for them, their results and that pass, and that return spends no other message.
