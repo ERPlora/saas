@@ -1,7 +1,7 @@
 // Every `vite build` checks that each page ends up with the @erplora/ui theme's colours, not Ionic's defaults.
 // A stylesheet both entries (the panel and the public web) import goes to a shared file the page links before
 // the entry's own, so it loses a tie with the entry's rules whatever the import order in the source: that is how
-// Ionic's default blue beat the theme on erplora.com while the sources looked right (saas#1085).
+// Ionic's default blue beat the theme on erplora.com while the sources looked right.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 

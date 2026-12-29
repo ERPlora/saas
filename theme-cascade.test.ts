@@ -65,7 +65,7 @@ describe('pageStylesheets', () => {
 });
 
 describe('themeCascadeProblems', () => {
-  it("names the page whose stylesheets end with Ionic's colours on :root, the reproduction of saas#1085", () => {
+  it("names the page whose stylesheets end with Ionic's colours on :root, as erplora.com did", () => {
     // The theme in the shared chunk, linked first; Ionic's core.css in the entry's own sheet, linked after: it wins.
     const read = reader({
       'assets/vendor.css': '',

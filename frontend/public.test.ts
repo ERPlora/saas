@@ -115,7 +115,7 @@ describe('the public entry: components and styles', () => {
     expect(PUBLIC_CSS).not.toMatch(/^@import '[^']*structure\.css';$/m);
   });
 
-  it("brings them as one stylesheet, which no other entry imports, so Ionic's colours never beat the theme (saas#1085)", () => {
+  it("brings them as one stylesheet, which no other entry imports, so Ionic's colours never beat the theme", () => {
     // A stylesheet the panel's entry imports too would go to a sheet Vite links before this one, whatever the order
     // here: Ionic's default blue came after the brand blue that way. theme-cascade.ts checks the build itself.
     expect([...SOURCE.matchAll(/^import '([^']+\.css)';$/gm)].map(([, spec]) => spec)).toEqual(['./public.css']);
