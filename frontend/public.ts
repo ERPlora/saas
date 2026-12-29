@@ -3,8 +3,8 @@
 // (SEO); this file gives them, without vendored files or a CDN:
 //   - the ion-* the templates use, registered one by one from @ionic/core (Ionic in `ios` mode, as
 //     the shell pins it) — guard: public.test.ts reads the templates;
-//   - Ionic's CSS (no structure.css: these pages scroll the document), the @erplora/ui tokens and
-//     palettes, IBM Plex, and the stylesheets of public/static/public/;
+//   - Ionic's CSS, the @erplora/ui tokens and palettes, IBM Plex, and the stylesheets of
+//     public/static/public/, as one stylesheet in cascade order (frontend/public.css);
 //   - the scroll reveal and the server messages as ion-toasts (the navbar's mobile panel is the
 //     inline script of its partial, public/partials/navbar.html, so that it never waits for this
 //     module: saas#243);
@@ -17,21 +17,7 @@
 //   - the names of the search boxes for a screen reader, in the language of the page (frontend/search-boxes.ts);
 //   - the door of a demo being prepared, which asks how it is going until it can go in (frontend/demo-wait.ts).
 // No CDN and no runtime icon fetch: icons are SVG painted on the server by `{% icon %}`.
-import '@ionic/core/css/core.css';
-import '@ionic/core/css/normalize.css';
-import '@ionic/core/css/typography.css';
-import '@ionic/core/css/padding.css';
-import '@ionic/core/css/palettes/dark.class.css';
-import '../packages/ui/src/shell/theme/variables.css';
-import '../packages/ui/src/shell/theme/palettes.css';
-import '../packages/ui/src/shell/theme/brand.css';
-import './fonts.css';
-import '../public/static/public/theme.css';
-import '../public/static/public/layout.css';
-import '../public/static/public/landing.css';
-import '../public/static/public/public-landing.css';
-import '../public/static/public/ionic-utilities.css';
-import '../public/static/public/cookie-consent-banner.css';
+import './public.css';
 
 import { initialize } from '@ionic/core/components';
 import { defineCustomElement as defineAccordion } from '@ionic/core/components/ion-accordion.js';

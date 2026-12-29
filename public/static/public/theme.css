@@ -72,16 +72,14 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  /* ── App category colours, and the logo's ink and brand ── */
+  /* ── App category colours, and the logo's ink ── */
   --mod-orange: oklch(62% 0.18 35);
-  --mod-blue: oklch(55% 0.17 250);
   --mod-green: oklch(58% 0.14 150);
   --mod-amber: oklch(72% 0.15 75);
   --mod-red: oklch(60% 0.20 25);
   --mod-purple: oklch(58% 0.17 295);
   --mod-teal: oklch(60% 0.10 200);
   --ink: oklch(20% 0.012 250);
-  --brand: oklch(55% 0.17 250);
 
   /* ── Semantic palette ── */
   --ion-color-secondary: #6366f1;
@@ -191,14 +189,12 @@
   --ep-wash: #222428;
 
   --mod-orange: oklch(68% 0.17 35);
-  --mod-blue: oklch(72% 0.16 250);
   --mod-green: oklch(70% 0.14 150);
   --mod-amber: oklch(80% 0.14 75);
   --mod-red: oklch(70% 0.18 25);
   --mod-purple: oklch(70% 0.15 295);
   --mod-teal: oklch(68% 0.10 200);
   --ink: oklch(95% 0.005 250);
-  --brand: oklch(72% 0.16 250);
 
   /* info and accent a touch lighter, for legibility on a dark canvas. */
   --ion-color-info: #38bdf8;

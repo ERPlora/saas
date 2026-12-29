@@ -1,0 +1,19 @@
+/* The stylesheet of the public web, imported by frontend/public.ts and by no other entry: Vite inlines these
+   imports in this order into the public page's own CSS file. If the panel's entry imported one of them too,
+   Vite would move it to a shared file linked before this one, and Ionic's colours would beat the theme
+   (theme-cascade.ts fails the build then). No structure.css: these pages scroll the document. */
+@import '@ionic/core/css/core.css';
+@import '@ionic/core/css/normalize.css';
+@import '@ionic/core/css/typography.css';
+@import '@ionic/core/css/padding.css';
+@import '@ionic/core/css/palettes/dark.class.css';
+@import '../packages/ui/src/shell/theme/variables.css';
+@import '../packages/ui/src/shell/theme/palettes.css';
+@import '../packages/ui/src/shell/theme/brand.css';
+@import './fonts.css';
+@import '../public/static/public/theme.css';
+@import '../public/static/public/layout.css';
+@import '../public/static/public/landing.css';
+@import '../public/static/public/public-landing.css';
+@import '../public/static/public/ionic-utilities.css';
+@import '../public/static/public/cookie-consent-banner.css';

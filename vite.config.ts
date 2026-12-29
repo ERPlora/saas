@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { erploraVite } from '@erplora/ui/vite';
 import { defineConfig } from 'vitest/config';
 
+import { themeCascade } from './theme-cascade';
+
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DEV_HOST = 'localhost';
 // 5174 (the Hub's dev server owns 5173 and both run at once) unless a second checkout runs beside
@@ -39,9 +41,12 @@ export default defineConfig({
   // No public directory: Vite's default, `<root>/public`, is the public web's Django app (Python and
   // tests), which `vite build` would copy into frontend/dist and serve under /static/spa/.
   publicDir: false,
-  plugins: erploraVite({
-    frontendSources: ['frontend/**/*.{vue,ts}', ...FRONTEND_APPS.map((app) => `${app}/frontend/**/*.{vue,ts}`)],
-  }),
+  plugins: [
+    erploraVite({
+      frontendSources: ['frontend/**/*.{vue,ts}', ...FRONTEND_APPS.map((app) => `${app}/frontend/**/*.{vue,ts}`)],
+    }),
+    themeCascade(),
+  ],
   build: {
     outDir: 'frontend/dist',
     emptyOutDir: true,
@@ -84,6 +89,7 @@ export default defineConfig({
       'eslint.config.test.ts',
       'tsconfig.test.ts',
       'typecheck-declarations.test.ts',
+      'theme-cascade.test.ts',
       // The e2e's helpers; its Playwright specs (`*.spec.ts`) run under Playwright only.
       'tests/e2e/*.test.ts',
     ],

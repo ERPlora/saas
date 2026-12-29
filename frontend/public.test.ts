@@ -56,9 +56,12 @@ function usedIonClasses(): Set<string> {
   return used;
 }
 
-/** The CSS this entry imports, in order, as paths relative to the SaaS's root (or package names). */
+/** The stylesheet of the public web, whose `@import`s Vite inlines in order into the entry's own CSS file. */
+const PUBLIC_CSS = readFileSync(join(HERE, 'public.css'), 'utf8');
+
+/** The CSS the public stylesheet imports, in order, as paths relative to the SaaS's root (or package names). */
 function importedSheets(): string[] {
-  return [...SOURCE.matchAll(/^import '([^']+\.css)';$/gm)].map(([, spec]) =>
+  return [...PUBLIC_CSS.matchAll(/^@import '([^']+\.css)';$/gm)].map(([, spec]) =>
     spec.startsWith('.') ? relative(SAAS_DIR, join(HERE, spec)) : spec,
   );
 }
@@ -108,7 +111,13 @@ describe('the public entry: components and styles', () => {
       'public/static/public/cookie-consent-banner.css',
     ]);
     // structure.css locks the body (position: fixed) for an app shell; the public pages scroll.
-    expect(SOURCE).not.toMatch(/^import '[^']*structure\.css';$/m);
+    expect(PUBLIC_CSS).not.toMatch(/^@import '[^']*structure\.css';$/m);
+  });
+
+  it("brings them as one stylesheet, which no other entry imports, so Ionic's colours never beat the theme (saas#1085)", () => {
+    // A stylesheet the panel's entry imports too would go to a sheet Vite links before this one, whatever the order
+    // here: Ionic's default blue came after the brand blue that way. theme-cascade.ts checks the build itself.
+    expect([...SOURCE.matchAll(/^import '([^']+\.css)';$/gm)].map(([, spec]) => spec)).toEqual(['./public.css']);
   });
 
   it('brings a rule for every Ionic utility class the public templates use', () => {
