@@ -53,7 +53,7 @@ describe('rootValue', () => {
   });
 
   it('skips comments and strings that hold braces', () => {
-    const css = `/* :root{--ion-color-primary: #0054e9} */:root{--ion-color-primary: ${BRAND_BLUE}}.a::after{content:"}"}`;
+    const css = `.a::after{content:"{"}/* :root{--ion-color-primary: #0054e9} */:root{--ion-color-primary: ${BRAND_BLUE}}`;
     expect(rootValue(css, '--ion-color-primary')).toBe(BRAND_BLUE);
   });
 });
