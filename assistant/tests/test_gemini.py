@@ -59,6 +59,16 @@ async def test_a_turn_streams_its_text_its_usage_and_its_end(fake_provider):
     assert sent.body["generationConfig"] == {"maxOutputTokens": 4096, "temperature": 0.2}
 
 
+
+async def test_the_usage_says_how_much_of_the_input_geminis_cache_read_when_it_says_it(fake_provider):
+    """``promptTokenCount`` already counts the cached part of the prompt; ``cachedContentTokenCount`` says how much."""
+    usage = {"promptTokenCount": 4300, "cachedContentTokenCount": 4096, "candidatesTokenCount": 12}
+    fake_provider.reply("POST", STREAM, sse=[chunk({"text": "Hola"}, finish="STOP", usage=usage)])
+
+    events = await collect(client(fake_provider), TurnRequest(model_id="gemini-2.5-pro", messages=[{"role": "user", "content": "Hi"}]))
+
+    assert ("usage", {"input_tokens": 4300, "output_tokens": 12, "cache_read_tokens": 4096}) in [(e.type, e.payload) for e in events]
+
 async def test_a_function_call_comes_out_as_a_tool_call(fake_provider):
     fake_provider.reply(
         "POST",

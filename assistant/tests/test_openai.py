@@ -309,6 +309,16 @@ async def test_the_usage_says_how_much_of_the_output_was_reasoning_when_the_prov
     assert ("usage", {"input_tokens": 334, "output_tokens": 67, "reasoning_tokens": 39}) in [(e.type, e.payload) for e in events]
 
 
+
+async def test_the_usage_says_how_much_of_the_input_the_providers_cache_read_when_it_says_it(fake_provider):
+    """Alibaba's Model Studio and OpenAI say it in ``prompt_tokens_details``; it is part of the input, not on top."""
+    usage = {"prompt_tokens": 1180, "completion_tokens": 21, "prompt_tokens_details": {"cached_tokens": 256}}
+    fake_provider.reply("POST", "/v1/chat/completions", sse=[openai_chunk("ok", finish="stop"), openai_chunk(usage=usage), "[DONE]"])
+
+    events = await collect(client(fake_provider), TurnRequest(model_id="deepseek-v4.1-flash-1214", messages=[{"role": "user", "content": "Hi"}]))
+
+    assert ("usage", {"input_tokens": 1180, "output_tokens": 21, "cache_read_tokens": 256}) in [(e.type, e.payload) for e in events]
+
 @pytest.mark.parametrize("model_id", ["gpt-6-luna", "gpt-5.4-mini"])
 async def test_an_openai_model_that_reasons_answers_through_the_responses_api(fake_provider, model_id):
     """Chat Completions refuses their tools with reasoning on; the Responses API takes both."""

@@ -135,6 +135,14 @@ async def test_an_error_event_in_the_stream_ends_the_turn(fake_provider):
     ]
 
 
+
+async def test_the_usage_says_how_much_of_the_input_the_providers_cache_read(fake_provider):
+    usage = {"input_tokens": 2048, "input_tokens_details": {"cached_tokens": 1792}, "output_tokens": 40, "output_tokens_details": {"reasoning_tokens": 0}}
+
+    events = await answer(fake_provider, [completed([], usage)])
+
+    assert ("usage", {"input_tokens": 2048, "output_tokens": 40, "reasoning_tokens": 0, "cache_read_tokens": 1792}) in events
+
 async def test_an_answer_that_never_ends_ends_without_counts(fake_provider):
     events = await answer(fake_provider, [{"type": "response.output_text.delta", "delta": "Hal"}])
 
