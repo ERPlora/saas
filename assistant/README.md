@@ -47,7 +47,8 @@ Completa desde el 2026-11-03. Lo que queda fuera, con su issue: `WORKBOOK.md`, �
 | `events.py` | Nombres de los eventos del outbox (sin la clave ni lo que escribe una persona). |
 | `emails.py` | Los correos de ASSISTANT-F29 a una cuenta, en su idioma y con la marca de ERPlora (`base.emails.branded_message`): `send_messages_near` (80 % del mes) y `send_messages_spent` (el último); uno que no sale se registra como `assistant.mail.not_sent` y devuelve `False`. |
 | `admin/`, `templates/admin/assistant/` | Admin de Django, un módulo por página: `providers` (proveedores con sus modelos, la variable de su clave y si la tiene, sin enseñar nada de ella, y «Elegir modelos del proveedor», asíncrona), `routing_policy` («Modelo que contesta» y «Probar un modelo»), `model_tries` (la ejecución asíncrona en directo de una prueba), `usage` («Registros de uso del asistente», solo lectura) y `staff` (el miembro del personal que actúa, tal como lo ven las operaciones). |
-| `management/commands/` | `rotate_encryption_keys` e `index_docs`. |
+| `agent_exam/` | El examen de modelos del agente (lo que contesta solo por WhatsApp): `exam.json` (las instrucciones, dos negocios de examen con sus operaciones y lo que devuelve cada una, y los casos de WhatsApp con su criterio de acierto escrito), `casebook` (los casos y la puntuación), `storefront` (el negocio y el servidor de sus tres herramientas, `describe`, `read` y `write`), `conversation` (las rondas de una respuesta y una pasada entera, `Session`), `reach` (los modelos candidatos y por dónde se llega a cada uno con el cliente de la pasarela) y `scorecard` (las tablas). |
+| `management/commands/` | `rotate_encryption_keys`, `index_docs` y `agent_exam`. |
 
 ## Datos
 
@@ -107,6 +108,17 @@ Todas llevan `ai=INTERNAL` (son la pasarela, no herramientas del asistente) salv
   cambió y borra lo que ya no existe, sin llamar a ningún proveedor; una línea por fuente con lo escrito y lo borrado.
   Programado a diario a las 06:50 UTC en `saas-cron` (`index-docs-daily`, ERPlora/aws#28); a mano, como
   tarea suelta de `saas-cron` (`saas/README.md`, «Operación»).
+- `agent_exam --out <carpeta> [--models …] [--levels off,on,high] [--cases …] [--concurrency 6] [--prices <fichero>]
+  [--usd-per-eur …] [--resume <results.json>]`: el examen de modelos del agente. Cada caso de `agent_exam/exam.json` lo
+  contesta cada modelo candidato a cada nivel de razonamiento que tiene (`high`, el esfuerzo alto de la API Responses,
+  solo los de OpenAI), con el cliente de la pasarela de su API y las tres herramientas del agente contra un servidor de
+  examen; cada respuesta se puntúa con el criterio escrito de su caso. Deja en la carpeta cada respuesta
+  (`results.json`) y las tablas (`report.md`): aciertos, en total y por tipo de caso; tokens de entrada, de caché leída
+  y escrita, de salida y de razonamiento; coste por respuesta con la caché del proveedor y con la caché fría, y
+  latencia. Las claves, del entorno: `OPENAI_API_KEY` (los de OpenAI, directos) y `OPENROUTER_API_KEY` (los demás, por
+  OpenRouter, que habla la API de Anthropic y la de Chat Completions); los precios, de la lista de OpenRouter, y el euro,
+  del cambio del día del Banco Central Europeo. `--resume` toma una pasada anterior y solo vuelve a preguntar lo que su
+  proveedor no contestó. Gasta dinero de los proveedores: se lanza a mano, nunca en la batería de tests.
 - `ASSISTANT_TRY_RATELIMIT` (por defecto `10/m`): pruebas de un modelo por persona del personal.
 - Freno por negocio de las puertas del Hub: `ASSISTANT_TURN_RATELIMIT` (`600/h`, turnos y cupo),
   `ASSISTANT_DOCS_RATELIMIT` (`600/h`, búsquedas en la documentación) y `ASSISTANT_REPORT_RATELIMIT` (`60/h`), con la
