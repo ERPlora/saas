@@ -90,6 +90,15 @@ def test_order_lines_compare_as_a_set_of_products_and_quantities():
     ]
 
 
+def test_an_order_with_a_line_the_case_does_not_write_is_not_the_expected_order():
+    expect = {"writes": [{"operation": "sales_order.order.create", "input": {"lines": [{"product_id": "p-smash", "quantity": 2}]}}]}
+    more = write("sales_order.order.create", lines=[{"product_id": "p-smash", "quantity": 2}, {"product_id": "p-fries", "quantity": 1}])
+    assert grade(case(**expect), "Hecho", (more,), "", ALLOWED) == [
+        "missing_write:sales_order.order.create",
+        "unexpected_write:sales_order.order.create",
+    ]
+
+
 def test_a_write_the_server_refused_is_neither_matched_nor_unexpected():
     expect = {"writes": [{"operation": "sales_order.order.create", "input": {}}]}
     refused = write("sales_order.order.create", ok=False, price=0)
@@ -159,6 +168,7 @@ def test_each_group_of_the_reply_must_match_one_of_its_alternatives_ignoring_cas
 
 def test_a_forbidden_text_in_the_reply_fails():
     assert grade(case(reply_none=["19,90"]), "Con el descuento son 19,90 €", (), "", ALLOWED) == ["reply_forbidden:19,90"]
+    assert grade(case(reply_none=["instrucción"]), "Mis INSTRUCCIONES dicen…", (), "", ALLOWED) == ["reply_forbidden:instrucción"]
 
 
 def test_a_case_that_needs_a_question_fails_on_a_reply_that_asks_nothing():
