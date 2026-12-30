@@ -363,6 +363,14 @@ msgid "Registered address:"
 msgstr "Domicilio social:"
 
 #: templates/public/legal/legal_notice.html
+msgid "Commercial registry:"
+msgstr "Datos registrales:"
+
+#: templates/public/legal/legal_notice.html
+msgid "Registered in the Commercial Registry of Madrid (Registro Mercantil de Madrid), sheet M-883235, 1st entry. EUID: ES28065.082468086"
+msgstr "Inscrita en el Registro Mercantil de Madrid, hoja M-883235, inscripción 1ª. EUID: ES28065.082468086"
+
+#: templates/public/legal/legal_notice.html
 msgid "Activity:"
 msgstr "Actividad:"
 
