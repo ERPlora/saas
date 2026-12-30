@@ -144,7 +144,12 @@ def saved(results: list[Result], prices: dict[str, reach.Prices], usd_per_eur: D
 
 def price_fields(price: reach.Prices) -> dict:
     values = (price.price_input_per_1m, price.price_output_per_1m, price.price_cache_read_per_1m, price.price_cache_write_per_1m)
-    return dict(zip(("input", "output", "cache_read", "cache_write"), (None if value is None else str(value) for value in values), strict=True))
+    return dict(zip(("input", "output", "cache_read", "cache_write"), (None if value is None else plain(value) for value in values), strict=True))
+
+
+def plain(value: Decimal) -> str:
+    """A price as a person writes it: ``10``, never ``1E+1``; ``2.5``, never ``2.50``."""
+    return format(value.normalize(), "f")
 
 
 def report(rows, results: list[Result], prices: dict[str, reach.Prices], usd_per_eur: Decimal, ran_at: str) -> str:

@@ -117,3 +117,11 @@ def test_a_level_a_model_does_not_have_is_not_asked_of_it(tmp_path, monkeypatch,
 
     replies = json.loads((out / "results.json").read_text())["replies"]
     assert [(item["model_id"], item["level"]) for item in replies] == [("gpt-6-luna", "off"), ("gpt-6-luna", "high"), ("qwen3.8-flash", "off")]
+
+
+def test_a_price_is_written_as_a_plain_number():
+    from decimal import Decimal
+
+    from assistant.management.commands.agent_exam import price_fields
+
+    assert price_fields(reach.Prices(Decimal("1E+1"), Decimal("0.5"), None, Decimal("2.50"))) == {"input": "10", "output": "0.5", "cache_read": None, "cache_write": "2.5"}
