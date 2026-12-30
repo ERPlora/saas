@@ -61,3 +61,15 @@ async def test_a_tool_the_turn_obliges_goes_as_openai_names_it(fake_provider):
     [e async for e in client(fake_provider).stream_turn(asked)]
 
     assert fake_provider.requests[0].body["tool_choice"] == {"type": "function", "function": {"name": "record_expense"}}
+
+
+@pytest.mark.parametrize("reasoning", ["off", "on"])
+async def test_deepseeks_own_api_is_not_told_whether_to_reason(fake_provider, reasoning):
+    """DeepSeek's own API names its switch otherwise than Alibaba's, which serves DeepSeek's models too: nothing is sent
+    to it, and its models answer as they would by default."""
+    fake_provider.reply("POST", "/chat/completions", sse=[openai_chunk("Hola", finish="stop"), "[DONE]"])
+
+    [_ async for _ in client(fake_provider).stream_turn(TurnRequest(model_id="deepseek-v4-flash", messages=[{"role": "user", "content": "Hi"}], reasoning=reasoning))]
+
+    body = fake_provider.requests[0].body
+    assert not {"enable_thinking", "reasoning_effort", "thinking"} & set(body)

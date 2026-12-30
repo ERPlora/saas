@@ -7,12 +7,13 @@ streams the answer over ``httpx`` and yields ``ProviderEvent``s:
 
     text_delta  {"text": str}
     tool_call   {"call_id": str, "name": str, "arguments": str}     # arguments as a JSON string
-    usage       {"input_tokens": int, "output_tokens": int, "cache_read_tokens": int, "cache_write_tokens": int}
+    usage       {"input_tokens": int, "output_tokens": int, "cache_read_tokens": int, "cache_write_tokens": int,
+                 "reasoning_tokens": int}
     error       {"message": str, "retriable": bool, "status": int | None}
     finish      {"reason": "stop" | "tool_use" | "length" | "content_filter" | "error"}
 
 ``input_tokens`` is all the model was sent; of it, what the provider read from its cache and wrote to it (absent: an
-API that does not say it). A turn always ends with exactly one ``finish``; an upstream failure is an ``error``
+API that does not say it). Of ``output_tokens``, what the model thought before it answered (absent: the same). A turn always ends with exactly one ``finish``; an upstream failure is an ``error``
 followed by ``finish`` ``error``, never an exception, so the caller decides whether to try the fallback model
 (``retriable``). No message ever carries the key (``redact``). Every client takes the TLS context of ``base.tls``
 (``trusted_context``, caller ``assistant.provider``): a server whose trusted certificates cannot be loaded
@@ -27,11 +28,14 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
 from base import tls
+
+#: Whether a model thinks before it answers (``AIModel.Reasoning``).
+Reasoning = Literal["default", "off", "on"]
 
 #: Connect, write and pool limits short; a read may wait for the model to think (a stream's pause between events).
 TIMEOUT = httpx.Timeout(connect=10.0, read=120.0, write=30.0, pool=10.0)
@@ -94,6 +98,8 @@ class TurnRequest:
     temperature: float | None = None
     #: The name of one of ``tools`` the model has to call (how a caller gets an answer of a fixed shape).
     tool_choice: str | None = None
+    #: Whether the model thinks before it answers: its provider's default (nothing is sent), off or on.
+    reasoning: Reasoning = "default"
 
 
 @dataclass(frozen=True)
@@ -143,6 +149,15 @@ async def sse_events(response: httpx.Response) -> AsyncIterator[tuple[str | None
         event.read(last)
     if (ended := event.ended()) is not None:
         yield ended
+
+
+def json_object(data: str) -> dict:
+    """The data of a streamed event as an object; an empty one for what is not one."""
+    try:
+        parsed = json.loads(data)
+    except ValueError:
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
 
 
 def error_event(message: str, *, retriable: bool, status: int | None = None) -> ProviderEvent:

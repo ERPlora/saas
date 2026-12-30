@@ -8,12 +8,16 @@ calls ``tool_use`` blocks, images ``image`` blocks and PDFs ``document`` blocks;
 Each call asks Anthropic to cache what it sent, in the order Anthropic reads it: the tools up to the last one, the
 instructions, and the conversation up to its last message. The next call of the same request sends the same start
 and Anthropic reads it from its cache instead of processing it again; one that changes the instructions still reads
-the tools. Its usage says the whole input, of which what the cache read and wrote.
+the tools. Its usage says the whole input, of which what the cache read and wrote, and the output, of which what the
+model thought.
+
+Whether the model thinks (``TurnRequest.reasoning``) goes as ``thinking``: ``adaptive`` on, ``disabled`` off. Some
+models cannot be told one of them, and are told nothing: the ones that always think cannot be turned off, those from
+before adaptive thinking cannot be turned on that way, and Claude Sonnet 5.5 is turned off with ``between_tools``.
 """
 
 from __future__ import annotations
 
-import json
 from collections.abc import AsyncIterator
 from typing import Any
 from urllib.parse import quote
@@ -29,6 +33,7 @@ from assistant.providers.base import (
     error_event,
     finish_event,
     is_retriable_status,
+    json_object,
     redact,
     sse_events,
 )
@@ -43,15 +48,22 @@ ERROR_STATUS = {"overloaded_error": 529, "api_error": 500, "rate_limit_error": 4
 CACHED = {"type": "ephemeral"}
 #: The counts of Anthropic's usage: the input after its last cache point, what its cache read and wrote, the output.
 COUNTS = ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")
+#: Models that always think: their thinking cannot be turned off.
+ALWAYS_THINKING = ("claude-opus-5-5", "claude-fable", "claude-mythos")
+#: Models whose thinking is turned off with ``between_tools``: no thinking before answering, only notes between tools.
+OFF_BETWEEN_TOOLS = ("claude-sonnet-5-5",)
+#: Models from before adaptive thinking (Claude 4.5 and older), which think only within a budget of tokens.
+BEFORE_ADAPTIVE = ("claude-3", "claude-haiku-4", "claude-sonnet-4-5", "claude-sonnet-4-2", "claude-opus-4-5", "claude-opus-4-1", "claude-opus-4-2")
 
 
-def _event_of(data: str) -> dict:
-    """A streamed event, or nothing for what is not one."""
-    try:
-        event = json.loads(data)
-    except ValueError:
-        return {}
-    return event if isinstance(event, dict) else {}
+def thinking(model_id: str, reasoning: str) -> dict[str, str] | None:
+    """How the model is told whether to think; ``None`` when it cannot be told, and it thinks as it would by default."""
+    model = model_id.lower()
+    if reasoning == "on" and not model.startswith(BEFORE_ADAPTIVE):
+        return {"type": "adaptive"}
+    if reasoning == "off" and not model.startswith(ALWAYS_THINKING):
+        return {"type": "between_tools" if model.startswith(OFF_BETWEEN_TOOLS) else "disabled"}
+    return None
 
 
 def arguments_of(tool: dict[str, str]) -> str:
@@ -89,6 +101,9 @@ class Answer:
             if name in usage:
                 self.counts[name] = int(usage[name] or 0)
                 self.counted = True
+        details = usage.get("output_tokens_details") or {}
+        if "thinking_tokens" in details:
+            self.counts["thinking_tokens"] = int(details["thinking_tokens"] or 0)
 
     def start(self, event: dict) -> None:
         block = event.get("content_block") or {}
@@ -107,15 +122,18 @@ class Answer:
 
     def usage(self) -> dict[str, int]:
         """The ``usage`` event: all of the input (Anthropic counts what its cache read and wrote apart from the rest),
-        of which what the cache read and wrote, and the output."""
+        of which what the cache read and wrote, and the output, of which what the model thought when it says it."""
         read = self.counts.get("cache_read_input_tokens", 0)
         written = self.counts.get("cache_creation_input_tokens", 0)
-        return {
+        usage = {
             "input_tokens": self.counts.get("input_tokens", 0) + read + written,
             "output_tokens": self.counts.get("output_tokens", 0),
             "cache_read_tokens": read,
             "cache_write_tokens": written,
         }
+        if "thinking_tokens" in self.counts:
+            usage["reasoning_tokens"] = self.counts["thinking_tokens"]
+        return usage
 
     def closing(self) -> list[ProviderEvent]:
         """The events after the stream: each tool asked for, whole, its usage if it said any, and its end."""
@@ -199,12 +217,15 @@ class AnthropicProvider(Provider):
             body["tools"] = tools
         if req.tool_choice:
             body["tool_choice"] = {"type": "tool", "name": req.tool_choice}
+        thought = thinking(req.model_id, req.reasoning)
+        if thought:
+            body["thinking"] = thought
         return f"{self.base_url}/v1/messages", self.headers(), body
 
     async def parse_stream(self, response: httpx.Response, req: TurnRequest) -> AsyncIterator[ProviderEvent]:
         answer = Answer()
         async for _, data in sse_events(response):
-            event = _event_of(data)
+            event = json_object(data)
             if event.get("type") == "error":
                 yield self.stream_error(event.get("error") or {})
                 yield finish_event("error")

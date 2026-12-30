@@ -266,3 +266,58 @@ async def test_a_tool_the_turn_obliges_goes_as_its_named_tool_choice(fake_provid
         ("tool_call", {"call_id": "call_1", "name": "record_expense", "arguments": '{"total": 1210}'}),
         ("finish", {"reason": "tool_use"}),
     ]
+
+
+TOOL = ToolSpec(name="get_weather", description="Weather of a city", parameters={"type": "object", "properties": {}})
+
+
+@pytest.mark.parametrize(
+    ("model_id", "reasoning", "with_tools", "expected"),
+    [
+        ("gpt-6-luna", "off", True, {"reasoning_effort": "none"}),
+        ("gpt-6-luna", "off", False, {"reasoning_effort": "none"}),
+        ("gpt-5.4-mini", "off", True, {"reasoning_effort": "none"}),
+        ("qwen3.8-flash", "off", True, {"enable_thinking": False}),
+        ("qwen3.8-flash", "on", True, {"enable_thinking": True}),
+        ("deepseek-v4.1-flash-1214", "on", True, {"enable_thinking": True}),
+        ("deepseek-v4.1-flash-1214", "off", False, {"enable_thinking": False}),
+        ("qwen3.8-flash", "default", True, {}),
+        ("gpt-4o", "off", True, {}),
+        ("gpt-4o", "on", True, {}),
+        ("o3-mini", "off", True, {}),
+        ("gpt-5", "off", True, {}),
+    ],
+)
+async def test_each_model_reasons_or_not_in_the_words_of_its_family(fake_provider, model_id, reasoning, with_tools, expected):
+    """OpenAI's reasoning models are told their effort; Qwen and DeepSeek at Alibaba, whether to think. A model whose
+    family has no such switch is told nothing, and answers as it would by default."""
+    fake_provider.reply("POST", "/v1/chat/completions", sse=[openai_chunk("ok", finish="stop"), "[DONE]"])
+
+    request = TurnRequest(model_id=model_id, messages=[{"role": "user", "content": "Hi"}], tools=[TOOL] if with_tools else [], reasoning=reasoning)
+    await collect(client(fake_provider), request)
+
+    body = fake_provider.requests[0].body
+    assert {name: body[name] for name in ("reasoning_effort", "enable_thinking") if name in body} == expected
+
+
+async def test_the_usage_says_how_much_of_the_output_was_reasoning_when_the_provider_says_it(fake_provider):
+    usage = {"prompt_tokens": 334, "completion_tokens": 67, "completion_tokens_details": {"text_tokens": 27, "reasoning_tokens": 39}}
+    fake_provider.reply("POST", "/v1/chat/completions", sse=[openai_chunk("ok", finish="stop"), openai_chunk(usage=usage), "[DONE]"])
+
+    events = await collect(client(fake_provider), TurnRequest(model_id="qwen3.8-flash", messages=[{"role": "user", "content": "Hi"}]))
+
+    assert ("usage", {"input_tokens": 334, "output_tokens": 67, "reasoning_tokens": 39}) in [(e.type, e.payload) for e in events]
+
+
+@pytest.mark.parametrize("model_id", ["gpt-6-luna", "gpt-5.4-mini"])
+async def test_an_openai_model_that_reasons_answers_through_the_responses_api(fake_provider, model_id):
+    """Chat Completions refuses their tools with reasoning on; the Responses API takes both."""
+    fake_provider.reply("POST", "/v1/responses", sse=[{"type": "response.output_text.delta", "delta": "ok"}, {"type": "response.completed", "response": {"status": "completed", "output": []}}])
+
+    events = await collect(client(fake_provider), TurnRequest(model_id=model_id, messages=[{"role": "user", "content": "Hi"}], tools=[TOOL], reasoning="on"))
+
+    [sent] = fake_provider.requests
+    assert sent.path == "/v1/responses"
+    assert sent.headers["authorization"] == f"Bearer {KEY}"
+    assert sent.body["reasoning"] == {"effort": "medium"}
+    assert [(e.type, e.payload) for e in events] == [("text_delta", {"text": "ok"}), ("finish", {"reason": "stop"})]
