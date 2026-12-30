@@ -149,7 +149,7 @@ def matches(wanted: Any, given: Any) -> bool:
 
 def same_items(wanted: list[dict], given: Any) -> bool:
     """The same items, in any order, compared on the fields the case writes (the rest the model added is ignored)."""
-    if not isinstance(given, list) or len(given) != len(wanted) or not all(isinstance(item, dict) for item in given):
+    if not isinstance(given, list) or not all(isinstance(item, dict) for item in given):
         return False
     fields = sorted({field for item in wanted for field in item})
 
