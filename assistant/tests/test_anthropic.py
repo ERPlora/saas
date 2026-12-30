@@ -323,3 +323,53 @@ async def test_a_tool_the_turn_obliges_goes_as_a_tool_choice_of_that_tool(fake_p
         ("tool_call", {"call_id": "toolu_1", "name": "record_expense", "arguments": '{"total": 1210}'}),
         ("finish", {"reason": "tool_use"}),
     ]
+
+
+@pytest.mark.parametrize(
+    ("model_id", "reasoning", "thinking"),
+    [
+        ("claude-haiku-5-5", "off", {"type": "disabled"}),
+        ("claude-haiku-5-5", "on", {"type": "adaptive"}),
+        ("claude-haiku-5-5", "default", None),
+        ("claude-sonnet-5-5", "off", {"type": "between_tools"}),
+        ("claude-opus-5-5", "off", None),
+        ("claude-fable-5-2", "off", None),
+        ("claude-opus-5-5", "on", {"type": "adaptive"}),
+        ("claude-haiku-4-5", "on", None),
+        ("claude-sonnet-4-5", "on", None),
+        ("claude-haiku-4-5", "off", {"type": "disabled"}),
+    ],
+)
+async def test_each_model_thinks_or_not_as_its_row_says_when_it_can(fake_provider, model_id, reasoning, thinking):
+    """Thinking cannot be turned off on the models that always think, nor turned on adaptively on those from before
+    adaptive thinking: there the setting is not sent, and the model answers as it would by default."""
+    fake_provider.reply("POST", "/v1/messages", sse=stream({"type": "message_stop"}))
+    tool = ToolSpec(name="get_weather", description="Weather of a city", parameters={"type": "object", "properties": {}})
+
+    await collect(client(fake_provider), TurnRequest(model_id=model_id, messages=[{"role": "user", "content": "Hi"}], tools=[tool], reasoning=reasoning))
+
+    assert fake_provider.requests[0].body.get("thinking") == thinking
+
+
+async def test_the_usage_says_how_much_of_the_output_was_thinking(fake_provider):
+    fake_provider.reply(
+        "POST",
+        "/v1/messages",
+        sse=stream(
+            {"type": "message_start", "message": {"usage": {"input_tokens": 451, "output_tokens": 1}}},
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": ""}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "abc"}},
+            {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}},
+            {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "Open the terrace."}},
+            {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 205, "output_tokens_details": {"thinking_tokens": 56}}},
+            {"type": "message_stop"},
+        ),
+    )
+
+    events = await collect(client(fake_provider), TurnRequest(model_id="claude-haiku-5-5", messages=[{"role": "user", "content": "Hi"}]))
+
+    assert [(e.type, e.payload) for e in events] == [
+        ("text_delta", {"text": "Open the terrace."}),
+        ("usage", {"input_tokens": 451, "output_tokens": 205, "cache_read_tokens": 0, "cache_write_tokens": 0, "reasoning_tokens": 56}),
+        ("finish", {"reason": "stop"}),
+    ]

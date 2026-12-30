@@ -32,6 +32,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Case, Q, When
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 #: Where each kind's API answers when the provider names no address of its own.
 DEFAULT_BASE_URLS = {
@@ -149,6 +150,13 @@ class AIProvider(models.Model):
 class AIModel(models.Model):
     """A model of a provider that the staff keep: it can be tried and chosen to answer."""
 
+    class Reasoning(models.TextChoices):
+        """Whether it thinks before it answers, told to its provider in the provider's own words."""
+
+        DEFAULT = "default", pgettext_lazy("reasoning", "Provider's default")
+        OFF = "off", pgettext_lazy("reasoning", "Off")
+        ON = "on", pgettext_lazy("reasoning", "On")
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     provider = models.ForeignKey(AIProvider, on_delete=models.CASCADE, related_name="models", verbose_name=_("provider"))
     model_id = models.CharField(_("model"), max_length=128, help_text=_("The name the provider's API gives it."))
@@ -186,6 +194,18 @@ class AIModel(models.Model):
         help_text=_(
             "Off for a model that refuses to be made to call a given tool, such as one that reasons by default: a turn "
             "that needs an answer of a fixed shape skips it."
+        ),
+    )
+    # ``db_default`` keeps valid the model the previous release adds during a deploy.
+    reasoning = models.CharField(
+        _("reasoning"),
+        max_length=8,
+        choices=Reasoning.choices,
+        default=Reasoning.DEFAULT,
+        db_default=Reasoning.DEFAULT,
+        help_text=_(
+            "Whether it thinks before it answers. The provider's default sends nothing; a value the model does not "
+            "take is not sent, and it answers as by default."
         ),
     )
     is_available = models.BooleanField(

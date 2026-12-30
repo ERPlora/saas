@@ -98,7 +98,8 @@ def prepare_try(request, ctx: OperationContext) -> tuple[RouteCandidate, TurnReq
         services.model_choice.model_try(ctx, ModelTryIn(model=model, prompt_chars=len(prompt), tools=len(tools)))
     except OperationError as refused:
         return refused.message
-    return candidate, TurnRequest(model_id=candidate.model_id, messages=[{"role": "user", "content": prompt}], tools=tools)
+    turn = TurnRequest(model_id=candidate.model_id, messages=[{"role": "user", "content": prompt}], tools=tools, reasoning=candidate.reasoning)
+    return candidate, turn
 
 
 async def try_events(candidate: RouteCandidate, turn: TurnRequest):

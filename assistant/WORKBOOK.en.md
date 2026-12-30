@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:df1af56aa96232a0a55a97af22f5560175af3bd362c136540523d47c8995cca1 -->
+<!-- generated from WORKBOOK.md sha256:768638f259abebee7d27d3e8276766f9577257164ad465ec1f05ff93bf659fd1 -->
 
 ## What it is for and who uses it
 
@@ -99,7 +99,7 @@ their name and context, and the "Save the choice" and "Back to the provider" but
 ### Admin: AI models
 Every model of every provider, with its price, its context and whether it is available, to correct them. Each one's
 page has, besides the "Input price" and the "Output price", the provider's "Cache read price" and "Cache write price"
-(empty: the input price).
+(empty: the input price), and its "Reasoning": "Provider's default", "Off" or "On".
 
 ### Admin: Model that answers
 One page (its list opens it): "Model that answers" and "Fallback model", each with the models that can answer
@@ -207,8 +207,8 @@ Actor: system
 Screen: none
 Steps:
 1. When a model has to be called (an assistant turn, an admin trial or a provider's list of models), erplora.com prepares the call in the shape the provider's API asks: OpenAI (and those compatible with it), Anthropic, Google Gemini or DeepSeek, with the provider's key and address.
-2. It sends the conversation with its instructions, its images, the tools offered (only one per answer) and the output maximum, and receives the answer live, piece by piece. It asks Anthropic to keep what it sends in its cache, in the order Anthropic reads it: the tools, the instructions and the conversation up to its last message. The next call of the same request starts the same way and Anthropic reads that start from its cache instead of processing it again; if only the instructions change, it still reads the tools. OpenAI, Gemini and DeepSeek keep by themselves what repeats at the start.
-3. It translates what each provider answers into the same for all: the text as it arrives, each tool the model asks for with its complete data, the input consumption (all of it, and of it what the provider's cache read and wrote, when it says so) and the output consumption, and how it ended (normally, because it asked for a tool, for length or by the content filter).
+2. It sends the conversation with its instructions, its images, the tools offered (only one per answer) and the output maximum, and receives the answer live, piece by piece. It asks Anthropic to keep what it sends in its cache, in the order Anthropic reads it: the tools, the instructions and the conversation up to its last message. The next call of the same request starts the same way and Anthropic reads that start from its cache instead of processing it again; if only the instructions change, it still reads the tools. OpenAI, Gemini and DeepSeek keep by themselves what repeats at the start. If the model has its reasoning "Off" or "On" (ASSISTANT-F04), it is told so in its provider's words: OpenAI's models from gpt-5.1 on and gpt-6, their reasoning effort (off, none; on, the medium one, and the call goes through OpenAI's Responses API, the only one that lets them reason and use tools at once); Qwen and DeepSeek served by Alibaba, whether they think; Claude, whether it thinks (Claude Sonnet 5.5 is turned off leaving only its notes between tools). What a model does not take is not told, and it answers as by default: Claude Opus 5.5, Fable and Mythos always think; the Claude models from before 4.6 are not turned on that way; OpenAI's other models, Gemini and DeepSeek's own API are told nothing. With "Provider's default" nothing is told. What the model thought is not sent back in the next round: it answers without it.
+3. It translates what each provider answers into the same for all: the text as it arrives, each tool the model asks for with its complete data, the input consumption (all of it, and of it what the provider's cache read and wrote, when it says so) and the output consumption (and of it what the model thought before answering, when it says so; the log line of each call writes it down), and how it ended (normally, because it asked for a tool, for length or by the content filter).
 4. For the list of models, it asks the provider for its conversation models, page by page, and leaves out those that do not converse (voice, images, text fingerprints).
 In: the provider's API, address and key (the one of its variable of the environment); the model, the conversation, the instructions and the tools.
 Out: the text, the tools asked for, the consumption and the end of the turn, the same whatever the provider; or the list of conversation models.
@@ -223,7 +223,7 @@ Steps:
 1. On the provider's page, click "Choose models from the provider": erplora.com asks the provider's API, with its key, which conversation models it has.
 2. Tick the ones that stay (those it has come ticked) and click "Save the choice".
 3. Back on the page with the summary, for example "Local: 1 new, 0 kept, 1 removed, 0 in use by the policy.": the ticked ones are available and the rest are removed, except those the answering model uses, which stay.
-4. On the page or in "AI models", type each model's input and output price (dollars per million tokens), correct its name or context, untick "Forced tool" if the model does not accept being made to call a given tool (one that reasons by default, such as Qwen 3.7 Plus), or turn it off.
+4. On the page or in "AI models", type each model's input and output price (dollars per million tokens), correct its name or context, untick "Forced tool" if the model does not accept being made to call a given tool (one that reasons by default, such as Qwen 3.7 Plus), choose its "Reasoning" ("Provider's default", as its provider decides; "Off" or "On", to compare models on equal terms; ASSISTANT-F03 says which models cannot be told), or turn it off.
 In: the provider with its key in the environment; the choice of models; the prices.
 Out: the provider's models, exactly the chosen ones plus those in use (`assistant.model.selected`, with how many were created, kept, removed and protected).
 If it fails: without its key in the environment, "This provider has no key in the environment: fill the variable its page names." and nothing is asked of the provider; if the provider refuses the key or does not answer, "The provider did not give its models:" with its reason; if it has no conversation models, "The provider listed no chat models."; without permission to see providers and to add and remove models, the admin does not let in; a model in use by the answering model cannot be deleted.
@@ -263,7 +263,7 @@ Screen: Admin: Try a model
 Steps:
 1. On "Model that answers", click "Try a model".
 2. Choose the "Model", write the "Message" and, to see how it asks for tools, write in "Tools" a list of tools with their name, as in the example.
-3. Click "Send": "Sending…" shows, then the model that answers and its answer as it arrives, with the tools it asks for.
+3. Click "Send": "Sending…" shows, then the model that answers and its answer as it arrives, with the tools it asks for. The model reasons as its "Reasoning" says, as in a turn.
 4. At the end, "Done." and the table with "Input tokens" (all of the input, also what the provider's cache read or wrote), "Output tokens", "Time" and "Cost" (with the model's prices, the cache's too).
 In: the model, the message and the tools.
 Out: the model's answer with its usage, its time and its cost; the try stays in the audit trail with who made it, how long the message was and how many tools it had, never the message (`assistant.model.tried`). No business, quota nor conversation is touched.

@@ -3,7 +3,8 @@ model's prices (``cost``).
 
 The input counts all the model was sent, the provider's cache included: of it, ``cache_read`` was read from the cache
 and ``cache_write`` written to it, each at its own price, and the rest at the input price. A model without a price of
-its cache pays it as input.
+its cache pays it as input. Of the output, ``reasoning`` is what the model thought before it answered, when its
+provider says it; it is paid as output.
 """
 
 from dataclasses import dataclass
@@ -19,6 +20,7 @@ class Tokens:
     output: int = 0
     cache_read: int = 0
     cache_write: int = 0
+    reasoning: int = 0
 
     @classmethod
     def of(cls, usage: dict) -> "Tokens":
@@ -29,6 +31,7 @@ class Tokens:
             output=int(usage["output_tokens"]),
             cache_read=int(usage.get("cache_read_tokens") or 0),
             cache_write=int(usage.get("cache_write_tokens") or 0),
+            reasoning=int(usage.get("reasoning_tokens") or 0),
         )
 
     def __add__(self, other: "Tokens") -> "Tokens":
@@ -37,6 +40,7 @@ class Tokens:
             self.output + other.output,
             self.cache_read + other.cache_read,
             self.cache_write + other.cache_write,
+            self.reasoning + other.reasoning,
         )
 
 

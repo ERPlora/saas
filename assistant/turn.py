@@ -269,6 +269,7 @@ async def run(started: Turn, outcome: Outcome) -> AsyncIterator[dict]:
                 tools=offered,
                 max_tokens=MAX_OUTPUT_TOKENS,
                 tool_choice=started.tool_choice,
+                reasoning=candidate.reasoning,
             )
 
         asked = Round(remaining[0], call_log.Sizes.of(conversation, offered))

@@ -12,6 +12,7 @@ from django.test import Client
 from assistant.models import AIModel, AIRoutingPolicy
 from assistant.tests.conftest import openai_answer, openai_tool_call
 from assistant.tests.doors import door, frames
+from assistant.tests.fake_provider import openai_chunk
 from base.logging import GDPRSafeFormatter
 
 COMPLETIONS = "/v1/chat/completions"
@@ -83,11 +84,20 @@ class TestEachCall:
         a_day_question(business, fake_provider)
 
         first, second = map(fields, lines_of_calls(every_log))
-        tokens = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")
-        assert [first[name] for name in tokens] == ["1200", "7", "0", "0"]
-        assert [second[name] for name in tokens] == ["1450", "12", "0", "0"]
+        tokens = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens")
+        assert [first[name] for name in tokens] == ["1200", "7", "0", "0", "0"]
+        assert [second[name] for name in tokens] == ["1450", "12", "0", "0", "0"]
         for line in (first, second):
             assert (line["caller"], line["provider"], line["model"]) == (f"hub:{business.pk}", "openai", str(answering.pk))
+
+    def test_each_call_logs_how_much_of_its_output_was_reasoning(self, internal, business, answering, fake_provider, every_log):
+        usage = {"prompt_tokens": 334, "completion_tokens": 67, "completion_tokens_details": {"reasoning_tokens": 39}}
+        fake_provider.reply("POST", COMPLETIONS, sse=[openai_chunk("Hola.", finish="stop"), openai_chunk(usage=usage), "[DONE]"])
+
+        frames(door(Client(), STREAM, {"hub": business.slug, "messages": [{"role": "user", "content": QUESTION}], "instructions": "Be brief."}))
+
+        [line] = map(fields, lines_of_calls(every_log))
+        assert (line["output_tokens"], line["reasoning_tokens"]) == ("67", "39")
 
     def test_the_line_reaches_the_log_as_written(self, internal, business, answering, fake_provider, every_log):
         a_day_question(business, fake_provider)

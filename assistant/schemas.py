@@ -9,6 +9,8 @@ from uuid import UUID
 from ninja import Schema
 from pydantic import Field, SecretStr, field_validator, model_validator
 
+from assistant.providers.base import Reasoning
+
 
 class ProviderRef(Schema):
     id: UUID
@@ -101,6 +103,8 @@ class RouteCandidate(Schema):
     supports_vision: bool
     #: Whether it can be made to call a given tool: it calls tools and accepts a forced one.
     supports_tool_choice: bool
+    #: Whether it thinks before it answers (``AIModel.Reasoning``).
+    reasoning: Reasoning = "default"
 
 
 class RouteOut(Schema):

@@ -342,3 +342,14 @@ def test_the_last_change_of_the_model_that_answers_reads_as_one_sentence(as_ai_a
     page = as_ai_admin.get(POLICY).content.decode()
 
     assert "Last changed by ai-admin@erplora.com on " in page and ".." not in page
+
+
+def test_a_run_reasons_as_the_model_answers_in_a_turn(as_ai_admin, tried, fake_provider):
+    tried.model_id, tried.reasoning = "qwen3.8-flash", "off"
+    tried.save(update_fields=["model_id", "reasoning"])
+    fake_provider.reply("POST", "/v1/chat/completions", sse=answer("Hi."))
+
+    events(run(as_ai_admin, tried))
+
+    [request] = fake_provider.requests
+    assert request.body["enable_thinking"] is False

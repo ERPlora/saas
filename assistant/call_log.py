@@ -1,7 +1,7 @@
 """One line in the log for each call of the assistant to a model, to measure what a change to what the model is sent
 saves: how many tools went and the characters of their specs, of the instructions, of the conversation and of the
 tools' results, and the tokens its provider counted (all the input, of it what its cache read and wrote, and the
-output). Numbers only, never a word of what was sent; an attachment's data is not measured.
+output, of it what the model thought before it answered). Numbers only, never a word of what was sent; an attachment's data is not measured.
 
 The model goes by its id in erplora.com, not by its name at the provider: the log's formatter hides a long dated name
 as if it were a credential.
@@ -63,7 +63,7 @@ def record(who: str, answering: RouteCandidate, sizes: Sizes, tokens: Tokens | N
     logger.info(
         "assistant.turn.model_call caller=%s mode=%s provider=%s model=%s tools=%s tools_chars=%s instructions_chars=%s "
         "history_chars=%s tool_results_chars=%s input_tokens=%s output_tokens=%s cache_read_tokens=%s "
-        "cache_write_tokens=%s",
+        "cache_write_tokens=%s reasoning_tokens=%s",
         who,
         mode,
         answering.kind,
@@ -77,4 +77,5 @@ def record(who: str, answering: RouteCandidate, sizes: Sizes, tokens: Tokens | N
         tokens.output,
         tokens.cache_read,
         tokens.cache_write,
+        tokens.reasoning,
     )
