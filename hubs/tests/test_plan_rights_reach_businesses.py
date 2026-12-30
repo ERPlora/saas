@@ -102,7 +102,7 @@ def test_a_new_module_cap_reaches_the_hub_in_the_snapshot(staff_client, business
 
 def test_a_new_agent_quota_reaches_the_hub_in_the_snapshot(staff_client, business, on_starter, hub_double):
     """The agent's replies a month are a right of the plan like its other limits: changing them owes every business on
-    the plan a newer snapshot, and the next pass takes it to the Hub."""
+    the plan a newer snapshot, and the next pass takes it to the Hub (HUBS-F41)."""
     reconciliation.reconcile()
     before = versions(business, on_starter)
 

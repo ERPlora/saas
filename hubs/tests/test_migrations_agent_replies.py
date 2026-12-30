@@ -1,7 +1,7 @@
 """The agent's own quota on each plan, ``Plan.agent_replies_per_month``, and the figures migration 0047 gives it: Free
 has no agent (0), Starter and Pro the 1,000 tier, Standard and Enterprise the 2,000 one, Max the 5,000 one and
 ``payment-test`` reads as Starter. The column is new, so a row already there reads 0 until the migration gives the
-plans of the catalogue their figure; a plan staff added keeps 0."""
+plans of the catalogue their figure; a plan staff added keeps 0 (HUBS-F41)."""
 
 from decimal import Decimal
 from importlib import import_module

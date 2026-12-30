@@ -47,7 +47,7 @@ def test_staff_edit_the_monthly_assistant_messages_of_a_plan_and_no_whatsapp_mes
 
 
 def test_staff_edit_the_monthly_agent_replies_of_a_plan(staff_client, rows):
-    """The agent's replies a month are a quota of their own, edited in their own section, not the assistant's."""
+    """HUBS-F05: the agent's replies a month are a quota of their own, edited in their own section, not the assistant's."""
     page = staff_client.get(f"/admin/hubs/plan/{rows['plan'].pk}/change/").content.decode()
 
     assert 'name="agent_replies_per_month"' in page
