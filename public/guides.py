@@ -74,7 +74,7 @@ class GuideText:
 
 
 GUIDES: tuple[Guide, ...] = (
-    Guide("verifactu", _("guides/what-is-verifactu/"), date(2026, 12, 20), date(2026, 12, 20)),
+    Guide("verifactu", _("guides/what-is-verifactu/"), date(2026, 12, 20), date(2026, 12, 30)),
     Guide(
         "restaurant-pos",
         _("guides/how-to-choose-a-restaurant-pos/"),

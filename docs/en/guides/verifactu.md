@@ -55,7 +55,7 @@ Yes: the AEAT offers a free invoicing application that counts as VERI\*FACTU. Bu
 
 ## How does ERPlora do it?
 
-ERPlora's VeriFactu app is included in every plan, Free too, at no extra cost (the Basque Country and Navarre have their own systems). Once it is set up, each ticket and each invoice creates its chained record, carries its QR code and is sent to the AEAT in the VERI\*FACTU mode; what could not be sent is retried on its own. It sends with the business's own digital certificate or, if the business prefers, ERPlora sends on its behalf once the business has signed the representation. The business moves from the AEAT's test environment to production when it decides.
+ERPlora's VeriFactu app is included in every plan, Free too, at no extra cost (the Basque Country and Navarre have their own systems). Once it is set up, each ticket and each invoice creates its chained record, carries its QR code and is sent to the AEAT in the VERI\*FACTU mode; what could not be sent is retried on its own. To send them for real, the business uploads its own digital certificate. The business moves from the AEAT's test environment to production when it decides.
 
 Our responsible declaration is public: [ERPlora's declaración responsable](/en/legal/declaracion-responsable/). Plans and prices are on the [pricing page](/en/pricing/).
 
