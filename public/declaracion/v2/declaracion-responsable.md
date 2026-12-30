@@ -10,7 +10,9 @@
 
 ## 1.c) Identificador completo de la versión concreta del sistema informático a que se refiere esta declaración responsable
 
-**[PENDIENTE: identificador de la versión]**
+**2.0**
+
+Es la versión que cada instalación declara en el campo `Version` de sus registros de facturación.
 
 ## 1.d) Componentes, hardware y software, de que consta el sistema informático a que se refiere esta declaración responsable, junto con una breve descripción de lo que hace dicho sistema informático y de sus principales funcionalidades
 
@@ -20,7 +22,7 @@ facturación a la Agencia Estatal de Administración Tributaria (AEAT). Se prest
 nube (SaaS), en la infraestructura contratada por el productor en la Unión Europea. No incluye
 hardware: se usa desde un navegador o desde la aplicación instalable.
 
-Consta de los siguientes componentes de software, todos ellos del productor:
+Consta de los siguientes componentes de software, todos ellos del productor y todos en la versión 2.0:
 
 1. **Núcleo de ejecución (runtime)** — gestiona los usuarios y sus permisos, guarda los datos de cada
    negocio y custodia, cifrado, el certificado electrónico del obligado tributario.
@@ -33,8 +35,8 @@ Consta de los siguientes componentes de software, todos ellos del productor:
    sistema.
 5. **Plano de control** — servicio del productor que gestiona la cuenta de cada cliente y publica
    esta declaración responsable. No construye ni conserva registros de facturación.
-6. **Servicio de remisión** — servicio del productor, en su propia infraestructura, por el que pasan
-   todos los envíos. Recibe de la instalación el XML ya construido, comprueba que el NIF del obligado
+6. **Servicio de remisión** — servicio en la nube del productor por el que pasan todos los envíos.
+   Forma parte indisociable del sistema y comparte su versión, la 2.0. Recibe de la instalación el XML ya construido, comprueba que el NIF del obligado
    que consta en él es el que declara la instalación, lo entrega a la AEAT **sin modificarlo** y
    devuelve su respuesta. **No genera registros, no los altera y no los conserva.**
 
@@ -123,7 +125,7 @@ Correo electrónico: legal@erplora.com
 | `NIF` | B27593136 |
 | `NombreSistemaInformatico` | ERPlora Hub |
 | `IdSistemaInformatico` | EC |
-| `Version` | El identificador de compilación de la versión que generó el registro |
+| `Version` | 2.0 |
 | `NumeroInstalacion` | El identificador único del negocio en ERPlora |
 | `TipoUsoPosibleSoloVerifactu` | S |
 | `TipoUsoPosibleMultiOT` | S |
@@ -133,7 +135,7 @@ obligado incorpora a su instalación su propio certificado electrónico, que se 
 su base de datos junto con su contraseña. En cada envío, la instalación entrega al servicio de
 remisión el XML y ese certificado; el servicio abre con él la conexión **TLS mutua** con la AEAT,
 entrega el XML y devuelve la respuesta. El servicio usa el certificado solo durante el envío y no lo
-conserva.
+conserva. El productor remite los registros de sus propias facturas con su propio certificado.
 
 **Paso al entorno real.** Una instalación empieza en el entorno de pruebas de la AEAT, cuyos registros
 no tienen efectos tributarios. Solo puede pasar al entorno real con un certificado propio vigente que
@@ -146,6 +148,7 @@ vigente.
 
 - **Actualización**: la realiza el productor; el obligado no puede alterar los componentes del sistema
   ni elegir la versión que ejecuta.
-- **Archivo**: esta declaración sustituye a la **v1**, firmada el 8 de agosto de 2026, que se conserva
-  (art. 13.3 del Reglamento). Lo que cambia es la remisión: el productor ya no ofrece remitir con un
+- **Versiones**: esta declaración (**v2** del archivo) ampara la versión **2.0** del sistema. Las
+  versiones anteriores están amparadas por la declaración **v1**, firmada el 8 de agosto de 2026, que se
+  conserva (art. 13.3 del Reglamento). Lo que cambia es la remisión: el productor ya no ofrece remitir con un
   certificado suyo los registros reales de sus clientes.

@@ -1,7 +1,7 @@
 {
   "version": "v2",
   "modality": "SOLO VERI*FACTU",
-  "covers_from": "hub-v2026.11.18.36",
+  "covers_from": "2.0",
   "composition": [
     "Núcleo de ejecución (runtime)",
     "Motor fiscal",

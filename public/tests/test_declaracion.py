@@ -570,6 +570,14 @@ class TestTheOneInForceFollowsTheOrder:
 
 
 class TestTheOneInForceDescribesTheProductOfToday:
+    def test_it_names_the_exact_version_its_records_state(self):
+        declaration = current_declaration()
+        named = declaration.text.split("## 1.c)", 1)[1].split("## 1.d)", 1)[0]
+
+        assert declaration.covers_from == "2.0"
+        assert f"**{declaration.covers_from}**" in named
+        assert "PENDIENTE" not in declaration.text
+
     def test_it_does_not_name_a_route_that_is_not_offered(self):
         declaration = current_declaration()
 
