@@ -51,6 +51,8 @@ export interface PlanOut {
   resources_label: string;
   /** Requests to the AI assistant the plan includes each month (one request = one message); 0 = none. */
   assistant_messages_per_month: number;
+  /** Replies the AI agent may give for the business each month, its own quota apart from the assistant's; 0 = no agent. */
+  agent_replies_per_month: number;
   /** Apps the business may choose to turn on at once, the ones they require aside; 0 = no limit, also for a cap the
    * catalogue does not reach. */
   max_apps: number;

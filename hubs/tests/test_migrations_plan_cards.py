@@ -9,6 +9,7 @@ import pytest
 from django.apps import apps as global_apps
 from django.core.management import call_command
 
+from hubs.tests.conftest import catalogue_apps
 from hubs.tests.data_migrations import (
     CARDS_0013,
     CATALOGUE_0013,
@@ -175,7 +176,7 @@ class TestThePaidCardsStopPromisingInfrastructure:
 def test_hubs_migrates_back_before_the_paid_cards_and_forward_again():
     """``migrate hubs 0019`` and back: the cards read 0013's words again, then 0020's, with Enterprise's description
     as 0043 leaves it."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     call_command("migrate", "hubs", "0019", verbosity=0)
     assert _cards_of(Plan) == COPY_0013
@@ -345,7 +346,7 @@ class TestTheCardsOnSaleSayWhatEveryPlanGives:
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_the_cards_on_sale_and_forward_again():
     """``migrate hubs 0020`` and back: Free, Starter and Standard read 0013's words again, then 0021's."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     call_command("migrate", "hubs", "0020", verbosity=0)
     assert _cards_on_sale_of(Plan) == CARDS_0013
@@ -484,7 +485,7 @@ class TestNoCardSellsACustomDomainNobodyCanConnect:
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_0026_and_forward_again():
     """``migrate hubs 0025`` and back: Standard sells the custom domain again, then stops."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     call_command("migrate", "hubs", "0025", verbosity=0)
     assert _standard_card(Plan) == CARD_0021
@@ -622,7 +623,7 @@ class TestTheDatabaseLineSaysWhatARecoveryKeeps:
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_0029_and_forward_again():
     """``migrate hubs 0028`` and back: Free and Starter promise the window alone again, then say what it keeps."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     call_command("migrate", "hubs", "0028", verbosity=0)
     assert _database_line_cards(Plan) == _cards_of_0021()

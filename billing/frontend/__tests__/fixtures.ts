@@ -76,6 +76,7 @@ export function plan(slug: string, name: string, monthly: string, annual: string
     included_level_label: 'Basic',
     resources_label: 'Full, for several devices',
     assistant_messages_per_month: 0,
+    agent_replies_per_month: 0,
     max_apps: 0,
     max_apps_label: 'Unlimited',
     all_apps_at_once: true,

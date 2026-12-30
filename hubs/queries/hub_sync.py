@@ -140,7 +140,7 @@ def _snapshot_deadline(hub: Hub, subscription: Subscription | None) -> dict[str,
 
 #: The plan's fields its businesses' snapshots carry (``plan`` of the snapshot): changing one in the admin owes the
 #: Hub a newer snapshot of every business on the plan (``services.subscription_sync.owe_plan_rights``). The monthly
-#: assistant messages are counted and blocked at by the Hub: 0 = none. ``max_apps`` is how many modules the business may choose to turn on, which
+#: assistant messages and the agent's monthly replies are two quotas apart: 0 = none. ``max_apps`` is how many modules the business may choose to turn on, which
 #: the Hub checks when it turns one on: 0 = no limit.
 SNAPSHOT_PLAN_FIELDS = (
     "slug",
@@ -150,6 +150,7 @@ SNAPSHOT_PLAN_FIELDS = (
     "max_db_connections",
     "statement_timeout_seconds",
     "assistant_messages_per_month",
+    "agent_replies_per_month",
     "max_apps",
 )
 

@@ -31,6 +31,8 @@ class PlanOut(Schema):
     resources_label: str
     #: Requests to the AI assistant the plan includes each month (one request = one message); 0 = none.
     assistant_messages_per_month: int
+    #: Replies the AI agent may give for the business each month, its own quota apart from the assistant's; 0 = no agent.
+    agent_replies_per_month: int
     #: Apps the business may choose to turn on at once, the ones they require aside (the cap the Hub applies);
     #: 0 = no limit, also for a cap the catalogue does not reach, which never stops anyone.
     max_apps: int

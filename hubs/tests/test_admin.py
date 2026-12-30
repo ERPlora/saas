@@ -46,6 +46,14 @@ def test_staff_edit_the_monthly_assistant_messages_of_a_plan_and_no_whatsapp_mes
     assert 'name="whatsapp_messages_per_month"' not in page
 
 
+def test_staff_edit_the_monthly_agent_replies_of_a_plan(staff_client, rows):
+    """The agent's replies a month are a quota of their own, edited in their own section, not the assistant's."""
+    page = staff_client.get(f"/admin/hubs/plan/{rows['plan'].pk}/change/").content.decode()
+
+    assert 'name="agent_replies_per_month"' in page
+    assert "AI agent per month" in page
+
+
 def test_staff_edit_how_many_modules_a_plan_lets_a_business_turn_on(staff_client, rows):
     """``max_apps`` is edited next to the plan's other limits."""
     page = staff_client.get(f"/admin/hubs/plan/{rows['plan'].pk}/change/").content.decode()
