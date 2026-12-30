@@ -5,7 +5,7 @@ one. The server answers from ``exam.json`` as the Hub would: an operation outsid
 a read made through ``write`` (or the other way round), data the operation does not take and data it needs that is
 missing; otherwise the answer is the first of the operation's ``results`` whose ``when`` fits the input, with the
 customer the server pinned (never one the model names), and one with an ``error`` (a time already taken) is not taken.
-Every call is kept for the grading.
+Every call is kept for the grading; one the server could not read keeps what the model sent (``_raw``).
 """
 
 import json
@@ -49,7 +49,7 @@ class Storefront:
         except ValueError:
             given = None
         if not isinstance(given, dict) or not isinstance(given.get("input", {}), dict):
-            return reply({"error": "invalid_arguments"}), Call(tool=tool, operation="", input={}, ok=False)
+            return reply({"error": "invalid_arguments"}), Call(tool=tool, operation="", input={"_raw": arguments}, ok=False)
         name, data = str(given.get("operation") or ""), given.get("input") or {}
         result, ok = self.result(case, tool, name, data)
         return reply(result), Call(tool=tool, operation=name, input={} if tool == "describe" else data, ok=ok)

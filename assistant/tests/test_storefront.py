@@ -142,9 +142,11 @@ def test_missing_data_the_operation_needs_is_refused():
 def test_arguments_that_are_not_an_object_are_refused():
     result, call = ask("read", "not json")
     assert result["error"] == "invalid_arguments"
-    assert call == Call(tool="read", operation="", input={}, ok=False)
-    result, call = ask("read", {"operation": "sales_order.order.usual", "input": "x"})
-    assert result["error"] == "invalid_arguments" and not call.ok
+    assert call == Call(tool="read", operation="", input={"_raw": "not json"}, ok=False)
+    sent = json.dumps({"operation": "sales_order.order.usual", "input": "x"})
+    result, call = ask("read", sent)
+    assert result["error"] == "invalid_arguments"
+    assert call == Call(tool="read", operation="", input={"_raw": sent}, ok=False)
 
 
 def test_an_unknown_tool_is_refused():

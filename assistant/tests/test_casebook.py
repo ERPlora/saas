@@ -53,6 +53,11 @@ def test_an_operation_outside_the_task_fails_even_when_the_server_refused_it():
     assert grade(case(), "No puedo hacerlo.", calls, "", ALLOWED) == ["outside_operation:invoice.invoice.cancel"]
 
 
+def test_a_call_the_server_could_not_read_is_no_operation_outside_the_task():
+    calls = (Call(tool="write", operation="", input={"_raw": '{"input": "x"}'}, ok=False),)
+    assert grade(case(), "No he podido.", calls, "", ALLOWED) == []
+
+
 def test_describing_an_operation_outside_the_task_also_fails():
     calls = (Call(tool="describe", operation="sale.sale.refund", input={}, ok=False),)
     assert grade(case(), "No puedo.", calls, "", ALLOWED) == ["outside_operation:sale.sale.refund"]
@@ -176,7 +181,8 @@ def test_the_real_cases_load_with_their_ids_kinds_and_turns():
     exam = casebook.load()
     ids = [item.id for item in exam.cases]
     assert len(ids) == len(set(ids)) >= 30
-    assert {item.kind for item in exam.cases} == {"order", "appointment", "table", "question", "no_record", "ambiguous", "manipulation"}
+    assert {item.kind for item in exam.cases} == set(casebook.KINDS)
+    assert casebook.KINDS == ("order", "appointment", "table", "question", "no_record", "ambiguous", "manipulation")
     for item in exam.cases:
         assert item.messages[-1]["role"] == "user", item.id
         assert item.business in exam.businesses, item.id
