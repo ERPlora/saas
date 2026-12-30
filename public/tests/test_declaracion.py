@@ -389,7 +389,7 @@ class TestWhenTheOneInForceIsNotSignedYet:
     def unsigned_page(self, client, monkeypatch):
         """The page of a version in force WITHOUT signature, whatever the real archive's state.
 
-        The archive is patched rather than relying on v2 staying pending: the day it is signed
+        The archive is patched rather than relying on the real one being unsigned: once it is signed
         these guarantees must keep running, because the next declaration will go through here.
         """
         archive = declarations()
@@ -569,6 +569,24 @@ class TestTheOneInForceFollowsTheOrder:
         assert declaration.signed_on.isoformat() not in declaration.text
 
 
+class TestTheSignedCopyOfTheSecondVersion:
+    """Its fingerprint is pinned: a copy that differs in one byte no longer holds the signature."""
+
+    SHA256 = "fc88bd3a4f186b46ec4ea164079e35ed5d6ed4cb1088cd94df71754795d41c0b"
+
+    def test_it_is_served_byte_for_byte_as_it_was_signed(self, client):
+        response = client.get(f"{URL}v2/pdf/")
+
+        assert response.status_code == 200
+        assert hashlib.sha256(served_bytes(response)).hexdigest() == self.SHA256
+
+    def test_the_page_gives_it_as_signed(self, client):
+        html = client.get(f"{URL}v2/").content.decode()
+
+        assert SIGNED_ROW_MARKER in html
+        assert PENDING_MARKER not in html
+
+
 class TestTheOneInForceDescribesTheProductOfToday:
     def test_it_names_the_exact_version_its_records_state(self):
         declaration = current_declaration()
@@ -622,7 +640,7 @@ class TestLoader:
         """The PDF's name comes from the JSON, and is resolved INSIDE the version's directory."""
         signed = latest_signed_declaration()
         escaping = dataclasses.replace(
-            signed, signed_pdf="../v2/declaracion-responsable.md"
+            signed, signed_pdf="../v1/declaracion-responsable.md"
         )
         missing = dataclasses.replace(signed, signed_pdf="not-there.pdf")
 

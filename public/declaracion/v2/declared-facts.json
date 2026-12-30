@@ -12,8 +12,8 @@
   ],
   "signed_on": "2026-12-30",
   "signed_at": "Coslada (Madrid), España",
-  "status": "pending_signature",
-  "signed_pdf": "",
+  "status": "signed",
+  "signed_pdf": "declaracion-responsable-v2-firmada.pdf",
   "facts": {
     "NombreRazon": "ERPLORA CLOUD SL",
     "NIF": "B27593136",
