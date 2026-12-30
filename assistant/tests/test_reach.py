@@ -49,7 +49,7 @@ def test_only_openais_models_have_the_high_level_their_responses_api_takes_as_a_
     assert body["reasoning"]["effort"] == "high" and body["model"] == "gpt-6-luna"
 
 
-def test_a_claude_model_goes_through_openrouter_in_anthropics_own_api_with_its_thinking_switch():
+def test_a_haiku_or_sonnet_model_goes_through_openrouter_in_its_providers_own_api_with_its_thinking_switch():
     provider = client(candidate("claude-haiku-5-5"), KEYS)
     assert isinstance(provider, AnthropicProvider)
     url, headers, body = provider.chat_request(request("claude-haiku-5-5", "off"))
