@@ -12,7 +12,7 @@ import time
 import pytest
 from django.test import Client
 
-from assistant.tests.doors import door, error_code
+from assistant.tests.doors import body_of, door, error_code, headers_for
 from hubs.models import Hub
 from hubs.tests.conftest import platform_row
 
@@ -78,6 +78,17 @@ def test_a_v2_signature_opens_the_door(client, internal, business):
     response = door(client, USAGE, {"hub": business.slug}, v2=True)
 
     assert response.status_code == 200
+
+
+def test_a_v2_signature_covers_the_query(client, internal, business):
+    body, asked = body_of({"hub": business.slug}), f"{USAGE}?x=1"
+
+    answers = [
+        client.post(asked, data=body, content_type="application/json", **headers_for(signed, body, v2=True))
+        for signed in (asked, USAGE)
+    ]
+
+    assert [answer.status_code for answer in answers] == [200, 401]
 
 
 def test_a_body_that_is_not_json_is_refused(client, internal):

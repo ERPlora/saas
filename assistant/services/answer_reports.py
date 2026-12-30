@@ -93,6 +93,7 @@ def _mail_report(ctx: OperationContext, who: str, details: list[tuple[str, str]]
     lines = [
         *(f"{label}: {value}" for label, value in details),
         f"Reason: {data.reason}",
+        f"Mode: {data.mode}",
         f"Message: {data.message_id}",
         "",
         "Comment:",

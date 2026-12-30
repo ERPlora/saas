@@ -1,6 +1,7 @@
 """IndexNow is told only what changed since the last batch it accepted: the new addresses, the ones whose page says
 something else and the ones gone from the sitemaps. A day with nothing new calls nobody, and a batch IndexNow does not
-take is remembered as not sent, so the next run sends it again.
+take is remembered as not sent, so the next run sends it again. A fingerprint kept from an older recipe of
+``public.fingerprints`` cannot tell whether the page changed: it is replaced with today's, and the page is not sent.
 """
 
 import logging
@@ -8,7 +9,7 @@ import logging
 import pytest
 import requests
 
-from public import indexnow
+from public import fingerprints, indexnow
 from public.models import IndexNowSubmission
 from public.sitemaps import StaticPagesSitemap
 
@@ -109,6 +110,35 @@ def test_a_page_gone_from_the_sitemaps_is_sent_once_and_forgotten(pages, sent):
     assert len(sent) == 2
 
 
+def test_a_build_that_links_other_files_sends_nothing(pages, sent, rebuild_public_entry):
+    pages("public:about", "public:legal_notice")
+    indexnow.submit_sitemap_urls(HOST)
+    rebuild_public_entry()
+
+    assert indexnow.submit_sitemap_urls(HOST) == 0
+
+    assert len(sent) == 1
+
+
+def test_a_page_whose_text_changed_is_sent_that_day_and_one_that_only_looks_different_is_not(pages, sent, monkeypatch):
+    urls = pages("public:about", "public:legal_notice")
+    indexnow.submit_sitemap_urls(HOST)
+    read = fingerprints._read
+    text, look = ("</h1>", " and a new line</h1>"), ("<body", '<body data-look="other"')
+
+    def read_edited(url, host):
+        old, new = text if url == urls[0] else look
+        html = read(url, host)
+        assert old in html, f"the control: the page has {old!r}"
+        return html.replace(old, new)
+
+    monkeypatch.setattr(fingerprints, "_read", read_edited)
+
+    assert indexnow.submit_sitemap_urls(HOST) == 1
+
+    assert sent[-1] == [urls[0]]
+
+
 def broken(*args, **kwargs):
     raise RuntimeError("the template blew up")
 
@@ -163,3 +193,34 @@ def test_what_was_sent_for_another_host_is_neither_resent_nor_taken_for_gone(pag
 
     assert sent[-1] == urls
     assert len(kept()) == 2 * len(urls)
+
+
+def test_pages_kept_with_an_older_recipe_are_fingerprinted_again_and_not_sent(pages, sent, caplog):
+    urls = pages("public:about", "public:legal_notice")
+    indexnow.submit_sitemap_urls(HOST)
+    today = kept()
+    sent_at = dict(IndexNowSubmission.objects.values_list("url", "submitted_at"))
+    IndexNowSubmission.objects.update(fingerprint="0" * 64, recipe=fingerprints.RECIPE - 1)
+
+    with caplog.at_level(logging.INFO, logger="public.indexnow"):
+        assert indexnow.submit_sitemap_urls(HOST) == 0
+
+    assert len(sent) == 1
+    assert kept() == today
+    assert set(IndexNowSubmission.objects.values_list("recipe", flat=True)) == {fingerprints.RECIPE}
+    assert dict(IndexNowSubmission.objects.values_list("url", "submitted_at")) == sent_at, "they were not sent"
+    assert any(f"{len(urls)} pages" in record.getMessage() for record in caplog.records)
+    assert indexnow.submit_sitemap_urls(HOST) == 0
+
+
+def test_with_an_older_recipe_a_new_page_and_one_gone_are_still_sent(pages, sent):
+    both = pages("public:about", "public:legal_notice")
+    indexnow.submit_sitemap_urls(HOST)
+    IndexNowSubmission.objects.update(recipe=fingerprints.RECIPE - 1)
+    now = pages("public:about", "public:privacy")
+    gone = [url for url in both if url not in now]
+    new = [url for url in now if url not in both]
+
+    assert indexnow.submit_sitemap_urls(HOST) == len(new) + len(gone)
+
+    assert sorted(sent[-1]) == sorted(new + gone)

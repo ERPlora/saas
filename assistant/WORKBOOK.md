@@ -127,12 +127,12 @@ ve sin poder cambiarla. Arriba, «Probar un modelo» (solo para quien puede camb
 entrada», «Tokens de salida», «Tiempo» y «Coste» (en dólares).
 
 ### Admin: Registros de uso del asistente
-Una fila por negocio, mes y modelo (una demo, una por modelo en toda su vida; una cuenta, una por mes y modelo con el
-asistente del panel) con «Negocio, demo o cuenta» (de una cuenta, su correo), «Mes», «Modelo» (el nombre que le da su
-proveedor; «Sin registrar» en las filas de antes de que se guardara), «Mensajes», «Coste (USD)», «Tokens de entrada»,
+Una fila por negocio, mes, modelo y modo (una demo, una por modelo y modo en toda su vida; una cuenta, una por mes y
+modelo con el asistente del panel) con «Negocio, demo o cuenta» (de una cuenta, su correo), «Mes», «Modelo» (el nombre que le da su
+proveedor; «Sin registrar» en las filas de antes de que se guardara), «Modo» («Servidor» o «API»: quién ejecuta las herramientas del asistente del Hub, ASSISTANT-F30), «Mensajes», «Coste (USD)», «Tokens de entrada»,
 «Tokens leídos de la caché», «Tokens escritos en la caché», «Tokens de salida», «Tokens de huellas». Arriba, el buscador (por nombre
 o dirección del negocio, por la dirección de la demo, por el correo de la cuenta o por el modelo) y los meses; a la
-derecha, el filtro «Por tipo» («Negocios», «Demos» o «Cuentas»), el del mes y el del modelo. Cada fila se abre para
+derecha, el filtro «Por tipo» («Negocios», «Demos» o «Cuentas»), el del mes, el del modelo y el del modo. Cada fila se abre para
 verla entera, sin poder cambiarla.
 
 ### Panel: Asistente
@@ -188,6 +188,7 @@ negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR�
 | ASSISTANT-F27 | Buscar en la documentación desde el panel | hecho |
 | ASSISTANT-F28 | Buscar en la documentación desde el Hub | hecho |
 | ASSISTANT-F29 | Avisar por correo a una cuenta de que se le acaban los mensajes del asistente del panel | hecho |
+| ASSISTANT-F30 | Contestar un turno cuyas herramientas ejecuta el navegador de la persona | hecho |
 
 ### ASSISTANT-F01 Dar de alta un proveedor de IA
 Estado: hecho
@@ -345,7 +346,7 @@ Actor: el asistente del Hub de un negocio
 Pantalla: ninguna
 Pasos:
 1. La persona escribe al asistente del Hub; el Hub manda a erplora.com la conversación entera (es suya: vive en el navegador de la persona), sus instrucciones y las herramientas que ofrece el negocio.
-2. erplora.com prepara la conversación: sus instrucciones son las únicas del sistema, y las reglas de las herramientas de erplora.com van delante de su último párrafo, el idioma de la persona, que así es lo último que lee el modelo; la petición en curso y la anterior (cada mensaje de la persona con lo que lo contestó) van enteras; de las más antiguas, lo que devolvieron sus herramientas va como una nota corta, que el modelo sabe que puede volver a pedir, y solo van las más recientes que caben en unos 16.000 tokens; se quita la respuesta de una herramienta que nadie pidió, y también la petición de una herramienta que se quedó sin respuesta (la deja así un turno que se cortó a medias, al recargar la página o al caerse la red); los adjuntos se convierten en lo que el modelo puede leer.
+2. erplora.com prepara la conversación: sus instrucciones son las únicas del sistema, y las reglas de las herramientas de erplora.com van delante de su último párrafo, el idioma de la persona, que así es lo último que lee el modelo; la petición en curso y la anterior (cada mensaje de la persona con lo que lo contestó) van enteras; de las más antiguas, lo que devolvieron sus herramientas va como una nota corta, que dice que la llamada salió bien, que el modelo tuvo su resultado al contestar y que, para decir cómo están las cosas ahora, tiene que volver a leerlas; lo que se rechazó, se canceló o falló conserva su error, para que nunca se cuente como hecho; y solo van las más recientes que caben en unos 16.000 tokens; se quita la respuesta de una herramienta que nadie pidió, y también la petición de una herramienta que se quedó sin respuesta (la deja así un turno que se cortó a medias, al recargar la página o al caerse la red); los adjuntos se convierten en lo que el modelo puede leer.
 3. Toma un mensaje del cupo del negocio y manda el turno al modelo que contesta (o a su reserva, si su proveedor falla antes de contestar nada).
 4. Devuelve la respuesta en directo, trozo a trozo, y cada herramienta del negocio que el modelo pide; al final, la respuesta entera con su consumo, lo que le queda al negocio del cupo y el cierre.
 5. Si el modelo pidió herramientas del negocio, el turno acaba ahí con un pase de continuación: el Hub las ejecuta y vuelve a mandar la misma conversación, con el mensaje del modelo que las pidió, sus resultados y ese pase, y esa vuelta no gasta otro mensaje.
@@ -460,7 +461,7 @@ Pantalla: ninguna
 Pasos:
 1. La persona marca una respuesta del asistente como incorrecta, dañina, que no hace lo que se pidió u otra cosa, y añade, si quiere, un comentario.
 2. El Hub —o el panel de erplora.com, con su propio asistente (ASSISTANT-F25)— manda a erplora.com la denuncia con la pregunta, la respuesta y si su turno trajo páginas de la web. erplora.com lo avisa al cerrar cada ronda del turno, y el chat lo guarda con la respuesta en la pestaña, también tras recargarla: basta con que una ronda trajera páginas, aunque la continuación tras las herramientas no trajera ninguna. Si el chat no lo sabe (una conversación de antes de la marca, o una ronda que escribía cuando se paró), no lo dice.
-3. erplora.com la manda por correo al buzón de soporte de ERPlora con el negocio, el motivo, el comentario, la pregunta y la respuesta (cada texto, como mucho 4.000 caracteres), y no guarda nada.
+3. erplora.com la manda por correo al buzón de soporte de ERPlora con el negocio, el motivo, el modo en que se contestó (el del servidor si el Hub no lo dice), el comentario, la pregunta y la respuesta (cada texto, como mucho 4.000 caracteres), y no guarda nada.
 4. Si el turno trajo páginas de la web, o el Hub no dice de dónde vino la respuesta mientras la búsqueda está encendida, el correo lleva todo menos la respuesta: en su lugar dice que se ha dejado fuera porque puede citar la web, y que se repita la pregunta para verla. Los términos de Brave no dejan guardar sus resultados, ni en parte, y un buzón guarda; su dirección y su título también son parte, así que tampoco van las fuentes.
 5. Si la misma respuesta del mismo negocio se denuncia otra vez en 24 horas (un doble toque, un reintento), no se manda otro correo.
 Entra: el negocio, la respuesta denunciada, si su turno trajo páginas de la web, el motivo, el comentario y la pregunta.
@@ -474,13 +475,13 @@ Actor: personal de ERPlora
 Pantalla: Admin: Registros de uso del asistente
 Pasos:
 1. En el admin de erplora.com, abre «Registros de uso del asistente».
-2. Busca el negocio por su nombre o su dirección (la demo por su dirección, la cuenta por su correo), o filtra «Por tipo» («Negocios», «Demos» o «Cuentas»), por mes y por modelo.
-3. Lee sus filas del mes, una por modelo: «Modelo», los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo: lo leído de la caché del proveedor y lo escrito en ella, a los suyos, y lo demás de la entrada, al de entrada), «Tokens de entrada» (toda la entrada), «Tokens leídos de la caché» y «Tokens escritos en la caché» (de la entrada, lo que el proveedor leyó de su caché y lo que escribió en ella), «Tokens de salida», «Tokens de huellas». El cupo del mes cuenta los mensajes de todos sus modelos; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
+2. Busca el negocio por su nombre o su dirección (la demo por su dirección, la cuenta por su correo), o filtra «Por tipo» («Negocios», «Demos» o «Cuentas»), por mes, por modelo y por modo.
+3. Lee sus filas del mes, una por modelo y modo: «Modelo», «Modo» («Servidor», y «API» en los turnos de ASSISTANT-F30), los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo: lo leído de la caché del proveedor y lo escrito en ella, a los suyos, y lo demás de la entrada, al de entrada), «Tokens de entrada» (toda la entrada), «Tokens leídos de la caché» y «Tokens escritos en la caché» (de la entrada, lo que el proveedor leyó de su caché y lo que escribió en ella), «Tokens de salida», «Tokens de huellas». El cupo del mes cuenta los mensajes de todos sus modelos y de los dos modos; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
 4. Abre la fila para verla entera, con cuándo se creó y cuándo se cambió.
 Entra: el negocio, la demo o la cuenta y el mes.
-Sale: lo gastado por el negocio (o la cuenta) en el mes con cada modelo, sin poder cambiarlo.
+Sale: lo gastado por el negocio (o la cuenta) en el mes con cada modelo y modo, sin poder cambiarlo.
 Si falla: nadie puede añadir, cambiar ni borrar una fila, ni siquiera un superusuario (borrar la del mes devolvía al negocio todo su cupo); alguien del equipo sin el permiso para verlo no entra.
-Implicados: ASSISTANT-F18, ASSISTANT-F26
+Implicados: ASSISTANT-F18, ASSISTANT-F26, ASSISTANT-F30
 
 ### ASSISTANT-F25 Contestar al asistente del panel de una cuenta
 Estado: hecho
@@ -558,6 +559,21 @@ Sale: el correo, y la marca de que ya salió en el mes de la cuenta (`assistant.
 Si falla: un correo que no sale no frena el turno: queda en el registro y se vuelve a intentar con el siguiente mensaje que la persona escriba ese mes, con las cifras de ese momento, también si ya no le queda ninguno; con el cupo gastado solo sale el de «Has usado», nunca el de «Te quedan». El cupo de un negocio (ASSISTANT-F18) y el de una demo no mandan este correo. No se puede apagar en Preferencias: son dos correos al mes como mucho y sin publicidad (ver ACCOUNTS-F23).
 Implicados: ASSISTANT-F25, ASSISTANT-F26, ACCOUNTS-F23
 
+### ASSISTANT-F30 Contestar un turno cuyas herramientas ejecuta el navegador de la persona
+Estado: hecho
+Actor: el asistente del Hub de un negocio
+Pantalla: ninguna
+Pasos:
+1. La persona escribe al asistente del Hub en el modo por la API; el Hub manda a erplora.com la conversación, el índice de las operaciones del negocio, las instrucciones y las herramientas del navegador.
+2. erplora.com pone el índice delante de las instrucciones, que acaban con el idioma de la persona, y contesta en directo como en ASSISTANT-F12: con el mismo modelo y su reserva, las mismas herramientas de erplora.com y los mismos avisos.
+3. Si el modelo pide herramientas del navegador, el turno acaba ahí con un pase de continuación: el navegador las ejecuta con la sesión de la persona, y la vuelta con sus resultados y ese pase no gasta otro mensaje.
+4. En la última vuelta de una petición el Hub no ofrece herramientas, y el modelo contesta.
+5. Lo gastado queda en una fila aparte del mes, con el modo «API», y sale del mismo cupo del plan que los demás turnos del negocio.
+Entra: el negocio, la conversación, el índice de sus operaciones, las instrucciones, las herramientas del navegador y, al contestar a unas herramientas, su pase de continuación.
+Sale: lo mismo que en ASSISTANT-F12, con el modo en lo que se cuenta y en el registro de cada llamada al modelo.
+Si falla: lo mismo que en ASSISTANT-F12 y ASSISTANT-F15; una petición nueva sin herramientas, o un índice, unas instrucciones o unas herramientas que pasan de su tope, se rechaza sin gastar un mensaje.
+Implicados: ASSISTANT-F11, ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F23, ASSISTANT-F24
+
 ## Para quien lo mantiene
 
 - Anatomía, datos y operaciones: `assistant/README.md`.
@@ -604,7 +620,7 @@ Implicados: ASSISTANT-F25, ASSISTANT-F26, ACCOUNTS-F23
   Haiku dado de alta en el admin antes de la `0010` tenía «imágenes» apagado, y las fotos y los escaneados le llegaban
   como una nota.
 
-### Las puertas del Hub (`assistant/internal.py`, ASSISTANT-F11…F23, F28)
+### Las puertas del Hub (`assistant/internal.py` e `internal_browser.py`, ASSISTANT-F11…F23, F28, F30)
 
 Todas `POST`, firmadas como todo `/internal` (`accounts.signing`: v1 sobre el cuerpo o v2 sobre método, ruta y
 cuerpo; ±`INTERNAL_SIGNATURE_MAX_AGE_SECONDS`; el secreto actual o el previo), sin CSRF, asíncronas (un turno que
@@ -619,9 +635,10 @@ propio texto por `code`.
 |---|---|---|---|
 | `/internal/assistant/chat/stream` | `hub`, `messages` (1–1000), `instructions`, `tools` (≤256, formato de OpenAI), `continuation` | `text/event-stream` (abajo) | `ASSISTANT_TURN_RATELIMIT` 600/h |
 | `/internal/assistant/chat` | igual | `{output, usage, continuation, quota}`; fallo del proveedor: 502 con `code`, `retriable` y `quota` | el mismo |
+| `/internal/assistant/browser/stream` | `hub`, `messages` (1–1000), `index` (≤30.000 caracteres), `instructions` (≤50.000), `tools` (1–18; vacío solo con `continuation`), `continuation` | la de `chat/stream` | el mismo |
 | `/internal/assistant/usage` | `hub` | `{used, limit, resets_at, demo}` (`resets_at` UTC; `null` en una demo) | el mismo |
 | `/internal/assistant/docs/search` | `hub`, `query` (1–500, no en blanco), `language` (`en` \| `es`), `limit` (≥1, recortado a 12; 8 por defecto) | `{results: [{source, path, heading, text, score, lang}]}` (vacío con el índice vacío); no llama a ningún proveedor | `ASSISTANT_DOCS_RATELIMIT` 600/h |
-| `/internal/assistant/report` | `hub`, `message_id`, `reason` (`incorrect`, `harmful`, `instructions`, `other`), `comment`, `question`, `answer`, `web` (opcional: `true`, `false` o sin él; con `true`, o sin él y la búsqueda encendida, el correo no lleva la respuesta) | 202 `{sent, duplicate}`; 503 `assistant.report_not_sent` | `ASSISTANT_REPORT_RATELIMIT` 60/h |
+| `/internal/assistant/report` | `hub`, `message_id`, `reason` (`incorrect`, `harmful`, `instructions`, `other`), `comment`, `question`, `answer`, `web` (opcional: `true`, `false` o sin él; con `true`, o sin él y la búsqueda encendida, el correo no lleva la respuesta), `mode` (`server` \| `browser`; `server` por defecto) | 202 `{sent, duplicate}`; 503 `assistant.report_not_sent` | `ASSISTANT_REPORT_RATELIMIT` 60/h |
 
 - **Frames del turno en directo** (`data: <json>`): `text_delta {text}`, `function_call {name, call_id, arguments}`
   (una herramienta del Hub), `web` (una vez, en cuanto una búsqueda trae páginas, aunque el turno falle después: el
@@ -633,21 +650,27 @@ propio texto por `code`.
   decide antes del modelo es un estado HTTP sin stream: 413/422, 503 `assistant.no_model` o
   `assistant.provider_not_configured` y 429 `assistant.quota_exceeded` (`upgrade_required`, `used`, `limit`,
   `resets_at`, `demo`).
+- **El turno del navegador** (`internal_browser.py`, ASSISTANT-F30): el mismo turno en directo. El sistema es `index`, una
+  línea en blanco e `instructions`, con las reglas de erplora.com delante del último párrafo (`turn.prepare`): el índice,
+  que no cambia de un turno a otro, va primero para que la caché del proveedor lo reutilice. No lee `for_call` ni
+  `tool_choice`. `turn.start(mode="browser")` lleva el modo a `AssistantUsage.mode`, a la línea del registro y a la
+  devolución del mensaje; las demás puertas y el panel son `server`.
 - **Continuación**: con herramientas del Hub, el turno acaba con `continuation` (firmado con `CONTINUATION_SALT`,
   15 min, un solo uso por la caché, atado al negocio, a los `call_id` y a la huella SHA-256 de la conversación en
   que se pidieron). El Hub vuelve a mandar esa conversación sin cambios, con el mensaje del modelo que pidió las
   llamadas y sus resultados, y ese token: no toma mensaje. Sin token (o caducado, usado, de otro negocio, de otras
   llamadas o de otra conversación), o si la vuelta no acaba con el mensaje que pidió justo esas llamadas seguido de
   justo sus resultados, la vuelta cuenta, así que el último mensaje del mes no deja seguir gratis.
-- **El cupo lo cuenta erplora.com** (`assistant.message.claim`: bloquea las filas del mes de todos los modelos y hace
-  un `UPDATE … WHERE messages < limit - los mensajes de los otros modelos` en la fila del modelo al que se pregunta,
-  sin crearla si el mensaje no cabe; `assistant.message.release` si el turno no contestó nada, al mes y al modelo en
+- **El cupo lo cuenta erplora.com** (`assistant.message.claim`: bloquea las filas del mes de todos los modelos y modos y hace
+  un `UPDATE … WHERE messages < limit - los mensajes de las otras filas` en la del modelo al que se pregunta y su modo,
+  sin crearla si el mensaje no cabe; `assistant.message.release` si el turno no contestó nada, al mes, al modelo y al modo en
   que se tomó; `assistant.usage.record` para tokens y coste, en la fila del modelo que
   los gastó: el que contestó cada vuelta del turno; `tokens_embedding` guarda lo que gastaron
   las huellas de los meses en que la documentación se buscaba con ellas),
-  en `AssistantUsage` (una fila por negocio, mes y modelo; una demo, una por modelo en su vida, y las de más de un día
+  en `AssistantUsage` (una fila por negocio, mes, modelo y modo; una demo, una por modelo y modo en su vida, y las de más de un día
   se olvidan al nacer otra). La migración `0011_usage_per_model` deja las filas de antes con el modelo vacío y, al
-  volver atrás, junta las de cada mes en una sumando sus cifras. El límite es `Plan.assistant_messages_per_month` del
+  volver atrás, junta las de cada mes en una sumando sus cifras; la `0018_usage_mode` da a las de antes el modo `server` y, al volver
+  atrás, junta las de los dos modos. El límite es `Plan.assistant_messages_per_month` del
   plan efectivo (`hubs.queries.plan_catalog.effective_plan`); una demo, `ASSISTANT_DEMO_MESSAGES` (10); el negocio
   propio de ERPlora, que no tiene plan, `ASSISTANT_PLATFORM_MESSAGES` (5000): `assistant.caller.resolve` lo marca con
   `Caller.is_platform`, y su 429 `assistant.quota_exceeded` lleva `upgrade_required: false`. El Hub no cuenta: enseña
@@ -700,7 +723,7 @@ propio texto por `code`.
 - **Tests** (todos contra `assistant/tests/fake_provider.py`, nunca un proveedor real): `test_internal_caller.py`
   (F11), `test_turn.py` (F12, F13, F15), `test_automation_step.py` (F13: el paso de una automatización, que no busca en la web), `test_server_tools.py` (F14), `test_ratelimit.py` (F16),
   `test_privacy.py` (F17), `test_quota.py` y `test_platform_business.py` (F18), `test_attachments.py` (F19),
-  `test_report.py` (F23), `test_admin_usage.py` (F24) y `test_internal_docs.py` (F28); `assistant/tests/doors.py`
+  `test_report.py` (F23), `test_admin_usage.py` (F24), `test_internal_docs.py` (F28) y `test_internal_browser.py` (F30); `assistant/tests/doors.py`
   firma como el Hub, lee los frames y cuelga a medias (`hang_up`). e2e de las puertas y del admin:
   `tests/e2e/panel/assistant-gateway.spec.ts`.
 - Trampas cubiertas por tests: el freno no se gasta antes de comprobar la firma (`test_internal_caller.py`), el nombre del fichero no llega al log (`test_attachments.py`) y la demo tiene tope (`test_quota.py`).

@@ -71,6 +71,25 @@ def test_a_v2_signature_of_another_door_is_unauthorized(
     assert not respx_mock.calls
 
 
+def test_a_v2_signature_covers_the_query(client, respx_mock, erplora_seal):
+    respx_mock.post(PRE_SEAL).respond(200, text=ANSWER)
+    door = "/internal/verifactu/submit"
+    data = json.dumps(payload()).encode()
+
+    answers = [
+        client.post(
+            f"{door}?x=1",
+            data,
+            content_type="application/json",
+            headers=signed_headers("POST", signed, data, int(time.time()), SECRET),
+        )
+        for signed in (f"{door}?x=1", door)
+    ]
+
+    assert [answer.status_code for answer in answers] == [200, 401]
+    assert len(respx_mock.calls) == 1
+
+
 def test_only_post_is_allowed(client):
     response = client.get("/internal/verifactu/submit")
 

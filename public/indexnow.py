@@ -83,15 +83,16 @@ def submit_sitemap_urls(host: str) -> int | None:
         logger.warning("indexnow: the sitemaps produced no URLs, nothing submitted")
         return None
     current = fingerprints.page_fingerprints(urls, host)
-    known = queries.indexnow_fingerprints(host)
-    changed = {url: fingerprint for url, fingerprint in current.items() if known.get(url) != fingerprint}
+    known = queries.indexnow_fingerprints(host, recipe=fingerprints.RECIPE)
+    outdated = _fingerprinted_again(host, current, known)
+    changed = {url: fp for url, fp in current.items() if url not in outdated and known.get(url) != fp}
     gone = sorted(set(known) - set(urls))
     if not changed and not gone:
         logger.info("indexnow: no page changed on %s since the last submission (%s read)", host, len(current))
         return 0
     batch = [*changed, *gone]
     _post(host, api_key, batch)
-    services.record_indexnow_submission(changed, gone)
+    services.record_indexnow_submission(changed, gone, recipe=fingerprints.RECIPE)
     logger.info(
         "indexnow: submitted %s URLs for %s (%s new or changed, %s gone, %s unchanged)",
         len(batch),
@@ -101,6 +102,20 @@ def submit_sitemap_urls(host: str) -> int | None:
         len(current) - len(changed),
     )
     return len(batch)
+
+
+def _fingerprinted_again(host: str, current: dict[str, str], known: dict[str, str | None]) -> dict[str, str]:
+    """The pages IndexNow already has whose kept fingerprint an older recipe computed: they get today's, and are not
+    sent, since nothing says they changed."""
+    outdated = {url: fp for url, fp in current.items() if url in known and known[url] is None}
+    if outdated:
+        services.record_indexnow_fingerprints(outdated, recipe=fingerprints.RECIPE)
+        logger.info(
+            "indexnow: %s pages of %s kept from an older fingerprint recipe, fingerprinted again and not sent",
+            len(outdated),
+            host,
+        )
+    return outdated
 
 
 def _post(host: str, api_key: str, urls: list[str]) -> None:

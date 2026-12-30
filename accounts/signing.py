@@ -35,8 +35,10 @@ import hmac
 import re
 import time
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
 
 from django.conf import settings
+from django.http import HttpRequest
 
 DEFAULT_MAX_AGE_SECONDS = 300
 # A unix time in seconds, ASCII digits only (``str.isdigit`` would take other scripts' digits).
@@ -44,6 +46,22 @@ _TIMESTAMP = re.compile(r"[0-9]{1,20}")
 TIMESTAMP_HEADER = "X-Erplora-Timestamp"
 SIGNATURE_HEADER = "X-Erplora-Signature"
 SIGNATURE_V2_HEADER = "X-Erplora-Signature-V2"
+
+
+@dataclass(frozen=True)
+class InternalCall:
+    """What a signature is checked against: the call as it was made, ``path`` with its query string."""
+
+    method: str
+    path: str
+    # Never printed: the gateway's body carries a customer's certificate, and the headers carry the signatures.
+    body: bytes = field(repr=False)
+    headers: Mapping[str, str] = field(repr=False)
+
+    @classmethod
+    def of(cls, request: HttpRequest, body: bytes) -> InternalCall:
+        """The call of a Django ``request`` whose ``body`` the view read."""
+        return cls(request.method, request.get_full_path(), body, request.headers)
 
 
 def sign(body: bytes, timestamp: int, secret: str) -> str:
@@ -135,31 +153,27 @@ def query_needs_v2(path: str, headers: Mapping[str, str]) -> bool:
     return "?" in path and _header(headers, SIGNATURE_V2_HEADER) is None
 
 
-def verify_signed(  # noqa: PLR0913
-    method: str,
-    path: str,
-    body: bytes,
-    headers: Mapping[str, str],
+def verify_signed(
+    call: InternalCall,
     *,
     secrets: Iterable[str],
     now: int,
     max_age: int = DEFAULT_MAX_AGE_SECONDS,
 ) -> bool:
-    """Whether a call of ``method`` on ``path`` with ``body`` and ``headers`` is signed with one of
-    ``secrets`` within ``max_age`` of ``now``: by v2 if it carries it (v2 alone decides), else by v1, which
-    is refused on a path with a query (``query_needs_v2``)."""
+    """Whether ``call`` is signed with one of ``secrets`` within ``max_age`` of ``now``: by v2 if it carries it
+    (v2 alone decides), else by v1, which is refused on a path with a query (``query_needs_v2``)."""
     secrets = list(secrets)
-    timestamp = _header(headers, TIMESTAMP_HEADER)
-    signature_v2 = _header(headers, SIGNATURE_V2_HEADER)
-    if query_needs_v2(path, headers):
+    timestamp = _header(call.headers, TIMESTAMP_HEADER)
+    signature_v2 = _header(call.headers, SIGNATURE_V2_HEADER)
+    if query_needs_v2(call.path, call.headers):
         return False
     if signature_v2 is None:
-        return verify(body, headers, secret=secrets, now=now, max_age=max_age)
+        return verify(call.body, call.headers, secret=secrets, now=now, max_age=max_age)
     sent_at = _sent_at(timestamp, now, max_age)
     if sent_at is None:
         return False
     return _matches(
-        lambda key: sign_v2(method, path, body, sent_at, key), signature_v2, secrets
+        lambda key: sign_v2(call.method, call.path, call.body, sent_at, key), signature_v2, secrets
     )
 
 
@@ -174,10 +188,7 @@ def may_be_signed(headers: Mapping[str, str], *, now: int, max_age: int = DEFAUL
 def verify_request(request, *, now: int | None = None) -> bool:
     """Whether a Django ``request`` to ``/internal`` is signed with a live secret (``verify_signed``)."""
     return verify_signed(
-        request.method,
-        request.get_full_path(),
-        request.body,
-        request.headers,
+        InternalCall.of(request, request.body),
         secrets=live_secrets(),
         now=int(time.time()) if now is None else now,
         max_age=settings.INTERNAL_SIGNATURE_MAX_AGE_SECONDS,

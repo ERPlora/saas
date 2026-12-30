@@ -216,6 +216,15 @@ class TestWhatIsRecordedHasItsModel:
 
         assert set(spent_by_model(hub=business)) == {"gpt-test", "gpt-another"}
 
+    def test_a_record_goes_to_the_row_of_its_mode(self, business):
+        record = UsageRecordIn(caller=caller_of(business), model="gpt-test", tokens_input=500)
+
+        services.turn_usage.usage_record(platform_context(), record)
+        services.turn_usage.usage_record(platform_context(), record.model_copy(update={"mode": "browser", "tokens_input": 70}))
+
+        rows = AssistantUsage.objects.filter(hub=business, model="gpt-test")
+        assert dict(rows.values_list("mode", "tokens_input")) == {"server": 500, "browser": 70}
+
 
 class TestTheMigration:
     def test_going_back_joins_each_months_models_into_one_row(self, business, owner):

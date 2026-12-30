@@ -22,3 +22,11 @@ def test_its_key_is_a_uuidv7():
     row = IndexNowSubmission.objects.create(url=URL, fingerprint="a" * 64, submitted_at=timezone.now())
 
     assert row.pk.version == 7
+
+
+def test_a_row_that_does_not_say_its_recipe_was_made_by_the_first_one():
+    """The rows kept before the recipe was written down, and any a running older release writes during a deploy."""
+    row = IndexNowSubmission.objects.create(url=URL, fingerprint="a" * 64, submitted_at=timezone.now())
+    row.refresh_from_db()
+
+    assert row.recipe == 1

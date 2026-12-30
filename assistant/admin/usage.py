@@ -1,4 +1,4 @@
-"""«Assistant usage records»: what each business (or demo) spent by month and model, its messages of the plan's
+"""«Assistant usage records»: what each business (or demo) spent by month, model and mode, its messages of the plan's
 allowance, tokens and cost. Read only for everybody: rows are written by the gateway
 alone (``assistant.message.claim|release``, ``assistant.usage.record``)."""
 
@@ -33,8 +33,8 @@ class UsageKindFilter(admin.SimpleListFilter):
 
 @admin.register(AssistantUsage)
 class AssistantUsageAdmin(admin.ModelAdmin):
-    """What each business (or demo, or account with the panel's assistant) spent through the gateway, by month and
-    model (ASSISTANT-F24): read only for everybody, so no member of the staff gives a business its allowance back by editing
+    """What each business (or demo, or account with the panel's assistant) spent through the gateway, by month, model
+    and mode of the Hub's assistant (ASSISTANT-F24): read only for everybody, so no member of the staff gives a business its allowance back by editing
     or deleting its row."""
 
     # What the staff look for first (the allowance spent and what it cost) before the measures, so a desk's width shows
@@ -43,6 +43,7 @@ class AssistantUsageAdmin(admin.ModelAdmin):
         "spender",
         "period",
         "answered_by",
+        "mode",
         "messages",
         "cost",
         "tokens_input",
@@ -51,7 +52,7 @@ class AssistantUsageAdmin(admin.ModelAdmin):
         "tokens_output",
         "tokens_embedding",
     )
-    list_filter = (UsageKindFilter, "month", "model")
+    list_filter = (UsageKindFilter, "month", "model", "mode")
     search_fields = ("hub__name", "hub__slug", "demo", "user__email", "model")
     list_select_related = ("hub", "user")
     date_hierarchy = "month"
@@ -61,6 +62,7 @@ class AssistantUsageAdmin(admin.ModelAdmin):
         "user",
         "month",
         "model",
+        "mode",
         "messages",
         "tokens_input",
         "tokens_cache_read",

@@ -15,7 +15,7 @@ from typing import Any
 
 from assistant import attachments
 from assistant.providers.base import ToolSpec
-from assistant.schemas import RouteCandidate
+from assistant.schemas import AssistantMode, RouteCandidate
 from assistant.usage_cost import Tokens
 
 logger = logging.getLogger(__name__)
@@ -56,15 +56,16 @@ class Sizes:
         )
 
 
-def record(who: str, answering: RouteCandidate, sizes: Sizes, tokens: Tokens | None) -> None:
+def record(who: str, answering: RouteCandidate, sizes: Sizes, tokens: Tokens | None, mode: AssistantMode) -> None:
     """The line of one call; none for a call that ended before its provider said what it spent."""
     if tokens is None:
         return
     logger.info(
-        "assistant.turn.model_call caller=%s provider=%s model=%s tools=%s tools_chars=%s instructions_chars=%s "
+        "assistant.turn.model_call caller=%s mode=%s provider=%s model=%s tools=%s tools_chars=%s instructions_chars=%s "
         "history_chars=%s tool_results_chars=%s input_tokens=%s output_tokens=%s cache_read_tokens=%s "
         "cache_write_tokens=%s",
         who,
+        mode,
         answering.kind,
         answering.model,
         sizes.tools,

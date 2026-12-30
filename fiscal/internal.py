@@ -40,7 +40,14 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from live.errors import OperationError
 
-from accounts.signing import live_secrets, may_be_signed, query_needs_v2, verify_request, verify_signed
+from accounts.signing import (
+    InternalCall,
+    live_secrets,
+    may_be_signed,
+    query_needs_v2,
+    verify_request,
+    verify_signed,
+)
 from fiscal import anexo, queries
 from fiscal.services import representation_grants
 from fiscal.schemas import ModelQueryIn, RepresentationSubmitIn
@@ -127,10 +134,7 @@ def _body(request: HttpRequest, hub_id: UUID) -> bytes | JsonResponse:
 def _signed(request: HttpRequest, body: bytes) -> bool:
     """``accounts.signing.verify_request`` over ``body``, the bytes this view read."""
     return verify_signed(
-        request.method,
-        request.get_full_path(),
-        body,
-        request.headers,
+        InternalCall.of(request, body),
         secrets=live_secrets(),
         now=int(time.time()),
         max_age=settings.INTERNAL_SIGNATURE_MAX_AGE_SECONDS,

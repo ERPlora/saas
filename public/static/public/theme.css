@@ -7,8 +7,8 @@
  *      every utility of ionic-utilities.css);
  *   2. the type and spacing tokens, the app category colours and the .font-display / .font-mono
  *      helpers;
- *   3. the semantic palette (secondary, success, warning, danger, light, dark and ERPlora's own
- *      info and accent), which @erplora/ui leaves to Ionic's defaults;
+ *   3. the colours @erplora/ui leaves to Ionic's defaults (light, dark) and ERPlora's own info and
+ *      accent; secondary, success, warning, danger and medium come from the theme;
  *   4. the public tokens, --ep-*.
  * Dark mode is Ionic's `.ion-palette-dark` class on <html>, set as the panel sets it: the account's
  * mode, or the system's (public_base.html, frontend/public.ts). */
@@ -72,44 +72,16 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  /* ── App category colours, and the logo's ink and brand ── */
+  /* ── App category colours, and the logo's ink ── */
   --mod-orange: oklch(62% 0.18 35);
-  --mod-blue: oklch(55% 0.17 250);
   --mod-green: oklch(58% 0.14 150);
   --mod-amber: oklch(72% 0.15 75);
   --mod-red: oklch(60% 0.20 25);
   --mod-purple: oklch(58% 0.17 295);
   --mod-teal: oklch(60% 0.10 200);
   --ink: oklch(20% 0.012 250);
-  --brand: oklch(55% 0.17 250);
 
   /* ── Semantic palette ── */
-  --ion-color-secondary: #6366f1;
-  --ion-color-secondary-rgb: 99, 102, 241;
-  --ion-color-secondary-contrast: #ffffff;
-  --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #575ad4;
-  --ion-color-secondary-tint: #7376f2;
-  --ion-color-success: #23944e;
-  --ion-color-success-rgb: 35, 148, 78;
-  --ion-color-success-contrast: #ffffff;
-  --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #1f8245;
-  --ion-color-success-tint: #399f60;
-  --ion-color-warning: #e8a912;
-  --ion-color-warning-rgb: 232, 169, 18;
-  --ion-color-warning-contrast: #1c1b18;
-  --ion-color-warning-contrast-rgb: 28, 27, 24;
-  --ion-color-warning-shade: #cc9510;
-  --ion-color-warning-tint: #eab22a;
-  --ion-color-danger: #d6404f;
-  --ion-color-danger-rgb: 214, 64, 79;
-  --ion-color-danger-contrast: #ffffff;
-  --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #bc3846;
-  --ion-color-danger-tint: #da5361;
-  --ion-color-medium-contrast: #ffffff;
-  --ion-color-medium-contrast-rgb: 255, 255, 255;
   --ion-color-light: #f4f5f8;
   --ion-color-light-rgb: 244, 245, 248;
   --ion-color-light-contrast: #18181b;
@@ -146,7 +118,6 @@
   --ep-text: var(--ion-text-color);
   /* 0.72, not 0.6: the muted text of a section subtitle passes WCAG AA (4.5:1) in light and dark. */
   --ep-muted: rgba(var(--ion-text-color-rgb), 0.72);
-  --ep-border: var(--ion-border-color);
   --ep-border-soft: rgba(var(--ion-text-color-rgb), 0.08);
   --ep-spacing: 1rem;
   --ep-container-max: 1140px;
@@ -191,14 +162,12 @@
   --ep-wash: #222428;
 
   --mod-orange: oklch(68% 0.17 35);
-  --mod-blue: oklch(72% 0.16 250);
   --mod-green: oklch(70% 0.14 150);
   --mod-amber: oklch(80% 0.14 75);
   --mod-red: oklch(70% 0.18 25);
   --mod-purple: oklch(70% 0.15 295);
   --mod-teal: oklch(68% 0.10 200);
   --ink: oklch(95% 0.005 250);
-  --brand: oklch(72% 0.16 250);
 
   /* info and accent a touch lighter, for legibility on a dark canvas. */
   --ion-color-info: #38bdf8;
