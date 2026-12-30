@@ -129,6 +129,21 @@ def test_the_verifactu_guide_cites_the_tax_agency_and_the_official_gazette(langu
     assert "https://www.boe.es/" in source
 
 
+SENT_WITH_THE_BUSINESS_CERTIFICATE = {
+    "en": "To send them for real, the business uploads its own digital certificate.",
+    "es": "Para enviarlos de verdad, el negocio sube su propio certificado digital.",
+}
+SENT_BY_ERPLORA = re.compile(r"en su nombre|on its behalf|representaci[oó]n|representation", re.IGNORECASE)
+
+
+@LANGUAGES
+def test_the_verifactu_guide_only_offers_to_send_with_the_certificate_of_the_business(language):
+    source = raw(guides.by_id("verifactu"), language)
+
+    assert SENT_WITH_THE_BUSINESS_CERTIFICATE[language] in source
+    assert SENT_BY_ERPLORA.findall(source) == []
+
+
 def test_an_unknown_id_is_no_guide():
     assert guides.by_id("no-such-guide") is None
 

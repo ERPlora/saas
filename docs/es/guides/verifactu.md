@@ -55,7 +55,7 @@ Sí: la AEAT tiene una aplicación gratuita de facturación que cuenta como VERI
 
 ## ¿Cómo lo hace ERPlora?
 
-La app VeriFactu de ERPlora va incluida en todos los planes, también en el Gratis, sin coste aparte (el País Vasco y Navarra tienen sus propios sistemas). Una vez configurada, cada tique y cada factura genera su registro encadenado, lleva su código QR y se envía a la AEAT en la modalidad VERI\*FACTU; lo que no pudo salir se reenvía solo. Se envía con el certificado digital del propio negocio o, si el negocio lo prefiere, lo envía ERPlora en su nombre después de que el negocio firme la representación. El negocio pasa del entorno de pruebas de la AEAT a producción cuando decide.
+La app VeriFactu de ERPlora va incluida en todos los planes, también en el Gratis, sin coste aparte (el País Vasco y Navarra tienen sus propios sistemas). Una vez configurada, cada tique y cada factura genera su registro encadenado, lleva su código QR y se envía a la AEAT en la modalidad VERI\*FACTU; lo que no pudo salir se reenvía solo. Para enviarlos de verdad, el negocio sube su propio certificado digital. El negocio pasa del entorno de pruebas de la AEAT a producción cuando decide.
 
 Nuestra declaración responsable es pública: [la declaración responsable de ERPlora](/es/legal/declaracion-responsable/). Los planes y sus precios están en la [página de precios](/es/precios/).
 
