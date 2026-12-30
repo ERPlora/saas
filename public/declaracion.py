@@ -55,8 +55,8 @@ class Declaration:
 
     version: str
     modality: str
-    #: First version of the PRODUCT (the Hub binary) this declaration covers, until the next one
-    #: starts. Hub semver, NOT the declaration's ``v1``/``v2``.
+    #: First version of the PRODUCT this declaration covers, until the next one starts: the Hub's release
+    #: (``hub-v2026.11.18.36``; ``0.0.0`` for the first declaration), NOT the declaration's ``v1``/``v2``.
     covers_from: str
     #: The components of the SIF in the versions it covers, named as the signed text names them.
     composition: tuple[str, ...]

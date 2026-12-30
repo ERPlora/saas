@@ -45,6 +45,38 @@ PENDING_MARKER = 'data-note="pending-signature"'
 SIGNED_ROW_MARKER = 'data-state="signed"'
 
 
+MONTHS = (
+    "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre"
+).split()
+
+#: What art. 15.1 of Orden HAC/1177/2024 asks for, in its order, each with the words that introduce it.
+ARTICLE_15_1 = (
+    "1.a) Nombre del sistema informático",
+    "1.b) Código identificador del sistema informático",
+    "1.c) Identificador completo de la versión concreta del sistema informático",
+    "1.d) Componentes, hardware y software, de que consta el sistema informático",
+    "1.e) Indicación de si el sistema informático",
+    "1.f) Indicación de si el sistema informático",
+    "1.g) Tipos de firma utilizados para firmar los registros de facturación",
+    "1.h) Razón social de la entidad productora del sistema informático",
+    "1.i) Número de identificación fiscal (NIF) español de la entidad productora",
+    "1.j) Dirección postal completa de contacto de la entidad productora",
+    "1.k) La entidad productora del sistema informático",
+    "1.l) Fecha y lugar en los que la entidad productora del sistema informático suscribe",
+)
+#: ERPlora filing for the business, which production does not offer, and the old product's version numbers.
+NOT_THE_PRODUCT_OF_TODAY = re.compile(
+    r"v[ií]a delegada|celda fiscal|verifactu-gateway|otorgamiento|colaborador(?:a)? social|colaboraci[oó]n social"
+    r"|Representante`|1\.1\.13",
+    re.IGNORECASE,
+)
+
+
+def written_date(day) -> str:
+    """Day, month and year, in that order, as art. 15.1.l asks for it."""
+    return f"{day.day} de {MONTHS[day.month - 1]} de {day.year}"
+
+
 def served_bytes(response) -> bytes:
     return (
         b"".join(response.streaming_content) if response.streaming else response.content
@@ -117,7 +149,7 @@ def test_the_signed_text_is_rendered_not_just_linked(client):
     """The declaration is the document, not a promise of one."""
     html = client.get(URL).content.decode()
 
-    assert "Declaración responsable" in html
+    assert "DECLARACIÓN RESPONSABLE DEL SISTEMA INFORMÁTICO DE FACTURACIÓN" in html
     assert "artículo 29.2.j)" in html
     assert "<h2" in html, "the markdown body is not being rendered"
 
@@ -128,17 +160,17 @@ def test_the_page_has_one_h1_and_the_deed_keeps_its_title(client):
 
     assert len(re.findall(r"<h1[\s>]", html)) == 1
     assert re.search(
-        r"<h2\b[^>]*>Declaración responsable del sistema informático", html
+        r"<h2\b[^>]*>DECLARACIÓN RESPONSABLE DEL SISTEMA INFORMÁTICO DE FACTURACIÓN", html
     )
 
 
 def test_the_deed_title_keeps_the_size_of_a_page_title(client):
-    """As a bare ``<h2>`` the title would look like «1. Declarante»; ``ep-deed-title`` (layout.css) gives it the size
+    """As a bare ``<h2>`` the title would look like «Anexo»; ``ep-deed-title`` (layout.css) gives it the size
     of a page title. Only the title carries it, next to the ``id`` of its anchor."""
     html = client.get(URL).content.decode()
 
     assert re.search(
-        r'<h2 class="ep-deed-title"[^>]*>Declaración responsable del sistema informático',
+        r'<h2 class="ep-deed-title"[^>]*>DECLARACIÓN RESPONSABLE DEL SISTEMA INFORMÁTICO DE FACTURACIÓN',
         html,
     )
     assert html.count("ep-deed-title") == 1
@@ -152,8 +184,8 @@ def test_the_deed_is_marked_as_spanish_whatever_the_page_language(
     html = client.get(address(URL, language)).content.decode()
     deed = html.index('<div lang="es" class="ep-prose">')
 
-    assert html.index("1. Declarante") > deed
-    assert html.index("</div>", html.index("10. Fecha y lugar de la firma")) > deed
+    assert html.index("1.a) Nombre del sistema informático") > deed
+    assert html.index("</div>", html.index("1.l) Fecha y lugar")) > deed
 
 
 def test_every_archived_version_is_reachable(client):
@@ -499,7 +531,10 @@ class TestTextAndFactsAgree:
         for declaration in declarations():
             assert declaration.modality in declaration.text
             assert declaration.signed_at in declaration.text
-            assert declaration.signed_on.isoformat() in declaration.text
+            assert (
+                written_date(declaration.signed_on) in declaration.text
+                or declaration.signed_on.isoformat() in declaration.text
+            )
 
     def test_the_machine_block_is_plain_json_with_no_surprises(self):
         for version_dir in sorted(p for p in DECLARATIONS_DIR.iterdir() if p.is_dir()):
@@ -510,6 +545,44 @@ class TestTextAndFactsAgree:
             assert raw["version"] == version_dir.name
             assert isinstance(raw["facts"], dict)
             assert all(isinstance(v, str) for v in raw["facts"].values())
+
+
+class TestTheOneInForceFollowsTheOrder:
+    """Art. 15.1 of Orden HAC/1177/2024 fixes the title, the data and their order."""
+
+    def test_it_starts_with_the_title_of_the_order(self):
+        title = current_declaration().text.splitlines()[0]
+
+        assert title == "# DECLARACIÓN RESPONSABLE DEL SISTEMA INFORMÁTICO DE FACTURACIÓN"
+
+    def test_it_gives_every_datum_in_the_order_of_the_letters(self):
+        text = current_declaration().text
+        positions = [text.find(f"## {letter}") for letter in ARTICLE_15_1]
+
+        assert -1 not in positions, [each for each, at in zip(ARTICLE_15_1, positions, strict=True) if at < 0]
+        assert positions == sorted(positions)
+
+    def test_it_is_dated_with_the_day_the_month_and_the_year(self):
+        declaration = current_declaration()
+
+        assert written_date(declaration.signed_on) in declaration.text
+        assert declaration.signed_on.isoformat() not in declaration.text
+
+
+class TestTheOneInForceDescribesTheProductOfToday:
+    def test_it_does_not_name_a_route_that_is_not_offered(self):
+        declaration = current_declaration()
+
+        assert NOT_THE_PRODUCT_OF_TODAY.findall(declaration.text) == []
+        assert "verifactu-gateway" not in declaration.composition
+
+    def test_it_says_that_the_producer_carries_what_the_installation_sends(self):
+        """The records reach the AEAT through a service of the producer, which uses the certificate of the business
+        during each call: a text saying that the certificate never leaves the installation would be false."""
+        declaration = current_declaration()
+
+        assert "Servicio de remisión" in declaration.composition
+        assert "no sale de la instalación" not in declaration.text
 
 
 class TestComposition:

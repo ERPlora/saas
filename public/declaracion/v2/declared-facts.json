@@ -1,16 +1,16 @@
 {
   "version": "v2",
   "modality": "SOLO VERI*FACTU",
-  "covers_from": "1.1.13",
+  "covers_from": "hub-v2026.11.18.36",
   "composition": [
     "Núcleo de ejecución (runtime)",
     "Motor fiscal",
     "Módulos funcionales",
     "Interfaz de usuario",
     "Plano de control",
-    "verifactu-gateway"
+    "Servicio de remisión"
   ],
-  "signed_on": "2026-09-09",
+  "signed_on": "2026-12-30",
   "signed_at": "Coslada (Madrid), España",
   "status": "pending_signature",
   "signed_pdf": "",
