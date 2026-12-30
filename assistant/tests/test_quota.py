@@ -40,8 +40,8 @@ DEMO = Caller(demo="demo-1a2b3c4d", slug="demo-1a2b3c4d")
 MODEL = "gpt-test"
 
 
-def claim(caller):
-    return services.turn_usage.message_claim(platform_context(), ClaimIn(caller=caller, model=MODEL))
+def claim(caller, **asked):
+    return services.turn_usage.message_claim(platform_context(), ClaimIn(caller=caller, model=MODEL, **asked))
 
 
 def used(caller) -> int:
@@ -229,6 +229,47 @@ class TestGivingBackAndRecording:
 
         with pytest.raises(PermissionDenied):
             services.turn_usage.message_claim(staff_ctx(ai_admin), ClaimIn(caller=caller_of(business), model=MODEL))
+
+
+class TestTheTwoModesOfTheHubsAssistant:
+    """The same model answers the Hub's assistant in two modes, each on its own row: one allowance counts both."""
+
+    def test_a_message_of_either_mode_spends_the_same_allowance(self, business):
+        AssistantUsage.objects.create(
+            hub=business, model=MODEL, mode="server", month=queries.usage.month_of(timezone.now()), messages=29
+        )
+
+        last, past = claim(caller_of(business), mode="browser"), claim(caller_of(business), mode="browser")
+
+        assert (last.claimed, last.used) == (True, 30)
+        assert (past.claimed, past.used) == (False, 30)
+        assert claim(caller_of(business)).claimed is False
+
+    def test_a_message_that_does_not_say_its_mode_is_of_the_server(self, business):
+        claim(caller_of(business))
+        claim(caller_of(business), mode="browser")
+        claim(caller_of(business), mode="browser")
+
+        rows = AssistantUsage.objects.filter(hub=business, model=MODEL)
+        assert dict(rows.values_list("mode", "messages")) == {"server": 1, "browser": 2}
+
+    def test_a_message_given_back_goes_back_to_its_mode(self, business):
+        claim(caller_of(business))
+        claimed = claim(caller_of(business), mode="browser")
+
+        services.turn_usage.message_release(
+            platform_context(),
+            MessageReleaseIn(caller=caller_of(business), month=claimed.month, model=MODEL, mode="browser"),
+        )
+
+        rows = AssistantUsage.objects.filter(hub=business, model=MODEL)
+        assert dict(rows.values_list("mode", "messages")) == {"server": 1, "browser": 0}
+
+    def test_a_demos_ten_count_both_modes(self):
+        answers = [claim(DEMO, mode=mode).claimed for mode in ("server", "browser") * 5]
+
+        assert answers == [True] * 10
+        assert claim(DEMO, mode="browser").claimed is False
 
 
 #: The turns that race for the last message of the month.

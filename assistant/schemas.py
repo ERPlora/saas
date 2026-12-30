@@ -188,27 +188,35 @@ class ClaimOut(UsageOut):
     model: str
 
 
+#: Who runs the tools a turn of the Hub's assistant asks for: its server or the person's browser.
+AssistantMode = Literal["server", "browser"]
+
+
 class ClaimIn(Schema):
     """Take a message of ``caller``'s allowance for a turn that asks ``model`` (its name at the provider)."""
 
     caller: Caller
     model: str = Field(max_length=128)
+    mode: AssistantMode = "server"
 
 
 class MessageReleaseIn(Schema):
-    """Give back a message taken in ``month`` on ``model``: the turn failed before answering anything."""
+    """Give back a message taken in ``month`` on ``model`` and ``mode``: the turn failed before answering anything."""
 
     caller: Caller
     month: date
     model: str = Field(max_length=128)
+    mode: AssistantMode = "server"
 
 
 class UsageRecordIn(Schema):
-    """What a turn spent with ``model``, added to this month's row of the caller and that model. ``tokens_input`` is all
-    of the input; ``tokens_cache_read`` and ``tokens_cache_write``, of it, what the provider's cache read and wrote."""
+    """What a turn spent with ``model``, added to this month's row of the caller, that model and that ``mode``.
+    ``tokens_input`` is all of the input; ``tokens_cache_read`` and ``tokens_cache_write``, of it, what the provider's
+    cache read and wrote."""
 
     caller: Caller
     model: str = Field(max_length=128)
+    mode: AssistantMode = "server"
     tokens_input: int = Field(default=0, ge=0)
     tokens_output: int = Field(default=0, ge=0)
     tokens_cache_read: int = Field(default=0, ge=0)
@@ -240,6 +248,24 @@ class TurnIn(CallerIn):
     tool_choice: str | None = Field(default=None, min_length=1, max_length=128)
 
 
+class BrowserTurnIn(CallerIn):
+    """A turn of the Hub's assistant whose tools the person's browser runs: the conversation, the ``index`` of the
+    business's operations (the same at every turn), the ``instructions`` and the browser's tools. Only the last round
+    of a request, which has to answer, offers none: a new request always does."""
+
+    messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
+    instructions: str = Field(max_length=50_000)
+    index: str = Field(max_length=30_000)
+    tools: list[dict[str, Any]] = Field(default_factory=list, max_length=18)
+    continuation: str | None = Field(default=None, max_length=4096)
+
+    @model_validator(mode="after")
+    def _a_new_request_offers_its_tools(self) -> "BrowserTurnIn":
+        if not self.tools and self.continuation is None:
+            raise ValueError("only a turn that continues another may offer no tools")
+        return self
+
+
 class ReportFields(Schema):
     """The report of an answer: its id in the Hub's conversation, why (wrong, harmful, not what was asked, other),
     what the person added, the question and the answer."""
@@ -255,13 +281,16 @@ class ReportFields(Schema):
 
 
 class ReportIn(CallerIn, ReportFields):
-    """The ``report`` door's body: the report and the business (or demo) it is of."""
+    """The ``report`` door's body: the report, the business (or demo) it is of and the ``mode`` it was answered in."""
+
+    mode: AssistantMode = "server"
 
 
 class ReportSendIn(ReportFields):
     """The report of ``caller``, as ``assistant.report.send`` mails it."""
 
     caller: Caller
+    mode: AssistantMode = "server"
 
 
 class ReportOut(Schema):

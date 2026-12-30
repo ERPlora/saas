@@ -52,7 +52,16 @@ from live.errors import OperationError
 from assistant import attachments, call_log, history, queries, routing, server_tools, services
 from assistant.continuation import caller_key, continuation_token, costs_no_message, tool_budget
 from assistant.providers.base import ToolSpec, TurnRequest
-from assistant.schemas import Caller, ClaimIn, ClaimOut, MessageReleaseIn, RouteCandidate, RouteIn, UsageRecordIn
+from assistant.schemas import (
+    AssistantMode,
+    Caller,
+    ClaimIn,
+    ClaimOut,
+    MessageReleaseIn,
+    RouteCandidate,
+    RouteIn,
+    UsageRecordIn,
+)
 from assistant.services.platform_actor import platform_context
 from assistant.turn_outcome import Outcome
 from assistant.usage_cost import Tokens
@@ -265,7 +274,7 @@ async def run(started: Turn, outcome: Outcome) -> AsyncIterator[dict]:
         asked = Round(remaining[0], call_log.Sizes.of(conversation, offered))
         async for frame in ask(asked, remaining, build, outcome):
             yield frame
-        call_log.record(caller_key(started.caller), asked.answering, asked.sizes, asked.tokens)
+        call_log.record(caller_key(started.caller), asked.answering, asked.sizes, asked.tokens, started.mode)
         if asked.failed is not None:
             # The status only: the provider's words may quote what the person wrote.
             logger.warning("assistant.turn.provider_failed status=%s retriable=%s", asked.failed.get("status"), asked.failed.get("retriable"))
@@ -354,9 +363,11 @@ class Turn:
     ours: list[ToolSpec] = field(default_factory=list)
     #: The conversation as the Hub sent it (``data.messages``), to bind a continuation token to it.
     incoming: list[dict] = field(default_factory=list)
+    #: Who runs the Hub's tools: what the turn spends is kept apart by it.
+    mode: AssistantMode = "server"
 
 
-async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
+async def start(caller: Caller, data: Any, *, answer_kept: bool, mode: AssistantMode = "server") -> Turn:
     """The checks before the model is called, each a refusal that counts nothing: the conversation (413, 422), the
     route (503 ``assistant.no_model`` or ``assistant.provider_not_configured``; a turn that obliges a tool leaves out
     the models that cannot be obliged, and with none left is 503 ``assistant.tool_choice_unsupported``; one that also
@@ -388,7 +399,7 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
         raise Refused(503, "assistant.vision_unsupported", "No model that answers can see the document.", retriable=False)
     claim = None
     if not costs_no_message(caller, data):
-        asked = ClaimIn(caller=caller, model=candidates[0].model_id)
+        asked = ClaimIn(caller=caller, model=candidates[0].model_id, mode=mode)
         claim = await sync_to_async(services.turn_usage.message_claim)(platform_context(), asked)
         if not claim.claimed:
             raise Refused(
@@ -403,7 +414,7 @@ async def start(caller: Caller, data: Any, *, answer_kept: bool) -> Turn:
                 demo=claim.demo,
             )
     ours = server_tools.specs(answer_kept=answer_kept) if forced is None else []
-    return Turn(caller, messages, hub_tools(data.tools), candidates, claim, answer_kept, forced, ours, data.messages)
+    return Turn(caller, messages, hub_tools(data.tools), candidates, claim, answer_kept, forced, ours, data.messages, mode)
 
 
 def settle(started: Turn, outcome: Outcome) -> dict:
@@ -411,7 +422,7 @@ def settle(started: Turn, outcome: Outcome) -> dict:
     usage after it."""
     claim = started.claim
     if claim is not None and not outcome.answered:
-        given_back = MessageReleaseIn(caller=started.caller, month=claim.month, model=claim.model)
+        given_back = MessageReleaseIn(caller=started.caller, month=claim.month, model=claim.model, mode=started.mode)
         services.turn_usage.message_release(platform_context(), given_back)
     for model, spent in outcome.spent.items():
         if spent.tokens.input or spent.tokens.output:
@@ -420,6 +431,7 @@ def settle(started: Turn, outcome: Outcome) -> dict:
                 UsageRecordIn(
                     caller=started.caller,
                     model=model,
+                    mode=started.mode,
                     tokens_input=spent.tokens.input,
                     tokens_output=spent.tokens.output,
                     tokens_cache_read=spent.tokens.cache_read,

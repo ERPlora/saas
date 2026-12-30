@@ -24,6 +24,7 @@ from accounts import app_sign_in, doors, google, handoff, hub_pass, internal
 from accounts.adapters import SPA_LOGIN, SPA_SIGN_UP
 from accounts.admin.sign_in import admin_has_permission, admin_login
 from assistant import internal as assistant_internal
+from assistant import internal_browser as assistant_internal_browser
 from base.csp_report import csp_report
 from base.health import readyz
 from base.navigation import PANEL
@@ -175,6 +176,11 @@ urlpatterns = [
     # The AI gateway (assistant/internal.py): the Hub's turn, its allowance and the documentation.
     path("internal/assistant/chat/stream", assistant_internal.chat_stream, name="internal_assistant_chat_stream"),
     path("internal/assistant/chat", assistant_internal.chat, name="internal_assistant_chat"),
+    path(
+        "internal/assistant/browser/stream",
+        assistant_internal_browser.browser_stream,
+        name="internal_assistant_browser_stream",
+    ),
     path("internal/assistant/usage", assistant_internal.usage, name="internal_assistant_usage"),
     path("internal/assistant/docs/search", assistant_internal.docs_search, name="internal_assistant_docs_search"),
     path("internal/assistant/report", assistant_internal.report, name="internal_assistant_report"),
