@@ -2,7 +2,8 @@
 (DeepSeek, a proxy): ``POST {base}/chat/completions`` streamed, ``GET {base}/models`` to list.
 
 An answer may ask for several tools, and gives at most ``max_tokens`` of output: the models released after September
-2024 (``o1``, ``o3``, ``o4``, ``gpt-5``…) take it as ``max_completion_tokens`` and refuse a ``temperature``.
+2024 (``o1``, ``o3``, ``o4``, ``gpt-5``, ``gpt-6``…) take it as ``max_completion_tokens`` and refuse a ``temperature``.
+``gpt-6`` also refuses function tools unless its reasoning is turned off.
 """
 
 from __future__ import annotations
@@ -28,7 +29,8 @@ from assistant.providers.base import (
 #: Families of OpenAI's list that are not chat models.
 NOT_CHAT = ("embedding", "whisper", "tts", "dall-e", "moderation", "davinci", "babbage", "realtime", "transcribe", "image", "audio", "sora", "search")
 FINISH_REASONS = {"stop": "stop", "tool_calls": "tool_use", "function_call": "tool_use", "length": "length", "content_filter": "content_filter"}
-NEWER_MODELS = ("o1", "o3", "o4", "gpt-5")
+NEWER_MODELS = ("o1", "o3", "o4", "gpt-5", "gpt-6")
+TOOLS_WITHOUT_REASONING = ("gpt-6",)
 
 
 class Answer:
@@ -105,6 +107,8 @@ class OpenAIProvider(Provider):
                 {"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}}
                 for t in req.tools
             ]
+            if req.model_id.lower().startswith(TOOLS_WITHOUT_REASONING):
+                body["reasoning_effort"] = "none"
         if req.tool_choice:
             body["tool_choice"] = {"type": "function", "function": {"name": req.tool_choice}}
         return f"{self.base_url}/chat/completions", self.headers(), body

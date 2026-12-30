@@ -51,7 +51,7 @@ async def test_a_turn_streams_its_text_its_usage_and_its_end(fake_provider):
     assert sent.body["max_tokens"] == 4096 and "max_completion_tokens" not in sent.body
 
 
-@pytest.mark.parametrize("model_id", ["gpt-5.5", "o3-mini", "o4-mini", "o1"])
+@pytest.mark.parametrize("model_id", ["gpt-6-luna", "gpt-5.5", "o3-mini", "o4-mini", "o1"])
 async def test_newer_models_get_max_completion_tokens_and_no_temperature(fake_provider, model_id):
     fake_provider.reply("POST", "/v1/chat/completions", sse=[openai_chunk("ok", finish="stop"), "[DONE]"])
 
@@ -60,6 +60,17 @@ async def test_newer_models_get_max_completion_tokens_and_no_temperature(fake_pr
     [sent] = fake_provider.requests
     assert sent.body["max_completion_tokens"] == 100 and "max_tokens" not in sent.body
     assert "temperature" not in sent.body
+
+
+@pytest.mark.parametrize(("model_id", "with_tools", "effort"), [("gpt-6-luna", True, "none"), ("gpt-6-luna", False, None), ("gpt-5.5", True, None)])
+async def test_gpt_6_turns_with_tools_go_with_reasoning_off(fake_provider, model_id, with_tools, effort):
+    """GPT-6 refuses function tools in Chat Completions unless its reasoning is turned off."""
+    fake_provider.reply("POST", "/v1/chat/completions", sse=[openai_chunk("ok", finish="stop"), "[DONE]"])
+    tools = [ToolSpec(name="get_weather", description="Weather of a city", parameters={"type": "object", "properties": {}})] if with_tools else []
+
+    await collect(client(fake_provider), TurnRequest(model_id=model_id, messages=[{"role": "user", "content": "Hi"}], tools=tools))
+
+    assert fake_provider.requests[0].body.get("reasoning_effort") == effort
 
 
 async def test_an_older_model_keeps_its_temperature(fake_provider):
