@@ -195,6 +195,18 @@ msgstr "cambiada por"
 msgid "model"
 msgstr "modelo"
 
+#: models.py
+msgid "mode"
+msgstr "modo"
+
+#: models.py
+msgid "Server"
+msgstr "Servidor"
+
+#: models.py
+msgid "Who runs the tools of the Hub's assistant: its server, or the person's browser through the API."
+msgstr "Quién ejecuta las herramientas del asistente del Hub: su servidor, o el navegador de la persona por la API."
+
 #: models.py:179
 msgid "The name the provider's API gives it."
 msgstr "El nombre que le da la API del proveedor."

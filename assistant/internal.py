@@ -33,7 +33,7 @@ from django.views.decorators.csrf import csrf_exempt
 from live.errors import OperationError
 from pydantic import BaseModel, ValidationError
 
-from accounts.signing import live_secrets, may_be_signed, verify_signed
+from accounts.signing import InternalCall, live_secrets, may_be_signed, verify_signed
 from assistant import queries, services, turn
 from assistant.schemas import (
     Caller,
@@ -107,9 +107,7 @@ def read(request: HttpRequest, schema: type[BaseModel], max_bytes: int) -> BaseM
     raw = request.read(max_bytes + 1)
     if len(raw) > max_bytes:
         raise too_large(max_bytes)
-    if not verify_signed(
-        request.method, request.get_full_path(), raw, request.headers, secrets=live_secrets(), now=now, max_age=max_age
-    ):
+    if not verify_signed(InternalCall.of(request, raw), secrets=live_secrets(), now=now, max_age=max_age):
         raise unauthorized(request)
     try:
         payload = json.loads(raw)
@@ -157,7 +155,11 @@ async def chat_stream(call: Call) -> HttpResponse:
     the Hub, ``response`` (the whole output, its tokens and the ``continuation`` of the tools), ``usage`` (the
     allowance after the turn) and ``[DONE]``; a failure of the provider is an ``error`` frame (``code``,
     ``retriable``) before ``usage``. What it answers reaches the person and no server keeps it."""
-    started = await turn.start(call.caller, call.data, answer_kept=False)
+    return event_stream(await turn.start(call.caller, call.data, answer_kept=False))
+
+
+def event_stream(started: turn.Turn) -> StreamingHttpResponse:
+    """The turn as it is answered, which nothing on its way may keep nor hold back."""
     response = StreamingHttpResponse(turn.stream(started), content_type="text/event-stream")
     response["Cache-Control"] = "no-cache"
     response["X-Accel-Buffering"] = "no"

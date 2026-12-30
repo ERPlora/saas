@@ -35,7 +35,11 @@ def app_release(ctx: OperationContext, data: AppReleaseIn) -> dict[str, Any]:
     return {"version": appdist.published_release(bucket)}
 
 
-def indexnow_fingerprints(host: str) -> dict[str, str]:
-    """The fingerprint of each address on ``host`` as IndexNow last accepted it, by address."""
+def indexnow_fingerprints(host: str, *, recipe: int) -> dict[str, str | None]:
+    """The fingerprint of each address on ``host`` as IndexNow last accepted it, by address; ``None`` where another
+    recipe than ``recipe`` computed it, which cannot be compared with today's."""
     rows = IndexNowSubmission.objects.filter(url__startswith=f"https://{host}/")
-    return dict(rows.values_list("url", "fingerprint"))
+    return {
+        url: fingerprint if kept_recipe == recipe else None
+        for url, fingerprint, kept_recipe in rows.values_list("url", "fingerprint", "recipe")
+    }

@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+from dataclasses import FrozenInstanceError
 
 import pytest
 
@@ -79,6 +80,7 @@ def test_non_ascii_headers_are_refused_without_raising(timestamp, signature):
 
 from accounts.signing import (  # noqa: E402
     SIGNATURE_V2_HEADER,
+    InternalCall,
     live_secrets,
     sign_v2,
     signed_headers,
@@ -106,10 +108,21 @@ class TestTheSignatureV2:
         assert headers[SIGNATURE_HEADER] == _expected(NOW)
         assert headers[SIGNATURE_V2_HEADER] == _expected_v2(NOW)
 
+    def test_a_call_cannot_change_and_never_shows_its_body_or_its_headers(self):
+        """A body may carry a customer's certificate and the headers carry the signatures: the text of the call,
+        which an error report prints, leaves both out."""
+        headers = signed_headers("PUT", PATH, b"a secret", NOW, SECRET)
+        call = InternalCall("PUT", PATH, b"a secret", headers)
+
+        with pytest.raises(FrozenInstanceError):
+            call.body = BODY
+        assert "a secret" not in repr(call)
+        assert not [value for value in headers.values() if value in repr(call)]
+
     def test_a_signed_call_verifies(self):
         headers = signed_headers("PUT", PATH, BODY, NOW, SECRET)
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is True
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=NOW) is True
 
     @pytest.mark.parametrize(
         ("method", "path", "body"),
@@ -125,19 +138,19 @@ class TestTheSignatureV2:
         headers = signed_headers("PUT", PATH, BODY, NOW, SECRET)
         headers[SIGNATURE_HEADER] = sign(body, NOW, SECRET)
 
-        assert verify_signed(method, path, body, headers, secrets=[SECRET], now=NOW) is False
+        assert verify_signed(InternalCall(method, path, body, headers), secrets=[SECRET], now=NOW) is False
 
     def test_a_call_with_only_v1_is_judged_by_v1_as_hub_next_signs_today(self):
         headers = {TIMESTAMP_HEADER: str(NOW), SIGNATURE_HEADER: _expected(NOW)}
 
-        assert verify_signed("POST", "/internal/auth/redeem", BODY, headers, secrets=[SECRET], now=NOW) is True
+        assert verify_signed(InternalCall("POST", "/internal/auth/redeem", BODY, headers), secrets=[SECRET], now=NOW) is True
 
     def test_a_call_with_only_v1_is_judged_within_the_window_it_is_given(self):
         headers = v1(str(NOW - 11), _expected(NOW - 11))
 
         for max_age, verified in [(10, False), (11, True)]:
             assert verify_signed(
-                "POST", "/internal/auth/redeem", BODY, headers, secrets=[SECRET], now=NOW, max_age=max_age
+                InternalCall("POST", "/internal/auth/redeem", BODY, headers), secrets=[SECRET], now=NOW, max_age=max_age
             ) is verified
 
     def test_a_call_with_only_v1_and_a_query_is_refused(self):
@@ -146,40 +159,40 @@ class TestTheSignatureV2:
         model = "/internal/representation/model"
         headers = {TIMESTAMP_HEADER: str(NOW), SIGNATURE_HEADER: _expected(NOW, body=b"")}
 
-        assert verify_signed("GET", f"{model}?taxpayer_tax_id=B12345674", b"", headers, secrets=[SECRET], now=NOW) is False
-        assert verify_signed("GET", f"{model}?", b"", headers, secrets=[SECRET], now=NOW) is False
-        assert verify_signed("GET", model, b"", headers, secrets=[SECRET], now=NOW) is True
+        assert verify_signed(InternalCall("GET", f"{model}?taxpayer_tax_id=B12345674", b"", headers), secrets=[SECRET], now=NOW) is False
+        assert verify_signed(InternalCall("GET", f"{model}?", b"", headers), secrets=[SECRET], now=NOW) is False
+        assert verify_signed(InternalCall("GET", model, b"", headers), secrets=[SECRET], now=NOW) is True
 
     def test_a_query_signed_by_v2_alone_verifies(self):
         path = "/internal/representation/model?taxpayer_tax_id=B12345674"
         headers = {TIMESTAMP_HEADER: str(NOW), SIGNATURE_V2_HEADER: _expected_v2(NOW, method="GET", path=path, body=b"")}
 
-        assert verify_signed("GET", path, b"", headers, secrets=[SECRET], now=NOW) is True
+        assert verify_signed(InternalCall("GET", path, b"", headers), secrets=[SECRET], now=NOW) is True
 
     def test_a_broken_v2_is_refused_even_if_v1_passes(self):
         """No downgrade: naming v2 and failing it is a forged or a mangled call."""
         headers = {TIMESTAMP_HEADER: str(NOW), SIGNATURE_HEADER: _expected(NOW), SIGNATURE_V2_HEADER: "0" * 64}
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is False
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=NOW) is False
 
     @pytest.mark.parametrize("skew", [-301, 301])
     def test_the_replay_window_is_five_minutes(self, skew):
         timestamp = NOW + skew
         headers = signed_headers("PUT", PATH, BODY, timestamp, SECRET)
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is False
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=timestamp) is True
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=NOW) is False
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=timestamp) is True
 
     def test_header_names_are_matched_whatever_their_case(self):
         headers = {key.lower(): value for key, value in signed_headers("PUT", PATH, BODY, NOW, SECRET).items()}
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is True
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=NOW) is True
 
     @pytest.mark.parametrize("signature", ["", "ñ" * 64, None])
     def test_a_missing_or_non_ascii_v2_is_refused_without_raising(self, signature):
         headers = {TIMESTAMP_HEADER: str(NOW), SIGNATURE_V2_HEADER: signature}
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is False
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=NOW) is False
 
 
 class TestTwoLiveSecrets:
@@ -191,12 +204,12 @@ class TestTwoLiveSecrets:
         if version == "v1":
             del headers[SIGNATURE_V2_HEADER]
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET, PREVIOUS], now=NOW) is True
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET, PREVIOUS], now=NOW) is True
 
     def test_once_the_previous_secret_is_gone_its_calls_are_refused(self):
         headers = signed_headers("PUT", PATH, BODY, NOW, PREVIOUS)
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is False
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=NOW) is False
 
     def test_v1_verify_takes_several_secrets_too(self):
         assert verify(BODY, v1(str(NOW), _expected(NOW, secret=PREVIOUS)), secret=[SECRET, PREVIOUS], now=NOW) is True
@@ -219,7 +232,7 @@ class TestTwoLiveSecrets:
     def test_nothing_verifies_without_any_secret(self):
         headers = signed_headers("PUT", PATH, BODY, NOW, "")
 
-        assert verify_signed("PUT", PATH, BODY, headers, secrets=["", ""], now=NOW) is False
+        assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=["", ""], now=NOW) is False
 
 
 class TestVerifyRequest:
@@ -263,7 +276,7 @@ def test_a_timestamp_of_too_many_digits_is_refused_without_raising(timestamp):
     """``int()`` raises beyond 4300 digits: such a header would be a 500 on every ``/internal`` door."""
     assert verify(BODY, v1(timestamp, _expected(NOW)), secret=SECRET, now=NOW) is False
     headers = {TIMESTAMP_HEADER: timestamp, SIGNATURE_V2_HEADER: _expected_v2(NOW)}
-    assert verify_signed("PUT", PATH, BODY, headers, secrets=[SECRET], now=NOW) is False
+    assert verify_signed(InternalCall("PUT", PATH, BODY, headers), secrets=[SECRET], now=NOW) is False
 
 
 FRESH = str(NOW)

@@ -62,4 +62,17 @@ def test_what_indexnow_last_accepted_is_read_for_one_host_only():
     IndexNowSubmission.objects.create(url="https://erplora.com.evil.test/about/", fingerprint="e" * 64, submitted_at=now)
     IndexNowSubmission.objects.create(url="https://www.erplora.com/en/about/", fingerprint="w" * 64, submitted_at=now)
 
-    assert queries.indexnow_fingerprints("erplora.com") == {"https://erplora.com/en/about/": "a" * 64}
+    assert queries.indexnow_fingerprints("erplora.com", recipe=1) == {"https://erplora.com/en/about/": "a" * 64}
+
+
+def test_a_fingerprint_another_recipe_computed_is_read_as_unknown():
+    now = timezone.now()
+    IndexNowSubmission.objects.create(url="https://erplora.com/en/about/", fingerprint="a" * 64, submitted_at=now)
+    IndexNowSubmission.objects.create(
+        url="https://erplora.com/en/pricing/", fingerprint="p" * 64, recipe=2, submitted_at=now
+    )
+
+    assert queries.indexnow_fingerprints("erplora.com", recipe=2) == {
+        "https://erplora.com/en/about/": None,
+        "https://erplora.com/en/pricing/": "p" * 64,
+    }

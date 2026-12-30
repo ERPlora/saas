@@ -199,6 +199,37 @@ def test_a_row_from_before_the_model_was_kept_says_it_has_none(client, viewer, r
     assert "Sin registrar" in page
 
 
+# --- The mode of the Hub's assistant ---------------------------------------------------------
+
+
+@pytest.fixture
+def two_modes(business):
+    month = queries.usage.month_of(timezone.now())
+    for mode, cost in (("server", "0.12"), ("browser", "0.03")):
+        AssistantUsage.objects.create(hub=business, month=month, model="gpt-large", mode=mode, messages=1, cost_usd=Decimal(cost))
+
+
+def test_the_rows_say_their_mode_and_are_filtered_by_it(client, viewer, two_modes):
+    client.force_login(viewer)
+
+    both = client.get(USAGE).content.decode()
+    page = client.get(USAGE, {"mode__exact": "browser"}).content.decode()
+
+    assert "?mode__exact=browser" in both and "2 assistant usage records" in both
+    assert '<td class="field-mode">API</td>' in both and '<td class="field-mode">Server</td>' in both
+    assert "1 assistant usage record" in page
+    assert "0.03" in page and "0.12" not in page
+
+
+def test_the_modes_read_in_spanish(client, viewer, two_modes):
+    client.force_login(viewer)
+
+    page = client.get(USAGE, HTTP_ACCEPT_LANGUAGE="es").content.decode()
+
+    assert '<td class="field-mode">Servidor</td>' in page
+    assert ">Modo<" in page
+
+
 # --- The provider's cache -----------------------------------------------------------------
 
 

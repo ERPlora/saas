@@ -53,6 +53,13 @@ def test_the_report_reaches_the_support_mailbox_with_the_business(client, intern
     assert "No es verdad" in sent.body and "¿Quién me debe dinero?" in sent.body and ANSWER in sent.body
 
 
+@pytest.mark.parametrize(("said", "mailed"), [({"mode": "browser"}, "browser"), ({"mode": "server"}, "server"), ({}, "server")])
+def test_the_report_says_the_mode_the_answer_was_given_in(client, internal, business, said, mailed):
+    door(client, REPORT, report(business, **said))
+
+    assert f"Mode: {mailed}" in mail.outbox[0].body.splitlines()
+
+
 def test_the_same_answer_reported_twice_mails_once(client, internal, business):
     door(client, REPORT, report(business))
 
@@ -88,8 +95,8 @@ def test_long_texts_are_cut(client, internal, business):
     assert "a" * 4001 not in mail.outbox[0].body
 
 
-@pytest.mark.parametrize("change", [{"reason": "boring"}, {"message_id": ""}, {"answer": ""}])
-def test_a_report_without_its_answer_its_id_or_a_known_reason_is_refused(client, internal, business, change):
+@pytest.mark.parametrize("change", [{"reason": "boring"}, {"mode": "phone"}, {"message_id": ""}, {"answer": ""}])
+def test_a_report_without_its_answer_its_id_or_a_known_reason_or_mode_is_refused(client, internal, business, change):
     response = door(client, REPORT, report(business, **change))
 
     assert (response.status_code, error_code(response)) == (422, "invalid_payload")

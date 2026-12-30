@@ -403,6 +403,22 @@ def test_a_v2_signature_for_another_business_is_unauthorized(client, business, m
     assert error_of(response) == (401, "unauthorized")
 
 
+def test_a_v2_signature_covers_the_query_of_the_upload(client, business):
+    body, path = json.dumps(submission()).encode(), path_of(business.id)
+
+    answers = [
+        client.post(
+            f"{path}?x=1",
+            body,
+            content_type="application/json",
+            headers=signed_headers("POST", signed, body, int(time.time()), SECRET),
+        )
+        for signed in (path, f"{path}?x=1")
+    ]
+
+    assert [answer.status_code for answer in answers] == [401, 201]
+
+
 def test_only_post(client, business):
     response = client.get(path_of(business.id))
 

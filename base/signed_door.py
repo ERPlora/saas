@@ -21,7 +21,7 @@ from django.views.decorators.csrf import csrf_exempt
 from live.errors import OperationError
 from pydantic import BaseModel, ValidationError
 
-from accounts.signing import live_secrets, may_be_signed, verify_signed
+from accounts.signing import InternalCall, live_secrets, may_be_signed, verify_signed
 
 logger = logging.getLogger(__name__)
 
@@ -78,9 +78,7 @@ def _read[Payload: BaseModel](request: HttpRequest, schema: type[Payload], max_b
     raw = request.read(max_bytes + 1)
     if len(raw) > max_bytes:
         raise _too_large(max_bytes)
-    signed = verify_signed(
-        request.method, request.get_full_path(), raw, request.headers, secrets=live_secrets(), now=now, max_age=max_age
-    )
+    signed = verify_signed(InternalCall.of(request, raw), secrets=live_secrets(), now=now, max_age=max_age)
     if not signed:
         raise _unauthorized(request)
     return _parsed(raw, schema)
