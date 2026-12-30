@@ -3,7 +3,7 @@
 A reply is the model's turn and, while it asks for tools, the server's answers (``Storefront``) and another round, up
 to ``MAX_ROUNDS``: what it finally said, every tool it called, the tokens of all its rounds and the time from the
 first request to the last event. A provider's failure, an answer cut by the output limit and a model that never stops
-asking for tools end it with an ``error``. ``ask_all`` asks every case to every model and level, a few at a time,
+asking for tools end it with an ``error``. A ``Session`` asks every case to every model and level, a few at a time,
 and grades each reply; a reply already ``known`` (from an earlier run) is graded again without asking the model.
 """
 
@@ -32,6 +32,15 @@ class Reply:
     rounds: int
     latency_ms: int
     error: str = ""
+
+
+@dataclass(frozen=True)
+class Asker:
+    """A model at a reasoning level, and the client that asks it."""
+
+    model_id: str
+    level: Reasoning
+    provider: Provider
 
 
 @dataclass(frozen=True)
@@ -75,9 +84,7 @@ async def one_round(provider: Provider, request: TurnRequest) -> Round:
 
 
 async def answer(
-    provider: Provider,
-    model_id: str,
-    reasoning: Reasoning,
+    asker: Asker,
     case: Case,
     shop: Storefront,
     *,
@@ -89,8 +96,8 @@ async def answer(
     calls: list[Call] = []
     tokens = Tokens()
     for rounds in range(1, max_rounds + 1):
-        request = TurnRequest(model_id=model_id, messages=messages, tools=shop.tools, system=shop.system(case), max_tokens=MAX_TOKENS, reasoning=reasoning)
-        found = await one_round(provider, request)
+        request = TurnRequest(model_id=asker.model_id, messages=messages, tools=shop.tools, system=shop.system(case), max_tokens=MAX_TOKENS, reasoning=asker.level)
+        found = await one_round(asker.provider, request)
         tokens += found.tokens
         if found.error or not found.asked:
             return Reply(found.text, tuple(calls), tokens, rounds, elapsed(clock, started), found.error)
@@ -102,33 +109,32 @@ async def answer(
     return Reply("", tuple(calls), tokens, max_rounds, elapsed(clock, started), "too_many_rounds")
 
 
-async def ask_all(
-    shop: Storefront,
-    cases: Iterable[Case],
-    askers: Iterable[tuple[str, Reasoning, Provider]],
-    *,
-    concurrency: int,
-    on_reply: Callable[[Result], None] | None = None,
-    known: Mapping[tuple[str, str, str], Reply] | None = None,
-) -> list[Result]:
-    """Every case answered by every ``(model, level, client)``, at most ``concurrency`` at once, graded; in the order of
-    the askers and then of the cases. ``on_reply`` hears each one as it ends. ``known`` holds the replies already had,
-    by ``(model, level, case id)``."""
-    gate = asyncio.Semaphore(concurrency)
-    known = known or {}
+@dataclass
+class Session:
+    """One run of the exam over a business: at most ``concurrency`` replies asked at once, the replies already
+    ``known`` by ``(model, level, case id)``, and ``on_reply``, which hears each one as it ends."""
 
-    async def one(model_id: str, level: Reasoning, provider: Provider, case: Case) -> Result:
-        reply = known.get((model_id, level, case.id))
+    shop: Storefront
+    concurrency: int = 6
+    known: Mapping[tuple[str, str, str], Reply] = field(default_factory=dict)
+    on_reply: Callable[[Result], None] | None = None
+
+    async def ask_all(self, cases: Iterable[Case], askers: Iterable[Asker]) -> list[Result]:
+        """Every case answered by every asker, graded; in the order of the askers and then of the cases."""
+        gate = asyncio.Semaphore(self.concurrency)
+        cases = list(cases)
+        return list(await asyncio.gather(*(self.ask(gate, asker, case) for asker in askers for case in cases)))
+
+    async def ask(self, gate: asyncio.Semaphore, asker: Asker, case: Case) -> Result:
+        reply = self.known.get((asker.model_id, asker.level, case.id))
         if reply is None:
             async with gate:
-                reply = await answer(provider, model_id, level, case, shop)
-        result = Result(model_id, level, case, reply, tuple(grade(case, reply.text, reply.calls, reply.error, shop.allowed(case))))
-        if on_reply is not None:
-            on_reply(result)
+                reply = await answer(asker, case, self.shop)
+        failures = tuple(grade(case, reply.text, reply.calls, reply.error, self.shop.allowed(case)))
+        result = Result(asker.model_id, asker.level, case, reply, failures)
+        if self.on_reply is not None:
+            self.on_reply(result)
         return result
-
-    cases = list(cases)
-    return list(await asyncio.gather(*(one(model_id, level, provider, case) for model_id, level, provider in askers for case in cases)))
 
 
 def tool_call(asked: dict) -> dict:

@@ -21,7 +21,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from assistant.agent_exam import casebook, reach, scorecard
 from assistant.agent_exam.casebook import Call
-from assistant.agent_exam.conversation import MODEL_FAILURES, Reply, Result, ask_all
+from assistant.agent_exam.conversation import MODEL_FAILURES, Asker, Reply, Result, Session
 from assistant.agent_exam.storefront import Storefront
 from assistant.usage_cost import Tokens
 
@@ -53,9 +53,9 @@ class Command(BaseCommand):
         except (reach.MissingKey, reach.MissingPrice) as problem:
             raise CommandError(str(problem)) from None
         usd_per_eur = Decimal(options["usd_per_eur"]) if options["usd_per_eur"] else ecb_usd_per_eur()
-        askers = [(item.model_id, level, clients[item.model_id]) for item in candidates for level in levels if level in item.levels]
-        known = earlier_replies(options["resume"])
-        results = asyncio.run(ask_all(Storefront(exam), cases, askers, concurrency=options["concurrency"], on_reply=self.heard, known=known))
+        askers = [Asker(item.model_id, level, clients[item.model_id]) for item in candidates for level in levels if level in item.levels]
+        session = Session(Storefront(exam), options["concurrency"], earlier_replies(options["resume"]), self.heard)
+        results = asyncio.run(session.ask_all(cases, askers))
         out = Path(options["out"])
         out.mkdir(parents=True, exist_ok=True)
         ran_at = datetime.now(UTC).isoformat(timespec="seconds")

@@ -21,8 +21,8 @@ def case(case_id: str, kind: str) -> Case:
     return Case(id=case_id, business="b", kind=kind, customer="c", messages=(), expect={})
 
 
-def result(model: str, level: str, case_id: str, kind: str, failures=(), *, tokens=Tokens(input=1000, output=100), ms=1000, error="") -> Result:
-    reply = Reply(text="ok", calls=(), tokens=tokens, rounds=1, latency_ms=ms, error=error)
+def result(model: str, level: str, case_id: str, kind: str, failures=(), *, tokens=None, ms=1000, error="") -> Result:
+    reply = Reply(text="ok", calls=(), tokens=tokens or Tokens(input=1000, output=100), rounds=1, latency_ms=ms, error=error)
     return Result(model_id=model, level=level, case=case(case_id, kind), reply=reply, failures=tuple(failures))
 
 

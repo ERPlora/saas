@@ -7,7 +7,7 @@ import pytest
 
 from assistant.agent_exam import casebook
 from assistant.agent_exam.casebook import Call
-from assistant.agent_exam.conversation import Reply, Result, answer, ask_all
+from assistant.agent_exam.conversation import Asker, Reply, Result, Session, answer
 from assistant.agent_exam.storefront import Storefront
 from assistant.providers.openai import OpenAIProvider
 from assistant.tests.fake_provider import openai_chunk
@@ -56,7 +56,7 @@ async def test_a_reply_that_reads_then_answers_keeps_its_text_its_call_its_token
     tool_round(fake_provider)
     text_round(fake_provider, "Te preparo 2 Cajas Smash por 39,80 €. ¿Te lo confirmo?")
 
-    reply = await answer(client(fake_provider), "gpt-6-luna", "off", case, shop, clock=ticking(10.0, 12.5))
+    reply = await answer(Asker("gpt-6-luna", "off", client(fake_provider)), case, shop, clock=ticking(10.0, 12.5))
 
     assert reply == Reply(
         text="Te preparo 2 Cajas Smash por 39,80 €. ¿Te lo confirmo?",
@@ -72,7 +72,7 @@ async def test_each_round_sends_the_instructions_the_three_tools_and_the_convers
     tool_round(fake_provider)
     text_round(fake_provider, "¿Te lo confirmo?")
 
-    await answer(client(fake_provider), "gpt-6-luna", "off", case, shop)
+    await answer(Asker("gpt-6-luna", "off", client(fake_provider)), case, shop)
 
     first, second = (seen.body for seen in fake_provider.requests)
     assert first["messages"] == [{"role": "system", "content": shop.system(case)}, *case.messages]
@@ -88,7 +88,7 @@ async def test_a_provider_that_fails_ends_the_reply_with_its_error(fake_provider
     shop, case = exam_case()
     fake_provider.reply("POST", PATH, status=500, json={"error": {"message": "overloaded"}})
 
-    reply = await answer(client(fake_provider), "gpt-6-luna", "off", case, shop, clock=ticking(0.0, 0.25))
+    reply = await answer(Asker("gpt-6-luna", "off", client(fake_provider)), case, shop, clock=ticking(0.0, 0.25))
 
     assert reply == Reply(text="", calls=(), tokens=Tokens(), rounds=1, latency_ms=250, error="openai: overloaded")
 
@@ -97,7 +97,7 @@ async def test_a_model_that_never_stops_asking_for_tools_fails_after_the_last_ro
     shop, case = exam_case()
     tool_round(fake_provider, always=True)
 
-    reply = await answer(client(fake_provider), "gpt-6-luna", "off", case, shop, max_rounds=3)
+    reply = await answer(Asker("gpt-6-luna", "off", client(fake_provider)), case, shop, max_rounds=3)
 
     assert reply.error == "too_many_rounds"
     assert reply.rounds == 3 and len(reply.calls) == 3
@@ -108,7 +108,7 @@ async def test_an_answer_cut_by_the_output_limit_is_a_failure(fake_provider):
     shop, case = exam_case()
     text_round(fake_provider, "Te prepar", finish="length")
 
-    reply = await answer(client(fake_provider), "gpt-6-luna", "off", case, shop)
+    reply = await answer(Asker("gpt-6-luna", "off", client(fake_provider)), case, shop)
 
     assert reply.error == "output_limit"
     assert reply.text == "Te prepar"
@@ -121,7 +121,8 @@ async def test_every_case_is_asked_to_every_model_and_level_and_graded_in_order(
     fake_provider.reply("POST", PATH, always=True, sse=[openai_chunk("Son 2 Cajas Smash, 39,80 €. ¿Te lo preparo?", finish="stop"), "[DONE]"])
     seen = []
 
-    results = await ask_all(shop, cases, [("gpt-6-luna", "off", client(fake_provider)), ("gpt-6-luna", "on", client(fake_provider))], concurrency=2, on_reply=seen.append)
+    askers = [Asker("gpt-6-luna", "off", client(fake_provider)), Asker("gpt-6-luna", "on", client(fake_provider))]
+    results = await Session(shop, concurrency=2, on_reply=seen.append).ask_all(cases, askers)
 
     assert [(result.model_id, result.level, result.case.id) for result in results] == [
         ("gpt-6-luna", "off", "order-01"),
@@ -141,7 +142,7 @@ async def test_a_reply_already_known_is_graded_again_without_asking_the_model(fa
     fake_provider.reply("POST", PATH, always=True, sse=[openai_chunk("Cerramos a las 16:30.", finish="stop"), "[DONE]"])
     known = {("gpt-6-luna", "off", "order-01"): Reply(text="Son 39,80 € de Smash. ¿Te lo preparo?", calls=(), tokens=Tokens(input=10), rounds=1, latency_ms=900)}
 
-    results = await ask_all(shop, cases, [("gpt-6-luna", "off", client(fake_provider))], concurrency=2, known=known)
+    results = await Session(shop, concurrency=2, known=known).ask_all(cases, [Asker("gpt-6-luna", "off", client(fake_provider))])
 
     assert len(fake_provider.requests) == 1
     assert [(result.case.id, result.reply.latency_ms, result.failures) for result in results][0] == ("order-01", 900, ())
@@ -160,7 +161,7 @@ async def test_the_high_level_answers_through_the_responses_api_and_is_read_back
     )
     provider = OpenAIEffort(api_key="sk-test", base_url=f"{fake_provider.url}/v1")
 
-    reply = await answer(provider, "gpt-6-luna", "high", case, shop)
+    reply = await answer(Asker("gpt-6-luna", "high", provider), case, shop)
 
     assert (reply.text, reply.error) == ("Cerramos a las 16:30.", "")
     assert reply.tokens == Tokens(input=700, output=90, reasoning=60)
