@@ -37,6 +37,16 @@ async def test_a_turn_goes_in_openai_format(fake_provider):
     assert sent.body["max_tokens"] == 4096
 
 
+
+async def test_the_usage_counts_what_deepseeks_cache_read_once(fake_provider):
+    """DeepSeek says the cache hits twice, in its own field and in OpenAI's: they are the same tokens."""
+    usage = {"prompt_tokens": 900, "completion_tokens": 7, "prompt_tokens_details": {"cached_tokens": 640}, "prompt_cache_hit_tokens": 640, "prompt_cache_miss_tokens": 260}
+    fake_provider.reply("POST", "/chat/completions", sse=[openai_chunk("Hola", finish="stop"), openai_chunk(usage=usage), "[DONE]"])
+
+    events = [e async for e in client(fake_provider).stream_turn(TurnRequest(model_id="deepseek-chat", messages=[{"role": "user", "content": "Hi"}]))]
+
+    assert ("usage", {"input_tokens": 900, "output_tokens": 7, "cache_read_tokens": 640}) in [(e.type, e.payload) for e in events]
+
 async def test_every_model_it_lists_is_a_chat_model(fake_provider):
     fake_provider.reply("GET", "/models", json={"data": [{"id": "deepseek-reasoner"}, {"id": "deepseek-chat"}]})
 

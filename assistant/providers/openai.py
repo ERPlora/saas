@@ -83,11 +83,14 @@ class Answer:
 
 
 def counts(usage: dict) -> dict[str, int]:
-    """The ``usage`` event: all of the input, the output and, of it, what the model thought, when the API says it."""
+    """The ``usage`` event: all of the input and, of it, what the provider's cache read; the output and, of it, what the
+    model thought; each part when the API says it."""
     counted = {"input_tokens": int(usage.get("prompt_tokens") or 0), "output_tokens": int(usage.get("completion_tokens") or 0)}
-    reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
-    if reasoning is not None:
-        counted["reasoning_tokens"] = int(reasoning)
+    said = {
+        "cache_read_tokens": (usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
+        "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+    }
+    counted.update({name: int(value) for name, value in said.items() if value is not None})
     return counted
 
 

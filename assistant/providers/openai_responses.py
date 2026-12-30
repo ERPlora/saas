@@ -92,9 +92,14 @@ def ending(response: dict) -> tuple[list[dict[str, str]], dict[str, int] | None,
 
 
 def counts(usage: dict) -> dict[str, int]:
-    """The ``usage`` event: all of the input, the output and, of it, what the model thought."""
+    """The ``usage`` event: all of the input and, of it, what the provider's cache read when it says it; the output and,
+    of it, what the model thought."""
     reasoning = (usage.get("output_tokens_details") or {}).get("reasoning_tokens") or 0
-    return {"input_tokens": int(usage.get("input_tokens") or 0), "output_tokens": int(usage.get("output_tokens") or 0), "reasoning_tokens": int(reasoning)}
+    counted = {"input_tokens": int(usage.get("input_tokens") or 0), "output_tokens": int(usage.get("output_tokens") or 0), "reasoning_tokens": int(reasoning)}
+    cached = (usage.get("input_tokens_details") or {}).get("cached_tokens")
+    if cached is not None:
+        counted["cache_read_tokens"] = int(cached)
+    return counted
 
 
 async def events(response: httpx.Response, kind: str, api_key: str) -> AsyncIterator[ProviderEvent]:
