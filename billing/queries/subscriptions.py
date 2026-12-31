@@ -15,7 +15,6 @@ from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import AI, INTERNAL, operation
 
-from apps import queries as app_queries
 from base.ordering import order_for
 from apps.models import Module
 from billing import discount_terms, stripe_payments, stripe_service, vat
@@ -24,6 +23,7 @@ from billing.money import from_cents, to_cents
 from billing.payer import Payer
 from billing.queries import who_pays
 from billing.queries.invoices import CARD_CACHE_SECONDS, _billing_account, _owned_hub_ids
+from billing.queries.module_cards import module_cards
 from billing.queries.promo_codes import discount_out
 from billing.queries.subscription_status import status_of
 from billing.queries.tax import _vat_status_on_file, payer_of
@@ -273,8 +273,8 @@ def subscription_list(ctx: OperationContext, data: SubscriptionListIn) -> dict:
 
 
 def _named_modules(rows: list[dict], slugs: set[str], language: str) -> list[dict]:
-    """The rows with each module named as its app is in ``language``; one the catalog no longer has, by its slug."""
-    cards = app_queries.cards_of(sorted(slugs), language)
+    """The rows with each module named in ``language`` (its app's or its agent level's name); an unknown one, by slug."""
+    cards = module_cards(sorted(slugs), language)
     for module in (module for row in rows for module in row["modules"]):
         module["name"] = cards[module["slug"]]["name"] if module["slug"] in cards else module["slug"]
     return rows
@@ -467,7 +467,7 @@ def plan_cancel_preview(ctx: OperationContext, params: HubIn) -> dict:
     language = ctx.language or settings.LANGUAGE_CODE
     with translation.override(language):
         live_slugs = sorted(item.module_slug for item in subscription.items.all() if item.is_live(now))
-        cards = app_queries.cards_of(live_slugs, language)
+        cards = module_cards(live_slugs, language)
         names = sorted(cards[slug]["name"] if slug in cards else slug for slug in live_slugs)
         free = plan_catalog.free_plan()
         owed = (

@@ -147,3 +147,24 @@ msgstr "No hay ninguna app «%(id)s» en el catálogo."
 #, python-format
 msgid "The app “%(id)s” has no documentation yet."
 msgstr "La app «%(id)s» aún no tiene documentación."
+
+#: admin.py
+#, python-format
+msgid "%(count)s business that bought it gets the change within 15 minutes."
+msgid_plural "%(count)s businesses that bought it get the change within 15 minutes."
+msgstr[0] "%(count)s negocio que lo compró recibe el cambio en los próximos 15 minutos."
+msgstr[1] "%(count)s negocios que lo compraron reciben el cambio en los próximos 15 minutos."
+
+#: models.py
+msgid "agent replies a month"
+msgstr "respuestas del agente al mes"
+
+#: models.py
+msgid ""
+"Above 0, this is a capacity level of the agent, not an app: the business "
+"gets these replies a month instead of its plan's when they are more. 0 = an "
+"app."
+msgstr ""
+"Por encima de 0, es un nivel de capacidad del agente, no una app: el negocio "
+"tiene estas respuestas al mes en lugar de las de su plan cuando son más. 0 = "
+"una app."

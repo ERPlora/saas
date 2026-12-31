@@ -189,6 +189,32 @@ def _require_module_not_owned(subscription: Subscription | None, slug: str) -> N
         raise Conflict(
             _("This business already has this module."), code="billing.module_owned"
         )
+    _require_level_fits(subscription, slug)
+
+
+def _require_level_fits(subscription: Subscription | None, slug: str) -> None:
+    """A capacity level of the agent replaces the plan's replies: one the plan already reaches buys nothing, and a
+    business has one level at a time (another one is bought once the one it has is cancelled)."""
+    level = Module.objects.filter(slug=slug, agent_replies_per_month__gt=0).first()
+    if level is None or subscription is None:
+        return
+    if level.agent_replies_per_month <= subscription.effective_plan(timezone.now()).agent_replies_per_month:
+        raise Conflict(
+            _("The plan of this business already includes this many agent replies a month."),
+            code="billing.agent_level_included",
+        )
+    levels = Module.objects.filter(agent_replies_per_month__gt=0).values("slug")
+    renewing = SubscriptionItem.objects.filter(
+        subscription=subscription,
+        source=SubscriptionItem.Source.PURCHASE,
+        valid_until__isnull=True,
+        module_slug__in=levels,
+    )
+    if renewing.exists():
+        raise Conflict(
+            _("This business already has a level of the agent: cancel it before buying another one."),
+            code="billing.agent_level_owned",
+        )
 
 
 def _renewing_modules_net(subscription: Subscription, interval: str) -> Decimal:

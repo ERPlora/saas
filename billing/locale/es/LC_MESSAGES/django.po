@@ -2529,3 +2529,30 @@ msgstr "Número de seguimiento"
 #, python-format
 msgid "Until %(date)s"
 msgstr "Hasta el %(date)s"
+
+#: queries/module_cards.py
+#, python-format
+msgid "Agent: %(count)s reply a month"
+msgid_plural "Agent: %(count)s replies a month"
+msgstr[0] "Agente: %(count)s respuesta al mes"
+msgstr[1] "Agente: %(count)s respuestas al mes"
+
+#: queries/module_cards.py
+msgid ""
+"More replies a month for the agent than your plan includes. They replace the "
+"plan's."
+msgstr ""
+"Más respuestas al mes para el agente de las que incluye tu plan. Sustituyen a "
+"las del plan."
+
+#: services/stripe_sales.py
+msgid ""
+"The plan of this business already includes this many agent replies a month."
+msgstr "El plan de este negocio ya incluye estas respuestas del agente al mes."
+
+#: services/stripe_sales.py
+msgid ""
+"This business already has a level of the agent: cancel it before buying "
+"another one."
+msgstr ""
+"Este negocio ya tiene un nivel del agente: cancélalo antes de comprar otro."
