@@ -7,9 +7,11 @@ from django.db.models import Case, IntegerField, Value, When
 from django.utils import timezone
 
 from fiscal.queries import snapshot_block as verifactu_representation
+from apps.models import Module
 from hubs.models import CustomDomain, Hub, HubMember, Plan, Subscription
 from hubs.models.subscriptions import grace_end
 from hubs.queries.access_control import RANK
+from hubs.queries.agent_capacity import replies_per_month
 from hubs.queries.hub_usage import storage_limit_bytes
 from hubs.queries.plan_catalog import _effective_plan
 
@@ -71,15 +73,20 @@ def hub_snapshot(hub_id: UUID) -> dict[str, Any]:
         .first()
     )
     plan = _effective_plan(subscription, now)
+    levels = set(Module.objects.filter(agent_replies_per_month__gt=0).values_list("slug", flat=True))
     items = (
-        [item for item in subscription.items.order_by("module_slug") if item.is_live(now)]
+        [
+            item
+            for item in subscription.items.order_by("module_slug")
+            if item.is_live(now) and item.module_slug not in levels
+        ]
         if subscription
         else []
     )
     return {
         **of_any_business,
         "status": SNAPSHOT_STATUS.get(hub.status, "suspended"),
-        "plan": _snapshot_plan(plan),
+        "plan": _snapshot_plan(plan, replies_per_month(subscription, plan, now)),
         "modules": [
             {
                 "id": item.module_slug,
@@ -140,7 +147,8 @@ def _snapshot_deadline(hub: Hub, subscription: Subscription | None) -> dict[str,
 
 #: The plan's fields its businesses' snapshots carry (``plan`` of the snapshot): changing one in the admin owes the
 #: Hub a newer snapshot of every business on the plan (``services.subscription_sync.owe_plan_rights``). The monthly
-#: assistant messages and the agent's monthly replies are two quotas apart: 0 = none. ``max_apps`` is how many modules the business may choose to turn on, which
+#: assistant messages and the agent's monthly replies are two quotas apart: 0 = none. The agent's replies are the
+#: business's: the plan's, or the capacity level it bought when bigger (``agent_capacity``). ``max_apps`` is how many modules the business may choose to turn on, which
 #: the Hub checks when it turns one on: 0 = no limit.
 SNAPSHOT_PLAN_FIELDS = (
     "slug",
@@ -155,11 +163,12 @@ SNAPSHOT_PLAN_FIELDS = (
 )
 
 
-def _snapshot_plan(plan: Plan | None) -> dict[str, Any] | None:
+def _snapshot_plan(plan: Plan | None, agent_replies: int) -> dict[str, Any] | None:
     if plan is None:
         return None
     # The space for files its tier includes (the Hub's «Space»): from ``included_level``, already
     # a field above, so a change of tier owes the newer snapshot.
     return {field: getattr(plan, field) for field in SNAPSHOT_PLAN_FIELDS} | {
-        "max_storage_bytes": storage_limit_bytes(plan)
+        "max_storage_bytes": storage_limit_bytes(plan),
+        "agent_replies_per_month": agent_replies,
     }
