@@ -22,7 +22,7 @@
   {% include "public/partials/page_hero.html" with hero_compact=True %}
 {% endblock %}
 
-{% block updated %}{% trans "December 20, 2026" %}{% endblock %}
+{% block updated %}{% trans "December 31, 2026" %}{% endblock %}
 
 {% block legal_text %}
 
@@ -80,8 +80,7 @@
           <li><strong>{% trans "Amazon Web Services EMEA SARL (Luxembourg) — Ireland region, eu-west-1:" %}</strong> {% trans "hosting, database, backups, storage, observability, network edge, DNS, and DDoS protection. Data hosted in data centers in Ireland, within the European Union." %}</li>
           <li><strong>{% trans "OVH Hispano S.L. (Spain) — OVHcloud email:" %}</strong> {% trans "sending the service's email and hosting the erplora.com mailboxes. Processing takes place in the European Union." %}</li>
           <li><strong>{% trans "Stripe Payments Europe Ltd. (Irish):" %}</strong> {% trans "payment processing. Does NOT receive the customer's ERP data, only billing data." %}</li>
-          <li><strong>{% trans "Anthropic Ireland, Limited (Ireland) — Anthropic API:" %}</strong> {% trans "provider of the language model the AI assistant uses BY DEFAULT. Processing may take place outside the European Economic Area (section 6). Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, to provide the contracted service (Art. 6.1.b GDPR), under the data processing addendum that is part of its commercial terms." %}</li>
-          <li><strong>{% trans "Alibaba (Netherlands) B.V. (Netherlands) — Alibaba Cloud Model Studio, Germany (Frankfurt) region:" %}</strong> {% trans "BACKUP language model provider, used only if the default one is unavailable. Processing takes place in the European Union, under a Data Processing Addendum incorporating EU Standard Contractual Clauses." %}</li>
+          <li><strong>{% trans "Language model providers:" %}</strong> {% trans "they make the assistant and the agent work. Among the best-known general-purpose models on the market we choose those that do best in our tests, and we change them when others do better, so this list is open. When we use models such as Qwen, DeepSeek or GLM, we run them on Alibaba's servers in Germany (Alibaba (Netherlands) B.V., Alibaba Cloud Model Studio, Frankfurt region), and the processing takes place in the European Union. With the other models, it may take place outside the European Economic Area (section 6). Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, or when the agent works for your business, also in the steps an automation hands it, to provide the contracted service (Art. 6.1.b GDPR), under the data processing agreements that are part of their commercial terms." %} {% trans "You can ask us for the current list at" %} <a href="mailto:privacy@erplora.com" class="text-primary">privacy@erplora.com</a>.</li>
         </ul>
 
         <p><strong>{% trans "Another recipient: the web search of the AI assistant" %}</strong></p>
@@ -96,9 +95,10 @@
 
         <p><strong>{% trans "What the AI assistant does — and does not — receive" %}</strong></p>
         <ul>
-          <li>{% blocktrans trimmed %}The assistant is OPTIONAL: it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com, and until then nothing is sent to any of these providers. A plan without assistant messages sends no question to the model.{% endblocktrans %}</li>
+          <li>{% blocktrans trimmed %}The assistant is OPTIONAL: it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com, and until then nothing is sent to any of these providers, unless the agent works for your business. A plan without assistant messages sends no question to the model.{% endblocktrans %}</li>
+          <li>{% blocktrans trimmed %}When the agent works for your business, it answers with nobody in front: the messages your customers send you on WhatsApp and the data needed to answer them (your menu, your free slots and that customer's appointments, bookings and orders) are sent to those providers to write the reply. When an automation hands it a step, the data of that step are sent too. We do it on behalf of your business, which is the controller of that data, and you can switch it off whenever you want.{% endblocktrans %}</li>
           <li>{% blocktrans trimmed %}Your hub database is never replicated or copied, neither to ERPlora nor to the model provider. The model holds no standing access to it and cannot query it on its own.{% endblocktrans %}</li>
-          <li>{% blocktrans trimmed %}The model receives only your message, any document you attach to it, and the result of the specific query each question requires. If you ask about today's sales, your hub runs that query locally and hands over only that result — there is no dump of your catalogue, your sales history or your customer file.{% endblocktrans %}</li>
+          <li>{% blocktrans trimmed %}The models have no access to your database nor to the data stored in your business. They are called through a gateway of our own and receive nothing more than what is part of each conversation: what the person or the customer writes and the files they attach; the instructions of the task, with the basic data and settings of your business that it needs; what the open screen shows, when the assistant works on it; and the specific data needed to answer that request, for example your free slots or that customer's appointments, bookings and orders. If you ask about today's sales, your hub runs that query and hands over only that result — there is no dump of your catalogue, your sales history or your customer file.{% endblocktrans %}</li>
           <li>{% blocktrans trimmed %}We do not store the content of the conversation: the platform acts as a stateless gateway between your hub and the provider. We only record a message counter and token consumption, for billing.{% endblocktrans %}</li>
           <li>{% blocktrans trimmed %}Web search: the model searches the public web only when a question needs it, and the query leaves for Brave Search from our servers. The model is told that a query carries only what is being looked for, with no personal data and nothing of your business or its customers. That is a rule given to the model, not a guarantee: the model writes the query from the conversation, so do not ask it to search the web for anyone's personal data. Neither your hub nor ERPlora keeps the queries or their results: they live in the memory of that turn and reach only the model. An automation never searches.{% endblocktrans %}</li>
           <li>{% trans "None of the processors above uses the data to train their models, under the API terms of service applicable to us." %}</li>
@@ -107,17 +107,16 @@
         <h2>{% trans "6. International transfers" %}</h2>
         <p>
           {% blocktrans trimmed %}
-          The language model the AI assistant uses by default is Anthropic's. By default Anthropic may route
-          the queries to select countries in the United States, Europe, Asia and Australia, and it stores the
-          data in the United States, so they are transferred outside the EEA, under the Standard Contractual
-          Clauses (modules two and three) that its data processing addendum incorporates.
+          Some of the providers of the language models that the assistant and the agent use may process the
+          data outside the EEA, also in the United States, so they are transferred outside the EEA under the
+          Standard Contractual Clauses that their data processing agreements incorporate.
           {% endblocktrans %}
         </p>
         <p>
           {% blocktrans trimmed %}
-          The backup language model is served from Alibaba Cloud Model Studio's Germany (Frankfurt) region, on
-          a workspace whose deployment scope is restricted to the European Union: its queries are processed
-          inside the EU and are NOT transferred to China.
+          Models such as Qwen, DeepSeek or GLM are served from Alibaba Cloud Model Studio's Germany (Frankfurt)
+          region, on a workspace whose deployment scope is restricted to the European Union: their queries are
+          processed inside the EU and are NOT transferred to China.
           {% endblocktrans %}
         </p>
         <p>

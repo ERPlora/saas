@@ -733,20 +733,12 @@ msgstr ""
 "facturación."
 
 #: templates/public/legal/privacy.html
-msgid ""
-"Alibaba (Netherlands) B.V. (Netherlands) — Alibaba Cloud Model Studio, "
-"Germany (Frankfurt) region:"
-msgstr ""
-"Alibaba (Netherlands) B.V. (Países Bajos) — Alibaba Cloud Model Studio, "
-"región Alemania (Fráncfort):"
-
-#: templates/public/legal/privacy.html
 msgid "What the AI assistant does — and does not — receive"
 msgstr "Qué recibe —y qué no recibe— el asistente IA"
 
 #: templates/public/legal/privacy.html
-msgid "The assistant is OPTIONAL: it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com, and until then nothing is sent to any of these providers. A plan without assistant messages sends no question to the model."
-msgstr "El asistente es OPCIONAL: solo se usa cuando alguien envía un mensaje al asistente de tu hub o al del panel de tu cuenta en erplora.com, y hasta entonces no se envía nada a ninguno de estos proveedores. Un plan sin mensajes del asistente no envía ninguna pregunta al modelo."
+msgid "The assistant is OPTIONAL: it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com, and until then nothing is sent to any of these providers, unless the agent works for your business. A plan without assistant messages sends no question to the model."
+msgstr "El asistente es OPCIONAL: solo se usa cuando alguien envía un mensaje al asistente de tu hub o al del panel de tu cuenta en erplora.com, y hasta entonces no se envía nada a ninguno de estos proveedores, salvo que el agente trabaje para tu negocio. Un plan sin mensajes del asistente no envía ninguna pregunta al modelo."
 
 #: templates/public/legal/privacy.html
 msgid ""
@@ -757,20 +749,6 @@ msgstr ""
 "La base de datos de tu hub no se replica ni se copia en ningún momento, ni a "
 "ERPlora ni al proveedor del modelo. El modelo no tiene acceso permanente a "
 "ella ni puede consultarla por su cuenta."
-
-#: templates/public/legal/privacy.html
-msgid ""
-"The model receives only your message, any document you attach to it, and the "
-"result of the specific query each question requires. If you ask about "
-"today's sales, your hub runs that query locally and hands over only that "
-"result — there is no dump of your catalogue, your sales history or your "
-"customer file."
-msgstr ""
-"El modelo recibe únicamente tu mensaje, los documentos que le adjuntes y el "
-"resultado de la consulta concreta que requiere cada pregunta. Si preguntas "
-"por las ventas de hoy, tu hub ejecuta esa consulta en local y le entrega "
-"solo ese resultado: no hay volcado de tu catálogo, de tu histórico de ventas "
-"ni de tu fichero de clientes."
 
 #: templates/public/legal/privacy.html
 msgid ""
@@ -3829,21 +3807,6 @@ msgstr "Alta en pausa por mantenimiento"
 msgid "Your demo will be ready in a few minutes. We will keep checking automatically."
 msgstr "Tu demo estará lista en unos minutos. Seguiremos comprobándolo automáticamente."
 
-msgid "Anthropic Ireland, Limited (Ireland) — Anthropic API:"
-msgstr "Anthropic Ireland, Limited (Irlanda) — API de Anthropic:"
-
-msgid "provider of the language model the AI assistant uses BY DEFAULT. Processing may take place outside the European Economic Area (section 6). Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, to provide the contracted service (Art. 6.1.b GDPR), under the data processing addendum that is part of its commercial terms."
-msgstr "proveedor del modelo de lenguaje que el asistente IA usa POR DEFECTO. El tratamiento puede realizarse fuera del Espacio Económico Europeo (apartado 6). Usado ÚNICAMENTE cuando alguien usa el asistente de tu hub o el del panel de tu cuenta en erplora.com, para prestar el servicio contratado (Art. 6.1.b RGPD), al amparo del acuerdo de tratamiento de datos que forma parte de sus condiciones comerciales."
-
-msgid "BACKUP language model provider, used only if the default one is unavailable. Processing takes place in the European Union, under a Data Processing Addendum incorporating EU Standard Contractual Clauses."
-msgstr "proveedor del modelo de lenguaje de RESPALDO, usado solo si el de por defecto no está disponible. El tratamiento se realiza en la Unión Europea, al amparo de un acuerdo de tratamiento de datos con Cláusulas Contractuales Tipo de la UE."
-
-msgid "The language model the AI assistant uses by default is Anthropic's. By default Anthropic may route the queries to select countries in the United States, Europe, Asia and Australia, and it stores the data in the United States, so they are transferred outside the EEA, under the Standard Contractual Clauses (modules two and three) that its data processing addendum incorporates."
-msgstr "El modelo de lenguaje que el asistente IA usa por defecto es el de Anthropic. Por defecto, Anthropic puede encaminar las consultas a países concretos de Estados Unidos, Europa, Asia y Australia, y guarda los datos en Estados Unidos, así que se transfieren fuera del EEE, amparadas en las Cláusulas Contractuales Tipo (módulos dos y tres) que incorpora su acuerdo de tratamiento de datos."
-
-msgid "The backup language model is served from Alibaba Cloud Model Studio's Germany (Frankfurt) region, on a workspace whose deployment scope is restricted to the European Union: its queries are processed inside the EU and are NOT transferred to China."
-msgstr "El modelo de lenguaje de respaldo se sirve desde la región Alemania (Fráncfort) de Alibaba Cloud Model Studio, en un workspace cuyo ámbito de despliegue está restringido a la Unión Europea: sus consultas se procesan dentro de la UE y no se transfieren a China."
-
 msgid "The language model's transfer is carried out under Standard Contractual Clauses (SCCs) approved by the European Commission (EU Decision 2021/914). The customer may request a copy of the SCCs at"
 msgstr "La transferencia del modelo de lenguaje se realiza amparada en Cláusulas Contractuales Tipo (CCT) aprobadas por la Comisión Europea (Decisión UE 2021/914). El cliente puede pedir una copia de las CCT a"
 
@@ -4435,3 +4398,27 @@ msgstr[1] "%(count)s respuestas al mes"
 msgctxt "between the last two of a list"
 msgid "or"
 msgstr "o"
+
+msgid "December 31, 2026"
+msgstr "31 de diciembre de 2026"
+
+msgid "Language model providers:"
+msgstr "Proveedores de modelos de lenguaje:"
+
+msgid "they make the assistant and the agent work. Among the best-known general-purpose models on the market we choose those that do best in our tests, and we change them when others do better, so this list is open. When we use models such as Qwen, DeepSeek or GLM, we run them on Alibaba's servers in Germany (Alibaba (Netherlands) B.V., Alibaba Cloud Model Studio, Frankfurt region), and the processing takes place in the European Union. With the other models, it may take place outside the European Economic Area (section 6). Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, or when the agent works for your business, also in the steps an automation hands it, to provide the contracted service (Art. 6.1.b GDPR), under the data processing agreements that are part of their commercial terms."
+msgstr "con ellos funcionan el asistente y el agente. Entre los modelos de uso general más conocidos del mercado elegimos los que mejor resultado dan en nuestras pruebas, y los cambiamos cuando otros los superan: por eso esta lista es abierta. Cuando usamos modelos como Qwen, DeepSeek o GLM, lo hacemos desde los servidores de Alibaba en Alemania (Alibaba (Netherlands) B.V., Alibaba Cloud Model Studio, región de Fráncfort), y el tratamiento se realiza en la Unión Europea. Con los demás modelos, puede realizarse fuera del Espacio Económico Europeo (apartado 6). Usados ÚNICAMENTE cuando alguien usa el asistente de tu hub o el del panel de tu cuenta en erplora.com, o cuando el agente trabaja para tu negocio, también en los pasos que le encarga una automatización, para prestar el servicio contratado (Art. 6.1.b RGPD), al amparo de los acuerdos de tratamiento de datos que forman parte de sus condiciones comerciales."
+
+msgid "You can ask us for the current list at"
+msgstr "Puedes pedirnos la lista vigente en"
+
+msgid "The models have no access to your database nor to the data stored in your business. They are called through a gateway of our own and receive nothing more than what is part of each conversation: what the person or the customer writes and the files they attach; the instructions of the task, with the basic data and settings of your business that it needs; what the open screen shows, when the assistant works on it; and the specific data needed to answer that request, for example your free slots or that customer's appointments, bookings and orders. If you ask about today's sales, your hub runs that query and hands over only that result — there is no dump of your catalogue, your sales history or your customer file."
+msgstr "Los modelos no tienen acceso a tu base de datos ni a los datos almacenados de tu negocio. Se llaman a través de una pasarela propia y no reciben nada más que lo que forma parte de cada conversación: lo que escribe la persona o el cliente y los archivos que adjunta; las instrucciones de la tarea, con los datos básicos y los ajustes de tu negocio que necesita; lo que enseña la pantalla abierta, cuando el asistente trabaja en ella; y los datos concretos que hacen falta para contestar esa petición, por ejemplo tus huecos libres o las citas, reservas y pedidos de ese cliente. Si preguntas por las ventas de hoy, tu hub hace esa consulta y entrega solo ese resultado: no hay volcado de tu catálogo, de tu histórico de ventas ni de tu fichero de clientes."
+
+msgid "When the agent works for your business, it answers with nobody in front: the messages your customers send you on WhatsApp and the data needed to answer them (your menu, your free slots and that customer's appointments, bookings and orders) are sent to those providers to write the reply. When an automation hands it a step, the data of that step are sent too. We do it on behalf of your business, which is the controller of that data, and you can switch it off whenever you want."
+msgstr "Cuando el agente trabaja para tu negocio, contesta sin nadie delante: los mensajes que tus clientes te escriben por WhatsApp y los datos necesarios para contestarlos (tu carta, tus huecos libres y las citas, reservas y pedidos de ese cliente) se envían a esos proveedores para generar la respuesta. Cuando una automatización le encarga un paso, se envían también los datos de ese paso. Lo hacemos por cuenta de tu negocio, que es el responsable de esos datos, y puedes apagarlo cuando quieras."
+
+msgid "Some of the providers of the language models that the assistant and the agent use may process the data outside the EEA, also in the United States, so they are transferred outside the EEA under the Standard Contractual Clauses that their data processing agreements incorporate."
+msgstr "Algunos de los proveedores de los modelos de lenguaje que usan el asistente y el agente pueden tratar los datos fuera del EEE, también en Estados Unidos, así que se transfieren fuera del EEE amparados en las Cláusulas Contractuales Tipo que incorporan sus acuerdos de tratamiento de datos."
+
+msgid "Models such as Qwen, DeepSeek or GLM are served from Alibaba Cloud Model Studio's Germany (Frankfurt) region, on a workspace whose deployment scope is restricted to the European Union: their queries are processed inside the EU and are NOT transferred to China."
+msgstr "Los modelos como Qwen, DeepSeek o GLM se sirven desde la región Alemania (Fráncfort) de Alibaba Cloud Model Studio, en un workspace cuyo ámbito de despliegue está restringido a la Unión Europea: sus consultas se procesan dentro de la UE y NO se transfieren a China."
