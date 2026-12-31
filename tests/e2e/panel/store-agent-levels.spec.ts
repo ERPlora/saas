@@ -13,7 +13,7 @@ import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
 import { settled, shot, toast } from './screen';
 import { signIn } from './session';
-import { gotoWithCharge } from './stripe';
+import { answerCheckoutConfirm, gotoWithCharge } from './stripe';
 
 const STORE = qaAccount('STORE', panelAccount('store'));
 /** The three sizes every screen of the panel is looked at in: desktop, tablet and a small phone. */
@@ -94,12 +94,8 @@ test.describe('store: the agent’s capacity levels', () => {
     const errors = watchPageErrors(page);
     const bakery = await businessIdOf(page.request, BAKERY);
     await gotoWithCharge(page, `/dashboard/store/modules?business=${bakery}`, 3871, 672);
-    const confirmed: unknown[] = [];
-    await page.route('**/api/billing/checkout/confirm', async (route) => {
-      confirmed.push(route.request().postDataJSON());
-      await route.fulfill({
-        json: { hub_id: bakery, plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: false, current_period_end: null, trial_end: null, modules: [{ slug: 'agent_5000', source: 'purchase', valid_until: null }] },
-      });
+    const confirmed = await answerCheckoutConfirm(page, {
+      hub_id: bakery, plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: false, current_period_end: null, trial_end: null, modules: [{ slug: 'agent_5000', source: 'purchase', valid_until: null }],
     });
     const level = page.getByTestId('module-agent_5000');
     await expect(level.getByTestId('module-name')).toHaveText('Agent: 5,000 replies a month');
