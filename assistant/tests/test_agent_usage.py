@@ -59,9 +59,12 @@ def test_the_claim_past_the_replies_is_refused_and_takes_nothing(business):
     claim(caller, model="claude-haiku-5-5")
 
     refused = claim(caller)
+    elsewhere = claim(caller, model="gpt-other")
 
     assert (refused.claimed, refused.used, refused.limit) == (False, 2, 2)
+    assert elsewhere.claimed is False
     assert sum(AssistantUsage.objects.filter(hub=business).values_list("messages", flat=True)) == 2
+    assert not AssistantUsage.objects.filter(hub=business, model="gpt-other").exists()
 
 
 def test_two_replies_never_fit_in_the_last_one(business):
