@@ -782,11 +782,12 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. Cada plan incluye un número de respuestas del agente al mes, aparte de los mensajes del asistente: Gratis, ninguna (no tiene agente); Starter y Pro, 1.000; Standard y Enterprise, 2.000; Max, 5.000. Una respuesta es contestar a un mensaje de un cliente o a un aviso del negocio. El personal lo cambia en la ficha del plan (HUBS-F05).
-2. erplora.com lo manda al negocio en su foto (HUBS-F31), y otra vez en cuanto cambian el plan o la cifra.
-Entra: el plan del negocio.
-Sale: las respuestas al mes del plan, en la foto del negocio.
-Si falla: un plan con 0 respuestas no tiene agente. No se venden respuestas sueltas: para tener más, se contrata más capacidad.
-Implicados: el negocio (recibe el cupo en su foto), ASSISTANT-F32
+2. Si el negocio contrata un nivel de capacidad del agente (BILLING-F46), tiene las respuestas del nivel en lugar de las del plan cuando son más; no se suman. Cuenta mientras lo tiene: uno cancelado, hasta el final de lo pagado.
+3. erplora.com manda esa cifra al negocio en su foto (HUBS-F31), y otra vez en cuanto cambian el plan, su cifra o el nivel; y frena con la misma cifra (ASSISTANT-F32).
+Entra: el plan del negocio y el nivel que contrató.
+Sale: las respuestas al mes del negocio (las del plan o las de su nivel), en su foto.
+Si falla: sin respuestas en el plan ni nivel contratado, el negocio no tiene agente. No se venden respuestas sueltas: para tener más, se contrata un nivel (BILLING-F46) o un plan mayor.
+Implicados: el negocio (recibe el cupo en su foto), ASSISTANT-F32, BILLING-F46
 
 ## Para quien lo mantiene
 

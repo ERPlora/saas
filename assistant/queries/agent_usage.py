@@ -15,19 +15,18 @@ from assistant.models import AssistantUsage
 from assistant.queries.gates import staff_with
 from assistant.queries.usage import messages_of, month_of, resets_at
 from assistant.schemas import Caller, UsageOut
-from hubs.queries import plan_catalog
+from hubs.queries import agent_capacity
 
 
 def monthly_limit(caller: Caller, now: datetime) -> int:
-    """The replies the agent may give for the caller this month: a business's plan's (the plan whose rights it has now,
-    its trial's included; 0 = no agent), ERPlora's own business's fixed ones (``AGENT_PLATFORM_REPLIES``: it has no
-    plan); a demo and an account have no agent."""
+    """The replies the agent may give for the caller this month: a business's (its plan's, the plan whose rights it has
+    now, its trial's included, or the capacity level it bought when bigger; 0 = no agent), ERPlora's own business's
+    fixed ones (``AGENT_PLATFORM_REPLIES``: it has no plan); a demo and an account have no agent."""
     if caller.demo or caller.user_id is not None:
         return 0
     if caller.is_platform:
         return settings.AGENT_PLATFORM_REPLIES
-    plan = plan_catalog.effective_plan(caller.hub_id, now)
-    return plan.agent_replies_per_month if plan is not None else 0
+    return agent_capacity.replies_of(caller.hub_id, now)
 
 
 def rows_of(caller: Caller, month: date):
