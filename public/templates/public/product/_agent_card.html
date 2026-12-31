@@ -1,10 +1,13 @@
-{% load i18n icons %}
+{% load i18n %}
 <div class="flex flex-col gap-4">
   <p class="m-0">{% trans "It works when nobody is there: it answers your customers on your business's WhatsApp and does the “Ask the agent” step of your automations." %}</p>
   <ul class="list-none p-0 m-0 flex flex-col gap-2">
-    <li class="flex items-start gap-2"><span class="text-primary flex-shrink-0">{% icon "lucide:check" %}</span><span>{% trans "It books or moves an appointment or a table, even with the shop closed." %}</span></li>
-    <li class="flex items-start gap-2"><span class="text-primary flex-shrink-0">{% icon "lucide:check" %}</span><span>{% trans "It answers what time you open or what a haircut costs." %}</span></li>
-    <li class="flex items-start gap-2"><span class="text-primary flex-shrink-0">{% icon "lucide:check" %}</span><span>{% trans "It prepares the same order as last time once the customer says yes." %}</span></li>
+    {% trans "It books or moves an appointment or a table, even with the shop closed." as line %}
+    {% include "public/product/_card_line.html" with icon="lucide:check" text=line only %}
+    {% trans "It answers what time you open or what a haircut costs." as line %}
+    {% include "public/product/_card_line.html" with icon="lucide:check" text=line only %}
+    {% trans "It prepares the same order as last time once the customer says yes." as line %}
+    {% include "public/product/_card_line.html" with icon="lucide:check" text=line only %}
   </ul>
   <p class="m-0">{% trans "It has its own replies each month, apart from the assistant's messages. The Free plan has no agent." %} <a href="{% url 'public:pricing' %}#plan-compare" class="text-primary">{% trans "Replies of each plan" %}</a></p>
 </div>
