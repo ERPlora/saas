@@ -145,6 +145,7 @@ Pasos:
 2. En **Admin › Módulos**, en el módulo de la app, pega «Producto de Stripe», «Precio mensual de Stripe» y «Precio anual de Stripe», y guarda.
 3. Al guardar, erplora.com pregunta a Stripe por cada precio y solo lo acepta si existe con las claves de ese entorno, está activo, en euros, se cobra cada mes (o cada año) como dice su campo, cobra lo mismo que el módulo, es sin IVA y es de ese producto. Solo pregunta cuando cambia un precio o su identificador.
 4. Desde ese momento la app se cobra con esos precios dentro de la suscripción de cada negocio que la compra, al mismo precio que enseña la Tienda.
+5. Los niveles de capacidad del agente (BILLING-F46) se enlazan igual: un módulo con «Respuestas del agente al mes» por encima de 0 es un nivel, no una app del catálogo, y ningún plan lo incluye por su nivel de plan.
 Entra: el producto y los precios de Stripe de la app.
 Sale: el módulo con sus precios de Stripe comprobados.
 Si falla: un precio que no cuadra no se guarda y dice por qué debajo de su campo («Este precio no está en euros.», «Este precio está archivado en Stripe.», «Este precio es de otro producto de Stripe.», que Stripe cobra otra cantidad que el módulo, que incluye el IVA…); un precio de pruebas en producción no se encuentra. Si Stripe no contesta, no se guarda nada y se pide repetir; sin claves de Stripe (en desarrollo) se guarda y el admin avisa de que no se comprobó. Sin el precio del periodo del negocio, la Tienda no la cobra y dice que ahora no se puede comprar y que se contacte con soporte.
