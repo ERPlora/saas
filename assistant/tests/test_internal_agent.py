@@ -91,6 +91,15 @@ def test_a_reply_spends_one_of_the_agents_replies_with_its_own_model(client, int
     assert not [tool for tool in sent.body["tools"] if tool["function"]["name"] != "read"]
 
 
+def test_the_model_reads_the_hubs_instructions_alone(client, internal, starter, agent, fake_provider):
+    fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Sí."))
+
+    assert door(client, TURN, reply(starter.slug)).status_code == 200
+
+    [sent] = fake_provider.requests
+    assert sent.body["messages"][0] == {"role": "system", "content": "You answer the customers."}
+
+
 def test_the_agents_replies_never_spend_the_assistants_messages(client, internal, business, agent, fake_provider):
     on_plan(business, "starter", agent_replies_per_month=1000, assistant_messages_per_month=1)
     fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Sí."))
