@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:0ccedf7a3da0b7e3016450590d5215867908c17e0f0c4ec6c3b9a4d217b21a49 -->
+<!-- generated from WORKBOOK.md sha256:47ea026a466467d572f2269ee65ee4b25845e8998c8ae80832a5a8a19fc958d9 -->
 
 ## What it is for and who it is for
 
@@ -758,7 +758,7 @@ settings, not lists.
 Involved: HUBS-F09, HUBS-F29, billing (BILLING-F22 and BILLING-F23)
 
 ### HUBS-F41 Give the business the agent replies of its plan
-Status: partial — the quota is on each plan and reaches the business in its snapshot; nothing is counted or stopped yet, because the agent does not reply yet
+Status: partial — the quota is on each plan, reaches the business in its snapshot and erplora.com counts and stops it (ASSISTANT-F32); the Hub does not call the agent's door yet
 Actor: system
 Screen: none
 Steps:
@@ -767,4 +767,4 @@ Steps:
 In: the business's plan.
 Out: the plan's replies a month, in the business's snapshot.
 If it fails: a plan with 0 replies has no agent. Loose replies are not sold: to get more, more capacity is bought.
-Involved: the business (gets the quota in its snapshot)
+Involved: the business (gets the quota in its snapshot), ASSISTANT-F32
