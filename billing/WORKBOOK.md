@@ -832,14 +832,14 @@ Estado: hecho
 Actor: propietario
 Pantalla: Tienda
 Pasos:
-1. En **Tienda › Módulos**, con el negocio elegido arriba, el propietario ve los niveles del agente que se contratan aparte: «Agente: 5.000 respuestas al mes» (79,99 € al mes o 799,90 € al año, sin IVA) y «Agente: 10.000 respuestas al mes» (149,99 € al mes o 1.499,90 € al año), con «Más respuestas al mes para el agente de las que incluye tu plan. Sustituyen a las del plan.».
+1. En **Tienda › Módulos**, con el negocio elegido arriba y en un plan de pago, el propietario ve, después de las aplicaciones, los niveles del agente que se contratan aparte: «Agente: 5.000 respuestas al mes» (79,99 € al mes o 799,90 € al año, sin IVA) y «Agente: 10.000 respuestas al mes» (149,99 € al mes o 1.499,90 € al año), con «Más respuestas al mes para el agente de las que incluye tu plan. Sustituyen a las del plan.».
 2. Un nivel al que ya llegan las respuestas de su plan dice «Incluido en tu plan» (Max ya trae 5.000).
-3. Pulsa «Añadir · …» y lo contrata como una aplicación de pago (BILLING-F32): en la misma factura que el plan, con el pago seguro si el negocio está en Gratis.
+3. Pulsa «Añadir · …» y lo contrata como una aplicación de pago (BILLING-F32): en la misma factura que el plan, con lo que se cobra hoy prorrateado.
 4. Cuando Stripe lo cobra, el negocio tiene las respuestas del nivel en lugar de las de su plan, no las dos sumadas, y le llegan en su foto (HUBS-F41).
 5. Lo cancela como una aplicación (BILLING-F33): sus respuestas siguen hasta el final del periodo pagado; después, las del plan.
 Entra: el negocio, el nivel (solo uno a la venta) y el periodo del negocio.
 Sale: el nivel en la suscripción del negocio (`billing.module.added`) y las respuestas al mes del agente del negocio, en su foto.
-Si falla: un nivel al que ya llega el plan no se vende («El plan de este negocio ya incluye estas respuestas del agente al mes.»); un negocio tiene un nivel a la vez: otro se compra después de cancelar el que tiene («Este negocio ya tiene un nivel del agente: cancélalo antes de comprar otro.»); un pago que no se termina no da ninguna respuesta. Un nivel nace sin estar a la venta: el personal crea su producto y sus precios en Stripe, los pega en **Admin › Módulos** y lo pone a la venta (como un producto, BILLING-F45).
+Si falla: a un negocio en Gratis no se le ofrece ningún nivel: se contratan sobre un plan de pago («Un nivel del agente se contrata sobre un plan de pago: elige antes un plan.»); un nivel al que ya llega el plan no se vende («El plan de este negocio ya incluye estas respuestas del agente al mes.»); un negocio tiene un nivel a la vez: otro se compra después de cancelar el que tiene («Este negocio ya tiene un nivel del agente: cancélalo antes de comprar otro.»); un cobro que no se confirma no da ninguna respuesta. Un nivel nace sin estar a la venta: el personal crea su producto y sus precios en Stripe, los pega en **Admin › Módulos** y lo pone a la venta (como un producto, BILLING-F45).
 Implicados: BILLING-F32, BILLING-F33, HUBS-F41
 
 ## Para quien lo mantiene

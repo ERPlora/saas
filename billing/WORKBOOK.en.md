@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:990d5632eca28afa50515d418efd7e9e140805d1605c2c7e6a49c7034fbb662b -->
+<!-- generated from WORKBOOK.md sha256:1959bad9faacc653891d10309339ac0e60d74bf9c4e4fbaba8e5aad899eda96c -->
 
 ## What it is for and who it is for
 
@@ -816,12 +816,12 @@ Status: done
 Actor: owner
 Screen: Store
 Steps:
-1. In **Store › Modules**, with the business chosen at the top, the owner sees the agent's levels sold apart: "Agent: 5,000 replies a month" (€79.99 a month or €799.90 a year, without VAT) and "Agent: 10,000 replies a month" (€149.99 a month or €1,499.90 a year), with "More replies a month for the agent than your plan includes. They replace the plan's.".
+1. In **Store › Modules**, with the business chosen at the top and on a paid plan, the owner sees, after the apps, the agent's levels sold apart: "Agent: 5,000 replies a month" (€79.99 a month or €799.90 a year, without VAT) and "Agent: 10,000 replies a month" (€149.99 a month or €1,499.90 a year), with "More replies a month for the agent than your plan includes. They replace the plan's.".
 2. A level its plan's replies already reach says "Included in your plan" (Max already brings 5,000).
-3. They tap "Add · …" and buy it as a paid app (BILLING-F32): on the same invoice as the plan, with the secure payment if the business is on Free.
+3. They tap "Add · …" and buy it as a paid app (BILLING-F32): on the same invoice as the plan, with what is charged today prorated.
 4. Once Stripe charges it, the business has the level's replies instead of its plan's, not both added, and gets them in its snapshot (HUBS-F41).
 5. They cancel it as an app (BILLING-F33): its replies last until the end of the paid period; then, the plan's.
 In: the business, the level (only one on sale) and the business's period.
 Out: the level in the business's subscription (`billing.module.added`) and the business's agent replies a month, in its snapshot.
-If it fails: a level the plan already reaches is not sold ("The plan of this business already includes this many agent replies a month."); a business has one level at a time: another one is bought after cancelling the one it has ("This business already has a level of the agent: cancel it before buying another one."); a payment that is not finished gives no reply. A level is born off sale: the staff create its product and prices in Stripe, paste them in **Admin › Modules** and put it on sale (as a product, BILLING-F45).
+If it fails: a business on Free is offered no level: they are bought on top of a paid plan ("A level of the agent is bought on top of a paid plan: choose a plan first."); a level the plan already reaches is not sold ("The plan of this business already includes this many agent replies a month."); a business has one level at a time: another one is bought after cancelling the one it has ("This business already has a level of the agent: cancel it before buying another one."); a charge that is not confirmed gives no reply. A level is born off sale: the staff create its product and prices in Stripe, paste them in **Admin › Modules** and put it on sale (as a product, BILLING-F45).
 Involved: BILLING-F32, BILLING-F33, HUBS-F41
