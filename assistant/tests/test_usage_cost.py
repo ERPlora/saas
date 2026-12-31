@@ -37,7 +37,10 @@ class TestTheTokens:
         assert Tokens.of(usage) == Tokens(input=6420, output=30, cache_read=3000, cache_write=3200)
 
     def test_two_calls_add_up(self):
-        assert Tokens(100, 20, 0, 3000) + Tokens(3320, 10, 3000, 200) == Tokens(3420, 30, 3000, 3200)
+        assert Tokens(100, 20, 0, 3000, 5) + Tokens(3320, 10, 3000, 200, 7) == Tokens(3420, 30, 3000, 3200, 12)
+
+    def test_a_providers_usage_says_how_much_of_the_output_was_reasoning(self):
+        assert Tokens.of({"input_tokens": 334, "output_tokens": 67, "reasoning_tokens": 39}) == Tokens(input=334, output=67, reasoning=39)
 
 
 class TestTheirCost:

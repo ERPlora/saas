@@ -131,12 +131,15 @@ class Answer:
         return "" if part.get("thought") else part.get("text") or ""
 
     def count(self, metadata: dict | None) -> None:
-        """Gemini's counts so far: a later one replaces the earlier, and the output includes its thoughts."""
+        """Gemini's counts so far: a later one replaces the earlier, the input includes what its cache read and the output
+        its thoughts."""
         if metadata:
             self.usage = {
                 "input_tokens": int(metadata.get("promptTokenCount") or 0),
                 "output_tokens": int(metadata.get("candidatesTokenCount") or 0) + int(metadata.get("thoughtsTokenCount") or 0),
             }
+            if metadata.get("cachedContentTokenCount") is not None:
+                self.usage["cache_read_tokens"] = int(metadata["cachedContentTokenCount"])
 
 
 class GeminiProvider(Provider):

@@ -751,3 +751,25 @@ msgstr "Configurar el asistente: modelo, política y documentos"
 
 msgid "Ask the panel's assistant"
 msgstr "Preguntar al asistente del panel"
+
+msgctxt "reasoning"
+msgid "Provider's default"
+msgstr "Por defecto del proveedor"
+
+msgctxt "reasoning"
+msgid "Off"
+msgstr "Apagado"
+
+msgctxt "reasoning"
+msgid "On"
+msgstr "Encendido"
+
+msgid "reasoning"
+msgstr "razonamiento"
+
+msgid ""
+"Whether it thinks before it answers. The provider's default sends nothing; a "
+"value the model does not take is not sent, and it answers as by default."
+msgstr ""
+"Si piensa antes de contestar. «Por defecto del proveedor» no manda nada; un "
+"valor que el modelo no admite no se manda, y contesta como por defecto."

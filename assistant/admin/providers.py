@@ -41,6 +41,7 @@ class ModelInline(admin.TabularInline):
         "supports_tools",
         "supports_vision",
         "supports_tool_choice",
+        "reasoning",
     )
     ordering = ("-is_available", "model_id")
     show_change_link = True
