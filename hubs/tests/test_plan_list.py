@@ -79,6 +79,7 @@ def test_the_shape_of_a_plan(seeded):
         "included_level_label",
         "resources_label",
         "assistant_messages_per_month",
+        "agent_replies_per_month",
         "max_apps",
         "max_apps_label",
         "all_apps_at_once",
@@ -104,6 +105,8 @@ def test_the_shape_of_a_plan(seeded):
     )
     assert (starter["upgrade_only"], starter["internal_only"]) == (False, False)
     assert starter["assistant_messages_per_month"] == 500
+    # The agent's own quota, apart from the assistant's: Starter's 1,000 replies.
+    assert starter["agent_replies_per_month"] == 1000
     # The apps the business may choose to turn on, published on /pricing/ as the Hub applies it.
     assert starter["max_apps"] == 40
     # No trial (the Free plan is the way in): the features end with the plan's own.

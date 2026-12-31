@@ -8,6 +8,7 @@ import pytest
 from django.apps import apps as global_apps
 from django.core.management import call_command
 
+from hubs.tests.conftest import catalogue_apps
 from hubs.tests.data_migrations import CATALOGUE_0013, MESSAGES_0044, _imported_modules, _SchemaEditor, _snapshot
 
 MORE_MESSAGES = "0044_more_assistant_messages"
@@ -117,7 +118,7 @@ def test_it_is_frozen_and_reads_nothing_of_the_code():
 @pytest.mark.django_db
 def test_hubs_migrates_back_before_0044_and_forward_again():
     """``migrate hubs 0043`` and back: the plans read the figures before, then the new ones."""
-    from hubs.models import Plan
+    Plan = catalogue_apps().get_model("hubs", "Plan")
 
     call_command("migrate", "hubs", "0043", verbosity=0)
     assert _messages_of(Plan) == MESSAGES_BEFORE

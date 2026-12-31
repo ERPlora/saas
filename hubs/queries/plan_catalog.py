@@ -110,6 +110,7 @@ def plan_card(plan: Plan, language: str, catalogue_size: int) -> dict[str, Any]:
         "included_level_label": plan.included_level_label,
         "resources_label": plan.resources_label,
         "assistant_messages_per_month": plan.assistant_messages_per_month,
+        "agent_replies_per_month": plan.agent_replies_per_month,
         **apps,
         "includes_custom_domain": plan.includes_custom_domain,
         "upgrade_only": plan.upgrade_only,
