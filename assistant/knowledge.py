@@ -36,6 +36,7 @@ from assistant.services.platform_actor import platform_context
 from base.money import format_euros
 from hubs.queries import plan_catalog
 from hubs.schemas.plan_catalog import PlanListIn
+from public import agent_copy
 from public import help as public_help
 
 #: The words of an excerpt, and how many of them the next one repeats.
@@ -236,7 +237,7 @@ def _plan_markdown(plan) -> str:
         % {"monthly": format_euros(plan.price_monthly), "annual": format_euros(plan.price_annual)}
     )
     users, devices, apps = plan.max_users, plan.max_devices, plan.max_apps
-    assistant = plan.assistant_messages_per_month
+    assistant, agent = plan.assistant_messages_per_month, plan.agent_replies_per_month
     lines += [
         _counted(users, _("Unlimited users."), ngettext("Up to %(count)s user.", "Up to %(count)s users.", users)),
         _counted(
@@ -258,6 +259,7 @@ def _plan_markdown(plan) -> str:
                 "%(count)s message a month with the assistant.", "%(count)s messages a month with the assistant.", assistant
             ),
         ),
+        _("%(replies)s from the agent.") % {"replies": agent_copy.replies_a_month(agent)} if agent else _("No agent."),
     ]
     if plan.upgrade_only:
         lines.append(_("Not chosen when signing up: only as an upgrade from another plan."))
@@ -267,7 +269,8 @@ def _plan_markdown(plan) -> str:
 
 
 def plans_chunks() -> list[Chunk]:
-    """The plans on sale, one document per language, each plan a section of its own."""
+    """The plans on sale, one document per language, each plan a section of its own, then what the pricing page answers
+    of the assistant and the agent."""
     chunks = []
     for lang in LANGUAGES:
         plans = plan_catalog.plan_list(replace(platform_context(), language=lang), PlanListIn())
@@ -284,6 +287,7 @@ def plans_chunks() -> list[Chunk]:
                     % {"count": plans.signup_trial_days}
                 )
             document += [_plan_markdown(plan) for plan in plans.plans]
+            document += [f"## {item['question']}\n\n{item['answer']}" for item in agent_copy.questions(plans.agent_levels)]
         chunks += _chunks("plans", "plans", lang, "\n\n".join(document), title=title)
     return chunks
 

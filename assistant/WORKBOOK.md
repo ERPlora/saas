@@ -871,7 +871,8 @@ propio texto por `code`.
   lista, por idioma, y el de la plataforma del Hub (`base`), que no está en la tienda; lo escribe el Hub con cada versión); la parte de usuario de `accounts|hubs|billing|apps|public`
   `/WORKBOOK.md` (hasta «## Para quien lo mantiene»; sin ese título falla, `WorkbookWithoutCut`) y `WORKBOOK.en.md`;
   y `plans`, un documento por idioma desde `hubs.plan.list` (precio al mes y al año sin IVA, personas, dispositivos,
-  apps a la vez, mensajes del asistente, si es solo de mejora y lo que incluye).
+  apps a la vez, mensajes del asistente, respuestas del agente, si es solo de mejora y lo que incluye), y detrás lo que
+  la página de precios contesta del asistente y del agente (`public/agent_copy.py`, las mismas palabras).
 - **`index_docs [--dry-run]`**: por fuente, `assistant.docs.list` (los hashes que ya tiene) y una sola llamada a
   `assistant.docs.index` (una transacción por fuente) con `keep`, lo que la fuente guarda (borra lo demás), y los
   fragmentos nuevos. No llama a ningún proveedor ni necesita uno configurado. Una línea por fuente en el log y en

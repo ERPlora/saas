@@ -168,6 +168,7 @@
   line-height: var(--ep-type-section-title-leading, 1.06);
   letter-spacing: -0.025em;
   font-weight: var(--ep-type-section-title-weight, 650);
+  text-wrap: balance;
 }
 
 .ep-section-sub {
