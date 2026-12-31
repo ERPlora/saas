@@ -5,7 +5,13 @@ import { type Ref, type ShallowRef, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { PlanOut } from '../../frontend/sdk-types/hubs-catalog';
-import type { AppSummaryOut, StoreCatalogOut, SubscriptionModuleOut, SubscriptionOut } from '../../frontend/sdk-types/store';
+import type {
+  AppSummaryOut,
+  StoreCatalogOut,
+  StoreModuleOut,
+  SubscriptionModuleOut,
+  SubscriptionOut,
+} from '../../frontend/sdk-types/store';
 
 export function useStoreCatalog(business: Readonly<Ref<{ id: string } | null>>) {
   const { locale } = useI18n();
@@ -58,16 +64,31 @@ export function useStoreCatalog(business: Readonly<Ref<{ id: string } | null>>) 
     { immediate: true },
   );
 
-  const apply = (out: SubscriptionOut) => keepSubscription(catalog, out);
+  const apply = (out: SubscriptionOut) => keepSubscription(catalog, out, planReplies(plans, catalog));
   return { plans, apps, catalog, failed, loadCatalog, retry, apply };
 }
 
-/** What a command left of the subscription, kept here until the catalog is asked again. */
-function keepSubscription(catalog: ShallowRef<StoreCatalogOut | null>, out: SubscriptionOut): void {
+/** The agent replies a plan includes, by slug: the public plans and the internal ones the business is offered. */
+function planReplies(plans: ShallowRef<PlanOut[] | null>, catalog: ShallowRef<StoreCatalogOut | null>) {
+  return (slug: string) =>
+    [...(plans.value ?? []), ...(catalog.value?.internal_plans ?? [])].find((plan) => plan.slug === slug)
+      ?.agent_replies_per_month ?? 0;
+}
+
+/** What a command left of the subscription, kept here until the catalog is asked again. A level of the agent the plan
+ * whose rights the business has (its trial's while it lasts) already reaches is included in it: it has no item. */
+function keepSubscription(
+  catalog: ShallowRef<StoreCatalogOut | null>,
+  out: SubscriptionOut,
+  planReplies: (slug: string) => number,
+): void {
   const now = catalog.value;
   if (!now || now.hub_id !== out.hub_id) return;
   const items = new Map<string, SubscriptionModuleOut>(out.modules.map((item) => [item.slug, item]));
   const nowTime = Date.now();
+  const trialPlan = now.subscription?.trial_plan ?? null;
+  const trying = !!trialPlan && !!out.trial_end && Date.parse(out.trial_end) > nowTime;
+  const included = planReplies(trying ? trialPlan : out.plan);
   catalog.value = {
     ...now,
     subscription: {
@@ -81,15 +102,17 @@ function keepSubscription(catalog: ShallowRef<StoreCatalogOut | null>, out: Subs
       trial_end: out.trial_end,
       scheduled_change: out.scheduled_change ?? null,
     },
-    modules: now.modules.map((module) => {
-      const item = items.get(module.slug);
-      const live = !!item && (!item.valid_until || Date.parse(item.valid_until) > nowTime);
-      return {
-        ...module,
-        owned: live,
-        source: live ? (item.source as 'plan' | 'purchase') : null,
-        valid_until: live ? item.valid_until : null,
-      };
-    }),
+    modules: now.modules.map((module) => withItem(module, liveItem(items.get(module.slug), nowTime), included)),
   };
+}
+
+/** The subscription's item while it keeps the module: open-ended, or before its end. */
+function liveItem(item: SubscriptionModuleOut | undefined, nowTime: number): SubscriptionModuleOut | undefined {
+  return item && (!item.valid_until || Date.parse(item.valid_until) > nowTime) ? item : undefined;
+}
+
+function withItem(module: StoreModuleOut, item: SubscriptionModuleOut | undefined, included: number): StoreModuleOut {
+  if (item) return { ...module, owned: true, source: item.source as 'plan' | 'purchase', valid_until: item.valid_until };
+  const reached = module.agent_replies_per_month > 0 && module.agent_replies_per_month <= included;
+  return { ...module, owned: reached, source: reached ? ('plan' as const) : null, valid_until: null };
 }

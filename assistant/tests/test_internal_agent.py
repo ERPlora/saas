@@ -194,16 +194,14 @@ def test_a_plan_without_replies_is_refused_with_a_code_the_hub_tells_apart(clien
     assert replies_spent(business) == 0
 
 
-def test_a_level_bought_on_a_plan_without_replies_opens_the_door_with_its_replies(
-    client, internal, business, agent, fake_provider
-):
+def test_a_bought_level_gives_the_door_its_replies(client, internal, business, agent, fake_provider):
     from importlib import import_module
 
     from django.apps import apps as global_apps
 
     from hubs.models import Subscription, SubscriptionItem
 
-    on_plan(business, "free", agent_replies_per_month=0)
+    on_plan(business, "starter")
     import_module("apps.migrations.0007_agent_levels").add_levels(global_apps, None)
     SubscriptionItem.objects.create(subscription=Subscription.objects.get(hub=business), module_slug="agent_5000")
     fake_provider.reply("POST", COMPLETIONS, sse=openai_answer("Sí."))

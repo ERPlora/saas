@@ -34,8 +34,9 @@ export type Block = 'card_declined' | 'card_changed' | 'unpaid';
 
 /**
  * The modules on sale, in the catalog's order (by section, then by name in the person's language), and then the
- * ones the business still has whose app the catalog no longer lists, with billing's own name for them
- * (taken off sale, they are still charged until cancelled). One off sale it does not have is not shown.
+ * agent's capacity levels (no app of the catalog: billing names them), smallest first, and then the ones the business
+ * still has whose app the catalog no longer lists, with billing's own name for them (taken off sale, they are still
+ * charged until cancelled). One off sale it does not have is not shown.
  */
 export function saleModules(apps: readonly AppSummaryOut[], modules: readonly StoreModuleOut[]): SaleModule[] {
   const shown = modules.filter((module) => module.on_sale || module.owned);
@@ -44,9 +45,13 @@ export function saleModules(apps: readonly AppSummaryOut[], modules: readonly St
     const module = app.premium ? bySlug.get(app.id) : undefined;
     return module ? [toSale(module, app)] : [];
   });
-  const named = new Set(listed.map((module) => module.slug));
+  const levels = shown
+    .filter((module) => module.agent_replies_per_month > 0)
+    .sort((one, other) => one.agent_replies_per_month - other.agent_replies_per_month)
+    .map((module) => toSale(module, null));
+  const named = new Set([...listed, ...levels].map((module) => module.slug));
   const unlisted = shown.filter((module) => module.owned && !named.has(module.slug)).map((module) => toSale(module, null));
-  return [...listed, ...unlisted];
+  return [...listed, ...levels, ...unlisted];
 }
 
 function toSale(module: StoreModuleOut, app: AppSummaryOut | null): SaleModule {

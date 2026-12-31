@@ -64,7 +64,6 @@ def test_without_a_level_the_business_has_its_plans_replies(business, levels):
         ("starter", "agent_5000", 5000),
         ("standard", "agent_10000", 10000),
         ("max", "agent_10000", 10000),
-        ("free", "agent_5000", 5000),
     ],
 )
 def test_a_bought_level_replaces_the_plans_replies_it_is_not_added_to_them(business, levels, plan, level, expected):

@@ -167,11 +167,3 @@ def test_a_bought_level_gives_its_replies_instead_of_the_plans(business):
     assert (out.claimed, out.used, out.limit) == (True, 1, 5000)
     assert queries.agent_usage.usage_of(caller_of(business), timezone.now())["limit"] == 5000
 
-
-def test_a_level_gives_the_agent_to_a_business_whose_plan_has_none(business):
-    on_plan(business, "free")
-    assert claim(caller_of(business)).claimed is False
-
-    bought_level(business)
-
-    assert (claim(caller_of(business)).claimed, claim(caller_of(business)).limit) == (True, 5000)

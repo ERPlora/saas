@@ -130,8 +130,20 @@ export function storeModule(slug: string, monthly: number, extra: Partial<StoreM
     name: slug,
     summary: '',
     icon_svg: '',
+    agent_replies_per_month: 0,
     ...extra,
   };
+}
+
+/** A capacity level of the agent as billing sells it: no app of the catalog, its own name. */
+export function agentLevel(replies: number, monthly: number, extra: Partial<StoreModuleOut> = {}): StoreModuleOut {
+  return storeModule(`agent_${replies}`, monthly, {
+    name: `Agent: ${replies.toLocaleString('en')} replies a month`,
+    summary: 'More replies a month for the agent than your plan includes.',
+    icon_svg: '<svg/>',
+    agent_replies_per_month: replies,
+    ...extra,
+  });
 }
 
 export function subscription(extra: Partial<StoreSubscriptionOut> = {}): StoreSubscriptionOut {

@@ -2556,3 +2556,9 @@ msgid ""
 "another one."
 msgstr ""
 "Este negocio ya tiene un nivel del agente: cancélalo antes de comprar otro."
+
+#: services/stripe_sales.py
+msgid ""
+"A level of the agent is bought on top of a paid plan: choose a plan first."
+msgstr ""
+"Un nivel del agente se contrata sobre un plan de pago: elige antes un plan."

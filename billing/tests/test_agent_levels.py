@@ -2,9 +2,10 @@
 
 A level (``apps.Module`` with ``agent_replies_per_month``) is sold as a module: the Store paints it with its own name and
 summary (no app of the catalog names it), «Included in your plan» when the plan's replies already reach it, and the
-same flows add it (checkout or prorated confirmation) and cancel it (until the end of its period). It replaces the
-plan's replies, so a level the plan already reaches is not sold, and a business has one level at a time: a second one
-is bought once the first is cancelled. Only what Stripe bills gives replies: a checkout left open gives none.
+same flows add it (the prorated confirmation of a business that pays) and cancel it (until the end of its period). It
+is bought on top of a paid plan: a business on Free is not offered one. It replaces the plan's replies, so a level the
+plan already reaches is not sold, and a business has one level at a time: a second one is bought once the first is
+cancelled. Only what Stripe bills gives replies: a purchase previewed and not confirmed gives none.
 """
 
 from datetime import timedelta
@@ -19,9 +20,9 @@ from billing import queries
 from billing.schemas.store import StoreCatalogIn
 from billing.schemas.subscriptions import SubscriptionListIn
 from billing.services import live_subscriptions, stripe_sales
-from billing.tests.checkout_calls import refused, start
+from billing.tests.checkout_calls import paying, refused, start
 from billing.tests.conftest import ctx_for, pay
-from billing.tests.stripe_double import MONTH_END, item, subscription
+from billing.tests.stripe_double import MONTH_END, item, preview, subscription
 from billing.tests.test_module_cancel import cancel
 from hubs.models import Plan, Subscription, SubscriptionItem
 from hubs.queries import agent_capacity, hub_sync
@@ -73,6 +74,7 @@ class TestTheStore:
             "name": "Agent: 5,000 replies a month",
             "summary": "More replies a month for the agent than your plan includes. They replace the plan's.",
             "icon_svg": "",
+            "agent_replies_per_month": 5000,
         }
         assert sold["agent_10000"]["name"] == "Agent: 10,000 replies a month"
 
@@ -95,6 +97,9 @@ class TestTheStore:
 
         assert (sold["agent_5000"]["owned"], sold["agent_5000"]["source"]) == (True, "purchase")
 
+    def test_a_business_on_free_is_not_offered_a_level(self, shop, owner, levels):
+        assert store_levels(owner, shop) == {}
+
     def test_subscriptions_name_the_level_bought(self, shop, owner, levels):
         pay(shop, modules=["agent_5000"])
 
@@ -105,6 +110,9 @@ class TestTheStore:
 
 
 class TestWhatIsNotSold:
+    def test_a_level_on_free(self, shop, owner, levels):
+        refused("billing.agent_level_needs_paid_plan", lambda: start(owner, shop, module="agent_5000"))
+
     def test_a_level_the_plan_already_reaches(self, shop, owner, levels):
         paid = on_max(shop)
 
@@ -128,15 +136,17 @@ class TestWhatIsNotSold:
 
 
 class TestWhatItGives:
-    def test_a_checkout_left_open_gives_no_replies(self, shop, owner, levels, stripe_double):
-        answer = start(owner, shop, module="agent_5000")
+    def test_a_purchase_previewed_but_not_confirmed_gives_no_replies(self, shop, owner, levels, stripe_double):
+        paid = paying(shop, stripe_double)
+        stripe_double.answer("invoices.create_preview", preview())
 
-        assert answer["flow"] == "checkout"
-        assert stripe_double.last("checkout.sessions.create").params["line_items"][0]["price"] == (
-            "price_agent_5000_month"
-        )
-        assert replies(shop) == 0
-        assert hub_sync.hub_snapshot(shop.id)["plan"]["agent_replies_per_month"] == 0
+        answer = start(owner, paid, module="agent_5000")
+
+        assert answer["flow"] == "confirm"
+        sent = stripe_double.last("invoices.create_preview").params["subscription_details"]["items"]
+        assert sent[0]["price"] == "price_agent_5000_month"
+        assert replies(shop) == 1000
+        assert hub_sync.hub_snapshot(shop.id)["plan"]["agent_replies_per_month"] == 1000
 
     def test_what_stripe_bills_gives_its_replies_and_reaches_the_hub(self, running, levels):
         live = subscription(items=[item("si_plan", "price_starter_month"), item("si_agent", "price_agent_5000_month")])

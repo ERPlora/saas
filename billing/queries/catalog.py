@@ -112,6 +112,7 @@ def _store_module(module: Module, item: SubscriptionItem | None, card: dict | No
         "name": card["name"] if card else module.slug,
         "summary": card["summary"] if card else "",
         "icon_svg": card["icon_svg"] if card else FALLBACK_ICON_SVG,
+        "agent_replies_per_month": module.agent_replies_per_month,
     }
 
 
@@ -120,6 +121,9 @@ def _store_modules(subscription: Subscription | None, language: str) -> list[dic
     stops new purchases, never the charge of who has it, so its owner still sees it to cancel it)."""
     owned = _owned_modules(subscription)
     rows = Module.objects.filter(Q(is_active=True) | Q(slug__in=owned)).order_by("slug")
+    if not payers.has_paid_plan(subscription):
+        # A level of the agent is bought on top of a paid plan.
+        rows = rows.filter(Q(agent_replies_per_month=0) | Q(slug__in=owned))
     cards = module_cards([row.slug for row in rows], language)
     plan = subscription.effective_plan(timezone.now()) if subscription is not None else None
     plan_replies = plan.agent_replies_per_month if plan is not None else 0

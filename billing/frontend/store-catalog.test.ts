@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, shallowRef } from 'vue';
 
 import type { SubscriptionOut } from '../../frontend/sdk-types/store';
-import { APPS, catalog, PLANS, storeAnswer, storeModule } from './__tests__/fixtures';
+import { agentLevel, APPS, catalog, MAX, PLANS, storeAnswer, storeModule, subscription } from './__tests__/fixtures';
 import { apiError, describeCall, flush, mountBilling } from './__tests__/mount-billing';
 import { useStoreCatalog } from './store-catalog';
 
@@ -184,6 +184,25 @@ describe('useStoreCatalog', () => {
       ['stock', false, null, null],
     ]);
     expect(s.store().catalog.value?.modules[0]).toMatchObject({ tier: 'basic', price_monthly_cents: 900, on_sale: true });
+  });
+
+  it('a level the plan includes stays included after a command, and leaves once the plan no longer reaches it', async () => {
+    const modules = [agentLevel(5000, 7999, { owned: true, source: 'plan' }), agentLevel(10000, 14999)];
+    const s = await setup(({ path }) => {
+      if (path === '/api/plans') return Response.json({ ...PLANS, plans: [...PLANS.plans, { ...MAX, agent_replies_per_month: 5000 }] });
+      if (path === '/api/billing/store') return Response.json(catalog('bakery', { modules, subscription: subscription({ plan: 'max', paying: true }) }));
+      return undefined;
+    });
+    s.store().apply(out({ plan: 'max' }));
+    expect(s.store().catalog.value?.modules.map(({ slug, owned, source }) => [slug, owned, source])).toEqual([
+      ['agent_5000', true, 'plan'],
+      ['agent_10000', false, null],
+    ]);
+    s.store().apply(out({ plan: 'starter' }));
+    expect(s.store().catalog.value?.modules.map(({ slug, owned }) => [slug, owned])).toEqual([
+      ['agent_5000', false],
+      ['agent_10000', false],
+    ]);
   });
 
   it('what a command left of another business, or before the catalog arrived, is not kept', async () => {

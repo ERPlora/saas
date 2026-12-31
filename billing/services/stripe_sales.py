@@ -193,11 +193,17 @@ def _require_module_not_owned(subscription: Subscription | None, slug: str) -> N
 
 
 def _require_level_fits(subscription: Subscription | None, slug: str) -> None:
-    """A capacity level of the agent replaces the plan's replies: one the plan already reaches buys nothing, and a
-    business has one level at a time (another one is bought once the one it has is cancelled)."""
+    """A capacity level of the agent is bought on top of a paid plan and replaces its replies: one the plan already
+    reaches buys nothing, and a business has one level at a time (another one is bought once the one it has is
+    cancelled)."""
     level = Module.objects.filter(slug=slug, agent_replies_per_month__gt=0).first()
-    if level is None or subscription is None:
+    if level is None:
         return
+    if not payers.has_paid_plan(subscription):
+        raise Conflict(
+            _("A level of the agent is bought on top of a paid plan: choose a plan first."),
+            code="billing.agent_level_needs_paid_plan",
+        )
     if level.agent_replies_per_month <= subscription.effective_plan(timezone.now()).agent_replies_per_month:
         raise Conflict(
             _("The plan of this business already includes this many agent replies a month."),
