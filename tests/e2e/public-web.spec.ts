@@ -127,7 +127,7 @@ test('PUBLIC-F02 the plans: a card per plan on sale, the upgrade-only ones under
   await expect(page.getByText('all your locations', { exact: false })).toHaveCount(0);
   // Every plan includes all the apps: no tier of apps on the page, no «Apps included» column.
   await expect(page.getByText('Every plan includes all the apps. Paid plans add unlimited devices', { exact: false })).toBeVisible();
-  await expect(table.locator('thead th')).toHaveCount(9);
+  await expect(table.locator('thead th')).toHaveCount(10);
   await expect(table.locator('thead th', { hasText: 'Apps included' })).toHaveCount(0);
   // WhatsApp is no part of any plan: neither a column of the table nor a line of a card.
   await expect(table.locator('thead th', { hasText: 'WhatsApp' })).toHaveCount(0);

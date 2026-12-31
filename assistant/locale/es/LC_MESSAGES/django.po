@@ -609,6 +609,15 @@ msgstr[0] "%(count)s mensaje al mes con el asistente."
 msgstr[1] "%(count)s mensajes al mes con el asistente."
 
 #: knowledge.py
+#, python-format
+msgid "%(replies)s from the agent."
+msgstr "%(replies)s del agente."
+
+#: knowledge.py
+msgid "No agent."
+msgstr "Sin agente."
+
+#: knowledge.py
 msgid "Not chosen when signing up: only as an upgrade from another plan."
 msgstr "No se elige al darse de alta: solo como mejora desde otro plan."
 

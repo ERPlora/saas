@@ -61,6 +61,10 @@ Only what the person asking is allowed to delete, one action at a time, and only
 
 Yes. Each person uses it with their own role, so it can only do what that person could do on screen.
 
+### How is it different from the agent?
+
+The assistant helps you while you have ERPlora open. The agent works for you when nobody is there: it answers your customers on WhatsApp and comes with the paid plans. You have [what each one does](/en/features/#assistant-and-agent) side by side.
+
 ### Does it work in Spanish?
 
 Yes. You can write to it in Spanish or in English.

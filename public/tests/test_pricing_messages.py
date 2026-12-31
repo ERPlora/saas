@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from public.tests.pricing_pages import card_items, html_of, make_plan, plan_table, visible_markup
+from public.tests.pricing_pages import card_items, column_cells, html_of, make_plan, plan_table, visible_markup
 
 pytestmark = [pytest.mark.django_db]
 
@@ -16,13 +16,13 @@ pytestmark = [pytest.mark.django_db]
 
 
 def test_each_card_says_the_assistant_messages_a_month(client, seeded):
-    """In plain words, after the plan's features (and before a trial line, if staff give one): what the plan
+    """In plain words, after the plan's features (and before the agent's replies and a trial line, if it has them): what the plan
     includes, never tokens nor how we count them."""
     html = html_of(client)
 
     assert card_items(html, "Free")[-1] == "AI assistant: 30 messages a month"
     starter = card_items(html, "Starter")
-    assert starter[-1] == "AI assistant: 500 messages a month"
+    assert starter[-2] == "AI assistant: 500 messages a month"
     assert not any("trial" in item for item in starter), starter
     assert "AI assistant: 1,000 messages a month" in card_items(html, "Standard")
     assert "token" not in visible_markup(html).lower()
@@ -71,7 +71,7 @@ def test_the_table_compares_the_messages_of_each_plan(client, seeded):
 def test_a_plan_without_messages_reads_not_included_in_the_table(no_plans, client):
     make_plan("starter", assistant_messages_per_month=0)
 
-    assert plan_table(html_of(client)).count("Not included") == 1
+    assert column_cells(plan_table(html_of(client)), "AI assistant") == ["Not included"]
 
 
 def test_the_table_reads_the_messages_in_spanish(client, seeded):

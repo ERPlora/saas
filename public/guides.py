@@ -85,10 +85,10 @@ GUIDES: tuple[Guide, ...] = (
         "salon-software",
         _("guides/how-to-choose-salon-software/"),
         date(2026, 12, 20),
-        date(2026, 12, 20),
+        date(2026, 12, 31),
     ),
     Guide("modular-erp", _("guides/what-is-a-modular-erp/"), date(2026, 12, 20), date(2026, 12, 20)),
-    Guide("ai-assistant", _("guides/ai-assistant-in-an-erp/"), date(2026, 12, 20), date(2026, 12, 20)),
+    Guide("ai-assistant", _("guides/ai-assistant-in-an-erp/"), date(2026, 12, 20), date(2026, 12, 31)),
     Guide(
         "compare-pos",
         _("guides/how-to-compare-hospitality-pos/"),

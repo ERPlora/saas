@@ -110,6 +110,8 @@ def software_application(
             gettext("Appointments and table management"),
             gettext("Receipt printing and cash drawer from an installable app"),
             gettext("App catalogue: turn on only what you need"),
+            gettext("AI assistant that does what you ask and confirms before it changes anything"),
+            gettext("AI agent that answers your customers on WhatsApp when nobody is there (paid plans)"),
         ],
         "inLanguage": ["es", "en"],
     }

@@ -1,0 +1,6 @@
+{% load icons %}
+{% comment %}
+  One line of the list inside a card of /features/: its icon and its text.
+  Variables: icon (a baked `set:name`, written literally by the caller so the generator sees it) and text.
+{% endcomment %}
+<li class="flex items-start gap-2"><span class="text-primary flex-shrink-0">{% icon icon %}</span><span>{{ text }}</span></li>

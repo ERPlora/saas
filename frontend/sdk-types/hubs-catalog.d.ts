@@ -66,11 +66,18 @@ export interface PlanOut {
   internal_only: boolean;
 }
 
+/** `hubs.AgentLevelOut`: a capacity level of the agent on sale, in net euros a month. */
+export interface AgentLevelOut {
+  replies_per_month: number;
+  price_monthly: string;
+}
+
 /** `hubs.PlanListOut`. */
 export interface PlanListOut {
   signup_trial_days: number;
   cheapest_slug: string | null;
   plans: PlanOut[];
+  agent_levels: AgentLevelOut[];
 }
 
 declare module '@erplora/ui/sdk' {
