@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:d7ae829ae21d644983f11b0747c0137d77f3ee2b347b25664397309450557693 -->
+<!-- generated from WORKBOOK.md sha256:b27ce8879578dcf00f07ae40454ea3a48fc6e18a532c854ad1afe5c00aa98b1f -->
 
 ## What it is for and who uses it
 
@@ -104,8 +104,9 @@ page has, besides the "Input price" and the "Output price", the provider's "Cach
 ### Admin: Model that answers
 One page for the assistant (its list opens it) and another one like it for the agent, "Model of the agent": "Model that
 answers" and "Fallback model", each with the models that can answer (available and of an enabled provider), who made
-the last change and "Save". Whoever may only look sees it without being able to change it. On top, the link to the
-other page and "Try a model" (only for whoever may change it).
+the last change and "Save"; the agent's also has "Reasoning in Normal" and "Reasoning in Deep" ("Low", "Medium" or
+"High"). Whoever may only look sees it without being able to change it. On top, the link to the other page and "Try a
+model" (only for whoever may change it).
 
 ### Admin: Try a model
 "Model" (those that can answer), "Message", "Tools" (optional, a list as in the example) and "Send". Below, "Answer": the model
@@ -240,9 +241,9 @@ Steps:
 1. Open "Model that answers" (from the assistant's front page or its list, which leads straight to the page).
 2. Choose the "Model that answers" and, if wanted, a different "Fallback model", among the available models of the enabled providers.
 3. Click "Save": "The model that answers was saved."; the next assistant turn already uses this choice and who changed it stays.
-4. The agent has its own choice: from the link "Model of the agent" of that page, choose its model and its fallback the same way, and "Save" says "The model of the agent was saved.". Each choice changes only its own: the agent never answers with the assistant's nor the assistant with the agent's.
-In: the model that answers and the fallback one, of the assistant or of the agent.
-Out: the choice of the whole platform for the assistant or for the agent (`assistant.policy.updated`, with which of the two and both models).
+4. The agent has its own choice: from the link "Model of the agent" of that page, choose its model and its fallback the same way, and how hard it thinks at each level the business chooses: "Reasoning in Normal" (to start with, "Medium") and "Reasoning in Deep" (to start with, "High"). "Save" says "The model of the agent was saved." and the agent's next turn already uses it, with no deploy. Each choice changes only its own: the agent never answers with the assistant's nor the assistant with the agent's.
+In: the model that answers and the fallback one, of the assistant or of the agent, and the reasoning of each level of the agent.
+Out: the choice of the whole platform for the assistant or for the agent (`assistant.policy.updated`, with which of the two, both models and the reasoning of each level).
 If it fails: a model that is off, of a provider that is off or that no longer exists is refused with "This model cannot answer: it is off, its provider is off or it does not exist."; the fallback equal to the first, with "The fallback model must be another model."; a fallback without a model that answers, with "Choose the model that answers before its fallback."; if the chosen model is turned off later, the page warns "The model that answers is off or its provider is: choose another one."; whoever may only look does not see "Save" and, if they try, nothing is saved; without permission, the admin does not let in. Nobody adds nor deletes these choices, and a model in use by either of them cannot be deleted.
 Involved: ASSISTANT-F04, ASSISTANT-F06, ASSISTANT-F31
 
@@ -569,7 +570,7 @@ Screen: none
 Steps:
 1. The Hub sends erplora.com, through the agent's door (apart from the assistant's), the conversation it keeps, the agent's instructions, its tools and the reasoning it asks for: "normal" or "deep".
 2. Before calling anything, erplora.com checks that the business has agent replies in its plan (ASSISTANT-F32), prepares the conversation as for the assistant (the same size limits) and looks up the agent's model and its fallback (ASSISTANT-F05).
-3. It takes the reply from the agent's allowance (two if it is deep) and calls the model, which always reasons: with "normal", the middle effort; with "deep", the high one. Only OpenAI's models that reason through the Responses API take the high one; if the fallback of another provider answers, it reasons as with "normal", and the reply counts as the one asked for.
+3. It takes the reply from the agent's allowance (two if it is deep) and calls the model, which always reasons, with the effort the staff chose for that level (ASSISTANT-F05; to start with, the middle one in "normal" and the high one in "deep"). Only OpenAI's models that reason through the Responses API take the effort; if the fallback of another provider answers, it just reasons, and the reply counts as the one asked for.
 4. The agent is offered none of erplora.com's tools (its answer is kept in the Hub, so it never searches the web).
 5. It returns at once the answer, or the tools the Hub has to run with a continuation pass of the agent's own; the return with their results and that pass spends no other reply. Each return brings what was spent and the replies left.
 6. What was spent stays in the agent's rows of that month ("Agent" in ASSISTANT-F24), never in the assistant's.

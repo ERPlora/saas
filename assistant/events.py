@@ -6,8 +6,8 @@ The assistant reacts to no event of another app and has no live list, so this mo
 
 #: A provider's models were chosen: ``{"provider", "created", "kept", "deleted", "protected"}``.
 MODEL_SELECTED = "assistant.model.selected"
-#: The model that answers the assistant (``slot`` ``default``) or the agent (``agent``), or its fallback, changed:
-#: ``{"slot", "active_model", "fallback_model"}`` (ids or ``None``).
+#: The model that answers the assistant (``slot`` ``default``) or the agent (``agent``), its fallback or the agent's
+#: levels changed: ``{"slot", "active_model", "fallback_model", "normal_effort", "deep_effort"}`` (ids or ``None``).
 POLICY_UPDATED = "assistant.policy.updated"
 #: A member of the staff tried a model from the admin: ``{"model", "prompt_chars", "tools"}`` (never the message).
 MODEL_TRIED = "assistant.model.tried"

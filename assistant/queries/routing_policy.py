@@ -48,6 +48,8 @@ def policy_show(ctx: OperationContext, data: PolicyShowIn) -> dict:
     return {
         "active_model": policy.active_model_id if policy else None,
         "fallback_model": policy.fallback_model_id if policy else None,
+        "normal_effort": policy.normal_effort if policy else AIRoutingPolicy.Effort.MEDIUM,
+        "deep_effort": policy.deep_effort if policy else AIRoutingPolicy.Effort.HIGH,
         "updated_at": policy.updated_at if policy else None,
         "updated_by": policy.updated_by.email if policy and policy.updated_by else "",
         "choices": [{"id": model.pk, "label": model_label(model)} for model in choosable_models()],
@@ -136,4 +138,4 @@ def route_resolve(ctx: OperationContext, data: RouteIn) -> dict:
                 candidates.append(route_candidate(model, api_key))
         if not candidates:
             raise provider_not_configured(REFUSAL_PREFIX[data.slot])
-    return {"candidates": candidates}
+    return {"candidates": candidates, "normal_effort": policy.normal_effort, "deep_effort": policy.deep_effort}

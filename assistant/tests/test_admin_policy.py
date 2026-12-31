@@ -132,6 +132,18 @@ def test_saving_the_agents_page_changes_only_the_agents_model(as_ai_admin, ai_ad
     assert texts(response) == ["The model of the agent was saved."]
 
 
+def test_the_agents_page_changes_how_hard_it_thinks_at_each_level(as_ai_admin, models):
+    page = as_ai_admin.get(AGENT_POLICY).content.decode()
+    assert '<option value="high" selected>High</option>' in page
+    assert 'name="normal_effort"' in page
+    assert 'name="normal_effort"' not in as_ai_admin.get(POLICY).content.decode()
+
+    as_ai_admin.post(AGENT_POLICY, {"active_model": str(models["small"].pk), "normal_effort": "low", "deep_effort": "medium"})
+
+    agent = AIRoutingPolicy.solo(AIRoutingPolicy.AGENT_SLOT)
+    assert (agent.normal_effort, agent.deep_effort) == ("low", "medium")
+
+
 def test_without_the_permission_the_agents_page_is_refused(client, plain_staff):
     client.force_login(plain_staff)
 

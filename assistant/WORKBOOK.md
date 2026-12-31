@@ -120,8 +120,9 @@ proveedor», «Apagado» o «Encendido».
 ### Admin: Modelo que contesta
 Una página para el asistente (su lista la abre) y otra igual para el agente, «Modelo del agente»: «Modelo que contesta»
 y «Modelo de reserva», cada uno con los modelos que pueden contestar (disponibles y de un proveedor activado), quién
-hizo el último cambio y «Guardar». Quien solo puede mirar la ve sin poder cambiarla. Arriba, el enlace a la otra página
-y «Probar un modelo» (solo para quien puede cambiarla).
+hizo el último cambio y «Guardar»; la del agente lleva además «Razonamiento en Normal» y «Razonamiento en Profundo»
+(«Bajo», «Medio» o «Alto»). Quien solo puede mirar la ve sin poder cambiarla. Arriba, el enlace a la otra página y
+«Probar un modelo» (solo para quien puede cambiarla).
 
 ### Admin: Probar un modelo
 «Modelo» (los que pueden contestar), «Mensaje», «Herramientas» (opcional, una lista como la del ejemplo) y «Enviar». Debajo,
@@ -257,9 +258,9 @@ Pasos:
 1. Abre «Modelo que contesta» (desde la portada del asistente o su lista, que lleva directamente a la página).
 2. Elige el «Modelo que contesta» y, si quiere, un «Modelo de reserva» distinto, entre los modelos disponibles de los proveedores activados.
 3. Pulsa «Guardar»: «Se ha guardado el modelo que contesta.»; el turno siguiente del asistente ya usa esta elección y queda quién la cambió.
-4. El agente tiene su propia elección: desde el enlace «Modelo del agente» de esa página elige su modelo y su reserva igual, y «Guardar» dice «Se ha guardado el modelo del agente.». Cada elección cambia solo la suya: el agente nunca contesta con la del asistente ni el asistente con la del agente.
-Entra: el modelo que contesta y el de reserva, del asistente o del agente.
-Sale: la elección de toda la plataforma para el asistente o para el agente (`assistant.policy.updated`, con cuál de los dos y los dos modelos).
+4. El agente tiene su propia elección: desde el enlace «Modelo del agente» de esa página elige su modelo y su reserva igual, y cuánto piensa en cada nivel que elige el negocio: «Razonamiento en Normal» (de partida, «Medio») y «Razonamiento en Profundo» (de partida, «Alto»). «Guardar» dice «Se ha guardado el modelo del agente.» y el turno siguiente del agente ya lo usa, sin desplegar. Cada elección cambia solo la suya: el agente nunca contesta con la del asistente ni el asistente con la del agente.
+Entra: el modelo que contesta y el de reserva, del asistente o del agente, y el razonamiento de cada nivel del agente.
+Sale: la elección de toda la plataforma para el asistente o para el agente (`assistant.policy.updated`, con cuál de los dos, los dos modelos y el razonamiento de cada nivel).
 Si falla: un modelo apagado, de un proveedor apagado o que ya no existe se rechaza con «Este modelo no puede contestar: está apagado, su proveedor está apagado o no existe.»; la reserva igual al primero, con «El modelo de reserva tiene que ser otro modelo.»; una reserva sin modelo que contesta, con «Elige el modelo que contesta antes que su reserva.»; si el modelo elegido se apaga después, la página avisa «El modelo que contesta está apagado o lo está su proveedor: elige otro.»; quien solo puede mirar no ve «Guardar» y, si lo intenta, no se guarda; sin permiso, el admin no deja entrar. Nadie añade ni borra estas elecciones, y un modelo en uso por cualquiera de las dos no se puede borrar.
 Implicados: ASSISTANT-F04, ASSISTANT-F06, ASSISTANT-F31
 
@@ -586,7 +587,7 @@ Pantalla: ninguna
 Pasos:
 1. El Hub manda a erplora.com, por la puerta del agente (aparte de las del asistente), la conversación que guarda, las instrucciones del agente, sus herramientas y el razonamiento que pide: «normal» o «profundo».
 2. Antes de llamar a nada, erplora.com mira que el negocio tenga respuestas del agente en su plan (ASSISTANT-F32), prepara la conversación como para el asistente (los mismos topes de tamaño) y busca el modelo del agente y su reserva (ASSISTANT-F05).
-3. Toma la respuesta del cupo del agente (dos si es profunda) y llama al modelo, que siempre razona: con «normal», el esfuerzo medio; con «profundo», el alto. Solo los modelos de OpenAI que razonan por la API Responses admiten el alto; si contesta la reserva de otro proveedor, razona como con «normal», y la respuesta cuenta igual que la pedida.
+3. Toma la respuesta del cupo del agente (dos si es profunda) y llama al modelo, que siempre razona, con el esfuerzo que el personal eligió para ese nivel (ASSISTANT-F05; de partida, medio en «normal» y alto en «profundo»). Solo los modelos de OpenAI que razonan por la API Responses admiten el esfuerzo; si contesta la reserva de otro proveedor, simplemente razona, y la respuesta cuenta igual que la pedida.
 4. Al agente no se le ofrecen las herramientas de erplora.com (su respuesta se guarda en el Hub, así que nunca busca en la web).
 5. Devuelve de una vez la respuesta, o las herramientas que el Hub tiene que ejecutar con un pase de continuación propio del agente; la vuelta con sus resultados y ese pase no gasta otra respuesta. Con cada vuelta llegan el consumo y las respuestas que quedan.
 6. Lo gastado queda en las filas del agente de ese mes («Agente» en ASSISTANT-F24), nunca en las del asistente.
@@ -769,9 +770,9 @@ propio texto por `code`.
 - `POST /internal/agent/turn` y `/internal/agent/usage`, firmadas y rechazadas con el mismo `door` que las del
   asistente, con su propio límite (`AGENT_TURN_RATELIMIT`). Con el asistente comparte solo lo que habla con los
   proveedores: `turn.prepare` (sin las herramientas de erplora.com), `routing.stream` y `turn.ask`.
-- Su modelo es la fila `agent` de `AIRoutingPolicy` (`RouteIn(slot="agent")`); sus rechazos de ruta llevan el prefijo
-  `agent.`. El turno pide siempre `reasoning="on"` y el esfuerzo del nivel en `TurnRequest.effort`, que solo lee la API
-  Responses de OpenAI.
+- Su modelo es la fila `agent` de `AIRoutingPolicy` (`RouteIn(slot="agent")`), con el esfuerzo de cada nivel en
+  `normal_effort` y `deep_effort`; sus rechazos de ruta llevan el prefijo `agent.`. El turno pide siempre
+  `reasoning="on"` y el esfuerzo de su nivel en `TurnRequest.effort`, que solo lee la API Responses de OpenAI.
 - Su cupo: `assistant.agent_reply.claim`/`.release` sobre las filas `mode="agent"` de `AssistantUsage`, contra
   `Plan.agent_replies_per_month` o `AGENT_PLATFORM_REPLIES`; `queries.usage.rows_of` excluye esas filas, así que el
   cupo del asistente no las ve. Sus pases de continuación usan otra sal (`continuation.AGENT_SALT`).

@@ -88,7 +88,8 @@ def model_select(ctx: OperationContext, data: ModelSelectIn) -> dict:
 )
 def policy_update(ctx: OperationContext, data: PolicyIn) -> dict:
     """Choose the model that answers the assistant, or the agent (``slot``), and the fallback one
-    (``change_airoutingpolicy``); the other policy does not change. 422
+    (``change_airoutingpolicy``), and for the agent how hard its model thinks at each level (unsaid, as it was); the
+    other policy does not change. 422
     ``assistant.model_unavailable`` (a model that is off, of a provider that is off, or unknown),
     ``assistant.fallback_is_active`` and ``assistant.fallback_without_model``."""
     user = staff_with(ctx, "assistant.change_airoutingpolicy")
@@ -111,6 +112,8 @@ def policy_update(ctx: OperationContext, data: PolicyIn) -> dict:
     policy = AIRoutingPolicy.objects.select_for_update().filter(slot=data.slot).first() or AIRoutingPolicy.solo(data.slot)
     policy.active_model_id = data.active_model
     policy.fallback_model_id = data.fallback_model
+    policy.normal_effort = data.normal_effort or policy.normal_effort
+    policy.deep_effort = data.deep_effort or policy.deep_effort
     policy.updated_by = user
     policy.save()
     record_event(
@@ -120,6 +123,8 @@ def policy_update(ctx: OperationContext, data: PolicyIn) -> dict:
             "slot": data.slot,
             "active_model": str(data.active_model) if data.active_model else None,
             "fallback_model": str(data.fallback_model) if data.fallback_model else None,
+            "normal_effort": policy.normal_effort,
+            "deep_effort": policy.deep_effort,
         },
     )
     return {"active_model": policy.active_model_id, "fallback_model": policy.fallback_model_id, "updated_at": policy.updated_at}

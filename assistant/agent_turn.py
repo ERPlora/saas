@@ -10,7 +10,8 @@ its monthly replies (``assistant.agent_reply.claim``) and its continuation token
 The checks before the model, each a refusal that counts nothing: 403 ``agent.not_included`` (no replies: a plan
 without them, a demo), 413 and 422 (the conversation), 503 ``agent.no_model`` or ``agent.provider_not_configured``,
 429 ``agent.quota_exceeded`` (the month's replies are spent, or a deep reply does not fit in what is left). Then one call
-to the model, which always reasons, at the effort of the turn's ``level``: its text, or the tools of the Hub it asks for
+to the model, which always reasons, at the effort the agent's policy gives the turn's ``level`` (the staff choose it
+in the admin): its text, or the tools of the Hub it asks for
 with a ``continuation`` the Hub sends back with their results, so that turn takes no reply. A failure of the provider
 is a 502 with its ``code`` and ``retriable``, and gives back what the turn took.
 """
@@ -20,16 +21,14 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from typing import Any
-
 from asgiref.sync import sync_to_async
 from django.http import JsonResponse
 from django.utils import timezone
 from live.errors import OperationError
 
 from assistant import attachments, call_log, continuation, queries, services, turn
-from assistant.providers.base import ToolSpec, TurnRequest
-from assistant.schemas import AgentLevel, AgentReplyIn, AgentReplyReleaseIn, AgentTurnIn, Caller, ClaimOut, RouteCandidate, RouteIn
+from assistant.providers.base import Effort, ToolSpec, TurnRequest
+from assistant.schemas import AgentReplyIn, AgentReplyReleaseIn, AgentTurnIn, Caller, ClaimOut, RouteCandidate, RouteIn, RouteOut
 from assistant.services.platform_actor import platform_context
 from assistant.turn import Refused, TurnRefused, refusal
 from assistant.turn_outcome import Outcome, record_spent
@@ -38,8 +37,6 @@ logger = logging.getLogger(__name__)
 
 #: What a reply of each level takes of the month's replies.
 REPLIES: dict[str, int] = {"normal": 1, "deep": 2}
-#: How hard the model thinks at each level, where its API takes it; elsewhere it reasons as for ``normal``.
-EFFORTS: dict[str, Any] = {"normal": "medium", "deep": "high"}
 MODE = "agent"
 ROUTE_REFUSALS = frozenset({"agent.no_model", "agent.provider_not_configured"})
 MESSAGES = {
@@ -58,18 +55,21 @@ class Turn:
     messages: list[dict]
     tools: list[ToolSpec]
     candidates: list[RouteCandidate]
+    #: How hard the model thinks: the effort the agent's policy gives the turn's level.
+    effort: Effort
     claim: ClaimOut | None
 
 
-def request(candidate: RouteCandidate, conversation: list[dict], tools: list[ToolSpec], level: AgentLevel) -> TurnRequest:
-    """The call to ``candidate``: the agent always reasons, whatever the model does for the assistant."""
+def request(candidate: RouteCandidate, conversation: list[dict], tools: list[ToolSpec], effort: Effort) -> TurnRequest:
+    """The call to ``candidate``: the agent always reasons, whatever the model does for the assistant, at ``effort``
+    where its API takes it."""
     return TurnRequest(
         model_id=candidate.model_id,
         messages=attachments.for_model(conversation, vision=candidate.supports_vision),
         tools=tools,
         max_tokens=turn.MAX_OUTPUT_TOKENS,
         reasoning="on",
-        effort=EFFORTS[level],
+        effort=effort,
     )
 
 
@@ -96,7 +96,7 @@ def spent(caller: Caller, claim: ClaimOut) -> Refused:
     )
 
 
-async def route() -> list[RouteCandidate]:
+async def route() -> RouteOut:
     try:
         resolved = await sync_to_async(queries.routing_policy.route_resolve)(platform_context(), RouteIn(slot="agent"))
     except OperationError as refused:
@@ -104,7 +104,7 @@ async def route() -> list[RouteCandidate]:
             raise
         logger.warning("agent.turn.no_route code=%s", refused.code)
         raise Refused(503, refused.code, refused.message, retriable=False) from None
-    return resolved.candidates
+    return resolved
 
 
 async def start(caller: Caller, data: AgentTurnIn) -> Turn:
@@ -116,14 +116,15 @@ async def start(caller: Caller, data: AgentTurnIn) -> Turn:
         messages = await sync_to_async(turn.prepare, thread_sensitive=False)(data.messages, data.instructions, ours=False)
     except TurnRefused as refused:
         raise Refused(refused.status, refused.code, refused.message, fields=refused.fields, retriable=False) from None
-    candidates = await route()
+    resolved = await route()
     claim = None
     if not continuation.is_continuation(caller, data.continuation, data.messages, salt=continuation.AGENT_SALT):
-        asked = AgentReplyIn(caller=caller, model=candidates[0].model_id, replies=REPLIES[data.level])
+        asked = AgentReplyIn(caller=caller, model=resolved.candidates[0].model_id, replies=REPLIES[data.level])
         claim = await sync_to_async(services.agent_usage.reply_claim)(platform_context(), asked)
         if not claim.claimed:
             raise spent(caller, claim)
-    return Turn(caller, data, messages, turn.hub_tools(data.tools), candidates, claim)
+    effort = resolved.deep_effort if data.level == "deep" else resolved.normal_effort
+    return Turn(caller, data, messages, turn.hub_tools(data.tools), resolved.candidates, effort, claim)
 
 
 def failure(payload: dict) -> dict:
@@ -137,7 +138,7 @@ async def run(started: Turn, outcome: Outcome) -> None:
     asked = turn.Round(started.candidates[0], call_log.Sizes.of(started.messages, started.tools))
 
     def build(candidate: RouteCandidate) -> TurnRequest:
-        return request(candidate, started.messages, started.tools, started.data.level)
+        return request(candidate, started.messages, started.tools, started.effort)
 
     async for _frame in turn.ask(asked, started.candidates, build, outcome):
         pass

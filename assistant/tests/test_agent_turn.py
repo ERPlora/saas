@@ -1,6 +1,6 @@
 """What the agent's turn asks its model (``assistant.agent_turn``): the agent always reasons, whatever the admin says of
-the model for the assistant, and its level says how hard: Normal is the middle effort, Deep the high one, which only
-OpenAI's Responses API takes; any other provider reasons as it does for Normal. A deep reply counts two."""
+the model for the assistant, at the effort its policy gives the turn's level (Normal the middle one and Deep the high
+one to start with), which only OpenAI's Responses API takes; any other provider just reasons. A deep reply counts two."""
 
 from decimal import Decimal
 
@@ -30,9 +30,9 @@ def candidate(kind: str, model_id: str, reasoning: str = "default") -> RouteCand
 
 
 @pytest.mark.parametrize("off", ["default", "off"])
-@pytest.mark.parametrize(("level", "effort"), [("normal", "medium"), ("deep", "high")])
-def test_the_agent_always_reasons_at_the_effort_of_its_level(off, level, effort):
-    asked = agent_turn.request(candidate("openai", "gpt-6-luna", reasoning=off), [{"role": "user", "content": "Hola"}], [], level)
+@pytest.mark.parametrize("effort", ["low", "medium", "high"])
+def test_the_agent_always_reasons_at_the_effort_its_level_is_given(off, effort):
+    asked = agent_turn.request(candidate("openai", "gpt-6-luna", reasoning=off), [{"role": "user", "content": "Hola"}], [], effort)
 
     assert (asked.reasoning, asked.effort) == ("on", effort)
     assert asked.tool_choice is None

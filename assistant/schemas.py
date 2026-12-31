@@ -9,7 +9,7 @@ from uuid import UUID
 from ninja import Schema
 from pydantic import Field, SecretStr, field_validator, model_validator
 
-from assistant.providers.base import Reasoning
+from assistant.providers.base import Effort, Reasoning
 
 
 class ProviderRef(Schema):
@@ -65,6 +65,9 @@ class PolicyIn(Schema):
     slot: PolicySlot = "default"
     active_model: UUID | None = None
     fallback_model: UUID | None = None
+    #: The agent's levels, how hard its model thinks for a normal reply and for a deep one; ``None`` keeps them.
+    normal_effort: Effort | None = None
+    deep_effort: Effort | None = None
 
 
 class PolicyOut(Schema):
@@ -81,6 +84,8 @@ class ModelChoice(Schema):
 class PolicyShowOut(Schema):
     active_model: UUID | None
     fallback_model: UUID | None
+    normal_effort: Effort
+    deep_effort: Effort
     updated_at: datetime | None
     updated_by: str
     #: The models that can be chosen: available, of an enabled provider.
@@ -120,6 +125,9 @@ class RouteCandidate(Schema):
 class RouteOut(Schema):
     #: In order: the model that answers, then its fallback.
     candidates: list[RouteCandidate]
+    #: How hard the agent's model thinks for a normal reply and for a deep one (the policy's; the assistant reads neither).
+    normal_effort: Effort = "medium"
+    deep_effort: Effort = "high"
 
 
 class ModelTryIn(Schema):

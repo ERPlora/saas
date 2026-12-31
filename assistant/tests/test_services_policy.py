@@ -6,6 +6,7 @@ permissions see it or change it.
 """
 
 import pytest
+from pydantic import ValidationError
 from live.errors import OperationError, PermissionDenied
 from live.models import OutboxEvent
 
@@ -40,7 +41,13 @@ def test_choosing_the_model_and_its_fallback_saves_who_did_it(ai_admin, models):
     assert (policy.active_model, policy.fallback_model, policy.updated_by) == (models["large"], models["sonnet"], ai_admin)
     assert (out.active_model, out.fallback_model) == (models["large"].pk, models["sonnet"].pk)
     [event] = OutboxEvent.objects.filter(name="assistant.policy.updated")
-    assert event.payload == {"slot": "default", "active_model": str(models["large"].pk), "fallback_model": str(models["sonnet"].pk)}
+    assert event.payload == {
+        "slot": "default",
+        "active_model": str(models["large"].pk),
+        "fallback_model": str(models["sonnet"].pk),
+        "normal_effort": "medium",
+        "deep_effort": "high",
+    }
 
 
 def test_the_agent_has_its_own_model_and_fallback_apart_from_the_assistants(ai_admin, models):
@@ -67,6 +74,32 @@ def test_the_agents_route_is_its_own_policy(ai_admin, models, openai_key, settin
     route = queries.routing_policy.route_resolve(platform_context(), RouteIn(slot="agent"))
 
     assert [candidate.model_id for candidate in route.candidates] == ["gpt-5.4-mini", "claude-sonnet-4-6"]
+
+
+def test_the_agents_levels_start_at_the_middle_and_the_high_effort(ai_admin, models, openai_key):
+    update(ai_admin, slot="agent", active_model=models["small"].pk)
+
+    shown = queries.routing_policy.policy_show(staff_ctx(ai_admin), PolicyShowIn(slot="agent"))
+    route = queries.routing_policy.route_resolve(platform_context(), RouteIn(slot="agent"))
+
+    assert (shown.normal_effort, shown.deep_effort) == ("medium", "high")
+    assert (route.normal_effort, route.deep_effort) == ("medium", "high")
+
+
+def test_the_staff_change_how_hard_the_agent_thinks_at_each_level(ai_admin, models, openai_key):
+    update(ai_admin, slot="agent", active_model=models["small"].pk, normal_effort="low", deep_effort="medium")
+
+    agent = AIRoutingPolicy.solo(AIRoutingPolicy.AGENT_SLOT)
+    assert (agent.normal_effort, agent.deep_effort) == ("low", "medium")
+    route = queries.routing_policy.route_resolve(platform_context(), RouteIn(slot="agent"))
+    assert (route.normal_effort, route.deep_effort) == ("low", "medium")
+    event = OutboxEvent.objects.filter(name="assistant.policy.updated").last()
+    assert (event.payload["normal_effort"], event.payload["deep_effort"]) == ("low", "medium")
+
+
+def test_a_level_it_does_not_know_is_refused(ai_admin, models):
+    with pytest.raises(ValidationError):
+        PolicyIn(slot="agent", active_model=models["small"].pk, deep_effort="max")
 
 
 def test_without_a_model_of_its_own_the_agents_route_is_refused_with_its_code(ai_admin, models, openai_key):

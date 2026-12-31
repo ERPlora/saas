@@ -240,6 +240,13 @@ class AIRoutingPolicy(models.Model):
     AGENT_SLOT = "agent"
     SLOTS = (SLOT, AGENT_SLOT)
 
+    class Effort(models.TextChoices):
+        """How hard a model that reasons thinks, in the words of OpenAI's Responses API, the one API that takes it."""
+
+        LOW = "low", pgettext_lazy("effort", "Low")
+        MEDIUM = "medium", pgettext_lazy("effort", "Medium")
+        HIGH = "high", pgettext_lazy("effort", "High")
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     slot = models.CharField(max_length=16, default=SLOT, unique=True, editable=False)
     active_model = models.ForeignKey(
@@ -258,6 +265,14 @@ class AIRoutingPolicy(models.Model):
         related_name="+",
         verbose_name=_("fallback model"),
         help_text=_("Answers when the provider of the first one fails or cannot be used."),
+    )
+    # The agent's levels: how hard its model thinks for a normal reply and for a deep one (the assistant's row keeps the
+    # defaults and reads neither). ``db_default`` keeps valid the row the previous release writes during a deploy.
+    normal_effort = models.CharField(
+        _("reasoning in Normal"), max_length=8, choices=Effort.choices, default=Effort.MEDIUM, db_default=Effort.MEDIUM
+    )
+    deep_effort = models.CharField(
+        _("reasoning in Deep"), max_length=8, choices=Effort.choices, default=Effort.HIGH, db_default=Effort.HIGH
     )
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

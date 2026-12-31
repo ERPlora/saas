@@ -153,6 +153,19 @@ def test_the_level_says_how_hard_the_model_thinks_and_a_deep_reply_counts_two(
     assert replies_spent(starter) == counted
 
 
+def test_the_effort_of_each_level_is_the_one_the_staff_chose(client, internal, starter, answering, provider, fake_provider):
+    agent_model(provider, "gpt-6-luna")
+    AIRoutingPolicy.objects.filter(slot=AIRoutingPolicy.AGENT_SLOT).update(deep_effort="medium")
+    fake_provider.reply("POST", RESPONSES, sse=responses_answer("Hecho."))
+
+    answered = door(client, TURN, reply(starter.slug, level="deep"))
+
+    assert answered.status_code == 200
+    [sent] = fake_provider.requests
+    assert sent.body["reasoning"] == {"effort": "medium"}
+    assert answered.json()["quota"]["used"] == 2
+
+
 def test_a_level_it_does_not_know_is_refused(client, internal, starter, agent, fake_provider):
     answered = door(client, TURN, reply(starter.slug, level="max"))
 

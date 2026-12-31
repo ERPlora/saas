@@ -799,3 +799,42 @@ msgstr ""
 #: admin/routing_policy.py
 msgid "The model of the agent was saved."
 msgstr "Se ha guardado el modelo del agente."
+
+#: models.py
+msgctxt "effort"
+msgid "Low"
+msgstr "Bajo"
+
+#: models.py
+msgctxt "effort"
+msgid "Medium"
+msgstr "Medio"
+
+#: models.py
+msgctxt "effort"
+msgid "High"
+msgstr "Alto"
+
+#: models.py
+msgid "reasoning in Normal"
+msgstr "razonamiento en Normal"
+
+#: models.py
+msgid "reasoning in Deep"
+msgstr "razonamiento en Profundo"
+
+#: templates/admin/assistant/airoutingpolicy/policy.html
+msgid "Reasoning in Normal"
+msgstr "Razonamiento en Normal"
+
+#: templates/admin/assistant/airoutingpolicy/policy.html
+msgid "Reasoning in Deep"
+msgstr "Razonamiento en Profundo"
+
+#: templates/admin/assistant/airoutingpolicy/policy.html
+msgid ""
+"How hard the model thinks for each level the business chooses; a deep reply counts as two. Only OpenAI's models that "
+"reason take it: another provider just reasons."
+msgstr ""
+"Cuánto piensa el modelo en cada nivel que elige el negocio; una respuesta en Profundo cuenta como dos. Solo lo admiten "
+"los modelos de OpenAI que razonan: otro proveedor simplemente razona."

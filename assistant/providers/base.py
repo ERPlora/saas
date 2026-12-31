@@ -37,7 +37,7 @@ from base import tls
 #: Whether a model thinks before it answers (``AIModel.Reasoning``).
 Reasoning = Literal["default", "off", "on"]
 #: How hard a model that reasons thinks, where its API takes it (OpenAI's Responses API): elsewhere it just reasons.
-Effort = Literal["medium", "high"]
+Effort = Literal["low", "medium", "high"]
 
 #: Connect, write and pool limits short; a read may wait for the model to think (a stream's pause between events).
 TIMEOUT = httpx.Timeout(connect=10.0, read=120.0, write=30.0, pool=10.0)

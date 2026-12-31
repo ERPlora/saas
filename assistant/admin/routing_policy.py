@@ -98,6 +98,8 @@ class AIRoutingPolicyAdmin(admin.ModelAdmin):
                         slot=slot,
                         active_model=request.POST.get("active_model") or None,
                         fallback_model=request.POST.get("fallback_model") or None,
+                        normal_effort=request.POST.get("normal_effort") or None,
+                        deep_effort=request.POST.get("deep_effort") or None,
                     ),
                 )
             except OperationError as refused:
@@ -118,6 +120,7 @@ class AIRoutingPolicyAdmin(admin.ModelAdmin):
             "intro": page["intro"],
             "other_url": reverse(other["url"]),
             "other_title": other["title"],
+            "efforts": AIRoutingPolicy.Effort.choices if slot == AIRoutingPolicy.AGENT_SLOT else None,
             "shown": shown,
             "can_change": self.has_change_permission(request),
             "try_url": reverse("admin:assistant_airoutingpolicy_try"),
