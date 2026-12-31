@@ -157,6 +157,13 @@ def test_llms_says_what_erplora_is_before_linking_anything(llms):
     assert "ERP" in summary and "POS" in summary
 
 
+def test_llms_tells_the_assistant_and_the_agent_apart_before_linking_anything(llms):
+    introduction = llms.content.decode().split("## ", 1)[0]
+
+    assert "assistant helps the person using ERPlora, on every plan" in introduction
+    assert "agent works for the business when nobody is there" in introduction and "paid plans" in introduction
+
+
 @pytest.mark.parametrize("prefix", private_prefixes())
 def test_llms_never_mentions_the_private_half(llms, prefix):
     """A reading list: a private path here is an invitation."""

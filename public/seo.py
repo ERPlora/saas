@@ -138,6 +138,12 @@ def _english_part(base: str) -> list[str]:
         "plans add unlimited devices, more capacity and higher AI quotas. "
         "Each customer gets an isolated Hub with its own database.",
         "",
+        "Two different things carry the AI. The assistant helps the person using ERPlora, on every plan: it answers "
+        "and does the task they ask for, with their permissions, and asks before it changes anything. The "
+        "agent works for the business when nobody is there: it answers customers on the business's WhatsApp, books and "
+        "moves appointments and tables and does the steps of an automation. It comes with the paid plans, with its own "
+        "replies each month, and never charges, refunds, voids or issues invoices on its own.",
+        "",
     ]
     apps_section = _apps_section(base) + _industries_section(base) + _guides_section(base)
     for title, pages in LLMS_SECTIONS:

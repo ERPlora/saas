@@ -273,6 +273,17 @@ def test_there_is_a_business_software_application_naming_erp_and_pos(client):
     assert "Module marketplace" not in application["featureList"]
 
 
+@pytest.mark.parametrize(
+    ("language", "assistant", "agent"),
+    [("en", "AI assistant", "AI agent"), ("es", "Asistente de IA", "Agente de IA")],
+)
+def test_the_application_lists_the_assistant_and_the_agent_as_two_features(client, language, assistant, agent):
+    application = of_type(json_ld_blocks(html_of(client, HOME, language)), "SoftwareApplication")
+
+    for name in (assistant, agent):
+        assert [feature for feature in application["featureList"] if feature.startswith(name)], name
+
+
 def test_the_price_comes_from_the_live_plan_table(no_plans, client, cheapest_plan):
     offers = of_type(json_ld_blocks(html_of(client)), "SoftwareApplication")["offers"]
 

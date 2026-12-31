@@ -4317,3 +4317,121 @@ msgstr "Programa para peluquerías"
 
 msgid "All industries"
 msgstr "Todos los sectores"
+
+#, python-format
+msgid "AI agent: %(replies)s"
+msgstr "Agente de IA: %(replies)s"
+
+msgid "AI agent"
+msgstr "Agente de IA"
+
+#, python-format
+msgid "%(replies)s for %(price)s"
+msgstr "%(replies)s por %(price)s"
+
+msgid "Move up to a plan with more replies: you do it from your dashboard in one click and the difference is prorated."
+msgstr "Pásate a un plan con más respuestas: lo haces desde tu panel en un clic y la diferencia se prorratea."
+
+#, python-format
+msgid "Or, on a paid plan, add more capacity from the Store: %(levels)s, a fixed monthly price without VAT. It takes the place of the replies of your plan, and you have one at a time."
+msgstr "O, con un plan de pago, contrata más capacidad en la Tienda: %(levels)s, un precio fijo al mes sin IVA. Sustituye a las respuestas de tu plan y se tiene una a la vez."
+
+msgid "What is the difference between the assistant and the agent?"
+msgstr "¿Qué diferencia hay entre el asistente y el agente?"
+
+msgid "The assistant helps you work: you open it from any screen, it can only do what you can do, and it asks you to confirm before it changes anything. It uses the messages of your plan and is on every plan, Free included. The agent works for you when nobody is there: it answers your customers on WhatsApp and does the steps you give it in your automations. It has its own replies each month, apart from the assistant's messages, and comes with the paid plans."
+msgstr "El asistente te ayuda a trabajar: lo abres desde cualquier pantalla, solo puede hacer lo que puedes hacer tú y te pide confirmar antes de cambiar nada. Gasta los mensajes de tu plan y está en todos los planes, también en el gratuito. El agente trabaja para ti cuando no hay nadie delante: contesta a tus clientes por WhatsApp y hace los pasos que le encargas en tus automatizaciones. Tiene sus propias respuestas al mes, aparte de los mensajes del asistente, y viene con los planes de pago."
+
+msgid "What does the agent never do on its own?"
+msgstr "¿Qué no hace nunca el agente por su cuenta?"
+
+msgid "It never charges, refunds, voids sales or invoices, issues invoices or sends anything to the tax agency. Cancelling an appointment or a table waits for someone on your team to say yes. If it does not know something, it says so, tells your team and steps aside. And when someone on your team writes to the customer, the agent goes quiet."
+msgstr "Nunca cobra, devuelve dinero, anula ventas o facturas, emite facturas ni envía nada a Hacienda. Para anular una cita o una mesa espera el sí de alguien de tu equipo. Si no sabe algo, lo dice, avisa a tu equipo y se aparta. Y cuando alguien de tu equipo escribe al cliente, el agente se calla."
+
+msgid "What happens if the agent runs out of replies?"
+msgstr "¿Qué pasa si se acaban las respuestas del agente?"
+
+msgid "Nothing extra is charged. The customer who writes gets a short apology, and the conversation is flagged for your team to answer. Your replies come back when the new month starts."
+msgstr "No se te cobra nada de más. El cliente que escribe recibe una disculpa breve y la conversación queda marcada para que conteste tu equipo. Las respuestas vuelven al empezar el mes."
+
+msgid "How do I get more replies from the agent?"
+msgstr "¿Cómo consigo más respuestas del agente?"
+
+msgid "AI assistant that does what you ask and confirms before it changes anything"
+msgstr "Asistente de IA que hace lo que le pides y te pide confirmar antes de cambiar nada"
+
+msgid "AI agent that answers your customers on WhatsApp when nobody is there (paid plans)"
+msgstr "Agente de IA que contesta a tus clientes por WhatsApp cuando no hay nadie (planes de pago)"
+
+msgid "The assistant helps you work. The agent works for you when nobody is there."
+msgstr "El asistente te ayuda a trabajar. El agente trabaja para ti cuando no hay nadie delante."
+
+msgid "What each one does"
+msgstr "Qué hace cada uno"
+
+msgid "Assistant and agent"
+msgstr "Asistente y agente"
+
+msgid "One helps you work. The other works for you."
+msgstr "Uno te ayuda a trabajar. El otro trabaja para ti."
+
+msgid "The assistant is on every plan, Free included. The agent comes with the paid plans."
+msgstr "El asistente está en todos los planes, también en el gratuito. El agente viene con los planes de pago."
+
+msgid "The assistant"
+msgstr "El asistente"
+
+msgid "It helps you work"
+msgstr "Te ayuda a trabajar"
+
+msgid "The agent"
+msgstr "El agente"
+
+msgid "It works for you"
+msgstr "Trabaja para ti"
+
+msgid "What the agent never does on its own"
+msgstr "Lo que el agente nunca hace solo"
+
+msgid "You open it from any screen and it works with you while you use ERPlora. It can only do what you can do, and it asks you to confirm before it changes anything."
+msgstr "Lo abres desde cualquier pantalla y trabaja contigo mientras usas ERPlora. Solo puede hacer lo que puedes hacer tú, y te pide confirmar antes de cambiar nada."
+
+msgid "“How much did we sell on Saturday?”"
+msgstr "«¿Cuánto vendimos el sábado?»"
+
+msgid "“Move Marta's appointment to Thursday at five.”"
+msgstr "«Pasa la cita de Marta al jueves a las cinco.»"
+
+msgid "“Add a 30-minute haircut to my services.”"
+msgstr "«Añade un corte de 30 minutos a mis servicios.»"
+
+msgid "It uses the assistant messages of your plan."
+msgstr "Gasta los mensajes del asistente de tu plan."
+
+msgid "It works when nobody is there: it answers your customers on your business's WhatsApp and does the “Ask the agent” step of your automations."
+msgstr "Trabaja cuando no hay nadie delante: contesta a tus clientes en el WhatsApp de tu negocio y hace el paso «Pedírselo al agente» de tus automatizaciones."
+
+msgid "It books or moves an appointment or a table, even with the shop closed."
+msgstr "Reserva o cambia una cita o una mesa, aunque hayas cerrado."
+
+msgid "It answers what time you open or what a haircut costs."
+msgstr "Contesta a qué hora abres o cuánto cuesta un corte."
+
+msgid "It prepares the same order as last time once the customer says yes."
+msgstr "Repite el último pedido cuando el cliente dice que sí."
+
+msgid "It has its own replies each month, apart from the assistant's messages. The Free plan has no agent."
+msgstr "Tiene sus propias respuestas al mes, aparte de los mensajes del asistente. El plan Gratis no tiene agente."
+
+msgid "Replies of each plan"
+msgstr "Respuestas de cada plan"
+
+#, python-format
+msgid "%(count)s reply a month"
+msgid_plural "%(count)s replies a month"
+msgstr[0] "%(count)s respuesta al mes"
+msgstr[1] "%(count)s respuestas al mes"
+
+msgctxt "between the last two of a list"
+msgid "or"
+msgstr "o"

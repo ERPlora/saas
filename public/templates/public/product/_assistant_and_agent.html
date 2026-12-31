@@ -1,0 +1,27 @@
+{% load i18n %}
+{% comment %}
+  The section of /features/ that tells the assistant (it helps the person at the screen, on every plan) and the agent
+  (it works with nobody in front, on the paid plans) apart, and what the agent never does on its own. It answers on
+  WhatsApp only: no chat of a website nor email here. The replies of each plan are on /pricing/, whose FAQ
+  says `agent_never` (public.agent_copy) with the same words.
+{% endcomment %}
+<section id="assistant-and-agent" class="ep-section--compact ep-section--soft ep-section--divider">
+  <div class="ep-container ep-section-content ep-section--center">
+    {% trans "Assistant and agent" as eyebrow %}
+    {% trans "One helps you work. The other works for you." as title %}
+    {% trans "The assistant is on every plan, Free included. The agent comes with the paid plans." as sub %}
+    {% include "public/partials/section_head.html" with eyebrow=eyebrow title=title sub=sub only %}
+    <div class="grid md:grid-cols-2 gap-5 items-stretch">
+      {% trans "The assistant" as eyebrow %}
+      {% trans "It helps you work" as heading %}
+      {% include "public/components/feature_card.html" with icon="lucide:sparkles" eyebrow=eyebrow heading=heading body_template="public/product/_assistant_card.html" only %}
+      {% trans "The agent" as eyebrow %}
+      {% trans "It works for you" as heading %}
+      {% include "public/components/feature_card.html" with icon="lucide:bot" eyebrow=eyebrow heading=heading body_template="public/product/_agent_card.html" only %}
+    </div>
+    <div class="mt-5">
+      {% trans "What the agent never does on its own" as heading %}
+      {% include "public/components/feature_card.html" with icon="lucide:shield-check" heading=heading body=agent_never only %}
+    </div>
+  </div>
+</section>

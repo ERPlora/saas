@@ -111,6 +111,7 @@
               <th>{% trans "Apps turned on at once" %}</th>
               <th>{% trans "Database throughput" %}</th>
               <th>{% trans "AI assistant" %}</th>
+              <th>{% trans "AI agent" %}</th>
               {% if custom_domain_column %}<th>{% trans "Own domain" %}</th>{% endif %}
               <th>{% trans "Support" %}</th>
               <th>{% trans "Access" %}</th>
@@ -144,6 +145,10 @@
         </table>
       </div>
 
+      <p class="mt-6 text-center text-sm">
+        {% trans "The assistant helps you work. The agent works for you when nobody is there." %}
+        <a href="{% url 'public:features' %}#assistant-and-agent" class="text-primary">{% trans "What each one does" %}</a>
+      </p>
       <p class="mt-4 text-center text-xs text-fg/70">
         {% trans "Every plan runs on fully managed infrastructure on Amazon Web Services, in Europe — there is no server for you to set up or maintain, and your data is backed up continuously." %}
       </p>

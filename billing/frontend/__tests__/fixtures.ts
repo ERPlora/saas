@@ -89,7 +89,7 @@ export function plan(slug: string, name: string, monthly: string, annual: string
 
 export const FREE = plan('free', 'Free', '0.00', '0.00', { max_users: 3, max_devices: 1 });
 export const STARTER = plan('starter', 'Starter', '29.99', '299.90');
-export const PLANS = { signup_trial_days: 15, cheapest_slug: 'free', plans: [FREE, STARTER] };
+export const PLANS = { signup_trial_days: 15, cheapest_slug: 'free', plans: [FREE, STARTER], agent_levels: [] };
 /** The internal plan: only a business ERPlora's staff marked is offered it, with this card in its catalog. */
 export const PAYMENT_TEST = plan('payment-test', 'Payment Test (internal)', '1.00', '0.00', { internal_only: true });
 /** Two upgrade-only plans (Pro, Enterprise and Max are an upgrade of a business that pays). */

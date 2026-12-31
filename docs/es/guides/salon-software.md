@@ -49,7 +49,7 @@ ERPlora es un ERP modular con un asistente de IA incorporado; la agenda, los ser
 - el cobro de la cita en el TPV, bonos de sesiones que se gastan y caducan, y comisiones por profesional;
 - VeriFactu incluido en todos los planes, también en el Gratis.
 
-Si conectas tu número de WhatsApp Business, el asistente también contesta a las clientas que piden cita por WhatsApp con las horas libres de verdad. Hay un plan Gratis sin tarjeta y los planes de pago no tienen permanencia: míralo en la [página de precios](/es/precios/) o [prueba la demo](/es/demo/).
+Si conectas tu número de WhatsApp Business, el agente de los planes de pago también contesta a las clientas que piden cita por WhatsApp con las horas libres de verdad. Hay un plan Gratis sin tarjeta y los planes de pago no tienen permanencia: míralo en la [página de precios](/es/precios/) o [prueba la demo](/es/demo/).
 
 <!-- faq -->
 ## Preguntas frecuentes

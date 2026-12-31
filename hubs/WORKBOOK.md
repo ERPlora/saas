@@ -866,7 +866,8 @@ Implicados: el negocio (recibe el cupo en su foto), ASSISTANT-F32, BILLING-F46
   `billing/tests/test_plan_take_over.py`, `hubs/tests/test_migrations_payers.py` y
   `hubs/tests/test_members.py::TestRemoveThePayer`.
 - Planes (F05): `Plan` con columnas por idioma (`TranslatedFields`, `<campo>_en` y `<campo>_es`), sembrados por la
-  migración `0013`; el admin (`hubs/admin.py`) es la única escritura. La lista pública es `hubs.plan.list`. La
+  migración `0013`; el admin (`hubs/admin.py`) es la única escritura. La lista pública es `hubs.plan.list`, que
+  da también los niveles de capacidad del agente a la venta (`agent_levels`). La
   `0020` quita de las fichas de Pro, Enterprise y Max (descripción y características) lo que prometía
   infraestructura, sin tocar planes, precios ni límites. La `0021` quita de las características de
   Starter y Standard «todos sus locales» y «varios locales» (la multitienda va desde Pro y se cobra por ubicación)

@@ -1,6 +1,7 @@
 """The plans on sale, the plan whose rights a business has, and the modules each plan includes."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -42,7 +43,7 @@ def plan_list(ctx: OperationContext, data: PlanListIn) -> dict[str, Any]:
 
     Each plan's features end with its real trial, except an upgrade's: an upgrade grants none. Rows
     that are only a visual separator («───») are dropped. Each says whether its cap leaves every app of the catalogue
-    within reach (``all_apps_at_once``).
+    within reach (``all_apps_at_once``). With them, the capacity levels of the agent on sale.
     """
     plans = list(Plan.objects.public().order_by("display_order", "price_monthly"))
     signable = [plan for plan in plans if not plan.upgrade_only]
@@ -59,7 +60,17 @@ def plan_list(ctx: OperationContext, data: PlanListIn) -> dict[str, Any]:
         "signup_trial_days": trial_days,
         "cheapest_slug": cheapest.slug if cheapest else None,
         "plans": rows,
+        "agent_levels": agent_levels(),
     }
+
+
+def agent_levels() -> list[dict[str, Any]]:
+    """The capacity levels of the agent on sale, from the smallest: what a business on a paid plan may buy."""
+    levels = Module.objects.filter(is_active=True, agent_replies_per_month__gt=0).order_by("agent_replies_per_month")
+    return [
+        {"replies_per_month": level.agent_replies_per_month, "price_monthly": Decimal(level.price_monthly_cents) / 100}
+        for level in levels
+    ]
 
 
 def cap_reaches_every_app(count: int, catalogue_size: int) -> bool:

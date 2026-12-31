@@ -21,6 +21,8 @@ public pages share (the home, the terms, ``/collaborate/``, ``/download/``).
 * the assistant messages a month each plan includes are a line of every card and a column of the
   table, in plain words (:func:`messages_a_month`); a quota of 0 is none. WhatsApp's messages are not
   part of any plan: Meta bills the business for them;
+* the agent's replies a month are another line and another column, next to the assistant's, and its questions in the FAQ
+  tell the two apart (``public.agent_copy``);
 * the apps a business may choose to turn on at once (``max_apps``, the cap the Hub applies; the ones
   they require do not count) are a line of every card, right after what the plan includes, and a
   column of the table next to the devices and users (:func:`apps_at_once`), read from the row so the
@@ -51,6 +53,7 @@ from live.operations import get as get_operation
 
 from base.money import format_euros
 from base.operations import ANONYMOUS_KEY
+from public import agent_copy
 from public.structured_data import faq_page, json_ld
 
 #: ``(shortest, longest)`` trial of the plans a visitor can sign up for; both ``None`` without one.
@@ -211,19 +214,23 @@ def custom_domain_plans(plans) -> list[str]:
 
 def plan_card(plan) -> dict[str, Any]:
     """A plan as the selling screens paint it: its own features with the apps it turns on at once, then the messages
-    a month it includes and its custom domain if it has one, then its trial (the operation's last line)."""
+    a month and the agent's replies it includes and its custom domain if it has one, then its trial (the operation's
+    last line)."""
     features = list(plan.features)
     trial = [features.pop()] if _has_trial_line(plan) else []
     assistant = messages_a_month(plan.assistant_messages_per_month)
+    agent = agent_copy.replies_a_month(plan.agent_replies_per_month)
     own_features = [
         *_with_apps_at_once(features, apps_at_once(plan.max_apps, plan.all_apps_at_once)),
         *([_("AI assistant: %(messages)s") % {"messages": assistant}] if assistant else []),
+        *([_("AI agent: %(replies)s") % {"replies": agent}] if agent else []),
         *([custom_domain_line()] if plan.includes_custom_domain else []),
     ]
     return {
         **plan.model_dump(),
         "apps_label": plan.max_apps_label,
         "assistant_label": assistant,
+        "agent_label": agent,
         "display_features": [*own_features, *trial],
         "own_features": own_features,
         "price_label": format_euros(plan.price_monthly, trim_cents=True),
@@ -298,15 +305,15 @@ def verifactu_question() -> dict[str, str]:
     }
 
 
-def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
+def faq_items(plans=None) -> list[dict[str, str]]:
     """The questions on /pricing/, in ONE place.
 
     Both the accordion and the ``FAQPage`` JSON-LD render from this list: two copies of the same
     sentence drift, and Google treats FAQ markup that does not match the visible page as a
-    violation. ``days`` is :func:`trial_days`, read here when the caller has not already done so.
+    violation. ``plans`` is :func:`plans_on_sale`, read here when the caller has not already done so.
     """
-    if days is None:
-        days = trial_days(plans_on_sale())
+    if plans is None:
+        plans = plans_on_sale()
     return [
         {
             "key": "switch",
@@ -334,7 +341,7 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
         {
             "key": "trial",
             "question": _("Is there a trial period?"),
-            "answer": _trial_answer(days),
+            "answer": _trial_answer(trial_days(plans)),
         },
         {
             "key": "migrate",
@@ -363,6 +370,7 @@ def faq_items(days: TrialDays | None = None) -> list[dict[str, str]]:
                 "predictable every month."
             ),
         },
+        *agent_copy.questions(plans.agent_levels),
         verifactu_question(),
         {
             # The long detail goes here and not on the card.
@@ -403,7 +411,7 @@ def section_surfaces(shown: list[str]) -> dict[str, bool]:
 
 
 #: The columns of the table that compares the plans, without the custom domain's (shown while a plan on sale has one).
-COMPARE_COLUMNS = 8
+COMPARE_COLUMNS = 9
 
 
 @require_safe
@@ -412,7 +420,7 @@ def index(request: HttpRequest) -> HttpResponse:
     compares them all and the FAQ."""
     plans = plans_on_sale(request)
     days = trial_days(plans)
-    faq = faq_items(days)
+    faq = faq_items(plans)
     signable = signable_cards(plans)
     upgrades = upgrade_cards(plans) if signable else []
     custom_domain_column = bool(custom_domain_plans(plans))

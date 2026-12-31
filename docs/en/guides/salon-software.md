@@ -49,7 +49,7 @@ ERPlora is a modular ERP with a built-in AI assistant; the diary, the services a
 - checkout of the appointment in the POS, vouchers of sessions that are spent and expire, and commissions per professional;
 - VeriFactu included in every plan, Free too.
 
-If you connect your WhatsApp Business number, the assistant can also answer clients who ask for an appointment by WhatsApp with the real free slots. There is a Free plan without a card and paid plans without a minimum term: see the [pricing page](/en/pricing/) or [try the demo](/en/demo/).
+If you connect your WhatsApp Business number, the agent of the paid plans also answers clients who ask for an appointment by WhatsApp with the real free slots. There is a Free plan without a card and paid plans without a minimum term: see the [pricing page](/en/pricing/) or [try the demo](/en/demo/).
 
 <!-- faq -->
 ## Frequently asked questions
