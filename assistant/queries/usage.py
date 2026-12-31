@@ -46,13 +46,14 @@ def monthly_limit(caller: Caller, now: datetime) -> int:
 
 
 def rows_of(caller: Caller, month: date):
-    """The caller's rows that count ``month``, one per model: a business's or an account's of that month, a demo's of
-    its whole life."""
+    """The caller's rows of the assistant that count ``month``, one per model and mode: a business's or an account's of
+    that month, a demo's of its whole life. The agent's rows count its own replies, never these messages."""
+    assistant = AssistantUsage.objects.exclude(mode=AssistantUsage.Mode.AGENT)
     if caller.demo:
-        return AssistantUsage.objects.filter(demo=caller.demo)
+        return assistant.filter(demo=caller.demo)
     if caller.user_id is not None:
-        return AssistantUsage.objects.filter(user_id=caller.user_id, month=month)
-    return AssistantUsage.objects.filter(hub_id=caller.hub_id, month=month)
+        return assistant.filter(user_id=caller.user_id, month=month)
+    return assistant.filter(hub_id=caller.hub_id, month=month)
 
 
 def messages_of(rows) -> int:

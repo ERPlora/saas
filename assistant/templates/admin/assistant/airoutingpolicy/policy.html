@@ -8,37 +8,24 @@
 <li aria-current="page">{{ title }}</li>
 </ol>
 {% endblock %}
-{% block object-tools %}{% if can_change %}
-<ul class="object-tools"><li><a href="{{ try_url }}">{% translate "Try a model" %}</a></li></ul>
-{% endif %}{% endblock %}
+{% block object-tools %}
+<ul class="object-tools"><li><a href="{{ other_url }}">{{ other_title }}</a></li>{% if can_change %}<li><a href="{{ try_url }}">{% translate "Try a model" %}</a></li>{% endif %}</ul>
+{% endblock %}
 {% block content %}
 <div id="content-main">
-  <p>{% translate "The model that answers every turn of the assistant, and the one that answers when its provider fails or cannot be used." %}</p>
+  <p>{{ intro }}</p>
   {% if active_missing %}<p class="errornote">{% translate "The model that answers is off or its provider is: choose another one." %}</p>{% endif %}
   {% if fallback_missing %}<p class="errornote">{% translate "The fallback model is off or its provider is: choose another one." %}</p>{% endif %}
   {% if not shown.choices %}<p class="errornote">{% translate "No model can answer yet: add a provider with its key and choose its models." %}</p>{% endif %}
   <form method="post">
     {% csrf_token %}
     <fieldset class="module aligned">
-      <div class="form-row">
-        <div class="flex-container">
-          <label for="id_active_model">{% translate "Model that answers" %}</label>
-          <select name="active_model" id="id_active_model"{% if not can_change %} disabled{% endif %}>
-            <option value="">—</option>
-            {% for choice in shown.choices %}<option value="{{ choice.id }}"{% if choice.id == shown.active_model %} selected{% endif %}>{{ choice.label }}</option>{% endfor %}
-          </select>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="flex-container">
-          <label for="id_fallback_model">{% translate "Fallback model" %}</label>
-          <select name="fallback_model" id="id_fallback_model"{% if not can_change %} disabled{% endif %}>
-            <option value="">—</option>
-            {% for choice in shown.choices %}<option value="{{ choice.id }}"{% if choice.id == shown.fallback_model %} selected{% endif %}>{{ choice.label }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="help">{% translate "Answers when the provider of the first one fails or cannot be used." %}</div>
-      </div>
+      {% include "admin/assistant/airoutingpolicy/_select_row.html" with name="active_model" label=_("Model that answers") options=models selected=shown.active_model blank=True disabled=readonly only %}
+      {% include "admin/assistant/airoutingpolicy/_select_row.html" with name="fallback_model" label=_("Fallback model") options=models selected=shown.fallback_model blank=True disabled=readonly help=_("Answers when the provider of the first one fails or cannot be used.") only %}
+      {% if efforts %}
+        {% include "admin/assistant/airoutingpolicy/_select_row.html" with name="normal_effort" label=_("Reasoning in Normal") options=efforts selected=shown.normal_effort disabled=readonly only %}
+        {% include "admin/assistant/airoutingpolicy/_select_row.html" with name="deep_effort" label=_("Reasoning in Deep") options=efforts selected=shown.deep_effort disabled=readonly help=_("How hard the model thinks for each level the business chooses; a deep reply counts as two. Only OpenAI's models that reason take it: another provider just reasons.") only %}
+      {% endif %}
       {% if shown.updated_by %}
         <div class="form-row"><p>{% blocktranslate with who=shown.updated_by when=shown.updated_at|date:"j M Y, H:i" %}Last changed by {{ who }} on {{ when }}.{% endblocktranslate %}</p></div>
       {% endif %}

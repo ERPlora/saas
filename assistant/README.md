@@ -35,6 +35,8 @@ Completa desde el 2026-11-03. Lo que queda fuera, con su issue: `WORKBOOK.md`, �
 | `routing.py` | El turno a través de su ruta: prueba los modelos en orden y pasa a la reserva si el proveedor falla antes de contestar. |
 | `internal.py` | Las puertas del Hub, vistas asíncronas firmadas (`door`: método, tamaño, firma, contrato, quién llama y freno por negocio): el turno en directo y de una vez, el cupo, la búsqueda en la documentación y la denuncia. |
 | `internal_browser.py` | La puerta del turno cuyas herramientas ejecuta el navegador de la persona (`/internal/assistant/browser/stream`, ASSISTANT-F30): el índice de operaciones delante de las instrucciones y el modo `browser`. |
+| `internal_agent.py` | Las puertas del agente del Hub (`/internal/agent/turn` y `/internal/agent/usage`, ASSISTANT-F31 y F32), firmadas con el mismo `door`. |
+| `agent_turn.py` | El turno del agente, de una vez: su política (`agent`), siempre razonando con el esfuerzo de su nivel, sus respuestas del mes y sus pases de continuación propios; con el asistente comparte solo lo que habla con los proveedores. |
 | `usage_cost.py` | Lo gastado en una llamada: sus tokens (`Tokens`: toda la entrada y, de ella, lo que la caché leyó y escribió) y su coste con los precios del modelo (`cost`; sin precio de la caché, al de entrada). |
 | `turn.py` | El turno: prepara la conversación, ofrece las herramientas, emite los frames y lo gastado (`Outcome`); y el turno tal como lo sirve una puerta, sea la del Hub o la del panel (`start`, `frames`/`stream`, `settle`, `spend`, `Refused`). |
 | `history.py` | La conversación que lee el modelo (`window`): la petición en curso y la anterior enteras; de las más antiguas, lo que devolvieron sus herramientas como una nota corta (`CLEARED`) que dice que la llamada salió bien y que el modelo tuvo su resultado —un resultado con un `error` (rechazada, cancelada o fallida) se queda entero—, y solo las más recientes que caben en `BUDGET_TOKENS` (estimados a cuatro caracteres por token). Lo que cambia solo cambia cuando la persona escribe, así que la caché del proveedor sigue leyendo lo mismo dentro de una petición. |
@@ -83,6 +85,9 @@ No se guarda ninguna conversación ni adjunto alguno: el turno pasa y se olvida 
 | `assistant.message.claim` | solo la plataforma | `assistant.message.claimed`; el de una cuenta que llega al 80 % o al último del mes, `assistant.usage.warned` (una vez por aviso y mes, ASSISTANT-F29) |
 | `assistant.message.release` | solo la plataforma | `assistant.message.released` |
 | `assistant.usage.record` | solo la plataforma | `assistant.usage.recorded` |
+| `assistant.agent_usage.show` | la plataforma; el personal, `view_assistantusage` | — |
+| `assistant.agent_reply.claim` | solo la plataforma | `assistant.agent_reply.claimed` |
+| `assistant.agent_reply.release` | solo la plataforma | `assistant.agent_reply.released` |
 | `assistant.report.send` | solo la plataforma | `assistant.report.sent` |
 | `assistant.docs.list` | solo la plataforma | — |
 | `assistant.docs.index` | solo la plataforma | `assistant.docs.indexed` |
@@ -125,6 +130,8 @@ Todas llevan `ai=INTERNAL` (son la pasarela, no herramientas del asistente) salv
   caché de Django.
 - `ASSISTANT_DEMO_MESSAGES` (`10`): los mensajes de una demo en toda su vida.
 - `ASSISTANT_PLATFORM_MESSAGES` (`5000`): los mensajes al mes del negocio propio de ERPlora, que no tiene plan.
+- `AGENT_PLATFORM_REPLIES` (`2000`): las respuestas al mes del agente del negocio propio de ERPlora, que no tiene plan;
+  `AGENT_TURN_RATELIMIT` (`1200/h`): las llamadas a las puertas del agente por negocio.
 - `ASSISTANT_ACCOUNT_MESSAGES` (`30`): los mensajes al mes de cada cuenta con el asistente del panel de erplora.com,
   fijos, aparte del cupo del plan de cada uno de sus negocios. El freno de turnos del panel es el mismo
   `ASSISTANT_TURN_RATELIMIT`, por cuenta.
