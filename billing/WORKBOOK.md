@@ -27,8 +27,8 @@ de facturación en España; en Canarias, Ceuta y Melilla, solo a empresas y prof
 
 Hoy ninguna aplicación es de pago: todas van en todos los planes.
 Lo que este manual cuenta de las aplicaciones de pago (la pantalla **Tienda › Módulos** y contratar, cancelar,
-terminar y llevar una a otro negocio, BILLING-F31 a BILLING-F35) funciona y está probado, pero no se usa hasta que
-vuelva a haber una.
+terminar y llevar una a otro negocio, BILLING-F31 a BILLING-F35) funciona y está probado, y hoy lo usan solo los
+niveles de capacidad del agente: más respuestas al mes de las que incluye el plan (BILLING-F46).
 
 Quién la usa:
 
@@ -92,7 +92,7 @@ con él (BILLING-F12).
 periodo del negocio, y lo único que el negocio puede hacer con ella: «Añadir · …» (el icono «+» con su precio), «Ya lo tienes» (o
 «Incluido en tu plan»), «Cancelar el módulo», «Mantener · sin cobro hoy» en una cancelada o «Activando… en
 …» justo después de comprarla. Una que ya no se vende solo la ve el negocio que la paga, con «Ya no se
-vende».
+vende». Los niveles del agente salen igual, como «Agente: 5.000 respuestas al mes» (BILLING-F46).
 
 **Productos** enseña cada producto físico a la venta (hoy, «El dock de ERPlora») con su nombre, su precio sin IVA
 («45,00 € + IVA»), «Envío incluido a la Península y Baleares» y «Comprar»; lo que impide comprarlo sale justo debajo
@@ -207,6 +207,7 @@ al propietario, el botón para mejorarlo o cambiarlo.
 | BILLING-F43 | Ver los pedidos de un negocio y su estado | hecho |
 | BILLING-F44 | Ver los pedidos pagados y marcarlos como enviados | hecho |
 | BILLING-F45 | Mantener un producto y su precio de Stripe, y ponerlo a la venta | hecho |
+| BILLING-F46 | Contratar más respuestas del agente con un nivel de capacidad | hecho |
 
 ### BILLING-F01 Decir dónde se factura el negocio y con qué identificación fiscal
 Estado: hecho
@@ -825,6 +826,21 @@ Entra: el producto y sus identificadores de Stripe.
 Sale: el producto a la venta con su precio comprobado.
 Si falla: un precio que no cuadra no se guarda y dice por qué debajo de su campo («Este precio se cobra de forma periódica: debe ser de pago único», «Stripe cobra … y el producto dice …», «Este precio incluye el IVA o no lo dice…»); si Stripe no contesta, no se guarda y se pide repetir; sin claves de Stripe (en desarrollo) se guarda y el admin avisa de que no se comprobó. Un producto con pedidos no se borra: se quita de la venta. Un producto a la venta sin su precio de Stripe no se vende.
 Implicados: ninguno
+
+### BILLING-F46 Contratar más respuestas del agente con un nivel de capacidad
+Estado: hecho
+Actor: propietario
+Pantalla: Tienda
+Pasos:
+1. En **Tienda › Módulos**, con el negocio elegido arriba, el propietario ve los niveles del agente que se contratan aparte: «Agente: 5.000 respuestas al mes» (79,99 € al mes o 799,90 € al año, sin IVA) y «Agente: 10.000 respuestas al mes» (149,99 € al mes o 1.499,90 € al año), con «Más respuestas al mes para el agente de las que incluye tu plan. Sustituyen a las del plan.».
+2. Un nivel al que ya llegan las respuestas de su plan dice «Incluido en tu plan» (Max ya trae 5.000).
+3. Pulsa «Añadir · …» y lo contrata como una aplicación de pago (BILLING-F32): en la misma factura que el plan, con el pago seguro si el negocio está en Gratis.
+4. Cuando Stripe lo cobra, el negocio tiene las respuestas del nivel en lugar de las de su plan, no las dos sumadas, y le llegan en su foto (HUBS-F41).
+5. Lo cancela como una aplicación (BILLING-F33): sus respuestas siguen hasta el final del periodo pagado; después, las del plan.
+Entra: el negocio, el nivel (solo uno a la venta) y el periodo del negocio.
+Sale: el nivel en la suscripción del negocio (`billing.module.added`) y las respuestas al mes del agente del negocio, en su foto.
+Si falla: un nivel al que ya llega el plan no se vende («El plan de este negocio ya incluye estas respuestas del agente al mes.»); un negocio tiene un nivel a la vez: otro se compra después de cancelar el que tiene («Este negocio ya tiene un nivel del agente: cancélalo antes de comprar otro.»); un pago que no se termina no da ninguna respuesta. Un nivel nace sin estar a la venta: el personal crea su producto y sus precios en Stripe, los pega en **Admin › Módulos** y lo pone a la venta (como un producto, BILLING-F45).
+Implicados: BILLING-F32, BILLING-F33, HUBS-F41
 
 ## Para quien lo mantiene
 

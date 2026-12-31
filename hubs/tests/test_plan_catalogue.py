@@ -724,6 +724,38 @@ def test_the_margin_check_counts_the_database_a_higher_plan_keeps(catalogue):
     assert not _keeps_half("max", top.price_monthly, 16_000)
 
 
+def _agent_levels():
+    """The agent's capacity levels the migrations leave (a transactional test before may have flushed them)."""
+    from importlib import import_module
+
+    from django.apps import apps as global_apps
+
+    from apps.models import Module
+
+    import_module("apps.migrations.0007_agent_levels").add_levels(global_apps, None)
+    return list(Module.objects.filter(agent_replies_per_month__gt=0).order_by("agent_replies_per_month"))
+
+
+def test_a_level_of_the_agent_keeps_half_its_price_when_its_replies_are_used_up(db):
+    """Each level sold apart pays for its replies at their cost and keeps at least half of its net price, billed
+    monthly and billed yearly (ten months for twelve). It replaces the plan's replies, so the plan keeps its own half."""
+    levels = _agent_levels()
+
+    assert [level.slug for level in levels] == ["agent_5000", "agent_10000"]
+    for level in levels:
+        monthly = Decimal(level.price_monthly_cents) / 100
+        a_month_of_the_year = Decimal(level.price_annual_cents) / 100 / 12
+        assert _keeps_half(level.slug, monthly, 0, level.agent_replies_per_month), level.slug
+        assert _keeps_half(level.slug, a_month_of_the_year, 0, level.agent_replies_per_month), level.slug
+
+
+def test_the_margin_check_catches_a_level_sold_too_cheap():
+    """Positive control: 5,000 replies spend 30 € at most, more than half of 59.99 € a month, and 10,000 spend 60 €,
+    more than half of a year at 1,199.90 €."""
+    assert not _keeps_half("agent_5000", Decimal("59.99"), 0, 5000)
+    assert not _keeps_half("agent_10000", Decimal("1199.90") / 12, 0, 10000)
+
+
 EXPECTED_COMMERCIAL_LADDER = {
     "free": ("free", "community", False),
     "starter": ("basic", "email", False),
