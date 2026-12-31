@@ -4242,6 +4242,26 @@ msgstr "guias/alternativas-booksy-fresha/"
 msgid "guides/holded-alternative-pos/"
 msgstr "guias/alternativa-holded-tpv/"
 
+#: guides.py
+msgid "guides/fast-food-and-takeaway-software/"
+msgstr "guias/software-comida-rapida-para-llevar/"
+
+#: guides.py
+msgid "guides/cash-register-app-for-a-bar/"
+msgstr "guias/app-caja-registradora-bar/"
+
+#: guides.py
+msgid "guides/restaurant-erp-or-pos/"
+msgstr "guias/erp-restaurante-hosteleria/"
+
+#: guides.py
+msgid "guides/online-booking-for-a-barbershop/"
+msgstr "guias/cita-online-barberia/"
+
+#: guides.py
+msgid "guides/time-tracking-in-a-bar-or-restaurant/"
+msgstr "guias/control-horario-restaurante-bar/"
+
 msgid "(ERPlora): where you first came from (an advertising campaign or another website) and the page you came in by, for 30 days, kept with your account if you create one."
 msgstr "(ERPlora): de dónde llegaste por primera vez (una campaña de publicidad u otra web) y la página por la que entraste, durante 30 días, guardado con tu cuenta si la creas."
 

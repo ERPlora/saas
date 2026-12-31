@@ -61,9 +61,9 @@ def plain(html: str) -> str:
 # --- The text ----------------------------------------------------------------------------------------------------
 
 
-def test_there_are_ten_guides_with_distinct_ids():
-    assert len(guides.GUIDES) == 10
-    assert len({guide.id for guide in guides.GUIDES}) == 10
+def test_there_are_fifteen_guides_with_distinct_ids():
+    assert len(guides.GUIDES) == 15
+    assert len({guide.id for guide in guides.GUIDES}) == 15
 
 
 @EACH_GUIDE
@@ -228,7 +228,7 @@ def test_a_guide_carries_its_article_and_its_visible_questions_as_structured_dat
 
 @EACH_GUIDE
 @LANGUAGES
-@pytest.mark.usefixtures("linked_business_types")
+@pytest.mark.usefixtures("what_the_guides_link")
 def test_the_links_of_a_guide_stay_in_its_language_and_answer(client, guide, language):
     html = page(client, guide.url(), language)
     elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")
