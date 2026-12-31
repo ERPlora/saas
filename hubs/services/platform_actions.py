@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from hubs.models import Hub
 from hubs.services import refusals
-from hubs.services.hub_push import DELIVERED, LIVE_STATUSES, REFUSED, bump_state, sync_outcome
+from hubs.services.hub_push import DELIVERED, LIVE_STATUSES, REFUSED, bump_state, owe_every_live_business, sync_outcome
 from hubs.services.session_revocations import deliver_revocation
 
 logger = logging.getLogger(__name__)
@@ -67,7 +67,7 @@ def push_snapshots(*, behind_only: bool = False) -> Counter:
     counts = Counter(pushed=0, owed=0, refused=0)
     live = Hub.objects.filter(status__in=LIVE_STATUSES)
     if not behind_only:
-        live.update(state_version=F("state_version") + 1)
+        owe_every_live_business()
     for hub_id in live.filter(pushed_state_version__lt=F("state_version")).order_by("updated_at").values_list("id", flat=True):
         try:
             outcome = sync_outcome(hub_id)
