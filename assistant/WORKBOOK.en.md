@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:b27ce8879578dcf00f07ae40454ea3a48fc6e18a532c854ad1afe5c00aa98b1f -->
+<!-- generated from WORKBOOK.md sha256:6c9f78e7fee4f8d51e792af904e1f18b2635c6e98dfe6bc19fe70292bc13b0cf -->
 
 ## What it is for and who uses it
 
@@ -241,7 +241,7 @@ Steps:
 1. Open "Model that answers" (from the assistant's front page or its list, which leads straight to the page).
 2. Choose the "Model that answers" and, if wanted, a different "Fallback model", among the available models of the enabled providers.
 3. Click "Save": "The model that answers was saved."; the next assistant turn already uses this choice and who changed it stays.
-4. The agent has its own choice: from the link "Model of the agent" of that page, choose its model and its fallback the same way, and how hard it thinks at each level the business chooses: "Reasoning in Normal" (to start with, "Medium") and "Reasoning in Deep" (to start with, "High"). "Save" says "The model of the agent was saved." and the agent's next turn already uses it, with no deploy. Each choice changes only its own: the agent never answers with the assistant's nor the assistant with the agent's.
+4. The agent has its own choice: from the link "Model of the agent" of that page, choose its model and its fallback the same way, and how hard it thinks at each level the business chooses: "Reasoning in Normal" (to start with, "Medium") and "Reasoning in Deep" (to start with, "High"). To start with, GPT-6 Luna answers with Claude Haiku 5.5 as its fallback, if the gateway keeps them (without GPT-6 Luna, Haiku 5.5 alone). "Save" says "The model of the agent was saved." and the agent's next turn already uses it, with no deploy. Each choice changes only its own: the agent never answers with the assistant's nor the assistant with the agent's.
 In: the model that answers and the fallback one, of the assistant or of the agent, and the reasoning of each level of the agent.
 Out: the choice of the whole platform for the assistant or for the agent (`assistant.policy.updated`, with which of the two, both models and the reasoning of each level).
 If it fails: a model that is off, of a provider that is off or that no longer exists is refused with "This model cannot answer: it is off, its provider is off or it does not exist."; the fallback equal to the first, with "The fallback model must be another model."; a fallback without a model that answers, with "Choose the model that answers before its fallback."; if the chosen model is turned off later, the page warns "The model that answers is off or its provider is: choose another one."; whoever may only look does not see "Save" and, if they try, nothing is saved; without permission, the admin does not let in. Nobody adds nor deletes these choices, and a model in use by either of them cannot be deleted.
