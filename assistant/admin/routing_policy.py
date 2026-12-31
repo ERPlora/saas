@@ -119,6 +119,7 @@ class AIRoutingPolicyAdmin(admin.ModelAdmin):
         shown = queries.routing_policy.policy_show(ctx, PolicyShowIn(slot=slot))
         choices = {choice.id for choice in shown.choices}
         other = PAGES[page["other"]]
+        can_change = self.has_change_permission(request)
         context = {
             **self.admin_site.each_context(request),
             "opts": self.model._meta,
@@ -126,9 +127,11 @@ class AIRoutingPolicyAdmin(admin.ModelAdmin):
             "intro": page["intro"],
             "other_url": reverse(other["url"]),
             "other_title": other["title"],
+            "models": [(choice.id, choice.label) for choice in shown.choices],
             "efforts": AIRoutingPolicy.Effort.choices if slot == AIRoutingPolicy.AGENT_SLOT else None,
             "shown": shown,
-            "can_change": self.has_change_permission(request),
+            "can_change": can_change,
+            "readonly": not can_change,
             "try_url": reverse("admin:assistant_airoutingpolicy_try"),
             "active_missing": shown.active_model is not None and shown.active_model not in choices,
             "fallback_missing": shown.fallback_model is not None and shown.fallback_model not in choices,

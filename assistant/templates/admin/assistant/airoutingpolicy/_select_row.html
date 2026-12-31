@@ -1,0 +1,10 @@
+<div class="form-row">
+  <div class="flex-container">
+    <label for="id_{{ name }}">{{ label }}</label>
+    <select name="{{ name }}" id="id_{{ name }}"{% if disabled %} disabled{% endif %}>
+      {% if blank %}<option value="">—</option>{% endif %}
+      {% for value, text in options %}<option value="{{ value }}"{% if value == selected %} selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if help %}<div class="help">{{ help }}</div>{% endif %}
+</div>
