@@ -205,6 +205,17 @@ describe('useStoreCatalog', () => {
     ]);
   });
 
+  it('during a trial, the level the tried plan includes stays included', async () => {
+    const modules = [agentLevel(5000, 7999, { owned: true, source: 'plan' })];
+    const s = await setup(({ path }) => {
+      if (path === '/api/plans') return Response.json({ ...PLANS, plans: [...PLANS.plans, { ...MAX, agent_replies_per_month: 5000 }] });
+      if (path === '/api/billing/store') return Response.json(catalog('bakery', { modules, subscription: subscription({ plan: 'starter', trial_plan: 'max' }) }));
+      return undefined;
+    });
+    s.store().apply(out({ plan: 'starter', trial_end: '2026-11-04T12:00:00Z' }));
+    expect(s.store().catalog.value?.modules.map(({ slug, owned, source }) => [slug, owned, source])).toEqual([['agent_5000', true, 'plan']]);
+  });
+
   it('what a command left of another business, or before the catalog arrived, is not kept', async () => {
     const s = await setup();
     const before = s.store().catalog.value;
