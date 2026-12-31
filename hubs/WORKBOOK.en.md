@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:e4d7241ad8fe65dda3c1b7746885221554bb621c63f1bac4779e005c2ff92bf4 -->
+<!-- generated from WORKBOOK.md sha256:0d34c7891a17a8586324495659d2dabf8c530f973404e923eba6bef2424a7988 -->
 
 ## What it is for and who it is for
 
@@ -612,7 +612,7 @@ Steps:
 1. Whenever something the business has to know changes —its plan (when it is paid, changed or ended), a paid app bought or cancelled, a person who joins, changes role or leaves, its billing standing or its VeriFactu authorisation—, erplora.com stores it and, as soon as it is stored, sends the business its whole snapshot: the plan with its caps (people, devices, the limits of its database, the assistant messages a month and the agent replies a month), its paid apps, its people with their role, its status (with a payment pending, also the day and time it is suspended unless it is paid) and its VeriFactu block.
 2. The business always keeps the newest snapshot: one that arrives late and is older than the one it has changes nothing. It works with it without asking erplora.com on every sale, so it keeps selling even if erplora.com does not answer.
 3. If the staff change in the admin what a plan gives (its caps, its level of apps, its assistant messages or its agent replies a month), on saving they see "… businesses on this plan get the change within 15 minutes." and every business on that plan gets it on the next pass; changing only its texts, its order or its price sends nothing.
-4. What a business did not receive is sent to it again every 15 minutes (HUBS-F08) and, every night, every business gets its snapshot again.
+4. What a business did not receive is sent to it again every 15 minutes (HUBS-F08) and, every night, every business gets its snapshot again. An update of erplora.com that changes what it keeps (a plan's figure, for instance) also sends it to every business in the next pass, without waiting for the night.
 In: the stored change: the payment, the people, the plan's form in the admin or the VeriFactu authorisation.
 Out: the business's snapshot, with a version number that only grows. VeriFactu is in every plan, Free too: with the authorisation validated, the business files its records on whatever plan it has. Records `hubs.subscription.changed` when its plan or its apps change.
 If it fails: if the business does not answer or refuses the snapshot, it stays owed and is retried (HUBS-F08); the refusal shows on its record in the admin (HUBS-F23). A deleted business gets no snapshot. A change from the admin that does not arrive on the next pass arrives the following night.

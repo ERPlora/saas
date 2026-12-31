@@ -28,6 +28,25 @@ def bump_state(hub_id: UUID) -> None:
     Hub.objects.filter(pk=hub_id).update(state_version=F("state_version") + 1)
 
 
+def owe_every_live_business(hub_model=Hub) -> None:
+    """Every live business owes the Hub a newer snapshot: the night's push, and a run of ``migrate``."""
+    hub_model.objects.filter(status__in=LIVE_STATUSES).update(state_version=F("state_version") + 1)
+
+
+def owe_after_migrations(sender, plan=None, apps=None, **kwargs) -> None:
+    """``post_migrate``: a migration may change what a snapshot carries without the code that owes it, and the Hub
+    ignores a version it already has, so after a run that applied any, every live business owes a newer one, which the
+    next pass of ``reconcile_hub_states`` delivers (HUBS-F31). Through the models as the run left them: it may stop
+    before the last migration."""
+    if not plan:
+        return
+    try:
+        hub_model = apps.get_model("hubs", "Hub")
+    except LookupError:  # hubs migrated back to zero: there is no business
+        return
+    owe_every_live_business(hub_model)
+
+
 def push_after_commit(hub_id: UUID) -> None:
     """Push the business to the Hub once this transaction commits (never inside it)."""
     transaction.on_commit(partial(_sync_quietly, hub_id), robust=True)
