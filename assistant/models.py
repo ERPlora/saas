@@ -6,7 +6,8 @@ Keys are UUIDv7.
 - ``AIModel``: a model of a provider the staff chose, with its prices (USD per million tokens, typed by hand:
   the APIs do not give them), those of reading from and writing to its provider's cache among them, and what it
   supports.
-- ``AIRoutingPolicy``: one row, the model that answers and the fallback one; a model it uses is never deleted.
+- ``AIRoutingPolicy``: a row for the assistant and one for the agent, each with the model that answers and its fallback;
+  a model one of them uses is never deleted.
 - ``AssistantUsage``: what a business (or a demo) spent through the gateway, a row per model, mode and calendar month
   (UTC; a demo, one row for its whole life): its messages, the tokens of its turns (all of their input, of which
   those read from the provider's cache and those written to it) and what it cost; its embedding tokens are
@@ -232,9 +233,19 @@ class AIModel(models.Model):
 
 
 class AIRoutingPolicy(models.Model):
-    """Which model answers and which one if its provider fails. One row (``slot``); ``solo`` gives it."""
+    """Which model answers and which one if its provider fails: a row per ``slot``, the assistant's and the agent's;
+    ``solo`` gives each."""
 
     SLOT = "default"
+    AGENT_SLOT = "agent"
+    SLOTS = (SLOT, AGENT_SLOT)
+
+    class Effort(models.TextChoices):
+        """How hard a model that reasons thinks, in the words of OpenAI's Responses API, the one API that takes it."""
+
+        LOW = "low", pgettext_lazy("effort", "Low")
+        MEDIUM = "medium", pgettext_lazy("effort", "Medium")
+        HIGH = "high", pgettext_lazy("effort", "High")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     slot = models.CharField(max_length=16, default=SLOT, unique=True, editable=False)
@@ -254,6 +265,14 @@ class AIRoutingPolicy(models.Model):
         related_name="+",
         verbose_name=_("fallback model"),
         help_text=_("Answers when the provider of the first one fails or cannot be used."),
+    )
+    # The agent's levels: how hard its model thinks for a normal reply and for a deep one (the assistant's row keeps the
+    # defaults and reads neither). ``db_default`` keeps valid the row the previous release writes during a deploy.
+    normal_effort = models.CharField(
+        _("reasoning in Normal"), max_length=8, choices=Effort.choices, default=Effort.MEDIUM, db_default=Effort.MEDIUM
+    )
+    deep_effort = models.CharField(
+        _("reasoning in Deep"), max_length=8, choices=Effort.choices, default=Effort.HIGH, db_default=Effort.HIGH
     )
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -278,28 +297,31 @@ class AIRoutingPolicy(models.Model):
         return f"{self.active_model} → {self.fallback_model}"
 
     @classmethod
-    def solo(cls) -> "AIRoutingPolicy":
-        return cls.objects.get_or_create(slot=cls.SLOT)[0]
+    def solo(cls, slot: str = SLOT) -> "AIRoutingPolicy":
+        return cls.objects.get_or_create(slot=slot)[0]
 
 
 class AssistantUsage(models.Model):
-    """What a business spent through the gateway with one model in one ``mode`` of the Hub's assistant in a calendar
-    month (UTC), a demo in its whole life, or an account with the assistant of erplora.com's own panel in a calendar
-    month.
+    """What a business spent through the gateway with one model in one ``mode`` of the Hub's assistant or with its agent
+    in a calendar month (UTC), a demo in its whole life, or an account with the assistant of erplora.com's own panel in
+    a calendar month.
 
     ``messages`` is what the allowance is counted against — a business's plan's (``Plan.assistant_messages_per_month``),
     a demo's few, an account's fixed ``ASSISTANT_ACCOUNT_MESSAGES`` —, one per request of a person, reserved on the row
     of the model asked before it is called (``assistant.message.claim``); the allowance adds the messages of every
-    model and mode. The tokens and the cost (USD, with its prices) go to the row of the model that answered, when the
-    turn ends. A demo has no row in the SaaS (its Hub keeps it): it is named by its ``demo-…`` address. Each row is of
-    exactly one of them: an account's never counts its businesses'.
+    model and mode but the agent's. The agent's replies go to its own rows (``agent``), counted against the plan's
+    ``Plan.agent_replies_per_month`` (``assistant.agent_reply.claim``). The tokens and the cost (USD, with its prices)
+    go to the row of the model that answered, when the turn ends. A demo has no row in the SaaS (its Hub keeps it): it
+    is named by its ``demo-…`` address. Each row is of exactly one of them: an account's never counts its businesses'.
     """
 
     class Mode(models.TextChoices):
-        """Who runs the tools the model asks for: the Hub's server, or the person's browser through the Hub's API."""
+        """Who runs the tools the model asks for: the Hub's server or the person's browser through the Hub's API for the
+        assistant, or the Hub's agent, which works with nobody in front."""
 
         SERVER = "server", _("Server")
         BROWSER = "browser", _("API")
+        AGENT = "agent", _("Agent")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     hub = models.ForeignKey(
@@ -334,7 +356,9 @@ class AssistantUsage(models.Model):
         choices=Mode.choices,
         default=Mode.SERVER,
         db_default=Mode.SERVER,
-        help_text=_("Who runs the tools of the Hub's assistant: its server, or the person's browser through the API."),
+        help_text=_(
+            "Who runs the tools: the server or the person's browser through the API for the Hub's assistant, or the agent."
+        ),
     )
     messages = models.PositiveIntegerField(_("messages"), default=0)
     tokens_input = models.PositiveBigIntegerField(_("input tokens"), default=0)

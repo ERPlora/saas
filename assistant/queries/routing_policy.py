@@ -1,9 +1,9 @@
 """Which model answers, and the route of a turn.
 
-- ``assistant.policy.show``: which model answers and which one is the fallback, with the models that
-  can be chosen (available, of an enabled provider).
-- ``assistant.route.resolve``: the models a turn tries, in order (the one that answers, then its
-  fallback), each with its provider's key; read again on every turn, so a change applies to the next one.
+- ``assistant.policy.show``: which model answers the assistant, or the agent, and which one is the fallback, with the
+  models that can be chosen (available, of an enabled provider).
+- ``assistant.route.resolve``: the models a turn of the assistant or of the agent tries, in order (the one that
+  answers, then its fallback), each with its provider's key; read again on every turn, so a change applies to the next.
 """
 
 from django.utils import translation
@@ -14,7 +14,10 @@ from live.operations import INTERNAL, operation
 
 from assistant.models import AIModel, AIRoutingPolicy
 from assistant.queries.gates import staff_with
-from assistant.schemas import NoInput, PolicyShowOut, RouteIn, RouteOut
+from assistant.schemas import PolicyShowIn, PolicyShowOut, RouteIn, RouteOut
+
+#: The code that names whose turn a refusal of the route is: the agent's turns are told apart by their own.
+REFUSAL_PREFIX = {AIRoutingPolicy.SLOT: "assistant", AIRoutingPolicy.AGENT_SLOT: "agent"}
 
 
 def choosable_models():
@@ -34,17 +37,19 @@ def model_label(model: AIModel) -> str:
     "assistant.policy.show",
     kind="query",
     permission="assistant.manage",
-    input=NoInput,
+    input=PolicyShowIn,
     output=PolicyShowOut,
     ai=INTERNAL,  # staff
 )
-def policy_show(ctx: OperationContext, data: NoInput) -> dict:
-    """The policy and the models that can be chosen (``view_airoutingpolicy``)."""
+def policy_show(ctx: OperationContext, data: PolicyShowIn) -> dict:
+    """The policy of ``slot`` and the models that can be chosen (``view_airoutingpolicy``)."""
     staff_with(ctx, "assistant.view_airoutingpolicy")
-    policy = AIRoutingPolicy.objects.filter(slot=AIRoutingPolicy.SLOT).select_related("updated_by").first()
+    policy = AIRoutingPolicy.objects.filter(slot=data.slot).select_related("updated_by").first()
     return {
         "active_model": policy.active_model_id if policy else None,
         "fallback_model": policy.fallback_model_id if policy else None,
+        "normal_effort": policy.normal_effort if policy else AIRoutingPolicy.Effort.MEDIUM,
+        "deep_effort": policy.deep_effort if policy else AIRoutingPolicy.Effort.HIGH,
         "updated_at": policy.updated_at if policy else None,
         "updated_by": policy.updated_by.email if policy and policy.updated_by else "",
         "choices": [{"id": model.pk, "label": model_label(model)} for model in choosable_models()],
@@ -75,11 +80,19 @@ def can_answer(model: AIModel | None) -> bool:
     return model is not None and model.is_available and model.provider.is_enabled
 
 
-def provider_not_configured() -> Conflict:
+def provider_not_configured(prefix: str = "assistant") -> Conflict:
     return Conflict(
         _("No model can answer: the providers of the chosen models have no active key."),
-        code="assistant.provider_not_configured",
+        code=f"{prefix}.provider_not_configured",
     )
+
+
+def no_model(slot: str) -> Conflict:
+    if slot == AIRoutingPolicy.AGENT_SLOT:
+        message = _("No model answers the agent yet: choose one on the page “Model of the agent”.")
+    else:
+        message = _("No model answers yet: choose one on the page “Model that answers”.")
+    return Conflict(message, code=f"{REFUSAL_PREFIX[slot]}.no_model")
 
 
 @operation(
@@ -91,10 +104,11 @@ def provider_not_configured() -> Conflict:
     ai=INTERNAL,  # platform
 )
 def route_resolve(ctx: OperationContext, data: RouteIn) -> dict:
-    """The models a turn tries, in order, with their keys: the platform's turns take the policy's (no ``model``);
-    the staff try one model (``change_airoutingpolicy``). Without ``model``: 409 ``assistant.no_model`` when no
-    model answers, 409 ``assistant.provider_not_configured`` when none of them can be used. With it: 422
-    ``assistant.model_unavailable`` (unknown, off, or its provider off), 409 ``assistant.provider_not_configured``."""
+    """The models a turn tries, in order, with their keys: the platform's turns take the policy of ``slot`` (no
+    ``model``); the staff try one model (``change_airoutingpolicy``). Without ``model``: 409 ``assistant.no_model`` when no
+    model answers, 409 ``assistant.provider_not_configured`` when none of them can be used (``agent.…`` for the agent's
+    policy). With it: 422 ``assistant.model_unavailable`` (unknown, off, or its provider off), 409
+    ``assistant.provider_not_configured``."""
     if ctx.actor != "system":
         staff_with(ctx, "assistant.change_airoutingpolicy")
     with translation.override(ctx.language):
@@ -112,18 +126,16 @@ def route_resolve(ctx: OperationContext, data: RouteIn) -> dict:
             return {"candidates": [route_candidate(model, api_key)]}
 
         policy = (
-            AIRoutingPolicy.objects.filter(slot=AIRoutingPolicy.SLOT)
+            AIRoutingPolicy.objects.filter(slot=data.slot)
             .select_related("active_model__provider", "fallback_model__provider")
             .first()
         )
         if policy is None or policy.active_model is None:
-            raise Conflict(
-                _("No model answers yet: choose one on the page “Model that answers”."), code="assistant.no_model"
-            )
+            raise no_model(data.slot)
         candidates = []
         for model in (policy.active_model, policy.fallback_model):
             if can_answer(model) and (api_key := model.provider.api_key):
                 candidates.append(route_candidate(model, api_key))
         if not candidates:
-            raise provider_not_configured()
-    return {"candidates": candidates}
+            raise provider_not_configured(REFUSAL_PREFIX[data.slot])
+    return {"candidates": candidates, "normal_effort": policy.normal_effort, "deep_effort": policy.deep_effort}

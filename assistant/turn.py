@@ -60,10 +60,9 @@ from assistant.schemas import (
     MessageReleaseIn,
     RouteCandidate,
     RouteIn,
-    UsageRecordIn,
 )
 from assistant.services.platform_actor import platform_context
-from assistant.turn_outcome import Outcome
+from assistant.turn_outcome import Outcome, record_spent
 from assistant.usage_cost import Tokens
 
 logger = logging.getLogger(__name__)
@@ -425,21 +424,7 @@ def settle(started: Turn, outcome: Outcome) -> dict:
     if claim is not None and not outcome.answered:
         given_back = MessageReleaseIn(caller=started.caller, month=claim.month, model=claim.model, mode=started.mode)
         services.turn_usage.message_release(platform_context(), given_back)
-    for model, spent in outcome.spent.items():
-        if spent.tokens.input or spent.tokens.output:
-            services.turn_usage.usage_record(
-                platform_context(),
-                UsageRecordIn(
-                    caller=started.caller,
-                    model=model,
-                    mode=started.mode,
-                    tokens_input=spent.tokens.input,
-                    tokens_output=spent.tokens.output,
-                    tokens_cache_read=spent.tokens.cache_read,
-                    tokens_cache_write=spent.tokens.cache_write,
-                    cost_usd=spent.cost,
-                ),
-            )
+    record_spent(started.caller, outcome, started.mode)
     return queries.usage.usage_show(platform_context(), started.caller).model_dump(mode="json")
 
 

@@ -1,11 +1,13 @@
-"""What a turn of the assistant produced, for the door to answer and record after it: its text, the Hub's tool calls,
-the pages erplora.com's own tools brought and what each model that answered spent, with that model's prices."""
+"""What a turn of the assistant or of the agent produced, for the door to answer and record after it: its text, the Hub's
+tool calls, the pages erplora.com's own tools brought and what each model that answered spent, with that model's prices
+(``record_spent`` keeps it on the caller's rows)."""
 
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from assistant import usage_cost
-from assistant.schemas import RouteCandidate
+from assistant import services, usage_cost
+from assistant.schemas import Caller, RouteCandidate, UsageRecordIn
+from assistant.services.platform_actor import platform_context
 from assistant.usage_cost import Tokens
 
 
@@ -58,3 +60,22 @@ class Outcome:
             items.append({"type": "message", "content": [{"type": "output_text", "text": self.text}]})
         items.extend({"type": "function_call", **call} for call in self.calls)
         return items
+
+
+def record_spent(caller: Caller, outcome: Outcome, mode: str) -> None:
+    """What each model spent in the turn, on the caller's row of that model and ``mode``."""
+    for model, spent in outcome.spent.items():
+        if spent.tokens.input or spent.tokens.output:
+            services.turn_usage.usage_record(
+                platform_context(),
+                UsageRecordIn(
+                    caller=caller,
+                    model=model,
+                    mode=mode,
+                    tokens_input=spent.tokens.input,
+                    tokens_output=spent.tokens.output,
+                    tokens_cache_read=spent.tokens.cache_read,
+                    tokens_cache_write=spent.tokens.cache_write,
+                    cost_usd=spent.cost,
+                ),
+            )

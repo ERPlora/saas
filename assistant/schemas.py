@@ -9,7 +9,7 @@ from uuid import UUID
 from ninja import Schema
 from pydantic import Field, SecretStr, field_validator, model_validator
 
-from assistant.providers.base import Reasoning
+from assistant.providers.base import Effort, Reasoning
 
 
 class ProviderRef(Schema):
@@ -53,9 +53,21 @@ class NoInput(Schema):
     """An operation that takes nothing."""
 
 
+#: Whose model a policy chooses: the assistant's (``default``) or the agent's.
+PolicySlot = Literal["default", "agent"]
+
+
+class PolicyShowIn(Schema):
+    slot: PolicySlot = "default"
+
+
 class PolicyIn(Schema):
+    slot: PolicySlot = "default"
     active_model: UUID | None = None
     fallback_model: UUID | None = None
+    #: The agent's levels, how hard its model thinks for a normal reply and for a deep one; ``None`` keeps them.
+    normal_effort: Effort | None = None
+    deep_effort: Effort | None = None
 
 
 class PolicyOut(Schema):
@@ -72,6 +84,8 @@ class ModelChoice(Schema):
 class PolicyShowOut(Schema):
     active_model: UUID | None
     fallback_model: UUID | None
+    normal_effort: Effort
+    deep_effort: Effort
     updated_at: datetime | None
     updated_by: str
     #: The models that can be chosen: available, of an enabled provider.
@@ -79,9 +93,10 @@ class PolicyShowOut(Schema):
 
 
 class RouteIn(Schema):
-    """The route of a turn: the policy's (no ``model``), or one model alone (trying it)."""
+    """The route of a turn: the policy of ``slot`` (no ``model``), or one model alone (trying it)."""
 
     model: UUID | None = None
+    slot: PolicySlot = "default"
 
 
 class RouteCandidate(Schema):
@@ -110,6 +125,9 @@ class RouteCandidate(Schema):
 class RouteOut(Schema):
     #: In order: the model that answers, then its fallback.
     candidates: list[RouteCandidate]
+    #: How hard the agent's model thinks for a normal reply and for a deep one (the policy's; the assistant reads neither).
+    normal_effort: Effort = "medium"
+    deep_effort: Effort = "high"
 
 
 class ModelTryIn(Schema):
@@ -194,6 +212,8 @@ class ClaimOut(UsageOut):
 
 #: Who runs the tools a turn of the Hub's assistant asks for: its server or the person's browser.
 AssistantMode = Literal["server", "browser"]
+#: Whose turn spent it: one of the assistant's modes, or the agent's.
+UsageMode = Literal["server", "browser", "agent"]
 
 
 class ClaimIn(Schema):
@@ -220,7 +240,7 @@ class UsageRecordIn(Schema):
 
     caller: Caller
     model: str = Field(max_length=128)
-    mode: AssistantMode = "server"
+    mode: UsageMode = "server"
     tokens_input: int = Field(default=0, ge=0)
     tokens_output: int = Field(default=0, ge=0)
     tokens_cache_read: int = Field(default=0, ge=0)
@@ -250,6 +270,35 @@ class TurnIn(CallerIn):
     for_call: ForCallIn | None = None
     continuation: str | None = Field(default=None, max_length=4096)
     tool_choice: str | None = Field(default=None, min_length=1, max_length=128)
+
+
+#: How hard the agent thinks: ``normal`` asks its model for the middle effort, ``deep`` for the high one.
+AgentLevel = Literal["normal", "deep"]
+
+
+class AgentTurnIn(CallerIn):
+    """A turn of the Hub's agent, which works with nobody in front: the conversation the Hub keeps, its ``instructions``,
+    its tools, its ``level`` and, answering the tools it was asked for, the ``continuation`` it got with them."""
+
+    messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
+    instructions: str = Field(default="", max_length=200_000)
+    tools: list[dict[str, Any]] = Field(default_factory=list, max_length=32)
+    level: AgentLevel = "normal"
+    continuation: str | None = Field(default=None, max_length=4096)
+
+
+class AgentReplyIn(Schema):
+    """Take ``replies`` of ``caller``'s monthly replies of the agent for a turn that asks ``model``: two for a deep one."""
+
+    caller: Caller
+    model: str = Field(max_length=128)
+    replies: int = Field(default=1, ge=1, le=2)
+
+
+class AgentReplyReleaseIn(AgentReplyIn):
+    """Give back what a claim took in ``month`` on ``model``: the turn failed before answering anything."""
+
+    month: date
 
 
 class BrowserTurnIn(CallerIn):

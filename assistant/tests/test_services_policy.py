@@ -6,12 +6,14 @@ permissions see it or change it.
 """
 
 import pytest
+from pydantic import ValidationError
 from live.errors import OperationError, PermissionDenied
 from live.models import OutboxEvent
 
 from assistant import queries, services
 from assistant.models import AIModel, AIProvider, AIRoutingPolicy
-from assistant.schemas import NoInput, PolicyIn
+from assistant.schemas import PolicyIn, PolicyShowIn, RouteIn
+from assistant.services.platform_actor import platform_context
 from assistant.tests.conftest import grant, staff_ctx
 
 pytestmark = pytest.mark.django_db
@@ -39,7 +41,74 @@ def test_choosing_the_model_and_its_fallback_saves_who_did_it(ai_admin, models):
     assert (policy.active_model, policy.fallback_model, policy.updated_by) == (models["large"], models["sonnet"], ai_admin)
     assert (out.active_model, out.fallback_model) == (models["large"].pk, models["sonnet"].pk)
     [event] = OutboxEvent.objects.filter(name="assistant.policy.updated")
-    assert event.payload == {"active_model": str(models["large"].pk), "fallback_model": str(models["sonnet"].pk)}
+    assert event.payload == {
+        "slot": "default",
+        "active_model": str(models["large"].pk),
+        "fallback_model": str(models["sonnet"].pk),
+        "normal_effort": "medium",
+        "deep_effort": "high",
+    }
+
+
+def test_the_agent_has_its_own_model_and_fallback_apart_from_the_assistants(ai_admin, models):
+    update(ai_admin, active_model=models["large"].pk)
+
+    update(ai_admin, slot="agent", active_model=models["small"].pk, fallback_model=models["sonnet"].pk)
+
+    agent = AIRoutingPolicy.solo(AIRoutingPolicy.AGENT_SLOT)
+    assert (agent.active_model, agent.fallback_model, agent.updated_by) == (models["small"], models["sonnet"], ai_admin)
+    assistant = AIRoutingPolicy.solo()
+    assert (assistant.active_model, assistant.fallback_model) == (models["large"], None)
+    shown = queries.routing_policy.policy_show(staff_ctx(ai_admin), PolicyShowIn(slot="agent"))
+    assert (shown.active_model, shown.fallback_model) == (models["small"].pk, models["sonnet"].pk)
+    event = OutboxEvent.objects.filter(name="assistant.policy.updated").last()
+    assert event.payload["slot"] == "agent"
+
+
+def test_the_agents_route_is_its_own_policy(ai_admin, models, openai_key, settings):
+    settings.ANTHROPIC_API_KEY = "sk-ant-test"
+    AIProvider.objects.filter(slug="anthropic").update(key_variable="ANTHROPIC_API_KEY")
+    update(ai_admin, active_model=models["large"].pk)
+    update(ai_admin, slot="agent", active_model=models["small"].pk, fallback_model=models["sonnet"].pk)
+
+    route = queries.routing_policy.route_resolve(platform_context(), RouteIn(slot="agent"))
+
+    assert [candidate.model_id for candidate in route.candidates] == ["gpt-5.4-mini", "claude-sonnet-4-6"]
+
+
+def test_the_agents_levels_start_at_the_middle_and_the_high_effort(ai_admin, models, openai_key):
+    update(ai_admin, slot="agent", active_model=models["small"].pk)
+
+    shown = queries.routing_policy.policy_show(staff_ctx(ai_admin), PolicyShowIn(slot="agent"))
+    route = queries.routing_policy.route_resolve(platform_context(), RouteIn(slot="agent"))
+
+    assert (shown.normal_effort, shown.deep_effort) == ("medium", "high")
+    assert (route.normal_effort, route.deep_effort) == ("medium", "high")
+
+
+def test_the_staff_change_how_hard_the_agent_thinks_at_each_level(ai_admin, models, openai_key):
+    update(ai_admin, slot="agent", active_model=models["small"].pk, normal_effort="low", deep_effort="medium")
+
+    agent = AIRoutingPolicy.solo(AIRoutingPolicy.AGENT_SLOT)
+    assert (agent.normal_effort, agent.deep_effort) == ("low", "medium")
+    route = queries.routing_policy.route_resolve(platform_context(), RouteIn(slot="agent"))
+    assert (route.normal_effort, route.deep_effort) == ("low", "medium")
+    event = OutboxEvent.objects.filter(name="assistant.policy.updated").last()
+    assert (event.payload["normal_effort"], event.payload["deep_effort"]) == ("low", "medium")
+
+
+def test_a_level_it_does_not_know_is_refused(ai_admin, models):
+    with pytest.raises(ValidationError):
+        PolicyIn(slot="agent", active_model=models["small"].pk, deep_effort="max")
+
+
+def test_without_a_model_of_its_own_the_agents_route_is_refused_with_its_code(ai_admin, models, openai_key):
+    update(ai_admin, active_model=models["large"].pk)
+
+    with pytest.raises(OperationError) as refused:
+        queries.routing_policy.route_resolve(platform_context(), RouteIn(slot="agent"))
+
+    assert (refused.value.status, refused.value.code) == (409, "agent.no_model")
 
 
 def test_the_fallback_can_be_left_empty_and_changing_again_keeps_one_row(ai_admin, models):
@@ -104,7 +173,7 @@ def test_changing_needs_the_change_permission(make_user, models):
 def test_the_policy_shows_its_choice_and_the_models_that_can_answer(ai_admin, models, provider):
     update(ai_admin, active_model=models["large"].pk)
 
-    out = queries.routing_policy.policy_show(staff_ctx(ai_admin), NoInput())
+    out = queries.routing_policy.policy_show(staff_ctx(ai_admin), PolicyShowIn())
 
     assert out.active_model == models["large"].pk and out.fallback_model is None
     assert out.updated_by == "ai-admin@erplora.com"
@@ -116,4 +185,4 @@ def test_seeing_the_policy_needs_its_view_permission(make_user, models):
     member = grant(make_user("member@erplora.com", is_staff=True), "view_aimodel")
 
     with pytest.raises(PermissionDenied):
-        queries.routing_policy.policy_show(staff_ctx(member), NoInput())
+        queries.routing_policy.policy_show(staff_ctx(member), PolicyShowIn())

@@ -777,7 +777,7 @@ Claves de API, en **Cuenta**, no se descargan: son ajustes de la cuenta, no list
 Implicados: HUBS-F09, HUBS-F29, billing (BILLING-F22 y BILLING-F23)
 
 ### HUBS-F41 Dar al negocio las respuestas del agente de su plan
-Estado: parcial — el cupo está en cada plan y llega al negocio en su foto; todavía no se cuenta ni frena nada, porque el agente aún no responde
+Estado: parcial — el cupo está en cada plan, llega al negocio en su foto y erplora.com lo cuenta y frena (ASSISTANT-F32); falta que el Hub llame a la puerta del agente
 Actor: sistema
 Pantalla: ninguna
 Pasos:
@@ -786,7 +786,7 @@ Pasos:
 Entra: el plan del negocio.
 Sale: las respuestas al mes del plan, en la foto del negocio.
 Si falla: un plan con 0 respuestas no tiene agente. No se venden respuestas sueltas: para tener más, se contrata más capacidad.
-Implicados: el negocio (recibe el cupo en su foto)
+Implicados: el negocio (recibe el cupo en su foto), ASSISTANT-F32
 
 ## Para quien lo mantiene
 

@@ -11,3 +11,4 @@ from assistant.queries import routing_policy as routing_policy
 from assistant.queries import callers as callers
 from assistant.queries import usage as usage
 from assistant.queries import docs as docs
+from assistant.queries import agent_usage as agent_usage

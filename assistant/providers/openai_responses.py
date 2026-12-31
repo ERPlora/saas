@@ -25,8 +25,6 @@ from assistant.providers.base import (
     sse_events,
 )
 
-#: The effort a model whose reasoning is on is asked for: OpenAI's middle one.
-EFFORT = "medium"
 #: Why an answer was left unfinished, named as for every provider.
 UNFINISHED = {"max_output_tokens": "length", "content_filter": "content_filter"}
 
@@ -67,7 +65,7 @@ def body(req: TurnRequest) -> dict[str, Any]:
     sent: dict[str, Any] = {
         "model": req.model_id,
         "input": [item for message in conversation for item in items(message)],
-        "reasoning": {"effort": EFFORT},
+        "reasoning": {"effort": req.effort},
         "max_output_tokens": req.max_tokens,
         "stream": True,
         "store": False,

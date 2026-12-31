@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:768638f259abebee7d27d3e8276766f9577257164ad465ec1f05ff93bf659fd1 -->
+<!-- generated from WORKBOOK.md sha256:6c9f78e7fee4f8d51e792af904e1f18b2635c6e98dfe6bc19fe70292bc13b0cf -->
 
 ## What it is for and who uses it
 
@@ -102,9 +102,11 @@ page has, besides the "Input price" and the "Output price", the provider's "Cach
 (empty: the input price), and its "Reasoning": "Provider's default", "Off" or "On".
 
 ### Admin: Model that answers
-One page (its list opens it): "Model that answers" and "Fallback model", each with the models that can answer
-(available and of an enabled provider), who made the last change and "Save". Whoever may only look sees it without
-being able to change it. On top, "Try a model" (only for whoever may change it).
+One page for the assistant (its list opens it) and another one like it for the agent, "Model of the agent": "Model that
+answers" and "Fallback model", each with the models that can answer (available and of an enabled provider), who made
+the last change and "Save"; the agent's also has "Reasoning in Normal" and "Reasoning in Deep" ("Low", "Medium" or
+"High"). Whoever may only look sees it without being able to change it. On top, the link to the other page and "Try a
+model" (only for whoever may change it).
 
 ### Admin: Try a model
 "Model" (those that can answer), "Message", "Tools" (optional, a list as in the example) and "Send". Below, "Answer": the model
@@ -115,7 +117,7 @@ and "Cost" (in dollars).
 One row per business, month, model and mode (a demo, one per model and mode in its whole life; an account, one per month
 and model with the panel's assistant) with "Business, demo or account" (an account's, its email), "Month", "Model" (the name its
 provider gives it; "Not recorded" in the rows from before it was kept), "Mode" ("Server" or "API": who runs the tools of the Hub's
-assistant, ASSISTANT-F30), "Messages", "Cost (USD)", "Input tokens",
+assistant, ASSISTANT-F30; "Agent": the agent's replies, ASSISTANT-F31), "Messages", "Cost (USD)", "Input tokens",
 "Cache read tokens", "Cache write tokens", "Output tokens", "Embedding tokens". On top, the search box (by the
 business's name or address, by the demo's address, by the account's email or by the model) and the months; on the
 right, the "By kind" filter ("Businesses", "Demos" or "Accounts"), the month's, the model's and the mode's. Each row opens to see
@@ -173,6 +175,8 @@ offering it to someone else or cancelling its plan also ask to type "CONFIRM".
 | ASSISTANT-F28 | Search the documentation from the Hub | done |
 | ASSISTANT-F29 | Email an account that its messages with the panel's assistant are running out | done |
 | ASSISTANT-F30 | Answer a turn whose tools the person's browser runs | done |
+| ASSISTANT-F31 | Answer a turn of a business's agent | done |
+| ASSISTANT-F32 | Count the replies of each business's agent | done |
 
 ### ASSISTANT-F01 Add an AI provider
 Status: done
@@ -237,10 +241,11 @@ Steps:
 1. Open "Model that answers" (from the assistant's front page or its list, which leads straight to the page).
 2. Choose the "Model that answers" and, if wanted, a different "Fallback model", among the available models of the enabled providers.
 3. Click "Save": "The model that answers was saved."; the next assistant turn already uses this choice and who changed it stays.
-In: the model that answers and the fallback one.
-Out: the choice of the whole platform (`assistant.policy.updated`, with both models).
-If it fails: a model that is off, of a provider that is off or that no longer exists is refused with "This model cannot answer: it is off, its provider is off or it does not exist."; the fallback equal to the first, with "The fallback model must be another model."; a fallback without a model that answers, with "Choose the model that answers before its fallback."; if the chosen model is turned off later, the page warns "The model that answers is off or its provider is: choose another one."; whoever may only look does not see "Save" and, if they try, nothing is saved; without permission, the admin does not let in. Nobody adds nor deletes this choice, and a model in use cannot be deleted.
-Involved: ASSISTANT-F04, ASSISTANT-F06
+4. The agent has its own choice: from the link "Model of the agent" of that page, choose its model and its fallback the same way, and how hard it thinks at each level the business chooses: "Reasoning in Normal" (to start with, "Medium") and "Reasoning in Deep" (to start with, "High"). To start with, GPT-6 Luna answers with Claude Haiku 5.5 as its fallback, if the gateway keeps them (without GPT-6 Luna, Haiku 5.5 alone). "Save" says "The model of the agent was saved." and the agent's next turn already uses it, with no deploy. Each choice changes only its own: the agent never answers with the assistant's nor the assistant with the agent's.
+In: the model that answers and the fallback one, of the assistant or of the agent, and the reasoning of each level of the agent.
+Out: the choice of the whole platform for the assistant or for the agent (`assistant.policy.updated`, with which of the two, both models and the reasoning of each level).
+If it fails: a model that is off, of a provider that is off or that no longer exists is refused with "This model cannot answer: it is off, its provider is off or it does not exist."; the fallback equal to the first, with "The fallback model must be another model."; a fallback without a model that answers, with "Choose the model that answers before its fallback."; if the chosen model is turned off later, the page warns "The model that answers is off or its provider is: choose another one."; whoever may only look does not see "Save" and, if they try, nothing is saved; without permission, the admin does not let in. Nobody adds nor deletes these choices, and a model in use by either of them cannot be deleted.
+Involved: ASSISTANT-F04, ASSISTANT-F06, ASSISTANT-F31
 
 ### ASSISTANT-F06 Choose the provider and model of each turn
 Status: done
@@ -420,8 +425,8 @@ Steps:
 5. The Hub asks how much is left (how many were used, out of how many and when they come back) and shows it; the close of each turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC; a demo's does not come back.
 In: the business (or the demo) and its plan.
 Out: the message taken or given back and what was spent in the month (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
-If it fails: with no free messages, the turn is refused with the allowance spent and the offer of a plan up, except in ERPlora's own business (see ASSISTANT-F15); there are no packs of loose messages: more messages is a plan up.
-Involved: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F24, HUBS-F05
+If it fails: with no free messages, the turn is refused with the allowance spent and the offer of a plan up, except in ERPlora's own business (see ASSISTANT-F15); there are no packs of loose messages: more messages is a plan up. The agent's replies do not spend these messages: they have their own allowance (ASSISTANT-F32).
+Involved: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F24, ASSISTANT-F32, HUBS-F05
 
 ### ASSISTANT-F19 Read the attachments of a question
 Status: done
@@ -460,12 +465,12 @@ Screen: Admin: Assistant usage records
 Steps:
 1. In erplora.com's admin, open "Assistant usage records".
 2. Search the business by its name or its address (the demo by its address, the account by its email), or filter "By kind" ("Businesses", "Demos" or "Accounts"), by month, by model and by mode.
-3. Read its rows of the month, one per model and mode: "Model", "Mode" ("Server", and "API" in the turns of ASSISTANT-F30), the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices: what was read from the provider's cache and written to it, at its own, and the rest of the input at the input's), "Input tokens" (all of the input), "Cache read tokens" and "Cache write tokens" (of the input, what the provider read from its cache and what it wrote to it), "Output tokens", "Embedding tokens". The month's allowance counts the messages of all its models and of both modes; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
+3. Read its rows of the month, one per model and mode: "Model", "Mode" ("Server", "API" in the turns of ASSISTANT-F30 and "Agent" in the agent's, ASSISTANT-F31, whose "Messages" are its replies), the "Messages" of the allowance asked of it, "Cost (USD)" (with that model's prices: what was read from the provider's cache and written to it, at its own, and the rest of the input at the input's), "Input tokens" (all of the input), "Cache read tokens" and "Cache write tokens" (of the input, what the provider read from its cache and what it wrote to it), "Output tokens", "Embedding tokens". The assistant's allowance of the month counts the messages of all its models and of its two modes, and the agent's, only its rows; when the fallback model answered, the message stays in the row of the model it was asked of and the tokens and the cost go to the fallback's.
 4. Open the row to see it whole, with when it was created and when it changed.
 In: the business, the demo or the account and the month.
 Out: what the business (or the account) spent in the month with each model and mode, without being able to change it.
 If it fails: nobody can add, change nor delete a row, not even a superuser (deleting the month's row gave the business its whole allowance back); a team member without the permission to see it does not enter.
-Involved: ASSISTANT-F18, ASSISTANT-F26, ASSISTANT-F30
+Involved: ASSISTANT-F18, ASSISTANT-F26, ASSISTANT-F30, ASSISTANT-F32
 
 ### ASSISTANT-F25 Answer the panel's assistant of an account
 Status: done
@@ -557,3 +562,34 @@ In: the business, the conversation, the index of its operations, the instruction
 Out: the same as in ASSISTANT-F12, with the mode in what is counted and in the log of each call to the model.
 If it fails: the same as in ASSISTANT-F12 and ASSISTANT-F15; a new request without tools, or an index, instructions or tools over their limit, is refused without spending a message.
 Involved: ASSISTANT-F11, ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F23, ASSISTANT-F24
+
+### ASSISTANT-F31 Answer a turn of a business's agent
+Status: done
+Actor: the agent of a business's Hub, which works with nobody in front
+Screen: none
+Steps:
+1. The Hub sends erplora.com, through the agent's door (apart from the assistant's), the conversation it keeps, the agent's instructions, its tools and the reasoning it asks for: "normal" or "deep".
+2. Before calling anything, erplora.com checks that the business has agent replies in its plan (ASSISTANT-F32), prepares the conversation as for the assistant (the same size limits) and looks up the agent's model and its fallback (ASSISTANT-F05).
+3. It takes the reply from the agent's allowance (two if it is deep) and calls the model, which always reasons, with the effort the staff chose for that level (ASSISTANT-F05; to start with, the middle one in "normal" and the high one in "deep"). Only OpenAI's models that reason through the Responses API take the effort; if the fallback of another provider answers, it just reasons, and the reply counts as the one asked for.
+4. The agent is offered none of erplora.com's tools (its answer is kept in the Hub, so it never searches the web).
+5. It returns at once the answer, or the tools the Hub has to run with a continuation pass of the agent's own; the return with their results and that pass spends no other reply. Each return brings what was spent and the replies left.
+6. What was spent stays in the agent's rows of that month ("Agent" in ASSISTANT-F24), never in the assistant's.
+In: the business, the conversation, the instructions, the agent's tools, "normal" or "deep" and, answering some tools, their continuation pass.
+Out: the answer or the tools with their pass, what was spent and the replies left (`assistant.agent_reply.claimed`; what was spent, `assistant.usage.recorded`).
+If it fails: a business whose plan has no agent replies, or a demo, is refused with its own reason ("the business has no agent", apart from the spent allowance) without calling the model; with no free replies, with the allowance spent, how many were used and out of how many; a deep one that does not fit in what is left too; with no agent model chosen, or no key in its providers, it is refused even if the assistant has its own; a reasoning that is neither "normal" nor "deep", or a conversation that does not meet the contract, is refused saying which field fails. If the provider fails before answering, a gateway error with its reason and whether it is worth retrying, and the reply goes back to the allowance. A pass of the assistant is not valid for the agent nor the agent's for the assistant: that turn spends a reply. The signature, the method, the size, the business and the pace are checked as at every door (ASSISTANT-F11, ASSISTANT-F16), with its own limit of calls.
+Involved: ASSISTANT-F05, ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F24, ASSISTANT-F32
+
+### ASSISTANT-F32 Count the replies of each business's agent
+Status: done
+Actor: the agent of a business's Hub
+Screen: none
+Steps:
+1. The allowance is that of the plan the business has now ("AI agent replies a month", HUBS-F41); 0 means it has no agent. ERPlora's own business, with no plan, has 2,000 a month, fixed. A demo has no agent.
+2. A reply is answering a customer's message or an event of the business: it is taken when the turn starts, before calling the model; a deep one takes two. The returns that bring the results of its tools with their pass take none. If it does not fit in what is left, nothing is taken.
+3. If the turn does not manage to answer anything (the provider fails), what was taken goes back to the month it was taken in.
+4. These replies do not spend the assistant's messages, and the assistant's messages do not spend these replies.
+5. The Hub asks, through the agent's door, how many were used, out of how many and when they come back; the close of each agent turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC.
+In: the business and its plan.
+Out: the replies taken or given back in the month (`assistant.agent_reply.claimed`, `assistant.agent_reply.released`).
+If it fails: with no free replies, the agent's turn is refused with the allowance spent and, except in ERPlora's own business, the offer of a plan up; loose replies are not sold.
+Involved: ASSISTANT-F18, ASSISTANT-F24, ASSISTANT-F31, HUBS-F41
