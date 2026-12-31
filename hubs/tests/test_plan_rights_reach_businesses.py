@@ -171,6 +171,7 @@ def module_form(**changes) -> dict[str, str]:
         "stripe_product_id": "",
         "stripe_price_id_monthly": "",
         "stripe_price_id_annual": "",
+        "agent_replies_per_month": "0",
         "is_active": "on",
         **changes,
     }
@@ -225,4 +226,63 @@ def test_a_change_of_its_prices_owes_nothing(staff_client, on_starter, whatsapp)
     response = staff_client.post(f"/admin/apps/module/{module.pk}/change/", module_form(price_monthly_cents="1299"))
 
     assert response.status_code == 302
+    assert versions(on_starter) == before
+
+
+def level_form(**changes) -> dict[str, str]:
+    """The admin's form of the agent's capacity level of 5,000 replies, as the migrations leave it."""
+    level = {
+        "slug": "agent_5000", "price_monthly_cents": "7999", "price_annual_cents": "79990",
+        "agent_replies_per_month": "5000", "is_active": "",
+    }
+    return module_form(**{**level, **changes})
+
+
+def test_a_new_level_of_the_agent_is_included_by_no_plan(staff_client, on_starter):
+    Module.objects.filter(slug="agent_5000").delete()
+    before = versions(on_starter)
+
+    response = staff_client.post("/admin/apps/module/add/", level_form(), follow=True)
+
+    assert response.status_code == 200
+    assert plan_modules(on_starter) == []
+    assert versions(on_starter) == before
+    assert not [str(message) for message in get_messages(response.wsgi_request) if "15 minutes" in str(message)]
+
+
+def test_new_replies_of_a_level_reach_the_businesses_that_bought_it(staff_client, business, on_starter):
+    from hubs.schemas.subscriptions import ModuleRightIn, SubscriptionApplyIn
+    from hubs.services import hub_callbacks, subscription_sync
+
+    subscription_sync.subscription_apply(
+        hub_callbacks.system_ctx_for(on_starter.id),
+        SubscriptionApplyIn(hub_id=on_starter.id, modules=[ModuleRightIn(module_slug="agent_5000", stripe_item_id="si_a")]),
+    )
+    level = Module.objects.get(slug="agent_5000")
+    before = versions(business, on_starter)
+
+    response = staff_client.post(
+        f"/admin/apps/module/{level.pk}/change/", level_form(agent_replies_per_month="6000"), follow=True
+    )
+
+    assert response.status_code == 200
+    assert versions(business, on_starter) == [before[0], before[1] + 1]
+    told = [str(message) for message in get_messages(response.wsgi_request)]
+    assert "1 business that bought it gets the change within 15 minutes." in told
+
+
+def test_new_replies_of_a_level_owe_nothing_to_a_business_whose_level_ended(staff_client, on_starter):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    SubscriptionItem.objects.create(
+        subscription=Subscription.objects.get(hub=on_starter), module_slug="agent_5000",
+        valid_until=timezone.now() - timedelta(days=1),
+    )
+    level = Module.objects.get(slug="agent_5000")
+    before = versions(on_starter)
+
+    staff_client.post(f"/admin/apps/module/{level.pk}/change/", level_form(agent_replies_per_month="6000"))
+
     assert versions(on_starter) == before

@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:af26ccf387ed4e1d62c37711bc5dfca3def78984c384d6cdf7a637bdd347b708 -->
+<!-- generated from WORKBOOK.md sha256:b54c4f700bc3979df8f36fd1f0ed4a200041c9f21328acdc57e473d79f07082a -->
 
 ## What it is for and who it is for
 
@@ -135,6 +135,7 @@ Steps:
 2. In **Admin › Modules**, on the app's module, they paste "Stripe product", "Stripe monthly price" and "Stripe annual price", and save.
 3. On saving, erplora.com asks Stripe about each price and only accepts it if it exists with that environment's keys, is active, in euros, charged every month (or every year) as its field says, charges the same as the module, is net of VAT and belongs to that product. It only asks when a price or its id changes.
 4. From then on the app is charged at those prices inside the subscription of each business that buys it, at the same price the Store shows.
+5. The agent's capacity levels (BILLING-F46) are linked the same way: a module with "Agent replies a month" above 0 is a level, not an app of the catalog, and no plan includes it by its plan level.
 In: the app's Stripe product and prices.
 Out: the module with its Stripe prices checked.
 If it fails: a price that does not match is not saved and says why under its field ("This price is not in euros.", "This price is archived in Stripe.", "This price is of another Stripe product.", that Stripe charges another amount than the module, that it includes the VAT…); a test price in production is not found. If Stripe does not answer, nothing is saved and it asks to try again; without Stripe keys (in development) it is saved and the admin warns it was not checked. Without the price for the business's billing period, the Store does not charge it and says it cannot be bought right now and to contact support.

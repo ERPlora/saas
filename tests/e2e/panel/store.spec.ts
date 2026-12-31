@@ -2,7 +2,7 @@
 // store_seed.py. Stripe cannot run here: no keys, no network to it. The spec plays Stripe at the browser's boundary
 // with stripe.ts — its Stripe.js (`playStripe`, which records the publishable key and the client secret and
 // mounts a placeholder where the Embedded Checkout would be) and the answers of the operations that call Stripe
-// (`answerCheckoutStart`; `billing.checkout.confirm` and `billing.module.keep` here) — so it proves the page up to
+// (`answerCheckoutStart`, `answerCheckoutConfirm`; `billing.module.keep` here) — so it proves the page up to
 // the `client_secret` request and the modal's mount, not Stripe's own form, the webhook nor a real charge
 // (`store-checkout.spec.ts` with `stripe listen` does).
 import { mkdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ import { expect, test } from './fixtures';
 import { watchPageErrors } from './page-events';
 import { repeatedTop, settled, shot, stripedAfterResize, toast, VIEWPORTS } from './screen';
 import { apiPost, signIn } from './session';
-import { answerCheckoutStart, gotoWithCharge, gotoWithCheckout, payInStripe, playStripe, stripeState } from './stripe';
+import { answerCheckoutConfirm, answerCheckoutStart, gotoWithCharge, gotoWithCheckout, payInStripe, playStripe, stripeState } from './stripe';
 
 const SHOTS_DIR = process.env.SHOTS_DIR ?? '/tmp/l2d-shots';
 mkdirSync(SHOTS_DIR, { recursive: true });
@@ -253,12 +253,8 @@ test.describe('store', () => {
   test('a paying business adds a module in its own dialog, with its proration, and then it is «Activating…»', async ({ page }) => {
     const bakery = await businessIdOf(page.request, 'Panadería López');
     await gotoWithCharge(page, `/dashboard/store/modules?business=${bakery}`, 653, 113);
-    const confirmed: unknown[] = [];
-    await page.route('**/api/billing/checkout/confirm', async (route) => {
-      confirmed.push(route.request().postDataJSON());
-      await route.fulfill({
-        json: { hub_id: bakery, plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: false, current_period_end: null, trial_end: null, modules: [{ slug: 'e2e_bookings', source: 'purchase', valid_until: null }] },
-      });
+    const confirmed = await answerCheckoutConfirm(page, {
+      hub_id: bakery, plan: 'starter', billing_interval: 'month', status: 'active', cancel_at_period_end: false, current_period_end: null, trial_end: null, modules: [{ slug: 'e2e_bookings', source: 'purchase', valid_until: null }],
     });
     const bookings = page.getByTestId('module-e2e_bookings');
     await expect(bookings.getByTestId('module-name')).toHaveText('E2E Bookings');

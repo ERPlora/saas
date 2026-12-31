@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:6c9f78e7fee4f8d51e792af904e1f18b2635c6e98dfe6bc19fe70292bc13b0cf -->
+<!-- generated from WORKBOOK.md sha256:615c9e74efb27e1e36798a4c0415b3b3c599cebbf274124e97d2d689c06d8aec -->
 
 ## What it is for and who uses it
 
@@ -584,12 +584,12 @@ Status: done
 Actor: the agent of a business's Hub
 Screen: none
 Steps:
-1. The allowance is that of the plan the business has now ("AI agent replies a month", HUBS-F41); 0 means it has no agent. ERPlora's own business, with no plan, has 2,000 a month, fixed. A demo has no agent.
+1. The allowance is that of the plan the business has now ("AI agent replies a month", HUBS-F41) or, if it bought a capacity level with more, the level's (BILLING-F46); 0 means it has no agent. ERPlora's own business, with no plan, has 2,000 a month, fixed. A demo has no agent.
 2. A reply is answering a customer's message or an event of the business: it is taken when the turn starts, before calling the model; a deep one takes two. The returns that bring the results of its tools with their pass take none. If it does not fit in what is left, nothing is taken.
 3. If the turn does not manage to answer anything (the provider fails), what was taken goes back to the month it was taken in.
 4. These replies do not spend the assistant's messages, and the assistant's messages do not spend these replies.
 5. The Hub asks, through the agent's door, how many were used, out of how many and when they come back; the close of each agent turn brings the same figures. The allowance comes back on day 1 of each month at 00:00 UTC.
-In: the business and its plan.
+In: the business, its plan and the level it bought.
 Out: the replies taken or given back in the month (`assistant.agent_reply.claimed`, `assistant.agent_reply.released`).
 If it fails: with no free replies, the agent's turn is refused with the allowance spent and, except in ERPlora's own business, the offer of a plan up; loose replies are not sold.
 Involved: ASSISTANT-F18, ASSISTANT-F24, ASSISTANT-F31, HUBS-F41

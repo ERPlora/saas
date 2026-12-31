@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:787fe6fbab953bd1b058f3a41463dd7741652f4d85f68001f33233307fa6f116 -->
+<!-- generated from WORKBOOK.md sha256:1959bad9faacc653891d10309339ac0e60d74bf9c4e4fbaba8e5aad899eda96c -->
 
 ## What it is for and who it is for
 
@@ -17,7 +17,8 @@ Islands, Ceuta and Melilla, only to businesses and professionals.
 
 Today no app is paid: every app comes with every plan. What this
 manual tells of the paid apps (the **Store › Modules** screen, and buying, cancelling, ending and taking one to
-another business, BILLING-F31 to BILLING-F35) works and is tested, but is not used until there is one again.
+another business, BILLING-F31 to BILLING-F35) works and is tested, and today only the agent's capacity levels use it:
+more replies a month than the plan includes (BILLING-F46).
 
 Who uses it:
 
@@ -77,7 +78,8 @@ already with it (BILLING-F12).
 **Modules** shows each paid app with its icon, its name, its summary and its price without VAT at the
 business's period, and the one thing the business can do with it: "Add · …" (the "+" icon with its price), "You have it" (or "Included in
 your plan"), "Cancel module", "Keep · no charge today" on a cancelled one or "Activating… in …" right after
-buying it. One no longer sold is only seen by the business that pays it, with "No longer sold".
+buying it. One no longer sold is only seen by the business that pays it, with "No longer sold". The agent's levels
+show the same way, as "Agent: 5,000 replies a month" (BILLING-F46).
 
 **Products** shows each physical product on sale (today, "The ERPlora dock") with its name, its price without VAT
 ("€45.00 + VAT"), "Shipping included to mainland Spain and the Balearic Islands" and "Buy"; whatever stops buying it
@@ -189,6 +191,7 @@ to upgrade or change it.
 | BILLING-F43 | See the orders of a business and their status | done |
 | BILLING-F44 | See the paid orders and mark them as shipped | done |
 | BILLING-F45 | Keep a product and its Stripe price, and put it on sale | done |
+| BILLING-F46 | Buy more agent replies with a capacity level | done |
 
 ### BILLING-F01 Say where the business is invoiced and with which tax ID
 Status: done
@@ -807,3 +810,18 @@ In: the product and its Stripe identifiers.
 Out: the product on sale with its price checked.
 If it fails: a price that does not match is not saved and says why under its field ("This price is charged periodically: it must be one-off", "Stripe charges … and the product says …", "This price includes the VAT or does not say…"); if Stripe does not answer, nothing is saved and it asks to try again; without Stripe keys (in development) it is saved and the admin warns that nothing was checked. A product with orders is not deleted: it is taken off sale. A product on sale without its Stripe price is not sold.
 Involved: none
+
+### BILLING-F46 Buy more agent replies with a capacity level
+Status: done
+Actor: owner
+Screen: Store
+Steps:
+1. In **Store › Modules**, with the business chosen at the top and on a paid plan, the owner sees, after the apps, the agent's levels sold apart: "Agent: 5,000 replies a month" (€79.99 a month or €799.90 a year, without VAT) and "Agent: 10,000 replies a month" (€149.99 a month or €1,499.90 a year), with "More replies a month for the agent than your plan includes. They replace the plan's.".
+2. A level its plan's replies already reach says "Included in your plan" (Max already brings 5,000).
+3. They tap "Add · …" and buy it as a paid app (BILLING-F32): on the same invoice as the plan, with what is charged today prorated.
+4. Once Stripe charges it, the business has the level's replies instead of its plan's, not both added, and gets them in its snapshot (HUBS-F41).
+5. They cancel it as an app (BILLING-F33): its replies last until the end of the paid period; then, the plan's.
+In: the business, the level (only one on sale) and the business's period.
+Out: the level in the business's subscription (`billing.module.added`) and the business's agent replies a month, in its snapshot.
+If it fails: a business on Free is offered no level: they are bought on top of a paid plan ("A level of the agent is bought on top of a paid plan: choose a plan first."); a level the plan already reaches is not sold ("The plan of this business already includes this many agent replies a month."); a business has one level at a time: another one is bought after cancelling the one it has ("This business already has a level of the agent: cancel it before buying another one."); a charge that is not confirmed gives no reply. A level is born off sale: the staff create its product and prices in Stripe, paste them in **Admin › Modules** and put it on sale (as a product, BILLING-F45).
+Involved: BILLING-F32, BILLING-F33, HUBS-F41

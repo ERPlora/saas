@@ -150,11 +150,13 @@ def modules_included_in(plan: Plan | None) -> list[str]:
     """The paid modules ``plan`` includes, by slug: every ``apps.Module`` whose tier its ``included_level`` reaches.
 
     A module taken off sale (``is_active`` off) stays included: that switch stops new purchases, not the rights
-    the plans give."""
+    the plans give. A capacity level of the agent is never included by its tier: the plan's own agent replies say
+    what it includes (``agent_capacity``)."""
     if plan is None or plan.included_level not in LEVELS:
         return []
     reached = LEVELS[: LEVELS.index(plan.included_level) + 1]
-    return list(Module.objects.filter(tier__in=reached).order_by("slug").values_list("slug", flat=True))
+    included = Module.objects.filter(tier__in=reached, agent_replies_per_month=0)
+    return list(included.order_by("slug").values_list("slug", flat=True))
 
 
 def _effective_plan(subscription: Subscription | None, now: datetime) -> Plan | None:

@@ -1,4 +1,4 @@
-"""System checks of apps: ``Module.slug`` points at an app of the catalog.
+"""System checks of apps: ``Module.slug`` points at an app of the catalog (a capacity level of the agent is none).
 
 ``Module.slug`` has no database FK to ``shared.app`` (nothing crosses the ``shared`` schema), so
 what an FK would do elsewhere is done by ``Module.clean()`` (the admin) and by ``apps.E001``,
@@ -13,8 +13,8 @@ from django.db.migrations.recorder import MigrationRecorder
 
 from apps.models import App, Module
 
-#: The last migration of apps: before it, the tables the check reads do not exist yet.
-LAST_MIGRATION = ("apps", "0002_module")
+#: The migration that leaves what the check reads: before it, the table or its column of levels does not exist yet.
+LAST_MIGRATION = ("apps", "0006_module_agent_replies")
 
 
 @checks.register(checks.Tags.database)
@@ -28,7 +28,8 @@ def check_module_slugs(
     if LAST_MIGRATION not in MigrationRecorder(connection).applied_migrations():
         return []
     dangling = list(
-        Module.objects.exclude(slug__in=App.objects.values("id"))
+        Module.objects.filter(agent_replies_per_month=0)
+        .exclude(slug__in=App.objects.values("id"))
         .order_by("slug")
         .values_list("slug", flat=True)
     )

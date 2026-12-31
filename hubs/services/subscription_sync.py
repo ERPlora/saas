@@ -282,6 +282,22 @@ def owe_module_rights(tier: str, previous_tier: str | None = None, now=None) -> 
     return owed
 
 
+def owe_level_rights(slug: str, now=None) -> int:
+    """The replies of the agent's capacity level ``slug`` changed in the admin (HUBS-F41): every live business that has
+    it (bought; a cancelled one until its end) owes the Hub a newer snapshot, which the next pass of
+    ``reconcile_hub_states`` delivers. How many businesses owe it. Never pushed here, as ``owe_plan_rights``."""
+    now = now or timezone.now()
+    items = SubscriptionItem.objects.select_related("subscription").filter(
+        module_slug=slug, source=SubscriptionItem.Source.PURCHASE, subscription__hub__status__in=LIVE_STATUSES
+    )
+    owed = 0
+    for item in items.order_by("pk"):
+        if item.is_live(now):
+            bump_state(item.subscription.hub_id)
+            owed += 1
+    return owed
+
+
 def _apply_standing(hub: Hub, standing: str, *, was_unpaid: bool) -> bool:
     if standing == "good" and not was_unpaid:
         return False

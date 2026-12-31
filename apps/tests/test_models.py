@@ -70,6 +70,7 @@ def test_module_holds_only_what_the_saas_sells():
         "stripe_product_id",
         "stripe_price_id_monthly",
         "stripe_price_id_annual",
+        "agent_replies_per_month",
         "is_active",
         "created_at",
         "updated_at",
@@ -271,7 +272,7 @@ def test_the_module_admin_refuses_an_app_that_is_not_in_the_catalog(staff_client
     )
 
     assert response.status_code == 200
-    assert not Module.objects.exists()
+    assert not Module.objects.filter(slug="ghost").exists()
     assert "There is no app “ghost” in the catalog" in response.content.decode()
 
 
@@ -303,5 +304,6 @@ def module_form(slug: str) -> dict[str, str]:
         "stripe_product_id": "",
         "stripe_price_id_monthly": "",
         "stripe_price_id_annual": "",
+        "agent_replies_per_month": "0",
         "is_active": "on",
     }

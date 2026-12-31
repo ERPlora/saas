@@ -144,3 +144,26 @@ def test_only_the_platform_claims_and_the_staff_with_its_permission_look(busines
         services.agent_usage.reply_claim(staff_ctx(member), AgentReplyIn(caller=caller, model=MODEL))
     with pytest.raises(PermissionDenied):
         queries.agent_usage.agent_usage_show(staff_ctx(member), caller)
+
+
+def bought_level(hub, slug="agent_5000"):
+    """The agent's capacity level ``slug`` (as the migrations leave it) bought by ``hub``."""
+    from importlib import import_module
+
+    from django.apps import apps as global_apps
+
+    from hubs.models import Subscription, SubscriptionItem
+
+    import_module("apps.migrations.0007_agent_levels").add_levels(global_apps, None)
+    SubscriptionItem.objects.create(subscription=Subscription.objects.get(hub=hub), module_slug=slug)
+
+
+def test_a_bought_level_gives_its_replies_instead_of_the_plans(business):
+    on_plan(business, "starter")
+    bought_level(business)
+
+    out = claim(caller_of(business))
+
+    assert (out.claimed, out.used, out.limit) == (True, 1, 5000)
+    assert queries.agent_usage.usage_of(caller_of(business), timezone.now())["limit"] == 5000
+

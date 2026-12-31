@@ -70,6 +70,7 @@ class TestWhatIsOnSale:
                 "name": "inventory",
                 "summary": "",
                 "icon_svg": FALLBACK_ICON_SVG,
+                "agent_replies_per_month": 0,
             },
             {
                 "slug": "reports",
@@ -83,6 +84,7 @@ class TestWhatIsOnSale:
                 "name": "reports",
                 "summary": "",
                 "icon_svg": FALLBACK_ICON_SVG,
+                "agent_replies_per_month": 0,
             },
         ]
 

@@ -41,6 +41,9 @@ class StoreModuleOut(Schema):
     name: str
     summary: str
     icon_svg: str
+    #: Above 0, a capacity level of the agent and no app of the catalog (billing names it): these replies a month
+    #: instead of the plan's. Only a business on a paid plan is offered one.
+    agent_replies_per_month: int
 
 
 class StoreSubscriptionOut(Schema):

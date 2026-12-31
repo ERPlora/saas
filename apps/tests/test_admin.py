@@ -62,6 +62,7 @@ def module_form(**changes) -> dict[str, str]:
         "stripe_product_id": "prod_whatsapp",
         "stripe_price_id_monthly": "price_month",
         "stripe_price_id_annual": "",
+        "agent_replies_per_month": "0",
         "is_active": "on",
         **changes,
     }
@@ -91,7 +92,7 @@ def test_a_price_that_would_charge_otherwise_is_refused_under_its_field(staff_cl
     response = staff_client.post(ADD, module_form(), HTTP_HOST=HOST)
 
     assert response.status_code == 200
-    assert not Module.objects.exists()
+    assert not Module.objects.filter(slug="whatsapp_inbox").exists()
     assert list(response.context["adminform"].form.errors) == ["stripe_price_id_monthly"]
     assert message in response.content.decode()
 
@@ -110,7 +111,7 @@ def test_stripe_not_answering_saves_nothing_and_asks_to_try_again(staff_client, 
     response = staff_client.post(ADD, module_form(), HTTP_HOST=HOST)
 
     assert response.status_code == 200
-    assert not Module.objects.exists()
+    assert not Module.objects.filter(slug="whatsapp_inbox").exists()
     assert "Stripe did not answer: the prices were not checked. Try again." in response.content.decode()
 
 

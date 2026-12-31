@@ -5,7 +5,8 @@ shows them and never adds, changes nor deletes a row. ``Module`` is written here
 form runs ``Module.clean()`` (the slug is a paid app of the catalog) and checks in Stripe the prices
 pasted on it (APPS-F04, the same checks as a plan's, BILLING-F28). A module some business still has is not deleted:
 taking it off sale («active» off) is how it stops being sold. A new module, or a new level of one, owes the
-businesses whose plan includes it a newer snapshot (``hubs.services.subscription_sync.owe_module_rights``, HUBS-F34).
+businesses whose plan includes it a newer snapshot (``hubs.services.subscription_sync.owe_module_rights``, HUBS-F34);
+new replies of a capacity level of the agent, the businesses that bought it (``owe_level_rights``, HUBS-F41).
 """
 
 from django import forms
@@ -100,6 +101,7 @@ class ModuleAdmin(admin.ModelAdmin):
         "tier",
         "price_monthly_cents",
         "price_annual_cents",
+        "agent_replies_per_month",
         "is_active",
         "updated_at",
     ]
@@ -111,6 +113,9 @@ class ModuleAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
         if getattr(form, "unchecked", ""):
             self.message_user(request, form.unchecked, messages.WARNING)
+        if obj.agent_replies_per_month:
+            self._tell_level_owed(request, obj, form, change)
+            return
         # HUBS-F34: a new module, or one moved to another level, reaches the businesses whose plan includes it within
         # 15 minutes, not at Stripe's next notice of each of them.
         if not change or "tier" in form.changed_data:
@@ -128,6 +133,25 @@ class ModuleAdmin(admin.ModelAdmin):
                     )
                     % {"count": number_format(owed, force_grouping=True)},
                 )
+
+    def _tell_level_owed(self, request, obj, form, change) -> None:
+        """HUBS-F41: new replies of a capacity level of the agent reach the businesses that bought it within 15
+        minutes; no plan includes a level, so its tier owes nothing."""
+        if not change or "agent_replies_per_month" not in form.changed_data:
+            return
+        from hubs.services import subscription_sync
+
+        owed = subscription_sync.owe_level_rights(obj.slug)
+        if owed:
+            self.message_user(
+                request,
+                ngettext(
+                    "%(count)s business that bought it gets the change within 15 minutes.",
+                    "%(count)s businesses that bought it get the change within 15 minutes.",
+                    owed,
+                )
+                % {"count": number_format(owed, force_grouping=True)},
+            )
 
     def get_deleted_objects(self, objs, request):
         """Django's own refusal of a protected relation, for the modules some business still has: Stripe would

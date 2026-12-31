@@ -1,7 +1,7 @@
 // The Store's rules, apart from the screen.
 import { describe, expect, it } from 'vitest';
 
-import { APPS, app, BAKERY, CAFE, PLAZA, SALON, STARTER, FREE, businessRow, plan, storeModule, subscription, FREE_SUBSCRIPTION } from './__tests__/fixtures';
+import { agentLevel, APPS, app, BAKERY, CAFE, PLAZA, SALON, STARTER, FREE, businessRow, plan, storeModule, subscription, FREE_SUBSCRIPTION } from './__tests__/fixtures';
 import { annualSaving, blockOf, declinedCard, isFree, moduleInterval, ownedBusinesses, saleModules } from './store';
 
 describe('saleModules', () => {
@@ -57,6 +57,17 @@ describe('saleModules', () => {
       storeModule('loyalty', 600, { on_sale: false }),
     ]);
     expect(modules.map((module) => [module.slug, module.onSale])).toEqual([['booking', false]]);
+  });
+
+  it('sells the agent’s levels on sale after the apps, smallest first, with billing’s name for them', () => {
+    const modules = saleModules(APPS.apps, [agentLevel(10000, 14999), agentLevel(5000, 7999), storeModule('booking', 900)]);
+    expect(modules.map((module) => module.slug)).toEqual(['booking', 'agent_5000', 'agent_10000']);
+    expect(modules[1]).toMatchObject({ name: 'Agent: 5,000 replies a month', iconSvg: '<svg/>', priceMonthlyCents: 7999, owned: false });
+  });
+
+  it('shows a level the plan includes, and not one off sale the business does not have', () => {
+    const modules = saleModules(APPS.apps, [agentLevel(5000, 7999, { owned: true, source: 'plan' }), agentLevel(10000, 14999, { on_sale: false })]);
+    expect(modules.map((module) => [module.slug, module.owned, module.source])).toEqual([['agent_5000', true, 'plan']]);
   });
 
   it('keeps the catalog’s order (by section, then by name in the language)', () => {

@@ -601,12 +601,12 @@ Estado: hecho
 Actor: el agente del Hub de un negocio
 Pantalla: ninguna
 Pasos:
-1. El cupo es el del plan que el negocio tiene ahora («Respuestas del agente de IA al mes», HUBS-F41); 0 es que no tiene agente. El negocio propio de ERPlora, sin plan, tiene 2.000 al mes, fijas. Una demo no tiene agente.
+1. El cupo es el del plan que el negocio tiene ahora («Respuestas del agente de IA al mes», HUBS-F41) o, si contrató un nivel de capacidad con más, el del nivel (BILLING-F46); 0 es que no tiene agente. El negocio propio de ERPlora, sin plan, tiene 2.000 al mes, fijas. Una demo no tiene agente.
 2. Una respuesta es contestar a un mensaje de un cliente o a un aviso del negocio: se toma al empezar el turno, antes de llamar al modelo; una profunda toma dos. Las vueltas que traen los resultados de sus herramientas con su pase no toman ninguna. Si no cabe en lo que queda, no se toma nada.
 3. Si el turno no llega a contestar nada (el proveedor falla), lo tomado vuelve al mes en que se tomó.
 4. Estas respuestas no gastan los mensajes del asistente, y los mensajes del asistente no gastan estas respuestas.
 5. El Hub pregunta, por la puerta del agente, cuántas se han usado, de cuántas y cuándo vuelven; el cierre de cada turno del agente trae las mismas cifras. El cupo vuelve el día 1 de cada mes a las 00:00 UTC.
-Entra: el negocio y su plan.
+Entra: el negocio, su plan y el nivel que contrató.
 Sale: las respuestas tomadas o devueltas en el mes (`assistant.agent_reply.claimed`, `assistant.agent_reply.released`).
 Si falla: sin respuestas libres, el turno del agente se rechaza con el cupo agotado y, salvo en el negocio propio de ERPlora, la propuesta de subir de plan; no se venden respuestas sueltas.
 Implicados: ASSISTANT-F18, ASSISTANT-F24, ASSISTANT-F31, HUBS-F41

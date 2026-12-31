@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:47ea026a466467d572f2269ee65ee4b25845e8998c8ae80832a5a8a19fc958d9 -->
+<!-- generated from WORKBOOK.md sha256:e4d7241ad8fe65dda3c1b7746885221554bb621c63f1bac4779e005c2ff92bf4 -->
 
 ## What it is for and who it is for
 
@@ -763,8 +763,9 @@ Actor: system
 Screen: none
 Steps:
 1. Each plan includes a number of agent replies a month, apart from the assistant messages: Free, none (it has no agent); Starter and Pro, 1,000; Standard and Enterprise, 2,000; Max, 5,000. A reply is answering a customer's message or a notice of the business. The staff change it in the plan's form (HUBS-F05).
-2. erplora.com sends it to the business in its snapshot (HUBS-F31), and again as soon as the plan or the figure changes.
-In: the business's plan.
-Out: the plan's replies a month, in the business's snapshot.
-If it fails: a plan with 0 replies has no agent. Loose replies are not sold: to get more, more capacity is bought.
-Involved: the business (gets the quota in its snapshot), ASSISTANT-F32
+2. If the business buys a capacity level of the agent (BILLING-F46), it has the level's replies instead of its plan's when they are more; they are not added. It counts while the business has it: a cancelled one, until the end of what was paid.
+3. erplora.com sends that figure to the business in its snapshot (HUBS-F31), and again as soon as the plan, its figure or the level changes; and stops with the same figure (ASSISTANT-F32).
+In: the business's plan and the level it bought.
+Out: the business's replies a month (its plan's or its level's), in its snapshot.
+If it fails: with no replies in the plan nor a level bought, the business has no agent. Loose replies are not sold: to get more, a level (BILLING-F46) or a bigger plan is bought.
+Involved: the business (gets the quota in its snapshot), ASSISTANT-F32, BILLING-F46
