@@ -53,7 +53,16 @@ class NoInput(Schema):
     """An operation that takes nothing."""
 
 
+#: Whose model a policy chooses: the assistant's (``default``) or the agent's.
+PolicySlot = Literal["default", "agent"]
+
+
+class PolicyShowIn(Schema):
+    slot: PolicySlot = "default"
+
+
 class PolicyIn(Schema):
+    slot: PolicySlot = "default"
     active_model: UUID | None = None
     fallback_model: UUID | None = None
 
@@ -79,9 +88,10 @@ class PolicyShowOut(Schema):
 
 
 class RouteIn(Schema):
-    """The route of a turn: the policy's (no ``model``), or one model alone (trying it)."""
+    """The route of a turn: the policy of ``slot`` (no ``model``), or one model alone (trying it)."""
 
     model: UUID | None = None
+    slot: PolicySlot = "default"
 
 
 class RouteCandidate(Schema):
@@ -194,6 +204,8 @@ class ClaimOut(UsageOut):
 
 #: Who runs the tools a turn of the Hub's assistant asks for: its server or the person's browser.
 AssistantMode = Literal["server", "browser"]
+#: Whose turn spent it: one of the assistant's modes, or the agent's.
+UsageMode = Literal["server", "browser", "agent"]
 
 
 class ClaimIn(Schema):
@@ -220,7 +232,7 @@ class UsageRecordIn(Schema):
 
     caller: Caller
     model: str = Field(max_length=128)
-    mode: AssistantMode = "server"
+    mode: UsageMode = "server"
     tokens_input: int = Field(default=0, ge=0)
     tokens_output: int = Field(default=0, ge=0)
     tokens_cache_read: int = Field(default=0, ge=0)
@@ -250,6 +262,35 @@ class TurnIn(CallerIn):
     for_call: ForCallIn | None = None
     continuation: str | None = Field(default=None, max_length=4096)
     tool_choice: str | None = Field(default=None, min_length=1, max_length=128)
+
+
+#: How hard the agent thinks: ``normal`` asks its model for the middle effort, ``deep`` for the high one.
+AgentLevel = Literal["normal", "deep"]
+
+
+class AgentTurnIn(CallerIn):
+    """A turn of the Hub's agent, which works with nobody in front: the conversation the Hub keeps, its ``instructions``,
+    its tools, its ``level`` and, answering the tools it was asked for, the ``continuation`` it got with them."""
+
+    messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
+    instructions: str = Field(default="", max_length=200_000)
+    tools: list[dict[str, Any]] = Field(default_factory=list, max_length=32)
+    level: AgentLevel = "normal"
+    continuation: str | None = Field(default=None, max_length=4096)
+
+
+class AgentReplyIn(Schema):
+    """Take ``replies`` of ``caller``'s monthly replies of the agent for a turn that asks ``model``: two for a deep one."""
+
+    caller: Caller
+    model: str = Field(max_length=128)
+    replies: int = Field(default=1, ge=1, le=2)
+
+
+class AgentReplyReleaseIn(AgentReplyIn):
+    """Give back what a claim took in ``month`` on ``model``: the turn failed before answering anything."""
+
+    month: date
 
 
 class BrowserTurnIn(CallerIn):

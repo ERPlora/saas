@@ -24,11 +24,9 @@ from assistant.schemas import ModelSelectIn, ModelSelectOut, ModelTryIn, ModelTr
 
 
 def policy_model_ids() -> set:
-    """The models the policy uses: never deleted by a choice."""
-    policy = AIRoutingPolicy.objects.filter(slot=AIRoutingPolicy.SLOT).first()
-    if policy is None:
-        return set()
-    return {pk for pk in (policy.active_model_id, policy.fallback_model_id) if pk}
+    """The models the assistant's or the agent's policy uses: never deleted by a choice."""
+    chosen = AIRoutingPolicy.objects.values_list("active_model_id", "fallback_model_id")
+    return {pk for pair in chosen for pk in pair if pk}
 
 
 @operation(
@@ -89,7 +87,8 @@ def model_select(ctx: OperationContext, data: ModelSelectIn) -> dict:
     ai=INTERNAL,  # staff
 )
 def policy_update(ctx: OperationContext, data: PolicyIn) -> dict:
-    """Choose the model that answers and the fallback one (``change_airoutingpolicy``). 422
+    """Choose the model that answers the assistant, or the agent (``slot``), and the fallback one
+    (``change_airoutingpolicy``); the other policy does not change. 422
     ``assistant.model_unavailable`` (a model that is off, of a provider that is off, or unknown),
     ``assistant.fallback_is_active`` and ``assistant.fallback_without_model``."""
     user = staff_with(ctx, "assistant.change_airoutingpolicy")
@@ -109,7 +108,7 @@ def policy_update(ctx: OperationContext, data: PolicyIn) -> dict:
             raise OperationError(
                 message, code="assistant.fallback_is_active", status=422, fields={"fallback_model": message}
             )
-    policy = AIRoutingPolicy.objects.select_for_update().filter(slot=AIRoutingPolicy.SLOT).first() or AIRoutingPolicy.solo()
+    policy = AIRoutingPolicy.objects.select_for_update().filter(slot=data.slot).first() or AIRoutingPolicy.solo(data.slot)
     policy.active_model_id = data.active_model
     policy.fallback_model_id = data.fallback_model
     policy.updated_by = user
@@ -118,6 +117,7 @@ def policy_update(ctx: OperationContext, data: PolicyIn) -> dict:
         ctx,
         events.POLICY_UPDATED,
         {
+            "slot": data.slot,
             "active_model": str(data.active_model) if data.active_model else None,
             "fallback_model": str(data.fallback_model) if data.fallback_model else None,
         },
