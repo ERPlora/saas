@@ -117,6 +117,26 @@ GUIDES: tuple[Guide, ...] = (
         date(2026, 12, 24),
         names_competitors=True,
     ),
+    Guide(
+        "fast-food-software",
+        _("guides/fast-food-and-takeaway-software/"),
+        date(2026, 12, 31),
+        date(2026, 12, 31),
+    ),
+    Guide("cash-register-app", _("guides/cash-register-app-for-a-bar/"), date(2026, 12, 31), date(2026, 12, 31)),
+    Guide("restaurant-erp", _("guides/restaurant-erp-or-pos/"), date(2026, 12, 31), date(2026, 12, 31)),
+    Guide(
+        "barbershop-online-booking",
+        _("guides/online-booking-for-a-barbershop/"),
+        date(2026, 12, 31),
+        date(2026, 12, 31),
+    ),
+    Guide(
+        "hospitality-time-tracking",
+        _("guides/time-tracking-in-a-bar-or-restaurant/"),
+        date(2026, 12, 31),
+        date(2026, 12, 31),
+    ),
 )
 
 

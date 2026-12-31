@@ -101,7 +101,9 @@ def test_the_guides_of_alternatives_are_marked_in_their_registry():
     [
         ("bar", "hospitality", ("restaurant-pos", "free-bar-pos")),
         ("bakery", "hospitality", ("restaurant-pos", "free-bar-pos")),
+        ("fast_food", "hospitality", ("fast-food-software", "restaurant-pos", "free-bar-pos")),
         ("hair_salon", "personal_services", ("salon-software",)),
+        ("barber_shop", "personal_services", ("barbershop-online-booking", "salon-software")),
         ("beauty_center", "personal_services", ("salon-software",)),
         ("gym", "personal_services", ()),
         ("law_firm", "professional_services", ()),

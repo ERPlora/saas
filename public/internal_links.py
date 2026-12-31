@@ -13,6 +13,8 @@ HOSPITALITY_SECTOR = "hospitality"
 SALON_TYPES = frozenset({"hair_salon", "barber_shop", "beauty_center", "spa"})
 HOSPITALITY_GUIDES = ("restaurant-pos", "free-bar-pos")
 SALON_GUIDES = ("salon-software",)
+#: The guides written for one business type, listed before the ones for its whole sector.
+TYPE_GUIDES = {"fast_food": ("fast-food-software",), "barber_shop": ("barbershop-online-booking",)}
 
 
 def _cards(listed) -> list[dict[str, Any]]:
@@ -32,4 +34,4 @@ def guides_for(business_type) -> list[dict[str, Any]]:
         ids = HOSPITALITY_GUIDES
     else:
         ids = ()
-    return _cards(guides.by_id(guide_id) for guide_id in ids)
+    return _cards(guides.by_id(guide_id) for guide_id in (*TYPE_GUIDES.get(business_type.code, ()), *ids))
