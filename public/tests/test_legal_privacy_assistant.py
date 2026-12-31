@@ -270,7 +270,7 @@ ASSISTANT_CONDITION = {
             "it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com",
             "A plan without assistant messages sends no question to the model",
         ),
-        "basis": "Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, to provide the contracted service (Art. 6.1.b GDPR)",
+        "basis": "Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, or when the agent works for your business, to provide the contracted service (Art. 6.1.b GDPR)",
     },
     "es": {
         "promises": ("consentimiento explícito en el Hub", "no lo activa", "el cliente activa"),
@@ -278,7 +278,7 @@ ASSISTANT_CONDITION = {
             "solo se usa cuando alguien envía un mensaje al asistente de tu hub o al del panel de tu cuenta en erplora.com",
             "Un plan sin mensajes del asistente no envía ninguna pregunta al modelo",
         ),
-        "basis": "Usado ÚNICAMENTE cuando alguien usa el asistente de tu hub o el del panel de tu cuenta en erplora.com, para prestar el servicio contratado (Art. 6.1.b RGPD)",
+        "basis": "Usado ÚNICAMENTE cuando alguien usa el asistente de tu hub o el del panel de tu cuenta en erplora.com, o cuando el agente trabaja para tu negocio, para prestar el servicio contratado (Art. 6.1.b RGPD)",
     },
 }
 
@@ -295,3 +295,48 @@ def test_privacy_promises_no_switch_nor_consent_the_hub_lacks_and_says_when_the_
     assert [promise for promise in expected["promises"] if promise in html] == []
     assert [condition for condition in expected["condition"] if condition not in html] == []
     assert expected["basis"] in model
+
+
+# The agent works with nobody in front (public/agent_copy.py): what a customer writes to the business on WhatsApp reaches
+# the provider without anybody of the business sending a message.
+AGENT_PROCESSING = {
+    "en": (
+        "When the agent works for your business",
+        "the messages your customers send you on WhatsApp",
+        "your menu, your free slots and that customer's appointments, bookings and orders",
+        "to the same kind of provider",
+        "on behalf of your business, which is the controller of that data",
+        "you can switch it off whenever you want",
+    ),
+    "es": (
+        "Cuando el agente trabaja para tu negocio",
+        "los mensajes que tus clientes te escriben por WhatsApp",
+        "tu carta, tus huecos libres y las citas, reservas y pedidos de ese cliente",
+        "al mismo tipo de proveedor",
+        "por cuenta de tu negocio, que es el responsable de esos datos",
+        "puedes apagarlo cuando quieras",
+    ),
+}
+#: Until somebody writes to the assistant nothing leaves: true only while the agent does not work.
+NOTHING_SENT = {
+    "en": "until then nothing is sent to any of these providers, unless the agent works for your business",
+    "es": "hasta entonces no se envía nada a ninguno de estos proveedores, salvo que el agente trabaje para tu negocio",
+}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_privacy_says_what_the_agent_sends_for_whom_and_that_it_can_be_switched_off(client, language):
+    """Art. 13.1.e GDPR: section 5 tells the messages of the business's customers, not only the assistant's."""
+    recipients = " ".join(section(privacy(client, language), 5).split()).replace("&#x27;", "'")
+    [agent] = list_items_naming(recipients, AGENT_PROCESSING[language][0])
+
+    assert [claim for claim in AGENT_PROCESSING[language] if claim not in agent] == []
+    assert NOTHING_SENT[language] in recipients
+
+
+@pytest.mark.django_db
+def test_the_privacy_date_moved_with_the_agent(client):
+    assert PRIVACY_VERSION > date(2026, 12, 20)
+    assert "December 20, 2026" not in privacy(client, "en")
+    assert "20 de diciembre de 2026" not in privacy(client, "es")
