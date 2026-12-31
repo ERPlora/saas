@@ -88,28 +88,34 @@ class AIRoutingPolicyAdmin(admin.ModelAdmin):
         if not self.has_view_or_change_permission(request):
             raise PermissionDenied
         ctx = staff_context(request)
-        page = PAGES[slot]
-        here = reverse(page["url"])
         if request.method == "POST":
-            try:
-                services.model_choice.policy_update(
-                    ctx,
-                    PolicyIn(
-                        slot=slot,
-                        active_model=request.POST.get("active_model") or None,
-                        fallback_model=request.POST.get("fallback_model") or None,
-                        normal_effort=request.POST.get("normal_effort") or None,
-                        deep_effort=request.POST.get("deep_effort") or None,
-                    ),
-                )
-            except OperationError as refused:
-                for message in refusals(refused):
-                    messages.error(request, message)
-            except ValueError:
-                messages.error(request, _("Choose the models from the list."))
-            else:
-                messages.success(request, page["saved"])
-            return HttpResponseRedirect(here)
+            self.save_policy(request, ctx, slot)
+            return HttpResponseRedirect(reverse(PAGES[slot]["url"]))
+        return self.show_policy(request, ctx, slot)
+
+    def save_policy(self, request, ctx, slot: str) -> None:
+        """Save what the page posted as the staff member who clicks, and say how it went."""
+        try:
+            services.model_choice.policy_update(
+                ctx,
+                PolicyIn(
+                    slot=slot,
+                    active_model=request.POST.get("active_model") or None,
+                    fallback_model=request.POST.get("fallback_model") or None,
+                    normal_effort=request.POST.get("normal_effort") or None,
+                    deep_effort=request.POST.get("deep_effort") or None,
+                ),
+            )
+        except OperationError as refused:
+            for message in refusals(refused):
+                messages.error(request, message)
+        except ValueError:
+            messages.error(request, _("Choose the models from the list."))
+        else:
+            messages.success(request, PAGES[slot]["saved"])
+
+    def show_policy(self, request, ctx, slot: str):
+        page = PAGES[slot]
         shown = queries.routing_policy.policy_show(ctx, PolicyShowIn(slot=slot))
         choices = {choice.id for choice in shown.choices}
         other = PAGES[page["other"]]
