@@ -1,7 +1,7 @@
 {% extends "public/public_base.html" %}
 {% load i18n %}
 {% comment %}
-  /features/ — the hero, the bento of the platform and the closing call to action. The ok-* are the component
+  /features/ — the hero, the bento of the platform, the assistant and the agent told apart and the closing call to action. The ok-* are the component
   partials of public/components/. The page says what ERPlora does, not what it is built with: the
   «Under the hood» section with its two stack cards is gone, and neither the bento nor the meta
   descriptions name a technology (public/tests/test_stack_copy.py).
@@ -26,6 +26,8 @@
       {% include "public/components/bento.html" with items_template="public/product/_features_bento.html" cols=6 only %}
     </div>
   </section>
+
+  {% include "public/product/_assistant_and_agent.html" with agent_never=agent_never only %}
 
   <div class="ep-container ep-section-content ep-section--compact">
     <div class="ep-reveal" data-reveal="scale">

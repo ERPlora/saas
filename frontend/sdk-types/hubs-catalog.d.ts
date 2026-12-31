@@ -51,6 +51,8 @@ export interface PlanOut {
   resources_label: string;
   /** Requests to the AI assistant the plan includes each month (one request = one message); 0 = none. */
   assistant_messages_per_month: number;
+  /** Replies the AI agent may give for the business each month, its own quota apart from the assistant's; 0 = no agent. */
+  agent_replies_per_month: number;
   /** Apps the business may choose to turn on at once, the ones they require aside; 0 = no limit, also for a cap the
    * catalogue does not reach. */
   max_apps: number;
@@ -64,11 +66,18 @@ export interface PlanOut {
   internal_only: boolean;
 }
 
+/** `hubs.AgentLevelOut`: a capacity level of the agent on sale, in net euros a month. */
+export interface AgentLevelOut {
+  replies_per_month: number;
+  price_monthly: string;
+}
+
 /** `hubs.PlanListOut`. */
 export interface PlanListOut {
   signup_trial_days: number;
   cheapest_slug: string | null;
   plans: PlanOut[];
+  agent_levels: AgentLevelOut[];
 }
 
 declare module '@erplora/ui/sdk' {

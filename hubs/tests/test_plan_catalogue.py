@@ -45,7 +45,7 @@ PLAN_FIELDS = {
     "internal_only", "stripe_product_id", "stripe_price_id", "stripe_price_id_annual", "trial_period_days",
     "display_order", "max_hubs_per_org", "max_devices", "max_users", "max_db_connections",
     "statement_timeout_seconds", "included_level", "support_level", "includes_custom_domain",
-    "assistant_messages_per_month", "max_apps",
+    "assistant_messages_per_month", "agent_replies_per_month", "max_apps",
     "created_at", "updated_at",
     # The reverse relations of Subscription.plan (the hubs on the plan) and of billing's Discount.plans (the
     # discounts that name it), not columns of the plan.
@@ -628,12 +628,35 @@ def test_a_plan_without_a_figure_includes_no_messages(db):
     plan = Plan.objects.create(slug="bare", name_en="Bare", price_monthly=Decimal("9.99"))
 
     assert plan.assistant_messages_per_month == 0
+    assert plan.agent_replies_per_month == 0
+
+
+#: Agent replies a month each plan includes, its own quota apart from the assistant's: Free has no agent, Starter and
+#: Pro the 1,000 tier, Standard and Enterprise the 2,000 one and Max the 5,000 one; ``payment-test`` reads as Starter.
+EXPECTED_MONTHLY_AGENT_REPLIES = {
+    "free": 0,
+    "starter": 1000,
+    "standard": 2000,
+    "pro": 1000,
+    "enterprise": 2000,
+    "max": 5000,
+    PAYMENT_TEST: 1000,
+}
+
+
+def test_each_plan_includes_its_monthly_agent_replies(catalogue):
+    actual = {slug: plan.agent_replies_per_month for slug, plan in catalogue.items()}
+
+    assert actual == EXPECTED_MONTHLY_AGENT_REPLIES
 
 
 #: What one assistant message costs us at most, net: the model's tokens of one request. A bound above what production
 #: and the test environment measured (0.0025 € and 0.0039 € on average, nine in ten messages under 0.007 €). A WhatsApp
 #: message costs us nothing: Meta bills the business for it.
 ASSISTANT_COST_PER_MESSAGE = Decimal("0.01")
+#: What one agent reply costs us at most, net: the assistant's bound times 0.60, the least favourable ratio measured
+#: between the agent's model and the assistant's on the same WhatsApp cases (both reasoning, cached and cold cache).
+AGENT_COST_PER_REPLY = Decimal("0.006")
 #: The database capacity a month the higher plans keep for their connections, net: 0.25, 0.5 and 1 Aurora capacity
 #: unit for Pro's 12, Enterprise's 24 and Max's 48. An assumption, not a measure: no business is on them yet.
 DATABASE_RESERVE_PER_MONTH = {"pro": Decimal("23"), "enterprise": Decimal("46"), "max": Decimal("91")}
@@ -648,24 +671,41 @@ def _paid_plans(catalogue):
     return [plan for plan in catalogue.values() if plan.price_monthly > 0 and not plan.internal_only]
 
 
-def _keeps_half(slug: str, price: Decimal, messages: int) -> bool:
-    """Whether ``price`` still keeps half of it once a customer burns ``messages`` and the plan's database reserve."""
-    worst_case = messages * ASSISTANT_COST_PER_MESSAGE + DATABASE_RESERVE_PER_MONTH.get(slug, Decimal("0"))
+def _keeps_half(slug: str, price: Decimal, messages: int, agent_replies: int = 0) -> bool:
+    """Whether ``price`` still keeps half of it once a customer burns ``messages`` of the assistant, ``agent_replies``
+    of the agent and the plan's database reserve."""
+    worst_case = (
+        messages * ASSISTANT_COST_PER_MESSAGE
+        + agent_replies * AGENT_COST_PER_REPLY
+        + DATABASE_RESERVE_PER_MONTH.get(slug, Decimal("0"))
+    )
     return worst_case * 100 <= price * (100 - MIN_MARGIN_PERCENT)
 
 
 def test_a_paid_plan_keeps_half_its_price_when_its_messages_are_used_up(catalogue):
-    """The net monthly price pays for a customer that burns the assistant's whole quota, at its cost per message, and
-    for the database the plan keeps, and still keeps at least half of it."""
+    """The net monthly price pays for a customer that burns the assistant's and the agent's whole quotas, at their
+    cost per message and per reply, and for the database the plan keeps, and still keeps at least half of it."""
     for plan in _paid_plans(catalogue):
-        assert _keeps_half(plan.slug, plan.price_monthly, plan.assistant_messages_per_month), plan.slug
+        assert _keeps_half(
+            plan.slug, plan.price_monthly, plan.assistant_messages_per_month, plan.agent_replies_per_month
+        ), plan.slug
 
 
 def test_the_margin_check_reads_every_paid_plan_at_its_real_cost(catalogue):
     """A plan slipping out of the check or a cost rounded to zero must be noticed."""
     assert {plan.slug for plan in _paid_plans(catalogue)} == {"starter", "standard", *UPGRADE_ONLY}
     assert ASSISTANT_COST_PER_MESSAGE == Decimal("0.01")
+    assert AGENT_COST_PER_REPLY == Decimal("0.006")
     assert DATABASE_RESERVE_PER_MONTH == {"pro": 23, "enterprise": 46, "max": 91}
+
+
+def test_the_margin_check_counts_the_agent_replies_of_a_plan(catalogue):
+    """Positive control: Pro with the 2,000 agent replies of Standard would spend 20 + 12 + 23 = 55 € of 109.99, half
+    a cent over its half, while its own 1,000 keep it under."""
+    pro = catalogue["pro"]
+
+    assert _keeps_half("pro", pro.price_monthly, pro.assistant_messages_per_month, 1000)
+    assert not _keeps_half("pro", pro.price_monthly, pro.assistant_messages_per_month, 2000)
 
 
 def test_the_margin_check_catches_a_plan_that_gives_away_too_many_messages(catalogue):
@@ -682,6 +722,38 @@ def test_the_margin_check_counts_the_database_a_higher_plan_keeps(catalogue):
 
     assert 16_000 * ASSISTANT_COST_PER_MESSAGE * 100 <= top.price_monthly * (100 - MIN_MARGIN_PERCENT)
     assert not _keeps_half("max", top.price_monthly, 16_000)
+
+
+def _agent_levels():
+    """The agent's capacity levels the migrations leave (a transactional test before may have flushed them)."""
+    from importlib import import_module
+
+    from django.apps import apps as global_apps
+
+    from apps.models import Module
+
+    import_module("apps.migrations.0007_agent_levels").add_levels(global_apps, None)
+    return list(Module.objects.filter(agent_replies_per_month__gt=0).order_by("agent_replies_per_month"))
+
+
+def test_a_level_of_the_agent_keeps_half_its_price_when_its_replies_are_used_up(db):
+    """Each level sold apart pays for its replies at their cost and keeps at least half of its net price, billed
+    monthly and billed yearly (ten months for twelve). It replaces the plan's replies, so the plan keeps its own half."""
+    levels = _agent_levels()
+
+    assert [level.slug for level in levels] == ["agent_5000", "agent_10000"]
+    for level in levels:
+        monthly = Decimal(level.price_monthly_cents) / 100
+        a_month_of_the_year = Decimal(level.price_annual_cents) / 100 / 12
+        assert _keeps_half(level.slug, monthly, 0, level.agent_replies_per_month), level.slug
+        assert _keeps_half(level.slug, a_month_of_the_year, 0, level.agent_replies_per_month), level.slug
+
+
+def test_the_margin_check_catches_a_level_sold_too_cheap():
+    """Positive control: 5,000 replies spend 30 € at most, more than half of 59.99 € a month, and 10,000 spend 60 €,
+    more than half of a year at 1,199.90 €."""
+    assert not _keeps_half("agent_5000", Decimal("59.99"), 0, 5000)
+    assert not _keeps_half("agent_10000", Decimal("1199.90") / 12, 0, 10000)
 
 
 EXPECTED_COMMERCIAL_LADDER = {

@@ -20,6 +20,10 @@ ASSISTANT_DEMO_MESSAGES = config("ASSISTANT_DEMO_MESSAGES", default=10, cast=int
 ASSISTANT_ACCOUNT_MESSAGES = config("ASSISTANT_ACCOUNT_MESSAGES", default=30, cast=int)
 # ERPlora's own business's messages a month in its Hub: fixed, since it has no plan.
 ASSISTANT_PLATFORM_MESSAGES = config("ASSISTANT_PLATFORM_MESSAGES", default=5000, cast=int)
+# The Hub's agent (/internal/agent/*), which works with nobody in front: its turns per business, counted as the
+# assistant's (each round of its tools is a call), and ERPlora's own business's replies a month, fixed with no plan.
+AGENT_TURN_RATELIMIT = config("AGENT_TURN_RATELIMIT", default="1200/h")
+AGENT_PLATFORM_REPLIES = config("AGENT_PLATFORM_REPLIES", default=2000, cast=int)
 # The AI gateway (assistant/): each provider's key, read from here only, never kept in the database. A provider
 # names the one it reads in the admin (several speak OpenAI's API: Alibaba's Qwen reads DASHSCOPE_API_KEY). Empty: that
 # provider has no key and does not answer; with none, the assistant is off and erplora.com starts as usual.

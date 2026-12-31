@@ -122,8 +122,8 @@ TABLE_RE = re.compile(r'<table[^>]*id="plan-compare".*?</table>', re.S)
 
 
 #: The columns of the comparison table: plan, price, devices and users, apps turned on at once, database throughput, AI
-#: assistant, own domain (while a plan on sale includes one), support and access.
-COLUMNS = 9
+#: assistant, AI agent, own domain (while a plan on sale includes one), support and access.
+COLUMNS = 10
 
 
 def plan_table(html: str) -> str:

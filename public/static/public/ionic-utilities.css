@@ -84,6 +84,7 @@
   .mt-2 { margin-top: .5rem; }
   .mt-3 { margin-top: .75rem; }
   .mt-4 { margin-top: 1rem; }
+  .mt-5 { margin-top: 1.25rem; }
   .mt-6 { margin-top: 1.5rem; }
   .mt-8 { margin-top: 2rem; }
   .mt-auto { margin-top: auto; }
@@ -211,6 +212,8 @@
 .card-content-md .mt-3 { margin-top: .75rem }
 .card-content-ios .mt-4,
 .card-content-md .mt-4 { margin-top: 1rem }
+.card-content-ios .mt-5,
+.card-content-md .mt-5 { margin-top: 1.25rem }
 .card-content-ios .mt-6,
 .card-content-md .mt-6 { margin-top: 1.5rem }
 .card-content-ios .mt-8,

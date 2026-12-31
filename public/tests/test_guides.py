@@ -61,9 +61,9 @@ def plain(html: str) -> str:
 # --- The text ----------------------------------------------------------------------------------------------------
 
 
-def test_there_are_ten_guides_with_distinct_ids():
-    assert len(guides.GUIDES) == 10
-    assert len({guide.id for guide in guides.GUIDES}) == 10
+def test_there_are_fifteen_guides_with_distinct_ids():
+    assert len(guides.GUIDES) == 15
+    assert len({guide.id for guide in guides.GUIDES}) == 15
 
 
 @EACH_GUIDE
@@ -144,6 +144,23 @@ def test_the_verifactu_guide_only_offers_to_send_with_the_certificate_of_the_bus
     assert SENT_BY_ERPLORA.findall(source) == []
 
 
+@pytest.mark.parametrize(("language", "agent", "assistant"), [("en", "the agent", "the assistant"), ("es", "el agente", "el asistente")])
+def test_the_salon_guide_says_the_agent_answers_whatsapp_on_the_paid_plans(language, agent, assistant):
+    """The assistant only helps who has ERPlora open; the agent answers the clients, and the Free plan has none."""
+    salon = next(guide for guide in guides.GUIDES if guide.id == "salon-software")
+    (sentence,) = [part for part in plain(text_of(salon, language).html).split(". ") if "WhatsApp Business" in part]
+
+    assert agent in sentence and assistant not in sentence
+    assert {"en": "paid plans", "es": "planes de pago"}[language] in sentence
+
+
+@pytest.mark.parametrize(("language", "question"), [("en", "How is it different from the agent?"), ("es", "¿En qué se diferencia del agente?")])
+def test_the_assistant_guide_tells_it_apart_from_the_agent(language, question):
+    guide = next(guide for guide in guides.GUIDES if guide.id == "ai-assistant")
+
+    assert question in [item["question"] for item in text_of(guide, language).faq]
+
+
 def test_an_unknown_id_is_no_guide():
     assert guides.by_id("no-such-guide") is None
 
@@ -211,7 +228,7 @@ def test_a_guide_carries_its_article_and_its_visible_questions_as_structured_dat
 
 @EACH_GUIDE
 @LANGUAGES
-@pytest.mark.usefixtures("linked_business_types")
+@pytest.mark.usefixtures("what_the_guides_link")
 def test_the_links_of_a_guide_stay_in_its_language_and_answer(client, guide, language):
     html = page(client, guide.url(), language)
     elsewhere = ("/static/", "/launch", "/shell/", "/dashboard")

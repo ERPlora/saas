@@ -63,6 +63,17 @@ def test_the_models_not_ticked_are_deleted_but_the_ones_the_policy_uses_stay(ai_
     assert set(AIModel.objects.filter(provider=provider).values_list("model_id", flat=True)) == {"gpt-4o", "old-reserve", "gpt-5.5"}
 
 
+def test_a_model_only_the_agents_policy_uses_stays_too(ai_admin, provider):
+    agent_only = AIModel.objects.create(provider=provider, model_id="gpt-agent", display_name="Agent")
+    policy = AIRoutingPolicy.solo(AIRoutingPolicy.AGENT_SLOT)
+    policy.active_model = agent_only
+    policy.save()
+
+    out = select(ai_admin, provider, ["gpt-5.5"])
+
+    assert (out.deleted, out.protected) == (0, 1)
+    assert AIModel.objects.filter(pk=agent_only.pk).exists()
+
 def test_a_ticked_model_the_api_did_not_list_is_ignored(ai_admin, provider):
     out = select(ai_admin, provider, ["not-listed"])
 

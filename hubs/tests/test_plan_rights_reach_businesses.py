@@ -86,18 +86,22 @@ def test_the_next_pass_delivers_it(staff_client, on_starter, hub_double):
     assert counts["delivered"] >= 1
 
 
-def test_a_new_module_cap_reaches_the_hub_in_the_snapshot(staff_client, business, on_starter, hub_double):
-    """``max_apps`` is a right of the plan like its other limits: changing it owes every business
-    on the plan a newer snapshot, and the next pass takes it to the Hub, which checks it when a module is turned on."""
+@pytest.mark.parametrize(("field", "value"), [("max_apps", 3), ("agent_replies_per_month", 1500)])
+def test_a_new_right_of_the_plan_reaches_the_hub_in_the_snapshot(
+    staff_client, business, on_starter, hub_double, field, value
+):
+    """``max_apps``, which the Hub checks when a module is turned on, and the agent's replies a month (HUBS-F41) are
+    rights of the plan like its other limits: changing one owes every business on the plan a newer snapshot, and the
+    next pass takes it to the Hub."""
     reconciliation.reconcile()
     before = versions(business, on_starter)
 
-    edit(staff_client, "starter", max_apps=3)
+    edit(staff_client, "starter", **{field: value})
 
     assert versions(business, on_starter) == [before[0], before[1] + 1]
     reconciliation.reconcile()
     state = hub_double.calls_to("PUT", f"/internal/hubs/{on_starter.id}/state")[-1].body
-    assert (state["plan"]["slug"], state["plan"]["max_apps"]) == ("starter", 3)
+    assert (state["plan"]["slug"], state["plan"][field]) == ("starter", value)
 
 
 def test_the_staff_are_told_how_many_businesses_get_it(staff_client, on_starter):
@@ -167,6 +171,7 @@ def module_form(**changes) -> dict[str, str]:
         "stripe_product_id": "",
         "stripe_price_id_monthly": "",
         "stripe_price_id_annual": "",
+        "agent_replies_per_month": "0",
         "is_active": "on",
         **changes,
     }
@@ -221,4 +226,63 @@ def test_a_change_of_its_prices_owes_nothing(staff_client, on_starter, whatsapp)
     response = staff_client.post(f"/admin/apps/module/{module.pk}/change/", module_form(price_monthly_cents="1299"))
 
     assert response.status_code == 302
+    assert versions(on_starter) == before
+
+
+def level_form(**changes) -> dict[str, str]:
+    """The admin's form of the agent's capacity level of 5,000 replies, as the migrations leave it."""
+    level = {
+        "slug": "agent_5000", "price_monthly_cents": "7999", "price_annual_cents": "79990",
+        "agent_replies_per_month": "5000", "is_active": "",
+    }
+    return module_form(**{**level, **changes})
+
+
+def test_a_new_level_of_the_agent_is_included_by_no_plan(staff_client, on_starter):
+    Module.objects.filter(slug="agent_5000").delete()
+    before = versions(on_starter)
+
+    response = staff_client.post("/admin/apps/module/add/", level_form(), follow=True)
+
+    assert response.status_code == 200
+    assert plan_modules(on_starter) == []
+    assert versions(on_starter) == before
+    assert not [str(message) for message in get_messages(response.wsgi_request) if "15 minutes" in str(message)]
+
+
+def test_new_replies_of_a_level_reach_the_businesses_that_bought_it(staff_client, business, on_starter):
+    from hubs.schemas.subscriptions import ModuleRightIn, SubscriptionApplyIn
+    from hubs.services import hub_callbacks, subscription_sync
+
+    subscription_sync.subscription_apply(
+        hub_callbacks.system_ctx_for(on_starter.id),
+        SubscriptionApplyIn(hub_id=on_starter.id, modules=[ModuleRightIn(module_slug="agent_5000", stripe_item_id="si_a")]),
+    )
+    level = Module.objects.get(slug="agent_5000")
+    before = versions(business, on_starter)
+
+    response = staff_client.post(
+        f"/admin/apps/module/{level.pk}/change/", level_form(agent_replies_per_month="6000"), follow=True
+    )
+
+    assert response.status_code == 200
+    assert versions(business, on_starter) == [before[0], before[1] + 1]
+    told = [str(message) for message in get_messages(response.wsgi_request)]
+    assert "1 business that bought it gets the change within 15 minutes." in told
+
+
+def test_new_replies_of_a_level_owe_nothing_to_a_business_whose_level_ended(staff_client, on_starter):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    SubscriptionItem.objects.create(
+        subscription=Subscription.objects.get(hub=on_starter), module_slug="agent_5000",
+        valid_until=timezone.now() - timedelta(days=1),
+    )
+    level = Module.objects.get(slug="agent_5000")
+    before = versions(on_starter)
+
+    staff_client.post(f"/admin/apps/module/{level.pk}/change/", level_form(agent_replies_per_month="6000"))
+
     assert versions(on_starter) == before

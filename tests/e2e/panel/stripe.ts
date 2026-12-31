@@ -78,12 +78,24 @@ const CHECKOUT = { flow: 'checkout', session_id: 'cs_test_e2e', client_secret: '
  * Stripe would open is never asked. Returns the bodies the page sent it, in order, as the page sent them.
  */
 export async function answerCheckoutStart(page: Page, answer: object = CHECKOUT): Promise<unknown[]> {
-  const started: unknown[] = [];
-  await page.route('**/api/billing/checkout/start', async (route) => {
-    started.push(route.request().postDataJSON());
+  return answerAt(page, '**/api/billing/checkout/start', answer);
+}
+
+/**
+ * `billing.checkout.confirm` answered at the API's edge with `answer`, the subscription once the module is added: no
+ * charge reaches Stripe. Returns the bodies the page sent it, in order.
+ */
+export async function answerCheckoutConfirm(page: Page, answer: object): Promise<unknown[]> {
+  return answerAt(page, '**/api/billing/checkout/confirm', answer);
+}
+
+async function answerAt(page: Page, path: string, answer: object): Promise<unknown[]> {
+  const sent: unknown[] = [];
+  await page.route(path, async (route) => {
+    sent.push(route.request().postDataJSON());
     await route.fulfill({ json: answer });
   });
-  return started;
+  return sent;
 }
 
 /**

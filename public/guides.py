@@ -85,10 +85,10 @@ GUIDES: tuple[Guide, ...] = (
         "salon-software",
         _("guides/how-to-choose-salon-software/"),
         date(2026, 12, 20),
-        date(2026, 12, 20),
+        date(2026, 12, 31),
     ),
     Guide("modular-erp", _("guides/what-is-a-modular-erp/"), date(2026, 12, 20), date(2026, 12, 20)),
-    Guide("ai-assistant", _("guides/ai-assistant-in-an-erp/"), date(2026, 12, 20), date(2026, 12, 20)),
+    Guide("ai-assistant", _("guides/ai-assistant-in-an-erp/"), date(2026, 12, 20), date(2026, 12, 31)),
     Guide(
         "compare-pos",
         _("guides/how-to-compare-hospitality-pos/"),
@@ -116,6 +116,26 @@ GUIDES: tuple[Guide, ...] = (
         date(2026, 12, 24),
         date(2026, 12, 24),
         names_competitors=True,
+    ),
+    Guide(
+        "fast-food-software",
+        _("guides/fast-food-and-takeaway-software/"),
+        date(2026, 12, 31),
+        date(2026, 12, 31),
+    ),
+    Guide("cash-register-app", _("guides/cash-register-app-for-a-bar/"), date(2026, 12, 31), date(2026, 12, 31)),
+    Guide("restaurant-erp", _("guides/restaurant-erp-or-pos/"), date(2026, 12, 31), date(2026, 12, 31)),
+    Guide(
+        "barbershop-online-booking",
+        _("guides/online-booking-for-a-barbershop/"),
+        date(2026, 12, 31),
+        date(2026, 12, 31),
+    ),
+    Guide(
+        "hospitality-time-tracking",
+        _("guides/time-tracking-in-a-bar-or-restaurant/"),
+        date(2026, 12, 31),
+        date(2026, 12, 31),
     ),
 )
 

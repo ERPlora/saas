@@ -204,8 +204,10 @@ msgid "Server"
 msgstr "Servidor"
 
 #: models.py
-msgid "Who runs the tools of the Hub's assistant: its server, or the person's browser through the API."
-msgstr "Quién ejecuta las herramientas del asistente del Hub: su servidor, o el navegador de la persona por la API."
+msgid ""
+"Who runs the tools: the server or the person's browser through the API for the Hub's assistant, or the agent."
+msgstr ""
+"Quién ejecuta las herramientas: el servidor o el navegador de la persona por la API para el asistente del Hub, o el agente."
 
 #: models.py:179
 msgid "The name the provider's API gives it."
@@ -607,6 +609,15 @@ msgstr[0] "%(count)s mensaje al mes con el asistente."
 msgstr[1] "%(count)s mensajes al mes con el asistente."
 
 #: knowledge.py
+#, python-format
+msgid "%(replies)s from the agent."
+msgstr "%(replies)s del agente."
+
+#: knowledge.py
+msgid "No agent."
+msgstr "Sin agente."
+
+#: knowledge.py
 msgid "Not chosen when signing up: only as an upgrade from another plan."
 msgstr "No se elige al darse de alta: solo como mejora desde otro plan."
 
@@ -773,3 +784,66 @@ msgid ""
 msgstr ""
 "Si piensa antes de contestar. «Por defecto del proveedor» no manda nada; un "
 "valor que el modelo no admite no se manda, y contesta como por defecto."
+
+#: models.py
+msgid "Agent"
+msgstr "Agente"
+
+#: queries/routing_policy.py
+msgid "No model answers the agent yet: choose one on the page “Model of the agent”."
+msgstr "Todavía no contesta ningún modelo al agente: elige uno en la página “Modelo del agente”."
+
+#: admin/routing_policy.py
+msgid "Model of the agent"
+msgstr "Modelo del agente"
+
+#: admin/routing_policy.py
+msgid ""
+"The model that answers every turn of the agent, which works for the business with nobody in front and always "
+"reasons, and the one that answers when its provider fails or cannot be used."
+msgstr ""
+"El modelo que contesta cada turno del agente, que trabaja para el negocio sin nadie delante y siempre razona, y el "
+"que contesta cuando su proveedor falla o no se puede usar."
+
+#: admin/routing_policy.py
+msgid "The model of the agent was saved."
+msgstr "Se ha guardado el modelo del agente."
+
+#: models.py
+msgctxt "effort"
+msgid "Low"
+msgstr "Bajo"
+
+#: models.py
+msgctxt "effort"
+msgid "Medium"
+msgstr "Medio"
+
+#: models.py
+msgctxt "effort"
+msgid "High"
+msgstr "Alto"
+
+#: models.py
+msgid "reasoning in Normal"
+msgstr "razonamiento en Normal"
+
+#: models.py
+msgid "reasoning in Deep"
+msgstr "razonamiento en Profundo"
+
+#: templates/admin/assistant/airoutingpolicy/policy.html
+msgid "Reasoning in Normal"
+msgstr "Razonamiento en Normal"
+
+#: templates/admin/assistant/airoutingpolicy/policy.html
+msgid "Reasoning in Deep"
+msgstr "Razonamiento en Profundo"
+
+#: templates/admin/assistant/airoutingpolicy/policy.html
+msgid ""
+"How hard the model thinks for each level the business chooses; a deep reply counts as two. Only OpenAI's models that "
+"reason take it: another provider just reasons."
+msgstr ""
+"Cuánto piensa el modelo en cada nivel que elige el negocio; una respuesta en Profundo cuenta como dos. Solo lo admiten "
+"los modelos de OpenAI que razonan: otro proveedor simplemente razona."

@@ -8,6 +8,7 @@ import pytest
 from django.core.cache import cache
 from django.core.management import call_command
 
+from apps.tests.factories import make_app
 from hubs.models import Plan
 from hubs.tests.conftest import (  # noqa: F401 - an empty plan table, and the Hub's /internal or none
     hub_double,
@@ -16,6 +17,7 @@ from hubs.tests.conftest import (  # noqa: F401 - an empty plan table, and the H
 )
 from public.templatetags.public_assets import PUBLIC_ENTRY
 from public.tests.industry_pages import make_business_type, make_sector
+from public.tests.search_guides import SEARCH_GUIDES
 
 #: The files `{% public_assets %}` links for the public entry in these tests.
 PUBLIC_JS = "assets/public-abc123.js"
@@ -183,6 +185,16 @@ def salon(sector):
 def linked_business_types(db):
     """The business types every page links (``partials/industry_links.html``), which every deploy seeds."""
     for code in ("bar", "restaurant", "hair_salon"):
+        make_business_type(code)
+
+
+@pytest.fixture
+def what_the_guides_link(linked_business_types):
+    """The apps and the business types the guides written for a search link (``search_guides.py``)."""
+    for app_id in sorted({app for guide in SEARCH_GUIDES.values() for app in guide.apps}):
+        make_app(app_id)
+    codes = {code for guide in SEARCH_GUIDES.values() for code in guide.business_types}
+    for code in sorted(codes - {"bar", "restaurant", "hair_salon"}):
         make_business_type(code)
 
 

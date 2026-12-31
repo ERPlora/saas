@@ -157,3 +157,33 @@ def test_the_flow_videos_can_be_taken_back():
     migrate_apps("0005_app_flow_videos")
 
     assert "flow_videos" in columns_of_app()
+
+
+def module_columns() -> set[str]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'apps_module'"
+        )
+        return {name for (name,) in cursor.fetchall()}
+
+
+def level_slugs() -> list[str]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT slug FROM apps_module WHERE slug IN ('agent_5000', 'agent_10000') ORDER BY slug")
+        return [slug for (slug,) in cursor.fetchall()]
+
+
+def test_the_levels_of_the_agent_can_be_taken_back():
+    """Back to before the levels: their rows go, then their column; forward again, both come back."""
+    migrate_apps("0006_module_agent_replies")
+
+    assert level_slugs() == []
+    assert "agent_replies_per_month" in module_columns()
+
+    migrate_apps("0005_app_flow_videos")
+
+    assert "agent_replies_per_month" not in module_columns()
+
+    migrate_apps("0007_agent_levels")
+
+    assert level_slugs() == ["agent_10000", "agent_5000"]

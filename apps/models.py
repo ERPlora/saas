@@ -56,6 +56,9 @@ class Module(UUIDModel):
 
     A free app never has a row: it is always entitled. Prices are net (VAT excluded) and in euro
     cents, the integer Stripe charges, so no amount is ever rounded here.
+
+    A row with ``agent_replies_per_month`` is a capacity level of the agent instead: no app of the catalog, and no plan
+    includes it by its tier; the business has the bigger of its plan's replies and the level it bought.
     """
 
     class Tier(models.TextChoices):
@@ -103,6 +106,15 @@ class Module(UUIDModel):
     stripe_price_id_annual = models.CharField(
         _("Stripe annual price"), max_length=255, blank=True
     )
+    agent_replies_per_month = models.PositiveIntegerField(
+        _("agent replies a month"),
+        default=0,
+        db_default=0,
+        help_text=_(
+            "Above 0, this is a capacity level of the agent, not an app: the business gets these replies a month "
+            "instead of its plan's when they are more. 0 = an app."
+        ),
+    )
     is_active = models.BooleanField(
         _("active"), default=True, help_text=_("On sale for new purchases.")
     )
@@ -119,9 +131,9 @@ class Module(UUIDModel):
 
     def clean(self) -> None:
         """The slug is an app of the catalog, and a paid one; a retired app (``listed = False``)
-        still exists, so its row is valid."""
+        still exists, so its row is valid. A level of the agent is no app: the catalog is not asked."""
         super().clean()
-        if not self.slug:
+        if not self.slug or self.agent_replies_per_month:
             return
         premium = (
             App.objects.filter(pk=self.slug).values_list("premium", flat=True).first()

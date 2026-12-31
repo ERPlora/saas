@@ -16,10 +16,15 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from django.utils import translation
 
+from apps.models import Module
 from apps.tests.factories import make_app, make_catalogue, make_doc
 from assistant import knowledge
 from assistant.knowledge import Chunk, Section, chunk_markdown
+from hubs.queries import plan_catalog
+from hubs.schemas.plan_catalog import AgentLevelOut
+from public import agent_copy
 
 GUIDE = """# Getting started
 
@@ -506,6 +511,41 @@ class TestThePlans:
         [starter] = [chunk for chunk in knowledge.collect("plans") if chunk.lang == "es" and "Starter" in chunk.heading]
 
         assert "19,90 € al mes" in starter.text and "Hasta 3 dispositivos." in starter.text and "IVA no incluido" in starter.text
+
+    @pytest.mark.parametrize(
+        ("lang", "free", "none", "replies"),
+        [
+            ("en", "Free", "No agent.", "1,234 replies a month from the agent."),
+            ("es", "Gratis", "Sin agente.", "1.234 respuestas al mes del agente."),
+        ],
+    )
+    def test_each_plan_says_the_replies_of_its_agent(self, plans, lang, free, none, replies):
+        from hubs.models import Plan
+
+        Plan.objects.filter(slug="starter").update(agent_replies_per_month=1234)
+
+        sections = {chunk.heading: chunk.text for chunk in knowledge.collect("plans") if chunk.lang == lang}
+        [starter] = [text for heading, text in sections.items() if "Starter" in heading]
+        [without] = [text for heading, text in sections.items() if heading.endswith(free)]
+
+        assert replies in starter and none not in starter
+        assert none in without
+
+    @pytest.mark.parametrize("lang", ["en", "es"])
+    def test_the_plans_tell_the_assistant_and_the_agent_apart_as_the_public_web_does(self, plans, lang):
+        """And how to get more replies: with the capacity levels while there are any on sale."""
+        Module.objects.update_or_create(
+            slug="agent_5000",
+            defaults={"agent_replies_per_month": 5000, "price_monthly_cents": 7999, "is_active": True},
+        )
+
+        text = " ".join(chunk.text for chunk in knowledge.collect("plans") if chunk.lang == lang)
+
+        with translation.override(lang):
+            [level] = plan_catalog.agent_levels()
+            for item in agent_copy.questions([AgentLevelOut(**level)]):
+                # An excerpt keeps no non-breaking space.
+                assert " ".join(item["answer"].split()) in text, item["key"]
 
     def test_no_limit_is_said_so(self, plans):
         from hubs.models import Plan

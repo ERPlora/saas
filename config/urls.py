@@ -25,6 +25,7 @@ from accounts.adapters import SPA_LOGIN, SPA_SIGN_UP
 from accounts.admin.sign_in import admin_has_permission, admin_login
 from assistant import internal as assistant_internal
 from assistant import internal_browser as assistant_internal_browser
+from assistant import internal_agent as assistant_internal_agent
 from base.csp_report import csp_report
 from base.health import readyz
 from base.navigation import PANEL
@@ -184,6 +185,9 @@ urlpatterns = [
     path("internal/assistant/usage", assistant_internal.usage, name="internal_assistant_usage"),
     path("internal/assistant/docs/search", assistant_internal.docs_search, name="internal_assistant_docs_search"),
     path("internal/assistant/report", assistant_internal.report, name="internal_assistant_report"),
+    # The Hub's agent (assistant/internal_agent.py): its turn and its monthly replies, apart from the assistant's.
+    path("internal/agent/turn", assistant_internal_agent.reply, name="internal_agent_turn"),
+    path("internal/agent/usage", assistant_internal_agent.usage, name="internal_agent_usage"),
     # Stripe's single webhook: signed by Stripe, no session nor CSRF.
     path("webhooks/stripe/", billing_webhooks.stripe_webhook, name="stripe_webhook"),
     # Meta's single WhatsApp webhook (whatsapp/webhooks.py): its verification (GET) and its signed notices.

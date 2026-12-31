@@ -103,3 +103,48 @@ def test_without_a_session_the_page_asks_to_sign_in(client):
     response = client.get(POLICY)
 
     assert response.status_code == 302 and "/admin/login/" in response["Location"]
+
+
+AGENT_POLICY = "/admin/assistant/airoutingpolicy/policy/agent/"
+
+
+def test_the_agent_has_its_own_page_linked_from_the_assistants(as_ai_admin, models):
+    assert f'href="{AGENT_POLICY}"' in as_ai_admin.get(POLICY).content.decode()
+
+    page = as_ai_admin.get(AGENT_POLICY).content.decode()
+
+    assert "<h1>Model of the agent</h1>" in page
+    assert f'href="{POLICY}"' in page
+    assert f'<option value="{models["small"].pk}">OpenAI · GPT-5.4 mini (gpt-5.4-mini)</option>' in page
+
+
+def test_saving_the_agents_page_changes_only_the_agents_model(as_ai_admin, ai_admin, models):
+    assistant = AIRoutingPolicy.solo()
+    assistant.active_model = models["large"]
+    assistant.save()
+
+    response = as_ai_admin.post(AGENT_POLICY, {"active_model": str(models["small"].pk), "fallback_model": ""})
+
+    assert response.status_code == 302 and response["Location"] == AGENT_POLICY
+    agent = AIRoutingPolicy.solo(AIRoutingPolicy.AGENT_SLOT)
+    assert (agent.active_model, agent.fallback_model, agent.updated_by) == (models["small"], None, ai_admin)
+    assert AIRoutingPolicy.solo().active_model == models["large"]
+    assert texts(response) == ["The model of the agent was saved."]
+
+
+def test_the_agents_page_changes_how_hard_it_thinks_at_each_level(as_ai_admin, models):
+    page = as_ai_admin.get(AGENT_POLICY).content.decode()
+    assert '<option value="high" selected>High</option>' in page
+    assert 'name="normal_effort"' in page
+    assert 'name="normal_effort"' not in as_ai_admin.get(POLICY).content.decode()
+
+    as_ai_admin.post(AGENT_POLICY, {"active_model": str(models["small"].pk), "normal_effort": "low", "deep_effort": "medium"})
+
+    agent = AIRoutingPolicy.solo(AIRoutingPolicy.AGENT_SLOT)
+    assert (agent.normal_effort, agent.deep_effort) == ("low", "medium")
+
+
+def test_without_the_permission_the_agents_page_is_refused(client, plain_staff):
+    client.force_login(plain_staff)
+
+    assert client.get(AGENT_POLICY).status_code == 403

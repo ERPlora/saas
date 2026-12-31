@@ -76,6 +76,7 @@ export function plan(slug: string, name: string, monthly: string, annual: string
     included_level_label: 'Basic',
     resources_label: 'Full, for several devices',
     assistant_messages_per_month: 0,
+    agent_replies_per_month: 0,
     max_apps: 0,
     max_apps_label: 'Unlimited',
     all_apps_at_once: true,
@@ -88,7 +89,7 @@ export function plan(slug: string, name: string, monthly: string, annual: string
 
 export const FREE = plan('free', 'Free', '0.00', '0.00', { max_users: 3, max_devices: 1 });
 export const STARTER = plan('starter', 'Starter', '29.99', '299.90');
-export const PLANS = { signup_trial_days: 15, cheapest_slug: 'free', plans: [FREE, STARTER] };
+export const PLANS = { signup_trial_days: 15, cheapest_slug: 'free', plans: [FREE, STARTER], agent_levels: [] };
 /** The internal plan: only a business ERPlora's staff marked is offered it, with this card in its catalog. */
 export const PAYMENT_TEST = plan('payment-test', 'Payment Test (internal)', '1.00', '0.00', { internal_only: true });
 /** Two upgrade-only plans (Pro, Enterprise and Max are an upgrade of a business that pays). */
@@ -129,8 +130,20 @@ export function storeModule(slug: string, monthly: number, extra: Partial<StoreM
     name: slug,
     summary: '',
     icon_svg: '',
+    agent_replies_per_month: 0,
     ...extra,
   };
+}
+
+/** A capacity level of the agent as billing sells it: no app of the catalog, its own name. */
+export function agentLevel(replies: number, monthly: number, extra: Partial<StoreModuleOut> = {}): StoreModuleOut {
+  return storeModule(`agent_${replies}`, monthly, {
+    name: `Agent: ${replies.toLocaleString('en')} replies a month`,
+    summary: 'More replies a month for the agent than your plan includes.',
+    icon_svg: '<svg/>',
+    agent_replies_per_month: replies,
+    ...extra,
+  });
 }
 
 export function subscription(extra: Partial<StoreSubscriptionOut> = {}): StoreSubscriptionOut {

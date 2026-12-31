@@ -16,3 +16,4 @@ from assistant.services import model_choice as model_choice
 from assistant.services import turn_usage as turn_usage
 from assistant.services import answer_reports as answer_reports
 from assistant.services import documentation as documentation
+from assistant.services import agent_usage as agent_usage

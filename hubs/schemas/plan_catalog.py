@@ -31,6 +31,8 @@ class PlanOut(Schema):
     resources_label: str
     #: Requests to the AI assistant the plan includes each month (one request = one message); 0 = none.
     assistant_messages_per_month: int
+    #: Replies the AI agent may give for the business each month, its own quota apart from the assistant's; 0 = no agent.
+    agent_replies_per_month: int
     #: Apps the business may choose to turn on at once, the ones they require aside (the cap the Hub applies);
     #: 0 = no limit, also for a cap the catalogue does not reach, which never stops anyone.
     max_apps: int
@@ -44,9 +46,19 @@ class PlanOut(Schema):
     internal_only: bool
 
 
+class AgentLevelOut(Schema):
+    """A capacity level of the agent on sale, bought on top of a paid plan: it replaces the plan's replies."""
+
+    replies_per_month: int
+    #: Net (VAT excluded), in euros.
+    price_monthly: Decimal
+
+
 class PlanListOut(Schema):
     #: The longest trial a sign-up gets on a plan on sale (0 = none).
     signup_trial_days: int
     #: The cheapest plan a visitor can sign up for (never an upgrade-only one).
     cheapest_slug: str | None
     plans: list[PlanOut]
+    #: From the smallest; empty while none is on sale.
+    agent_levels: list[AgentLevelOut]

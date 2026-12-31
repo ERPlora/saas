@@ -2,6 +2,9 @@
 (``assistant.turn``), and the Hub sends it back with their results so that turn costs no message. The token is signed,
 names the business, the calls and the conversation they were asked in, lasts ``CONTINUATION_SECONDS`` and serves once.
 
+The agent's turns get tokens of their own (``AGENT_SALT``): one of the assistant does not continue a turn of the agent,
+nor the other way round, so neither makes the other's request free.
+
 The same token also lets the Hub do the work of one of those calls with a turn of its own (``for_call``: the
 calculation of a report's block, which the Hub has the model write on its side) at no message: once per call, apart
 from the continuation, which still serves once.
@@ -23,6 +26,7 @@ from assistant.schemas import Caller, ForCallIn
 #: How long the Hub has to send back the results of the tools it was asked for, at no message.
 CONTINUATION_SECONDS = 15 * 60
 CONTINUATION_SALT = "assistant.continuation"
+AGENT_SALT = "assistant.agent.continuation"
 
 
 def caller_key(caller: Caller) -> str:
@@ -47,11 +51,13 @@ def conversation_hash(messages: Sequence[dict]) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
-def continuation_token(caller: Caller, call_ids: Sequence[str], prefix: Sequence[dict]) -> str:
+def continuation_token(
+    caller: Caller, call_ids: Sequence[str], prefix: Sequence[dict], *, salt: str = CONTINUATION_SALT
+) -> str:
     """The token the Hub sends back with the results of ``call_ids``, bound to ``prefix`` (the conversation the model
-    asked for those tools in), for that turn to cost no message."""
+    asked for those tools in), for that turn to cost no message; ``salt`` says whose turns it continues."""
     claimed = {"c": caller_key(caller), "t": sorted(call_ids), "p": conversation_hash(prefix)}
-    return signing.dumps(claimed, salt=CONTINUATION_SALT, compress=True)
+    return signing.dumps(claimed, salt=salt, compress=True)
 
 
 def answered_calls(messages: list[dict]) -> set[str]:
@@ -76,12 +82,12 @@ def pending_calls(messages: list[dict]) -> tuple[list[dict], set[str]]:
     return messages[: end - 1], history.call_ids(messages[end - 1])
 
 
-def _claimed(caller: Caller, token: str | None) -> dict | None:
-    """What ``token`` claims, if it is erplora.com's, of this caller and in time; or ``None``."""
+def _claimed(caller: Caller, token: str | None, salt: str = CONTINUATION_SALT) -> dict | None:
+    """What ``token`` claims, if it is erplora.com's for the turns of ``salt``, of this caller and in time; or ``None``."""
     if not token:
         return None
     try:
-        claimed = signing.loads(token, salt=CONTINUATION_SALT, max_age=CONTINUATION_SECONDS)
+        claimed = signing.loads(token, salt=salt, max_age=CONTINUATION_SECONDS)
     except signing.BadSignature:
         return None
     if not isinstance(claimed, dict) or claimed.get("c") != caller_key(caller):
@@ -100,11 +106,11 @@ def first_use(name: str) -> bool:
     return cache.add(f"assistant:{name}", 1, CONTINUATION_SECONDS)
 
 
-def is_continuation(caller: Caller, token: str | None, messages: list[dict]) -> bool:
+def is_continuation(caller: Caller, token: str | None, messages: list[dict], *, salt: str = CONTINUATION_SALT) -> bool:
     """Whether this turn answers the tools ``token`` asked for, in the very conversation it was asked in, of this
     caller, in time and for the first time: the turn ends with the assistant message that asked for exactly those calls
     and then their results, and a token bound to one conversation does not continue another."""
-    claimed = _claimed(caller, token)
+    claimed = _claimed(caller, token, salt)
     if not claimed:
         return False
     calls = set(claimed.get("t") or [])

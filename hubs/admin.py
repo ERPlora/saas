@@ -143,6 +143,7 @@ class PlanAdmin(admin.ModelAdmin):
         ),
         (_("Database limits per hub"), {"fields": ("max_db_connections", "statement_timeout_seconds")}),
         (_("AI assistant per month"), {"fields": ("assistant_messages_per_month",)}),
+        (_("AI agent per month"), {"fields": ("agent_replies_per_month",)}),
         (_("Stripe"), {"fields": ("stripe_product_id", "stripe_price_id", "stripe_price_id_annual")}),
         (_("History"), {"fields": ("created_at", "updated_at")}),
     )

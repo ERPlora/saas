@@ -87,3 +87,4 @@ from billing.queries.products import order_list as order_list, product_list as p
 from billing.queries.products import product_named as product_named
 from billing.queries import subscription_status as subscription_status
 from billing.queries import who_pays
+from billing.queries import module_cards as module_cards

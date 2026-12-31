@@ -118,9 +118,11 @@ ficha de cada uno tiene, además del «Precio de entrada» y el «Precio de sali
 proveedor», «Apagado» o «Encendido».
 
 ### Admin: Modelo que contesta
-Una sola página (su lista la abre): «Modelo que contesta» y «Modelo de reserva», cada uno con los modelos que pueden
-contestar (disponibles y de un proveedor activado), quién hizo el último cambio y «Guardar». Quien solo puede mirar la
-ve sin poder cambiarla. Arriba, «Probar un modelo» (solo para quien puede cambiarla).
+Una página para el asistente (su lista la abre) y otra igual para el agente, «Modelo del agente»: «Modelo que contesta»
+y «Modelo de reserva», cada uno con los modelos que pueden contestar (disponibles y de un proveedor activado), quién
+hizo el último cambio y «Guardar»; la del agente lleva además «Razonamiento en Normal» y «Razonamiento en Profundo»
+(«Bajo», «Medio» o «Alto»). Quien solo puede mirar la ve sin poder cambiarla. Arriba, el enlace a la otra página y
+«Probar un modelo» (solo para quien puede cambiarla).
 
 ### Admin: Probar un modelo
 «Modelo» (los que pueden contestar), «Mensaje», «Herramientas» (opcional, una lista como la del ejemplo) y «Enviar». Debajo,
@@ -130,7 +132,7 @@ entrada», «Tokens de salida», «Tiempo» y «Coste» (en dólares).
 ### Admin: Registros de uso del asistente
 Una fila por negocio, mes, modelo y modo (una demo, una por modelo y modo en toda su vida; una cuenta, una por mes y
 modelo con el asistente del panel) con «Negocio, demo o cuenta» (de una cuenta, su correo), «Mes», «Modelo» (el nombre que le da su
-proveedor; «Sin registrar» en las filas de antes de que se guardara), «Modo» («Servidor» o «API»: quién ejecuta las herramientas del asistente del Hub, ASSISTANT-F30), «Mensajes», «Coste (USD)», «Tokens de entrada»,
+proveedor; «Sin registrar» en las filas de antes de que se guardara), «Modo» («Servidor» o «API»: quién ejecuta las herramientas del asistente del Hub, ASSISTANT-F30; «Agente»: las respuestas del agente, ASSISTANT-F31), «Mensajes», «Coste (USD)», «Tokens de entrada»,
 «Tokens leídos de la caché», «Tokens escritos en la caché», «Tokens de salida», «Tokens de huellas». Arriba, el buscador (por nombre
 o dirección del negocio, por la dirección de la demo, por el correo de la cuenta o por el modelo) y los meses; a la
 derecha, el filtro «Por tipo» («Negocios», «Demos» o «Cuentas»), el del mes, el del modelo y el del modo. Cada fila se abre para
@@ -190,6 +192,8 @@ negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR�
 | ASSISTANT-F28 | Buscar en la documentación desde el Hub | hecho |
 | ASSISTANT-F29 | Avisar por correo a una cuenta de que se le acaban los mensajes del asistente del panel | hecho |
 | ASSISTANT-F30 | Contestar un turno cuyas herramientas ejecuta el navegador de la persona | hecho |
+| ASSISTANT-F31 | Contestar un turno del agente de un negocio | hecho |
+| ASSISTANT-F32 | Contar las respuestas del agente de cada negocio | hecho |
 
 ### ASSISTANT-F01 Dar de alta un proveedor de IA
 Estado: hecho
@@ -254,10 +258,11 @@ Pasos:
 1. Abre «Modelo que contesta» (desde la portada del asistente o su lista, que lleva directamente a la página).
 2. Elige el «Modelo que contesta» y, si quiere, un «Modelo de reserva» distinto, entre los modelos disponibles de los proveedores activados.
 3. Pulsa «Guardar»: «Se ha guardado el modelo que contesta.»; el turno siguiente del asistente ya usa esta elección y queda quién la cambió.
-Entra: el modelo que contesta y el de reserva.
-Sale: la elección de toda la plataforma (`assistant.policy.updated`, con los dos modelos).
-Si falla: un modelo apagado, de un proveedor apagado o que ya no existe se rechaza con «Este modelo no puede contestar: está apagado, su proveedor está apagado o no existe.»; la reserva igual al primero, con «El modelo de reserva tiene que ser otro modelo.»; una reserva sin modelo que contesta, con «Elige el modelo que contesta antes que su reserva.»; si el modelo elegido se apaga después, la página avisa «El modelo que contesta está apagado o lo está su proveedor: elige otro.»; quien solo puede mirar no ve «Guardar» y, si lo intenta, no se guarda; sin permiso, el admin no deja entrar. Nadie añade ni borra esta elección, y un modelo en uso no se puede borrar.
-Implicados: ASSISTANT-F04, ASSISTANT-F06
+4. El agente tiene su propia elección: desde el enlace «Modelo del agente» de esa página elige su modelo y su reserva igual, y cuánto piensa en cada nivel que elige el negocio: «Razonamiento en Normal» (de partida, «Medio») y «Razonamiento en Profundo» (de partida, «Alto»). De partida contesta GPT-6 Luna con Claude Haiku 5.5 de reserva, si la pasarela los tiene (sin GPT-6 Luna, Haiku 5.5 solo). «Guardar» dice «Se ha guardado el modelo del agente.» y el turno siguiente del agente ya lo usa, sin desplegar. Cada elección cambia solo la suya: el agente nunca contesta con la del asistente ni el asistente con la del agente.
+Entra: el modelo que contesta y el de reserva, del asistente o del agente, y el razonamiento de cada nivel del agente.
+Sale: la elección de toda la plataforma para el asistente o para el agente (`assistant.policy.updated`, con cuál de los dos, los dos modelos y el razonamiento de cada nivel).
+Si falla: un modelo apagado, de un proveedor apagado o que ya no existe se rechaza con «Este modelo no puede contestar: está apagado, su proveedor está apagado o no existe.»; la reserva igual al primero, con «El modelo de reserva tiene que ser otro modelo.»; una reserva sin modelo que contesta, con «Elige el modelo que contesta antes que su reserva.»; si el modelo elegido se apaga después, la página avisa «El modelo que contesta está apagado o lo está su proveedor: elige otro.»; quien solo puede mirar no ve «Guardar» y, si lo intenta, no se guarda; sin permiso, el admin no deja entrar. Nadie añade ni borra estas elecciones, y un modelo en uso por cualquiera de las dos no se puede borrar.
+Implicados: ASSISTANT-F04, ASSISTANT-F06, ASSISTANT-F31
 
 ### ASSISTANT-F06 Elegir proveedor y modelo de cada turno
 Estado: hecho
@@ -437,8 +442,8 @@ Pasos:
 5. El Hub pregunta cuánto le queda (cuántos se han usado, de cuántos y cuándo vuelven) y lo enseña; el cierre de cada turno trae las mismas cifras. El cupo vuelve el día 1 de cada mes a las 00:00 UTC; el de una demo no vuelve.
 Entra: el negocio (o la demo) y su plan.
 Sale: el mensaje tomado o devuelto y lo gastado en el mes (`assistant.message.claimed`, `assistant.message.released`, `assistant.usage.recorded`).
-Si falla: sin mensajes libres, el turno se rechaza con el cupo agotado y la propuesta de subir de plan, salvo en el negocio propio de ERPlora (ver ASSISTANT-F15); no hay paquetes de mensajes sueltos: más mensajes es subir de plan.
-Implicados: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F24, HUBS-F05
+Si falla: sin mensajes libres, el turno se rechaza con el cupo agotado y la propuesta de subir de plan, salvo en el negocio propio de ERPlora (ver ASSISTANT-F15); no hay paquetes de mensajes sueltos: más mensajes es subir de plan. Las respuestas del agente no gastan estos mensajes: tienen su propio cupo (ASSISTANT-F32).
+Implicados: ASSISTANT-F12, ASSISTANT-F15, ASSISTANT-F24, ASSISTANT-F32, HUBS-F05
 
 ### ASSISTANT-F19 Leer los adjuntos de una pregunta
 Estado: hecho
@@ -477,12 +482,12 @@ Pantalla: Admin: Registros de uso del asistente
 Pasos:
 1. En el admin de erplora.com, abre «Registros de uso del asistente».
 2. Busca el negocio por su nombre o su dirección (la demo por su dirección, la cuenta por su correo), o filtra «Por tipo» («Negocios», «Demos» o «Cuentas»), por mes, por modelo y por modo.
-3. Lee sus filas del mes, una por modelo y modo: «Modelo», «Modo» («Servidor», y «API» en los turnos de ASSISTANT-F30), los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo: lo leído de la caché del proveedor y lo escrito en ella, a los suyos, y lo demás de la entrada, al de entrada), «Tokens de entrada» (toda la entrada), «Tokens leídos de la caché» y «Tokens escritos en la caché» (de la entrada, lo que el proveedor leyó de su caché y lo que escribió en ella), «Tokens de salida», «Tokens de huellas». El cupo del mes cuenta los mensajes de todos sus modelos y de los dos modos; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
+3. Lee sus filas del mes, una por modelo y modo: «Modelo», «Modo» («Servidor», «API» en los turnos de ASSISTANT-F30 y «Agente» en los del agente, ASSISTANT-F31, cuyos «Mensajes» son sus respuestas), los «Mensajes» del cupo que se le pidieron, «Coste (USD)» (con los precios de ese modelo: lo leído de la caché del proveedor y lo escrito en ella, a los suyos, y lo demás de la entrada, al de entrada), «Tokens de entrada» (toda la entrada), «Tokens leídos de la caché» y «Tokens escritos en la caché» (de la entrada, lo que el proveedor leyó de su caché y lo que escribió en ella), «Tokens de salida», «Tokens de huellas». El cupo del mes del asistente cuenta los mensajes de todos sus modelos y de sus dos modos, y el del agente, solo sus filas; si contestó el modelo de reserva, el mensaje sigue en la fila del modelo al que se le pidió y los tokens y el coste van a la de la reserva.
 4. Abre la fila para verla entera, con cuándo se creó y cuándo se cambió.
 Entra: el negocio, la demo o la cuenta y el mes.
 Sale: lo gastado por el negocio (o la cuenta) en el mes con cada modelo y modo, sin poder cambiarlo.
 Si falla: nadie puede añadir, cambiar ni borrar una fila, ni siquiera un superusuario (borrar la del mes devolvía al negocio todo su cupo); alguien del equipo sin el permiso para verlo no entra.
-Implicados: ASSISTANT-F18, ASSISTANT-F26, ASSISTANT-F30
+Implicados: ASSISTANT-F18, ASSISTANT-F26, ASSISTANT-F30, ASSISTANT-F32
 
 ### ASSISTANT-F25 Contestar al asistente del panel de una cuenta
 Estado: hecho
@@ -494,7 +499,7 @@ Pasos:
 3. erplora.com le ofrece al modelo las herramientas del panel que esa cuenta puede usar (sus negocios y su gente, los planes, sus facturas y suscripciones, su cuenta, el catálogo de apps), primero las de lo que ha preguntado, y siempre la lista de sus negocios; al final, la búsqueda de las demás, la misma del asistente del Hub. Si ninguna de las que se le ofrecen hace lo que se ha pedido («todo brilla muchísimo por la noche, ¿me oscureces la pantalla?» no nombra el tema), el modelo busca la tarea entre todas las de la cuenta y en la vuelta siguiente se le ofrece lo que encontró; las instrucciones le piden no contestar que algo no se puede hacer, que no hay, que no lo sabe o que no es cosa suya sin haberlo buscado, y no sacar lo que tiene la cuenta de la lista de negocios ni de la documentación; nunca encuentra una que la cuenta no puede usar ni, donde no se vende, las de la Tienda: allí, si lo buscado es de la Tienda (el catálogo de apps, cancelar un plan o deshacer la cancelación), la búsqueda le da al modelo la frase de erplora.com con la que contestar.
 4. Una consulta que el modelo pide se ejecuta sola, como la propia persona: nunca ve un negocio que no es suyo. El modelo sabe además cómo se llaman los negocios de la cuenta, nunca los de otra, porque un nombre como «Base Camp» no dice que sea un negocio: «QA Base ahora lo voy a llevar en inglés» o «switch Base Camp to Spanish» enseñan la tarjeta del idioma de ese negocio (HUBS-F15), y «cámbiame a inglés», la del idioma de la cuenta (ACCOUNTS-F22).
 5. Un cambio que el modelo pide se para en la tarjeta «¿Ejecutar esta acción?», que dice qué va a hacer, dónde (la pantalla del panel: «Negocios», «Facturación», «Cuenta» o «Tienda») y con qué datos, nombrando el negocio por su nombre y el país por el suyo en su idioma («País: España»), cada dato como lo llama y lo enseña su pantalla (el tipo de negocio, «Tipo de negocio: Cafetería»; la zona horaria, «Zona horaria: Canarias (hora de Europa occidental)»; la dirección, entera, «Dirección web: barmanolo.erplora.com») y la sesión que se cierra por su dispositivo, su navegador y su dirección IP; los datos de facturación de un negocio se cambian «en Facturación», donde se ven (BILLING-F01), y la tarjeta de eliminar un negocio dice solo cuál es; y lo demás que el modelo eligió de una lista como lo dijo esa lista, nunca por su identificador: una persona del negocio o su invitación por su nombre o, si no tiene, por su correo («Cancelar invitación en Negocios: marina@correo.com»; al ofrecer un negocio, «Ofrecido a: Tom Ruiz»), una clave de API por su nombre, una invitación a la cuenta o un negocio que le ofrecen por ese negocio y el traspaso que ofreció la cuenta por el correo de quien lo recibe; lo que ninguna lista le dijo no sale; un valor de una lista cerrada (el idioma, el tema, el país) lleva delante el nombre de su dato también cuando va primero, porque suelto no dice qué cambia: «Cambiar las preferencias en Cuenta: Idioma: English», nunca «English» suelto; lo mismo el nombre o los apellidos de la cuenta (ACCOUNTS-F21), que se pueden cambiar por separado: «Cambiar el perfil en Cuenta: Apellidos: García»; solo se hace si la persona pulsa «Ejecutar», y «Cancelar» no cambia nada. Crear, borrar o cambiar la dirección de un negocio, ofrecerlo a otro o cancelar su plan piden además escribir «CONFIRMAR». Al cancelar el plan, la tarjeta enseña antes lo que dice el diálogo «Cancelar el plan» de Facturación (BILLING-F13): el plan en que sigue y hasta qué día está pagado (el día del negocio), que después pasa a Gratis, qué módulos se desactivan ese día, cuántas personas y dispositivos caben en Gratis frente a las personas que tiene ahora y, si la hay, la factura sin pagar, que sigue pendiente. Cambiar de plan no se hace desde el chat, sino en la Tienda (BILLING-F11), que enseña antes lo que se cobra: el asistente dice que se hace allí y la enlaza.
-6. Con lo que han devuelto las herramientas, el modelo contesta en directo, trozo a trozo, en el idioma de la persona, también lo que escribe antes o entre sus consultas, y nombra cada cosa como la enseña la pantalla: un negocio o una persona por su nombre y un dato por lo que significa, nunca por su identificador ni por el nombre interno que le da la herramienta; las apps que un plan deja tener activadas a la vez, como el resumen del negocio (HUBS-F21): con su número solo si limita y «Ilimitadas» si el catálogo no llega a él; y una hora, en la del dispositivo de la persona, la misma con la que la pintan las pantallas (la sesión que Seguridad enseña a las 13:41 se usó a las 13:41). La respuesta que queda es su último mensaje, el que ya no pide herramientas, y las instrucciones le piden que la escriba entera ahí: lo que escribe junto a una consulta o a un cambio que pide es su nota de trabajo, que se ve mientras la escribe y sale de la burbuja al pedir la herramienta, aunque la haya escrito en inglés (la conversación que lee el modelo la conserva). La tarjeta es la única pregunta de un cambio: el modelo no pregunta en su texto si lo hace ni escribe un resumen para que se apruebe, y solo pide un dato que el cambio necesita, que ninguna herramienta da y que la persona no ha dicho. Enlaza la pantalla del panel donde se hace lo que no puede hacer él, después de buscarlo («Ir a Negocios»…); para los datos de dentro de un negocio (ventas, productos, la caja) y para cambiarlos dice que se abra el negocio y se pregunte a su asistente, pero cómo se hace algo, también dentro de un negocio, lo contesta con la documentación (ver ASSISTANT-F27); las invitaciones que ha recibido la cuenta y el traspaso de un negocio, el que ofreció o el que le ofrecen, los consulta antes de decir que no hay; las personas con acceso a un negocio y sus invitaciones son del panel (HUBS-F29). Bajo la respuesta queda lo que se hizo de cada cambio («Hecho: Crear negocio en Negocios», «No se hizo, cancelado: …»). Si la respuesta da por hecho un cambio que no se hizo (tras «Cancelar», «Creado Café Triana» o «Ya debería verse más oscura»), debajo sale además «El asistente ha dicho que hizo un cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.»; decir que no se hizo, cuándo se creó algo o cómo encontró lo que solo ha consultado («QA Base ya está creado y funcionando», tras leer los negocios) no lo saca, ni contar cómo está algo en una respuesta que dice que no ha cambiado nada cuando no se intentó ningún cambio; lo que dice que hizo él («He creado…») lo saca igual. En la cuenta que se abre desde la app, donde no se vende ni se cobra, a lo que pregunte de planes (contratarlos, cambiarlos, cancelarlos o deshacer la cancelación), precios, el catálogo de apps o una de sus apps, módulos o extras de un negocio, códigos promocionales, pagos o la tarjeta contesta, sin enlace ni mandar a otra pantalla del panel, «Para cambiar de plan o añadir módulos, entra en erplora.com desde el navegador.» (con una factura sin pagar, «Para pagarla, entra en erplora.com desde el navegador.»), aunque la documentación lo explique; consultar facturas y suscripciones y editar los datos fiscales sí se hace ahí.
+6. Con lo que han devuelto las herramientas, el modelo contesta en directo, trozo a trozo, en el idioma de la persona, también lo que escribe antes o entre sus consultas, y nombra cada cosa como la enseña la pantalla: un negocio o una persona por su nombre y un dato por lo que significa, nunca por su identificador ni por el nombre interno que le da la herramienta; las apps que un plan deja tener activadas a la vez, como el resumen del negocio (HUBS-F21): con su número solo si limita y «Ilimitadas» si el catálogo no llega a él; y una hora, en la del dispositivo de la persona, la misma con la que la pintan las pantallas (la sesión que Seguridad enseña a las 13:41 se usó a las 13:41). La respuesta que queda es su último mensaje, el que ya no pide herramientas, y las instrucciones le piden que la escriba entera ahí: lo que escribe junto a una consulta o a un cambio que pide es su nota de trabajo, que se ve mientras la escribe y sale de la burbuja al pedir la herramienta, aunque la haya escrito en inglés (la conversación que lee el modelo la conserva). La tarjeta es la única pregunta de un cambio: el modelo no pregunta en su texto si lo hace ni escribe un resumen para que se apruebe, y solo pide un dato que el cambio necesita, que ninguna herramienta da y que la persona no ha dicho. Enlaza la pantalla del panel donde se hace lo que no puede hacer él, después de buscarlo («Ir a Negocios»…); para los datos de dentro de un negocio (ventas, productos, la caja) y para cambiarlos dice que se abra el negocio y se pregunte a su asistente, pero cómo se hace algo, también dentro de un negocio, lo contesta con la documentación (ver ASSISTANT-F27); las invitaciones que ha recibido la cuenta y el traspaso de un negocio, el que ofreció o el que le ofrecen, los consulta antes de decir que no hay; las personas con acceso a un negocio y sus invitaciones son del panel (HUBS-F29). Bajo la respuesta queda lo que se hizo de cada cambio («Hecho: Crear negocio en Negocios», «No se hizo, cancelado: …»). Si la respuesta da por hecho un cambio que no se hizo (tras «Cancelar», «Creado Café Triana» o «Ya debería verse más oscura»), debajo sale además «En esta respuesta no se ha completado ninguna acción. Si más arriba hay un recibo «Hecho», eso sí se hizo.»; decir que no se hizo, cuándo se creó algo o cómo encontró lo que solo ha consultado («QA Base ya está creado y funcionando», tras leer los negocios) no lo saca, ni contar cómo está algo en una respuesta que dice que no ha cambiado nada cuando no se intentó ningún cambio; lo que dice que hizo él («He creado…») lo saca igual. En la cuenta que se abre desde la app, donde no se vende ni se cobra, a lo que pregunte de planes (contratarlos, cambiarlos, cancelarlos o deshacer la cancelación), precios, el catálogo de apps o una de sus apps, módulos o extras de un negocio, códigos promocionales, pagos o la tarjeta contesta, sin enlace ni mandar a otra pantalla del panel, «Para cambiar de plan o añadir módulos, entra en erplora.com desde el navegador.» (con una factura sin pagar, «Para pagarla, entra en erplora.com desde el navegador.»), aunque la documentación lo explique; consultar facturas y suscripciones y editar los datos fiscales sí se hace ahí.
 7. Desde el 80 % de los mensajes del mes, el pie del panel dice cuántos quedan y cuándo vuelven (ver ASSISTANT-F26). Con teclado y ratón se abre con el cursor en la caja de escribir (en una pantalla táctil no, para que el teclado no tape la pantalla). El panel se cierra con ×, Escape, el velo o el mismo botón, y si el foco estaba dentro vuelve al botón; el dispositivo recuerda si se dejó abierto, pero el panel solo sale en las pantallas que tienen su botón: la Entrada, donde se elige el negocio, y las demás pantallas sin la barra del panel (el segundo factor, «Confirma que eres tú», las invitaciones, cerrar la sesión) se ven siempre sin él encima, también en el teléfono, y la siguiente pantalla del panel lo encuentra como se dejó. La conversación se olvida al cerrar la sesión.
 Entra: la conversación (vive en el navegador de la persona), las herramientas que el modelo pidió y la respuesta de la persona a su tarjeta.
 Sale: lo que se ha hecho y su resultado, la tarjeta del cambio que espera, el texto según llega, el cupo que queda y el cierre; lo que hace cada herramienta deja su propio rastro (`hubs.business.created`…), nunca la conversación.
@@ -574,6 +579,37 @@ Entra: el negocio, la conversación, el índice de sus operaciones, las instrucc
 Sale: lo mismo que en ASSISTANT-F12, con el modo en lo que se cuenta y en el registro de cada llamada al modelo.
 Si falla: lo mismo que en ASSISTANT-F12 y ASSISTANT-F15; una petición nueva sin herramientas, o un índice, unas instrucciones o unas herramientas que pasan de su tope, se rechaza sin gastar un mensaje.
 Implicados: ASSISTANT-F11, ASSISTANT-F12, ASSISTANT-F14, ASSISTANT-F15, ASSISTANT-F16, ASSISTANT-F17, ASSISTANT-F18, ASSISTANT-F23, ASSISTANT-F24
+
+### ASSISTANT-F31 Contestar un turno del agente de un negocio
+Estado: hecho
+Actor: el agente del Hub de un negocio, que trabaja sin nadie delante
+Pantalla: ninguna
+Pasos:
+1. El Hub manda a erplora.com, por la puerta del agente (aparte de las del asistente), la conversación que guarda, las instrucciones del agente, sus herramientas y el razonamiento que pide: «normal» o «profundo».
+2. Antes de llamar a nada, erplora.com mira que el negocio tenga respuestas del agente en su plan (ASSISTANT-F32), prepara la conversación como para el asistente (los mismos topes de tamaño) y busca el modelo del agente y su reserva (ASSISTANT-F05).
+3. Toma la respuesta del cupo del agente (dos si es profunda) y llama al modelo, que siempre razona, con el esfuerzo que el personal eligió para ese nivel (ASSISTANT-F05; de partida, medio en «normal» y alto en «profundo»). Solo los modelos de OpenAI que razonan por la API Responses admiten el esfuerzo; si contesta la reserva de otro proveedor, simplemente razona, y la respuesta cuenta igual que la pedida.
+4. Al agente no se le ofrecen las herramientas de erplora.com (su respuesta se guarda en el Hub, así que nunca busca en la web).
+5. Devuelve de una vez la respuesta, o las herramientas que el Hub tiene que ejecutar con un pase de continuación propio del agente; la vuelta con sus resultados y ese pase no gasta otra respuesta. Con cada vuelta llegan el consumo y las respuestas que quedan.
+6. Lo gastado queda en las filas del agente de ese mes («Agente» en ASSISTANT-F24), nunca en las del asistente.
+Entra: el negocio, la conversación, las instrucciones, las herramientas del agente, «normal» o «profundo» y, al contestar a unas herramientas, su pase de continuación.
+Sale: la respuesta o las herramientas con su pase, el consumo y las respuestas que quedan (`assistant.agent_reply.claimed`; lo gastado, `assistant.usage.recorded`).
+Si falla: un negocio cuyo plan no tiene respuestas del agente, o una demo, se rechaza con su propio motivo («el negocio no tiene agente», distinto del cupo agotado) sin llamar al modelo; sin respuestas libres, con el cupo agotado, cuántas se usaron y de cuántas; una profunda que no cabe en lo que queda también; sin modelo del agente elegido, o sin clave en sus proveedores, se rechaza aunque el asistente sí tenga el suyo; un razonamiento que no es «normal» ni «profundo», o una conversación que no cumple el contrato, se rechaza diciendo qué campo falla. Si el proveedor falla antes de contestar, un error de pasarela con su motivo y si vale la pena repetir, y la respuesta vuelve al cupo. Un pase del asistente no vale para el agente ni el del agente para el asistente: ese turno gasta una respuesta. La firma, el método, el tamaño, el negocio y el ritmo se comprueban como en todas las puertas (ASSISTANT-F11, ASSISTANT-F16), con su propio límite de llamadas.
+Implicados: ASSISTANT-F05, ASSISTANT-F11, ASSISTANT-F16, ASSISTANT-F24, ASSISTANT-F32
+
+### ASSISTANT-F32 Contar las respuestas del agente de cada negocio
+Estado: hecho
+Actor: el agente del Hub de un negocio
+Pantalla: ninguna
+Pasos:
+1. El cupo es el del plan que el negocio tiene ahora («Respuestas del agente de IA al mes», HUBS-F41) o, si contrató un nivel de capacidad con más, el del nivel (BILLING-F46); 0 es que no tiene agente. El negocio propio de ERPlora, sin plan, tiene 2.000 al mes, fijas. Una demo no tiene agente.
+2. Una respuesta es contestar a un mensaje de un cliente o a un aviso del negocio: se toma al empezar el turno, antes de llamar al modelo; una profunda toma dos. Las vueltas que traen los resultados de sus herramientas con su pase no toman ninguna. Si no cabe en lo que queda, no se toma nada.
+3. Si el turno no llega a contestar nada (el proveedor falla), lo tomado vuelve al mes en que se tomó.
+4. Estas respuestas no gastan los mensajes del asistente, y los mensajes del asistente no gastan estas respuestas.
+5. El Hub pregunta, por la puerta del agente, cuántas se han usado, de cuántas y cuándo vuelven; el cierre de cada turno del agente trae las mismas cifras. El cupo vuelve el día 1 de cada mes a las 00:00 UTC.
+Entra: el negocio, su plan y el nivel que contrató.
+Sale: las respuestas tomadas o devueltas en el mes (`assistant.agent_reply.claimed`, `assistant.agent_reply.released`).
+Si falla: sin respuestas libres, el turno del agente se rechaza con el cupo agotado y, salvo en el negocio propio de ERPlora, la propuesta de subir de plan; no se venden respuestas sueltas.
+Implicados: ASSISTANT-F18, ASSISTANT-F24, ASSISTANT-F31, HUBS-F41
 
 ## Para quien lo mantiene
 
@@ -729,6 +765,18 @@ propio texto por `code`.
   `tests/e2e/panel/assistant-gateway.spec.ts`.
 - Trampas cubiertas por tests: el freno no se gasta antes de comprobar la firma (`test_internal_caller.py`), el nombre del fichero no llega al log (`test_attachments.py`) y la demo tiene tope (`test_quota.py`).
 
+### La puerta del agente (`assistant/internal_agent.py` y `agent_turn.py`, ASSISTANT-F31, F32)
+
+- `POST /internal/agent/turn` y `/internal/agent/usage`, firmadas y rechazadas con el mismo `door` que las del
+  asistente, con su propio límite (`AGENT_TURN_RATELIMIT`). Con el asistente comparte solo lo que habla con los
+  proveedores: `turn.prepare` (sin las herramientas de erplora.com), `routing.stream` y `turn.ask`.
+- Su modelo es la fila `agent` de `AIRoutingPolicy` (`RouteIn(slot="agent")`), con el esfuerzo de cada nivel en
+  `normal_effort` y `deep_effort`; sus rechazos de ruta llevan el prefijo `agent.`. El turno pide siempre
+  `reasoning="on"` y el esfuerzo de su nivel en `TurnRequest.effort`, que solo lee la API Responses de OpenAI.
+- Su cupo: `assistant.agent_reply.claim`/`.release` sobre las filas `mode="agent"` de `AssistantUsage`, contra
+  `Plan.agent_replies_per_month` o `AGENT_PLATFORM_REPLIES`; `queries.usage.rows_of` excluye esas filas, así que el
+  cupo del asistente no las ve. Sus pases de continuación usan otra sal (`continuation.AGENT_SALT`).
+
 ### El asistente del panel (`base/assistant.py`, ASSISTANT-F25, F26)
 
 - **Rutas** (`base/api.py`, con sesión; las mismas que el Hub): `POST /api/assistant/turn` (`base.assistant.turn`,
@@ -823,7 +871,8 @@ propio texto por `code`.
   lista, por idioma, y el de la plataforma del Hub (`base`), que no está en la tienda; lo escribe el Hub con cada versión); la parte de usuario de `accounts|hubs|billing|apps|public`
   `/WORKBOOK.md` (hasta «## Para quien lo mantiene»; sin ese título falla, `WorkbookWithoutCut`) y `WORKBOOK.en.md`;
   y `plans`, un documento por idioma desde `hubs.plan.list` (precio al mes y al año sin IVA, personas, dispositivos,
-  apps a la vez, mensajes del asistente, si es solo de mejora y lo que incluye).
+  apps a la vez, mensajes del asistente, respuestas del agente, si es solo de mejora y lo que incluye), y detrás lo que
+  la página de precios contesta del asistente y del agente (`public/agent_copy.py`, las mismas palabras).
 - **`index_docs [--dry-run]`**: por fuente, `assistant.docs.list` (los hashes que ya tiene) y una sola llamada a
   `assistant.docs.index` (una transacción por fuente) con `keep`, lo que la fuente guarda (borra lo demás), y los
   fragmentos nuevos. No llama a ningún proveedor ni necesita uno configurado. Una línea por fuente en el log y en

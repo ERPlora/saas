@@ -28,6 +28,7 @@ from hubs.queries import payers
 from hubs.queries import invitations
 from hubs.queries import membership
 from hubs.queries import system_checks
+from hubs.queries import agent_capacity as agent_capacity
 from hubs.queries import hub_sync
 from hubs.queries import custom_domains
 from hubs.queries import hub_usage

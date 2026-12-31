@@ -66,6 +66,12 @@ async def test_a_turn_streams_its_text_the_tools_it_asks_for_and_its_usage(fake_
     }
 
 
+async def test_a_turn_that_asks_to_think_harder_asks_for_the_high_effort(fake_provider):
+    await answer(fake_provider, [completed([{"type": "message", "content": []}])], effort="high")
+
+    [sent] = fake_provider.requests
+    assert sent.body["reasoning"] == {"effort": "high"}
+
 async def test_the_conversation_goes_as_items_of_the_responses_api(fake_provider):
     conversation = [
         {"role": "system", "content": "Speak Spanish."},

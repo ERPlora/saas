@@ -15,6 +15,7 @@ from django.utils import translation
 from live.context import OperationContext, Scope
 from live.operations import get
 
+from apps.models import Module
 from apps.tests.factories import CATALOGUE_SIZE, make_catalogue
 from hubs.queries import plan_catalog
 from hubs.models import Plan
@@ -79,6 +80,7 @@ def test_the_shape_of_a_plan(seeded):
         "included_level_label",
         "resources_label",
         "assistant_messages_per_month",
+        "agent_replies_per_month",
         "max_apps",
         "max_apps_label",
         "all_apps_at_once",
@@ -104,6 +106,8 @@ def test_the_shape_of_a_plan(seeded):
     )
     assert (starter["upgrade_only"], starter["internal_only"]) == (False, False)
     assert starter["assistant_messages_per_month"] == 500
+    # The agent's own quota, apart from the assistant's: Starter's 1,000 replies.
+    assert starter["agent_replies_per_month"] == 1000
     # The apps the business may choose to turn on, published on /pricing/ as the Hub applies it.
     assert starter["max_apps"] == 40
     # No trial (the Free plan is the way in): the features end with the plan's own.
@@ -254,7 +258,7 @@ def test_the_cheapest_plan_is_never_an_upgrade_nor_internal(seeded):
 
 
 def test_without_plans_on_sale_there_is_no_cheapest(no_plans):
-    assert plan_list() == {"signup_trial_days": 0, "cheapest_slug": None, "plans": []}
+    assert plan_list() == {"signup_trial_days": 0, "cheapest_slug": None, "plans": [], "agent_levels": []}
 
 
 class TestTheRoute:
@@ -281,3 +285,19 @@ class TestTheRoute:
             ]
             == "Recomendado"
         )
+
+
+def test_the_capacity_levels_of_the_agent_on_sale_come_with_the_plans_from_the_smallest(seeded):
+    """Bought on top of a paid plan: their replies a month and their net price, never one off sale nor a paid app."""
+    for slug, replies, cents, active in (
+        ("agent_big", 10000, 14999, True),
+        ("agent_small", 5000, 7999, True),
+        ("agent_retired", 7000, 9999, False),
+        ("some_app", 0, 500, True),
+    ):
+        Module.objects.create(slug=slug, agent_replies_per_month=replies, price_monthly_cents=cents, is_active=active)
+
+    assert plan_list()["agent_levels"] == [
+        {"replies_per_month": 5000, "price_monthly": "79.99"},
+        {"replies_per_month": 10000, "price_monthly": "149.99"},
+    ]

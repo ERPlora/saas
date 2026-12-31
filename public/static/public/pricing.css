@@ -51,16 +51,25 @@
   font-family: var(--font-mono);
 }
 
-/* The plan table has nine columns since the apps each plan turns on at once joined it, and ten while a plan
- * includes an own domain (saas#301): on a tablet, before it stacks under 768 px, its cells tighten so it fits its
- * surface instead of scrolling inside it. */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* The plan table has ten columns while a plan includes an own domain: from the width where it stops stacking up to the
+ * one where they fit at full size, its cells and names tighten and its sign-up links wrap, so it fits its surface
+ * instead of scrolling inside it, in Spanish too, whose words are longer. */
+@media (min-width: 768px) and (max-width: 1099px) {
   #plan-compare {
     font-size: 12px;
   }
 
   #plan-compare :is(th, td) {
-    padding-left: 0.3rem;
-    padding-right: 0.3rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  #plan-compare th {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  #plan-compare td a {
+    white-space: normal;
   }
 }

@@ -23,6 +23,8 @@ DOORS = [
     "/internal/assistant/usage",
     "/internal/assistant/docs/search",
     "/internal/assistant/report",
+    "/internal/agent/turn",
+    "/internal/agent/usage",
 ]
 
 pytestmark = pytest.mark.django_db

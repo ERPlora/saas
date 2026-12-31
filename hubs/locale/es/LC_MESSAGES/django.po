@@ -152,6 +152,10 @@ msgstr "Límites de base de datos por hub"
 msgid "AI assistant per month"
 msgstr "Asistente de IA al mes"
 
+#: admin.py
+msgid "AI agent per month"
+msgstr "Agente de IA al mes"
+
 #: admin.py:122
 msgid "Stripe"
 msgstr "Stripe"
@@ -591,6 +595,16 @@ msgid "Requests to the AI assistant a business may make each month (0 = none)."
 msgstr ""
 "Peticiones al asistente de IA que un negocio puede hacer cada mes (0 = "
 "ninguna)."
+
+#: models/plan_catalog.py
+msgid "AI agent replies a month"
+msgstr "Respuestas del agente de IA al mes"
+
+#: models/plan_catalog.py
+msgid "Replies the AI agent may give for a business each month (0 = no agent)."
+msgstr ""
+"Respuestas que el agente de IA puede dar por un negocio cada mes (0 = sin "
+"agente)."
 
 #: queries/plan_catalog.py
 msgctxt "apps turned on at once"

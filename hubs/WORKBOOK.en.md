@@ -1,4 +1,4 @@
-<!-- generated from WORKBOOK.md sha256:829fe6ba01d3691851197c0bc2b1c63be0f15cb03fb8b3cac9d8e086a726dd3c -->
+<!-- generated from WORKBOOK.md sha256:0d34c7891a17a8586324495659d2dabf8c530f973404e923eba6bef2424a7988 -->
 
 ## What it is for and who it is for
 
@@ -199,6 +199,7 @@ last access, with a search by business or by email and a filter by role; it is o
 | HUBS-F38 | Enter as support the app of a business that allows it | done |
 | HUBS-F39 | Add ERPlora's own business and manage its people | done |
 | HUBS-F40 | Download a list of the panel in Excel, PDF or CSV | done |
+| HUBS-F41 | Give the business the agent replies of its plan | partial |
 
 ### HUBS-F01 Create the free business with a single question
 Status: done
@@ -260,7 +261,7 @@ Actor: ERPlora's staff
 Screen: admin › Businesses › Plans
 Steps:
 1. The staff open the list of plans, search by identifier or name and filter by "active", "only as an upgrade" or "internal".
-2. In a plan's form they write its name, its description, the lines of its card and its badge in English and in Spanish, its monthly and annual price, what it includes (module level, support, own domain, businesses, devices and people), the limits of its database, the assistant messages per month and its Stripe prices.
+2. In a plan's form they write its name, its description, the lines of its card and its badge in English and in Spanish, its monthly and annual price, what it includes (module level, support, own domain, businesses, devices and people), the limits of its database, the assistant messages per month, the agent replies per month and its Stripe prices.
 3. They save: the customer sees the texts in their language (English when the Spanish is missing) in the Store and on the pricing web page.
 In: what the staff type.
 Out: the plan, with each text in English and in Spanish. Free is offered at sign-up and without a trial; Pro, Enterprise and Max only as an upgrade; an internal plan is only offered to the business the staff mark in the admin (HUBS-F23).
@@ -608,10 +609,10 @@ Status: done
 Actor: system, ERPlora's staff
 Screen: none; for the staff, admin › Businesses › Plans
 Steps:
-1. Whenever something the business has to know changes —its plan (when it is paid, changed or ended), a paid app bought or cancelled, a person who joins, changes role or leaves, its billing standing or its VeriFactu authorisation—, erplora.com stores it and, as soon as it is stored, sends the business its whole snapshot: the plan with its caps (people, devices, the limits of its database and the assistant messages a month), its paid apps, its people with their role, its status (with a payment pending, also the day and time it is suspended unless it is paid) and its VeriFactu block.
+1. Whenever something the business has to know changes —its plan (when it is paid, changed or ended), a paid app bought or cancelled, a person who joins, changes role or leaves, its billing standing or its VeriFactu authorisation—, erplora.com stores it and, as soon as it is stored, sends the business its whole snapshot: the plan with its caps (people, devices, the limits of its database, the assistant messages a month and the agent replies a month), its paid apps, its people with their role, its status (with a payment pending, also the day and time it is suspended unless it is paid) and its VeriFactu block.
 2. The business always keeps the newest snapshot: one that arrives late and is older than the one it has changes nothing. It works with it without asking erplora.com on every sale, so it keeps selling even if erplora.com does not answer.
-3. If the staff change in the admin what a plan gives (its caps, its level of apps or its messages a month), on saving they see "… businesses on this plan get the change within 15 minutes." and every business on that plan gets it on the next pass; changing only its texts, its order or its price sends nothing.
-4. What a business did not receive is sent to it again every 15 minutes (HUBS-F08) and, every night, every business gets its snapshot again.
+3. If the staff change in the admin what a plan gives (its caps, its level of apps, its assistant messages or its agent replies a month), on saving they see "… businesses on this plan get the change within 15 minutes." and every business on that plan gets it on the next pass; changing only its texts, its order or its price sends nothing.
+4. What a business did not receive is sent to it again every 15 minutes (HUBS-F08) and, every night, every business gets its snapshot again. An update of erplora.com that changes what it keeps (a plan's figure, for instance) also sends it to every business in the next pass, without waiting for the night.
 In: the stored change: the payment, the people, the plan's form in the admin or the VeriFactu authorisation.
 Out: the business's snapshot, with a version number that only grows. VeriFactu is in every plan, Free too: with the authorisation validated, the business files its records on whatever plan it has. Records `hubs.subscription.changed` when its plan or its apps change.
 If it fails: if the business does not answer or refuses the snapshot, it stays owed and is retried (HUBS-F08); the refusal shows on its record in the admin (HUBS-F23). A deleted business gets no snapshot. A change from the admin that does not arrive on the next pass arrives the following night.
@@ -755,3 +756,16 @@ it says so as its screen does. If it cannot be prepared for another reason, a no
 and the button is ready again. Sessions and API keys, in **Account**, are not downloaded: they are the account's
 settings, not lists.
 Involved: HUBS-F09, HUBS-F29, billing (BILLING-F22 and BILLING-F23)
+
+### HUBS-F41 Give the business the agent replies of its plan
+Status: partial — the quota is on each plan, reaches the business in its snapshot and erplora.com counts and stops it (ASSISTANT-F32); the Hub does not call the agent's door yet
+Actor: system
+Screen: none
+Steps:
+1. Each plan includes a number of agent replies a month, apart from the assistant messages: Free, none (it has no agent); Starter and Pro, 1,000; Standard and Enterprise, 2,000; Max, 5,000. A reply is answering a customer's message or a notice of the business. The staff change it in the plan's form (HUBS-F05).
+2. If the business buys a capacity level of the agent (BILLING-F46), it has the level's replies instead of its plan's when they are more; they are not added. It counts while the business has it: a cancelled one, until the end of what was paid.
+3. erplora.com sends that figure to the business in its snapshot (HUBS-F31), and again as soon as the plan, its figure or the level changes; and stops with the same figure (ASSISTANT-F32).
+In: the business's plan and the level it bought.
+Out: the business's replies a month (its plan's or its level's), in its snapshot.
+If it fails: with no replies in the plan nor a level bought, the business has no agent. Loose replies are not sold: to get more, a level (BILLING-F46) or a bigger plan is bought.
+Involved: the business (gets the quota in its snapshot), ASSISTANT-F32, BILLING-F46

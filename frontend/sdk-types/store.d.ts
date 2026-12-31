@@ -118,10 +118,12 @@ export interface StoreModuleOut {
   valid_until: string | null;
   /** Sold to new buyers; off sale it is only listed to the business that still has it. */
   on_sale: boolean;
-  /** The catalog's name, summary and icon of its app (listed or retired); the slug without its app. */
+  /** The catalog's name, summary and icon of its app (listed or retired); billing's own for a level of the agent. */
   name: string;
   summary: string;
   icon_svg: string;
+  /** Above 0, a capacity level of the agent (no app of the catalog): these replies a month instead of the plan's. */
+  agent_replies_per_month: number;
 }
 
 /** `billing.StoreSubscriptionOut`: the business's plan as the Store needs it. */

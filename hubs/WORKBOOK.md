@@ -217,6 +217,7 @@ con buscador por negocio o por correo y filtro por rol; solo se consulta.
 | HUBS-F38 | Entrar como soporte en la app de un negocio que lo permite | hecho |
 | HUBS-F39 | Dar de alta el negocio propio de ERPlora y llevar a sus personas | hecho |
 | HUBS-F40 | Descargar una lista del panel en Excel, PDF o CSV | hecho |
+| HUBS-F41 | Dar al negocio las respuestas del agente de su plan | parcial |
 
 ### HUBS-F01 Crear el negocio gratuito con una sola pregunta
 Estado: hecho
@@ -278,7 +279,7 @@ Actor: personal de ERPlora
 Pantalla: admin › Negocios › Planes
 Pasos:
 1. El personal abre la lista de planes, busca por identificador o nombre y filtra por «activo», «solo como mejora» o «interno».
-2. En la ficha de un plan escribe su nombre, su descripción, las líneas de su tarjeta y su distintivo en inglés y en español, su precio mensual y anual, qué incluye (nivel de módulos, soporte, dominio propio, negocios, dispositivos y personas), los límites de su base de datos, los mensajes del asistente al mes y sus precios de Stripe.
+2. En la ficha de un plan escribe su nombre, su descripción, las líneas de su tarjeta y su distintivo en inglés y en español, su precio mensual y anual, qué incluye (nivel de módulos, soporte, dominio propio, negocios, dispositivos y personas), los límites de su base de datos, los mensajes del asistente al mes, las respuestas del agente al mes y sus precios de Stripe.
 3. Guarda: el cliente ve los textos en su idioma (el inglés cuando falta el español) en la Tienda y en la web de precios.
 Entra: lo que escribe el personal.
 Sale: el plan, con cada texto en inglés y en español. Gratis se ofrece al darse de alta y sin prueba; Pro, Enterprise y Max solo como mejora; un plan interno solo se ofrece al negocio que el personal marca en el admin (HUBS-F23).
@@ -626,10 +627,10 @@ Estado: hecho
 Actor: sistema, personal de ERPlora
 Pantalla: ninguna; para el personal, admin › Negocios › Planes
 Pasos:
-1. Cada vez que cambia algo que el negocio tiene que saber —su plan (al pagarlo, cambiarlo o terminarlo), una aplicación de pago comprada o cancelada, una persona que entra, cambia de rol o sale, su estado de cobro o su autorización de VeriFactu—, erplora.com lo guarda y, en cuanto queda guardado, manda al negocio su foto entera: el plan con sus topes (personas, dispositivos, los límites de su base de datos y los mensajes del asistente al mes), sus aplicaciones de pago, sus personas con su rol, su estado (con un pago pendiente, también el día y la hora en que se suspende si no se paga) y su bloque de VeriFactu.
+1. Cada vez que cambia algo que el negocio tiene que saber —su plan (al pagarlo, cambiarlo o terminarlo), una aplicación de pago comprada o cancelada, una persona que entra, cambia de rol o sale, su estado de cobro o su autorización de VeriFactu—, erplora.com lo guarda y, en cuanto queda guardado, manda al negocio su foto entera: el plan con sus topes (personas, dispositivos, los límites de su base de datos, los mensajes del asistente al mes y las respuestas del agente al mes), sus aplicaciones de pago, sus personas con su rol, su estado (con un pago pendiente, también el día y la hora en que se suspende si no se paga) y su bloque de VeriFactu.
 2. El negocio se queda siempre con la foto más nueva: una que llega tarde y es más vieja que la que ya tiene no cambia nada. Con ella trabaja sin preguntar a erplora.com en cada venta, así que sigue vendiendo aunque erplora.com no responda.
-3. Si el personal cambia en el admin lo que da un plan (sus topes, su nivel de aplicaciones o sus mensajes al mes), al guardar ve «… negocios con este plan reciben el cambio en los próximos 15 minutos.» y cada negocio con ese plan lo recibe en la siguiente pasada; cambiar solo sus textos, su orden o su precio no manda nada.
-4. Lo que un negocio no recibió se le vuelve a mandar cada 15 minutos (HUBS-F08) y, cada noche, todos los negocios reciben su foto otra vez.
+3. Si el personal cambia en el admin lo que da un plan (sus topes, su nivel de aplicaciones, sus mensajes del asistente o sus respuestas del agente al mes), al guardar ve «… negocios con este plan reciben el cambio en los próximos 15 minutos.» y cada negocio con ese plan lo recibe en la siguiente pasada; cambiar solo sus textos, su orden o su precio no manda nada.
+4. Lo que un negocio no recibió se le vuelve a mandar cada 15 minutos (HUBS-F08) y, cada noche, todos los negocios reciben su foto otra vez. Una actualización de erplora.com que cambia lo que guarda (por ejemplo, la cifra de un plan) también la manda a todos los negocios en la siguiente pasada, sin esperar a la noche.
 Entra: el cambio guardado: el pago, las personas, la ficha del plan en el admin o la autorización de VeriFactu.
 Sale: la foto del negocio, con un número de versión que solo crece. VeriFactu va en todos los planes, también en Gratis: con la autorización validada, el negocio presenta sus registros en el plan que tenga. Anota `hubs.subscription.changed` cuando cambian su plan o sus aplicaciones.
 Si falla: si el negocio no responde o rechaza la foto, queda pendiente y se le reintenta (HUBS-F08); el rechazo se ve en su ficha del admin (HUBS-F23). Un negocio eliminado no recibe foto. Un cambio del admin que no llega en la pasada siguiente llega la noche siguiente.
@@ -775,6 +776,19 @@ se puede preparar por otra razón, un aviso «No se pudo descargar la lista.» y
 Claves de API, en **Cuenta**, no se descargan: son ajustes de la cuenta, no listas.
 Implicados: HUBS-F09, HUBS-F29, billing (BILLING-F22 y BILLING-F23)
 
+### HUBS-F41 Dar al negocio las respuestas del agente de su plan
+Estado: parcial — el cupo está en cada plan, llega al negocio en su foto y erplora.com lo cuenta y frena (ASSISTANT-F32); falta que el Hub llame a la puerta del agente
+Actor: sistema
+Pantalla: ninguna
+Pasos:
+1. Cada plan incluye un número de respuestas del agente al mes, aparte de los mensajes del asistente: Gratis, ninguna (no tiene agente); Starter y Pro, 1.000; Standard y Enterprise, 2.000; Max, 5.000. Una respuesta es contestar a un mensaje de un cliente o a un aviso del negocio. El personal lo cambia en la ficha del plan (HUBS-F05).
+2. Si el negocio contrata un nivel de capacidad del agente (BILLING-F46), tiene las respuestas del nivel en lugar de las del plan cuando son más; no se suman. Cuenta mientras lo tiene: uno cancelado, hasta el final de lo pagado.
+3. erplora.com manda esa cifra al negocio en su foto (HUBS-F31), y otra vez en cuanto cambian el plan, su cifra o el nivel; y frena con la misma cifra (ASSISTANT-F32).
+Entra: el plan del negocio y el nivel que contrató.
+Sale: las respuestas al mes del negocio (las del plan o las de su nivel), en su foto.
+Si falla: sin respuestas en el plan ni nivel contratado, el negocio no tiene agente. No se venden respuestas sueltas: para tener más, se contrata un nivel (BILLING-F46) o un plan mayor.
+Implicados: el negocio (recibe el cupo en su foto), ASSISTANT-F32, BILLING-F46
+
 ## Para quien lo mantiene
 
 - Anatomía, operaciones y decisiones: `hubs/README.md` (negocios, salto al Hub, foto y registro empujados al Hub,
@@ -852,7 +866,8 @@ Implicados: HUBS-F09, HUBS-F29, billing (BILLING-F22 y BILLING-F23)
   `billing/tests/test_plan_take_over.py`, `hubs/tests/test_migrations_payers.py` y
   `hubs/tests/test_members.py::TestRemoveThePayer`.
 - Planes (F05): `Plan` con columnas por idioma (`TranslatedFields`, `<campo>_en` y `<campo>_es`), sembrados por la
-  migración `0013`; el admin (`hubs/admin.py`) es la única escritura. La lista pública es `hubs.plan.list`. La
+  migración `0013`; el admin (`hubs/admin.py`) es la única escritura. La lista pública es `hubs.plan.list`, que
+  da también los niveles de capacidad del agente a la venta (`agent_levels`). La
   `0020` quita de las fichas de Pro, Enterprise y Max (descripción y características) lo que prometía
   infraestructura, sin tocar planes, precios ni límites. La `0021` quita de las características de
   Starter y Standard «todos sus locales» y «varios locales» (la multitienda va desde Pro y se cobra por ubicación)
@@ -949,7 +964,8 @@ Implicados: HUBS-F09, HUBS-F29, billing (BILLING-F22 y BILLING-F23)
   (`base/entitlement.py`: 402 `app_entitlement_blocked`, fuera del menú y del relevo; su página de apps dice `plan`,
   `purchase` o la app que la trae, BASE-F14, F20 y F27). Los mensajes del asistente (F33) no los cuenta el Hub: los cuenta y los
   frena en cada turno la pasarela de `assistant` (ASSISTANT-F18, `assistant.message.claim`), con el cupo del plan
-  (`Plan.assistant_messages_per_month`), y el Hub enseña las cifras de su puerta `usage` y del frame `usage`. El SaaS aplica `max_users` al invitar (`hubs/tests/test_seats.py`). Tests de F31–F37:
+  (`Plan.assistant_messages_per_month`), y el Hub enseña las cifras de su puerta `usage` y del frame `usage`. Las respuestas del agente (F41) son
+  otro cupo, `Plan.agent_replies_per_month`, que viaja en `plan` de la foto y no suma al del asistente; el Hub aún no lo lee. El SaaS aplica `max_users` al invitar (`hubs/tests/test_seats.py`). Tests de F31–F37:
   `test_snapshot_rights.py` (una compra o el plan de otro negocio nunca llegan a este; bajar a Gratis no saca a nadie).
   Un `Module` nuevo, o con otro `tier`, en el admin de `apps` (`ModuleAdmin.save_model` → `services.subscription_sync.owe_module_rights`)
   reescribe los módulos del plan de cada negocio vivo cuyo plan (o prueba) alcanza el nivel nuevo o el anterior, y sube

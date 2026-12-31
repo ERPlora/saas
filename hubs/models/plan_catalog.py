@@ -167,6 +167,15 @@ class Plan(TranslatedFields):
         default=0,
         help_text=_("Requests to the AI assistant a business may make each month (0 = none)."),
     )
+    #: What the plan includes of the agent each month, its own quota apart from the assistant's: one reply to a
+    #: customer's message or to an event is one, however many tool rounds it takes. It travels in the hub's state
+    #: snapshot. 0 = no agent, never «unlimited»; more replies are a capacity tier bought apart.
+    agent_replies_per_month = models.PositiveIntegerField(
+        _("AI agent replies a month"),
+        default=0,
+        db_default=0,
+        help_text=_("Replies the AI agent may give for a business each month (0 = no agent)."),
+    )
     #: How many modules a business may choose to turn on: every module is on every plan, a plan caps only how
     #: many the business picks; the modules they require come along and do not count. It travels in the hub's
     #: state snapshot and the Hub checks it when a business turns a module on. 0 = no limit (the upgrade-only

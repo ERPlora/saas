@@ -61,6 +61,10 @@ Solo lo que puede borrar la persona que se lo pide, una acción cada vez y solo 
 
 Sí. Cada persona lo usa con su propio rol, así que solo puede hacer lo que esa persona podría hacer en pantalla.
 
+### ¿En qué se diferencia del agente?
+
+El asistente te ayuda mientras tienes ERPlora abierto. El agente trabaja para ti cuando no hay nadie: contesta a tus clientes por WhatsApp y viene con los planes de pago. Aquí tienes [qué hace cada uno](/es/caracteristicas/#assistant-and-agent).
+
 ### ¿Funciona en español?
 
 Sí. Le puedes escribir en español o en inglés.

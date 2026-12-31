@@ -120,6 +120,8 @@ ACCOUNT_PERMISSIONS = frozenset(
 #: (``hubs.manage``): that refusal is all that stands between them and a customer.
 SYSTEM_ONLY = frozenset(
     {
+        "assistant.agent_reply.claim",
+        "assistant.agent_reply.release",
         "assistant.caller.resolve",
         "assistant.docs.index",
         "assistant.docs.list",
@@ -147,6 +149,7 @@ SYSTEM_ONLY = frozenset(
 #: What the platform runs, and the staff in the admin with one of its model permissions besides
 #: (``assistant.queries.gates.staff_with``): ``name → the admin's permission``. A customer never holds it.
 SYSTEM_OR_STAFF = {
+    "assistant.agent_usage.show": "assistant.view_assistantusage",  # the staff read what a business's agent spent
     "assistant.route.resolve": "assistant.change_airoutingpolicy",  # the staff try a model before choosing it
     "assistant.usage.show": "assistant.view_assistantusage",  # the staff read what a business spent
 }

@@ -88,7 +88,6 @@ def test_features_does_not_name_the_stack(client, language, section):
     html = copy_of(page(client, "/en/features/", language))
 
     assert section not in html
-    assert 'class="ep-feature-card"' not in html
     assert names_the_stack(html) == []
     assert "OutfitKit" not in html
 

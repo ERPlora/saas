@@ -1,6 +1,7 @@
 """The plans on sale, the plan whose rights a business has, and the modules each plan includes."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -42,7 +43,7 @@ def plan_list(ctx: OperationContext, data: PlanListIn) -> dict[str, Any]:
 
     Each plan's features end with its real trial, except an upgrade's: an upgrade grants none. Rows
     that are only a visual separator («───») are dropped. Each says whether its cap leaves every app of the catalogue
-    within reach (``all_apps_at_once``).
+    within reach (``all_apps_at_once``). With them, the capacity levels of the agent on sale.
     """
     plans = list(Plan.objects.public().order_by("display_order", "price_monthly"))
     signable = [plan for plan in plans if not plan.upgrade_only]
@@ -59,7 +60,17 @@ def plan_list(ctx: OperationContext, data: PlanListIn) -> dict[str, Any]:
         "signup_trial_days": trial_days,
         "cheapest_slug": cheapest.slug if cheapest else None,
         "plans": rows,
+        "agent_levels": agent_levels(),
     }
+
+
+def agent_levels() -> list[dict[str, Any]]:
+    """The capacity levels of the agent on sale, from the smallest: what a business on a paid plan may buy."""
+    levels = Module.objects.filter(is_active=True, agent_replies_per_month__gt=0).order_by("agent_replies_per_month")
+    return [
+        {"replies_per_month": level.agent_replies_per_month, "price_monthly": Decimal(level.price_monthly_cents) / 100}
+        for level in levels
+    ]
 
 
 def cap_reaches_every_app(count: int, catalogue_size: int) -> bool:
@@ -110,6 +121,7 @@ def plan_card(plan: Plan, language: str, catalogue_size: int) -> dict[str, Any]:
         "included_level_label": plan.included_level_label,
         "resources_label": plan.resources_label,
         "assistant_messages_per_month": plan.assistant_messages_per_month,
+        "agent_replies_per_month": plan.agent_replies_per_month,
         **apps,
         "includes_custom_domain": plan.includes_custom_domain,
         "upgrade_only": plan.upgrade_only,
@@ -149,11 +161,13 @@ def modules_included_in(plan: Plan | None) -> list[str]:
     """The paid modules ``plan`` includes, by slug: every ``apps.Module`` whose tier its ``included_level`` reaches.
 
     A module taken off sale (``is_active`` off) stays included: that switch stops new purchases, not the rights
-    the plans give."""
+    the plans give. A capacity level of the agent is never included by its tier: the plan's own agent replies say
+    what it includes (``agent_capacity``)."""
     if plan is None or plan.included_level not in LEVELS:
         return []
     reached = LEVELS[: LEVELS.index(plan.included_level) + 1]
-    return list(Module.objects.filter(tier__in=reached).order_by("slug").values_list("slug", flat=True))
+    included = Module.objects.filter(tier__in=reached, agent_replies_per_month=0)
+    return list(included.order_by("slug").values_list("slug", flat=True))
 
 
 def _effective_plan(subscription: Subscription | None, now: datetime) -> Plan | None:
