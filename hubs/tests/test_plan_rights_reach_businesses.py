@@ -269,3 +269,20 @@ def test_new_replies_of_a_level_reach_the_businesses_that_bought_it(staff_client
     assert versions(business, on_starter) == [before[0], before[1] + 1]
     told = [str(message) for message in get_messages(response.wsgi_request)]
     assert "1 business that bought it gets the change within 15 minutes." in told
+
+
+def test_new_replies_of_a_level_owe_nothing_to_a_business_whose_level_ended(staff_client, on_starter):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    SubscriptionItem.objects.create(
+        subscription=Subscription.objects.get(hub=on_starter), module_slug="agent_5000",
+        valid_until=timezone.now() - timedelta(days=1),
+    )
+    level = Module.objects.get(slug="agent_5000")
+    before = versions(on_starter)
+
+    staff_client.post(f"/admin/apps/module/{level.pk}/change/", level_form(agent_replies_per_month="6000"))
+
+    assert versions(on_starter) == before
