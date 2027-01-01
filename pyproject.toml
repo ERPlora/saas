@@ -3,7 +3,7 @@ name = "saas"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "django>=6.1",
+    "django>=6.1.4",
     "daphne>=4.2",
     "erplora-live",
     "psycopg[binary,pool]>=3.3",
@@ -29,7 +29,7 @@ dependencies = [
     "httpx>=0.28",
     # The Anexo I model (fiscal/model.py): the official PDF filled in and stamped (pypdf), the text and the
     # stamp drawn on a layer and the data protection page (reportlab).
-    "pypdf>=6.0",
+    "pypdf>=7.2",
     "reportlab>=4.4",
     "django-auditlog>=3.4.1",
     # The assistant's attachments (assistant/attachments.py): the text of a Word document and of a spreadsheet.
