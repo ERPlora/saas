@@ -23,7 +23,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-async function setup(start: Record<string, unknown> = {}) {
+async function setup(start: Record<string, unknown> = {}, createAnswer: () => Response | Promise<Response> = () => Response.json({ ...DULCE, status: 'preparing' })) {
   const props = reactive<Record<string, unknown>>({ open: false, created: null, createdNow: undefined, freeBusiness: null, opening: null, ...start });
   const handed = { open: vi.fn(), created: vi.fn(), closed: vi.fn() };
   const Host = {
@@ -42,7 +42,7 @@ async function setup(start: Record<string, unknown> = {}) {
     path: '/dashboard/businesses',
     api: (call) => {
       const c = describeCall(call);
-      if (c.path === '/api/hubs/businesses' && c.method === 'POST') return Response.json({ ...DULCE, status: 'preparing' });
+      if (c.path === '/api/hubs/businesses' && c.method === 'POST') return createAnswer();
       return Response.json({ business_types: [] });
     },
   });
@@ -51,6 +51,15 @@ async function setup(start: Record<string, unknown> = {}) {
   const shown = () => q('create-modal')?.querySelector('.ion-delegate-host') !== null;
   const title = () => q('create-modal')?.querySelector('ion-title')?.textContent;
   return { ...m, props, handed, q, shown, title };
+}
+
+async function submitName(s: Awaited<ReturnType<typeof setup>>): Promise<void> {
+  const name = s.q('create-name') as HTMLElement & { value?: string };
+  name.value = DULCE.name;
+  name.dispatchEvent(new CustomEvent('ionInput', { detail: { value: DULCE.name } }));
+  await flush();
+  s.q('create-modal-submit')!.click();
+  await flush();
 }
 
 describe('BusinessCreateModal', () => {
@@ -71,17 +80,47 @@ describe('BusinessCreateModal', () => {
     expect(s.q('create-free-limit')?.textContent).toContain('You already have a free business');
   });
 
+  it('with the account’s Free business arriving after it opened, still says so instead of the form', async () => {
+    const s = await setup({ open: true });
+    s.props.freeBusiness = { id: 'cafe', slug: 'cafe', name: 'Café Central' };
+    await flush();
+    expect(s.q('create-name') === null).toBe(true);
+    expect(s.q('create-free-limit')?.textContent).toContain('You already have a free business');
+  });
+
   it('hands the page the business its own form created', async () => {
     const s = await setup({ open: true });
-    const name = s.q('create-name') as HTMLElement & { value?: string };
-    name.value = DULCE.name;
-    name.dispatchEvent(new CustomEvent('ionInput', { detail: { value: DULCE.name } }));
-    await flush();
-    s.q('create-modal-submit')!.click();
-    await flush();
+    await submitName(s);
     expect(s.handed.created).toHaveBeenCalledTimes(1);
     expect(s.handed.created.mock.calls[0][0]).toMatchObject(DULCE);
     expect(s.handed.created.mock.calls[0][1]).toEqual({ typeName: null });
+  });
+
+  it('the business it is creating, listed as the account’s Free one before its answer, does not replace the form', async () => {
+    let answer!: (response: Response) => void;
+    const s = await setup({ open: true }, () => new Promise<Response>((resolve) => (answer = resolve)));
+    await submitName(s);
+    expect(ionProps({ element: s.q('create-modal-close')! }, 'disabled')).toEqual({ disabled: true });
+    s.props.freeBusiness = { id: DULCE.id, slug: DULCE.id, name: DULCE.name };
+    await flush();
+    expect(s.q('create-free-limit') === null).toBe(true);
+    answer(Response.json({ ...DULCE, status: 'preparing' }));
+    await flush();
+    expect(s.handed.created).toHaveBeenCalledTimes(1);
+    expect(s.handed.created.mock.calls[0][0]).toMatchObject(DULCE);
+    expect(ionProps({ element: s.q('create-modal-close')! }, 'disabled')).toEqual({ disabled: false });
+  });
+
+  it('opened again once its business is the account’s Free one, says so instead of the form', async () => {
+    const s = await setup({ open: true });
+    await submitName(s);
+    s.props.open = false;
+    s.props.freeBusiness = { id: DULCE.id, slug: DULCE.id, name: DULCE.name };
+    await flush();
+    s.props.open = true;
+    await flush();
+    expect(s.q('create-name') === null).toBe(true);
+    expect(s.q('create-free-limit')?.textContent).toContain(DULCE.name);
   });
 
   it('follows the business the page hands it, «Preparing» then «ready», and hands it back to open it', async () => {

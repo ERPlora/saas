@@ -8,7 +8,7 @@
 import type { Locator } from '@playwright/test';
 
 import { panelAccount, provenAccount, removeAccountsOf } from './accounts';
-import { businessIdOf, seedPanel } from './businesses';
+import { businessIdOf, readyBusinessOn, seedPanel } from './businesses';
 import { expect, test } from './fixtures';
 import { internalSecret, reportBusinessReady } from './hub';
 import { watchPageErrors } from './page-events';
@@ -48,6 +48,41 @@ test('create → Preparing → the Hub reports it ready → Ready', async ({ pag
   await expect(page.getByTestId('create-modal-open')).toBeVisible();
   await page.getByTestId('create-modal-close-list').click();
   await expect(row).toContainText('Active');
+  expect(errors).toEqual([]);
+});
+
+// saas#1114 (HUBS-F04): the live list can bring the new business, as the account's Free one, before the answer to
+// «Create my business». Here that answer is held until its row is on screen: the dialog still goes on to «Preparing»,
+// never to «You already have a free business» with its close button off.
+test('HUBS-F04: the new business listed before its answer still ends in its preparation', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  const email = `${PREFIX}listed-first-${Date.now()}@example.com`;
+  provenAccount(email, PASSWORD);
+  await signIn(page.request, { email, password: PASSWORD });
+  await readyBusinessOn(page.request, 'Paid Corner E2E', 'starter');
+  await page.goto('/dashboard/businesses');
+  await expect(page.getByTestId('businesses-row').filter({ hasText: 'Paid Corner E2E' })).toBeVisible();
+
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(
+    (url) => url.pathname === '/api/hubs/businesses',
+    async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      const response = await route.fetch();
+      await held;
+      await route.fulfill({ response });
+    },
+  );
+  await page.getByTestId('businesses-add').click();
+  await page.getByTestId('create-name').locator('input').fill('Listed First E2E');
+  await page.getByTestId('create-modal-submit').click();
+  await expect(page.getByTestId('businesses-row').filter({ hasText: 'Listed First E2E' })).toBeVisible();
+  release();
+
+  await expect(page.getByTestId('create-modal')).toContainText('Preparing Listed First E2E');
+  await expect(page.getByTestId('create-free-limit')).toHaveCount(0);
+  await expect(page.getByTestId('create-modal-close')).not.toHaveAttribute('disabled');
   expect(errors).toEqual([]);
 });
 
