@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect } from '@playwright/test';
+import { type APIRequestContext, expect, type Page } from '@playwright/test';
 
 import { djangoPrintWarm, runSeed } from './django';
 import { apiPost } from './session';
@@ -39,4 +39,24 @@ export async function readyBusinessOn(request: APIRequestContext, name: string, 
     ].join('\n'),
   );
   return id;
+}
+
+/**
+ * Holds the answer to «Create my business» (`POST /api/hubs/businesses`) until the returned function is called: the
+ * business is created at once and the live list brings it, but the page hears of it only when it is let go, as on a
+ * slow connection.
+ */
+export async function holdBusinessCreation(page: Page): Promise<() => void> {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(
+    (url) => url.pathname === '/api/hubs/businesses',
+    async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      const response = await route.fetch();
+      await held;
+      await route.fulfill({ response });
+    },
+  );
+  return release;
 }

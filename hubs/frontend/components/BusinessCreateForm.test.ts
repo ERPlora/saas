@@ -289,6 +289,26 @@ describe('BusinessCreateForm: creating', () => {
     expect(s.created).toHaveBeenCalledTimes(1);
   });
 
+  it('hands the parent the business even when the parent took the form off the screen before the answer', async () => {
+    let answer!: (r: Response) => void;
+    const created = vi.fn();
+    const shown = ref(true);
+    const form = ref<InstanceType<typeof BusinessCreateForm>>();
+    const Host = { render: () => (shown.value ? h(BusinessCreateForm, { ref: form, onCreated: created }) : null) };
+    const m = await mountHubs(Host, {
+      api: server((c) => (c.path === '/api/hubs/businesses' ? (new Promise<Response>((r) => (answer = r)) as unknown as Response) : undefined)),
+    });
+    await flush();
+    await typeInto(m.wrapper.get('[data-testid="create-name"]').element, 'Bar');
+    void form.value!.submit();
+    await flush();
+    shown.value = false;
+    await flush();
+    answer(Response.json(DETAIL, { status: 201 }));
+    await flush();
+    expect(created).toHaveBeenCalledWith(DETAIL, { typeName: null });
+  });
+
   it("puts the server's field errors on their fields", async () => {
     const s = await setup({
       api: (c) =>

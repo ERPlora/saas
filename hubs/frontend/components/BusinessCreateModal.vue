@@ -45,7 +45,17 @@ const createForm = useTemplateRef<InstanceType<typeof BusinessCreateForm>>('crea
 /** The sentence over its preparation: none during a platform pause (`BusinessPreparing` says the pause). */
 const preparingLead = computed(() => preparingLeadKey(createdNow.value?.maintenance));
 
-const limited = computed(() => !created.value && !!freeBusiness.value);
+// The live list can name the business being created as the account's Free one before its answer arrives: once the
+// form is sent, the notice no longer takes the form's place (the form would go with its answer), until it opens again.
+const sent = shallowRef(false);
+watch(createOpen, (isOpen) => {
+  if (isOpen) sent.value = false;
+});
+function onPending(pending: boolean): void {
+  creating.value = pending;
+  if (pending) sent.value = true;
+}
+const limited = computed(() => !created.value && !sent.value && !!freeBusiness.value);
 
 function changeFreePlan(id: string): void {
   createOpen.value = false;
@@ -118,7 +128,7 @@ function closeCreate(): void {
       <BusinessCreateForm
         ref="createForm"
         :submit-button="false"
-        @update:pending="creating = $event"
+        @update:pending="onPending"
         @created="(business, extra) => emit('created', business, extra)"
       />
       <p class="create-foot">
