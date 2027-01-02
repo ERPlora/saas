@@ -1,5 +1,5 @@
-"""What the privacy policy says of the AI assistant: who receives its web searches, where its models take the
-queries, and when the assistant is used.
+"""What the privacy policy says of the AI assistant and of the agent: who receives its web searches, where their models
+take the queries, what the models receive and when each one is used.
 """
 
 import re
@@ -69,33 +69,27 @@ def transfer_paragraphs(client, language: str) -> list[str]:
     return [" ".join(text.split()) for text in re.findall(r"<p>(.*?)</p>", privacy(client, language), re.DOTALL)]
 
 
-# Section 6 as the provider of the default model publishes it (its commercial terms, its data processing addendum, its
-# privacy centre and the API's data residency page, read on 2026-11-20): traffic may go to the United States, Europe,
-# Asia and Australia, the data is stored in the United States, there is no EU-only option, and the addendum, part of
-# its terms, brings the Standard Contractual Clauses, modules two and three.
-DEFAULT_MODEL_TRANSFER = {
+# Section 6 names no provider of models, since they change: it says what is true of all of them, with the safeguard that
+# the policy already gave for the ones it named.
+MODEL_TRANSFER = {
     "en": (
-        "The language model the AI assistant uses by default is Anthropic's.",
-        "the United States, Europe, Asia and Australia",
-        "stores the data in the United States",
-        "so they are transferred outside the EEA",
-        "Standard Contractual Clauses (modules two and three)",
+        "Some of the providers of the language models that the assistant and the agent use",
+        "outside the EEA, also in the United States",
+        "so they are transferred outside the EEA under the Standard Contractual Clauses that their data processing agreements incorporate",
     ),
     "es": (
-        "El modelo de lenguaje que el asistente IA usa por defecto es el de Anthropic.",
-        "Estados Unidos, Europa, Asia y Australia",
-        "guarda los datos en Estados Unidos",
-        "así que se transfieren fuera del EEE",
-        "Cláusulas Contractuales Tipo (módulos dos y tres)",
+        "Algunos de los proveedores de los modelos de lenguaje que usan el asistente y el agente",
+        "fuera del EEE, también en Estados Unidos",
+        "así que se transfieren fuera del EEE amparados en las Cláusulas Contractuales Tipo que incorporan sus acuerdos de tratamiento de datos",
     ),
 }
 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("language", ["en", "es"])
-def test_privacy_says_where_the_default_model_takes_the_queries_and_under_what(client, language):
+def test_privacy_says_where_the_models_take_the_queries_and_under_what(client, language):
     """Art. 13.1.f GDPR: a transfer outside the EEA and its safeguard are stated; no other framework is claimed."""
-    claims = DEFAULT_MODEL_TRANSFER[language]
+    claims = MODEL_TRANSFER[language]
     [transfer] = [text for text in transfer_paragraphs(client, language) if claims[0] in text]
 
     assert [claim for claim in claims if claim not in transfer] == []
@@ -103,25 +97,16 @@ def test_privacy_says_where_the_default_model_takes_the_queries_and_under_what(c
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize(
-    ("language", "backup"),
-    [
-        ("en", "The backup language model is served from Alibaba Cloud Model Studio's Germany (Frankfurt) region"),
-        ("es", "El modelo de lenguaje de respaldo se sirve desde la región Alemania (Fráncfort) de Alibaba Cloud Model Studio"),
-    ],
-)
-def test_privacy_transfers_only_what_the_two_models_and_the_web_search_receive(client, language, backup):
-    """Section 6: Frankfurt serves the backup model, and there is no other transfer to tell."""
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_privacy_transfers_nothing_that_no_longer_exists_and_keeps_the_models_of_alibaba_in_the_eu(client, language):
     paragraphs = transfer_paragraphs(client, language)
+    served = {
+        "en": "Models such as Qwen, DeepSeek or GLM are served from Alibaba Cloud Model Studio's Germany (Frankfurt) region",
+        "es": "Los modelos como Qwen, DeepSeek o GLM se sirven desde la región Alemania (Fráncfort) de Alibaba Cloud Model Studio",
+    }
 
-    assert [text for text in paragraphs if backup in text]
+    assert [text for text in paragraphs if served[language] in text]
     assert [text for text in paragraphs for gone in (*GONE_SERVICES[language], "voice", "voz") if gone in text] == []
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(("language", "stale"), [("en", "European provider"), ("es", "proveedor europeo")])
-def test_privacy_no_longer_calls_the_default_model_the_european_one(client, language, stale):
-    assert stale not in privacy(client, language)
 
 
 # --- The assistant's web search: Brave Search ------------------------------------------------------------------------
@@ -270,7 +255,7 @@ ASSISTANT_CONDITION = {
             "it is used only when someone sends a message to the assistant of your hub or of your account's panel on erplora.com",
             "A plan without assistant messages sends no question to the model",
         ),
-        "basis": "Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, to provide the contracted service (Art. 6.1.b GDPR)",
+        "basis": "Used ONLY when someone uses the assistant of your hub or of your account's panel on erplora.com, or when the agent works for your business, also in the steps an automation hands it, to provide the contracted service (Art. 6.1.b GDPR)",
     },
     "es": {
         "promises": ("consentimiento explícito en el Hub", "no lo activa", "el cliente activa"),
@@ -278,7 +263,7 @@ ASSISTANT_CONDITION = {
             "solo se usa cuando alguien envía un mensaje al asistente de tu hub o al del panel de tu cuenta en erplora.com",
             "Un plan sin mensajes del asistente no envía ninguna pregunta al modelo",
         ),
-        "basis": "Usado ÚNICAMENTE cuando alguien usa el asistente de tu hub o el del panel de tu cuenta en erplora.com, para prestar el servicio contratado (Art. 6.1.b RGPD)",
+        "basis": "Usados ÚNICAMENTE cuando alguien usa el asistente de tu hub o el del panel de tu cuenta en erplora.com, o cuando el agente trabaja para tu negocio, también en los pasos que le encarga una automatización, para prestar el servicio contratado (Art. 6.1.b RGPD)",
     },
 }
 
@@ -290,8 +275,90 @@ def test_privacy_promises_no_switch_nor_consent_the_hub_lacks_and_says_when_the_
     does not have are false statements, however reassuring."""
     expected = ASSISTANT_CONDITION[language]
     html = " ".join(privacy(client, language).split())
-    [model] = list_items_naming(html, "Anthropic Ireland, Limited")
+    [model] = list_items_naming(html, {"en": "Language model providers:", "es": "Proveedores de modelos de lenguaje:"}[language])
 
     assert [promise for promise in expected["promises"] if promise in html] == []
     assert [condition for condition in expected["condition"] if condition not in html] == []
     assert expected["basis"] in model
+
+
+# The agent works with nobody in front (public/agent_copy.py): what a customer writes to the business on WhatsApp reaches
+# the provider without anybody of the business sending a message.
+AGENT_PROCESSING = {
+    "en": (
+        "When the agent works for your business",
+        "the messages your customers send you on WhatsApp",
+        "your menu, your free slots and that customer's appointments, bookings and orders",
+        "to those providers",
+        "on behalf of your business, which is the controller of that data",
+        "you can switch it off whenever you want",
+    ),
+    "es": (
+        "Cuando el agente trabaja para tu negocio",
+        "los mensajes que tus clientes te escriben por WhatsApp",
+        "tu carta, tus huecos libres y las citas, reservas y pedidos de ese cliente",
+        "a esos proveedores",
+        "por cuenta de tu negocio, que es el responsable de esos datos",
+        "puedes apagarlo cuando quieras",
+    ),
+}
+#: Until somebody writes to the assistant nothing leaves: true only while the agent does not work.
+NOTHING_SENT = {
+    "en": "until then nothing is sent to any of these providers, unless the agent works for your business",
+    "es": "hasta entonces no se envía nada a ninguno de estos proveedores, salvo que el agente trabaje para tu negocio",
+}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_privacy_says_what_the_agent_sends_for_whom_and_that_it_can_be_switched_off(client, language):
+    """Art. 13.1.e GDPR: section 5 tells the messages of the business's customers, not only the assistant's."""
+    recipients = " ".join(section(privacy(client, language), 5).split()).replace("&#x27;", "'")
+    [agent] = list_items_naming(recipients, AGENT_PROCESSING[language][0])
+
+    assert [claim for claim in AGENT_PROCESSING[language] if claim not in agent] == []
+    assert NOTHING_SENT[language] in recipients
+
+
+@pytest.mark.django_db
+def test_the_privacy_date_moved_with_the_agent(client):
+    assert PRIVACY_VERSION > date(2026, 12, 20)
+    assert "December 20, 2026" not in privacy(client, "en")
+    assert "20 de diciembre de 2026" not in privacy(client, "es")
+
+
+# What a call to a model carries (``assistant.turn.prepare``; the Hub's ``base/assistant/prompt.py`` and
+# ``apps/agent/instructions.py``): the conversation with its files, the instructions with what they say of the business,
+# what the open screen says of itself and what the tools the model asked for gave back.
+MODELS_RECEIVE = {
+    "en": (
+        "The models have no access to your database nor to the data stored in your business",
+        "called through a gateway of our own",
+        "receive nothing more than what is part of each conversation",
+        "what the person or the customer writes and the files they attach",
+        "the instructions of the task, with the basic data and settings of your business",
+        "what the open screen shows",
+        "the specific data needed to answer that request",
+    ),
+    "es": (
+        "Los modelos no tienen acceso a tu base de datos ni a los datos almacenados de tu negocio",
+        "a través de una pasarela propia",
+        "no reciben nada más que lo que forma parte de cada conversación",
+        "lo que escribe la persona o el cliente y los archivos que adjunta",
+        "las instrucciones de la tarea, con los datos básicos y los ajustes de tu negocio",
+        "lo que enseña la pantalla abierta",
+        "los datos concretos que hacen falta para contestar esa petición",
+    ),
+}
+#: False as they stand: the specific data of an answer come out of what is stored.
+TOO_MUCH = {"en": ("no stored data is sent",), "es": ("no se envía ningún dato almacenado",)}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_privacy_says_exactly_what_the_models_receive_and_what_they_do_not(client, language):
+    recipients = " ".join(section(privacy(client, language), 5).split())
+    [received] = list_items_naming(recipients, MODELS_RECEIVE[language][0])
+
+    assert [claim for claim in MODELS_RECEIVE[language] if claim not in received] == []
+    assert [claim for claim in TOO_MUCH[language] if claim in recipients] == []
