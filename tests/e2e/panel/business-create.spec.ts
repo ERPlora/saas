@@ -51,7 +51,7 @@ test('create → Preparing → the Hub reports it ready → Ready', async ({ pag
   expect(errors).toEqual([]);
 });
 
-// saas#1114 (HUBS-F04): the live list can bring the new business before the answer to «Create my business» and take
+// HUBS-F04: the live list can bring the new business before the answer to «Create my business» and take
 // the form off the screen (as the account's Free one in the dialog, as a row in the empty Businesses, as the one business
 // on the entry). Here that answer is held until the new business is listed: each place still goes on to its preparation.
 async function freshAccount(page: Page, name: string): Promise<void> {
