@@ -23,13 +23,15 @@ const props = withDefaults(
   defineProps<{
     /** Paints its own «Create my business» button; off inside a dialog, whose button submits. */
     submitButton?: boolean;
+    /** The business exists (being prepared); `typeName` is the type picked, for the preparation's steps. A prop, not an
+     *  event: the live list can bring the new business before its answer and take this form off the screen, and Vue
+     *  drops what an unmounted component emits. */
+    onCreated?: (business: BusinessDetailOut, extra: { typeName: string | null }) => void;
   }>(),
-  { submitButton: true },
+  { submitButton: true, onCreated: undefined },
 );
 
 const emit = defineEmits<{
-  /** The business exists (being prepared); `typeName` is the type picked, for the preparation's steps. */
-  created: [business: BusinessDetailOut, extra: { typeName: string | null }];
   'update:pending': [pending: boolean];
 }>();
 
@@ -122,7 +124,7 @@ async function submit(): Promise<void> {
   try {
     const business = await create.run({ name: trimmed, country: country.value, business_type: code });
     toastSuccess(t('hubs.create.created', { name: business.name }));
-    emit('created', business, { typeName });
+    props.onCreated?.(business, { typeName });
   } catch {
     // `create.error` holds it: its fields go to the fields, anything else above the button.
   }

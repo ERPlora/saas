@@ -5,10 +5,10 @@
 // The panel's Django (project.ts) sends its calls to the Hub nowhere: a Hub running locally never
 // provisions this throwaway business (no orphan database), and the SaaS keeps the registry pending as
 // when the Hub is away.
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { panelAccount, provenAccount, removeAccountsOf } from './accounts';
-import { businessIdOf, readyBusinessOn, seedPanel } from './businesses';
+import { businessIdOf, holdBusinessCreation, readyBusinessOn, seedPanel } from './businesses';
 import { expect, test } from './fixtures';
 import { internalSecret, reportBusinessReady } from './hub';
 import { watchPageErrors } from './page-events';
@@ -51,29 +51,23 @@ test('create → Preparing → the Hub reports it ready → Ready', async ({ pag
   expect(errors).toEqual([]);
 });
 
-// saas#1114 (HUBS-F04): the live list can bring the new business, as the account's Free one, before the answer to
-// «Create my business». Here that answer is held until its row is on screen: the dialog still goes on to «Preparing»,
-// never to «You already have a free business» with its close button off.
-test('HUBS-F04: the new business listed before its answer still ends in its preparation', async ({ page }) => {
-  const errors = watchPageErrors(page);
-  const email = `${PREFIX}listed-first-${Date.now()}@example.com`;
+// saas#1114 (HUBS-F04): the live list can bring the new business before the answer to «Create my business» and take
+// the form off the screen (as the account's Free one in the dialog, as a row in the empty Businesses, as the one business
+// on the entry). Here that answer is held until the new business is listed: each place still goes on to its preparation.
+async function freshAccount(page: Page, name: string): Promise<void> {
+  const email = `${PREFIX}${name}-${Date.now()}@example.com`;
   provenAccount(email, PASSWORD);
   await signIn(page.request, { email, password: PASSWORD });
+}
+
+test('HUBS-F04: in the dialog, the new business listed before its answer still ends in its preparation', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await freshAccount(page, 'dialog');
   await readyBusinessOn(page.request, 'Paid Corner E2E', 'starter');
   await page.goto('/dashboard/businesses');
   await expect(page.getByTestId('businesses-row').filter({ hasText: 'Paid Corner E2E' })).toBeVisible();
 
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route(
-    (url) => url.pathname === '/api/hubs/businesses',
-    async (route) => {
-      if (route.request().method() !== 'POST') return route.fallback();
-      const response = await route.fetch();
-      await held;
-      await route.fulfill({ response });
-    },
-  );
+  const release = await holdBusinessCreation(page);
   await page.getByTestId('businesses-add').click();
   await page.getByTestId('create-name').locator('input').fill('Listed First E2E');
   await page.getByTestId('create-modal-submit').click();
@@ -83,6 +77,38 @@ test('HUBS-F04: the new business listed before its answer still ends in its prep
   await expect(page.getByTestId('create-modal')).toContainText('Preparing Listed First E2E');
   await expect(page.getByTestId('create-free-limit')).toHaveCount(0);
   await expect(page.getByTestId('create-modal-close')).not.toHaveAttribute('disabled');
+  expect(errors).toEqual([]);
+});
+
+test('HUBS-F04: in the empty Businesses, the new business listed before its answer still opens its preparation', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await freshAccount(page, 'empty');
+  await page.goto('/dashboard/businesses');
+  await expect(page.getByTestId('businesses-empty')).toBeVisible();
+
+  const release = await holdBusinessCreation(page);
+  await page.getByTestId('create-name').locator('input').fill('Empty List E2E');
+  await page.getByTestId('create-submit').click();
+  await expect(page.getByTestId('businesses-row').filter({ hasText: 'Empty List E2E' })).toBeVisible();
+  release();
+
+  await expect(page.getByTestId('create-modal')).toContainText('Preparing Empty List E2E');
+  expect(errors).toEqual([]);
+});
+
+test('HUBS-F04: on the entry, the new business listed before its answer still shows its preparation', async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await freshAccount(page, 'entry');
+  await page.goto('/launch');
+  await expect(page.getByRole('heading', { name: 'Create your business' })).toBeVisible();
+
+  const release = await holdBusinessCreation(page);
+  await page.getByTestId('create-name').locator('input').fill('Entry First E2E');
+  await page.getByTestId('create-submit').click();
+  await expect(page.getByTestId('create-name')).toHaveCount(0);
+  release();
+
+  await expect(page.getByRole('heading', { name: 'Preparing Entry First E2E' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
